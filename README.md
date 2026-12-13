@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](backend/requirements.txt)
 [![React 18 + Vite](https://img.shields.io/badge/React-18-61DAFB.svg)](frontend/package.json)
 
-**CogWorks (`v2.4.0`)** is a local-first interactive learning and applied studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Thirty-four active factories split across two complementary wings — **Lore** (27 interactive first-principles knowledge factories) and **Wield** (7 applied craft & research studios) — run keyless out of the box with zero cloud accounts, zero telemetry, **706 SM-2 spaced-repetition cards**, **9 switchable dark themes**, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
+**CogWorks (`v2.4.0`)** is a local-first interactive knowledge and applied studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Thirty-four active workspaces — spanning **27 interactive knowledge factories** (quantum tunneling, RDKit molecular synthesis, Keplerian orbital mechanics, symbolic calculus, acoustic harmonics, and systems dynamics) and **7 applied research & mastery studios** — run keyless out of the box with zero cloud accounts, zero telemetry, **706 SM-2 spaced-repetition cards**, **9 switchable dark themes**, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
 
 ---
 
@@ -44,7 +44,7 @@ Every Lore factory shares a consistent structure: **Ch. 0–6 Codex** chapters w
 
 ## Screenshots Showcase
 
-### 1. CogWorks Hub — Lore & Wield Roster + Theme Switcher
+### 1. CogWorks Hub — Interactive Knowledge Roster & Theme Switcher
 ![CogWorks Hub showing Wield Studios, Lore Knowledge Factories toggle, custom brass icon, and 9-swatch theme bar](docs/screenshots/01-hub.png)
 
 ### 2. Music Theory, Acoustics & Sound Synthesis — 8-Partial WebAudio Synth
