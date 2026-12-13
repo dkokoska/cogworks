@@ -79,6 +79,7 @@ import type {
   RiemannPrimeResponse,
   RiemannZetaResponse,
   RubricGradeResult,
+  SavedTutorDiscussion,
   ServerActionResponse,
   ServerHealthResponse,
   ServerLogsResponse,
@@ -923,6 +924,44 @@ export const cogworksApi = {
   async askTutor(payload: { factory_id: string; context_key: string; topic: string; context_text: string; message: string; reveal_answer?: boolean }) {
     if (IS_STANDALONE) return offlineStore.getTutorReplyOffline(payload.context_key, payload.topic, payload.context_text, payload.message, Boolean(payload.reveal_answer));
     return apiJson<{ reply: string; model_used: string }>("/api/ai/tutor", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async listSavedTutorDiscussions(factoryId?: string, q?: string): Promise<SavedTutorDiscussion[]> {
+    if (IS_STANDALONE) return offlineStore.listSavedTutorDiscussionsOffline(factoryId, q);
+    const params = new URLSearchParams();
+    if (factoryId) params.set("factory_id", factoryId);
+    if (q && q.trim()) params.set("q", q.trim());
+    const qs = params.toString();
+    const res = await apiJson<{ discussions: SavedTutorDiscussion[] }>(`/api/ai/tutor/saved${qs ? `?${qs}` : ""}`);
+    return res.discussions || [];
+  },
+  async saveTutorDiscussion(payload: {
+    factory_id: string;
+    context_key: string;
+    title?: string;
+    topic?: string;
+    messages?: TutorChatMessage[];
+    discussion_id?: number | null;
+  }): Promise<SavedTutorDiscussion> {
+    if (IS_STANDALONE) return offlineStore.saveTutorDiscussionOffline(payload);
+    return apiJson("/api/ai/tutor/saved", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async renameSavedTutorDiscussion(discussionId: number, title: string): Promise<SavedTutorDiscussion> {
+    if (IS_STANDALONE) return offlineStore.renameSavedTutorDiscussionOffline(discussionId, title);
+    return apiJson(`/api/ai/tutor/saved/${discussionId}`, { method: "PATCH", body: JSON.stringify({ title }) });
+  },
+  async restoreSavedTutorDiscussion(
+    discussionId: number,
+    payload?: { factory_id?: string; context_key?: string }
+  ): Promise<{ status: string; discussion: SavedTutorDiscussion; messages: TutorChatMessage[] }> {
+    if (IS_STANDALONE) return offlineStore.restoreSavedTutorDiscussionOffline(discussionId, payload?.factory_id, payload?.context_key);
+    return apiJson(`/api/ai/tutor/saved/${discussionId}/restore`, { method: "POST", body: JSON.stringify(payload || {}) });
+  },
+  async deleteSavedTutorDiscussion(discussionId: number): Promise<void> {
+    if (IS_STANDALONE) {
+      offlineStore.deleteSavedTutorDiscussionOffline(discussionId);
+      return;
+    }
+    await apiJson(`/api/ai/tutor/saved/${discussionId}`, { method: "DELETE" });
   },
   async gradeAnswer(payload: { factory_id: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string; user_answer: string }): Promise<RubricGradeResult> {
     if (IS_STANDALONE) return offlineStore.gradeRubricOffline(payload.rubric_criteria, payload.model_answer, payload.user_answer);

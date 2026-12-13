@@ -1,7 +1,24 @@
-import { useEffect, useRef, useState } from "react";
-import { Bot, Check, Copy, Send, Sparkles, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Bookmark,
+  BookmarkPlus,
+  Bot,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Download,
+  FolderOpen,
+  MessageSquare,
+  Pencil,
+  Search,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import { cogworksApi } from "../api";
-import type { TutorChatMessage } from "../types";
+import type { SavedTutorDiscussion, TutorChatMessage } from "../types";
 import { RichTutorText } from "./RichTutorText";
 
 const TUTOR_PROMPTS: Record<
@@ -145,6 +162,17 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about dot/cross math, fixed dt, A*, BSP/CA procgen, or netcode...",
     thinkingText: "Stepping simulation tick & vectors...",
   },
+  religion: {
+    chips: [
+      "Steelman the Evidential Problem of Evil vs Skeptical Theism & Soul-Making",
+      "Compare Stoicism, Secular Humanism & Effective Altruism on moral scope",
+      "How did Axial Age urbanization shift gods from local contracts to universal ethics?",
+    ],
+    emptyText:
+      "Debate comparative theology, the Euthyphro dilemma, Axial Age transformations, and secular ethics from a rational, technical perspective.",
+    placeholder: "Ask about comparative traditions, philosophy of religion, or EA/Stoic ethics...",
+    thinkingText: "Testing theses & counterarguments...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {
@@ -158,6 +186,55 @@ const DEFAULT_TUTOR_PROMPT = {
   placeholder: "Ask a why or how question about this topic...",
   thinkingText: "Thinking through first principles...",
 };
+
+function formatShortDate(iso?: string | null): string {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  } catch {
+    return "";
+  }
+}
+
+function downloadDiscussionMarkdown(
+  title: string,
+  factoryLabel: string,
+  topic: string,
+  messages: TutorChatMessage[],
+  savedAt?: string | null
+) {
+  const safeSlug = (title || topic || factoryLabel || "discussion")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48) || "discussion";
+  const header = [
+    `# ${title || `${factoryLabel} Discussion`}`,
+    "",
+    `- **Factory:** ${factoryLabel}`,
+    `- **Topic:** ${topic || "General"}`,
+    `- **Saved:** ${savedAt || new Date().toISOString()}`,
+    `- **Messages:** ${messages.length}`,
+    "",
+    "---",
+    "",
+  ].join("\n");
+  const body = messages
+    .map((m) => {
+      const speaker = m.role === "user" ? "### You" : `### CogWorks Tutor${m.model_used ? ` (${m.model_used})` : ""}`;
+      return `${speaker}\n\n${m.content.trim()}`;
+    })
+    .join("\n\n---\n\n");
+  const blob = new Blob([`${header}${body}\n`], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `cogworks-tutor-${factoryLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${safeSlug}.md`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 export function SocraticTutorPanel({
   factoryId = "orgo",
@@ -178,13 +255,54 @@ export function SocraticTutorPanel({
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [savedList, setSavedList] = useState<SavedTutorDiscussion[]>([]);
+  const [factorySavedCount, setFactorySavedCount] = useState(0);
+  const [showSavedDrawer, setShowSavedDrawer] = useState(false);
+  const [savedScope, setSavedScope] = useState<"factory" | "all">("factory");
+  const [savedQuery, setSavedQuery] = useState("");
+  const [expandedSavedId, setExpandedSavedId] = useState<number | null>(null);
+  const [activeSavedId, setActiveSavedId] = useState<number | null>(null);
+  const [showSaveForm, setShowSaveForm] = useState(false);
+  const [saveTitle, setSaveTitle] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const promptCfg = TUTOR_PROMPTS[factoryId] || DEFAULT_TUTOR_PROMPT;
 
+  const flashNotice = useCallback((msg: string) => {
+    setStatusNotice(msg);
+    window.setTimeout(() => {
+      setStatusNotice((cur) => (cur === msg ? null : cur));
+    }, 2400);
+  }, []);
+
+  const refreshSavedDiscussions = useCallback(async () => {
+    try {
+      const [scoped, factoryOnly] = await Promise.all([
+        cogworksApi.listSavedTutorDiscussions(savedScope === "factory" ? factoryId : undefined, savedQuery),
+        savedScope === "factory" && !savedQuery.trim()
+          ? Promise.resolve(null)
+          : cogworksApi.listSavedTutorDiscussions(factoryId),
+      ]);
+      setSavedList(scoped);
+      setFactorySavedCount((factoryOnly ?? scoped).length);
+    } catch {
+      // ignore fetch errors silently on initial mount
+    }
+  }, [factoryId, savedScope, savedQuery]);
+
   useEffect(() => {
+    setActiveSavedId(null);
+    setShowSaveForm(false);
     cogworksApi.getTutorHistory(factoryId, contextKey).then(setMessages).catch(() => {});
   }, [factoryId, contextKey]);
+
+  useEffect(() => {
+    refreshSavedDiscussions();
+  }, [refreshSavedDiscussions]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -254,6 +372,95 @@ export function SocraticTutorPanel({
   const handleClear = async () => {
     await cogworksApi.clearTutorHistory(factoryId, contextKey);
     setMessages([]);
+    setActiveSavedId(null);
+  };
+
+  const suggestSaveTitle = () => {
+    const firstUser = messages.find((m) => m.role === "user")?.content.replace(/\s+/g, " ").trim() || "";
+    if (firstUser) {
+      return firstUser.length > 68 ? `${firstUser.slice(0, 65)}...` : firstUser;
+    }
+    return topic || `${factoryId} discussion`;
+  };
+
+  const handleOpenSaveForm = () => {
+    if (messages.length === 0) return;
+    if (!showSaveForm) {
+      const existing = activeSavedId ? savedList.find((d) => d.id === activeSavedId) : null;
+      setSaveTitle(existing?.title || suggestSaveTitle());
+    }
+    setShowSaveForm((prev) => !prev);
+  };
+
+  const handleSaveDiscussion = async (updateExisting: boolean) => {
+    if (messages.length === 0 || saving) return;
+    setSaving(true);
+    try {
+      const saved = await cogworksApi.saveTutorDiscussion({
+        factory_id: factoryId,
+        context_key: contextKey,
+        title: saveTitle.trim() || suggestSaveTitle(),
+        topic,
+        messages,
+        discussion_id: updateExisting && activeSavedId ? activeSavedId : null,
+      });
+      setActiveSavedId(saved.id);
+      setShowSaveForm(false);
+      await refreshSavedDiscussions();
+      flashNotice(updateExisting ? "Updated saved discussion" : "Saved discussion");
+    } catch (err) {
+      flashNotice((err as Error).message || "Could not save discussion");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRestoreSaved = async (item: SavedTutorDiscussion) => {
+    try {
+      const res = await cogworksApi.restoreSavedTutorDiscussion(item.id, {
+        factory_id: factoryId,
+        context_key: contextKey,
+      });
+      setMessages(res.messages || item.messages);
+      setActiveSavedId(item.id);
+      setShowSavedDrawer(false);
+      flashNotice("Loaded discussion into chat");
+    } catch (err) {
+      flashNotice((err as Error).message || "Could not load discussion");
+    }
+  };
+
+  const handleCommitRename = async (discussionId: number) => {
+    const clean = editingTitle.trim();
+    if (!clean) return;
+    try {
+      await cogworksApi.renameSavedTutorDiscussion(discussionId, clean);
+      setEditingId(null);
+      setEditingTitle("");
+      await refreshSavedDiscussions();
+      flashNotice("Renamed discussion");
+    } catch (err) {
+      flashNotice((err as Error).message || "Rename failed");
+    }
+  };
+
+  const handleDeleteSaved = async (discussionId: number) => {
+    try {
+      await cogworksApi.deleteSavedTutorDiscussion(discussionId);
+      if (activeSavedId === discussionId) setActiveSavedId(null);
+      if (expandedSavedId === discussionId) setExpandedSavedId(null);
+      await refreshSavedDiscussions();
+      flashNotice("Deleted saved discussion");
+    } catch (err) {
+      flashNotice((err as Error).message || "Delete failed");
+    }
+  };
+
+  const handleExportActive = () => {
+    if (messages.length === 0) return;
+    const activeDoc = activeSavedId ? savedList.find((d) => d.id === activeSavedId) : null;
+    downloadDiscussionMarkdown(activeDoc?.title || suggestSaveTitle(), factoryId, topic, messages);
+    flashNotice("Exported Markdown");
   };
 
   const handleCopy = async (content: string, idx: number) => {
@@ -270,22 +477,282 @@ export function SocraticTutorPanel({
 
   return (
     <div className="flex h-full min-h-[420px] flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-      <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
-            <Bot className="h-4 w-4" />
+            <Bot className="h-4 w-4 shrink-0" />
             <span>Socratic AI Tutor (Ollama Gemma 4 / Gemini)</span>
           </div>
-          <div className="mt-0.5 text-xs text-slate-400">Active focus: <span className="text-slate-200">{topic}</span></div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <span>
+              Active focus: <span className="text-slate-200">{topic}</span>
+            </span>
+            {statusNotice && (
+              <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-200">
+                {statusNotice}
+              </span>
+            )}
+          </div>
         </div>
-        <button
-          onClick={handleClear}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          Clear
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            onClick={handleOpenSaveForm}
+            disabled={messages.length === 0}
+            title="Save current discussion"
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs transition ${
+              showSaveForm
+                ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-200"
+                : "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40"
+            }`}
+          >
+            <BookmarkPlus className="h-3.5 w-3.5" />
+            Save
+          </button>
+          <button
+            onClick={() => setShowSavedDrawer((prev) => !prev)}
+            title="Browse saved Socratic discussions"
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs transition ${
+              showSavedDrawer
+                ? "border-indigo-500/50 bg-indigo-500/20 text-indigo-200"
+                : "border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+            }`}
+          >
+            {showSavedDrawer ? <FolderOpen className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+            Saved ({factorySavedCount})
+          </button>
+          <button
+            onClick={handleExportActive}
+            disabled={messages.length === 0}
+            title="Export active discussion as Markdown"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            .md
+          </button>
+          <button
+            onClick={handleClear}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Clear
+          </button>
+        </div>
       </div>
+
+      {showSaveForm && (
+        <div className="mb-3 rounded-xl border border-emerald-500/30 bg-emerald-950/25 p-2.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-emerald-200">
+            <span>Save Socratic Discussion Snapshot ({messages.length} msgs)</span>
+            <button onClick={() => setShowSaveForm(false)} className="text-slate-400 hover:text-white">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input
+              type="text"
+              value={saveTitle}
+              onChange={(e) => setSaveTitle(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSaveDiscussion(Boolean(activeSavedId));
+                }
+              }}
+              placeholder="Title for this discussion..."
+              className="min-w-[180px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+            {activeSavedId && (
+              <button
+                onClick={() => handleSaveDiscussion(true)}
+                disabled={saving}
+                className="rounded-lg bg-emerald-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+              >
+                Update Saved
+              </button>
+            )}
+            <button
+              onClick={() => handleSaveDiscussion(false)}
+              disabled={saving}
+              className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
+            >
+              {activeSavedId ? "Save Copy" : "Save Discussion"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showSavedDrawer && (
+        <div className="mb-3 rounded-xl border border-indigo-500/30 bg-slate-950/85 p-3">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => setSavedScope("factory")}
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                  savedScope === "factory"
+                    ? "bg-indigo-500 text-white"
+                    : "border border-slate-700 text-slate-300 hover:bg-slate-800"
+                }`}
+              >
+                This Factory ({factorySavedCount})
+              </button>
+              <button
+                onClick={() => setSavedScope("all")}
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                  savedScope === "all"
+                    ? "bg-indigo-500 text-white"
+                    : "border border-slate-700 text-slate-300 hover:bg-slate-800"
+                }`}
+              >
+                All Factories
+              </button>
+            </div>
+            <div className="relative min-w-[160px] flex-1 max-w-[240px]">
+              <Search className="pointer-events-none absolute left-2 top-1.5 h-3.5 w-3.5 text-slate-500" />
+              <input
+                type="text"
+                value={savedQuery}
+                onChange={(e) => setSavedQuery(e.target.value)}
+                placeholder="Search saved..."
+                className="w-full rounded-lg border border-slate-800 bg-slate-900 py-1 pl-7 pr-2 text-[11px] text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+            {savedList.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-slate-800 p-4 text-center text-xs text-slate-400">
+                No saved discussions yet{savedScope === "factory" ? " in this factory" : ""}. Start a tutor thread and click{" "}
+                <strong className="text-slate-200">Save</strong>.
+              </div>
+            ) : (
+              savedList.map((item) => {
+                const isExpanded = expandedSavedId === item.id;
+                const isEditing = editingId === item.id;
+                const isActive = activeSavedId === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    className={`rounded-xl border p-2.5 transition ${
+                      isActive ? "border-emerald-500/40 bg-emerald-950/15" : "border-slate-800 bg-slate-900/70"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        {isEditing ? (
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={editingTitle}
+                              onChange={(e) => setEditingTitle(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  handleCommitRename(item.id);
+                                } else if (e.key === "Escape") {
+                                  setEditingId(null);
+                                }
+                              }}
+                              className="flex-1 rounded border border-indigo-500 bg-slate-950 px-2 py-0.5 text-xs text-white focus:outline-none"
+                              autoFocus
+                            />
+                            <button
+                              onClick={() => handleCommitRename(item.id)}
+                              className="rounded bg-indigo-500 px-2 py-0.5 text-[11px] font-semibold text-white"
+                            >
+                              Save
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="truncate text-xs font-semibold text-white">{item.title}</span>
+                            {savedScope === "all" && (
+                              <span className="rounded border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 text-[10px] text-indigo-200">
+                                {item.factory_name || item.factory_id}
+                              </span>
+                            )}
+                            <span className="text-[10px] text-slate-400">
+                              {item.message_count} msgs · {formatShortDate(item.updated_at || item.created_at)}
+                            </span>
+                          </div>
+                        )}
+                        <div className="mt-1 line-clamp-2 text-[11px] text-slate-400">{item.summary_preview}</div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <button
+                          onClick={() => handleRestoreSaved(item)}
+                          title="Load into active chat and continue"
+                          className="inline-flex items-center gap-1 rounded-md bg-indigo-500/20 px-2 py-1 text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/35"
+                        >
+                          <MessageSquare className="h-3 w-3" />
+                          Continue
+                        </button>
+                        <button
+                          onClick={() => setExpandedSavedId(isExpanded ? null : item.id)}
+                          title="Preview transcript"
+                          className="inline-flex items-center gap-0.5 rounded-md border border-slate-700 px-1.5 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        >
+                          {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                          View
+                        </button>
+                        <button
+                          onClick={() => {
+                            downloadDiscussionMarkdown(
+                              item.title,
+                              item.factory_name || item.factory_id,
+                              item.topic,
+                              item.messages,
+                              item.updated_at || item.created_at
+                            );
+                            flashNotice("Exported Markdown");
+                          }}
+                          title="Download as Markdown"
+                          className="rounded-md border border-slate-700 p-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+                        >
+                          <Download className="h-3 w-3" />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setEditingId(item.id);
+                            setEditingTitle(item.title);
+                          }}
+                          title="Rename discussion"
+                          className="rounded-md border border-slate-700 p-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+                        >
+                          <Pencil className="h-3 w-3" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteSaved(item.id)}
+                          title="Delete saved discussion"
+                          className="rounded-md border border-slate-700 p-1 text-slate-400 hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-200"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="mt-2.5 max-h-56 space-y-2 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/80 p-2.5">
+                        {item.messages.map((msg, mIdx) => (
+                          <div key={mIdx} className="text-xs">
+                            <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                              {msg.role === "user" ? "You" : `CogWorks Tutor${msg.model_used ? ` · ${msg.model_used}` : ""}`}
+                            </div>
+                            {msg.role === "assistant" ? (
+                              <RichTutorText content={msg.content} conceptFactoryId={item.factory_id} />
+                            ) : (
+                              <div className="whitespace-pre-wrap text-indigo-100">{msg.content}</div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="mb-3 flex flex-wrap gap-1.5">
         {promptCfg.chips.map((chip) => (

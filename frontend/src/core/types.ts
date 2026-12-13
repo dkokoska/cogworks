@@ -92,6 +92,20 @@ export interface TutorChatMessage {
   created_at?: string | null;
 }
 
+export interface SavedTutorDiscussion {
+  id: number;
+  factory_id: string;
+  factory_name?: string;
+  context_key: string;
+  title: string;
+  topic: string;
+  summary_preview: string;
+  message_count: number;
+  messages: TutorChatMessage[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
 export interface RubricGradeResult {
   score: number;
   verdict: string;

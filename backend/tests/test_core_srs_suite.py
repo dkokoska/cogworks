@@ -282,3 +282,119 @@ def test_concept_bridge_endpoint_and_validation(monkeypatch):
         unknown = client.post("/api/ai/concept-bridge", json={"factory_a": "music", "factory_b": "not_a_factory"})
         assert unknown.status_code == 404
 
+
+def test_saved_tutor_discussions_crud_and_restore():
+    with TestClient(app) as client:
+        # Empty save without active messages returns 400
+        client.delete("/api/ai/tutor/history?factory_id=religion&context_key=general")
+        empty_resp = client.post(
+            "/api/ai/tutor/saved",
+            json={"factory_id": "religion", "context_key": "general", "title": "Empty"},
+        )
+        assert empty_resp.status_code == 400
+
+        # Save explicit messages for religion (explicit title) and orgo (auto-derived title)
+        rel_save = client.post(
+            "/api/ai/tutor/saved",
+            json={
+                "factory_id": "religion",
+                "context_key": "general",
+                "title": "Euthyphro & Metaethics Debate",
+                "topic": "Philosophy of Religion",
+                "messages": [
+                    {"role": "user", "content": "How does Divine Command Theory respond to Euthyphro?"},
+                    {
+                        "role": "assistant",
+                        "content": "Thomistic natural law grounds goodness in God's unchanging nature rather than arbitrary will.",
+                        "model_used": "test-model",
+                    },
+                ],
+            },
+        )
+        assert rel_save.status_code == 200
+        rel_doc = rel_save.json()
+        assert rel_doc["factory_id"] == "religion"
+        assert rel_doc["title"] == "Euthyphro & Metaethics Debate"
+        assert rel_doc["message_count"] == 2
+        rel_id = rel_doc["id"]
+
+        orgo_save = client.post(
+            "/api/ai/tutor/saved",
+            json={
+                "factory_id": "orgo",
+                "context_key": "general",
+                "topic": "SN2 Stereochemistry",
+                "messages": [
+                    {"role": "user", "content": "Why does SN2 invert stereochemistry cleanly?"},
+                    {"role": "assistant", "content": "Backside attack at 180 degrees flips the umbrella.", "model_used": "test-model"},
+                ],
+            },
+        )
+        assert orgo_save.status_code == 200
+        orgo_doc = orgo_save.json()
+        assert orgo_doc["title"] == "Why does SN2 invert stereochemistry cleanly?"
+        orgo_id = orgo_doc["id"]
+
+        # List scoped by factory_id vs all factories vs search query
+        rel_only = client.get("/api/ai/tutor/saved?factory_id=religion").json()["discussions"]
+        assert len(rel_only) == 1 and rel_only[0]["id"] == rel_id
+
+        all_saved = client.get("/api/ai/tutor/saved").json()["discussions"]
+        assert {d["id"] for d in all_saved} >= {rel_id, orgo_id}
+
+        search_hit = client.get("/api/ai/tutor/saved?q=thomistic").json()["discussions"]
+        assert len(search_hit) == 1 and search_hit[0]["id"] == rel_id
+
+        # Update in place via discussion_id without duplicating
+        updated_save = client.post(
+            "/api/ai/tutor/saved",
+            json={
+                "factory_id": "religion",
+                "context_key": "general",
+                "discussion_id": rel_id,
+                "title": "Euthyphro & Thomistic Natural Law",
+                "topic": "Philosophy of Religion",
+                "messages": [
+                    {"role": "user", "content": "How does Divine Command Theory respond to Euthyphro?"},
+                    {"role": "assistant", "content": "Thomistic natural law grounds goodness in God's nature.", "model_used": "test-model"},
+                    {"role": "user", "content": "Does that constrain divine omnipotence?"},
+                    {"role": "assistant", "content": "Not as an external limit—goodness is identical to divine rationality.", "model_used": "test-model"},
+                ],
+            },
+        )
+        assert updated_save.status_code == 200
+        assert updated_save.json()["id"] == rel_id
+        assert updated_save.json()["message_count"] == 4
+        assert len(client.get("/api/ai/tutor/saved?factory_id=religion").json()["discussions"]) == 1
+
+        # Rename
+        renamed = client.patch(
+            f"/api/ai/tutor/saved/{rel_id}",
+            json={"title": "Euthyphro Fork & Natural Law"},
+        )
+        assert renamed.status_code == 200
+        assert renamed.json()["title"] == "Euthyphro Fork & Natural Law"
+
+        # Clear active history and restore from saved discussion
+        client.delete("/api/ai/tutor/history?factory_id=religion&context_key=general")
+        assert client.get("/api/ai/tutor/history?factory_id=religion&context_key=general").json()["messages"] == []
+
+        restored = client.post(
+            f"/api/ai/tutor/saved/{rel_id}/restore",
+            json={"factory_id": "religion", "context_key": "general"},
+        )
+        assert restored.status_code == 200
+        assert len(restored.json()["messages"]) == 4
+
+        active_hist = client.get("/api/ai/tutor/history?factory_id=religion&context_key=general").json()["messages"]
+        assert len(active_hist) == 4
+        assert active_hist[2]["content"] == "Does that constrain divine omnipotence?"
+
+        # Delete & 404 checks
+        del_resp = client.delete(f"/api/ai/tutor/saved/{rel_id}")
+        assert del_resp.status_code == 200
+        assert client.delete(f"/api/ai/tutor/saved/{rel_id}").status_code == 404
+        assert client.get("/api/ai/tutor/saved?factory_id=religion").json()["discussions"] == []
+        client.delete(f"/api/ai/tutor/saved/{orgo_id}")
+
+

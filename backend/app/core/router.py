@@ -27,7 +27,7 @@ from app.core.ai_engine import (
     update_ai_config,
 )
 from app.core.math_solver import MAX_FORMULA_LEN, analyze_formula
-from app.core.models import CodexNote, DrillAttempt, LabProgress, SrsCard, TutorMessage
+from app.core.models import CodexNote, DrillAttempt, LabProgress, SavedTutorDiscussion, SrsCard, TutorMessage
 from app.core.portable_export import (
     build_live_portable_seed,
     inject_live_seed_into_html,
@@ -80,6 +80,31 @@ class TutorAskRequest(BaseModel):
     context_text: str = ""
     message: str
     reveal_answer: bool = False
+
+
+class TutorMessageSnapshot(BaseModel):
+    role: str
+    content: str
+    model_used: str = ""
+    created_at: Optional[str] = None
+
+
+class SaveTutorDiscussionRequest(BaseModel):
+    factory_id: str = "orgo"
+    context_key: str = "general"
+    title: str = ""
+    topic: str = ""
+    messages: Optional[list[TutorMessageSnapshot]] = None
+    discussion_id: Optional[int] = None
+
+
+class UpdateSavedTutorDiscussionRequest(BaseModel):
+    title: str
+
+
+class RestoreTutorDiscussionRequest(BaseModel):
+    factory_id: Optional[str] = None
+    context_key: Optional[str] = None
 
 
 class GradeAnswerRequest(BaseModel):
@@ -488,6 +513,226 @@ def ask_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
         "reply": reply,
         "model_used": model_used,
     }
+
+
+def _serialize_saved_discussion(row: SavedTutorDiscussion) -> dict[str, Any]:
+    try:
+        parsed = json.loads(row.messages_json or "[]")
+        messages = parsed if isinstance(parsed, list) else []
+    except Exception:
+        messages = []
+    spec = FACTORIES_BY_ID.get(row.factory_id)
+    return {
+        "id": row.id,
+        "factory_id": row.factory_id,
+        "factory_name": spec.name if spec else row.factory_id,
+        "context_key": row.context_key,
+        "title": row.title,
+        "topic": row.topic,
+        "summary_preview": row.summary_preview,
+        "message_count": row.message_count,
+        "messages": messages,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+    }
+
+
+@router.get("/ai/tutor/saved")
+def list_saved_tutor_discussions(
+    factory_id: Optional[str] = Query(default=None),
+    q: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    stmt = select(SavedTutorDiscussion)
+    if factory_id:
+        stmt = stmt.where(SavedTutorDiscussion.factory_id == factory_id)
+    rows = db.scalars(
+        stmt.order_by(SavedTutorDiscussion.updated_at.desc(), SavedTutorDiscussion.id.desc())
+    ).all()
+    if q and q.strip():
+        needle = q.strip().lower()
+        rows = [
+            r
+            for r in rows
+            if needle in (r.title or "").lower()
+            or needle in (r.topic or "").lower()
+            or needle in (r.summary_preview or "").lower()
+            or needle in (r.messages_json or "").lower()
+        ]
+    return {"discussions": [_serialize_saved_discussion(r) for r in rows]}
+
+
+@router.post("/ai/tutor/saved")
+def save_tutor_discussion(payload: SaveTutorDiscussionRequest, db: Session = Depends(get_db)):
+    raw_messages: list[dict[str, Any]] = []
+    if payload.messages:
+        for m in payload.messages:
+            role = (m.role or "").strip().lower()
+            content = (m.content or "").strip()
+            if role in {"user", "assistant"} and content:
+                raw_messages.append(
+                    {
+                        "role": role,
+                        "content": content,
+                        "model_used": (m.model_used or "").strip(),
+                        "created_at": m.created_at,
+                    }
+                )
+    else:
+        active_rows = db.scalars(
+            select(TutorMessage)
+            .where(TutorMessage.factory_id == payload.factory_id)
+            .where(TutorMessage.context_key == payload.context_key)
+            .order_by(TutorMessage.id.asc())
+        ).all()
+        for m in active_rows:
+            role = (m.role or "").strip().lower()
+            content = (m.content or "").strip()
+            if role in {"user", "assistant"} and content:
+                raw_messages.append(
+                    {
+                        "role": role,
+                        "content": content,
+                        "model_used": m.model_used or "",
+                        "created_at": m.created_at.isoformat() if m.created_at else None,
+                    }
+                )
+
+    if not raw_messages:
+        raise HTTPException(status_code=400, detail="No tutor messages to save yet.")
+
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+    topic_clean = (payload.topic or "").strip() or factory_name
+
+    title_clean = (payload.title or "").strip()[:200]
+    if not title_clean:
+        first_user = next((m["content"] for m in raw_messages if m["role"] == "user"), "")
+        first_line = " ".join(first_user.split()).strip()
+        if first_line:
+            title_clean = (first_line[:69] + "...") if len(first_line) > 72 else first_line
+        elif topic_clean:
+            title_clean = topic_clean[:200]
+        else:
+            title_clean = f"{factory_name} Discussion"[:200]
+
+    preview_source = next(
+        (m["content"] for m in raw_messages if m["role"] == "assistant"),
+        raw_messages[0]["content"],
+    )
+    collapsed = " ".join(preview_source.split()).strip()
+    summary_preview = (collapsed[:217] + "...") if len(collapsed) > 220 else collapsed
+
+    now = datetime.now(timezone.utc)
+    if payload.discussion_id is not None:
+        row = db.get(SavedTutorDiscussion, payload.discussion_id)
+        if not row:
+            raise HTTPException(status_code=404, detail="Saved discussion not found.")
+        row.title = title_clean
+        row.topic = topic_clean[:200]
+        row.summary_preview = summary_preview
+        row.messages_json = json.dumps(raw_messages)
+        row.message_count = len(raw_messages)
+        row.updated_at = now
+    else:
+        row = SavedTutorDiscussion(
+            factory_id=payload.factory_id,
+            context_key=payload.context_key,
+            title=title_clean,
+            topic=topic_clean[:200],
+            summary_preview=summary_preview,
+            messages_json=json.dumps(raw_messages),
+            message_count=len(raw_messages),
+            created_at=now,
+            updated_at=now,
+        )
+        db.add(row)
+
+    db.commit()
+    db.refresh(row)
+    return _serialize_saved_discussion(row)
+
+
+@router.patch("/ai/tutor/saved/{discussion_id}")
+def rename_saved_tutor_discussion(
+    discussion_id: int,
+    payload: UpdateSavedTutorDiscussionRequest,
+    db: Session = Depends(get_db),
+):
+    row = db.get(SavedTutorDiscussion, discussion_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Saved discussion not found.")
+    title_clean = (payload.title or "").strip()[:200]
+    if not title_clean:
+        raise HTTPException(status_code=400, detail="Discussion title cannot be empty.")
+    row.title = title_clean
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return _serialize_saved_discussion(row)
+
+
+@router.post("/ai/tutor/saved/{discussion_id}/restore")
+def restore_saved_tutor_discussion(
+    discussion_id: int,
+    payload: RestoreTutorDiscussionRequest = RestoreTutorDiscussionRequest(),
+    db: Session = Depends(get_db),
+):
+    row = db.get(SavedTutorDiscussion, discussion_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Saved discussion not found.")
+    serialized = _serialize_saved_discussion(row)
+    target_factory_id = (payload.factory_id or row.factory_id).strip() or row.factory_id
+    target_context_key = (payload.context_key or row.context_key).strip() or row.context_key
+
+    db.execute(
+        delete(TutorMessage)
+        .where(TutorMessage.factory_id == target_factory_id)
+        .where(TutorMessage.context_key == target_context_key)
+    )
+    restored_rows: list[TutorMessage] = []
+    for m in serialized["messages"]:
+        role = str(m.get("role", "")).strip().lower()
+        content = str(m.get("content", "")).strip()
+        if role not in {"user", "assistant"} or not content:
+            continue
+        msg_row = TutorMessage(
+            factory_id=target_factory_id,
+            context_key=target_context_key,
+            role=role,
+            content=content,
+            model_used=str(m.get("model_used", "")),
+        )
+        db.add(msg_row)
+        restored_rows.append(msg_row)
+    db.commit()
+    for r in restored_rows:
+        db.refresh(r)
+
+    return {
+        "status": "restored",
+        "discussion": serialized,
+        "messages": [
+            {
+                "id": r.id,
+                "role": r.role,
+                "content": r.content,
+                "model_used": r.model_used,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in restored_rows
+        ],
+    }
+
+
+@router.delete("/ai/tutor/saved/{discussion_id}")
+def delete_saved_tutor_discussion(discussion_id: int, db: Session = Depends(get_db)):
+    row = db.get(SavedTutorDiscussion, discussion_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Saved discussion not found.")
+    db.delete(row)
+    db.commit()
+    return {"status": "deleted", "id": discussion_id}
 
 
 @router.post("/ai/grade-answer")

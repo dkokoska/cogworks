@@ -83,6 +83,7 @@ import type {
   RiemannPrimeResponse,
   RiemannZetaResponse,
   RubricGradeResult,
+  SavedTutorDiscussion,
   SneSimulationResult,
   SrsCard,
   SrsSummary,
@@ -99,6 +100,7 @@ interface OfflineState {
   lab_steps: Record<string, boolean>;
   drills: { id: number; factory_id: string; drill_type: string; topic: string; prompt: string; user_answer: string; score: number; created_at: string }[];
   tutor_history: Record<string, TutorChatMessage[]>;
+  saved_tutor_discussions?: SavedTutorDiscussion[];
   inkwell_rubrics: InkwellRubric[];
   inkwell_assignments: InkwellAssignment[];
   inkwell_submissions: InkwellSubmission[];
@@ -199,6 +201,7 @@ function loadState(): OfflineState {
     lab_steps: liveSeed?.lab_progress ? { ...liveSeed.lab_progress } : {},
     drills: liveSeed?.drill_attempts ? [...liveSeed.drill_attempts] : [],
     tutor_history: {},
+    saved_tutor_discussions: [],
     inkwell_rubrics: [...(embedded.inkwell?.builtin_rubrics || [])],
     inkwell_assignments: [],
     inkwell_submissions: [],
@@ -1729,6 +1732,111 @@ export const offlineStore = {
   },
   getTutorHistory(contextKey: string): TutorChatMessage[] { return loadState().tutor_history[contextKey] || []; },
   clearTutorHistory(contextKey: string) { const s = loadState(); delete s.tutor_history[contextKey]; saveState(s); },
+  listSavedTutorDiscussionsOffline(factoryId?: string, q?: string): SavedTutorDiscussion[] {
+    let list = [...(loadState().saved_tutor_discussions || [])];
+    if (factoryId) list = list.filter((d) => d.factory_id === factoryId);
+    if (q && q.trim()) {
+      const needle = q.trim().toLowerCase();
+      list = list.filter(
+        (d) =>
+          d.title.toLowerCase().includes(needle) ||
+          d.topic.toLowerCase().includes(needle) ||
+          d.summary_preview.toLowerCase().includes(needle) ||
+          d.messages.some((m) => m.content.toLowerCase().includes(needle))
+      );
+    }
+    return list.sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || "") || b.id - a.id);
+  },
+  saveTutorDiscussionOffline(payload: {
+    factory_id: string;
+    context_key: string;
+    title?: string;
+    topic?: string;
+    messages?: TutorChatMessage[];
+    discussion_id?: number | null;
+  }): SavedTutorDiscussion {
+    const state = loadState();
+    const list = state.saved_tutor_discussions || [];
+    const msgs = (payload.messages && payload.messages.length ? payload.messages : state.tutor_history[payload.context_key] || []).filter(
+      (m) => (m.role === "user" || m.role === "assistant") && m.content.trim()
+    );
+    if (msgs.length === 0) throw new Error("No tutor messages to save yet.");
+    const fMeta = embedded.factories.find((f) => f.id === payload.factory_id);
+    const factoryName = fMeta?.name || payload.factory_id;
+    const topicClean = (payload.topic || "").trim() || factoryName;
+    const firstUser = msgs.find((m) => m.role === "user")?.content || "";
+    const firstLine = firstUser.replace(/\s+/g, " ").trim();
+    const titleClean =
+      (payload.title || "").trim().slice(0, 200) ||
+      (firstLine ? (firstLine.length > 72 ? `${firstLine.slice(0, 69)}...` : firstLine) : topicClean || `${factoryName} Discussion`);
+    const previewRaw = (msgs.find((m) => m.role === "assistant")?.content || msgs[0].content).replace(/\s+/g, " ").trim();
+    const summaryPreview = previewRaw.length > 220 ? `${previewRaw.slice(0, 217)}...` : previewRaw;
+    const nowIso = new Date().toISOString();
+    if (payload.discussion_id != null) {
+      const idx = list.findIndex((d) => d.id === payload.discussion_id);
+      if (idx < 0) throw new Error("Saved discussion not found.");
+      const updated: SavedTutorDiscussion = {
+        ...list[idx],
+        title: titleClean,
+        topic: topicClean,
+        summary_preview: summaryPreview,
+        message_count: msgs.length,
+        messages: msgs.map((m) => ({ ...m })),
+        updated_at: nowIso,
+      };
+      list[idx] = updated;
+      state.saved_tutor_discussions = list;
+      saveState(state);
+      return updated;
+    }
+    const created: SavedTutorDiscussion = {
+      id: Date.now(),
+      factory_id: payload.factory_id,
+      factory_name: factoryName,
+      context_key: payload.context_key,
+      title: titleClean,
+      topic: topicClean,
+      summary_preview: summaryPreview,
+      message_count: msgs.length,
+      messages: msgs.map((m) => ({ ...m })),
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+    state.saved_tutor_discussions = [created, ...list];
+    saveState(state);
+    return created;
+  },
+  renameSavedTutorDiscussionOffline(discussionId: number, title: string): SavedTutorDiscussion {
+    const state = loadState();
+    const list = state.saved_tutor_discussions || [];
+    const idx = list.findIndex((d) => d.id === discussionId);
+    if (idx < 0) throw new Error("Saved discussion not found.");
+    const clean = title.trim().slice(0, 200);
+    if (!clean) throw new Error("Discussion title cannot be empty.");
+    list[idx] = { ...list[idx], title: clean, updated_at: new Date().toISOString() };
+    state.saved_tutor_discussions = list;
+    saveState(state);
+    return list[idx];
+  },
+  restoreSavedTutorDiscussionOffline(
+    discussionId: number,
+    _factoryId?: string,
+    contextKey?: string
+  ): { status: string; discussion: SavedTutorDiscussion; messages: TutorChatMessage[] } {
+    const state = loadState();
+    const item = (state.saved_tutor_discussions || []).find((d) => d.id === discussionId);
+    if (!item) throw new Error("Saved discussion not found.");
+    const targetKey = contextKey || item.context_key;
+    const restored = item.messages.map((m) => ({ ...m }));
+    state.tutor_history[targetKey] = restored;
+    saveState(state);
+    return { status: "restored", discussion: item, messages: restored };
+  },
+  deleteSavedTutorDiscussionOffline(discussionId: number): void {
+    const state = loadState();
+    state.saved_tutor_discussions = (state.saved_tutor_discussions || []).filter((d) => d.id !== discussionId);
+    saveState(state);
+  },
   generateDrillOffline(unitTitle: string, topic: string): CustomDrillQuestion {
     return { unit_title: unitTitle, topic, question: `[${topic}] Core conceptual check in ${unitTitle}: what invariant controls stability/outcome here?`, options: ["Fundamental boundary/invariant match", "Arbitrary external constant", "Unrelated naming label", "Reverse polarity swap"], correct_index: 0, explanation: "Always trace the governing physical/logical boundary condition first.", hint: "Check first principles.", model_used: "offline-portable" };
   },

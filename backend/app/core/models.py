@@ -114,6 +114,23 @@ class TutorMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class SavedTutorDiscussion(Base):
+    """Saved snapshots of Socratic AI tutor discussions across factories."""
+
+    __tablename__ = "saved_tutor_discussions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    factory_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    context_key: Mapped[str] = mapped_column(String(120), index=True, default="general", nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    topic: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    summary_preview: Mapped[str] = mapped_column(String(320), default="", nullable=False)
+    messages_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    message_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
 class CodexNote(Base):
     """Persistent learner-generated Deep Dives & Distilled Material sections attached to Codex chapters."""
 
