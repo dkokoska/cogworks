@@ -1,4 +1,4 @@
-"""Tests for Comparative Religion & World Traditions factory (CogWorks v2.6.0)."""
+"""Tests for Comparative Religion & World Traditions factory (CogWorks v2.6.0 Deep & Wide)."""
 
 from __future__ import annotations
 
@@ -29,32 +29,47 @@ def test_religion_curriculum_and_suite_parity():
         assert len(curr["labs"]) == 6
         assert len(curr["quiz_questions"]) == 10
         assert len(curr["rubric_challenges"]) == 4
-        assert len(curr["atlas"]["traditions"]) == 9
-        assert len(curr["atlas"]["thinkers"]) == 10
+        assert len(curr["atlas"]["traditions"]) == 15
+        assert len(curr["atlas"]["thinkers"]) == 16
+        assert len(curr["atlas"]["philosophy_of_religion"]) == 6
+        assert len(curr["atlas"]["library"]) >= 12
         assert len(curr["atlas"]["mechanisms"]) == 8
         assert len(curr["glossary"]) == 20
+
+        for tr in curr["atlas"]["traditions"]:
+            assert len(tr["reading_ladder"]) == 3
+            assert len(tr["influencers"]) >= 2
 
 
 def test_religion_engines_quiz_and_playbook():
     with TestClient(app) as client:
         lin = client.post(
             "/api/factories/religion/analyze/lineage",
-            json={"era_year": 1700, "focus_trunk": "all"},
+            json={"era_year": 2026, "focus_trunk": "all"},
         )
         assert lin.status_code == 200
         l_body = lin.json()
-        assert l_body["active_branch_count"] >= 10
+        assert l_body["active_branch_count"] >= 15
         assert l_body["active_event"] is not None
 
         fw = client.post(
             "/api/factories/religion/analyze/framework",
-            json={"tradition_ids": ["judaism", "buddhism", "stoic_secular"], "dilemma_id": "first_cause"},
+            json={"tradition_ids": ["stoicism", "humanism", "effective_altruism"], "dilemma_id": "wealth_and_interest"},
         )
         assert fw.status_code == 200
         f_body = fw.json()
         assert len(f_body["compared"]) == 3
-        assert "Aquinas" in f_body["dilemma"]["thinker_a"]
-        assert "Nāgārjuna" in f_body["dilemma"]["thinker_b"]
+        assert len(f_body["all_traditions"]) == 11
+        ea_entry = next(x for x in f_body["compared"] if x["id"] == "effective_altruism")
+        assert "10%" in ea_entry["dilemma_axiom"]
+
+        # Backward compatibility alias for stoic_secular
+        alias_fw = client.post(
+            "/api/factories/religion/analyze/framework",
+            json={"tradition_ids": ["judaism", "buddhism", "stoic_secular"], "dilemma_id": "first_cause"},
+        )
+        assert alias_fw.status_code == 200
+        assert any(c["id"] == "stoicism" for c in alias_fw.json()["compared"])
 
         mt_sync = client.post(
             "/api/factories/religion/analyze/mindtech",
@@ -81,7 +96,7 @@ def test_religion_engines_quiz_and_playbook():
 
         pb = client.get("/api/suite/factories/religion/playbook")
         assert pb.status_code == 200
-        assert "Comparative Religion" in pb.text
+        assert "Philosophy of Religion" in pb.text
 
     assert len(RELIGION_SRS_CARDS) == 24
     doc = render_religion_playbook_html()

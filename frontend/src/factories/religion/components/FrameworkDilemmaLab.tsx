@@ -15,7 +15,7 @@ const AXIS_LABELS: { key: keyof ReligionFrameworkResult["compared"][number]["axe
 
 export function FrameworkDilemmaLab({
   initialDilemmaId = "first_cause",
-  initialTraditions = ["judaism", "buddhism", "stoic_secular"],
+  initialTraditions = ["judaism", "buddhism", "effective_altruism"],
   onAskTutor,
 }: {
   initialDilemmaId?: string;
@@ -143,7 +143,7 @@ export function FrameworkDilemmaLab({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
             <Scale className="h-4 w-4" />
-            <span>Global 8+1 Matrix · Pick up to 3 Traditions to Overlay</span>
+            <span>Global 11-Worldview Matrix · Pick up to 3 to Overlay</span>
           </div>
           <div className="inline-flex rounded-xl border border-slate-800 bg-slate-950 p-1 text-[11px]">
             {(

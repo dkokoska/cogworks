@@ -1423,9 +1423,9 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     id: "religion-framework",
     factoryId: "religion",
     tab: "framework-lab",
-    title: "Aquinas vs. Nāgārjuna + 6-Axis Matrix",
+    title: "Aquinas vs. Nāgārjuna + 11-Worldview Matrix",
     accent: "#818cf8",
-    beats: [{ id: "re-2", badge: "Step 1 · Dialectical Clash", headline: "Compare Judaism, Buddhism & Secular Humanism across 6 structural axes—then read Aquinas & Nāgārjuna collide on First Cause!", bubble: "Contrasting axioms make opposing conclusions completely rational inside each system.", takeaway: "Steelman every worldview's strongest deduction before judging.", durationMs: 3600, action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "stoic_secular"] } }],
+    beats: [{ id: "re-2", badge: "Step 1 · Dialectical Clash", headline: "Compare Judaism, Buddhism & Effective Altruism across 6 structural axes—then read Aquinas & Nāgārjuna collide on First Cause!", bubble: "Contrasting axioms make opposing conclusions completely rational inside each system.", takeaway: "Steelman every worldview's strongest deduction before judging.", durationMs: 3600, action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "effective_altruism"] } }],
   },
   "religion-mindtech": {
     id: "religion-mindtech",

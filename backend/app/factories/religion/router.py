@@ -35,7 +35,7 @@ class LineageRequest(BaseModel):
 
 
 class FrameworkRequest(BaseModel):
-    tradition_ids: list[str] = ["judaism", "buddhism", "stoic_secular"]
+    tradition_ids: list[str] = ["judaism", "buddhism", "effective_altruism"]
     dilemma_id: str = "first_cause"
 
 

@@ -2258,6 +2258,45 @@ export interface ReligionLabAction {
   tutorPrompt?: string;
 }
 
+export interface ReligionInfluencer {
+  name: string;
+  era: string;
+  role: string;
+}
+
+export interface ReligionBookEntry {
+  tier: string;
+  title: string;
+  author: string;
+  year: string;
+  difficulty: string;
+  why_changed_field: string;
+}
+
+export interface ReligionLibraryBook {
+  title: string;
+  author: string;
+  year: string;
+  scope: string;
+  tier: string;
+  difficulty: string;
+  why_changed_field: string;
+}
+
+export interface ReligionPhilosophyArena {
+  id: string;
+  title: string;
+  core_formulation: string;
+  pro_label: string;
+  pro_case: string;
+  pro_thinkers: string;
+  con_label: string;
+  con_case: string;
+  con_thinkers: string;
+  credence_pivot: string;
+  key_books: string;
+}
+
 export interface ReligionCurriculum {
   factory_id: string;
   units: LoreUnit[];
@@ -2273,8 +2312,21 @@ export interface ReligionCurriculum {
   quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
   rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
   atlas: {
-    traditions: { id: string; name: string; family: string; branches: string; core_text: string; goal: string; axiom: string }[];
+    traditions: {
+      id: string;
+      name: string;
+      family: string;
+      branches: string;
+      core_text: string;
+      goal: string;
+      axiom: string;
+      interactive?: boolean;
+      influencers?: ReligionInfluencer[];
+      reading_ladder?: ReligionBookEntry[];
+    }[];
     thinkers: { name: string; tradition: string; thesis: string; counter: string }[];
+    library: ReligionLibraryBook[];
+    philosophy_of_religion: ReligionPhilosophyArena[];
     mechanisms: { name: string; formula: string; role: string }[];
   };
   glossary: { term: string; category: string; intuition: string }[];

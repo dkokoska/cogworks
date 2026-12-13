@@ -18,6 +18,7 @@ import { RELIGION_CODEX_CHAPTERS } from "./codexData";
 import { FrameworkDilemmaLab } from "./components/FrameworkDilemmaLab";
 import { LineageSchismLab } from "./components/LineageSchismLab";
 import { MindTechPresetState, MindTechSynchronyLab } from "./components/MindTechSynchronyLab";
+import { BooksAndInfluencersPanel, PhilosophyOfReligionPanel, WorldviewsAtlasPanel } from "./components/ReligionAtlasPanels";
 
 type ReligionTab = "overview" | "codex" | "labs" | "lineage-lab" | "framework-lab" | "mindtech-lab" | "drills" | "atlas";
 const VALID_TABS: ReligionTab[] = ["overview", "codex", "labs", "lineage-lab", "framework-lab", "mindtech-lab", "drills", "atlas"];
@@ -82,7 +83,7 @@ export function ReligionFactoryApp({
   const [eraYear, setEraYear] = useState<number>(1750);
   const [focusTrunk, setFocusTrunk] = useState<string>("all");
   const [dilemmaId, setDilemmaId] = useState<string>("first_cause");
-  const [traditions, setTraditions] = useState<string[]>(["judaism", "buddhism", "stoic_secular"]);
+  const [traditions, setTraditions] = useState<string[]>(["judaism", "buddhism", "effective_altruism"]);
   const [mindtechPreset, setMindtechPreset] = useState<MindTechPresetState | undefined>(undefined);
   const [tutorTopic, setTutorTopic] = useState("Comparative Religion & Dialectical Philosophy");
   const [pendingPrompt, setPendingPrompt] = useState("");
@@ -185,33 +186,60 @@ export function ReligionFactoryApp({
     return [
       {
         id: "traditions",
-        label: "8+1 Global Matrix",
+        label: `11+4 Worldviews (${curriculum.atlas.traditions.length})`,
         render: () => (
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-xs">
-            {curriculum.atlas.traditions.map((tr) => (
-              <div key={tr.id} className="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1">
-                <div className="flex justify-between gap-2 font-bold text-white">
-                  <span>{tr.name}</span>
-                  <span className="text-[10px] uppercase tracking-wide text-amber-300">{tr.family}</span>
-                </div>
-                <div className="text-[11px] text-slate-400">Branches: {tr.branches}</div>
-                <div className="text-[11px] text-cyan-200">Canon: {tr.core_text}</div>
-                <div className="text-slate-300">{tr.axiom}</div>
-              </div>
-            ))}
-          </div>
+          <WorldviewsAtlasPanel
+            traditions={curriculum.atlas.traditions}
+            onNavigate={handleNavigate}
+            onAskTutor={handleAskTutor}
+          />
+        ),
+      },
+      {
+        id: "philosophy",
+        label: `Philosophy of Religion (${curriculum.atlas.philosophy_of_religion?.length || 6})`,
+        render: () => (
+          <PhilosophyOfReligionPanel
+            arenas={curriculum.atlas.philosophy_of_religion || []}
+            onAskTutor={handleAskTutor}
+          />
+        ),
+      },
+      {
+        id: "library",
+        label: "Books & Influencers",
+        render: () => (
+          <BooksAndInfluencersPanel
+            traditions={curriculum.atlas.traditions}
+            library={curriculum.atlas.library || []}
+            onAskTutor={handleAskTutor}
+          />
         ),
       },
       {
         id: "thinkers",
-        label: "Dialectical Thinkers",
+        label: `Dialectical Thinkers (${curriculum.atlas.thinkers.length})`,
         render: () => (
           <div className="space-y-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-xs">
             {curriculum.atlas.thinkers.map((th) => (
-              <div key={th.name} className="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1">
-                <div className="flex flex-wrap justify-between gap-2 font-bold text-white">
+              <div key={th.name} className="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-white">
                   <span>{th.name}</span>
-                  <span className="text-[11px] text-amber-300">{th.tradition}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] text-amber-300">{th.tradition}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleAskTutor(
+                          th.name,
+                          `Challenge ${th.name} directly in dialogue: state their strongest deduction ("${th.thesis}"), then press them with their sharpest critique ("${th.counter}").`
+                        )
+                      }
+                      className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-500/20"
+                    >
+                      Challenge in Tutor
+                    </button>
+                  </div>
                 </div>
                 <div className="text-slate-200"><span className="font-semibold text-emerald-300">Thesis: </span>{th.thesis}</div>
                 <div className="text-slate-400"><span className="font-semibold text-rose-300">Counter: </span>{th.counter}</div>
@@ -236,7 +264,7 @@ export function ReligionFactoryApp({
         ),
       },
     ];
-  }, [curriculum]);
+  }, [curriculum, handleNavigate, handleAskTutor]);
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100">
@@ -282,7 +310,7 @@ export function ReligionFactoryApp({
             {activeTab === "overview" && (
               <LoreExploreMapTab
                 accentColor={accent}
-                eyebrow="Core Ideas & Culture · 8+1 Global Matrix & Dialectics"
+                eyebrow="Core Ideas & Culture · 11+4 Matrix & Philosophy of Religion"
                 headline="Examine World Religions Through Phylogeny, Logic, Costly Signaling & Mind-Tech"
                 description="Contrast Aquinas, Nāgārjuna, Maimonides, Al-Ghazālī & Hume head-to-head while testing Vedic oral checksums, Free-Rider rituals, and 0.1 Hz contemplative dynamics."
                 exploredCount={exploredCount}
