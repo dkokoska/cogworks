@@ -30,12 +30,14 @@ const DOMAIN_GROUPS: { title: string; wing: "wield" | "lore"; ids: string[] }[] 
   { title: "Wield · Research", wing: "wield", ids: ["deepdive", "distiller"] },
   { title: "Wield · Solve & Decide", wing: "wield", ids: ["mathlab", "decision"] },
   { title: "Wield · Craft & Mastery", wing: "wield", ids: ["feynman", "inkwell", "cissp"] },
-  { title: "Lore · Foundations", wing: "lore", ids: ["algebra", "calculus", "linalg", "probstats", "networking", "systems", "algorithms"] },
-  { title: "Lore · Core Ideas & Culture", wing: "lore", ids: ["logic", "cogpsych", "economics", "rhetoric", "music", "geopolitics", "religion"] },
-  { title: "Lore · Chem & Bio", wing: "lore", ids: ["genchem", "orgo", "cellbio", "biochem", "culinary"] },
-  { title: "Lore · Physics, Space & Cyber", wing: "lore", ids: ["physics", "astro", "quantum", "cyber"] },
+  { title: "Lore · Mathematics", wing: "lore", ids: ["algebra", "calculus", "linalg", "probstats"] },
+  { title: "Lore · CS, Systems & Cyber", wing: "lore", ids: ["algorithms", "systems", "networking", "cyber"] },
   { title: "Lore · AI Stack", wing: "lore", ids: ["ml", "llm", "agents"] },
   { title: "Lore · Game Dev", wing: "lore", ids: ["gamedesign", "gameeng"] },
+  { title: "Lore · Physics & Space", wing: "lore", ids: ["physics", "astro", "quantum"] },
+  { title: "Lore · Chem & Bio", wing: "lore", ids: ["genchem", "orgo", "cellbio", "biochem", "culinary"] },
+  { title: "Lore · Philosophy & Mind", wing: "lore", ids: ["logic", "cogpsych", "religion"] },
+  { title: "Lore · Society & Arts", wing: "lore", ids: ["economics", "geopolitics", "rhetoric", "music"] },
 ];
 
 export function FactorySwitcher({

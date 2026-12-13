@@ -2,7 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { FactoryInfo } from "./types";
 
 export type HubWingFilter = "wield" | "lore" | "all";
-export type HubDomainFilter = "all" | "foundations" | "core-ideas" | "chemistry" | "physics-cyber" | "ai-stack" | "game-dev";
+export type HubDomainFilter =
+  | "all"
+  | "math"
+  | "cs-cyber"
+  | "ai-stack"
+  | "game-dev"
+  | "physics-space"
+  | "chemistry"
+  | "philosophy-mind"
+  | "society-arts";
 
 export interface HubFilterState {
   wing: HubWingFilter;
@@ -22,7 +31,28 @@ export interface RecentVisit {
 const HUB_FILTER_STORAGE_KEY = "cogworks_hub_filter_v1";
 const RECENT_VISITS_STORAGE_KEY = "cogworks_recent_visits_v1";
 const VALID_WINGS: HubWingFilter[] = ["wield", "lore", "all"];
-const VALID_DOMAINS: HubDomainFilter[] = ["all", "foundations", "core-ideas", "chemistry", "physics-cyber", "ai-stack", "game-dev"];
+const VALID_DOMAINS: HubDomainFilter[] = [
+  "all",
+  "math",
+  "cs-cyber",
+  "ai-stack",
+  "game-dev",
+  "physics-space",
+  "chemistry",
+  "philosophy-mind",
+  "society-arts",
+];
+const LEGACY_DOMAIN_MAP: Record<string, HubDomainFilter> = {
+  foundations: "math",
+  "core-ideas": "philosophy-mind",
+  "physics-cyber": "physics-space",
+};
+
+function normalizeDomain(raw: string | null | undefined): HubDomainFilter {
+  if (!raw) return "all";
+  if ((VALID_DOMAINS as string[]).includes(raw)) return raw as HubDomainFilter;
+  return LEGACY_DOMAIN_MAP[raw] || "all";
+}
 
 export function getRecentVisits(): RecentVisit[] {
   try {
@@ -63,7 +93,7 @@ export function markInternalNavigation(): void {
 
 export function buildHubHash(state?: Partial<HubFilterState>): string {
   const wing = state?.wing && VALID_WINGS.includes(state.wing) ? state.wing : "wield";
-  const domain = state?.domain && VALID_DOMAINS.includes(state.domain) ? state.domain : "all";
+  const domain = normalizeDomain(state?.domain);
   if (wing === "wield" && domain === "all") return "#/";
   const params = new URLSearchParams();
   params.set("wing", wing);
@@ -77,19 +107,19 @@ export function readHubFilter(): HubFilterState {
   if (qMatch) {
     const params = new URLSearchParams(qMatch[1]);
     const w = params.get("wing") as HubWingFilter | null;
-    const d = params.get("domain") as HubDomainFilter | null;
+    const d = params.get("domain");
     return {
       wing: w && VALID_WINGS.includes(w) ? w : "wield",
-      domain: d && VALID_DOMAINS.includes(d) ? d : "all",
+      domain: normalizeDomain(d),
     };
   }
   try {
     const raw = window.sessionStorage.getItem(HUB_FILTER_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<HubFilterState>;
+      const parsed = JSON.parse(raw) as { wing?: string; domain?: string };
       return {
-        wing: parsed.wing && VALID_WINGS.includes(parsed.wing) ? parsed.wing : "wield",
-        domain: parsed.domain && VALID_DOMAINS.includes(parsed.domain) ? parsed.domain : "all",
+        wing: parsed.wing && VALID_WINGS.includes(parsed.wing as HubWingFilter) ? (parsed.wing as HubWingFilter) : "wield",
+        domain: normalizeDomain(parsed.domain),
       };
     }
   } catch {

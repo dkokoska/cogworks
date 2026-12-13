@@ -135,12 +135,15 @@ function loadPinnedWieldIds(): string[] {
 }
 
 function getLoreDomain(id: string): Exclude<LoreDomainFilter, "all"> {
-  if (id === "linalg" || id === "probstats" || id === "networking" || id === "algebra" || id === "calculus" || id === "systems" || id === "algorithms") return "foundations";
-  if (id === "logic" || id === "cogpsych" || id === "economics" || id === "rhetoric" || id === "music" || id === "geopolitics" || id === "religion") return "core-ideas";
-  if (id === "orgo" || id === "genchem" || id === "biochem" || id === "culinary" || id === "cellbio") return "chemistry";
-  if (id === "physics" || id === "quantum" || id === "cyber" || id === "astro") return "physics-cyber";
+  if (id === "algebra" || id === "calculus" || id === "linalg" || id === "probstats") return "math";
+  if (id === "algorithms" || id === "systems" || id === "networking" || id === "cyber") return "cs-cyber";
+  if (id === "ml" || id === "llm" || id === "agents") return "ai-stack";
   if (id === "gamedesign" || id === "gameeng") return "game-dev";
-  return "ai-stack";
+  if (id === "physics" || id === "astro" || id === "quantum") return "physics-space";
+  if (id === "genchem" || id === "orgo" || id === "cellbio" || id === "biochem" || id === "culinary") return "chemistry";
+  if (id === "logic" || id === "cogpsych" || id === "religion") return "philosophy-mind";
+  if (id === "economics" || id === "geopolitics" || id === "rhetoric" || id === "music") return "society-arts";
+  return "math";
 }
 
 export function SuiteHomePage({
@@ -296,12 +299,14 @@ export function SuiteHomePage({
   const researchCount = allWield.filter((f) => getWieldCategory(f.id) === "research").length;
   const solveCount = allWield.filter((f) => getWieldCategory(f.id) === "solve").length;
   const craftCount = allWield.filter((f) => getWieldCategory(f.id) === "craft").length;
-  const foundationsCount = allLore.filter((f) => getLoreDomain(f.id) === "foundations").length;
-  const coreIdeasCount = allLore.filter((f) => getLoreDomain(f.id) === "core-ideas").length;
-  const chemCount = allLore.filter((f) => getLoreDomain(f.id) === "chemistry").length;
-  const physCyberCount = allLore.filter((f) => getLoreDomain(f.id) === "physics-cyber").length;
+  const mathCount = allLore.filter((f) => getLoreDomain(f.id) === "math").length;
+  const csCyberCount = allLore.filter((f) => getLoreDomain(f.id) === "cs-cyber").length;
   const aiStackCount = allLore.filter((f) => getLoreDomain(f.id) === "ai-stack").length;
   const gameDevCount = allLore.filter((f) => getLoreDomain(f.id) === "game-dev").length;
+  const physSpaceCount = allLore.filter((f) => getLoreDomain(f.id) === "physics-space").length;
+  const chemCount = allLore.filter((f) => getLoreDomain(f.id) === "chemistry").length;
+  const philMindCount = allLore.filter((f) => getLoreDomain(f.id) === "philosophy-mind").length;
+  const societyArtsCount = allLore.filter((f) => getLoreDomain(f.id) === "society-arts").length;
 
   const handleExportSnapshot = async () => {
     setBusy(true);
@@ -970,12 +975,14 @@ export function SuiteHomePage({
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
                   {([
                     { id: "all", label: `All Lore (${allLore.length})` },
-                    { id: "foundations", label: `Foundations (${foundationsCount})` },
-                    { id: "core-ideas", label: `Core Ideas (${coreIdeasCount})` },
-                    { id: "chemistry", label: `Chem & Bio (${chemCount})` },
-                    { id: "physics-cyber", label: `Physics & Cyber (${physCyberCount})` },
+                    { id: "math", label: `Math (${mathCount})` },
+                    { id: "cs-cyber", label: `CS & Cyber (${csCyberCount})` },
                     { id: "ai-stack", label: `AI Stack (${aiStackCount})` },
                     { id: "game-dev", label: `Game Dev (${gameDevCount})` },
+                    { id: "physics-space", label: `Physics & Space (${physSpaceCount})` },
+                    { id: "chemistry", label: `Chem & Bio (${chemCount})` },
+                    { id: "philosophy-mind", label: `Philosophy & Mind (${philMindCount})` },
+                    { id: "society-arts", label: `Society & Arts (${societyArtsCount})` },
                   ] as const).map((item) => (
                     <button
                       key={item.id}
