@@ -56,6 +56,7 @@ export function DeepDiveFactoryApp({
   factory,
   showHomeButton,
   initialTab,
+  initialDemo,
   onGoHome,
   onOpenAiSettings,
 }: {
@@ -79,7 +80,7 @@ export function DeepDiveFactoryApp({
   });
 
   const [dossiers, setDossiers] = useState<DeepDiveDossier[]>([]);
-  const [selectedSlug, setSelectedSlug] = useState<string>("riemann-hypothesis");
+  const [selectedSlug, setSelectedSlug] = useState<string>(() => initialDemo || "riemann-hypothesis");
   const [tier, setTier] = useState<DepthTierKey>("intuition");
   const [loading, setLoading] = useState(true);
 
@@ -119,8 +120,14 @@ export function DeepDiveFactoryApp({
   }, [selectedSlug]);
 
   useEffect(() => {
-    loadDossiers();
+    loadDossiers(initialDemo);
   }, []);
+
+  useEffect(() => {
+    if (initialDemo) {
+      setSelectedSlug(initialDemo);
+    }
+  }, [initialDemo]);
 
   const activeDossier = dossiers.find((d) => d.slug === selectedSlug) || dossiers[0] || null;
   const visualizerKind = activeDossier?.visualizer_kind || (activeDossier?.has_riemann_lab ? "riemann" : "");

@@ -302,12 +302,12 @@ export const offlineStore = {
     const state = loadState();
     const loreSummary = computeSummary(state);
     const factories: FactoryInfo[] = embedded.factories.map((f): FactoryInfo => {
-      const wing = (f as FactoryInfo).wing || (f.id === "inkwell" ? "wield" : "lore");
+      const wing = (f as FactoryInfo).wing || (f.id === "inkwell" ? "forge" : f.id === "cissp" || f.id === "mcat" || f.id === "deepdive" ? "missions" : "lore");
       if (f.status !== "active") {
         const emptyMetrics: Record<string, string | number> = {};
         return { ...f, wing, metrics: emptyMetrics };
       }
-      if (wing === "wield" && f.id === "inkwell") {
+      if (wing === "forge" && f.id === "inkwell") {
         const aiFlagged = state.inkwell_submissions.filter(
           (x) => x.ai_risk_level === "High" || x.ai_risk_level === "Elevated"
         ).length;
@@ -319,13 +319,23 @@ export const offlineStore = {
         };
         return { ...f, wing, metrics };
       }
-      if (wing === "wield" && f.id === "cissp") {
+      if (wing === "missions" && f.id === "cissp") {
         const attempts = state.cissp_attempts || [];
         const readiness = this.getCisspReadiness();
         const metrics: Record<string, string | number> = {
           domains: 8,
           cat_sessions: attempts.length,
           readiness_score: readiness.readiness_score,
+          questions_answered: readiness.total_questions_answered,
+        };
+        return { ...f, wing, metrics };
+      }
+      if (wing === "missions" && f.id === "mcat") {
+        const readiness = this.getMcatReadiness();
+        const metrics: Record<string, string | number> = {
+          sections: 4,
+          exam_sessions: 0,
+          projected_score: readiness.projected_score,
           questions_answered: readiness.total_questions_answered,
         };
         return { ...f, wing, metrics };
@@ -2539,5 +2549,26 @@ export const offlineStore = {
   },
   analyzeRelativityParticlesOffline(): import("../core/types").RelativityParticlesResult {
     return { reaction: { id: "dt_fusion", name: "D-T Fusion", equation: "2H + 3H -> 4He + n", kind: "Fusion", q_mev: 17.6, mass_defect_pct: 0.38, mev_per_kg_equiv: "3.4e14 J/kg", summary: "" }, half_life_s: 10, initial_nuclei: 1000, elapsed_s: 10, remaining_at_elapsed: 500, remaining_pct: 50, decay_curve: [], binding_curve: [], standard_model: [], intuition: "Run CogWorks backend for interactive nuclear & Standard Model analysis." };
+  },
+  getMcatCurriculum(): import("../core/types").McatCurriculum {
+    return { sections: [], passages: [], cars_passages: [], amino_acids: [], equations: [], question_count: 32, srs_count: 32 };
+  },
+  getMcatReadiness(): import("../core/types").McatReadinessResponse {
+    return { projected_score: 0, percentile: 0, target_benchmark: 515, total_questions_answered: 0, overall_accuracy_pct: 0, weakest_section_code: "CPBS", weakest_factories: ["genchem", "physics"], sections: [], attempts: [] };
+  },
+  startMcatExamOffline(mode: string, section_filter: string): import("../core/types").McatExamAttempt {
+    return { id: 1, mode, section_filter, status: "completed", target_questions: 12, questions_answered: 0, correct_count: 0, scaled_total: 500, percentile: 50, section_scores: {}, history: [], next_question: null };
+  },
+  answerMcatQuestionOffline(id: number, questionId: string, selectedIndex: number) {
+    return { attempt: { id, mode: "full_mix", section_filter: "", status: "completed", target_questions: 12, questions_answered: 1, correct_count: 0, scaled_total: 500, percentile: 50, section_scores: {}, history: [], next_question: null }, review: { question_id: questionId, is_correct: false, correct_index: 0, selected_index: selectedIndex, trap_note: "", explanation: "Run CogWorks backend for live MCAT exam grading.", linked_factory: "biochem" } };
+  },
+  analyzeMcatBiochemBufferOffline(payload: { pka?: number; ph_target?: number; peptide_seq?: string }): import("../core/types").McatBiochemLabResult {
+    return { pka: payload.pka ?? 4.76, acid_m: 0.25, base_m: 0.25, base_acid_ratio: 1, buffer_ph: payload.pka ?? 4.76, in_buffer_zone: true, ph_target: payload.ph_target ?? 7.4, peptide_seq: payload.peptide_seq || "DEKRH", peptide_length: 5, net_charge: -0.9, isoelectric_pi: 6.4, gel_migration: "Anode (+)", ion_exchange_behavior: "Run CogWorks backend for full titration curve.", titration_curve: [], summary: "Run CogWorks backend for full Henderson-Hasselbalch & Peptide pI calculation." };
+  },
+  analyzeMcatKineticsPhysioOffline(): import("../core/types").McatKineticsPhysioResult {
+    return { inhibitor_type: "none", vmax: 100, km: 20, vmax_app: 100, km_app: 20, v0_baseline: 55.6, v0_inhibited: 55.6, lb_x_base: -0.05, lb_y_base: 0.01, lb_x_inh: -0.05, lb_y_inh: 0.01, lb_note: "Run CogWorks backend for full Lineweaver-Burk & Poiseuille computation.", mm_curve: [], poiseuille_resistance_rel: 1, poiseuille_flow_rel: 1, hw_p: 0.98, hw_q: 0.02, hw_p2_pct: 96.04, hw_2pq_pct: 3.92, hw_q2_pct: 0.04 };
+  },
+  checkMcatCarsOffline(passage_id: string, _answers: number[]): import("../core/types").McatCarsCheckResult {
+    return { passage_id, title: "CARS Passage", correct_count: 0, total_count: 3, accuracy_pct: 0, main_idea: "", author_tone: "", skill_breakdown: {}, items: [] };
   },
 };

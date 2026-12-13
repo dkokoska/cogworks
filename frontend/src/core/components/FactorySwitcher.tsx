@@ -20,14 +20,14 @@ import {
 import { IS_STANDALONE } from "../api";
 import { type ShowMePace, type SimSpeed, useLearningMode } from "../LearningModeContext";
 import { COGWORKS_THEMES, type CogWorksTheme, ThemeSwitcherPill, useTheme } from "../ThemeContext";
-import { getFactoryWing, LORE_DOMAIN_GROUPS, WIELD_CATEGORY_GROUPS } from "../factoryTaxonomy";
+import { FORGE_CATEGORY_GROUPS, getFactoryWing, hasCodexAndLabs, LORE_DOMAIN_GROUPS, MISSION_CATEGORY_GROUPS } from "../factoryTaxonomy";
 import { useNavigation } from "../navigation";
 import type { FactoryInfo } from "../types";
 import { useServerControl } from "./ServerControlModal";
 
 type OpenMenu = "switcher" | "study" | "tools" | null;
 
-const DOMAIN_GROUPS = [...WIELD_CATEGORY_GROUPS, ...LORE_DOMAIN_GROUPS].map((g) => ({
+const DOMAIN_GROUPS = [...FORGE_CATEGORY_GROUPS, ...MISSION_CATEGORY_GROUPS, ...LORE_DOMAIN_GROUPS].map((g) => ({
   title: g.switcherTitle,
   wing: g.wing,
   ids: g.ids,
@@ -53,7 +53,8 @@ export function FactorySwitcher({
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
 
-  const isWield = getFactoryWing(factory.id, factory.wing) === "wield";
+  const wing = getFactoryWing(factory.id, factory.wing);
+  const showStudyControls = hasCodexAndLabs(factory.id, factory.wing);
 
   useEffect(() => {
     if (!openMenu) return;
@@ -128,17 +129,21 @@ export function FactorySwitcher({
                   <span className="text-sm font-bold tracking-tight text-white">{factory.name}</span>
                   <span
                     className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                      isWield
+                      wing === "forge"
                         ? "border-purple-500/35 bg-purple-500/15 text-purple-300"
+                        : wing === "missions"
+                        ? "border-amber-500/35 bg-amber-500/15 text-amber-300"
                         : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                     }`}
                   >
                     {IS_STANDALONE
-                      ? isWield
-                        ? "Portable Studio"
-                        : "Portable Offline"
-                      : isWield
-                      ? "Wield"
+                      ? wing === "lore"
+                        ? "Portable Offline"
+                        : "Portable Studio"
+                      : wing === "forge"
+                      ? "Forge"
+                      : wing === "missions"
+                      ? "Mission"
                       : "Lore"}
                   </span>
                   <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-white" />
@@ -156,7 +161,11 @@ export function FactorySwitcher({
                     <div key={grp.title} className="space-y-1">
                       <div
                         className={`px-2 text-[10px] font-bold uppercase tracking-wider ${
-                          grp.wing === "wield" ? "text-purple-300" : "text-emerald-300"
+                          grp.wing === "forge"
+                            ? "text-purple-300"
+                            : grp.wing === "missions"
+                            ? "text-amber-300"
+                            : "text-emerald-300"
                         }`}
                       >
                         {grp.title}
@@ -214,7 +223,7 @@ export function FactorySwitcher({
             </kbd>
           </button>
 
-          {!isWield && (
+          {showStudyControls && (
             <div className="relative">
               <button
                 onClick={() => toggleMenu("study")}

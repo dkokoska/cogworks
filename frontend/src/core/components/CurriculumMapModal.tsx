@@ -28,7 +28,7 @@ const COL_HEADERS = [
   { col: 0, title: "1 · Foundations & Core Tools", subtitle: "Math, logic, computing & systems base" },
   { col: 1, title: "2 · Core Sciences & Patterns", subtitle: "Physics, chem, bio, mind & economics" },
   { col: 2, title: "3 · Applied & Deep Lore", subtitle: "Quantum, cyber, AI stack & game craft" },
-  { col: 3, title: "4 · Wield Studios", subtitle: "Apply mastery to essays & exams" },
+  { col: 3, title: "4 · Forge & Missions", subtitle: "Apply mastery to tools, craft & exams" },
 ];
 
 const NODE_W = 226;

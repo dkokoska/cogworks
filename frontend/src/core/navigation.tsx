@@ -1,13 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { getFactoryWing } from "./factoryTaxonomy";
 import type { FactoryInfo } from "./types";
 
-export type HubWingFilter = "wield" | "lore" | "all";
+export type HubWingFilter = "forge" | "lore" | "missions" | "all";
 export type HubDomainFilter =
   | "all"
   | "math"
   | "cs-cyber"
   | "ai-stack"
-  | "game-dev"
   | "physics-space"
   | "chemistry"
   | "philosophy-mind"
@@ -22,7 +22,7 @@ export interface RecentVisit {
   factoryId: string;
   factoryName: string;
   accentColor: string;
-  wing: "lore" | "wield";
+  wing: "lore" | "forge" | "missions";
   tab?: string;
   tabLabel?: string;
   visitedAt: string;
@@ -30,13 +30,12 @@ export interface RecentVisit {
 
 const HUB_FILTER_STORAGE_KEY = "cogworks_hub_filter_v1";
 const RECENT_VISITS_STORAGE_KEY = "cogworks_recent_visits_v1";
-const VALID_WINGS: HubWingFilter[] = ["wield", "lore", "all"];
+const VALID_WINGS: HubWingFilter[] = ["forge", "lore", "missions", "all"];
 const VALID_DOMAINS: HubDomainFilter[] = [
   "all",
   "math",
   "cs-cyber",
   "ai-stack",
-  "game-dev",
   "physics-space",
   "chemistry",
   "philosophy-mind",
@@ -46,7 +45,14 @@ const LEGACY_DOMAIN_MAP: Record<string, HubDomainFilter> = {
   foundations: "math",
   "core-ideas": "philosophy-mind",
   "physics-cyber": "physics-space",
+  "game-dev": "all",
 };
+
+function normalizeWing(raw: string | null | undefined): HubWingFilter {
+  if (!raw || raw === "wield") return "forge";
+  if ((VALID_WINGS as string[]).includes(raw)) return raw as HubWingFilter;
+  return "forge";
+}
 
 function normalizeDomain(raw: string | null | undefined): HubDomainFilter {
   if (!raw) return "all";
@@ -92,9 +98,9 @@ export function markInternalNavigation(): void {
 }
 
 export function buildHubHash(state?: Partial<HubFilterState>): string {
-  const wing = state?.wing && VALID_WINGS.includes(state.wing) ? state.wing : "wield";
+  const wing = normalizeWing(state?.wing);
   const domain = normalizeDomain(state?.domain);
-  if (wing === "wield" && domain === "all") return "#/";
+  if (wing === "forge" && domain === "all") return "#/";
   const params = new URLSearchParams();
   params.set("wing", wing);
   if (domain !== "all") params.set("domain", domain);
@@ -106,11 +112,9 @@ export function readHubFilter(): HubFilterState {
   const qMatch = hash.match(/^#\/?\?([^#]*)/);
   if (qMatch) {
     const params = new URLSearchParams(qMatch[1]);
-    const w = params.get("wing") as HubWingFilter | null;
-    const d = params.get("domain");
     return {
-      wing: w && VALID_WINGS.includes(w) ? w : "wield",
-      domain: normalizeDomain(d),
+      wing: normalizeWing(params.get("wing")),
+      domain: normalizeDomain(params.get("domain")),
     };
   }
   try {
@@ -118,14 +122,14 @@ export function readHubFilter(): HubFilterState {
     if (raw) {
       const parsed = JSON.parse(raw) as { wing?: string; domain?: string };
       return {
-        wing: parsed.wing && VALID_WINGS.includes(parsed.wing as HubWingFilter) ? (parsed.wing as HubWingFilter) : "wield",
+        wing: normalizeWing(parsed.wing),
         domain: normalizeDomain(parsed.domain),
       };
     }
   } catch {
     // ignore storage errors
   }
-  return { wing: "wield", domain: "all" };
+  return { wing: "forge", domain: "all" };
 }
 
 export function writeHubFilter(state: HubFilterState): void {
@@ -351,7 +355,7 @@ export function useFactoryTab<T extends string>({
   useEffect(() => {
     const f = factories.find((item) => item.id === factoryId);
     if (!f) return;
-    const wing = f.wing || (f.id === "inkwell" || f.id === "cissp" ? "wield" : "lore");
+    const wing = getFactoryWing(f.id, f.wing);
     trackVisit({
       factoryId: f.id,
       factoryName: f.name,

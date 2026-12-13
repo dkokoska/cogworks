@@ -44,6 +44,7 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  Stethoscope,
   Target,
   TrendingUp,
   Upload,
@@ -52,7 +53,7 @@ import {
   Zap,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
-import { CogWorksBrandEmblem, LoreWingEmblem, WieldWingEmblem } from "../components/CogWorksArt";
+import { CogWorksBrandEmblem, ForgeWingEmblem, LoreWingEmblem, MissionsWingEmblem } from "../components/CogWorksArt";
 import { useServerControl } from "../components/ServerControlModal";
 import {
   getActiveTrackId,
@@ -78,14 +79,18 @@ import {
   writeHubFilter,
 } from "../navigation";
 import {
+  APPLIED_CRAFT_IDS,
+  FORGE_CATEGORY_GROUPS,
+  FORGE_DISPLAY_ORDER,
   getFactoryWing,
+  getForgeCategory,
   getLoreDomain,
-  getWieldCategory,
+  getMissionCategory,
   LORE_DOMAIN_GROUPS,
-  WIELD_CATEGORY_GROUPS,
-  WIELD_DISPLAY_ORDER,
+  MISSION_CATEGORY_GROUPS,
+  MISSIONS_DISPLAY_ORDER,
 } from "../factoryTaxonomy";
-import type { FactoryInfo, SuiteInfoResponse } from "../types";
+import type { DeepDiveDossier, FactoryInfo, SuiteInfoResponse } from "../types";
 
 function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?: string }) {
   if (icon === "flask") return <FlaskConical className={className} />;
@@ -121,24 +126,34 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "scroll") return <ScrollText className={className} />;
   if (icon === "magnet") return <Magnet className={className} />;
   if (icon === "clock") return <Clock className={className} />;
+  if (icon === "stethoscope") return <Stethoscope className={className} />;
   return <PenTool className={className} />;
 }
 
 type WingFilter = HubWingFilter;
 type LoreDomainFilter = HubDomainFilter;
-type WieldCategoryFilter = "all" | "research" | "solve" | "craft";
+type ForgeCategoryFilter = "all" | "tools" | "write-teach" | "craft";
+type MissionCategoryFilter = "all" | "deep-dives" | "exams";
 
-const PINNED_WIELD_KEY = "cogworks_pinned_wield_v1";
+const PINNED_FORGE_KEY = "cogworks_pinned_forge_v1";
+const LEGACY_PINNED_WIELD_KEY = "cogworks_pinned_wield_v1";
 
-function loadPinnedWieldIds(): string[] {
+function loadPinnedForgeIds(): string[] {
   try {
-    const raw = window.localStorage.getItem(PINNED_WIELD_KEY);
+    const raw = window.localStorage.getItem(PINNED_FORGE_KEY) || window.localStorage.getItem(LEGACY_PINNED_WIELD_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
   } catch {
     return [];
   }
 }
+
+const VISUALIZER_TAG_LABELS: Record<string, string> = {
+  riemann: "Riemann Zeta Visualizer",
+  "p-vs-np": "3-Coloring & Verifier Lab",
+  "protein-folding": "HP Lattice Energy Funnel",
+  "quantum-shor": "Shor QFT & QEC Lab",
+};
 
 
 export function SuiteHomePage({
@@ -154,8 +169,10 @@ export function SuiteHomePage({
   const [query, setQuery] = useState("");
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
   const [loreDomain, setLoreDomain] = useState<LoreDomainFilter>(() => readHubFilter().domain);
-  const [wieldCategory, setWieldCategory] = useState<WieldCategoryFilter>("all");
-  const [pinnedWieldIds, setPinnedWieldIds] = useState<string[]>(loadPinnedWieldIds);
+  const [forgeCategory, setForgeCategory] = useState<ForgeCategoryFilter>("all");
+  const [missionCategory, setMissionCategory] = useState<MissionCategoryFilter>("all");
+  const [pinnedForgeIds, setPinnedForgeIds] = useState<string[]>(loadPinnedForgeIds);
+  const [dossiers, setDossiers] = useState<DeepDiveDossier[]>([]);
   const [activeTrackId, setActiveTrackIdState] = useState<string | null>(() => getActiveTrackId());
   const [completedStopKeys, setCompletedStopKeys] = useState<string[]>(() => getCompletedStopKeys());
   const [discoveries, setDiscoveries] = useState<FamilyDiscovery[]>(() => getDiscoveries());
@@ -212,6 +229,12 @@ export function SuiteHomePage({
     } catch (err) {
       setStatusMsg((err as Error).message);
     }
+    try {
+      const dd = await cogworksApi.listDeepDiveDossiers();
+      setDossiers(dd);
+    } catch {
+      // non-blocking for offline / initial load
+    }
   }, []);
 
   useEffect(() => {
@@ -240,13 +263,13 @@ export function SuiteHomePage({
 
   const factories: FactoryInfo[] = info?.factories || [];
 
-  const getWing = (f: FactoryInfo): "lore" | "wield" => getFactoryWing(f.id, f.wing);
+  const getWing = (f: FactoryInfo) => getFactoryWing(f.id, f.wing);
 
-  const togglePinWield = (id: string) => {
-    setPinnedWieldIds((prev) => {
+  const togglePinForge = (id: string) => {
+    setPinnedForgeIds((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev];
       try {
-        window.localStorage.setItem(PINNED_WIELD_KEY, JSON.stringify(next));
+        window.localStorage.setItem(PINNED_FORGE_KEY, JSON.stringify(next));
       } catch {
         // ignore storage errors
       }
@@ -259,7 +282,8 @@ export function SuiteHomePage({
     return factories.filter((f) => {
       const wing = getWing(f);
       if (wingFilter !== "all" && wing !== wingFilter) return false;
-      if (wing === "wield" && wieldCategory !== "all" && getWieldCategory(f.id) !== wieldCategory) return false;
+      if (wing === "forge" && forgeCategory !== "all" && getForgeCategory(f.id) !== forgeCategory) return false;
+      if (wing === "missions" && missionCategory !== "all" && getMissionCategory(f.id) !== missionCategory) return false;
       if (wing === "lore" && loreDomain !== "all" && getLoreDomain(f.id) !== loreDomain) return false;
       if (!q) return true;
       return (
@@ -269,24 +293,45 @@ export function SuiteHomePage({
         f.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [factories, query, wingFilter, loreDomain, wieldCategory]);
+  }, [factories, query, wingFilter, loreDomain, forgeCategory, missionCategory]);
 
   const loreFactories = filteredFactories.filter((f) => getWing(f) === "lore");
-  const wieldStudios = useMemo(() => {
-    const list = filteredFactories.filter((f) => getWing(f) === "wield");
+  const forgeStudios = useMemo(() => {
+    const list = filteredFactories.filter((f) => getWing(f) === "forge");
     return [...list].sort((a, b) => {
-      const aPin = pinnedWieldIds.includes(a.id) ? 0 : 1;
-      const bPin = pinnedWieldIds.includes(b.id) ? 0 : 1;
+      const aPin = pinnedForgeIds.includes(a.id) ? 0 : 1;
+      const bPin = pinnedForgeIds.includes(b.id) ? 0 : 1;
       if (aPin !== bPin) return aPin - bPin;
-      if (aPin === 0) return pinnedWieldIds.indexOf(a.id) - pinnedWieldIds.indexOf(b.id);
-      const aOrd = WIELD_DISPLAY_ORDER.indexOf(a.id);
-      const bOrd = WIELD_DISPLAY_ORDER.indexOf(b.id);
+      if (aPin === 0) return pinnedForgeIds.indexOf(a.id) - pinnedForgeIds.indexOf(b.id);
+      const aOrd = FORGE_DISPLAY_ORDER.indexOf(a.id);
+      const bOrd = FORGE_DISPLAY_ORDER.indexOf(b.id);
       return (aOrd === -1 ? 99 : aOrd) - (bOrd === -1 ? 99 : bOrd);
     });
-  }, [filteredFactories, pinnedWieldIds]);
+  }, [filteredFactories, pinnedForgeIds]);
+
+  const missionStudios = useMemo(() => {
+    const list = filteredFactories.filter((f) => getWing(f) === "missions");
+    return [...list].sort((a, b) => {
+      const aOrd = MISSIONS_DISPLAY_ORDER.indexOf(a.id);
+      const bOrd = MISSIONS_DISPLAY_ORDER.indexOf(b.id);
+      return (aOrd === -1 ? 99 : aOrd) - (bOrd === -1 ? 99 : bOrd);
+    });
+  }, [filteredFactories]);
+
+  const filteredDossiers = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return dossiers;
+    return dossiers.filter(
+      (d) =>
+        d.title.toLowerCase().includes(q) ||
+        (d.subtitle || "").toLowerCase().includes(q) ||
+        (d.tagline || "").toLowerCase().includes(q)
+    );
+  }, [dossiers, query]);
 
   const allLore = factories.filter((f) => getWing(f) === "lore");
-  const allWield = factories.filter((f) => getWing(f) === "wield");
+  const allForge = factories.filter((f) => getWing(f) === "forge");
+  const allMissions = factories.filter((f) => getWing(f) === "missions");
 
   const handleExportSnapshot = async () => {
     setBusy(true);
@@ -345,18 +390,24 @@ export function SuiteHomePage({
 
   const renderCard = (factory: FactoryInfo) => {
     const active = factory.status === "active";
-    const isWield = getWing(factory) === "wield";
-    const loreCuriosity = !isWield ? LORE_FACTORY_CURIOSITY[factory.id] : undefined;
-    const factoryExploredCount = !isWield ? getFactoryDiscoveryCount(factory.id, discoveries) : 0;
+    const wing = getWing(factory);
+    const isForge = wing === "forge";
+    const isMission = wing === "missions";
+    const isAppliedCraft = APPLIED_CRAFT_IDS.has(factory.id);
+    const loreCuriosity = LORE_FACTORY_CURIOSITY[factory.id];
+    const factoryExploredCount = loreCuriosity ? getFactoryDiscoveryCount(factory.id, discoveries) : 0;
 
     return (
       <div
         key={factory.id}
-        data-wield-card={isWield ? factory.id : undefined}
+        data-forge-card={isForge ? factory.id : undefined}
+        data-mission-card={isMission ? factory.id : undefined}
         className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
           !active
             ? "border-slate-800/80 bg-slate-900/45 opacity-85"
-            : isWield
+            : isMission
+            ? "border-amber-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 shadow-lg"
+            : isForge
             ? "border-purple-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-purple-950/20 shadow-lg"
             : "border-emerald-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/20 shadow-lg"
         }`}
@@ -382,34 +433,48 @@ export function SuiteHomePage({
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              {isWield && active && (
+              {isForge && active && (
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    togglePinWield(factory.id);
+                    togglePinForge(factory.id);
                   }}
-                  data-wield-pin={factory.id}
-                  title={pinnedWieldIds.includes(factory.id) ? "Unpin studio" : "Pin studio to top-left"}
+                  data-forge-pin={factory.id}
+                  title={pinnedForgeIds.includes(factory.id) ? "Unpin studio" : "Pin studio to top-left"}
                   className={`rounded-lg border p-1 transition ${
-                    pinnedWieldIds.includes(factory.id)
+                    pinnedForgeIds.includes(factory.id)
                       ? "border-amber-400/60 bg-amber-500/20 text-amber-300"
                       : "border-slate-800 bg-slate-950/70 text-slate-500 hover:border-slate-700 hover:text-amber-200"
                   }`}
                 >
-                  <Star className={`h-3.5 w-3.5 ${pinnedWieldIds.includes(factory.id) ? "fill-amber-400" : ""}`} />
+                  <Star className={`h-3.5 w-3.5 ${pinnedForgeIds.includes(factory.id) ? "fill-amber-400" : ""}`} />
                 </button>
               )}
               <span
                 className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
                   !active
                     ? "border border-slate-700 bg-slate-800 text-slate-400"
-                    : isWield
+                    : isMission
+                    ? "border border-amber-500/40 bg-amber-500/15 text-amber-300"
+                    : isForge
                     ? "border border-purple-500/40 bg-purple-500/15 text-purple-300"
                     : "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
                 }`}
               >
-                {!active ? "Roadmap" : isWield ? "Wield · Studio" : "Lore · Active"}
+                {!active
+                  ? "Roadmap"
+                  : isMission
+                  ? factory.id === "mcat"
+                    ? "Mission · Exam"
+                    : factory.id === "cissp"
+                    ? "Mission · Cert"
+                    : "Mission · Frontier"
+                  : isForge
+                  ? isAppliedCraft
+                    ? "Forge · Craft"
+                    : "Forge · Studio"
+                  : "Lore · Active"}
               </span>
             </div>
           </div>
@@ -437,51 +502,68 @@ export function SuiteHomePage({
           </ul>
 
           {active && (
-            isWield && factory.metrics ? (
-              factory.id === "cissp" ? (
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">Readiness</div>
-                    <div className="text-sm font-bold text-amber-300">
-                      {Number(factory.metrics.readiness_score ?? 0) > 0
-                        ? `${factory.metrics.readiness_score}/1000`
-                        : "Ready"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">CAT Exams</div>
-                    <div className="text-sm font-bold text-cyan-300">{factory.metrics.cat_sessions ?? 0}</div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">Answered</div>
-                    <div className="text-sm font-bold text-purple-300">{factory.metrics.questions_answered ?? 0}</div>
+            isMission && factory.id === "mcat" && factory.metrics ? (
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Projected</div>
+                  <div className="text-sm font-bold text-teal-300">
+                    {Number(factory.metrics.projected_score ?? 0) > 0
+                      ? `${factory.metrics.projected_score}/528`
+                      : "472–528"}
                   </div>
                 </div>
-              ) : (
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">Graded</div>
-                    <div className="text-sm font-bold text-white">{factory.metrics.submissions ?? 0}</div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">Assignments</div>
-                    <div className="text-sm font-bold text-cyan-300">{factory.metrics.assignments ?? 0}</div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">
-                      {Number(factory.metrics.ai_flagged ?? 0) > 0 ? "Rubrics · AI Flags" : "Rubrics"}
-                    </div>
-                    <div className="text-sm font-bold text-purple-300">
-                      {factory.metrics.rubrics ?? 0}
-                      {Number(factory.metrics.ai_flagged ?? 0) > 0 && (
-                        <span className="ml-1.5 text-xs font-semibold text-amber-300">
-                          ({factory.metrics.ai_flagged}⚠)
-                        </span>
-                      )}
-                    </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Sessions</div>
+                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.exam_sessions ?? 0}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Answered</div>
+                  <div className="text-sm font-bold text-amber-300">{factory.metrics.questions_answered ?? 0}</div>
+                </div>
+              </div>
+            ) : isMission && factory.id === "cissp" && factory.metrics ? (
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Readiness</div>
+                  <div className="text-sm font-bold text-amber-300">
+                    {Number(factory.metrics.readiness_score ?? 0) > 0
+                      ? `${factory.metrics.readiness_score}/1000`
+                      : "Ready"}
                   </div>
                 </div>
-              )
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">CAT Exams</div>
+                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.cat_sessions ?? 0}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Answered</div>
+                  <div className="text-sm font-bold text-purple-300">{factory.metrics.questions_answered ?? 0}</div>
+                </div>
+              </div>
+            ) : isForge && factory.id === "inkwell" && factory.metrics ? (
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Graded</div>
+                  <div className="text-sm font-bold text-white">{factory.metrics.submissions ?? 0}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Assignments</div>
+                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.assignments ?? 0}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">
+                    {Number(factory.metrics.ai_flagged ?? 0) > 0 ? "Rubrics · AI Flags" : "Rubrics"}
+                  </div>
+                  <div className="text-sm font-bold text-purple-300">
+                    {factory.metrics.rubrics ?? 0}
+                    {Number(factory.metrics.ai_flagged ?? 0) > 0 && (
+                      <span className="ml-1.5 text-xs font-semibold text-amber-300">
+                        ({factory.metrics.ai_flagged}⚠)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
             ) : loreCuriosity ? (
               <div className="mt-4 rounded-xl border border-slate-800/90 bg-slate-950/75 p-3">
                 <div className="flex items-center justify-between gap-2">
@@ -515,15 +597,17 @@ export function SuiteHomePage({
               <button
                 onClick={() => onLaunchFactory(factory.id, false)}
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold ${
-                  isWield
+                  isMission
+                    ? "bg-amber-400 text-slate-950 hover:bg-amber-300"
+                    : isForge
                     ? "bg-purple-500 text-white hover:bg-purple-400"
                     : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
                 }`}
               >
-                {isWield ? "Open Studio" : "Explore Lore"}
+                {isMission ? "Open Mission" : isForge ? "Open Studio" : "Explore Lore"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
-              {!isWield && loreCuriosity && (
+              {loreCuriosity && (
                 <button
                   onClick={() =>
                     onLaunchFactory(
@@ -614,20 +698,20 @@ export function SuiteHomePage({
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
                 <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                  v{info?.suite.version || "2.8.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
+                  v{info?.suite.version || "2.9.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  onClick={() => setWingFilter((cur) => (cur === "wield" ? "all" : "wield"))}
+                  onClick={() => setWingFilter((cur) => (cur === "forge" ? "all" : "forge"))}
                   className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
-                    wingFilter === "wield"
+                    wingFilter === "forge"
                       ? "border-purple-400/60 bg-purple-500/15 text-purple-200"
                       : "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-purple-500/40"
                   }`}
                 >
-                  <WieldWingEmblem className="h-3.5 w-3.5 shrink-0" />
-                  <span>Wield · {allWield.length}</span>
+                  <ForgeWingEmblem className="h-3.5 w-3.5 shrink-0" />
+                  <span>Forge · {allForge.length}</span>
                 </button>
                 <button
                   onClick={() => setWingFilter((cur) => (cur === "lore" ? "all" : "lore"))}
@@ -639,6 +723,17 @@ export function SuiteHomePage({
                 >
                   <LoreWingEmblem className="h-3.5 w-3.5 shrink-0" />
                   <span>Lore · {allLore.length}</span>
+                </button>
+                <button
+                  onClick={() => setWingFilter((cur) => (cur === "missions" ? "all" : "missions"))}
+                  className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
+                    wingFilter === "missions"
+                      ? "border-amber-400/60 bg-amber-500/15 text-amber-200"
+                      : "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-amber-500/40"
+                  }`}
+                >
+                  <MissionsWingEmblem className="h-3.5 w-3.5 shrink-0" />
+                  <span>Missions · {allMissions.length}</span>
                 </button>
               </div>
             </div>
@@ -861,19 +956,19 @@ export function SuiteHomePage({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter Wield & Lore cards..."
+                placeholder="Filter Forge, Lore & Missions..."
                 className="h-9 w-full rounded-xl border border-slate-800 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
             <div className="inline-flex h-9 items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
               <button
-                onClick={() => setWingFilter("wield")}
+                onClick={() => setWingFilter("forge")}
                 className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
-                  wingFilter === "wield" ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
+                  wingFilter === "forge" ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
                 }`}
               >
-                Wield · Do ({allWield.length})
+                Forge · Do ({allForge.length})
               </button>
               <button
                 onClick={() => setWingFilter("lore")}
@@ -882,6 +977,14 @@ export function SuiteHomePage({
                 }`}
               >
                 Lore · Learn ({allLore.length})
+              </button>
+              <button
+                onClick={() => setWingFilter("missions")}
+                className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
+                  wingFilter === "missions" ? "bg-amber-500/25 text-amber-200" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                Missions · Focus ({allMissions.length})
               </button>
               <button
                 onClick={() => setWingFilter("all")}
@@ -902,31 +1005,31 @@ export function SuiteHomePage({
         )}
 
         <div className="space-y-8">
-          {/* Wing 1: Wield · Applied Studios */}
-          {(wingFilter === "wield" || wingFilter === "all") && allWield.length > 0 && wieldStudios.length > 0 && (
+          {/* Wing 1: Forge · Tools, Write/Teach & Applied Craft */}
+          {(wingFilter === "forge" || wingFilter === "all") && allForge.length > 0 && forgeStudios.length > 0 && (
             <section className="space-y-3">
               <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
                 <div className="flex shrink-0 items-center gap-2.5">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-purple-500/35 bg-purple-500/15">
-                    <WieldWingEmblem className="h-4 w-4" />
+                    <ForgeWingEmblem className="h-4 w-4" />
                   </div>
-                  <h2 className="text-base font-bold leading-none text-white">Wield · Applied Studios</h2>
+                  <h2 className="text-base font-bold leading-none text-white">Forge · Tools &amp; Craft</h2>
                 </div>
 
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
                   {[
-                    { id: "all" as WieldCategoryFilter, label: `All Wield (${allWield.length})` },
-                    ...WIELD_CATEGORY_GROUPS.map((g) => ({
-                      id: g.id as WieldCategoryFilter,
-                      label: `${g.label} (${allWield.filter((f) => getWieldCategory(f.id) === g.id).length})`,
+                    { id: "all" as ForgeCategoryFilter, label: `All Forge (${allForge.length})` },
+                    ...FORGE_CATEGORY_GROUPS.map((g) => ({
+                      id: g.id as ForgeCategoryFilter,
+                      label: `${g.label} (${allForge.filter((f) => getForgeCategory(f.id) === g.id).length})`,
                     })),
                   ].map((item) => (
                     <button
                       key={item.id}
-                      onClick={() => setWieldCategory(item.id)}
-                      data-wield-filter={item.id}
+                      onClick={() => setForgeCategory(item.id)}
+                      data-forge-filter={item.id}
                       className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                        wieldCategory === item.id
+                        forgeCategory === item.id
                           ? "bg-purple-500/25 text-purple-200"
                           : "text-slate-400 hover:text-white"
                       }`}
@@ -937,8 +1040,126 @@ export function SuiteHomePage({
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {wieldStudios.map(renderCard)}
+                {forgeStudios.map(renderCard)}
               </div>
+            </section>
+          )}
+
+          {/* Wing 2: Missions · Frontier Deep Dives, Exams & Certs */}
+          {(wingFilter === "missions" || wingFilter === "all") && allMissions.length > 0 && (
+            <section className="space-y-5">
+              <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-500/35 bg-amber-500/15">
+                    <MissionsWingEmblem className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-base font-bold leading-none text-white">Missions · Deep Dives &amp; Exams</h2>
+                </div>
+
+                <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
+                  {[
+                    { id: "all" as MissionCategoryFilter, label: `All Missions (${allMissions.length})` },
+                    ...MISSION_CATEGORY_GROUPS.map((g) => ({
+                      id: g.id as MissionCategoryFilter,
+                      label: `${g.label} (${allMissions.filter((f) => getMissionCategory(f.id) === g.id).length})`,
+                    })),
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => setMissionCategory(item.id)}
+                      data-missions-filter={item.id}
+                      className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                        missionCategory === item.id
+                          ? "bg-amber-500/25 text-amber-200"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {missionStudios.length > 0 && (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  {missionStudios.map(renderCard)}
+                </div>
+              )}
+
+              {(missionCategory === "all" || missionCategory === "deep-dives") && filteredDossiers.length > 0 && (
+                <div className="rounded-2xl border border-cyan-500/25 bg-slate-900/60 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Target className="h-4 w-4 text-cyan-400" />
+                      <h3 className="text-sm font-bold text-white">
+                        Frontier Deep Dive Dossiers ({filteredDossiers.length})
+                      </h3>
+                      <span className="hidden sm:inline text-xs text-slate-400">
+                        · Jump straight into any flagship or distilled dossier
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onLaunchFactory("deepdive", false, "brief")}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Launch Custom Deep Dive
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                    {filteredDossiers.map((d) => (
+                      <div
+                        key={d.id}
+                        data-dossier-card={d.slug}
+                        className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 transition hover:border-cyan-500/45"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                d.is_builtin
+                                  ? "border border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
+                                  : "border border-purple-500/40 bg-purple-500/15 text-purple-300"
+                              }`}
+                            >
+                              {d.is_builtin ? "Flagship" : "Distilled Brief"}
+                            </span>
+                            {d.visualizer_kind && (
+                              <span className="text-[10px] font-medium text-amber-300">
+                                {VISUALIZER_TAG_LABELS[d.visualizer_kind] || "Live Lab"}
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="mt-2 text-sm font-bold text-white">{d.title}</h4>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-400 line-clamp-2">
+                            {d.tagline || d.subtitle}
+                          </p>
+                        </div>
+                        <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-800/80">
+                          <button
+                            type="button"
+                            onClick={() => onLaunchFactory("deepdive", false, "brief", d.slug)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/30"
+                          >
+                            Open Dossier
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                          {d.visualizer_kind && (
+                            <button
+                              type="button"
+                              onClick={() => onLaunchFactory("deepdive", false, "lab", d.slug)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:border-cyan-500/45 hover:text-white"
+                            >
+                              Visualizer
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </section>
           )}
 
@@ -982,9 +1203,9 @@ export function SuiteHomePage({
             </section>
           )}
 
-          {filteredFactories.length === 0 && (
+          {filteredFactories.length === 0 && filteredDossiers.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-800 py-14 text-center text-sm text-slate-500">
-              No Lore factories or Wield studios match "{query}".
+              No Forge, Lore, or Mission studios match &ldquo;{query}&rdquo;.
             </div>
           )}
         </div>

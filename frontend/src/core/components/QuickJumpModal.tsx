@@ -19,7 +19,10 @@ interface JumpItem {
   onSelect: () => void;
 }
 
-const WIELD_SHORTCUTS: { factoryId: string; title: string; subtitle: string; tab: string; keywords: string }[] = [
+const STUDIO_SHORTCUTS: { factoryId: string; title: string; subtitle: string; tab: string; keywords: string }[] = [
+  { factoryId: "mcat", title: "MCAT 4-Section Exam Simulator (472–528)", subtitle: "CPBS/CARS/BBLS/PSBB passage & discrete practice with Lore remediations", tab: "exam", keywords: "mcat aamc exam premed cpbs cars bbls psbb 472 528" },
+  { factoryId: "mcat", title: "CARS Passage Highlighter & Reasoning Trainer", subtitle: "Clickable paragraph highlight, Main Idea, Within-Text & Beyond-Text drills", tab: "cars", keywords: "mcat cars passage reading highlight critical analysis" },
+  { factoryId: "mcat", title: "Peptide pI, Buffer & Lineweaver-Burk Labs", subtitle: "20 Amino Acids grid, Henderson-Hasselbalch, Enzyme inhibition & Poiseuille r^4", tab: "labs", keywords: "mcat peptide pi henderson hasselbalch lineweaver burk amino acids poiseuille" },
   { factoryId: "inkwell", title: "Essay Draft & Batch Grader", subtitle: "Upload or paste essays, multi-page image OCR & rubric scoring", tab: "grade", keywords: "inkwell essay ocr grade writing" },
   { factoryId: "inkwell", title: "Rubrics & Assignment Manager", subtitle: "Create or customize analytic rubrics and assignments", tab: "rubrics", keywords: "inkwell rubric criteria assignment" },
   { factoryId: "inkwell", title: "Writing Analytics & AI Usage Odds", subtitle: "Inspect stylometrics, feedback patterns & revision growth", tab: "insights", keywords: "inkwell ai detection analytics stylometrics" },
@@ -96,7 +99,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
       });
     }
 
-    for (const ws of WIELD_SHORTCUTS) {
+    for (const ws of STUDIO_SHORTCUTS) {
       const f = factoryMap.get(ws.factoryId);
       const fname = f?.name || ws.factoryId;
       list.push({

@@ -206,6 +206,17 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about Minkowski cones, Twin Paradox, GPS drift, Fe-56, or quarks/gluons...",
     thinkingText: "Evaluating invariants across frames...",
   },
+  mcat: {
+    chips: [
+      "How do I quickly compute net charge & pI of a peptide sequence like DEKRH at pH 7.4?",
+      "Explain the exact Lineweaver-Burk visual distinction between Uncompetitive and Noncompetitive inhibitors",
+      "Walk me through eliminating extreme and out-of-scope traps on AAMC CARS Beyond-Text questions",
+    ],
+    emptyText:
+      "Ask about AAMC passage dissection, CARS trap elimination, Henderson-Hasselbalch buffers, amino acid pI, Poiseuille r⁴ hemodynamics, or PSBB study design.",
+    placeholder: "Ask about CPBS, CARS traps, BBLS enzymes, or PSBB psych/soc theories...",
+    thinkingText: "Analyzing AAMC stem & distractors...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {

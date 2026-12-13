@@ -13,8 +13,11 @@ def test_suite_version_and_deepdive_four_flagships():
         assert tuple(int(p) for p in suite["suite"]["version"].split(".")) >= (2, 3, 0)
         assert len(suite["factories"]) >= 31
         feynman_spec = next(f for f in suite["factories"] if f["id"] == "feynman")
-        assert feynman_spec["wing"] == "wield"
+        deepdive_spec = next(f for f in suite["factories"] if f["id"] == "deepdive")
+        assert feynman_spec["wing"] == "forge"
         assert feynman_spec["status"] == "active"
+        assert deepdive_spec["wing"] == "missions"
+        assert deepdive_spec["status"] == "active"
 
         res = client.get("/api/factories/deepdive/dossiers")
         assert res.status_code == 200

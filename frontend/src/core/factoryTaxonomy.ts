@@ -1,47 +1,81 @@
 import type { HubDomainFilter } from "./navigation";
 
+export type FactoryWing = "forge" | "lore" | "missions";
 export type LoreDomainId = Exclude<HubDomainFilter, "all">;
-export type WieldCategoryId = "research" | "solve" | "craft";
+export type ForgeCategoryId = "tools" | "write-teach" | "craft";
+export type MissionCategoryId = "deep-dives" | "exams";
 
 export interface TaxonomyGroup<TId extends string> {
   id: TId;
   label: string;
   switcherTitle: string;
-  wing: "lore" | "wield";
+  wing: FactoryWing;
   ids: string[];
 }
 
-export const WIELD_DISPLAY_ORDER: readonly string[] = [
-  "deepdive",
+export const FORGE_DISPLAY_ORDER: readonly string[] = [
   "distiller",
   "mathlab",
   "decision",
   "feynman",
   "inkwell",
+  "gamedesign",
+  "gameeng",
+  "culinary",
+  "rhetoric",
+];
+
+export const MISSIONS_DISPLAY_ORDER: readonly string[] = [
+  "deepdive",
+  "mcat",
   "cissp",
 ];
 
-export const WIELD_CATEGORY_GROUPS: TaxonomyGroup<WieldCategoryId>[] = [
+export const APPLIED_CRAFT_IDS: ReadonlySet<string> = new Set([
+  "gamedesign",
+  "gameeng",
+  "culinary",
+  "rhetoric",
+]);
+
+export const FORGE_CATEGORY_GROUPS: TaxonomyGroup<ForgeCategoryId>[] = [
   {
-    id: "research",
-    label: "Research",
-    switcherTitle: "Wield · Research",
-    wing: "wield",
-    ids: ["deepdive", "distiller"],
+    id: "tools",
+    label: "Tools & Solvers",
+    switcherTitle: "Forge · Tools & Solvers",
+    wing: "forge",
+    ids: ["distiller", "mathlab", "decision"],
   },
   {
-    id: "solve",
-    label: "Solve & Decide",
-    switcherTitle: "Wield · Solve & Decide",
-    wing: "wield",
-    ids: ["mathlab", "decision"],
+    id: "write-teach",
+    label: "Write & Teach",
+    switcherTitle: "Forge · Write & Teach",
+    wing: "forge",
+    ids: ["feynman", "inkwell"],
   },
   {
     id: "craft",
-    label: "Craft & Mastery",
-    switcherTitle: "Wield · Craft & Mastery",
-    wing: "wield",
-    ids: ["feynman", "inkwell", "cissp"],
+    label: "Applied Craft",
+    switcherTitle: "Forge · Applied Craft",
+    wing: "forge",
+    ids: ["gamedesign", "gameeng", "culinary", "rhetoric"],
+  },
+];
+
+export const MISSION_CATEGORY_GROUPS: TaxonomyGroup<MissionCategoryId>[] = [
+  {
+    id: "deep-dives",
+    label: "Deep Dives",
+    switcherTitle: "Missions · Deep Dives",
+    wing: "missions",
+    ids: ["deepdive"],
+  },
+  {
+    id: "exams",
+    label: "Exams & Certs",
+    switcherTitle: "Missions · Exams & Certs",
+    wing: "missions",
+    ids: ["mcat", "cissp"],
   },
 ];
 
@@ -68,13 +102,6 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     ids: ["ml", "llm", "agents"],
   },
   {
-    id: "game-dev",
-    label: "Game Dev",
-    switcherTitle: "Lore · Game Dev",
-    wing: "lore",
-    ids: ["gamedesign", "gameeng"],
-  },
-  {
     id: "physics-space",
     label: "Physics & Space",
     switcherTitle: "Lore · Physics & Space",
@@ -86,7 +113,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Chem & Bio",
     switcherTitle: "Lore · Chem & Bio",
     wing: "lore",
-    ids: ["genchem", "orgo", "cellbio", "biochem", "culinary"],
+    ids: ["genchem", "orgo", "cellbio", "biochem"],
   },
   {
     id: "philosophy-mind",
@@ -100,31 +127,46 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Society & Arts",
     switcherTitle: "Lore · Society & Arts",
     wing: "lore",
-    ids: ["economics", "geopolitics", "rhetoric", "music"],
+    ids: ["economics", "geopolitics", "music"],
   },
 ];
 
-const WIELD_ID_SET = new Set<string>(WIELD_DISPLAY_ORDER);
+const FORGE_ID_SET = new Set<string>(FORGE_DISPLAY_ORDER);
+const MISSIONS_ID_SET = new Set<string>(MISSIONS_DISPLAY_ORDER);
 
 const FACTORY_TO_LORE_DOMAIN = new Map<string, LoreDomainId>(
   LORE_DOMAIN_GROUPS.flatMap((g) => g.ids.map((id) => [id, g.id] as const))
 );
 
-const FACTORY_TO_WIELD_CAT = new Map<string, WieldCategoryId>(
-  WIELD_CATEGORY_GROUPS.flatMap((g) => g.ids.map((id) => [id, g.id] as const))
+const FACTORY_TO_FORGE_CAT = new Map<string, ForgeCategoryId>(
+  FORGE_CATEGORY_GROUPS.flatMap((g) => g.ids.map((id) => [id, g.id] as const))
 );
 
-export function getFactoryWing(id: string, explicitWing?: "lore" | "wield"): "lore" | "wield" {
+const FACTORY_TO_MISSION_CAT = new Map<string, MissionCategoryId>(
+  MISSION_CATEGORY_GROUPS.flatMap((g) => g.ids.map((id) => [id, g.id] as const))
+);
+
+export function getFactoryWing(id: string, explicitWing?: FactoryWing): FactoryWing {
   if (explicitWing) return explicitWing;
-  return WIELD_ID_SET.has(id) ? "wield" : "lore";
+  if (MISSIONS_ID_SET.has(id)) return "missions";
+  if (FORGE_ID_SET.has(id)) return "forge";
+  return "lore";
 }
 
 export function getLoreDomain(id: string): LoreDomainId {
   return FACTORY_TO_LORE_DOMAIN.get(id) || "math";
 }
 
-export function getWieldCategory(id: string): WieldCategoryId {
-  return FACTORY_TO_WIELD_CAT.get(id) || "craft";
+export function getForgeCategory(id: string): ForgeCategoryId {
+  return FACTORY_TO_FORGE_CAT.get(id) || "tools";
+}
+
+export function getMissionCategory(id: string): MissionCategoryId {
+  return FACTORY_TO_MISSION_CAT.get(id) || "exams";
+}
+
+export function hasCodexAndLabs(id: string, explicitWing?: FactoryWing): boolean {
+  return getFactoryWing(id, explicitWing) === "lore" || APPLIED_CRAFT_IDS.has(id);
 }
 
 export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> = {
@@ -138,6 +180,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   llm: { name: "Transformers & LLMs", accent: "#6366f1" },
   agents: { name: "Agentic AI, RAG & Evals", accent: "#14b8a6" },
   cissp: { name: "CISSP Mastery Studio", accent: "#f59e0b" },
+  mcat: { name: "MCAT Mastery Studio", accent: "#14b8a6" },
   gamedesign: { name: "Game Design, Feel & UE5 Gameplay", accent: "#f43f5e" },
   gameeng: { name: "Game Engineering & UE5 Systems", accent: "#38bdf8" },
   linalg: { name: "Visual Linear Algebra & Vectors", accent: "#3b82f6" },

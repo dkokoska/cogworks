@@ -671,6 +671,13 @@ export const RELATIVITY_TOUR_STEPS: TourStep<import("../types").RelativityLabAct
   { title: "4. Fe-56 Binding & 17 Standard Model Fields", body: "Contrast D-T fusion against U-235 fission and inspect quarks, leptons & gauge bosons.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "particles-lab", reactionId: "dt_fusion" } },
 ];
 
+export const MCAT_TOUR_STEPS: TourStep<{ tab: "exam" | "cars" | "labs" | "codex" | "recall" }>[] = [
+  { title: "1. AAMC 472–528 Mission Readiness", body: "Simulate 4-section mixes across CPBS, CARS, BBLS & PSBB with test-day strikethrough elimination and one-click Lore review jumps.", hint: "Start a 12-question 4-Section Mix or drill a target section.", action: { tab: "exam" } },
+  { title: "2. Master CARS Passage Highlighting", body: "Click any paragraph to highlight claims and diagnose Comprehension, Within-Text, and Beyond-Text trap archetypes.", hint: "Highlight contrast pivots ('yet', 'however') first.", action: { tab: "cars" } },
+  { title: "3. Peptide pI, Buffers & Lineweaver-Burk", body: "Compute peptide net charge & electrophoresis migration, inspect competitive/uncompetitive Lineweaver-Burk intercepts, and test Poiseuille r⁴.", hint: "Compare all 20 amino acids in the live reference grid.", action: { tab: "labs" } },
+  { title: "4. 4-Section Codex & 32 SM-2 Flashcards", body: "Read condensed MCAT blueprints and drill spaced-repetition cards + Socratic MCAT Coach diagnostics.", hint: "Review weak Lore foundations straight from the Exam Radar.", action: { tab: "recall" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

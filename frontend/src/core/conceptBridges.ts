@@ -503,6 +503,69 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "If two rocket pilots flying past each other disagree cleanly on which distant supernova exploded 'right now', can 'the present instant' be physically unique?",
   },
+  {
+    id: "mcat-biochem",
+    factoryA: "mcat",
+    factoryB: "biochem",
+    title: "Peptide pI & Lineweaver-Burk From First Principles",
+    tagline: "Turn MCAT enzyme kinetics and gel migration questions into visual curves instead of rote memorization.",
+    sharedPattern:
+      "Whether solving MCAT gel electrophoresis migration (net charge above/below pI) or interpreting parallel vs x-axis Lineweaver-Burk inhibitor shifts, enzyme binding equilibria and pKa protonation fractions drive every AAMC answer.",
+    sharedFormula: "$\\mathrm{pH} = \\mathrm{p}K_a + \\log\\frac{[A^-]}{[HA]}, \\quad \\frac{1}{v_0} = \\frac{K_m}{V_{\\max}}\\frac{1}{[S]} + \\frac{1}{V_{\\max}}$",
+    inA: {
+      heading: "MCAT Peptide pI & Inhibitor Simulator",
+      detail: "Test amino acid sequences (DEKRH), Henderson-Hasselbalch ratios, and Competitive vs Uncompetitive shifts.",
+      tab: "labs",
+    },
+    inB: {
+      heading: "Biochemistry Kinetics & Inhibitor Arena",
+      detail: "Inspect hyperbolic saturation, active-site binding curves, and metabolic pathways in full depth.",
+      tab: "play",
+    },
+    thoughtExperiment: "Why does an uncompetitive inhibitor lower BOTH Km and Vmax equally so its Lineweaver-Burk slope stays completely parallel?",
+  },
+  {
+    id: "mcat-physics",
+    factoryA: "mcat",
+    factoryB: "physics",
+    title: "Poiseuille r⁴ Vasoconstriction & Fluid Continuity",
+    tagline: "Tiny changes in arteriole radius dominate cardiovascular blood flow resistance by the fourth power.",
+    sharedPattern:
+      "Because laminar pipe resistance scales inversely with r⁴, a modest 20% arteriole dilation doubles perfusion (>2×) while halving radius explodes resistance 16× — tying vascular physiology directly to classical fluid mechanics.",
+    sharedFormula: "$Q = \\frac{\\pi \\Delta P \\, r^4}{8 \\eta L}$",
+    inA: {
+      heading: "MCAT Hemodynamics & CPBS Drills",
+      detail: "Tune radius, viscosity, and ΔP sliders alongside AAMC passage stems on skeletal muscle perfusion.",
+      tab: "labs",
+    },
+    inB: {
+      heading: "Classical Physics Kinematics & Energy",
+      detail: "Strengthen Newtonian force, conservation, and energy intuition behind every CPBS passage.",
+      tab: "overview",
+    },
+    thoughtExperiment: "Why does the body regulate organ blood flow locally via tiny arteriole smooth-muscle radius tweaks rather than pumping the heart 16× harder?",
+  },
+  {
+    id: "mcat-logic",
+    factoryA: "mcat",
+    factoryB: "logic",
+    title: "AAMC CARS Distractor Elimination & Conditional Logic",
+    tagline: "Formal contrapositives and fallacy detection decode the hardest CARS Within-Text and Beyond-Text stems.",
+    sharedPattern:
+      "High-scoring CARS reasoning isolates authorial premise-conclusion warrants while discarding three recurring traps: sufficient/necessary reversals, equivocation across paragraphs, and out-of-scope real-world truths.",
+    sharedFormula: "$(P \\to Q) \\equiv (\\neg Q \\to \\neg P) \\neq (Q \\to P)$",
+    inA: {
+      heading: "CARS Interactive Passage Highlighter",
+      detail: "Highlight contrastive turns and diagnose Comprehension, Within-Text, and Beyond-Text trap archetypes.",
+      tab: "cars",
+    },
+    inB: {
+      heading: "Truth Tables, Contrapositives & Causal DAGs",
+      detail: "Practice formal equivalence, fallacy identification, and confounding critiques cleanly.",
+      tab: "truth-lab",
+    },
+    thoughtExperiment: "When a CARS passage says 'Innovation flourishes ONLY IF failure carries low stigma,' what can you safely conclude about a culture with brutal stigma?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

@@ -13,7 +13,7 @@ export interface FactoryInfo {
   description: string;
   accent_color: string;
   icon: string;
-  wing?: "lore" | "wield";
+  wing?: "lore" | "forge" | "missions";
   status: "active" | "roadmap";
   tags: string[];
   highlights: string[];
@@ -3208,6 +3208,208 @@ export interface RelativityParticlesResult {
   binding_curve: { isotope: string; a: number; mev_per_nucleon: number }[];
   standard_model: { symbol: string; name: string; family: string; charge: string; spin: string; mass: string; role: string }[];
   intuition: string;
+}
+
+// ── MCAT Mastery Studio (v2.9.0 Missions) ──
+
+export interface McatSection {
+  id: "cpbs" | "cars" | "bbls" | "psbb" | string;
+  code: string;
+  title: string;
+  weight_pct: number;
+  summary: string;
+  linked_factories: string[];
+  color: string;
+}
+
+export interface McatPassage {
+  id: string;
+  section_id: string;
+  title: string;
+  text: string;
+}
+
+export interface McatQuestionPublic {
+  id: string;
+  section_id: string;
+  section_code: string;
+  section_title: string;
+  passage_id?: string | null;
+  passage_title?: string | null;
+  passage_text?: string | null;
+  difficulty: string;
+  topic: string;
+  stem: string;
+  options: string[];
+  linked_factory: string;
+}
+
+export interface McatCarsQuestionPublic {
+  id: string;
+  skill: "Comprehension" | "Within-Text" | "Beyond-Text" | string;
+  stem: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+  trap_pattern: string;
+}
+
+export interface McatCarsPassage {
+  id: string;
+  title: string;
+  discipline: string;
+  read_time_min: number;
+  paragraphs: string[];
+  main_idea: string;
+  author_tone: string;
+  questions: McatCarsQuestionPublic[];
+}
+
+export interface McatAminoAcid {
+  code3: string;
+  code1: string;
+  name: string;
+  category: string;
+  pka_side: number | null;
+  charge_ph74: string;
+  mcat_clue: string;
+}
+
+export interface McatEquation {
+  name: string;
+  formula: string;
+  section_id: string;
+  linked_factory: string;
+  trap: string;
+}
+
+export interface McatCurriculum {
+  sections: McatSection[];
+  passages: McatPassage[];
+  cars_passages: McatCarsPassage[];
+  amino_acids: McatAminoAcid[];
+  equations: McatEquation[];
+  question_count: number;
+  srs_count: number;
+}
+
+export interface McatHistoryEntry {
+  question_id: string;
+  section_id: string;
+  topic: string;
+  difficulty: string;
+  stem: string;
+  options: string[];
+  selected_index: number;
+  correct_index: number;
+  is_correct: boolean;
+  trap_note: string;
+  explanation: string;
+  linked_factory: string;
+}
+
+export interface McatExamAttempt {
+  id: number;
+  mode: string;
+  section_filter: string;
+  status: string;
+  target_questions: number;
+  questions_answered: number;
+  correct_count: number;
+  scaled_total: number;
+  percentile: number;
+  section_scores: Record<string, number>;
+  history: McatHistoryEntry[];
+  next_question?: McatQuestionPublic | null;
+  created_at?: string | null;
+  completed_at?: string | null;
+}
+
+export interface McatReadinessSection {
+  id: string;
+  code: string;
+  title: string;
+  color: string;
+  answered: number;
+  correct: number;
+  accuracy_pct: number;
+  scaled_score: number;
+  cards_total: number;
+  cards_mastered: number;
+  linked_factories: string[];
+}
+
+export interface McatReadinessResponse {
+  projected_score: number;
+  percentile: number;
+  target_benchmark: number;
+  total_questions_answered: number;
+  overall_accuracy_pct: number;
+  weakest_section_code: string;
+  weakest_factories: string[];
+  sections: McatReadinessSection[];
+  attempts: McatExamAttempt[];
+}
+
+export interface McatBiochemLabResult {
+  pka: number;
+  acid_m: number;
+  base_m: number;
+  base_acid_ratio: number;
+  buffer_ph: number;
+  in_buffer_zone: boolean;
+  ph_target: number;
+  peptide_seq: string;
+  peptide_length: number;
+  net_charge: number;
+  isoelectric_pi: number;
+  gel_migration: string;
+  ion_exchange_behavior: string;
+  titration_curve: { ph: number; net_charge: number }[];
+  summary: string;
+}
+
+export interface McatKineticsPhysioResult {
+  inhibitor_type: string;
+  vmax: number;
+  km: number;
+  vmax_app: number;
+  km_app: number;
+  v0_baseline: number;
+  v0_inhibited: number;
+  lb_x_base: number;
+  lb_y_base: number;
+  lb_x_inh: number;
+  lb_y_inh: number;
+  lb_note: string;
+  mm_curve: { s: number; v_base: number; v_inh: number }[];
+  poiseuille_resistance_rel: number;
+  poiseuille_flow_rel: number;
+  hw_p: number;
+  hw_q: number;
+  hw_p2_pct: number;
+  hw_2pq_pct: number;
+  hw_q2_pct: number;
+}
+
+export interface McatCarsCheckResult {
+  passage_id: string;
+  title: string;
+  correct_count: number;
+  total_count: number;
+  accuracy_pct: number;
+  main_idea: string;
+  author_tone: string;
+  skill_breakdown: Record<string, { correct: number; total: number }>;
+  items: {
+    question_id: string;
+    skill: string;
+    selected_index: number;
+    correct_index: number;
+    is_correct: boolean;
+    explanation: string;
+    trap_pattern: string;
+  }[];
 }
 
 

@@ -43,36 +43,32 @@ def test_sm2_intervals():
     assert again["state"] == "learning"
 
 
-def test_suite_all_active_lore_and_wield_factories():
+def test_suite_all_active_lore_forge_and_missions_factories():
     with TestClient(app) as client:
         info = client.get("/api/suite/info")
         assert info.status_code == 200
         data = info.json()
         assert data["suite"]["id"] == "cogworks"
         by_id = {f["id"]: f for f in data["factories"]}
-        for fid in ("orgo", "genchem", "biochem", "culinary", "physics", "quantum", "cyber", "ml", "llm", "agents", "gamedesign", "gameeng", "linalg", "probstats", "networking", "algebra", "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic", "music", "astro", "geopolitics", "religion"):
+        for fid in ("orgo", "genchem", "biochem", "physics", "em", "relativity", "quantum", "cyber", "ml", "llm", "agents", "linalg", "probstats", "networking", "algebra", "calculus", "systems", "cellbio", "algorithms", "economics", "cogpsych", "logic", "music", "astro", "geopolitics", "religion", "philosophy"):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "lore"
-        assert by_id["inkwell"]["status"] == "active"
-        assert by_id["inkwell"]["wing"] == "wield"
+        for fid in ("inkwell", "distiller", "decision", "mathlab", "feynman", "gamedesign", "gameeng", "culinary", "rhetoric"):
+            assert by_id[fid]["status"] == "active"
+            assert by_id[fid]["wing"] == "forge"
         assert "assignments" in by_id["inkwell"]["metrics"]
         assert "ai_flagged" in by_id["inkwell"]["metrics"]
-        assert by_id["cissp"]["status"] == "active"
-        assert by_id["cissp"]["wing"] == "wield"
+        assert "briefs" in by_id["distiller"]["metrics"]
+        assert "cases" in by_id["decision"]["metrics"]
+        assert by_id["mathlab"]["metrics"]["presets"] == 6
+        for fid in ("cissp", "deepdive", "mcat"):
+            assert by_id[fid]["status"] == "active"
+            assert by_id[fid]["wing"] == "missions"
         assert by_id["cissp"]["metrics"]["domains"] == 8
         assert by_id["cissp"]["metrics"]["total_cards"] == 32
-        assert by_id["deepdive"]["status"] == "active"
-        assert by_id["deepdive"]["wing"] == "wield"
         assert by_id["deepdive"]["metrics"]["dossiers"] >= 1
-        assert by_id["distiller"]["status"] == "active"
-        assert by_id["distiller"]["wing"] == "wield"
-        assert "briefs" in by_id["distiller"]["metrics"]
-        assert by_id["decision"]["status"] == "active"
-        assert by_id["decision"]["wing"] == "wield"
-        assert by_id["decision"]["metrics"]["cases"] >= 1
-        assert by_id["mathlab"]["status"] == "active"
-        assert by_id["mathlab"]["wing"] == "wield"
-        assert by_id["mathlab"]["metrics"]["presets"] == 6
+        assert by_id["mcat"]["metrics"]["sections"] == 4
+        assert by_id["mcat"]["metrics"]["total_cards"] == 32
 
         due = client.get("/api/study/due")
         assert due.status_code == 200

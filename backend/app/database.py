@@ -72,6 +72,7 @@ def init_db() -> None:
     """Create all registered ORM tables if they do not exist and run lightweight column migrations."""
     import app.core.models  # noqa: F401
     import app.factories.cissp.models  # noqa: F401
+    import app.factories.mcat.models  # noqa: F401
     import app.factories.decision.models  # noqa: F401
     import app.factories.deepdive.models  # noqa: F401
     import app.factories.distiller.models  # noqa: F401

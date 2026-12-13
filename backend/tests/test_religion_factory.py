@@ -15,8 +15,9 @@ def test_religion_curriculum_and_suite_parity():
         assert tuple(int(p) for p in suite["suite"]["version"].split(".")) >= (2, 6, 0)
         assert len(suite["factories"]) >= 35
         lore_count = sum(1 for f in suite["factories"] if f["wing"] == "lore")
-        wield_count = sum(1 for f in suite["factories"] if f["wing"] == "wield")
-        assert lore_count >= 28 and wield_count >= 7
+        forge_count = sum(1 for f in suite["factories"] if f["wing"] == "forge")
+        missions_count = sum(1 for f in suite["factories"] if f["wing"] == "missions")
+        assert lore_count >= 27 and forge_count >= 9 and missions_count >= 3
 
         rel_spec = next(f for f in suite["factories"] if f["id"] == "religion")
         assert rel_spec["status"] == "active"

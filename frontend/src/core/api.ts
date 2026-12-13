@@ -1452,4 +1452,81 @@ export const cogworksApi = {
     if (IS_STANDALONE) throw new Error("Server control is unavailable in offline portable HTML mode.");
     return apiJson("/api/server/action", { method: "POST", body: JSON.stringify({ action }) });
   },
+
+  // ── MCAT Mastery Studio (Missions) ──
+  async getMcatCurriculum(): Promise<import("./types").McatCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getMcatCurriculum();
+    return apiJson("/api/factories/mcat/curriculum");
+  },
+  async getMcatReadiness(): Promise<import("./types").McatReadinessResponse> {
+    if (IS_STANDALONE) return offlineStore.getMcatReadiness();
+    return apiJson("/api/factories/mcat/readiness");
+  },
+  async startMcatExam(mode: "full_mix" | "section_drill" | "cars_sprint", section_filter = ""): Promise<import("./types").McatExamAttempt> {
+    if (IS_STANDALONE) return offlineStore.startMcatExamOffline(mode, section_filter);
+    return apiJson("/api/factories/mcat/exam/start", {
+      method: "POST",
+      body: JSON.stringify({ mode, section_filter }),
+    });
+  },
+  async answerMcatQuestion(
+    attemptId: number,
+    questionId: string,
+    selectedIndex: number
+  ): Promise<{
+    attempt: import("./types").McatExamAttempt;
+    review: {
+      question_id: string;
+      is_correct: boolean;
+      correct_index: number;
+      selected_index: number;
+      trap_note: string;
+      explanation: string;
+      linked_factory: string;
+    };
+  }> {
+    if (IS_STANDALONE) return offlineStore.answerMcatQuestionOffline(attemptId, questionId, selectedIndex);
+    return apiJson(`/api/factories/mcat/exam/${attemptId}/answer`, {
+      method: "POST",
+      body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }),
+    });
+  },
+  async analyzeMcatBiochemBuffer(payload: {
+    pka?: number;
+    acid_m?: number;
+    base_m?: number;
+    ph_target?: number;
+    peptide_seq?: string;
+  }): Promise<import("./types").McatBiochemLabResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeMcatBiochemBufferOffline(payload);
+    return apiJson("/api/factories/mcat/labs/biochem-buffer", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async analyzeMcatKineticsPhysio(payload: {
+    vmax?: number;
+    km?: number;
+    substrate_mm?: number;
+    inhibitor_type?: string;
+    ki_ratio?: number;
+    delta_p_mmhg?: number;
+    radius_factor?: number;
+    length_factor?: number;
+    viscosity_factor?: number;
+    q_allele_freq?: number;
+  }): Promise<import("./types").McatKineticsPhysioResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeMcatKineticsPhysioOffline();
+    return apiJson("/api/factories/mcat/labs/kinetics-physio", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async checkMcatCars(passage_id: string, answers: number[]): Promise<import("./types").McatCarsCheckResult> {
+    if (IS_STANDALONE) return offlineStore.checkMcatCarsOffline(passage_id, answers);
+    return apiJson("/api/factories/mcat/cars/check", {
+      method: "POST",
+      body: JSON.stringify({ passage_id, answers }),
+    });
+  },
 };

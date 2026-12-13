@@ -225,6 +225,15 @@ from app.factories.logic.router import (
     router as logic_router,
     seed_logic_data,
 )
+from app.factories.mcat.playbook import build_mcat_playbook_html
+from app.factories.mcat.router import (
+    export_mcat_snapshot,
+    get_mcat_summary_metrics,
+    import_mcat_snapshot,
+    reset_mcat_progress,
+    router as mcat_router,
+    seed_mcat_data,
+)
 from app.factories.ml.playbook import render_ml_playbook_html
 from app.factories.ml.router import (
     export_ml_snapshot,
@@ -337,8 +346,8 @@ from app.factories.systems.router import (
 SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
-    "tagline": "Lore (Interactive Learning) & Wield (Applied Studios)",
-    "version": "2.8.0",
+    "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
+    "version": "2.9.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -436,14 +445,14 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         id="culinary",
         name="Kitchen & Flavor Chemistry",
         subtitle="Maillard Crusts, Emulsions, Flavor Receptors & Fermentation",
-        domain="Chemistry & Everyday Cooking",
+        domain="Applied Craft · Everyday Cooking",
         description=(
             "Interactive Maillard vs caramelization pan heat-moisture-pH simulator, creamy mayo vs broken sauce emulsion microstructure lab, "
             "and RDKit Flavor Explorer for vanillin, capsaicin (TRPV1), menthol (TRPM8) & citrus terpenes."
         ),
         accent_color="#f97316",
         icon="flame",
-        wing="lore",
+        wing="forge",
         status="active",
         tags=["Maillard Crust", "Emulsions", "TRPV1 / TRPM8", "RDKit Flavor", "Codex"],
         highlights=[
@@ -533,7 +542,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#8b5cf6",
         icon="pen",
-        wing="wield",
+        wing="forge",
         status="active",
         tags=["6-Trait Rubric", "AI Usage Odds", "Dual-Judge", "Batch & Exports", "Cohort Insights"],
         highlights=[
@@ -558,12 +567,12 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         subtitle="8-Domain Adaptive CAT Exam, Manager Lens Arena & Security Model Labs",
         domain="Security Leadership · ISC2 Cert",
         description=(
-            "Goal-driven ISC2 CISSP Wield Studio: Rasch-adaptive 8-domain CAT exam simulator, "
+            "Goal-driven ISC2 CISSP Mission Studio: Rasch-adaptive 8-domain CAT exam simulator, "
             "'Think Like a Manager' dilemma arena, Risk/BCP ROI & Formal Security Model sandboxes, and AI CISO coaching."
         ),
         accent_color="#f59e0b",
         icon="shield-check",
-        wing="wield",
+        wing="missions",
         status="active",
         tags=["Adaptive CAT", "Manager Lens", "Risk & BCP", "Bell-LaPadula / Biba", "32 SM-2 Cards"],
         highlights=[
@@ -593,7 +602,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#06b6d4",
         icon="target",
-        wing="wield",
+        wing="missions",
         status="active",
         tags=["4 Flagships", "P vs NP", "Protein Folding", "Quantum QEC", "Zeta Visualizer"],
         highlights=[
@@ -621,7 +630,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#14b8a6",
         icon="file-search",
-        wing="wield",
+        wing="forge",
         status="active",
         tags=["PDF & Photo OCR", "Claim Extractor", "Mint SM-2 Cards", "Send to Codex", "Send to Deep Dive"],
         highlights=[
@@ -648,7 +657,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#f43f5e",
         icon="scale",
-        wing="wield",
+        wing="forge",
         status="active",
         tags=["Steelman & Crux", "Bias Radar", "Pre-Mortem", "Bayesian EV", "Two-Way Doors"],
         highlights=[
@@ -676,7 +685,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#6366f1",
         icon="sigma",
-        wing="wield",
+        wing="forge",
         status="active",
         tags=["1D / 2D Plotter", "Gradient Field", "SymPy Rule Steps", "Plug-in Eval", "Local Ollama Tutor"],
         highlights=[
@@ -703,7 +712,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#10b981",
         icon="speech",
-        wing="wield",
+        wing="forge",
         status="active",
         tags=["Zero Grades", "4 Personas", "Jargon Detector", "Revision Loop", "Lore Jumps"],
         highlights=[
@@ -821,7 +830,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#f43f5e",
         icon="gamepad",
-        wing="lore",
+        wing="forge",
         status="active",
         tags=["Playable Canvas", "Coyote & Hitstop", "UE5 GAS Math", "Pity RNG", "6-Ch Codex"],
         highlights=[
@@ -851,7 +860,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#38bdf8",
         icon="boxes",
-        wing="lore",
+        wing="forge",
         status="active",
         tags=["A* & NavMesh", "Stealth Vision Raycast", "PCG Procgen", "Netcode Rewind", "6-Ch Codex"],
         highlights=[
@@ -1181,7 +1190,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#ec4899",
         icon="feather",
-        wing="lore",
+        wing="forge",
         status="active",
         tags=["Toulmin Model", "Steelmanning", "Clarity Cuts", "Burstiness", "Inkwell Companion"],
         highlights=[
@@ -1470,6 +1479,36 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_relativity_playbook_html,
         router=relativity_router,
         seed_fn=seed_relativity_data,
+    ),
+    FactorySpec(
+        id="mcat",
+        name="MCAT Mastery Studio",
+        subtitle="4-Section AAMC Exam (472–528), CARS Passage Trainer, Peptide pI & Kinetics Labs",
+        domain="Pre-Med · AAMC Mission",
+        description=(
+            "Target-driven MCAT 472–528 prep workbench: passage & discrete simulator across CPBS/CARS/BBLS/PSBB "
+            "linking weak topics straight to Lore studios, interactive CARS highlighter, Peptide pI & Poiseuille/Lineweaver-Burk labs."
+        ),
+        accent_color="#14b8a6",
+        icon="stethoscope",
+        wing="missions",
+        status="active",
+        tags=["472–528 Scale", "CARS Trainer", "Peptide pI Lab", "Lineweaver-Burk", "32 SM-2 Cards"],
+        highlights=[
+            "32 AAMC-style passage & discrete questions across CPBS, CARS, BBLS & PSBB (472–528 readiness)",
+            "CARS Passage Studio with clickable paragraph highlighting & Main-Idea / Within-Text / Beyond-Text diagnosis",
+            "Live Henderson-Hasselbalch Buffer, Peptide pI Gel Migration & Lineweaver-Burk + Poiseuille r⁴ labs",
+            "4-Section Codex + 20 Amino Acids Cheat Grid + 32 SM-2 cards + Socratic MCAT Coach",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_mcat_summary_metrics,
+        export_snapshot_fn=export_mcat_snapshot,
+        import_snapshot_fn=import_mcat_snapshot,
+        reset_progress_fn=reset_mcat_progress,
+        render_playbook_fn=build_mcat_playbook_html,
+        router=mcat_router,
+        seed_fn=seed_mcat_data,
     ),
 ]
 
