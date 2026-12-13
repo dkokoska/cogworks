@@ -14,6 +14,7 @@ import {
   Server,
   SlidersHorizontal,
   Sparkles,
+  Waypoints,
   Wrench,
 } from "lucide-react";
 import { IS_STANDALONE } from "../api";
@@ -53,7 +54,7 @@ export function FactorySwitcher({
   const { learningMode, toggleLearningMode, conceptHints, toggleConceptHints, simSpeed, setSimSpeed, showMePace, setShowMePace } = useLearningMode();
   const { themeId, theme, setThemeId } = useTheme();
   const { openServerControl } = useServerControl();
-  const { backInfo, factories, launchFactory, openQuickJump, openDailySpark, openCurriculumMap, sparkStreak } = useNavigation();
+  const { backInfo, factories, launchFactory, openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, sparkStreak } = useNavigation();
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
 
@@ -386,6 +387,17 @@ export function FactorySwitcher({
                 >
                   <GitFork className="h-3.5 w-3.5 text-cyan-400" />
                   <span>Learning Path Map</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setOpenMenu(null);
+                    openConceptBridges(factory.id);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-purple-200 hover:bg-slate-800"
+                >
+                  <Waypoints className="h-3.5 w-3.5 text-purple-400" />
+                  <span>Concept Bridges</span>
                 </button>
 
                 {!IS_STANDALONE && (

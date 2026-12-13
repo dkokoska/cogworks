@@ -1,0 +1,357 @@
+import type { FamilyDiscovery } from "./loreCuriosity";
+
+export interface GuidedTrackStop {
+  factoryId: string;
+  tab?: string;
+  label: string;
+  why: string;
+}
+
+export interface GuidedTrack {
+  id: string;
+  title: string;
+  subtitle: string;
+  accent: string;
+  estimatedLabel: string;
+  stops: GuidedTrackStop[];
+}
+
+export const ACTIVE_TRACK_KEY = "cogworks_active_track_v1";
+export const TRACK_STOPS_KEY = "cogworks_track_stops_v1";
+
+export const GUIDED_TRACKS: GuidedTrack[] = [
+  {
+    id: "from-calc-to-transformers",
+    title: "From Calculus to Transformers",
+    subtitle: "Trace how smooth slopes, dot products, and probability become modern LLMs & agent harnesses.",
+    accent: "#6366f1",
+    estimatedLabel: "6 stops · AI Math Spine",
+    stops: [
+      {
+        factoryId: "calculus",
+        tab: "gradient-lab",
+        label: "2D Contour Gradient Descent",
+        why: "Watch partial derivatives point downhill along valley contours—literally how neural nets learn weights.",
+      },
+      {
+        factoryId: "linalg",
+        tab: "dot-lab",
+        label: "Dot Product & Cosine Similarity",
+        why: "See how Query · Key projections measure semantic closeness inside attention heads.",
+      },
+      {
+        factoryId: "probstats",
+        tab: "bayes-lab",
+        label: "Bayes Base Rates & Softmax Odds",
+        why: "Build intuition for calibrated priors, likelihoods, and converting raw logits into token probabilities.",
+      },
+      {
+        factoryId: "ml",
+        tab: "nn-playground",
+        label: "2D Neural Net Boundary Painter",
+        why: "Watch ReLU layers bend flat hyperplanes to solve non-linear XOR shapes.",
+      },
+      {
+        factoryId: "llm",
+        tab: "bpe-lab",
+        label: "BPE Tokenizer & KV-Cache Lab",
+        why: "Step through subword merges and trace why KV-cache memory scales linearly with context length.",
+      },
+      {
+        factoryId: "agents",
+        tab: "injection-lab",
+        label: "Prompt-Injection Red-Team Arena",
+        why: "Defend tool-calling agents against untrusted document hijacks using harness boundaries.",
+      },
+    ],
+  },
+  {
+    id: "physics-reboot",
+    title: "Physics Reboot: Apples to Black Holes",
+    subtitle: "Relearn physics intuition from log scales and parabolic arcs to orbital slingshots, spectra, and harmonics.",
+    accent: "#eab308",
+    estimatedLabel: "6 stops · Classical -> Cosmos",
+    stops: [
+      {
+        factoryId: "algebra",
+        tab: "exp-log-lab",
+        label: "Powers & Log-Scale Zoomer",
+        why: "Master orders of magnitude, decibels, and inverse-square scaling ratios cleanly.",
+      },
+      {
+        factoryId: "calculus",
+        tab: "slope-lab",
+        label: "Secant -> Tangent Derivative Zoomer",
+        why: "Turn position vs. time into instantaneous velocity and acceleration.",
+      },
+      {
+        factoryId: "physics",
+        tab: "projectile-lab",
+        label: "Projectile Kinematics & Gravity Worlds",
+        why: "Decouple horizontal inertia from vertical freefall across Earth, Moon, and air drag.",
+      },
+      {
+        factoryId: "astro",
+        tab: "orbit-lab",
+        label: "Kepler Orbit & Slingshot Animator",
+        why: "Stretch elliptical eccentricities and conserve angular momentum at perihelion.",
+      },
+      {
+        factoryId: "quantum",
+        tab: "double-slit",
+        label: "Single-Photon Double-Slit Simulator",
+        why: "Discover why firing single quanta one-by-one still builds wave interference.",
+      },
+      {
+        factoryId: "music",
+        tab: "wave-lab",
+        label: "Harmonic Overtone & Standing Waves",
+        why: "Hear the exact same standing-wave integer boundary physics as quantized guitar strings.",
+      },
+    ],
+  },
+  {
+    id: "game-dev-sprint",
+    title: "Game Dev & UE5 Craft Sprint",
+    subtitle: "Everything powering 60 Hz frame pacing, crisp jump feel, spatial trees, and multiplayer netcode.",
+    accent: "#f43f5e",
+    estimatedLabel: "6 stops · Playable Systems",
+    stops: [
+      {
+        factoryId: "linalg",
+        tab: "dot-lab",
+        label: "Stealth FOV Cones & Dot Projections",
+        why: "Compute guard sightlines, surface normals, and bounce vectors with a single dot product.",
+      },
+      {
+        factoryId: "physics",
+        tab: "projectile-lab",
+        label: "Ballistics, Impulse & Drag Curves",
+        why: "Feel why tuned gravity multipliers and discrete integration step sizes change movement crispness.",
+      },
+      {
+        factoryId: "systems",
+        tab: "cache-lab",
+        label: "CPU Cache Lines & SoA Memory Race",
+        why: "Keep 60 Hz frames under 16.6 ms by avoiding random heap pointer chasing.",
+      },
+      {
+        factoryId: "algorithms",
+        tab: "bigo-lab",
+        label: "Big-O Curves & Spatial Pruning",
+        why: "See why quadratic actor loops collapse as entity count rises—and how trees save your frame budget.",
+      },
+      {
+        factoryId: "gamedesign",
+        tab: "pacing-lab",
+        label: "Level Flow & Pacing Curve Sketcher",
+        why: "Balance tension beats, coyote time forgiveness, and reward pacing without fatigue.",
+      },
+      {
+        factoryId: "gameeng",
+        tab: "quadtree-lab",
+        label: "Quadtree Broadphase & NavMesh Lab",
+        why: "Drop O(n²) collision checks 15× using live spatial partitioning.",
+      },
+    ],
+  },
+  {
+    id: "molecules-to-medicine",
+    title: "Molecules to Medicine",
+    subtitle: "Follow atomic electrons from gas pistons and curved arrows into folded proteins and kitchen crusts.",
+    accent: "#10b981",
+    estimatedLabel: "6 stops · Living Chemistry",
+    stops: [
+      {
+        factoryId: "genchem",
+        tab: "gas-lab",
+        label: "Live Gas-Laws Piston & Maxwell Speeds",
+        why: "Connect molecular collisions, temperature, and periodic electronegativity.",
+      },
+      {
+        factoryId: "orgo",
+        tab: "retro-lab",
+        label: "Curved Arrows & Retrosynthesis Builder",
+        why: "Build carbon skeletons with SN2 inversion, nucleophiles, and stereoselective steps.",
+      },
+      {
+        factoryId: "cellbio",
+        tab: "atp-lab",
+        label: "Mitochondrial ATP Proton Turbine",
+        why: "Watch living cells turn oxygen gradients into rotary ~32 ATP synthesis.",
+      },
+      {
+        factoryId: "biochem",
+        tab: "fold-lab",
+        label: "2D Hydrophobic Protein-Folder Toy",
+        why: "Mutate polar/nonpolar residues and watch polypeptides collapse inside water vs. lipid membranes.",
+      },
+      {
+        factoryId: "culinary",
+        tab: "steak-lab",
+        label: "2D Steak & Maillard Heat-Diffusion Sim",
+        why: "Apply Fourier diffusion, acid-base brightness, and Maillard browning at the stove.",
+      },
+      {
+        factoryId: "deepdive",
+        label: "Frontier Dossier: Protein Folding",
+        why: "See how AlphaFold and physical thermodynamics converge on Levinthal's paradox.",
+      },
+    ],
+  },
+  {
+    id: "security-internet-architect",
+    title: "Internet & Security Architect",
+    subtitle: "From TCP congestion windows and stack pointers to live packet defense and CISO trade-offs.",
+    accent: "#f59e0b",
+    estimatedLabel: "5 stops · Network -> CISO",
+    stops: [
+      {
+        factoryId: "networking",
+        tab: "handshake-lab",
+        label: "TCP Handshake & AIMD Congestion Lab",
+        why: "Trace SYN-ACK ladders, DNS lookups, and CIDR longest-prefix routing tables.",
+      },
+      {
+        factoryId: "systems",
+        tab: "memory-lab",
+        label: "Stack Frames vs Heap Pointers",
+        why: "Understand why buffer boundaries and dangling pointers create real exploit primitives.",
+      },
+      {
+        factoryId: "logic",
+        tab: "truth-lab",
+        label: "Boolean Invariants & Contrapositives",
+        why: "Prove firewall policies, fail-closed guards, and De Morgan access conditions rigorously.",
+      },
+      {
+        factoryId: "cyber",
+        tab: "packet-lab",
+        label: "Live Packet & Firewall Arena",
+        why: "Defend HTTPS against SYN floods and catch JWT/SQLi flaws in real time.",
+      },
+      {
+        factoryId: "cissp",
+        label: "CISSP Mastery & CISO Manager Lens",
+        why: "Elevate packet-level instincts into governance, risk quantification, and adaptive CAT practice.",
+      },
+    ],
+  },
+  {
+    id: "clear-thinker-polymath",
+    title: "Clear Thinker & Systems Strategist",
+    subtitle: "Sharpen causal reasoning, cognitive limits, strategic incentives, rhetoric, and real-world decisions.",
+    accent: "#14b8a6",
+    estimatedLabel: "7 stops · Mental Models",
+    stops: [
+      {
+        factoryId: "logic",
+        tab: "causal-lab",
+        label: "Causal DAG Fork vs Collider Explorer",
+        why: "Separate genuine causal pathways from spurious confounders and Simpson inversions.",
+      },
+      {
+        factoryId: "probstats",
+        tab: "bayes-lab",
+        label: "1,000-Dot Bayes Base-Rate Grid",
+        why: "Stop false positives from fooling intuition when base rates are small.",
+      },
+      {
+        factoryId: "cogpsych",
+        tab: "chunking-lab",
+        label: "4-Slot Working Memory & Chunking",
+        why: "Work with human ~4-chunk limits and prospect-theory biases rather than fighting them.",
+      },
+      {
+        factoryId: "economics",
+        tab: "gametheory-lab",
+        label: "Iterated Prisoner's Dilemma Arena",
+        why: "Test cooperation, Goodhart's Law, and credible incentives over repeated rounds.",
+      },
+      {
+        factoryId: "geopolitics",
+        tab: "deterrence-lab",
+        label: "Security Dilemma & Deterrence Lab",
+        why: "Examine maritime chokepoints, alliance cascades, and 1962-style de-escalation.",
+      },
+      {
+        factoryId: "rhetoric",
+        tab: "argument-lab",
+        label: "Toulmin Argument & Steelman Builder",
+        why: "Build contestable claims backed by steelmanned counterarguments and crisp prose.",
+      },
+      {
+        factoryId: "decision",
+        label: "Decision & Argument Forge",
+        why: "Stress-test your own real-life choices with Pre-Mortems and Bayesian EV.",
+      },
+    ],
+  },
+];
+
+function notifyTrackChange(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("cogworks:active-track-change"));
+  }
+}
+
+export function getActiveTrackId(): string | null {
+  try {
+    const val = window.localStorage.getItem(ACTIVE_TRACK_KEY);
+    if (!val) return null;
+    return GUIDED_TRACKS.some((t) => t.id === val) ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setActiveTrackId(id: string | null): void {
+  try {
+    if (!id) {
+      window.localStorage.removeItem(ACTIVE_TRACK_KEY);
+    } else {
+      window.localStorage.setItem(ACTIVE_TRACK_KEY, id);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  notifyTrackChange();
+}
+
+export function getCompletedStopKeys(): string[] {
+  try {
+    const raw = window.localStorage.getItem(TRACK_STOPS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function makeTrackStopKey(trackId: string, factoryId: string): string {
+  return `${trackId}:${factoryId}`;
+}
+
+export function toggleStopComplete(trackId: string, factoryId: string): string[] {
+  const key = makeTrackStopKey(trackId, factoryId);
+  const current = getCompletedStopKeys();
+  const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
+  try {
+    window.localStorage.setItem(TRACK_STOPS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+  notifyTrackChange();
+  return next;
+}
+
+export function isTrackStopExplored(
+  trackId: string,
+  factoryId: string,
+  discoveries: FamilyDiscovery[],
+  completedKeys: string[]
+): boolean {
+  if (completedKeys.includes(makeTrackStopKey(trackId, factoryId))) return true;
+  return discoveries.some((d) => d.factoryId === factoryId);
+}

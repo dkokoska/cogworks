@@ -249,6 +249,29 @@ html[data-theme="monochrome"] {
   }
 }
 
+.cw-touch-canvas {
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  button,
+  a,
+  select,
+  input[type="range"] {
+    touch-action: manipulation;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
 .cog-bubble-in {
   animation: cogBubbleIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

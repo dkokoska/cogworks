@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { cogworksApi } from "./core/api";
 import { AiSettingsModal } from "./core/components/AiSettingsModal";
+import { ConceptBridgesModal } from "./core/components/ConceptBridgesModal";
 import { SelectionExplainLayer } from "./core/components/ConceptPopover";
 import { CurriculumMapModal } from "./core/components/CurriculumMapModal";
 import { DailySparkModal, loadSparkStreak } from "./core/components/DailySparkBanner";
@@ -114,6 +115,8 @@ export function App() {
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [sparkOpen, setSparkOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [bridgesOpen, setBridgesOpen] = useState(false);
+  const [bridgesSeedFactoryId, setBridgesSeedFactoryId] = useState<string | undefined>(undefined);
   const [sparkStreak, setSparkStreak] = useState(loadSparkStreak);
 
   useEffect(() => {
@@ -182,6 +185,10 @@ export function App() {
         onOpenQuickJump={() => setQuickJumpOpen(true)}
         onOpenDailySpark={() => setSparkOpen(true)}
         onOpenCurriculumMap={() => setMapOpen(true)}
+        onOpenConceptBridges={(seedId) => {
+          setBridgesSeedFactoryId(seedId || fid || undefined);
+          setBridgesOpen(true);
+        }}
         sparkStreak={sparkStreak}
       >
         <LearningModeProvider>
@@ -270,9 +277,19 @@ export function App() {
           <CurriculumMapModal
             open={mapOpen}
             onClose={() => setMapOpen(false)}
-            onLaunchFactory={(factoryId) => {
+            onLaunchFactory={(factoryId, tab) => {
               setMapOpen(false);
-              launchFactory(factoryId);
+              launchFactory(factoryId, false, tab);
+            }}
+          />
+          <ConceptBridgesModal
+            open={bridgesOpen}
+            initialFactoryA={bridgesSeedFactoryId}
+            factories={factories}
+            onClose={() => setBridgesOpen(false)}
+            onLaunchFactory={(factoryId, tab) => {
+              setBridgesOpen(false);
+              launchFactory(factoryId, false, tab);
             }}
           />
           <SelectionExplainLayer />

@@ -16,7 +16,7 @@ from app.main import app
 def test_lore_phase_b_parity_and_suite_version():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "2.4.0"
+        assert suite["suite"]["version"] in ("2.4.0", "2.5.0")
         assert len(suite["factories"]) == 34
         lore_count = sum(1 for f in suite["factories"] if f["wing"] == "lore")
         wield_count = sum(1 for f in suite["factories"] if f["wing"] == "wield")

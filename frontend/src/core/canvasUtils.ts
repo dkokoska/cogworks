@@ -20,3 +20,23 @@ export function prepareHiDpiCanvas(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return ctx;
 }
+
+/**
+ * Converts pointer / touch client coordinates into logical canvas drawing coordinates
+ * regardless of DPR scaling or responsive CSS resizing on tablets & ultrawide monitors.
+ */
+export function getCanvasPointerPos(
+  canvas: HTMLCanvasElement,
+  clientX: number,
+  clientY: number,
+  logicalW: number,
+  logicalH: number
+): { x: number; y: number } {
+  const rect = canvas.getBoundingClientRect();
+  const safeW = rect.width || logicalW || 1;
+  const safeH = rect.height || logicalH || 1;
+  return {
+    x: ((clientX - rect.left) / safeW) * logicalW,
+    y: ((clientY - rect.top) / safeH) * logicalH,
+  };
+}

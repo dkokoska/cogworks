@@ -23,6 +23,7 @@ from app.core.ai_engine import (
     narrate_formula_steps,
     probe_ai_status,
     socratic_tutor_reply,
+    synthesize_concept_bridge,
     update_ai_config,
 )
 from app.core.math_solver import MAX_FORMULA_LEN, analyze_formula
@@ -119,6 +120,12 @@ class CodexDistillRequest(BaseModel):
     source_text: str
     custom_heading: str = ""
     save_raw: bool = False
+
+
+class ConceptBridgeRequest(BaseModel):
+    factory_a: str
+    factory_b: str
+    graph_path: list[str] = Field(default_factory=list)
 
 
 class SnapshotRestoreRequest(BaseModel):
@@ -745,3 +752,25 @@ def narrate_math_endpoint(payload: MathNarrateRequest, db: Session = Depends(get
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/ai/concept-bridge")
+def synthesize_concept_bridge_endpoint(payload: ConceptBridgeRequest, db: Session = Depends(get_db)):
+    fid_a = payload.factory_a.strip()
+    fid_b = payload.factory_b.strip()
+    if fid_a == fid_b:
+        raise HTTPException(status_code=400, detail="Choose two different factories to bridge")
+    spec_a = FACTORIES_BY_ID.get(fid_a)
+    if not spec_a:
+        raise HTTPException(status_code=404, detail=f"Unknown factory '{fid_a}'")
+    spec_b = FACTORIES_BY_ID.get(fid_b)
+    if not spec_b:
+        raise HTTPException(status_code=404, detail=f"Unknown factory '{fid_b}'")
+    return synthesize_concept_bridge(
+        db=db,
+        factory_a_id=spec_a.id,
+        factory_a_name=spec_a.name,
+        factory_b_id=spec_b.id,
+        factory_b_name=spec_b.name,
+        graph_path=payload.graph_path,
+    )

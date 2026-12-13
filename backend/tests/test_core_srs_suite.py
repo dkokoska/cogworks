@@ -251,3 +251,34 @@ def test_database_wal_checkpoint():
         assert False, "Expected ValueError for invalid checkpoint mode"
     except ValueError:
         pass
+
+
+def test_concept_bridge_endpoint_and_validation(monkeypatch):
+    from app.core import ai_engine
+
+    monkeypatch.setattr(
+        ai_engine,
+        "generate_text",
+        lambda *_args, **_kwargs: (
+            '{"headline":"Standing Waves Across Scales","shared_pattern":"Both systems quantize discrete modes under boundary conditions.","shared_formula":"f_n = n * v / (2 * L)","in_a":"Strings lock into harmonic overtones.","in_b":"Electrons form stationary orbitals.","mini_challenge":"Why cannot an electron live at fractional wavelength n=1.5?"}',
+            "mock-ai",
+        ),
+    )
+
+    with TestClient(app) as client:
+        ok = client.post(
+            "/api/ai/concept-bridge",
+            json={"factory_a": "music", "factory_b": "quantum", "graph_path": ["music", "physics", "quantum"]},
+        )
+        assert ok.status_code == 200
+        body = ok.json()
+        for key in ("headline", "shared_pattern", "shared_formula", "in_a", "in_b", "mini_challenge", "model_used"):
+            assert key in body and body[key]
+        assert body["model_used"] == "mock-ai"
+
+        same = client.post("/api/ai/concept-bridge", json={"factory_a": "music", "factory_b": "music"})
+        assert same.status_code == 400
+
+        unknown = client.post("/api/ai/concept-bridge", json={"factory_a": "music", "factory_b": "not_a_factory"})
+        assert unknown.status_code == 404
+

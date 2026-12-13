@@ -971,3 +971,72 @@ def narrate_formula_steps(
         "verified_by_sympy": parsed,
     }
 
+
+def synthesize_concept_bridge(
+    db: Session,
+    factory_a_id: str,
+    factory_a_name: str,
+    factory_b_id: str,
+    factory_b_name: str,
+    graph_path: Optional[list[str]] = None,
+) -> dict[str, Any]:
+    """Synthesize deep shared patterns, math, and intuitions linking two CogWorks factories."""
+    path_list = [str(p).strip() for p in (graph_path or []) if str(p).strip()]
+    path_summary = " -> ".join(path_list) if path_list else f"{factory_a_name} <-> {factory_b_name}"
+
+    system_prompt = (
+        "You are CogWorks' interdisciplinary Polymath Tutor connecting two seemingly different domains via their deepest shared "
+        "mathematical, physical, or structural pattern. Keep explanations vivid, technically accurate, and accessible to curious learners. "
+        'Respond ONLY with valid JSON: {"headline": str, "shared_pattern": str, "shared_formula": str, '
+        '"in_a": str, "in_b": str, "mini_challenge": str}. '
+        "Keep 'shared_pattern', 'in_a', and 'in_b' concise (2-3 crisp sentences each), 'shared_formula' to a genuine equation or rule (or empty string if none applies), "
+        "and 'mini_challenge' to 1 intriguing thought-experiment question uniting both domains."
+    )
+    user_prompt = (
+        f"Domain A: {factory_a_name} (id={factory_a_id})\n"
+        f"Domain B: {factory_b_name} (id={factory_b_id})\n"
+        f"Curriculum graph bridge path: {path_summary}\n"
+        "Reveal the unifying mechanism linking Domain A and Domain B."
+    )
+
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.4)
+        parsed = _extract_json_block(raw)
+        if parsed and parsed.get("shared_pattern") and parsed.get("in_a") and parsed.get("in_b"):
+            return {
+                "headline": str(parsed.get("headline") or f"{factory_a_name} <-> {factory_b_name}")[:160],
+                "shared_pattern": str(parsed["shared_pattern"]).strip(),
+                "shared_formula": str(parsed.get("shared_formula") or "").strip()[:160],
+                "in_a": str(parsed["in_a"]).strip(),
+                "in_b": str(parsed["in_b"]).strip(),
+                "mini_challenge": str(
+                    parsed.get("mini_challenge")
+                    or f"Predict what changes in {factory_b_name} if you double the core constraint from {factory_a_name}."
+                ).strip(),
+                "model_used": model_used,
+            }
+    except AiUnavailableError:
+        pass
+    except Exception:
+        pass
+
+    return {
+        "headline": f"Structural Bridge: {factory_a_name} & {factory_b_name}",
+        "shared_pattern": (
+            f"Both {factory_a_name} and {factory_b_name} rely on constrained optimization, invariant relationships, "
+            f"and feedback loops connected along the curriculum chain ({path_summary})."
+        ),
+        "shared_formula": "Output = Gain(State) - Cost(Constraint)",
+        "in_a": (
+            f"In {factory_a_name}, core state variables evolve under local rules and conservation or equilibrium boundaries."
+        ),
+        "in_b": (
+            f"In {factory_b_name}, those same structural trade-offs reappear as system-level behavior you can test directly in its interactive labs."
+        ),
+        "mini_challenge": (
+            f"Pick one lever you adjust in {factory_a_name}'s main sandbox—what is the exact dual quantity you'd tweak inside {factory_b_name}?"
+        ),
+        "model_used": "offline-fallback",
+    }
+
+

@@ -127,6 +127,7 @@ const NavigationContext = createContext<{
   openQuickJump: () => void;
   openDailySpark: () => void;
   openCurriculumMap: () => void;
+  openConceptBridges: (initialFactoryId?: string) => void;
   sparkStreak: { current: number; best: number };
   recentVisits: RecentVisit[];
   trackVisit: (visit: Omit<RecentVisit, "visitedAt">) => void;
@@ -139,6 +140,7 @@ const NavigationContext = createContext<{
   openQuickJump: () => {},
   openDailySpark: () => {},
   openCurriculumMap: () => {},
+  openConceptBridges: () => {},
   sparkStreak: { current: 0, best: 0 },
   recentVisits: [],
   trackVisit: () => {},
@@ -155,6 +157,7 @@ export function NavigationProvider({
   onOpenQuickJump = () => {},
   onOpenDailySpark = () => {},
   onOpenCurriculumMap = () => {},
+  onOpenConceptBridges = () => {},
   sparkStreak = { current: 0, best: 0 },
   children,
 }: {
@@ -164,6 +167,7 @@ export function NavigationProvider({
   onOpenQuickJump?: () => void;
   onOpenDailySpark?: () => void;
   onOpenCurriculumMap?: () => void;
+  onOpenConceptBridges?: (initialFactoryId?: string) => void;
   sparkStreak?: { current: number; best: number };
   children: React.ReactNode;
 }) {
@@ -196,6 +200,7 @@ export function NavigationProvider({
         openQuickJump: onOpenQuickJump,
         openDailySpark: onOpenDailySpark,
         openCurriculumMap: onOpenCurriculumMap,
+        openConceptBridges: onOpenConceptBridges,
         sparkStreak,
         recentVisits,
         trackVisit,

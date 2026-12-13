@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Compass,
   FileText,
   FlaskConical,
@@ -10,13 +12,18 @@ import {
   Layers,
   Lightbulb,
   Loader2,
+  Maximize2,
   MessageSquareQuote,
+  Minimize2,
+  Pause,
   Play,
   PlusCircle,
   Search,
   Sparkles,
+  Square,
   Trash2,
   Upload,
+  Volume2,
 } from "lucide-react";
 import { cogworksApi } from "../api";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
@@ -99,6 +106,25 @@ function linkTypeLabel(kind: CodexActionLink["kind"]) {
   return "Live Sandbox";
 }
 
+function stripToSpokenText(raw: string): string {
+  return (raw || "")
+    .replace(/```[\s\S]*?```/g, " code example ")
+    .replace(/\$\$([^$]+)\$\$/g, " $1 ")
+    .replace(/\$([^$]+)\$/g, " $1 ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/#{1,6}\s+/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[|]/g, ", ")
+    .replace(/[-*_]{3,}/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const SPEECH_RATES = [0.9, 1, 1.25, 1.5] as const;
+type SpeechRate = (typeof SPEECH_RATES)[number];
+
 export function LoreCodexTab<TAction = Record<string, any>>({
   factoryId,
   factoryName,
@@ -163,6 +189,19 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   const [growBusy, setGrowBusy] = useState(false);
   const [growError, setGrowError] = useState("");
   const materialFileRef = useRef<HTMLInputElement | null>(null);
+
+  const [tocCollapsed, setTocCollapsed] = useState(false);
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
+  const [speechState, setSpeechState] = useState<"idle" | "speaking" | "paused">("idle");
+  const [speechRate, setSpeechRate] = useState<SpeechRate>(1);
+  const [speakingSectionIdx, setSpeakingSectionIdx] = useState<number | null>(null);
+  const speechRunIdRef = useRef(0);
+  const speechSegIdxRef = useRef(0);
+
+  const speechSupported =
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof SpeechSynthesisUtterance !== "undefined";
 
   useEffect(() => {
     if (!initialUnitId || prevInitialUnitRef.current === initialUnitId) return;
@@ -231,7 +270,133 @@ export function LoreCodexTab<TAction = Record<string, any>>({
 
   const selectChapter = (chapterId: string) => {
     setActiveId(chapterId);
+    setMobileTocOpen(false);
     readerTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const stopSpeech = () => {
+    speechRunIdRef.current += 1;
+    speechSegIdxRef.current = 0;
+    setSpeechState("idle");
+    setSpeakingSectionIdx(null);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore synthesis errors
+      }
+    }
+  };
+
+  useEffect(() => {
+    stopSpeech();
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // ignore
+        }
+      }
+    };
+  }, [activeChapter?.id]);
+
+  const speechSegments = useMemo(() => {
+    if (!activeChapter) return [];
+    const segs: { sectionIdx: number | null; text: string }[] = [
+      {
+        sectionIdx: null,
+        text: stripToSpokenText(`${activeChapter.title}. ${activeChapter.subtitle}. ${activeChapter.hook}`),
+      },
+    ];
+    activeChapter.sections.forEach((sec, idx) => {
+      const calloutPart = sec.callout ? ` ${sec.callout.title}: ${sec.callout.body}` : "";
+      segs.push({
+        sectionIdx: idx,
+        text: stripToSpokenText(`Section ${idx + 1}: ${sec.heading}. ${sec.body}.${calloutPart}`),
+      });
+    });
+    if (activeChapter.keyTakeaway) {
+      segs.push({
+        sectionIdx: null,
+        text: stripToSpokenText(`Key takeaway: ${activeChapter.keyTakeaway}`),
+      });
+    }
+    return segs.filter((s) => s.text.length > 0);
+  }, [activeChapter]);
+
+  const speakFromSegment = (startSegIdx: number, rate: SpeechRate) => {
+    if (!speechSupported || speechSegments.length === 0) return;
+    const runId = ++speechRunIdRef.current;
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+    setSpeechState("speaking");
+
+    const playNext = (idx: number) => {
+      if (speechRunIdRef.current !== runId) return;
+      if (idx >= speechSegments.length) {
+        speechSegIdxRef.current = 0;
+        setSpeechState("idle");
+        setSpeakingSectionIdx(null);
+        return;
+      }
+      const seg = speechSegments[idx];
+      speechSegIdxRef.current = idx;
+      const utt = new SpeechSynthesisUtterance(seg.text);
+      utt.rate = rate;
+      utt.onstart = () => {
+        if (speechRunIdRef.current === runId) {
+          setSpeakingSectionIdx(seg.sectionIdx);
+        }
+      };
+      utt.onend = () => {
+        if (speechRunIdRef.current === runId) {
+          playNext(idx + 1);
+        }
+      };
+      utt.onerror = () => {
+        if (speechRunIdRef.current === runId) {
+          setSpeechState("idle");
+          setSpeakingSectionIdx(null);
+        }
+      };
+      window.speechSynthesis.speak(utt);
+    };
+
+    playNext(Math.max(0, Math.min(startSegIdx, speechSegments.length - 1)));
+  };
+
+  const handleListenToggle = () => {
+    if (!speechSupported) return;
+    if (speechState === "idle") {
+      speakFromSegment(0, speechRate);
+    } else if (speechState === "speaking") {
+      try {
+        window.speechSynthesis.pause();
+        setSpeechState("paused");
+      } catch {
+        stopSpeech();
+      }
+    } else {
+      try {
+        window.speechSynthesis.resume();
+        setSpeechState("speaking");
+      } catch {
+        speakFromSegment(speechSegIdxRef.current, speechRate);
+      }
+    }
+  };
+
+  const handleCycleSpeechRate = () => {
+    const idx = SPEECH_RATES.indexOf(speechRate);
+    const nextRate = SPEECH_RATES[(idx + 1) % SPEECH_RATES.length];
+    setSpeechRate(nextRate);
+    if (speechState === "speaking") {
+      speakFromSegment(speechSegIdxRef.current, nextRate);
+    }
   };
 
   const handleLinkClick = (link: CodexActionLink<TAction>) => {
@@ -346,16 +511,32 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Left Rail: Living Table of Contents */}
-      <aside className="space-y-3 lg:col-span-4 xl:col-span-3">
+      <aside
+        className={`space-y-3 ${
+          tocCollapsed
+            ? "lg:hidden"
+            : "lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1"
+        }`}
+      >
         <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: factoryAccent }}>
-            <BookOpen className="h-4 w-4" />
-            <span>Codex · Living Textbook</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: factoryAccent }}>
+              <BookOpen className="h-4 w-4" />
+              <span>Codex · Living Textbook</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileTocOpen((v) => !v)}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-200 lg:hidden"
+            >
+              <span>Chapters ({readIds.size}/{allChapters.length})</span>
+              {mobileTocOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 hidden text-xs text-slate-400 lg:block">
             Story-first chapters linked straight to live toys, guided labs &amp; animated walkthroughs.
           </p>
-          <div className="relative mt-3">
+          <div className={`relative mt-3 ${mobileTocOpen ? "block" : "hidden lg:block"}`}>
             <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
             <input
               type="text"
@@ -367,7 +548,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className={`space-y-2 ${mobileTocOpen ? "block" : "hidden lg:block"}`}>
           {filteredChapters.map((c) => {
             const selected = c.id === activeChapter.id;
             const visited = readIds.has(c.id);
@@ -409,7 +590,13 @@ export function LoreCodexTab<TAction = Record<string, any>>({
       </aside>
 
       {/* Right Column: Chapter Reader */}
-      <article ref={readerTopRef} data-concept-region className="space-y-5 lg:col-span-8 xl:col-span-9">
+      <article
+        ref={readerTopRef}
+        data-concept-region
+        className={`space-y-5 ${
+          tocCollapsed ? "lg:col-span-12 mx-auto w-full max-w-4xl" : "lg:col-span-8 xl:col-span-9"
+        }`}
+      >
         {/* Chapter Hero */}
         <div
           className="rounded-2xl border bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6"
@@ -426,7 +613,19 @@ export function LoreCodexTab<TAction = Record<string, any>>({
             >
               {activeChapter.code}
             </span>
-            <span className="text-xs text-slate-400">~{activeChapter.readMinutes} min read</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-400">~{activeChapter.readMinutes} min read</span>
+              <button
+                type="button"
+                onClick={() => setTocCollapsed((v) => !v)}
+                data-codex-focus-toggle="true"
+                className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-slate-500 hover:text-white"
+                title={tocCollapsed ? "Show chapter list sidebar" : "Hide chapter list for distraction-free Focus Reader"}
+              >
+                {tocCollapsed ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
+                <span>{tocCollapsed ? "Show Chapters" : "Focus Reader"}</span>
+              </button>
+            </div>
           </div>
 
           <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-white">
@@ -518,6 +717,38 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                 Teach Back
               </button>
             )}
+            {speechSupported && (
+              <div className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-1">
+                <button
+                  type="button"
+                  onClick={handleListenToggle}
+                  data-codex-read-aloud="true"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
+                  title={speechState === "speaking" ? "Pause read-aloud" : speechState === "paused" ? "Resume read-aloud" : "Listen to this chapter"}
+                >
+                  {speechState === "speaking" ? <Pause className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                  <span>{speechState === "speaking" ? "Pause" : speechState === "paused" ? "Resume" : "Listen"}</span>
+                </button>
+                {speechState !== "idle" && (
+                  <button
+                    type="button"
+                    onClick={stopSpeech}
+                    aria-label="Stop read-aloud"
+                    className="rounded-lg p-1 text-rose-300 hover:bg-rose-500/20"
+                  >
+                    <Square className="h-3 w-3" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCycleSpeechRate}
+                  title="Cycle narration speed"
+                  className="rounded-lg border border-cyan-500/30 bg-slate-950/75 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-200 hover:bg-slate-900"
+                >
+                  {speechRate}x
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -580,7 +811,11 @@ export function LoreCodexTab<TAction = Record<string, any>>({
           {activeChapter.sections.map((section, sIdx) => (
             <section
               key={section.id}
-              className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-4"
+              className={`rounded-2xl border bg-slate-900/75 p-5 space-y-4 transition ${
+                speakingSectionIdx === sIdx
+                  ? "border-cyan-400/70 ring-1 ring-cyan-400/50"
+                  : "border-slate-800"
+              }`}
             >
               <div className="flex items-center gap-2.5 border-b border-slate-800/80 pb-2.5">
                 <span

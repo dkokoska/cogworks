@@ -33,7 +33,7 @@ from app.main import app  # noqa: E402
 def test_freshman_core_parity_and_version():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0")
+        assert suite["suite"]["version"] in ("2.0.0", "2.1.0", "2.2.0", "2.3.0", "2.4.0", "2.5.0")
         assert len(suite["factories"]) >= 26
         assert all(f["status"] == "active" for f in suite["factories"])
 

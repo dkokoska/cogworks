@@ -33,6 +33,7 @@ import {
   Orbit,
   PenTool,
   RefreshCw,
+  Route,
   Scale,
   Search,
   Server,
@@ -43,11 +44,20 @@ import {
   Target,
   TrendingUp,
   Upload,
+  Waypoints,
+  X,
   Zap,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
 import { CogWorksBrandEmblem, LoreWingEmblem, WieldWingEmblem } from "../components/CogWorksArt";
 import { useServerControl } from "../components/ServerControlModal";
+import {
+  getActiveTrackId,
+  getCompletedStopKeys,
+  GUIDED_TRACKS,
+  isTrackStopExplored,
+  setActiveTrackId,
+} from "../learningTracks";
 import { ThemeSwitcherPill } from "../ThemeContext";
 import {
   clearDiscoveries,
@@ -139,13 +149,15 @@ export function SuiteHomePage({
   onOpenAiSettings: () => void;
 }) {
   const { openServerControl } = useServerControl();
-  const { openQuickJump, openDailySpark, openCurriculumMap, sparkStreak, recentVisits } = useNavigation();
+  const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, sparkStreak, recentVisits } = useNavigation();
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
   const [query, setQuery] = useState("");
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
   const [loreDomain, setLoreDomain] = useState<LoreDomainFilter>(() => readHubFilter().domain);
   const [wieldCategory, setWieldCategory] = useState<WieldCategoryFilter>("all");
   const [pinnedWieldIds, setPinnedWieldIds] = useState<string[]>(loadPinnedWieldIds);
+  const [activeTrackId, setActiveTrackIdState] = useState<string | null>(() => getActiveTrackId());
+  const [completedStopKeys, setCompletedStopKeys] = useState<string[]>(() => getCompletedStopKeys());
   const [discoveries, setDiscoveries] = useState<FamilyDiscovery[]>(() => getDiscoveries());
   const [statusMsg, setStatusMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -206,6 +218,25 @@ export function SuiteHomePage({
     loadInfo();
     setDiscoveries(getDiscoveries());
   }, [loadInfo]);
+
+  useEffect(() => {
+    const syncTrack = () => {
+      setActiveTrackIdState(getActiveTrackId());
+      setCompletedStopKeys(getCompletedStopKeys());
+      setDiscoveries(getDiscoveries());
+    };
+    window.addEventListener("cogworks:active-track-change", syncTrack);
+    window.addEventListener("storage", syncTrack);
+    return () => {
+      window.removeEventListener("cogworks:active-track-change", syncTrack);
+      window.removeEventListener("storage", syncTrack);
+    };
+  }, []);
+
+  const activeTrack = useMemo(
+    () => (activeTrackId ? GUIDED_TRACKS.find((t) => t.id === activeTrackId) || null : null),
+    [activeTrackId]
+  );
 
   const factories: FactoryInfo[] = info?.factories || [];
 
@@ -596,7 +627,7 @@ export function SuiteHomePage({
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
                 <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                  v{info?.suite.version || "2.2.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
+                  v{info?.suite.version || "2.5.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -635,6 +666,16 @@ export function SuiteHomePage({
             >
               <GitFork className="h-4 w-4 text-cyan-400" />
               <span>Learning Map</span>
+            </button>
+
+            <button
+              onClick={() => openConceptBridges()}
+              data-hub-concept-bridges="true"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-purple-500/35 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 px-3.5 text-xs font-semibold text-purple-200 transition hover:border-purple-400/60 hover:text-white"
+              title="Explore Concept Bridges across any two CogWorks factories"
+            >
+              <Waypoints className="h-4 w-4 text-purple-300" />
+              <span>Concept Bridges</span>
             </button>
 
             <button
@@ -753,26 +794,74 @@ export function SuiteHomePage({
           </div>
         </div>
 
-        {/* Continue Where You Left Off Strip */}
-        {recentVisits.length > 0 && (
-          <div className="mb-6 rounded-2xl border border-slate-800/90 bg-slate-900/60 px-4 py-3">
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              <Clock className="h-3.5 w-3.5 text-sky-400" />
-              <span>Continue Where You Left Off</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recentVisits.map((v) => (
-                <button
-                  key={v.factoryId}
-                  onClick={() => onLaunchFactory(v.factoryId, false, v.tab)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-1.5 text-left text-xs transition hover:border-sky-500/50 hover:bg-slate-900"
+        {/* Continue Where You Left Off + Pinned Guided Track */}
+        {(recentVisits.length > 0 || activeTrack) && (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/60 px-4 py-3">
+            {recentVisits.length > 0 && (
+              <div className="min-w-0 space-y-2">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <Clock className="h-3.5 w-3.5 text-sky-400" />
+                  <span>Continue Where You Left Off</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {recentVisits.map((v) => (
+                    <button
+                      key={v.factoryId}
+                      onClick={() => onLaunchFactory(v.factoryId, false, v.tab)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-1.5 text-left text-xs transition hover:border-sky-500/50 hover:bg-slate-900"
+                    >
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: v.accentColor }} />
+                      <span className="font-semibold text-white">{v.factoryName}</span>
+                      {v.tabLabel && <span className="text-[11px] text-slate-400">· {v.tabLabel}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTrack && (() => {
+              const exploredCount = activeTrack.stops.filter((s) =>
+                isTrackStopExplored(activeTrack.id, s.factoryId, discoveries, completedStopKeys)
+              ).length;
+              const nextStop =
+                activeTrack.stops.find(
+                  (s) => !isTrackStopExplored(activeTrack.id, s.factoryId, discoveries, completedStopKeys)
+                ) || activeTrack.stops[0];
+              const nextFactoryName = factories.find((f) => f.id === nextStop.factoryId)?.name || nextStop.factoryId;
+
+              return (
+                <div
+                  data-hub-active-track={activeTrack.id}
+                  className="flex flex-wrap items-center gap-2.5 rounded-xl border border-indigo-500/35 bg-slate-950/85 px-3 py-2 text-xs"
                 >
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: v.accentColor }} />
-                  <span className="font-semibold text-white">{v.factoryName}</span>
-                  {v.tabLabel && <span className="text-[11px] text-slate-400">· {v.tabLabel}</span>}
-                </button>
-              ))}
-            </div>
+                  <Route className="h-3.5 w-3.5 shrink-0" style={{ color: activeTrack.accent }} />
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-bold text-white">{activeTrack.title}</span>
+                    <span className="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      {exploredCount}/{activeTrack.stops.length} explored
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onLaunchFactory(nextStop.factoryId, false, nextStop.tab)}
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-950 transition hover:brightness-110"
+                    style={{ backgroundColor: activeTrack.accent }}
+                  >
+                    <span>Next: {nextFactoryName.split("&")[0].trim()}</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTrackId(null)}
+                    aria-label="Unpin Guided Track"
+                    title="Unpin Guided Track"
+                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              );
+            })()}
           </div>
         )}
 

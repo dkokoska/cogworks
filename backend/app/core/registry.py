@@ -236,7 +236,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Lore (Interactive Learning) & Wield (Applied Studios)",
-    "version": "2.4.0",
+    "version": "2.5.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [

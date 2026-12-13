@@ -1,0 +1,341 @@
+import { MAP_EDGES } from "./curriculumGraph";
+
+export interface CuratedBridgeSide {
+  heading: string;
+  detail: string;
+  tab: string;
+}
+
+export interface CuratedBridge {
+  id: string;
+  factoryA: string;
+  factoryB: string;
+  title: string;
+  tagline: string;
+  sharedPattern: string;
+  sharedFormula: string;
+  inA: CuratedBridgeSide;
+  inB: CuratedBridgeSide;
+  thoughtExperiment: string;
+}
+
+export const CURATED_BRIDGES: CuratedBridge[] = [
+  {
+    id: "music-quantum",
+    factoryA: "music",
+    factoryB: "quantum",
+    title: "Standing Waves & Quantized Harmonics",
+    tagline: "Guitar overtones and electron orbitals obey the same boundary-condition quantization.",
+    sharedPattern:
+      "Whenever a wave is pinned inside boundaries (a fixed string or an atomic potential well), only integer numbers of half-wavelengths survive destructive interference. Nature discretizes energy levels and musical pitches for the exact same wave reason.",
+    sharedFormula: "$f_n = n \\cdot \\frac{v}{2L}$",
+    inA: {
+      heading: "Integer Overtones on Plucked Strings",
+      detail: "Mix fundamental + 2f, 3f, 4f harmonics to transform hollow clarinet pipes into bright bowed strings.",
+      tab: "wave-lab",
+    },
+    inB: {
+      heading: "Discrete Wavefunctions & Tunneling Wells",
+      detail: "Inspect stationary probability lobes where confined quanta only settle into integer energy modes.",
+      tab: "double-slit",
+    },
+    thoughtExperiment: "Why can't a confined guitar string—or a bound atomic electron—hold an n = 1.5 fractional mode cleanly?",
+  },
+  {
+    id: "linalg-gameeng",
+    factoryA: "linalg",
+    factoryB: "gameeng",
+    title: "Dot Products Power Stealth Cones & Lighting",
+    tagline: "One inner-product operation drives guard vision cones, surface reflections, and collision normals.",
+    sharedPattern:
+      "The dot product turns geometric angle into a single fast multiply-add scalar without heavy trig calls. Any real-time engine checking whether a player stands inside a guard's 60° FOV or bounces off a ramp uses this exact projection.",
+    sharedFormula: "$\\mathbf{a} \\cdot \\mathbf{b} = \\|\\mathbf{a}\\|\\|\\mathbf{b}\\|\\cos(\\theta)$",
+    inA: {
+      heading: "Orthogonal Projections & Cosine Lens",
+      detail: "Drag two vectors to watch dot cosines swing smoothly from +1 aligned to 0 perpendicular to -1 opposite.",
+      tab: "dot-lab",
+    },
+    inB: {
+      heading: "Spatial Pruning & Guard Sightlines",
+      detail: "Pair spatial quadtree queries with forward-vector dot thresholds running thousands of times per frame.",
+      tab: "quadtree-lab",
+    },
+    thoughtExperiment: "How does checking `dot(guardForward, toPlayer) > 0.5` save CPU compared to calling `acos()` every tick?",
+  },
+  {
+    id: "linalg-llm",
+    factoryA: "linalg",
+    factoryB: "llm",
+    title: "Attention Is Cosine Similarity in High Dimensions",
+    tagline: "Self-attention asks every token 'whose vector aligns with mine?' via scaled matrix dot products.",
+    sharedPattern:
+      "Transformers project every word token into Query and Key vectors and take batched dot products across the context window. Scaling by $1/\\sqrt{d_k}$ keeps dot-product variance steady so softmax probabilities don't collapse.",
+    sharedFormula: "$\\text{score} = \\frac{Q K^T}{\\sqrt{d_k}}$",
+    inA: {
+      heading: "Matrix Warps & Embedding Cosine",
+      detail: "Compare raw vector alignment against orthogonal subspaces and rank reduction.",
+      tab: "dot-lab",
+    },
+    inB: {
+      heading: "BPE Subwords & Attention KV Cache",
+      detail: "Trace how subword tokens turn into dense vectors and cache their Key/Value projections across turns.",
+      tab: "bpe-lab",
+    },
+    thoughtExperiment: "What happens to attention weights if embedding dimension $d_k$ grows 16× without dividing by $\\sqrt{d_k}$?",
+  },
+  {
+    id: "physics-culinary",
+    factoryA: "physics",
+    factoryB: "culinary",
+    title: "Fourier Heat Diffusion & the 100°C Steam Stall",
+    tagline: "Searing a crispy Maillard steak is pure thermal diffusivity racing against evaporative phase change.",
+    sharedPattern:
+      "Heat flows from hot pan to cold center proportionally to thermal gradient, while liquid water pins surface temperature near 100°C via latent heat of vaporization until dried out enough for >140°C Maillard browning.",
+    sharedFormula: "$\\frac{\\partial T}{\\partial t} = \\alpha \\frac{\\partial^2 T}{\\partial x^2}$",
+    inA: {
+      heading: "1D Fourier Heat Conduction Race",
+      detail: "Race Copper vs Cast Iron vs Wood thermal waves and inspect why conductivity beats heat capacity for fast pulses.",
+      tab: "thermo-lab",
+    },
+    inB: {
+      heading: "2D Steak Sear & Carryover Rest",
+      detail: "Flip frequently to keep moisture at bay, cross the Maillard threshold, and watch core temp climb during rest.",
+      tab: "steak-lab",
+    },
+    thoughtExperiment: "Why does flipping a steak every 30 seconds cook the edge band more evenly than flipping once?",
+  },
+  {
+    id: "algorithms-music",
+    factoryA: "algorithms",
+    factoryB: "music",
+    title: "Euclid's GCD Algorithm Generates World Polyrhythms",
+    tagline: "A 2,300-year-old integer division trick independently invents Cuban Tresillo and West African Bembé grooves.",
+    sharedPattern:
+      "Distributing $k$ beats as evenly as possible across $n$ time slots follows Bjorklund's binary-remainder folding—mathematically identical to Euclid's greatest-common-divisor steps.",
+    sharedFormula: "$E(k, n) \\iff \\gcd(k, n)$",
+    inA: {
+      heading: "Recursive Reduction & Asymptotic Splitting",
+      detail: "Inspect how repeated halving and modular remainders compress problem trees cleanly.",
+      tab: "bigo-lab",
+    },
+    inB: {
+      heading: "Dual-Ring Euclidean Polyrhythm Wheel",
+      detail: "Dial $E(3, 8)$ Tresillo, $E(5, 8)$ Cinquillo, and $E(7, 12)$ grooves and hear maximal evenness lock in.",
+      tab: "rhythm-lab",
+    },
+    thoughtExperiment: "Why does $E(3, 8)$ feel syncopated (`3 + 3 + 2`) even though Euclid's algorithm spreads the hits as symmetrically as possible?",
+  },
+  {
+    id: "probstats-quantum",
+    factoryA: "probstats",
+    factoryB: "quantum",
+    title: "Wave Amplitudes Square Into Observable Probabilities",
+    tagline: "Quantum mechanics swaps additive probabilities for complex amplitudes whose squared modulus yields Born odds.",
+    sharedPattern:
+      "Classical random walks sum probabilities ($p_1 + p_2$), so events can never cancel out. Quantum states add complex amplitudes ($\\psi_1 + \\psi_2$) before squaring, letting positive and negative paths interfere destructively to zero.",
+    sharedFormula: "$P(x) = |\\psi_1(x) + \\psi_2(x)|^2$",
+    inA: {
+      heading: "Bayesian Likelihoods & Sampling Distributions",
+      detail: "Explore how rare priors, sample histograms, and independent random draws converge statistically.",
+      tab: "bayes-lab",
+    },
+    inB: {
+      heading: "Single-Photon Interference Histograms",
+      detail: "Fire individual photons and watch bright/dark interference fringes emerge strictly from Born-rule squaring.",
+      tab: "double-slit",
+    },
+    thoughtExperiment: "If opening a second slit adds a new path for photons to travel, how can certain screen spots suddenly receive ZERO photons?",
+  },
+  {
+    id: "economics-geopolitics",
+    factoryA: "economics",
+    factoryB: "geopolitics",
+    title: "Deterrence, Commitment & Iterated Prisoners' Dilemmas",
+    tagline: "Superpower crises, trade tariffs, and multiplayer auctions all live inside repeated game payoffs.",
+    sharedPattern:
+      "In a one-shot Prisoner's Dilemma, mutual defection dominates; in repeated games where shadow-of-the-future holds and retaliation is swift yet forgiving (Tit-for-Tat), stable cooperation becomes rational.",
+    sharedFormula: "$EV = p \\cdot V - (1 - p) \\cdot C$",
+    inA: {
+      heading: "Iterated Prisoner's Dilemma Tournament",
+      detail: "Pit Tit-for-Tat against Always Defect and Grudger across 1–40 rounds to see when trust wins.",
+      tab: "gametheory-lab",
+    },
+    inB: {
+      heading: "Security Dilemma & Crisis Off-Ramps",
+      detail: "Contrast 1914 rigid mobilization cascades against 1962 backchannel signaling and credible redlines.",
+      tab: "deterrence-lab",
+    },
+    thoughtExperiment: "How does having a quiet 'off-ramp' change a rational adversary's expected value compared to cornering them completely?",
+  },
+  {
+    id: "cogpsych-gamedesign",
+    factoryA: "cogpsych",
+    factoryB: "gamedesign",
+    title: "Flow Channels, 4-Slot Chunking & Game Feel",
+    tagline: "Great level designers quietly engineer working-memory chunk limits and dopamine pacing loops.",
+    sharedPattern:
+      "Human working memory tops out around ~4 chunks at once. Great games introduce one mechanic, reinforce it via crisp immediate feedback (hitstop, coyote time), then rhythmically alternate challenge peaks with calm recovery beats.",
+    sharedFormula: "$\\text{Active Load} \\le 4 \\pm 1\\text{ chunks}$",
+    inA: {
+      heading: "4-Slot Chunking & Attention Residue",
+      detail: "Test how grouping 12 raw items into 3 coherent schemas unlocks mastery without mental overload.",
+      tab: "chunking-lab",
+    },
+    inB: {
+      heading: "Level Flow & Pacing Curve Sketcher",
+      detail: "Paint 12 encounter beats to keep players right inside Csikszentmihalyi's boredom-vs-anxiety Flow Channel.",
+      tab: "pacing-lab",
+    },
+    thoughtExperiment: "Why do back-to-back high-intensity boss fights actually make players feel LESS excited than a sawtooth tension curve?",
+  },
+  {
+    id: "calculus-astro",
+    factoryA: "calculus",
+    factoryB: "astro",
+    title: "Inverse-Square Orbits & Gravitational Slingshots",
+    tagline: "Integrating $1/r^2$ gravitational pull turns instantaneous tangents into Kepler ellipses and escape speeds.",
+    sharedPattern:
+      "Gravity pulls radially inward proportionally to $1/r^2$, while angular momentum $L = r \\times p$ stays conserved. As a spacecraft drops closer to perihelion, potential energy trades cleanly for kinetic tangent speed.",
+    sharedFormula: "$F = \\frac{G M m}{r^2}$",
+    inA: {
+      heading: "Secant -> Tangent Derivatives & Accumulators",
+      detail: "Zoom in on smooth curves to watch instantaneous velocity vectors lock onto tangent slopes.",
+      tab: "slope-lab",
+    },
+    inB: {
+      heading: "Kepler Ellipses & Escape Velocity",
+      detail: "Sweep orbital eccentricity e from 0 to parabolic escape and watch Kepler's equal-area sweep accelerate.",
+      tab: "orbit-lab",
+    },
+    thoughtExperiment: "Why does multiplying circular orbital speed by just $\\sqrt{2}$ (~41.4% faster) guarantee a spacecraft escapes gravity forever?",
+  },
+  {
+    id: "orgo-biochem",
+    factoryA: "orgo",
+    factoryB: "biochem",
+    title: "3D Chirality & Lock-and-Key Receptor Binding",
+    tagline: "Mirror-image molecules share identical atoms yet trigger completely different smells, enzymes, and drugs.",
+    sharedPattern:
+      "Tetrahedral sp3 stereocenters orient functional groups asymmetrically in 3D space. When a chiral drug meets a chiral amino-acid protein pocket, favorable hydrogen bonds and hydrophobic packing diverge sharply between (R) and (S).",
+    sharedFormula: "$\\Delta G = \\Delta H - T \\Delta S$",
+    inA: {
+      heading: "Stereocenters, R/S & Retrosynthesis",
+      detail: "Build target skeletons and observe how SN2 backside attack cleanly inverts 3D tetrahedral geometry.",
+      tab: "retro-lab",
+    },
+    inB: {
+      heading: "Hydrophobic Protein Pocket Folding",
+      detail: "Mutate polar and nonpolar residues to invert protein tertiary folding inside water vs. lipid bilayers.",
+      tab: "fold-lab",
+    },
+    thoughtExperiment: "If two enantiomers have identical boiling points and dipole moments, how can your nose still tell spearmint from caraway apart?",
+  },
+  {
+    id: "systems-llm",
+    factoryA: "systems",
+    factoryB: "llm",
+    title: "64-Byte Cache Lines & GPU SRAM Tiling",
+    tagline: "Modern AI inference speed is bottlenecked less by FLOPs than by contiguous memory bandwidth.",
+    sharedPattern:
+      "CPUs fetch memory in 64-byte cache lines and GPUs tile attention matrices inside fast on-chip SRAM. Jumping across scattered pointers starves arithmetic units regardless of how fast your processor clock ticks.",
+    sharedFormula: "$t_{\\text{mem}} = \\frac{\\text{Bytes Loaded}}{\\text{Bandwidth}}$",
+    inA: {
+      heading: "AoS vs SoA Cache-Line Locality Race",
+      detail: "Watch sequential memory sweeps outperform random heap pointer-chasing by an order of magnitude.",
+      tab: "cache-lab",
+    },
+    inB: {
+      heading: "KV-Cache Memory & Inference Budgets",
+      detail: "Inspect how cached Key/Value tensors saturate memory bandwidth as batch size and context grow.",
+      tab: "bpe-lab",
+    },
+    thoughtExperiment: "Why does quantizing weights from FP16 to INT4 often double token generation speed even if tensor cores run the same instructions?",
+  },
+  {
+    id: "logic-cyber",
+    factoryA: "logic",
+    factoryB: "cyber",
+    title: "Boolean Invariants, Contrapositives & Zero-Trust",
+    tagline: "Every airtight firewall rule, auth check, and fail-closed policy rests on propositional equivalence.",
+    sharedPattern:
+      "Security bugs happen when engineers verify the converse ('valid header -> allow') instead of the contrapositive ('if signature invalid -> MUST reject'). Formal logic guarantees invariants hold across adversarial edge inputs.",
+    sharedFormula: "$(P \\Rightarrow Q) \\iff (\\neg Q \\Rightarrow \\neg P)$",
+    inA: {
+      heading: "Truth Tables & Contrapositive Equivalence",
+      detail: "Prove $(P \\to Q) \\equiv (\\neg Q \\to \\neg P)$ across every truth row and inspect De Morgan duals.",
+      tab: "truth-lab",
+    },
+    inB: {
+      heading: "Live Packet Filtering & Firewall Rules",
+      detail: "Write allow/deny predicates that stop SYN floods and SSH probes without blocking legitimate HTTPS traffic.",
+      tab: "packet-lab",
+    },
+    thoughtExperiment: "How does trusting `alg: none` in a JWT violate the logical contrapositive of signature verification?",
+  },
+];
+
+export interface NormalizedCuratedMatch {
+  bridge: CuratedBridge;
+  swapped: boolean;
+  sideA: CuratedBridgeSide;
+  sideB: CuratedBridgeSide;
+}
+
+export function findCuratedBridge(a: string, b: string): NormalizedCuratedMatch | null {
+  if (!a || !b || a === b) return null;
+  for (const bridge of CURATED_BRIDGES) {
+    if (bridge.factoryA === a && bridge.factoryB === b) {
+      return { bridge, swapped: false, sideA: bridge.inA, sideB: bridge.inB };
+    }
+    if (bridge.factoryA === b && bridge.factoryB === a) {
+      return { bridge, swapped: true, sideA: bridge.inB, sideB: bridge.inA };
+    }
+  }
+  return null;
+}
+
+export function findShortestBridgePath(
+  a: string,
+  b: string
+): { nodeIds: string[]; edgeWhys: string[] } {
+  if (!a || !b || a === b) return { nodeIds: a ? [a] : [], edgeWhys: [] };
+
+  const adj = new Map<string, { neighbor: string; why: string }[]>();
+  for (const edge of MAP_EDGES) {
+    if (!adj.has(edge.from)) adj.set(edge.from, []);
+    if (!adj.has(edge.to)) adj.set(edge.to, []);
+    adj.get(edge.from)!.push({ neighbor: edge.to, why: edge.why });
+    adj.get(edge.to)!.push({ neighbor: edge.from, why: edge.why });
+  }
+
+  const visited = new Set<string>([a]);
+  const parent = new Map<string, { prev: string; why: string }>();
+  const queue: string[] = [a];
+
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    if (cur === b) {
+      const nodeIds: string[] = [];
+      const edgeWhys: string[] = [];
+      let trace = b;
+      while (trace !== a) {
+        nodeIds.unshift(trace);
+        const step = parent.get(trace);
+        if (!step) break;
+        edgeWhys.unshift(step.why);
+        trace = step.prev;
+      }
+      nodeIds.unshift(a);
+      return { nodeIds, edgeWhys };
+    }
+    for (const next of adj.get(cur) || []) {
+      if (!visited.has(next.neighbor)) {
+        visited.add(next.neighbor);
+        parent.set(next.neighbor, { prev: cur, why: next.why });
+        queue.push(next.neighbor);
+      }
+    }
+  }
+
+  return { nodeIds: [a, b], edgeWhys: [] };
+}

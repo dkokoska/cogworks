@@ -2586,3 +2586,14 @@ export interface FeynmanSession {
   created_at?: string | null;
   updated_at?: string | null;
 }
+
+export interface ConceptBridgeSynthesis {
+  headline: string;
+  shared_pattern: string;
+  shared_formula: string;
+  in_a: string;
+  in_b: string;
+  mini_challenge: string;
+  model_used: string;
+}
+

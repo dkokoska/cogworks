@@ -16,6 +16,7 @@ import type {
   CisspDilemmaCheckResult,
   CisspReadinessResponse,
   CodexNoteItem,
+  ConceptBridgeSynthesis,
   CisspRiskBcpResult,
   CisspSecurityModelResult,
   CulinaryCurriculum,
@@ -1167,6 +1168,15 @@ export const cogworksApi = {
       return;
     }
     await apiJson(`/api/codex/notes/${noteId}`, { method: "DELETE" });
+  },
+
+  async synthesizeConceptBridge(payload: {
+    factory_a: string;
+    factory_b: string;
+    graph_path?: string[];
+  }): Promise<ConceptBridgeSynthesis> {
+    if (IS_STANDALONE) return offlineStore.synthesizeConceptBridgeOffline(payload);
+    return apiJson("/api/ai/concept-bridge", { method: "POST", body: JSON.stringify(payload) });
   },
 
   // ── Server Lifecycle Control ──

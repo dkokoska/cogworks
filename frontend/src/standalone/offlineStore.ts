@@ -15,6 +15,7 @@ import type {
   CisspCatAttempt,
   CisspCurriculum,
   CodexNoteItem,
+  ConceptBridgeSynthesis,
   CisspDilemmaCheckResult,
   CisspReadinessResponse,
   CisspRiskBcpResult,
@@ -2161,6 +2162,22 @@ export const offlineStore = {
     const state = loadState();
     state.codex_notes = (state.codex_notes || []).filter((n) => n.id !== noteId);
     saveState(state);
+  },
+  synthesizeConceptBridgeOffline(payload: {
+    factory_a: string;
+    factory_b: string;
+    graph_path?: string[];
+  }): ConceptBridgeSynthesis {
+    const pathText = payload.graph_path && payload.graph_path.length ? payload.graph_path.join(" -> ") : `${payload.factory_a} <-> ${payload.factory_b}`;
+    return {
+      headline: `Cross-Domain Bridge: ${payload.factory_a} & ${payload.factory_b}`,
+      shared_pattern: `Both domains are linked through CogWorks' curriculum chain (${pathText}) by recurring structural constraints, equilibria, and scaling laws.`,
+      shared_formula: "Output = Gain(State) - Cost(Constraint)",
+      in_a: `Explore how core parameters and invariants evolve step-by-step inside ${payload.factory_a}'s interactive sandboxes.`,
+      in_b: `Compare those exact dynamics against ${payload.factory_b}'s simulation controls or studio tests.`,
+      mini_challenge: `If you double the main constraint in ${payload.factory_a}, what parallel shift occurs in ${payload.factory_b}?`,
+      model_used: "offline-portable",
+    };
   },
   exportSnapshot() { const s = loadState(); return { suite: embedded.suite, exported_at: new Date().toISOString(), factories: { orgo: { srs_cards: s.cards, lab_progress: s.lab_steps } } }; },
   importSnapshot() {},
