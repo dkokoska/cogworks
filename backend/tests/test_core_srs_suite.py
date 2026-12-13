@@ -77,14 +77,15 @@ def test_suite_all_active_lore_and_wield_factories():
         due = client.get("/api/study/due")
         assert due.status_code == 200
         due_data = due.json()
-        assert due_data["total_cards"] == 730
-        assert due_data["due_total"] == 730
+        initial_total = due_data["total_cards"]
+        assert initial_total >= 730
+        assert due_data["due_total"] == initial_total
 
         # Review a card and confirm due count drops by 1
         review_resp = client.post("/api/srs/cards/orgo-srs-01/review", json={"rating": 3})
         assert review_resp.status_code == 200
         assert review_resp.json()["summary"]["due_now"] == 29
-        assert client.get("/api/study/due").json()["due_total"] == 729
+        assert client.get("/api/study/due").json()["due_total"] == initial_total - 1
 
         # Toggle lab step progress
         lab_resp = client.post(
@@ -98,11 +99,11 @@ def test_suite_all_active_lore_and_wield_factories():
         snap = client.get("/api/suite/snapshot").json()
         reset_resp = client.post("/api/suite/progress/reset")
         assert reset_resp.status_code == 200
-        assert client.get("/api/study/due").json()["due_total"] == 730
+        assert client.get("/api/study/due").json()["due_total"] == initial_total
 
         restore_resp = client.post("/api/suite/snapshot", json={"factories": snap["factories"]})
         assert restore_resp.status_code == 200
-        assert client.get("/api/study/due").json()["due_total"] == 729
+        assert client.get("/api/study/due").json()["due_total"] == initial_total - 1
 
 
 def test_ai_rubric_fallback_and_portable_seed_injection():

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Eye, Layers, Plus, RotateCcw, Shuffle, Sparkles } from "lucide-react";
 import { cogworksApi } from "../api";
 import { recordDiscovery } from "../loreCuriosity";
-import { FACTORY_META_MAP } from "../loreRegistry";
+import { FACTORY_META_MAP } from "../factoryTaxonomy";
 import type { SrsCard, SrsSummary } from "../types";
 
 export function SrsDeckPanel({

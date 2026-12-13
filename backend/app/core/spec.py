@@ -30,3 +30,5 @@ class FactorySpec:
     import_snapshot_fn: Optional[Callable[[Session, dict[str, Any]], None]] = None
     reset_progress_fn: Optional[Callable[[Session], None]] = None
     render_playbook_fn: Optional[Callable[[], str]] = None
+    router: Optional[Any] = None
+    seed_fn: Optional[Callable[..., None]] = None

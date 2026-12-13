@@ -75,6 +75,14 @@ import {
   useNavigation,
   writeHubFilter,
 } from "../navigation";
+import {
+  getFactoryWing,
+  getLoreDomain,
+  getWieldCategory,
+  LORE_DOMAIN_GROUPS,
+  WIELD_CATEGORY_GROUPS,
+  WIELD_DISPLAY_ORDER,
+} from "../factoryTaxonomy";
 import type { FactoryInfo, SuiteInfoResponse } from "../types";
 
 function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?: string }) {
@@ -116,13 +124,6 @@ type LoreDomainFilter = HubDomainFilter;
 type WieldCategoryFilter = "all" | "research" | "solve" | "craft";
 
 const PINNED_WIELD_KEY = "cogworks_pinned_wield_v1";
-const WIELD_DISPLAY_ORDER = ["deepdive", "distiller", "mathlab", "decision", "feynman", "inkwell", "cissp"];
-
-function getWieldCategory(id: string): Exclude<WieldCategoryFilter, "all"> {
-  if (id === "deepdive" || id === "distiller") return "research";
-  if (id === "mathlab" || id === "decision") return "solve";
-  return "craft";
-}
 
 function loadPinnedWieldIds(): string[] {
   try {
@@ -134,17 +135,6 @@ function loadPinnedWieldIds(): string[] {
   }
 }
 
-function getLoreDomain(id: string): Exclude<LoreDomainFilter, "all"> {
-  if (id === "algebra" || id === "calculus" || id === "linalg" || id === "probstats") return "math";
-  if (id === "algorithms" || id === "systems" || id === "networking" || id === "cyber") return "cs-cyber";
-  if (id === "ml" || id === "llm" || id === "agents") return "ai-stack";
-  if (id === "gamedesign" || id === "gameeng") return "game-dev";
-  if (id === "physics" || id === "astro" || id === "quantum") return "physics-space";
-  if (id === "genchem" || id === "orgo" || id === "cellbio" || id === "biochem" || id === "culinary") return "chemistry";
-  if (id === "logic" || id === "cogpsych" || id === "religion") return "philosophy-mind";
-  if (id === "economics" || id === "geopolitics" || id === "rhetoric" || id === "music") return "society-arts";
-  return "math";
-}
 
 export function SuiteHomePage({
   onLaunchFactory,
@@ -245,11 +235,7 @@ export function SuiteHomePage({
 
   const factories: FactoryInfo[] = info?.factories || [];
 
-  const getWing = (f: FactoryInfo): "lore" | "wield" =>
-    f.wing ||
-    (f.id === "inkwell" || f.id === "cissp" || f.id === "deepdive" || f.id === "distiller" || f.id === "decision" || f.id === "mathlab" || f.id === "feynman"
-      ? "wield"
-      : "lore");
+  const getWing = (f: FactoryInfo): "lore" | "wield" => getFactoryWing(f.id, f.wing);
 
   const togglePinWield = (id: string) => {
     setPinnedWieldIds((prev) => {
@@ -296,17 +282,6 @@ export function SuiteHomePage({
 
   const allLore = factories.filter((f) => getWing(f) === "lore");
   const allWield = factories.filter((f) => getWing(f) === "wield");
-  const researchCount = allWield.filter((f) => getWieldCategory(f.id) === "research").length;
-  const solveCount = allWield.filter((f) => getWieldCategory(f.id) === "solve").length;
-  const craftCount = allWield.filter((f) => getWieldCategory(f.id) === "craft").length;
-  const mathCount = allLore.filter((f) => getLoreDomain(f.id) === "math").length;
-  const csCyberCount = allLore.filter((f) => getLoreDomain(f.id) === "cs-cyber").length;
-  const aiStackCount = allLore.filter((f) => getLoreDomain(f.id) === "ai-stack").length;
-  const gameDevCount = allLore.filter((f) => getLoreDomain(f.id) === "game-dev").length;
-  const physSpaceCount = allLore.filter((f) => getLoreDomain(f.id) === "physics-space").length;
-  const chemCount = allLore.filter((f) => getLoreDomain(f.id) === "chemistry").length;
-  const philMindCount = allLore.filter((f) => getLoreDomain(f.id) === "philosophy-mind").length;
-  const societyArtsCount = allLore.filter((f) => getLoreDomain(f.id) === "society-arts").length;
 
   const handleExportSnapshot = async () => {
     setBusy(true);
@@ -934,12 +909,13 @@ export function SuiteHomePage({
                 </div>
 
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
-                  {([
-                    { id: "all", label: `All Wield (${allWield.length})` },
-                    { id: "research", label: `Research (${researchCount})` },
-                    { id: "solve", label: `Solve & Decide (${solveCount})` },
-                    { id: "craft", label: `Craft & Mastery (${craftCount})` },
-                  ] as const).map((item) => (
+                  {[
+                    { id: "all" as WieldCategoryFilter, label: `All Wield (${allWield.length})` },
+                    ...WIELD_CATEGORY_GROUPS.map((g) => ({
+                      id: g.id as WieldCategoryFilter,
+                      label: `${g.label} (${allWield.filter((f) => getWieldCategory(f.id) === g.id).length})`,
+                    })),
+                  ].map((item) => (
                     <button
                       key={item.id}
                       onClick={() => setWieldCategory(item.id)}
@@ -973,17 +949,13 @@ export function SuiteHomePage({
                 </div>
 
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
-                  {([
-                    { id: "all", label: `All Lore (${allLore.length})` },
-                    { id: "math", label: `Math (${mathCount})` },
-                    { id: "cs-cyber", label: `CS & Cyber (${csCyberCount})` },
-                    { id: "ai-stack", label: `AI Stack (${aiStackCount})` },
-                    { id: "game-dev", label: `Game Dev (${gameDevCount})` },
-                    { id: "physics-space", label: `Physics & Space (${physSpaceCount})` },
-                    { id: "chemistry", label: `Chem & Bio (${chemCount})` },
-                    { id: "philosophy-mind", label: `Philosophy & Mind (${philMindCount})` },
-                    { id: "society-arts", label: `Society & Arts (${societyArtsCount})` },
-                  ] as const).map((item) => (
+                  {[
+                    { id: "all" as LoreDomainFilter, label: `All Lore (${allLore.length})` },
+                    ...LORE_DOMAIN_GROUPS.map((g) => ({
+                      id: g.id as LoreDomainFilter,
+                      label: `${g.label} (${allLore.filter((f) => getLoreDomain(f.id) === g.id).length})`,
+                    })),
+                  ].map((item) => (
                     <button
                       key={item.id}
                       onClick={() => setLoreDomain(item.id)}

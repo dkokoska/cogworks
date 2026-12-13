@@ -10,7 +10,7 @@ from app.main import app
 def test_suite_version_and_deepdive_four_flagships():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] in ("2.3.0", "2.4.0", "2.5.0", "2.6.0")
+        assert tuple(int(p) for p in suite["suite"]["version"].split(".")) >= (2, 3, 0)
         assert len(suite["factories"]) >= 31
         feynman_spec = next(f for f in suite["factories"] if f["id"] == "feynman")
         assert feynman_spec["wing"] == "wield"

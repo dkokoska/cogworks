@@ -9,6 +9,8 @@ from app.factories.agents.router import (
     get_agents_summary_metrics,
     import_agents_snapshot,
     reset_agents_progress,
+    router as agents_router,
+    seed_agents_data,
 )
 from app.factories.astro.playbook import render_astro_playbook_html
 from app.factories.astro.router import (
@@ -16,6 +18,8 @@ from app.factories.astro.router import (
     get_astro_summary_metrics,
     import_astro_snapshot,
     reset_astro_progress,
+    router as astro_router,
+    seed_astro_data,
 )
 from app.factories.algebra.playbook import render_algebra_playbook_html
 from app.factories.algebra.router import (
@@ -23,6 +27,8 @@ from app.factories.algebra.router import (
     get_algebra_summary_metrics,
     import_algebra_snapshot,
     reset_algebra_progress,
+    router as algebra_router,
+    seed_algebra_data,
 )
 from app.factories.algorithms.playbook import render_algorithms_playbook_html
 from app.factories.algorithms.router import (
@@ -30,6 +36,8 @@ from app.factories.algorithms.router import (
     get_algorithms_summary_metrics,
     import_algorithms_snapshot,
     reset_algorithms_progress,
+    router as algorithms_router,
+    seed_algorithms_data,
 )
 from app.factories.biochem.playbook import render_biochem_playbook_html
 from app.factories.biochem.router import (
@@ -37,6 +45,8 @@ from app.factories.biochem.router import (
     get_biochem_summary_metrics,
     import_biochem_snapshot,
     reset_biochem_progress,
+    router as biochem_router,
+    seed_biochem_data,
 )
 from app.factories.calculus.playbook import render_calculus_playbook_html
 from app.factories.calculus.router import (
@@ -44,6 +54,8 @@ from app.factories.calculus.router import (
     get_calculus_summary_metrics,
     import_calculus_snapshot,
     reset_calculus_progress,
+    router as calculus_router,
+    seed_calculus_data,
 )
 from app.factories.cellbio.playbook import render_cellbio_playbook_html
 from app.factories.cellbio.router import (
@@ -51,6 +63,8 @@ from app.factories.cellbio.router import (
     get_cellbio_summary_metrics,
     import_cellbio_snapshot,
     reset_cellbio_progress,
+    router as cellbio_router,
+    seed_cellbio_data,
 )
 from app.factories.cissp.playbook import render_cissp_playbook_html
 from app.factories.cissp.router import (
@@ -58,6 +72,8 @@ from app.factories.cissp.router import (
     get_cissp_summary_metrics,
     import_cissp_snapshot,
     reset_cissp_progress,
+    router as cissp_router,
+    seed_cissp_data,
 )
 from app.factories.cogpsych.playbook import render_cogpsych_playbook_html
 from app.factories.cogpsych.router import (
@@ -65,6 +81,8 @@ from app.factories.cogpsych.router import (
     get_cogpsych_summary_metrics,
     import_cogpsych_snapshot,
     reset_cogpsych_progress,
+    router as cogpsych_router,
+    seed_cogpsych_data,
 )
 from app.factories.culinary.playbook import render_culinary_playbook_html
 from app.factories.culinary.router import (
@@ -72,6 +90,8 @@ from app.factories.culinary.router import (
     get_culinary_summary_metrics,
     import_culinary_snapshot,
     reset_culinary_progress,
+    router as culinary_router,
+    seed_culinary_data,
 )
 from app.factories.cyber.playbook import render_cyber_playbook_html
 from app.factories.cyber.router import (
@@ -79,28 +99,38 @@ from app.factories.cyber.router import (
     get_cyber_summary_metrics,
     import_cyber_snapshot,
     reset_cyber_progress,
+    router as cyber_router,
+    seed_cyber_data,
 )
 from app.factories.decision.playbook import build_decision_playbook_html
+from app.factories.decision.router import router as decision_router
 from app.factories.decision.service import (
     export_decision_snapshot,
     get_decision_summary_metrics,
+    seed_decision_data,
 )
 from app.factories.deepdive.playbook import build_deepdive_playbook_html
+from app.factories.deepdive.router import router as deepdive_router
 from app.factories.deepdive.service import (
     export_deepdive_snapshot,
     get_deepdive_summary_metrics,
+    seed_deepdive_data,
 )
 from app.factories.distiller.playbook import build_distiller_playbook_html
+from app.factories.distiller.router import router as distiller_router
 from app.factories.distiller.service import (
     export_distiller_snapshot,
     get_distiller_summary_metrics,
 )
 from app.factories.feynman.playbook import build_feynman_playbook_html
+from app.factories.feynman.router import router as feynman_router
 from app.factories.feynman.service import (
     export_feynman_snapshot,
     get_feynman_summary_metrics,
+    seed_feynman_data,
 )
 from app.factories.mathlab.playbook import build_mathlab_playbook_html
+from app.factories.mathlab.router import router as mathlab_router
 from app.factories.mathlab.service import (
     export_mathlab_snapshot,
     get_mathlab_summary_metrics,
@@ -111,6 +141,8 @@ from app.factories.economics.router import (
     get_economics_summary_metrics,
     import_economics_snapshot,
     reset_economics_progress,
+    router as economics_router,
+    seed_economics_data,
 )
 from app.factories.gamedesign.playbook import render_gamedesign_playbook_html
 from app.factories.gamedesign.router import (
@@ -118,6 +150,8 @@ from app.factories.gamedesign.router import (
     get_gamedesign_summary_metrics,
     import_gamedesign_snapshot,
     reset_gamedesign_progress,
+    router as gamedesign_router,
+    seed_gamedesign_data,
 )
 from app.factories.gameeng.playbook import render_gameeng_playbook_html
 from app.factories.gameeng.router import (
@@ -125,6 +159,8 @@ from app.factories.gameeng.router import (
     get_gameeng_summary_metrics,
     import_gameeng_snapshot,
     reset_gameeng_progress,
+    router as gameeng_router,
+    seed_gameeng_data,
 )
 from app.factories.genchem.playbook import render_genchem_playbook_html
 from app.factories.genchem.router import (
@@ -132,6 +168,8 @@ from app.factories.genchem.router import (
     get_genchem_summary_metrics,
     import_genchem_snapshot,
     reset_genchem_progress,
+    router as genchem_router,
+    seed_genchem_data,
 )
 from app.factories.geopolitics.playbook import render_geopolitics_playbook_html
 from app.factories.geopolitics.router import (
@@ -139,6 +177,8 @@ from app.factories.geopolitics.router import (
     get_geopolitics_summary_metrics,
     import_geopolitics_snapshot,
     reset_geopolitics_progress,
+    router as geopolitics_router,
+    seed_geopolitics_data,
 )
 from app.factories.inkwell.playbook import render_inkwell_playbook_html
 from app.factories.inkwell.router import (
@@ -146,6 +186,8 @@ from app.factories.inkwell.router import (
     get_inkwell_summary_metrics,
     import_inkwell_snapshot,
     reset_inkwell_progress,
+    router as inkwell_router,
+    seed_inkwell_data,
 )
 from app.factories.linalg.playbook import render_linalg_playbook_html
 from app.factories.linalg.router import (
@@ -153,6 +195,8 @@ from app.factories.linalg.router import (
     get_linalg_summary_metrics,
     import_linalg_snapshot,
     reset_linalg_progress,
+    router as linalg_router,
+    seed_linalg_data,
 )
 from app.factories.llm.playbook import render_llm_playbook_html
 from app.factories.llm.router import (
@@ -160,6 +204,8 @@ from app.factories.llm.router import (
     get_llm_summary_metrics,
     import_llm_snapshot,
     reset_llm_progress,
+    router as llm_router,
+    seed_llm_data,
 )
 from app.factories.logic.playbook import render_logic_playbook_html
 from app.factories.logic.router import (
@@ -167,6 +213,8 @@ from app.factories.logic.router import (
     get_logic_summary_metrics,
     import_logic_snapshot,
     reset_logic_progress,
+    router as logic_router,
+    seed_logic_data,
 )
 from app.factories.ml.playbook import render_ml_playbook_html
 from app.factories.ml.router import (
@@ -174,6 +222,8 @@ from app.factories.ml.router import (
     get_ml_summary_metrics,
     import_ml_snapshot,
     reset_ml_progress,
+    router as ml_router,
+    seed_ml_data,
 )
 from app.factories.music.playbook import render_music_playbook_html
 from app.factories.music.router import (
@@ -181,6 +231,8 @@ from app.factories.music.router import (
     get_music_summary_metrics,
     import_music_snapshot,
     reset_music_progress,
+    router as music_router,
+    seed_music_data,
 )
 from app.factories.networking.playbook import render_networking_playbook_html
 from app.factories.networking.router import (
@@ -188,6 +240,8 @@ from app.factories.networking.router import (
     get_networking_summary_metrics,
     import_networking_snapshot,
     reset_networking_progress,
+    router as networking_router,
+    seed_networking_data,
 )
 from app.factories.orgo.playbook import render_orgo_playbook_html
 from app.factories.orgo.router import (
@@ -195,6 +249,8 @@ from app.factories.orgo.router import (
     get_orgo_summary_metrics,
     import_orgo_snapshot,
     reset_orgo_progress,
+    router as orgo_router,
+    seed_orgo_data,
 )
 from app.factories.physics.playbook import render_physics_playbook_html
 from app.factories.physics.router import (
@@ -202,6 +258,8 @@ from app.factories.physics.router import (
     get_physics_summary_metrics,
     import_physics_snapshot,
     reset_physics_progress,
+    router as physics_router,
+    seed_physics_data,
 )
 from app.factories.probstats.playbook import render_probstats_playbook_html
 from app.factories.probstats.router import (
@@ -209,6 +267,8 @@ from app.factories.probstats.router import (
     get_probstats_summary_metrics,
     import_probstats_snapshot,
     reset_probstats_progress,
+    router as probstats_router,
+    seed_probstats_data,
 )
 from app.factories.quantum.playbook import render_quantum_playbook_html
 from app.factories.quantum.router import (
@@ -216,6 +276,8 @@ from app.factories.quantum.router import (
     get_quantum_summary_metrics,
     import_quantum_snapshot,
     reset_quantum_progress,
+    router as quantum_router,
+    seed_quantum_data,
 )
 from app.factories.religion.playbook import render_religion_playbook_html
 from app.factories.religion.router import (
@@ -223,6 +285,8 @@ from app.factories.religion.router import (
     get_religion_summary_metrics,
     import_religion_snapshot,
     reset_religion_progress,
+    router as religion_router,
+    seed_religion_data,
 )
 from app.factories.rhetoric.playbook import render_rhetoric_playbook_html
 from app.factories.rhetoric.router import (
@@ -230,6 +294,8 @@ from app.factories.rhetoric.router import (
     get_rhetoric_summary_metrics,
     import_rhetoric_snapshot,
     reset_rhetoric_progress,
+    router as rhetoric_router,
+    seed_rhetoric_data,
 )
 from app.factories.systems.playbook import render_systems_playbook_html
 from app.factories.systems.router import (
@@ -237,6 +303,8 @@ from app.factories.systems.router import (
     get_systems_summary_metrics,
     import_systems_snapshot,
     reset_systems_progress,
+    router as systems_router,
+    seed_systems_data,
 )
 
 SUITE_META: dict[str, str] = {
@@ -274,6 +342,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_orgo_snapshot,
         reset_progress_fn=reset_orgo_progress,
         render_playbook_fn=render_orgo_playbook_html,
+        router=orgo_router,
+        seed_fn=seed_orgo_data,
     ),
     FactorySpec(
         id="genchem",
@@ -302,6 +372,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_genchem_snapshot,
         reset_progress_fn=reset_genchem_progress,
         render_playbook_fn=render_genchem_playbook_html,
+        router=genchem_router,
+        seed_fn=seed_genchem_data,
     ),
     FactorySpec(
         id="biochem",
@@ -330,6 +402,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_biochem_snapshot,
         reset_progress_fn=reset_biochem_progress,
         render_playbook_fn=render_biochem_playbook_html,
+        router=biochem_router,
+        seed_fn=seed_biochem_data,
     ),
     FactorySpec(
         id="culinary",
@@ -358,6 +432,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_culinary_snapshot,
         reset_progress_fn=reset_culinary_progress,
         render_playbook_fn=render_culinary_playbook_html,
+        router=culinary_router,
+        seed_fn=seed_culinary_data,
     ),
     FactorySpec(
         id="quantum",
@@ -386,6 +462,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_quantum_snapshot,
         reset_progress_fn=reset_quantum_progress,
         render_playbook_fn=render_quantum_playbook_html,
+        router=quantum_router,
+        seed_fn=seed_quantum_data,
     ),
     FactorySpec(
         id="cyber",
@@ -414,6 +492,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_cyber_snapshot,
         reset_progress_fn=reset_cyber_progress,
         render_playbook_fn=render_cyber_playbook_html,
+        router=cyber_router,
+        seed_fn=seed_cyber_data,
     ),
     FactorySpec(
         id="inkwell",
@@ -442,6 +522,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_inkwell_snapshot,
         reset_progress_fn=reset_inkwell_progress,
         render_playbook_fn=render_inkwell_playbook_html,
+        router=inkwell_router,
+        seed_fn=seed_inkwell_data,
     ),
     FactorySpec(
         id="cissp",
@@ -470,6 +552,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_cissp_snapshot,
         reset_progress_fn=reset_cissp_progress,
         render_playbook_fn=render_cissp_playbook_html,
+        router=cissp_router,
+        seed_fn=seed_cissp_data,
     ),
     FactorySpec(
         id="deepdive",
@@ -496,6 +580,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         summary_metrics_fn=get_deepdive_summary_metrics,
         export_snapshot_fn=export_deepdive_snapshot,
         render_playbook_fn=build_deepdive_playbook_html,
+        router=deepdive_router,
+        seed_fn=seed_deepdive_data,
     ),
     FactorySpec(
         id="distiller",
@@ -522,6 +608,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         summary_metrics_fn=get_distiller_summary_metrics,
         export_snapshot_fn=export_distiller_snapshot,
         render_playbook_fn=build_distiller_playbook_html,
+        router=distiller_router,
     ),
     FactorySpec(
         id="decision",
@@ -548,6 +635,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         summary_metrics_fn=get_decision_summary_metrics,
         export_snapshot_fn=export_decision_snapshot,
         render_playbook_fn=build_decision_playbook_html,
+        router=decision_router,
+        seed_fn=seed_decision_data,
     ),
     FactorySpec(
         id="mathlab",
@@ -574,6 +663,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         summary_metrics_fn=get_mathlab_summary_metrics,
         export_snapshot_fn=export_mathlab_snapshot,
         render_playbook_fn=build_mathlab_playbook_html,
+        router=mathlab_router,
     ),
     FactorySpec(
         id="feynman",
@@ -600,6 +690,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         summary_metrics_fn=get_feynman_summary_metrics,
         export_snapshot_fn=export_feynman_snapshot,
         render_playbook_fn=build_feynman_playbook_html,
+        router=feynman_router,
+        seed_fn=seed_feynman_data,
     ),
     FactorySpec(
         id="ml",
@@ -628,6 +720,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_ml_snapshot,
         reset_progress_fn=reset_ml_progress,
         render_playbook_fn=render_ml_playbook_html,
+        router=ml_router,
+        seed_fn=seed_ml_data,
     ),
     FactorySpec(
         id="llm",
@@ -656,6 +750,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_llm_snapshot,
         reset_progress_fn=reset_llm_progress,
         render_playbook_fn=render_llm_playbook_html,
+        router=llm_router,
+        seed_fn=seed_llm_data,
     ),
     FactorySpec(
         id="agents",
@@ -684,6 +780,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_agents_snapshot,
         reset_progress_fn=reset_agents_progress,
         render_playbook_fn=render_agents_playbook_html,
+        router=agents_router,
+        seed_fn=seed_agents_data,
     ),
     FactorySpec(
         id="gamedesign",
@@ -712,6 +810,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_gamedesign_snapshot,
         reset_progress_fn=reset_gamedesign_progress,
         render_playbook_fn=render_gamedesign_playbook_html,
+        router=gamedesign_router,
+        seed_fn=seed_gamedesign_data,
     ),
     FactorySpec(
         id="gameeng",
@@ -740,6 +840,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_gameeng_snapshot,
         reset_progress_fn=reset_gameeng_progress,
         render_playbook_fn=render_gameeng_playbook_html,
+        router=gameeng_router,
+        seed_fn=seed_gameeng_data,
     ),
     FactorySpec(
         id="linalg",
@@ -768,6 +870,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_linalg_snapshot,
         reset_progress_fn=reset_linalg_progress,
         render_playbook_fn=render_linalg_playbook_html,
+        router=linalg_router,
+        seed_fn=seed_linalg_data,
     ),
     FactorySpec(
         id="probstats",
@@ -796,6 +900,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_probstats_snapshot,
         reset_progress_fn=reset_probstats_progress,
         render_playbook_fn=render_probstats_playbook_html,
+        router=probstats_router,
+        seed_fn=seed_probstats_data,
     ),
     FactorySpec(
         id="networking",
@@ -824,6 +930,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_networking_snapshot,
         reset_progress_fn=reset_networking_progress,
         render_playbook_fn=render_networking_playbook_html,
+        router=networking_router,
+        seed_fn=seed_networking_data,
     ),
     FactorySpec(
         id="physics",
@@ -852,6 +960,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_physics_snapshot,
         reset_progress_fn=reset_physics_progress,
         render_playbook_fn=render_physics_playbook_html,
+        router=physics_router,
+        seed_fn=seed_physics_data,
     ),
     FactorySpec(
         id="algebra",
@@ -880,6 +990,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_algebra_snapshot,
         reset_progress_fn=reset_algebra_progress,
         render_playbook_fn=render_algebra_playbook_html,
+        router=algebra_router,
+        seed_fn=seed_algebra_data,
     ),
     FactorySpec(
         id="calculus",
@@ -908,6 +1020,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_calculus_snapshot,
         reset_progress_fn=reset_calculus_progress,
         render_playbook_fn=render_calculus_playbook_html,
+        router=calculus_router,
+        seed_fn=seed_calculus_data,
     ),
     FactorySpec(
         id="systems",
@@ -936,6 +1050,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_systems_snapshot,
         reset_progress_fn=reset_systems_progress,
         render_playbook_fn=render_systems_playbook_html,
+        router=systems_router,
+        seed_fn=seed_systems_data,
     ),
     FactorySpec(
         id="cellbio",
@@ -964,6 +1080,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_cellbio_snapshot,
         reset_progress_fn=reset_cellbio_progress,
         render_playbook_fn=render_cellbio_playbook_html,
+        router=cellbio_router,
+        seed_fn=seed_cellbio_data,
     ),
     FactorySpec(
         id="algorithms",
@@ -992,6 +1110,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_algorithms_snapshot,
         reset_progress_fn=reset_algorithms_progress,
         render_playbook_fn=render_algorithms_playbook_html,
+        router=algorithms_router,
+        seed_fn=seed_algorithms_data,
     ),
     FactorySpec(
         id="economics",
@@ -1020,6 +1140,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_economics_snapshot,
         reset_progress_fn=reset_economics_progress,
         render_playbook_fn=render_economics_playbook_html,
+        router=economics_router,
+        seed_fn=seed_economics_data,
     ),
     FactorySpec(
         id="rhetoric",
@@ -1048,6 +1170,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_rhetoric_snapshot,
         reset_progress_fn=reset_rhetoric_progress,
         render_playbook_fn=render_rhetoric_playbook_html,
+        router=rhetoric_router,
+        seed_fn=seed_rhetoric_data,
     ),
     FactorySpec(
         id="cogpsych",
@@ -1076,6 +1200,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_cogpsych_snapshot,
         reset_progress_fn=reset_cogpsych_progress,
         render_playbook_fn=render_cogpsych_playbook_html,
+        router=cogpsych_router,
+        seed_fn=seed_cogpsych_data,
     ),
     FactorySpec(
         id="logic",
@@ -1104,6 +1230,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_logic_snapshot,
         reset_progress_fn=reset_logic_progress,
         render_playbook_fn=render_logic_playbook_html,
+        router=logic_router,
+        seed_fn=seed_logic_data,
     ),
     FactorySpec(
         id="music",
@@ -1132,6 +1260,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_music_snapshot,
         reset_progress_fn=reset_music_progress,
         render_playbook_fn=render_music_playbook_html,
+        router=music_router,
+        seed_fn=seed_music_data,
     ),
     FactorySpec(
         id="astro",
@@ -1160,6 +1290,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_astro_snapshot,
         reset_progress_fn=reset_astro_progress,
         render_playbook_fn=render_astro_playbook_html,
+        router=astro_router,
+        seed_fn=seed_astro_data,
     ),
     FactorySpec(
         id="geopolitics",
@@ -1188,6 +1320,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_geopolitics_snapshot,
         reset_progress_fn=reset_geopolitics_progress,
         render_playbook_fn=render_geopolitics_playbook_html,
+        router=geopolitics_router,
+        seed_fn=seed_geopolitics_data,
     ),
     FactorySpec(
         id="religion",
@@ -1217,6 +1351,8 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_religion_snapshot,
         reset_progress_fn=reset_religion_progress,
         render_playbook_fn=render_religion_playbook_html,
+        router=religion_router,
+        seed_fn=seed_religion_data,
     ),
 ]
 

@@ -1,52 +1,70 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { cogworksApi } from "./core/api";
 import { AiSettingsModal } from "./core/components/AiSettingsModal";
 import { ConceptBridgesModal } from "./core/components/ConceptBridgesModal";
 import { SelectionExplainLayer } from "./core/components/ConceptPopover";
 import { CurriculumMapModal } from "./core/components/CurriculumMapModal";
 import { DailySparkModal, loadSparkStreak } from "./core/components/DailySparkBanner";
-import { QuickJumpModal } from "./core/components/QuickJumpModal";
 import { ServerControlProvider } from "./core/components/ServerControlModal";
 import { LearningModeProvider } from "./core/LearningModeContext";
 import { ThemeProvider } from "./core/ThemeContext";
 import { buildHubHash, markInternalNavigation, NavigationProvider, readHubFilter } from "./core/navigation";
 import { SuiteHomePage } from "./core/pages/SuiteHomePage";
 import type { FactoryInfo } from "./core/types";
-import { AgentsFactoryApp } from "./factories/agents/AgentsFactoryApp";
-import { AlgebraFactoryApp } from "./factories/algebra/AlgebraFactoryApp";
-import { AlgorithmsFactoryApp } from "./factories/algorithms/AlgorithmsFactoryApp";
-import { AstroFactoryApp } from "./factories/astro/AstroFactoryApp";
-import { BiochemFactoryApp } from "./factories/biochem/BiochemFactoryApp";
-import { CalculusFactoryApp } from "./factories/calculus/CalculusFactoryApp";
-import { CellBioFactoryApp } from "./factories/cellbio/CellBioFactoryApp";
-import { CisspFactoryApp } from "./factories/cissp/CisspFactoryApp";
-import { CogPsychFactoryApp } from "./factories/cogpsych/CogPsychFactoryApp";
-import { CulinaryFactoryApp } from "./factories/culinary/CulinaryFactoryApp";
-import { DecisionFactoryApp } from "./factories/decision/DecisionFactoryApp";
-import { DeepDiveFactoryApp } from "./factories/deepdive/DeepDiveFactoryApp";
-import { DistillerFactoryApp } from "./factories/distiller/DistillerFactoryApp";
-import { GameDesignFactoryApp } from "./factories/gamedesign/GameDesignFactoryApp";
-import { GameEngFactoryApp } from "./factories/gameeng/GameEngFactoryApp";
-import { CyberFactoryApp } from "./factories/cyber/CyberFactoryApp";
-import { EconomicsFactoryApp } from "./factories/economics/EconomicsFactoryApp";
-import { FeynmanFactoryApp } from "./factories/feynman/FeynmanFactoryApp";
-import { GenChemFactoryApp } from "./factories/genchem/GenChemFactoryApp";
-import { GeopoliticsFactoryApp } from "./factories/geopolitics/GeopoliticsFactoryApp";
-import { InkwellFactoryApp } from "./factories/inkwell/InkwellFactoryApp";
-import { LinalgFactoryApp } from "./factories/linalg/LinalgFactoryApp";
-import { LlmFactoryApp } from "./factories/llm/LlmFactoryApp";
-import { LogicFactoryApp } from "./factories/logic/LogicFactoryApp";
-import { MathLabFactoryApp } from "./factories/mathlab/MathLabFactoryApp";
-import { MlFactoryApp } from "./factories/ml/MlFactoryApp";
-import { MusicFactoryApp } from "./factories/music/MusicFactoryApp";
-import { NetworkingFactoryApp } from "./factories/networking/NetworkingFactoryApp";
-import { OrgoFactoryApp } from "./factories/orgo/OrgoFactoryApp";
-import { PhysicsFactoryApp } from "./factories/physics/PhysicsFactoryApp";
-import { ProbStatsFactoryApp } from "./factories/probstats/ProbStatsFactoryApp";
-import { QuantumFactoryApp } from "./factories/quantum/QuantumFactoryApp";
-import { ReligionFactoryApp } from "./factories/religion/ReligionFactoryApp";
-import { RhetoricFactoryApp } from "./factories/rhetoric/RhetoricFactoryApp";
-import { SystemsFactoryApp } from "./factories/systems/SystemsFactoryApp";
+
+export interface FactoryAppComponentProps {
+  factory: FactoryInfo;
+  showHomeButton: boolean;
+  initialTour?: boolean;
+  initialTab?: string;
+  initialDemo?: string;
+  onGoHome: () => void;
+  onOpenAiSettings: () => void;
+}
+
+type LazyFactoryComponent = ComponentType<FactoryAppComponentProps>;
+
+const QuickJumpModal = lazy(() =>
+  import("./core/components/QuickJumpModal").then((m) => ({ default: m.QuickJumpModal }))
+);
+
+const LAZY_FACTORY_APPS: Record<string, LazyFactoryComponent> = {
+  orgo: lazy(() => import("./factories/orgo/OrgoFactoryApp").then((m) => ({ default: m.OrgoFactoryApp }))),
+  genchem: lazy(() => import("./factories/genchem/GenChemFactoryApp").then((m) => ({ default: m.GenChemFactoryApp }))),
+  biochem: lazy(() => import("./factories/biochem/BiochemFactoryApp").then((m) => ({ default: m.BiochemFactoryApp }))),
+  culinary: lazy(() => import("./factories/culinary/CulinaryFactoryApp").then((m) => ({ default: m.CulinaryFactoryApp }))),
+  quantum: lazy(() => import("./factories/quantum/QuantumFactoryApp").then((m) => ({ default: m.QuantumFactoryApp }))),
+  cyber: lazy(() => import("./factories/cyber/CyberFactoryApp").then((m) => ({ default: m.CyberFactoryApp }))),
+  ml: lazy(() => import("./factories/ml/MlFactoryApp").then((m) => ({ default: m.MlFactoryApp }))),
+  llm: lazy(() => import("./factories/llm/LlmFactoryApp").then((m) => ({ default: m.LlmFactoryApp }))),
+  agents: lazy(() => import("./factories/agents/AgentsFactoryApp").then((m) => ({ default: m.AgentsFactoryApp }))),
+  gamedesign: lazy(() => import("./factories/gamedesign/GameDesignFactoryApp").then((m) => ({ default: m.GameDesignFactoryApp }))),
+  gameeng: lazy(() => import("./factories/gameeng/GameEngFactoryApp").then((m) => ({ default: m.GameEngFactoryApp }))),
+  linalg: lazy(() => import("./factories/linalg/LinalgFactoryApp").then((m) => ({ default: m.LinalgFactoryApp }))),
+  probstats: lazy(() => import("./factories/probstats/ProbStatsFactoryApp").then((m) => ({ default: m.ProbStatsFactoryApp }))),
+  networking: lazy(() => import("./factories/networking/NetworkingFactoryApp").then((m) => ({ default: m.NetworkingFactoryApp }))),
+  physics: lazy(() => import("./factories/physics/PhysicsFactoryApp").then((m) => ({ default: m.PhysicsFactoryApp }))),
+  algebra: lazy(() => import("./factories/algebra/AlgebraFactoryApp").then((m) => ({ default: m.AlgebraFactoryApp }))),
+  calculus: lazy(() => import("./factories/calculus/CalculusFactoryApp").then((m) => ({ default: m.CalculusFactoryApp }))),
+  systems: lazy(() => import("./factories/systems/SystemsFactoryApp").then((m) => ({ default: m.SystemsFactoryApp }))),
+  cellbio: lazy(() => import("./factories/cellbio/CellBioFactoryApp").then((m) => ({ default: m.CellBioFactoryApp }))),
+  algorithms: lazy(() => import("./factories/algorithms/AlgorithmsFactoryApp").then((m) => ({ default: m.AlgorithmsFactoryApp }))),
+  economics: lazy(() => import("./factories/economics/EconomicsFactoryApp").then((m) => ({ default: m.EconomicsFactoryApp }))),
+  rhetoric: lazy(() => import("./factories/rhetoric/RhetoricFactoryApp").then((m) => ({ default: m.RhetoricFactoryApp }))),
+  cogpsych: lazy(() => import("./factories/cogpsych/CogPsychFactoryApp").then((m) => ({ default: m.CogPsychFactoryApp }))),
+  logic: lazy(() => import("./factories/logic/LogicFactoryApp").then((m) => ({ default: m.LogicFactoryApp }))),
+  music: lazy(() => import("./factories/music/MusicFactoryApp").then((m) => ({ default: m.MusicFactoryApp }))),
+  astro: lazy(() => import("./factories/astro/AstroFactoryApp").then((m) => ({ default: m.AstroFactoryApp }))),
+  geopolitics: lazy(() => import("./factories/geopolitics/GeopoliticsFactoryApp").then((m) => ({ default: m.GeopoliticsFactoryApp }))),
+  religion: lazy(() => import("./factories/religion/ReligionFactoryApp").then((m) => ({ default: m.ReligionFactoryApp }))),
+  inkwell: lazy(() => import("./factories/inkwell/InkwellFactoryApp").then((m) => ({ default: m.InkwellFactoryApp }))),
+  cissp: lazy(() => import("./factories/cissp/CisspFactoryApp").then((m) => ({ default: m.CisspFactoryApp }))),
+  deepdive: lazy(() => import("./factories/deepdive/DeepDiveFactoryApp").then((m) => ({ default: m.DeepDiveFactoryApp }))),
+  distiller: lazy(() => import("./factories/distiller/DistillerFactoryApp").then((m) => ({ default: m.DistillerFactoryApp }))),
+  decision: lazy(() => import("./factories/decision/DecisionFactoryApp").then((m) => ({ default: m.DecisionFactoryApp }))),
+  mathlab: lazy(() => import("./factories/mathlab/MathLabFactoryApp").then((m) => ({ default: m.MathLabFactoryApp }))),
+  feynman: lazy(() => import("./factories/feynman/FeynmanFactoryApp").then((m) => ({ default: m.FeynmanFactoryApp }))),
+};
 
 const SINGLE_APP = (import.meta.env.VITE_SINGLE_APP || "").trim();
 
@@ -176,6 +194,7 @@ export function App() {
 
   const fid = navState.factoryId;
   const activeFactory = (fid && factories.find((f) => f.id === fid)) || (fid && FALLBACK_FACTORIES[fid]) || FALLBACK_FACTORIES.orgo;
+  const ActiveFactoryApp = fid ? LAZY_FACTORY_APPS[fid] : undefined;
 
   return (
     <ThemeProvider>
@@ -194,81 +213,34 @@ export function App() {
         sparkStreak={sparkStreak}
       >
         <LearningModeProvider>
-          {fid === "orgo" ? (
-            <OrgoFactoryApp key="orgo" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "genchem" ? (
-            <GenChemFactoryApp key="genchem" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "biochem" ? (
-            <BiochemFactoryApp key="biochem" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "culinary" ? (
-            <CulinaryFactoryApp key="culinary" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "quantum" ? (
-            <QuantumFactoryApp key="quantum" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "cyber" ? (
-            <CyberFactoryApp key="cyber" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "ml" ? (
-            <MlFactoryApp key="ml" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "llm" ? (
-            <LlmFactoryApp key="llm" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "agents" ? (
-            <AgentsFactoryApp key="agents" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "gamedesign" ? (
-            <GameDesignFactoryApp key="gamedesign" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "gameeng" ? (
-            <GameEngFactoryApp key="gameeng" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "linalg" ? (
-            <LinalgFactoryApp key="linalg" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "probstats" ? (
-            <ProbStatsFactoryApp key="probstats" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "networking" ? (
-            <NetworkingFactoryApp key="networking" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "physics" ? (
-            <PhysicsFactoryApp key="physics" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "algebra" ? (
-            <AlgebraFactoryApp key="algebra" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "calculus" ? (
-            <CalculusFactoryApp key="calculus" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "systems" ? (
-            <SystemsFactoryApp key="systems" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "cellbio" ? (
-            <CellBioFactoryApp key="cellbio" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "algorithms" ? (
-            <AlgorithmsFactoryApp key="algorithms" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "economics" ? (
-            <EconomicsFactoryApp key="economics" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "rhetoric" ? (
-            <RhetoricFactoryApp key="rhetoric" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "cogpsych" ? (
-            <CogPsychFactoryApp key="cogpsych" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "logic" ? (
-            <LogicFactoryApp key="logic" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "music" ? (
-            <MusicFactoryApp key="music" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "astro" ? (
-            <AstroFactoryApp key="astro" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "geopolitics" ? (
-            <GeopoliticsFactoryApp key="geopolitics" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "religion" ? (
-            <ReligionFactoryApp key="religion" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "inkwell" ? (
-            <InkwellFactoryApp key="inkwell" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "cissp" ? (
-            <CisspFactoryApp key="cissp" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "deepdive" ? (
-            <DeepDiveFactoryApp key="deepdive" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "distiller" ? (
-            <DistillerFactoryApp key="distiller" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "decision" ? (
-            <DecisionFactoryApp key="decision" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "mathlab" ? (
-            <MathLabFactoryApp key="mathlab" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
-          ) : fid === "feynman" ? (
-            <FeynmanFactoryApp key="feynman" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
+          {ActiveFactoryApp && fid ? (
+            <Suspense
+              fallback={
+                <div className="flex min-h-screen items-center justify-center bg-[#090d16] text-sm text-slate-400">
+                  Loading {activeFactory.name}...
+                </div>
+              }
+            >
+              <ActiveFactoryApp
+                key={fid}
+                factory={activeFactory}
+                showHomeButton={!SINGLE_APP}
+                initialTour={navState.tour}
+                initialTab={navState.tab}
+                initialDemo={navState.demo}
+                onGoHome={goHome}
+                onOpenAiSettings={() => setAiModalOpen(true)}
+              />
+            </Suspense>
           ) : (
             <SuiteHomePage onLaunchFactory={launchFactory} onOpenAiSettings={() => setAiModalOpen(true)} />
           )}
           <AiSettingsModal open={aiModalOpen} onClose={() => setAiModalOpen(false)} />
-          <QuickJumpModal open={quickJumpOpen} onClose={() => setQuickJumpOpen(false)} />
+          {quickJumpOpen && (
+            <Suspense fallback={null}>
+              <QuickJumpModal open={quickJumpOpen} onClose={() => setQuickJumpOpen(false)} />
+            </Suspense>
+          )}
           <DailySparkModal
             open={sparkOpen}
             onClose={() => setSparkOpen(false)}

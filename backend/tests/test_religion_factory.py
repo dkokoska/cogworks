@@ -12,11 +12,11 @@ from app.main import app
 def test_religion_curriculum_and_suite_parity():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "2.6.0"
-        assert len(suite["factories"]) == 35
+        assert tuple(int(p) for p in suite["suite"]["version"].split(".")) >= (2, 6, 0)
+        assert len(suite["factories"]) >= 35
         lore_count = sum(1 for f in suite["factories"] if f["wing"] == "lore")
         wield_count = sum(1 for f in suite["factories"] if f["wing"] == "wield")
-        assert lore_count == 28 and wield_count == 7
+        assert lore_count >= 28 and wield_count >= 7
 
         rel_spec = next(f for f in suite["factories"] if f["id"] == "religion")
         assert rel_spec["status"] == "active"

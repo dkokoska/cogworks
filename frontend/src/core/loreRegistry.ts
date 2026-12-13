@@ -30,37 +30,8 @@ import { RELIGION_CODEX_CHAPTERS } from "../factories/religion/codexData";
 import { RHETORIC_CODEX_CHAPTERS } from "../factories/rhetoric/codexData";
 import { SYSTEMS_CODEX_CHAPTERS } from "../factories/systems/codexData";
 
-export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> = {
-  orgo: { name: "Organic Chemistry", accent: "#10b981" },
-  genchem: { name: "General & Physical Chemistry", accent: "#0ea5e9" },
-  biochem: { name: "Biochemistry & Molecular Medicine", accent: "#8b5cf6" },
-  culinary: { name: "Kitchen & Flavor Chemistry", accent: "#f97316" },
-  quantum: { name: "Quantum Mechanics", accent: "#06b6d4" },
-  cyber: { name: "Cybersecurity", accent: "#f59e0b" },
-  ml: { name: "ML & Deep Learning Foundations", accent: "#ec4899" },
-  llm: { name: "Transformers & LLMs", accent: "#6366f1" },
-  agents: { name: "Agentic AI, RAG & Evals", accent: "#14b8a6" },
-  cissp: { name: "CISSP Mastery Studio", accent: "#f59e0b" },
-  gamedesign: { name: "Game Design, Feel & UE5 Gameplay", accent: "#f43f5e" },
-  gameeng: { name: "Game Engineering & UE5 Systems", accent: "#38bdf8" },
-  linalg: { name: "Visual Linear Algebra & Vectors", accent: "#3b82f6" },
-  probstats: { name: "Probability, Statistics & Monte Carlo", accent: "#a855f7" },
-  networking: { name: "Networking & Internet Internals", accent: "#22c55e" },
-  physics: { name: "Classical Physics & Thermodynamics", accent: "#eab308" },
-  algebra: { name: "Visual Algebra, Ratios & Logarithms", accent: "#14b8a6" },
-  calculus: { name: "Visual Calculus & Change", accent: "#6366f1" },
-  systems: { name: "Systems, Memory & C++ Architecture", accent: "#06b6d4" },
-  cellbio: { name: "Cell Biology & Genetics", accent: "#22c55e" },
-  algorithms: { name: "Algorithms & Data Structures", accent: "#06b6d4" },
-  economics: { name: "Economics & Game Theory", accent: "#eab308" },
-  rhetoric: { name: "Writing, Rhetoric & Argument Lab", accent: "#ec4899" },
-  cogpsych: { name: "Cognitive Psych, Memory & Decision Science", accent: "#8b5cf6" },
-  logic: { name: "Formal Logic, Causal Reasoning & Critical Thinking", accent: "#10b981" },
-  music: { name: "Music Theory, Acoustics & Sound Synthesis", accent: "#d946ef" },
-  astro: { name: "Astronomy, Orbits & Astrophysics", accent: "#818cf8" },
-  geopolitics: { name: "History of Systems, Trade & Geopolitics", accent: "#fb923c" },
-  religion: { name: "Comparative Religion & World Traditions", accent: "#fbbf24" },
-};
+import { FACTORY_META_MAP } from "./factoryTaxonomy";
+export { FACTORY_META_MAP };
 
 export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>[] }[] = [
   { factoryId: "orgo", chapters: [CODEX_INTRO_CHAPTERS.orgo, ...ORGO_CODEX_CHAPTERS] },
