@@ -78,9 +78,9 @@ export const RELIGION_CODEX_CHAPTERS: CodexChapter<ReligionLabAction>[] = [
         links: [
           {
             label: "Debate First Cause in Dilemma Arena",
-            description: "Overlay Judaism, Buddhism & Secular Naturalism on 6-axis topology",
+            description: "Overlay Christianity, Buddhism & Stoicism on 6-axis topology",
             kind: "sandbox",
-            action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "stoic_secular"] },
+            action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "stoicism"] },
           },
         ],
       },
@@ -128,9 +128,9 @@ export const RELIGION_CODEX_CHAPTERS: CodexChapter<ReligionLabAction>[] = [
         links: [
           {
             label: "Run 'Science vs Literal Text' in Arena",
-            description: "Compare Two-Books doctrines across Judaism, Islam, Buddhism & Secularism",
+            description: "Compare Two-Books doctrines across Judaism, Islam & Stoicism",
             kind: "sandbox",
-            action: { tab: "framework-lab", dilemmaId: "reason_vs_revelation", traditions: ["judaism", "islam", "christianity", "buddhism"] },
+            action: { tab: "framework-lab", dilemmaId: "reason_vs_revelation", traditions: ["judaism", "islam", "stoicism"] },
           },
         ],
       },
@@ -158,9 +158,9 @@ export const RELIGION_CODEX_CHAPTERS: CodexChapter<ReligionLabAction>[] = [
         links: [
           {
             label: "Compare 'Truth vs. Life' Side-by-Side",
-            description: "Inspect axiom -> reasoning -> verdict across 4 traditions",
+            description: "Inspect axiom -> reasoning -> verdict across 3 traditions",
             kind: "sandbox",
-            action: { tab: "framework-lab", dilemmaId: "truth_vs_life", traditions: ["judaism", "islam", "confucianism", "stoic_secular"] },
+            action: { tab: "framework-lab", dilemmaId: "truth_vs_life", traditions: ["judaism", "islam", "stoicism"] },
           },
         ],
       },
@@ -250,6 +250,61 @@ export const RELIGION_CODEX_CHAPTERS: CodexChapter<ReligionLabAction>[] = [
           title: "Closing Background Tabs vs. Defragging Beliefs",
           body: "Śamatha closes noisy mental browser tabs so RAM stabilizes; Non-Dual / Vipassanā pauses the narrator process itself so raw sensory clarity shines without stale fear priors.",
         },
+      },
+    ],
+  },
+  {
+    id: "rel-ch7-philosophy",
+    unitId: "rel2-metaphysics",
+    chapterNum: 7,
+    code: "Chapter 7 · Philosophy & Modern Engines",
+    title: "Philosophy of Religion, Open Canons (Joseph Smith) & Secular Ethics",
+    subtitle: "Modal Proofs, Evidential Evil, Restorationist Theology & EA / Stoic Moral Calculi",
+    accent: "#60a5fa",
+    readMinutes: 7,
+    hook: "How do formal Philosophy of Religion proofs, Joseph Smith's open-canon American Restorationism, and Peter Singer's 10% secular altruism stress-test ancient axioms in the modern era?",
+    keyTakeaway:
+      "Comparative religion flows straight into analytic Philosophy: modal/evidential arguments test theism probabilistically, Latter-day Saint Restorationism illustrates open prophetic canons & strict-church CREDs live, and Stoicism, Humanism & EA rebuild ethical architecture without supernatural premises.",
+    featuredDemoId: "religion-framework",
+    featuredDemoLabel: "Test All 16 Worldviews",
+    labId: "rlab-2-metaphysics",
+    labTitle: "Lab 2: Philosophy & Matrix",
+    sections: [
+      {
+        id: "rel-7-phil-religion",
+        heading: "1. Six Formal Arenas of Philosophy of Religion",
+        body: "Analytic Philosophy of Religion translates theological intuition into formal logic and Bayesian probability:\n\n- **Cosmological & Fine-Tuning:** Aquinas's hierarchical Contingency vs. Hume's Fallacy of Composition, plus cosmic constant odds $\\Lambda$ under Design vs. Multiverse selection.\n- **S5 Modal Ontological Proof:** Anselm & Alvin Plantinga show $\\diamond\\square G \\implies \\square G$, while Graham Oppy constructs symmetric parodies proving maximal naturalistic voids with identical syntax.\n- **Evidential Evil & Divine Hiddenness:** J.L. Mackie's Logical Evil softened after Free-Will defenses, yet William Rowe's pre-human fawn suffering and J.L. Schellenberg's earnest non-believers sharply challenge an all-loving omnipotent planner.\n- **Wagers vs. Clifford:** Pascal's infinite-utility gamble vs. W.K. Clifford's evidential ethics and Many-Gods payoff matrices.",
+        links: [
+          {
+            label: "Open 6 Philosophy of Religion Arenas",
+            description: "Log your personal credence sliders and debate thinkers with the AI Tutor",
+            kind: "sandbox",
+            action: { tab: "atlas", atlasSection: "philosophy" },
+          },
+        ],
+      },
+      {
+        id: "rel-7-lds-open-canon",
+        heading: "2. Open Canon, Finitism & Strict-Church Solidarity (Joseph Smith & LDS)",
+        body: "Most world religions seal their scriptures centuries after founding. **Joseph Smith (1805–1844)** launched an arresting counter-experiment in American religious history: **reopening the canon** via the *Book of Mormon*, *Doctrine & Covenants*, and ongoing living prophecy.\n\n- **Theological Innovation (Embodied Finitism):** In his 1844 *King Follett Discourse*, Smith rejected *creatio ex nihilo* and immaterial Nicene substance—teaching that primal matter and conscious 'intelligences' are uncreated and eternal, and that God operates within unbreakable natural/agency laws.\n- **Succession & Sociological CREDs:** Following Smith's 1844 assassination, Quorum leadership under Brigham Young split from lineal succession (Community of Christ). Economists like **Laurence Iannaccone** cite LDS 10% tithing, abstinence norms (Word of Wisdom), and unpaid lay bishops/storehouses as a textbook case of *Strict Churches Are Strong*.",
+        callout: {
+          kind: "rule",
+          title: "Real-Time Comparative Laboratory",
+          body: "Comparing LDS finitist theodicy alongside Zoroastrian dualism shows how relaxing classical 'creation out of nothing' dissolves traditional omnipotence contradictions—while inviting historical-critical scrutiny.",
+        },
+        links: [
+          {
+            label: "Inspect Joseph Smith on Lineage & Dilemma Matrix",
+            description: "Overlay Latter-day Saints alongside Catholicism & Effective Altruism",
+            kind: "sandbox",
+            action: { tab: "framework-lab", dilemmaId: "wealth_and_interest", traditions: ["latter_day_saints", "christianity", "effective_altruism"] },
+          },
+        ],
+      },
+      {
+        id: "rel-7-secular-engines",
+        heading: "3. Secular Moral Engines: Stoicism, Humanism & Effective Altruism",
+        body: "Dropping supernatural revelation leaves three distinct naturalistic worldviews inside our 16-worldview matrix:\n\n- **Stoicism:** Trains inner rational judgment (*prohairesis*) and emotional resilience toward indifferent external fortune.\n- **Secular Humanism:** Grounds civil rights, egalitarian justice (*Rawls's Veil of Ignorance*), and scientific empiricism without cosmic teleology.\n- **Effective Altruism (EA):** Reconstructs high-urgency ethical commitment inside utilitarian calculus—combining Parfit's Reductionist loosened ego borders, Peter Singer's impartial rescue rule, and a 10% Giving What We Can income pledge.",
       },
     ],
   },

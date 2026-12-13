@@ -1514,40 +1514,51 @@ export const offlineStore = {
     const eraYear = Math.max(-2200, Math.min(2026, payload.era_year ?? 1750));
     const trunk = payload.focus_trunk || "all";
     const nodes = [
-      { id: "ancient-near-east", label: "Ancient Near East", year: -2200, trunk: "Abrahamic", parent: null, y: 16, accent: "#94a3b8", summary: "Early covenant motifs & temple cities." },
-      { id: "zoroastrian-roots", label: "Zoroastrianism", year: -1000, trunk: "Abrahamic", parent: "ancient-near-east", y: 8, accent: "#f59e0b", summary: "Asha vs Druj cosmic dualism." },
-      { id: "israelite-judaism", label: "Second Temple Judaism", year: -1200, trunk: "Abrahamic", parent: "ancient-near-east", y: 20, accent: "#38bdf8", summary: "Portable Torah canon." },
-      { id: "rabbinic-judaism", label: "Rabbinic Talmud", year: 200, trunk: "Abrahamic", parent: "israelite-judaism", y: 12, accent: "#38bdf8", summary: "Distributed debate network." },
-      { id: "early-christianity", label: "Early Christianity & Nicaea", year: 30, trunk: "Abrahamic", parent: "israelite-judaism", y: 28, accent: "#818cf8", summary: "Universal creedal communion." },
-      { id: "islam-emergence", label: "Islam (Sunni/Shia/Sufi)", year: 610, trunk: "Abrahamic", parent: "israelite-judaism", y: 38, accent: "#10b981", summary: "Recited canon & Isnad provenance." },
-      { id: "indus-vedic", label: "Vedic Oral Checksums", year: -1500, trunk: "Dharmic", parent: null, y: 54, accent: "#f97316", summary: "11 recitation permutations." },
-      { id: "upanishadic-hinduism", label: "Advaita & Bhakti", year: -700, trunk: "Dharmic", parent: "indus-vedic", y: 50, accent: "#f97316", summary: "Brahman/Atman synthesis." },
-      { id: "sramana-buddhism", label: "Buddhism (Theravada/Mahayana)", year: -500, trunk: "Dharmic", parent: "indus-vedic", y: 64, accent: "#fbbf24", summary: "Anatta & emptiness dialectics." },
-      { id: "sikhism-synthesis", label: "Sikhism (1499)", year: 1499, trunk: "Synthesis & Secular", parent: "upanishadic-hinduism", y: 46, accent: "#a855f7", summary: "Adi Granth Eternal Guru." },
-      { id: "confucian-ruism", label: "Confucianism", year: -500, trunk: "East Asian", parent: null, y: 72, accent: "#ec4899", summary: "Civic Li & Ren tuning." },
-      { id: "daoism-path", label: "Daoism", year: -400, trunk: "East Asian", parent: null, y: 82, accent: "#14b8a6", summary: "Wu Wei spontaneity." },
-      { id: "stoicism-stoa", label: "Classical Stoicism", year: -300, trunk: "Synthesis & Secular", parent: null, y: 90, accent: "#06b6d4", summary: "Prohairesis & virtue." },
-      { id: "humanism-enlightenment", label: "Secular Humanism", year: 1750, trunk: "Synthesis & Secular", parent: "stoicism-stoa", y: 94, accent: "#38bdf8", summary: "Empirical human dignity." },
+      { id: "ancient-near-east", label: "Ancient Near East", year: -2200, trunk: "Abrahamic", parent: null, y: 14, accent: "#94a3b8", summary: "Early covenant motifs & temple cities." },
+      { id: "zoroastrian-roots", label: "Zoroastrianism", year: -1000, trunk: "Abrahamic", parent: "ancient-near-east", y: 6, accent: "#f59e0b", summary: "Asha vs Druj cosmic dualism." },
+      { id: "israelite-judaism", label: "Second Temple Judaism", year: -1200, trunk: "Abrahamic", parent: "ancient-near-east", y: 18, accent: "#38bdf8", summary: "Portable Torah canon." },
+      { id: "rabbinic-judaism", label: "Rabbinic Talmud", year: 200, trunk: "Abrahamic", parent: "israelite-judaism", y: 10, accent: "#38bdf8", summary: "Distributed debate network." },
+      { id: "early-christianity", label: "Early Christianity & Nicaea", year: 30, trunk: "Abrahamic", parent: "israelite-judaism", y: 24, accent: "#818cf8", summary: "Universal creedal communion." },
+      { id: "reformation-split", label: "1517 Reformation", year: 1517, trunk: "Abrahamic", parent: "early-christianity", y: 20, accent: "#818cf8", summary: "Print-accelerated denominations." },
+      { id: "lds-restoration", label: "Latter-day Saints (Joseph Smith 1830)", year: 1830, trunk: "Abrahamic", parent: "reformation-split", y: 29, accent: "#60a5fa", summary: "Open prophetic canon & Zion lay solidarity." },
+      { id: "islam-emergence", label: "Islam (Sunni/Shia/Sufi)", year: 610, trunk: "Abrahamic", parent: "israelite-judaism", y: 36, accent: "#10b981", summary: "Recited canon & Isnad provenance." },
+      { id: "indus-vedic", label: "Vedic Oral Checksums", year: -1500, trunk: "Dharmic", parent: null, y: 49, accent: "#f97316", summary: "11 recitation permutations." },
+      { id: "upanishadic-hinduism", label: "Advaita & Bhakti", year: -700, trunk: "Dharmic", parent: "indus-vedic", y: 44, accent: "#f97316", summary: "Brahman/Atman synthesis." },
+      { id: "sramana-jainism", label: "Jainism (Mahāvīra & Anekāntavāda)", year: -550, trunk: "Dharmic", parent: "indus-vedic", y: 54, accent: "#fb7185", summary: "Zero Creator; bio-centric Ahimsā & sevenfold logic." },
+      { id: "sramana-buddhism", label: "Buddhism (Theravada/Mahayana)", year: -500, trunk: "Dharmic", parent: "indus-vedic", y: 62, accent: "#fbbf24", summary: "Anatta & emptiness dialectics." },
+      { id: "sikhism-synthesis", label: "Sikhism (1499)", year: 1499, trunk: "Synthesis & Secular", parent: "upanishadic-hinduism", y: 41, accent: "#a855f7", summary: "Adi Granth Eternal Guru." },
+      { id: "confucian-ruism", label: "Confucianism", year: -500, trunk: "East Asian", parent: null, y: 67, accent: "#ec4899", summary: "Civic Li & Ren tuning." },
+      { id: "daoism-path", label: "Daoism", year: -400, trunk: "East Asian", parent: null, y: 75, accent: "#14b8a6", summary: "Wu Wei spontaneity." },
+      { id: "shinto-kami", label: "Shinto (Kami Ecology)", year: -300, trunk: "East Asian", parent: null, y: 82, accent: "#f472b6", summary: "Immanent Kami nature veneration." },
+      { id: "stoicism-stoa", label: "Classical Stoicism", year: -300, trunk: "Synthesis & Secular", parent: null, y: 89, accent: "#06b6d4", summary: "Prohairesis & virtue." },
+      { id: "humanism-enlightenment", label: "Secular Humanism", year: 1750, trunk: "Synthesis & Secular", parent: "stoicism-stoa", y: 93, accent: "#38bdf8", summary: "Empirical human dignity." },
       { id: "effective-altruism-node", label: "Effective Altruism", year: 2009, trunk: "Synthesis & Secular", parent: "humanism-enlightenment", y: 97, accent: "#22d3ee", summary: "10% pledge & global triage." },
     ].filter((n) => n.year <= eraYear && (trunk === "all" || n.trunk === trunk));
     const vis = new Set(nodes.map((n) => n.id));
     const edges = nodes.filter((n) => n.parent && vis.has(n.parent)).map((n) => ({ from: n.parent!, to: n.id, trunk: n.trunk, accent: n.accent }));
+    const syncretism_edges = [
+      { from: "zoroastrian-roots", to: "israelite-judaism", label: "Persian dualism", accent: "#f59e0b" },
+      { from: "sramana-buddhism", to: "daoism-path", label: "Chan / Zen", accent: "#14b8a6" },
+      { from: "islam-emergence", to: "sikhism-synthesis", label: "Sufi-Bhakti bridge", accent: "#a855f7" },
+      { from: "sramana-buddhism", to: "shinto-kami", label: "Shinbutsu-shūgō", accent: "#f472b6" },
+    ].filter((e) => vis.has(e.from) && vis.has(e.to));
     const ev = { id: "axial-pivot", year: -500, title: "Axial Age Pivot (~500 BCE)", trunk: "Global Convergence", driver: "Urbanization & Literacy", mechanism: "Turns ritual bargains into portable interior ethics.", branch_outcome: "Parallel traditions converge independently." };
-    return { era_year: eraYear, focus_trunk: trunk, visible_nodes: nodes, edges, events: eraYear >= -500 ? [ev] : [], active_event: eraYear >= -500 ? ev : null, active_branch_count: nodes.length };
+    return { era_year: eraYear, focus_trunk: trunk, visible_nodes: nodes, edges, syncretism_edges, events: eraYear >= -500 ? [ev] : [], active_event: eraYear >= -500 ? ev : null, active_branch_count: nodes.length };
   },
 
   analyzeReligionFrameworkOffline(payload: { tradition_ids: string[]; dilemma_id?: string }): ReligionFrameworkResult {
     const curr = this.getReligionCurriculum();
-    const interactiveList = curr.atlas.traditions.filter((x) => x.interactive !== false);
-    const aliases: Record<string, string> = { stoic_secular: "stoicism" };
+    const interactiveList = curr.atlas.traditions;
+    const aliases: Record<string, string> = { stoic_secular: "stoicism", mormonism: "latter_day_saints", lds: "latter_day_saints" };
     const picked = (payload.tradition_ids?.length ? payload.tradition_ids : ["judaism", "buddhism", "effective_altruism"])
       .map((x) => aliases[x] || x)
       .filter((x, i, a) => a.indexOf(x) === i)
-      .slice(0, 3);
+      .slice(0, 4);
     const axesMap: Record<string, { time_linearity: number; canon_centralization: number; transcendence: number; orthopraxy_weight: number; signaling_cost: number; communal_focus: number }> = {
       judaism: { time_linearity: 88, canon_centralization: 84, transcendence: 92, orthopraxy_weight: 94, signaling_cost: 88, communal_focus: 90 },
       christianity: { time_linearity: 96, canon_centralization: 82, transcendence: 85, orthopraxy_weight: 54, signaling_cost: 62, communal_focus: 80 },
       islam: { time_linearity: 94, canon_centralization: 96, transcendence: 98, orthopraxy_weight: 92, signaling_cost: 85, communal_focus: 92 },
+      latter_day_saints: { time_linearity: 95, canon_centralization: 96, transcendence: 68, orthopraxy_weight: 91, signaling_cost: 93, communal_focus: 96 },
       hinduism: { time_linearity: 14, canon_centralization: 36, transcendence: 55, orthopraxy_weight: 78, signaling_cost: 68, communal_focus: 64 },
       buddhism: { time_linearity: 26, canon_centralization: 48, transcendence: 38, orthopraxy_weight: 82, signaling_cost: 74, communal_focus: 68 },
       daoism: { time_linearity: 18, canon_centralization: 22, transcendence: 28, orthopraxy_weight: 58, signaling_cost: 34, communal_focus: 35 },
@@ -1556,8 +1567,12 @@ export const offlineStore = {
       stoicism: { time_linearity: 45, canon_centralization: 28, transcendence: 34, orthopraxy_weight: 84, signaling_cost: 42, communal_focus: 68 },
       humanism: { time_linearity: 82, canon_centralization: 14, transcendence: 6, orthopraxy_weight: 52, signaling_cost: 20, communal_focus: 72 },
       effective_altruism: { time_linearity: 96, canon_centralization: 32, transcendence: 5, orthopraxy_weight: 88, signaling_cost: 76, communal_focus: 84 },
+      zoroastrianism: { time_linearity: 94, canon_centralization: 72, transcendence: 88, orthopraxy_weight: 82, signaling_cost: 76, communal_focus: 80 },
+      jainism: { time_linearity: 12, canon_centralization: 64, transcendence: 18, orthopraxy_weight: 98, signaling_cost: 98, communal_focus: 74 },
+      shinto: { time_linearity: 28, canon_centralization: 18, transcendence: 22, orthopraxy_weight: 84, signaling_cost: 44, communal_focus: 82 },
+      indigenous_animism: { time_linearity: 16, canon_centralization: 15, transcendence: 20, orthopraxy_weight: 90, signaling_cost: 70, communal_focus: 95 },
     };
-    const colors: Record<string, string> = { judaism: "#38bdf8", christianity: "#818cf8", islam: "#10b981", hinduism: "#f97316", buddhism: "#fbbf24", daoism: "#14b8a6", confucianism: "#ec4899", sikhism: "#a855f7", stoicism: "#06b6d4", humanism: "#38bdf8", effective_altruism: "#22d3ee" };
+    const colors: Record<string, string> = { judaism: "#38bdf8", christianity: "#818cf8", islam: "#10b981", latter_day_saints: "#60a5fa", hinduism: "#f97316", buddhism: "#fbbf24", daoism: "#14b8a6", confucianism: "#ec4899", sikhism: "#a855f7", stoicism: "#06b6d4", humanism: "#38bdf8", effective_altruism: "#22d3ee", zoroastrianism: "#f59e0b", jainism: "#fb7185", shinto: "#f472b6", indigenous_animism: "#34d399" };
     return {
       dilemma: {
         id: payload.dilemma_id || "first_cause",
@@ -1569,6 +1584,14 @@ export const offlineStore = {
         thesis_b: "Independent self-essence (svabhāva) prevents causality; emptiness connects everything.",
         synthesis_tension: "Necessary asymmetric anchor vs. symmetric interdependent web.",
       },
+      axes_meta: [
+        { key: "time_linearity", label: "Linear Time", low_label: "0 = Cyclic", high_label: "100 = Directional", description: "Cycles vs directional history" },
+        { key: "canon_centralization", label: "Canon Centrality", low_label: "0 = Open", high_label: "100 = Fixed", description: "Formal canon centralization" },
+        { key: "transcendence", label: "Transcendence", low_label: "0 = Immanent", high_label: "100 = Creator", description: "Immanent vs Creator beyond nature" },
+        { key: "orthopraxy_weight", label: "Orthopraxy Weight", low_label: "0 = Creed", high_label: "100 = Practice", description: "Embodied rules vs abstract creed" },
+        { key: "signaling_cost", label: "Signaling Cost", low_label: "0 = Low Barrier", high_label: "100 = CREDs", description: "Costly free-rider screening" },
+        { key: "communal_focus", label: "Communal Bond", low_label: "0 = Solitary", high_label: "100 = Mutual-Aid", description: "Dense mutual-aid bond" },
+      ],
       compared: picked.map((tid) => {
         const meta = interactiveList.find((x) => x.id === tid) || interactiveList[0];
         return {

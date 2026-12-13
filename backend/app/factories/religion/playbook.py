@@ -66,7 +66,7 @@ def render_religion_playbook_html() -> str:
     <div>
       <div class="badge" style="border-color:#fbbf24;color:#fde68a;margin-bottom:8px;">CogWorks Comparative Philosophy &amp; Systems Playbook</div>
       <h1>Comparative Religion &amp; World Traditions</h1>
-      <div class="muted">11+4 Global Matrix (incl. Stoicism, Humanism &amp; Effective Altruism) • Philosophy of Religion • Costly Signaling • Kuramoto Mind-Tech</div>
+      <div class="muted">Full 16-Worldview Matrix (incl. Latter-day Saints, Stoicism, Humanism, EA &amp; Historical Roots) • Philosophy of Religion • CREDs • Mind-Tech</div>
     </div>
     <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
   </header>
@@ -74,7 +74,7 @@ def render_religion_playbook_html() -> str:
   <div class="grid">{units_html}</div>
   <h2>2. Guided Playable Labs</h2>
   <ul>{labs_html}</ul>
-  <h2>3. 11+4 Global Traditions &amp; Secular Worldviews Matrix</h2>
+  <h2>3. Full 16-Worldview Matrix (Abrahamic, Dharmic, East Asian, Secular &amp; Roots)</h2>
   <table><thead><tr><th>Worldview</th><th>Key Branches</th><th>Canon Protocol</th><th>Primary Teleology</th></tr></thead><tbody>{tradition_rows}</tbody></table>
   <h2>4. Philosophy of Religion · 6 Core Dialectical Arenas</h2>
   <table><thead><tr><th>Arena &amp; Formulation</th><th>Steelman Affirmative Case</th><th>Sharpest Counter-Attack</th></tr></thead><tbody>{phil_rows}</tbody></table>

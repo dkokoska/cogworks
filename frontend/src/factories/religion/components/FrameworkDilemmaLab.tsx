@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { MessageSquareQuote, Radar, Scale, Swords } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { HelpCircle, MessageSquareQuote, Radar, Scale, Swords } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import { prepareHiDpiCanvas } from "../../../core/canvasUtils";
 import type { ReligionFrameworkResult } from "../../../core/types";
@@ -13,6 +13,15 @@ const AXIS_LABELS: { key: keyof ReligionFrameworkResult["compared"][number]["axe
   { key: "communal_focus", label: "Communal Bond" },
 ];
 
+const FAMILY_FILTERS = [
+  { id: "all", label: "All 16" },
+  { id: "Abrahamic", label: "Abrahamic (4)" },
+  { id: "Dharmic", label: "Dharmic & Sikh (4)" },
+  { id: "East Asian", label: "East Asian (3)" },
+  { id: "Secular", label: "Stoic / Humanist / EA (3)" },
+  { id: "Root", label: "Historical Roots (4)" },
+] as const;
+
 export function FrameworkDilemmaLab({
   initialDilemmaId = "first_cause",
   initialTraditions = ["judaism", "buddhism", "effective_altruism"],
@@ -25,6 +34,8 @@ export function FrameworkDilemmaLab({
   const [selectedIds, setSelectedIds] = useState<string[]>(initialTraditions);
   const [dilemmaId, setDilemmaId] = useState<string>(initialDilemmaId);
   const [viewMode, setViewMode] = useState<"both" | "radar" | "dilemma">("both");
+  const [familyFilter, setFamilyFilter] = useState<string>("all");
+  const [showAxesLegend, setShowAxesLegend] = useState<boolean>(true);
   const [result, setResult] = useState<ReligionFrameworkResult | null>(null);
   const radarRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -33,7 +44,7 @@ export function FrameworkDilemmaLab({
   }, [initialDilemmaId]);
 
   useEffect(() => {
-    if (initialTraditions.length > 0) setSelectedIds(initialTraditions.slice(0, 4));
+    if (initialTraditions.length > 0) setSelectedIds(initialTraditions.slice(0, 3));
   }, [initialTraditions]);
 
   useEffect(() => {
@@ -51,6 +62,16 @@ export function FrameworkDilemmaLab({
       cancelled = true;
     };
   }, [selectedIds, dilemmaId]);
+
+  const filteredTraditions = useMemo(() => {
+    const list = result?.all_traditions || [];
+    if (familyFilter === "all") return list;
+    return list.filter((t) => {
+      if (familyFilter === "Secular") return t.family.includes("Philosophical");
+      if (familyFilter === "Root") return t.family.includes("Historical Root");
+      return t.family.includes(familyFilter);
+    });
+  }, [result, familyFilter]);
 
   const toggleTradition = (id: string) => {
     setSelectedIds((prev) => {
@@ -81,7 +102,6 @@ export function FrameworkDilemmaLab({
     const radius = 108;
     const n = AXIS_LABELS.length;
 
-    // Web rings
     for (const frac of [0.25, 0.5, 0.75, 1.0]) {
       ctx.strokeStyle = frac === 1 ? "rgba(148,163,184,0.35)" : "rgba(148,163,184,0.14)";
       ctx.lineWidth = 1;
@@ -97,7 +117,6 @@ export function FrameworkDilemmaLab({
       ctx.stroke();
     }
 
-    // Spokes + Labels
     ctx.font = "600 10.5px Inter, system-ui, sans-serif";
     for (let i = 0; i < n; i++) {
       const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
@@ -116,7 +135,6 @@ export function FrameworkDilemmaLab({
       ctx.fillText(AXIS_LABELS[i].label, lx, ly + 3);
     }
 
-    // Tradition polygons
     for (const tr of result.compared) {
       ctx.strokeStyle = tr.accent;
       ctx.fillStyle = `${tr.accent}28`;
@@ -143,7 +161,7 @@ export function FrameworkDilemmaLab({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
             <Scale className="h-4 w-4" />
-            <span>Global 11-Worldview Matrix · Pick up to 3 to Overlay</span>
+            <span>Full {result?.all_traditions.length || 16}-Worldview Matrix · Pick up to 3 to Overlay</span>
           </div>
           <div className="inline-flex rounded-xl border border-slate-800 bg-slate-950 p-1 text-[11px]">
             {(
@@ -167,8 +185,25 @@ export function FrameworkDilemmaLab({
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          {FAMILY_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFamilyFilter(f.id)}
+              className={`rounded-lg border px-2 py-0.5 font-semibold transition ${
+                familyFilter === f.id
+                  ? "border-amber-400/60 bg-amber-500/15 text-amber-200"
+                  : "border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
         <div className="flex flex-wrap gap-1.5">
-          {(result?.all_traditions || []).map((t) => {
+          {filteredTraditions.map((t) => {
             const active = selectedIds.includes(t.id);
             return (
               <button
@@ -192,7 +227,7 @@ export function FrameworkDilemmaLab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-3">
-          <span className="text-xs font-bold text-amber-300">Dilemma Prompt:</span>
+          <span className="text-xs font-bold text-amber-300">Dilemma Prompt ({result?.all_dilemmas.length || 9}):</span>
           <select
             value={dilemmaId}
             onChange={(e) => setDilemmaId(e.target.value)}
@@ -212,9 +247,19 @@ export function FrameworkDilemmaLab({
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {viewMode !== "dilemma" && (
             <div className={`rounded-2xl border border-slate-800 bg-slate-900/75 p-4 space-y-3 ${viewMode === "radar" ? "lg:col-span-12" : "lg:col-span-5"}`}>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                <Radar className="h-4 w-4" />
-                <span>6-Axis Structural Topology</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  <Radar className="h-4 w-4" />
+                  <span>6-Axis Structural Topology</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAxesLegend((s) => !s)}
+                  className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-cyan-200"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  <span>{showAxesLegend ? "Hide Axes Guide" : "What Axes Measure"}</span>
+                </button>
               </div>
               <canvas
                 ref={radarRef}
@@ -229,6 +274,20 @@ export function FrameworkDilemmaLab({
                   </span>
                 ))}
               </div>
+
+              {showAxesLegend && result.axes_meta && result.axes_meta.length > 0 && (
+                <div className="grid grid-cols-1 gap-1.5 border-t border-slate-800 pt-3 text-[11px] sm:grid-cols-2 lg:grid-cols-1">
+                  {result.axes_meta.map((ax) => (
+                    <div key={ax.key} className="rounded-lg border border-slate-800/80 bg-slate-950/75 px-2.5 py-1.5">
+                      <div className="flex items-center justify-between gap-1 font-semibold text-cyan-200">
+                        <span>{ax.label}</span>
+                        <span className="font-mono text-[9.5px] text-slate-400">{ax.low_label} ↔ {ax.high_label}</span>
+                      </div>
+                      <div className="text-[10.5px] text-slate-400">{ax.description}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

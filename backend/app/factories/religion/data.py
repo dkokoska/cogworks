@@ -161,6 +161,12 @@ RELIGION_QUIZ_QUESTIONS: list[dict[str, Any]] = [
     {"id": "rel-q8", "unit_id": "rel4-ethics", "question": "Which modern secular movement explicitly mirrors religious tithing (e.g., 10% Dasvandh) and linear high-stakes futures without supernatural axioms?", "options": ["Pyrrhonian Skepticism", "Effective Altruism (Giving What We Can pledge + Longtermism)", "Classical Legalism", "Pure Fatalism"], "correct_index": 1, "explanation": "Effective Altruism combines a 10% income pledge, moral-circle expansion, and urgent future risk math inside naturalistic ethics."},
     {"id": "rel-q9", "unit_id": "rel5-gametheory", "question": "Under Evolutionary Costly Signaling (CREDs), why do demanding dietary, dress, or ritual rules often HELP communities survive?", "options": ["They impress outsiders visually", "Unfakeable time/sacrifice costs screen out opportunistic free-riders, raising internal trust", "They reduce calories automatically", "They shorten meetings"], "correct_index": 1, "explanation": "Sosis showed 19th-century religious communes with higher costly obligations lasted roughly 4x longer than low-cost secular peers."},
     {"id": "rel-q10", "unit_id": "rel6-mindtech", "question": "What common physiological cadence do Rosary chanting, Yoga Pranayama, and rhythmic Sufi Dhikr converge toward (~5.5–6 cycles/min)?", "options": ["1.0 Hz hyperventilation", "~0.1 Hz respiratory-heart rate resonance maximizing baroreflex & vagal coherence", "2.5 Hz sprint cadence", "Random apnea bursts"], "correct_index": 1, "explanation": "Empirical ECG studies show ~6 breaths/min (~10-second cycles) aligns heart-rate variability oscillations cleanly with blood-pressure Mayer waves."},
+    {"id": "rel-q11", "unit_id": "rel1-lineage", "question": "What structurally distinguishes Joseph Smith's Restorationist canon and LDS succession from mainstream Protestantism?", "options": ["Refusing all written scriptures", "Adding an open prophetic canon (Book of Mormon, D&C) alongside Quorum of the Twelve apostolic succession vs. lineal leadership after 1844", "Adopting Nicene immaterialism exclusively", "Rejecting all lay participation"], "correct_index": 1, "explanation": "Latter-day Saints demonstrate real-time open-canon formation, rejecting creatio ex nihilo while routing 1844 succession through Quorum vs. lineal branches."},
+    {"id": "rel-q12", "unit_id": "rel5-gametheory", "question": "How does Laurence Iannaccone's 'Strict Church' economics model explain thriving high-commitment communities like the LDS Church or Orthodox congregations?", "options": ["Strictly higher subsidies from governments", "Moderate-to-high costly signaling rules (tithing, Word of Wisdom, time service) raise average commitment and crowd out free-riders", "Eliminating all shared norms completely", "Charging market interest on charity"], "correct_index": 1, "explanation": "Iannaccone (1994) showed high screening costs deter lukewarm free-riders so earnest members invest deeper mutual aid and lay ministry."},
+    {"id": "rel-q13", "unit_id": "rel2-metaphysics", "question": "What problem does Jain Anekāntavāda (sevenfold modal predication / Syādvāda) directly target?", "options": ["Refuting arithmetic", "Treating one partial perspective on complex reality as the complete absolute truth (dogmatic absolutism)", "Rejecting karma laws", "Elevating animal sacrifice"], "correct_index": 1, "explanation": "Like the parable of the Blind Men and the Elephant, Anekāntavāda encodes perspectival humility without collapsing into pure skepticism."},
+    {"id": "rel-q14", "unit_id": "rel4-ethics", "question": "How does classical Zoroastrian theology solve Epicurus's Logical Problem of Evil differently from Aquinas?", "options": ["Denies suffering exists", "Limits initial cosmic power via dualism: Ahura Mazda is wholly good yet opposes a real rival chaos-spirit (Angra Mainyu)", "Treats all gods as illusions", "Claims animals suffer nothing"], "correct_index": 1, "explanation": "Zarathustra preserves divine goodness cleanly by rejecting sole authorship of evil, casting humans as allies of Asha against Druj."},
+    {"id": "rel-q15", "unit_id": "rel2-metaphysics", "question": "Where does philosopher Graham Oppy attack Alvin Plantinga's S5 Modal Ontological Argument?", "options": ["Saying S5 modal logic is invalid everywhere", "Showing symmetric S5 premises can equally prove parodies (e.g., a Maximally Great Naturalistic Void or Evil Anti-God)", "Claiming nobody believes in necessary truth", "Ignoring premise 1 completely"], "correct_index": 1, "explanation": "Both pro- and anti-theistic modal maximal claims appear equally coherent pre-evidence, shifting the debate onto prior plausibility."},
+    {"id": "rel-q16", "unit_id": "rel3-canon", "question": "In Philosophy of Religion, how do William Rowe's fawn example and J.L. Schellenberg's Divine Hiddenness differ from J.L. Mackie's Logical Evil?", "options": ["They reject science completely", "They argue not logical impossibility, but steep Bayesian/probabilistic improbability against an all-loving interventionist planner", "They prove polytheism mathematically", "They endorse Pascal's Wager unconditionally"], "correct_index": 1, "explanation": "Most analytic philosophers shifted from deductive impossibility (Mackie) to evidential odds (gratuitous animal pain & non-resistant non-belief)."},
 ]
 
 RELIGION_RUBRIC_CHALLENGES: list[dict[str, Any]] = [
@@ -168,6 +174,8 @@ RELIGION_RUBRIC_CHALLENGES: list[dict[str, Any]] = [
     {"id": "rel-rub2", "topic": "Costly Signaling & Free-Rider Defense", "prompt": "Why do groups with stricter, harder-to-fake rituals often enjoy HIGHER mutual aid and lower collapse rates than ultra-convenient groups?", "rubric_criteria": ["Identifies the Public Goods Free-Rider Problem", "Explains how observable sunk costs screen out cheap-talk opportunists (CREDs)", "Notes the upper burnout bound where austerity becomes destructive"], "model_answer": "Whenever groups offer shared insurance, childcare, or trust without screening, free-riders take benefits without contributing. Demanding, hard-to-fake rituals act as Credibility Enhancing Displays (CREDs) ensuring only genuinely committed members stay inside the trust ring—until excessive cost causes attrition."},
     {"id": "rel-rub3", "topic": "Oral Checksums vs Scribal Drift", "prompt": "Compare how Vedic Patha permutations and Islamic Isnad chains solve the engineering problem of transmitting texts/claims accurately without printing presses.", "rubric_criteria": ["Explains Vedic forward-backward syllabic permutations as phonetic error detection", "Explains Hadith Isnad provenance graphs tracking transmission chains", "Contrasts error-detection redundancy with single-line manuscript copying drift"], "model_answer": "Vedic schools paired memorization with 11 algorithmic word-order permutations so a single altered vowel broke interlocking cross-checks immediately. Islamic scholars attached citation graphs (Isnad) grading every narrator's reliability and overlap to audit oral reports systematically."},
     {"id": "rel-rub4", "topic": "Kuramoto Synchrony & Predictive Mind-Tech", "prompt": "Explain both the collective social effect (Kuramoto synchrony) AND individual brain effect (DMN & 0.1 Hz resonance) of structured chant/meditation rituals.", "rubric_criteria": ["Kuramoto phase-locking strengthens group cohesion via shared rhythm/effort", "0.1 Hz breathing synchronizes baroreflex / vagal tone", "Focused/non-dual attention down-regulates Default Mode Network self-chatter"], "model_answer": "Shared rhythmic chant pulls diverse individuals into Kuramoto phase-locking (high order parameter R), amplifying prosocial trust. Simultaneously, ~6 bpm breathing resonates with the 0.1 Hz vagal baroreflex while sustained attentional anchoring quiets predictive DMN ego-narration."},
+    {"id": "rel-rub5", "topic": "Philosophy of Religion: Evidential Evil & Modal Proofs", "prompt": "Contrast Plantinga's S5 Modal Ontological / Free-Will arguments with Rowe's Evidential Evil & Schellenberg's Divine Hiddenness. Where does Bayesian credence pivot?", "rubric_criteria": ["Explains Modal S5 possibility-to-necessity jump and Oppy parity objection", "Distinguishes free-will defense from gratuitous animal suffering (Rowe) or non-resistant non-belief (Schellenberg)", "Identifies how priors and suffering-scope move posterior credence"], "model_answer": "Plantinga shifts evil from logical impossibility via free will and rescues Anselm inside S5 logic—yet Oppy shows symmetric modal parodies equalize Premise 1. Meanwhile Rowe's pre-human suffering and Schellenberg's earnest non-believers challenge all-loving personal planning probabilistically."},
+    {"id": "rel-rub6", "topic": "Joseph Smith, Open Canon & Strict-Church CREDs", "prompt": "Analyze the Latter-day Saint (Mormon) Restoration structurally: how do open canon, finite/embodied theology, and Iannaccone strict-church CREDs reinforce cohesion while creating philological tension?", "rubric_criteria": ["Identifies open prophetic canon + rejection of creatio ex nihilo / Nicene immaterialism", "Explains 1844 succession split and 10% tithing + Word of Wisdom + lay mutual aid as CREDs", "Notes historical/philological friction around the Book of Mormon"], "model_answer": "Joseph Smith reopened prophecy and canonized embodied finitist theology that avoids ex-nihilo omnipotence paradoxes. Paired with Iannaccone-style CREDs (10% tithing, abstinence norms, unpaid lay callings, Zion welfare), cohesion scales strongly—balanced against sharp historical-critical disputes over ancient origins."},
 ]
 
 _TRADITION_METADATA: dict[str, dict[str, Any]] = {
@@ -205,6 +213,18 @@ _TRADITION_METADATA: dict[str, dict[str, Any]] = {
             {"tier": "Entry Guide", "title": "No god but God", "author": "Reza Aslan", "year": "2005", "difficulty": "Accessible", "why_changed_field": "Contextualizes early Arabia, Sunni/Shia succession, Isnad and modern reform cleanly."},
             {"tier": "Primary Classic", "title": "Deliverance from Error (al-Munqidh)", "author": "Al-Ghazālī", "year": "1108", "difficulty": "Intermediate", "why_changed_field": "Descartes-like epistemic crisis narrative unpacking Kalām, philosophy & mystical empiricism."},
             {"tier": "Sharp Critique", "title": "Decisive Treatise & The Muqaddimah", "author": "Ibn Rushd / Ibn Khaldūn", "year": "1179 / 1377", "difficulty": "Deep", "why_changed_field": "Anchored legal defense of demonstrative science plus structural sociological critique of dynastic cycles."},
+        ],
+    },
+    "latter_day_saints": {
+        "influencers": [
+            {"name": "Joseph Smith", "era": "1805–1844", "role": "Founder-prophet reopening biblical canon & teaching embodied eternal progression"},
+            {"name": "Brigham Young", "era": "1801–1877", "role": "Consolidated Quorum succession, Great Basin pioneer settlements & mutual-aid polity"},
+            {"name": "Richard Bushman / Terryl Givens", "era": "Contemporary", "role": "Landmark historical biography & intellectual theology of Restorationism"},
+        ],
+        "reading_ladder": [
+            {"tier": "Entry Guide", "title": "Mormonism: A Very Short Introduction", "author": "Richard Lyman Bushman", "year": "2008", "difficulty": "Accessible", "why_changed_field": "Concise, even-handed overview of Joseph Smith, open prophecy, temple liturgy & lay organization."},
+            {"tier": "Primary Classic", "title": "The Book of Mormon & King Follett Discourse", "author": "Joseph Smith", "year": "1830 / 1844", "difficulty": "Intermediate", "why_changed_field": "Anchor scripture of American Restorationism plus Smith's bold finitist cosmology of eternal intelligences."},
+            {"tier": "Sharp Critique", "title": "No Man Knows My History", "author": "Fawn M. Brodie", "year": "1945", "difficulty": "Intermediate", "why_changed_field": "Classic naturalistic psychobiography interrogating golden-plate origins, 19th-century context & prophetic charisma."},
         ],
     },
     "hinduism": {
@@ -303,18 +323,8 @@ _TRADITION_METADATA: dict[str, dict[str, Any]] = {
             {"tier": "Sharp Critique", "title": "The Good It Promises, the Harm It Does", "author": "Amia Srinivasan / Alice Crary (Eds.)", "year": "2023", "difficulty": "Intermediate", "why_changed_field": "Critiques EA's billionaire alignment, structural injustice blind spots & speculative expected-value traps."},
         ],
     },
-}
-
-HISTORICAL_ROOT_TRADITIONS: list[dict[str, Any]] = [
-    {
-        "id": "zoroastrianism",
-        "name": "Zoroastrianism (Mazdayasna)",
-        "family": "Historical Root · Ancient Iran",
-        "branches": "Parsis, Iranian Zoroastrians, Zurvanism (historical)",
-        "core_text": "Avesta (Gathas of Zarathustra)",
-        "goal": "Align Free Choice with Asha (Truth/Cosmic Order) Over Druj (Deceit)",
-        "axiom": "Perhaps the oldest prophetic cosmic-battle dualism: angels, demons, final resurrection & moral accountability profoundly influenced Second Temple Judaism, Christianity & Islam.",
-        "interactive": False,
+    "zoroastrianism": {
+        "root_tier": "root",
         "influencers": [
             {"name": "Zarathustra (Zoroaster)", "era": "c. 1500–1000 BCE", "role": "Transformed polytheistic sacrifice into ethical Good Thought / Word / Deed choice"},
             {"name": "Mary Boyce", "era": "1920–2006", "role": "Mapped Avestan continuity & Near Eastern ideological diffusion"},
@@ -325,15 +335,8 @@ HISTORICAL_ROOT_TRADITIONS: list[dict[str, Any]] = [
             {"tier": "Sharp Critique", "title": "In Search of Zarathustra", "author": "Paul Kriwaczek", "year": "2002", "difficulty": "Accessible", "why_changed_field": "Questions romantic over-attribution while tracing undeniable Persian bridges to Abrahamic eschatology."},
         ],
     },
-    {
-        "id": "jainism",
-        "name": "Jainism (Śramaṇa Asceticism)",
-        "family": "Historical Root · Dharmic",
-        "branches": "Digambara (Sky-Clad), Śvetāmbara (White-Clad)",
-        "core_text": "Āgamas & Tattvārtha Sūtra",
-        "goal": "Kevala Jñāna (Omniscient Soul Liberation) via Extreme Ahimsā",
-        "axiom": "Zero Creator God + radical non-violence (*Ahimsā*) paired with *Anekāntavāda* (no single human vantage captures whole truth)—influencing Gandhi profoundly.",
-        "interactive": False,
+    "jainism": {
+        "root_tier": "root",
         "influencers": [
             {"name": "Mahāvīra", "era": "6th c. BCE", "role": "24th Tīrthaṅkara systematizing Ahimsā, Aparigraha & Anekāntavāda"},
             {"name": "Kundakunda & Umāsvāti", "era": "2nd–5th c. CE", "role": "Codified Jain seven-valued modal logic (Syādvāda)"},
@@ -344,15 +347,8 @@ HISTORICAL_ROOT_TRADITIONS: list[dict[str, Any]] = [
             {"tier": "Sharp Critique", "title": "Anekāntavāda & Modern Epistemology", "author": "Jonardon Ganeri", "year": "2001", "difficulty": "Deep", "why_changed_field": "Evaluates whether Syādvāda sevenfold predication solves relativism cleanly."},
         ],
     },
-    {
-        "id": "shinto",
-        "name": "Shinto (Way of the Kami)",
-        "family": "Historical Root · East Asian",
-        "branches": "Shrine Shinto (Jinja), Folk Shinto, Sect Shinto",
-        "core_text": "Kojiki & Nihon Shoki (Oral -> 712 CE)",
-        "goal": "Makoto (Sincere Heart) & Kegare Cleansing in Harmony With Sacred Ecology",
-        "axiom": "Exemplifies *immanent orthopraxy without written dogma*: sacred awe (*Kami*) resides in waterfalls, cedar groves, and crafts—coexisting syncretically with Buddhism for 1,400 years (*Shinbutsu-shūgō*).",
-        "interactive": False,
+    "shinto": {
+        "root_tier": "root",
         "influencers": [
             {"name": "Motoori Norinaga", "era": "1730–1801", "role": "Kokugaku philologist recovering pre-Confucian Shinto aesthetics (Mono no aware)"},
             {"name": "Helen Hardacre", "era": "Contemporary", "role": "Dissected Folk Shinto vs. Meiji State-Shinto political engineering"},
@@ -363,18 +359,11 @@ HISTORICAL_ROOT_TRADITIONS: list[dict[str, Any]] = [
             {"tier": "Sharp Critique", "title": "A New History of Shinto", "author": "John Breen & Mark Teeuwen", "year": "2010", "difficulty": "Intermediate", "why_changed_field": "Shows how modern 'pure Shinto' categories were curated out of medieval Buddhist-Kami hybrids."},
         ],
     },
-    {
-        "id": "indigenous_animism",
-        "name": "Indigenous & Animist Relational Systems",
-        "family": "Historical Root · Global Oral",
-        "branches": "Americas (Turtle Island / Andes), Australian Dreaming, West African / Yoruba",
-        "core_text": "Oral Songlines, Seasonal Ceremony & Kinship Reciprocity Law",
-        "goal": "Maintain Multi-Species Ecological Reciprocity Across Generations",
-        "axiom": "Pre-doctrinal baseline of human spirituality: rather than worshipping an absentee sky king, treat forests, rivers & ancestors as *persons* locked inside reciprocal obligations.",
-        "interactive": False,
+    "indigenous_animism": {
+        "root_tier": "root",
         "influencers": [
             {"name": "Robin Wall Kimmerer", "era": "Contemporary", "role": "Botanist weaving Potawatomi Gift-Economy & ecological restoration"},
-            {"name": "Tyson Yunkaporta / Harvey Graham", "era": "Contemporary", "role": "Reclaimed Relational Animism as sophisticated systems modeling"},
+            {"name": "Tyson Yunkaporta / Graham Harvey", "era": "Contemporary", "role": "Reclaimed Relational Animism as sophisticated systems modeling"},
         ],
         "reading_ladder": [
             {"tier": "Entry Guide", "title": "Braiding Sweetgrass", "author": "Robin Wall Kimmerer", "year": "2013", "difficulty": "Accessible", "why_changed_field": "Synthesizes botany with Indigenous Gift-Reciprocity ecology poetically and rigorously."},
@@ -382,7 +371,7 @@ HISTORICAL_ROOT_TRADITIONS: list[dict[str, Any]] = [
             {"tier": "Sharp Critique", "title": "Animism: Respecting the Living World", "author": "Graham Harvey", "year": "2005", "difficulty": "Intermediate", "why_changed_field": "Replaces colonial 'primitive superstition' caricatures with relational ontology critique."},
         ],
     },
-]
+}
 
 _BUILTIN_TRADITIONS = [
     {
@@ -394,6 +383,7 @@ _BUILTIN_TRADITIONS = [
         "goal": prof["primary_goal"],
         "axiom": prof["core_axiom"],
         "interactive": True,
+        "root_tier": _TRADITION_METADATA[tid].get("root_tier", "core"),
         "influencers": _TRADITION_METADATA[tid]["influencers"],
         "reading_ladder": _TRADITION_METADATA[tid]["reading_ladder"],
     }
@@ -401,7 +391,7 @@ _BUILTIN_TRADITIONS = [
 ]
 
 RELIGION_ATLAS: dict[str, Any] = {
-    "traditions": [*_BUILTIN_TRADITIONS, *HISTORICAL_ROOT_TRADITIONS],
+    "traditions": _BUILTIN_TRADITIONS,
     "thinkers": [
         {"name": "Thomas Aquinas (1225–1274)", "tradition": "Christianity · Scholastic", "thesis": "Faith & Aristotelian reason harmonize; Five Ways prove Pure Act sustaining contingent reality.", "counter": "Nāgārjuna & Hume question whether causal principles inside nature extrapolate safely outside it."},
         {"name": "Nāgārjuna (c. 150–250 CE)", "tradition": "Buddhism · Madhyamaka", "thesis": "Catuṣkoṭi Tetralemma proves nothing holds intrinsic essence (svabhāva); emptiness enables causality.", "counter": "Nyāya & Thomist realists argue relations without grounded terms collapse into nihilistic infinite regress."},
@@ -418,6 +408,7 @@ RELIGION_ATLAS: dict[str, Any] = {
         {"name": "J.L. Mackie (1917–1981)", "tradition": "Secular Analytic Skeptic", "thesis": "Miracle of Theism: sharpest Logical Problem of Evil & error-theory skepticism about objective cosmic values.", "counter": "Plantinga's Free-Will Defense convinced most philosophers to pivot from logical impossibility to evidential probability."},
         {"name": "Peter Singer (1946–Present)", "tradition": "Effective Altruism · Utilitarian", "thesis": "Distance doesn't discount moral urgency: affluent excess spent on trivial luxuries over dying strangers fails Drowning Child logic.", "counter": "Deontologists & relational ethicists protest erasing special loyalty to kin, neighbors, and rights."},
         {"name": "Derek Parfit (1942–2017)", "tradition": "Humanism / EA · Reductionist", "thesis": "Identity breaks down into psychological continuity (Relation R); weakening fixed ego lowers fear of death & widens altruism.", "counter": "Personhood realists argue moral agency and legal accountability break without an enduring subject."},
+        {"name": "Joseph Smith (1805–1844)", "tradition": "Latter-day Saints · Restorationist", "thesis": "Reopened scriptural canon with living prophecy, non-Nicene social Trinity, eternal co-existent intelligences, and mutual-aid Zion covenants.", "counter": "Traditional Christians oppose non-Nicene finitism, while historical-critical scholars scrutinize 19th-century origins of Restoration texts."},
         {"name": "Joseph Henrich (1968–Present)", "tradition": "Cultural Evolution & CREDs", "thesis": "Costly signals, WEIRD psychology & supernatural policing scaled impersonal human trust from clans into civilizations.", "counter": "Purely rationalist theologians insist institutional usefulness never settles metaphysical truth claims."},
     ],
     "library": [
@@ -436,6 +427,8 @@ RELIGION_ATLAS: dict[str, Any] = {
         {"title": "Why Buddhism Is True", "author": "Robert Wright", "year": "2017", "scope": "Buddhism & Cognitive Sci", "tier": "Comparative & Systems", "difficulty": "Accessible", "why_changed_field": "Grounded No-Self and meditation cleanly inside evolutionary neuroscience without dogma."},
         {"title": "Not in God's Name", "author": "Rabbi Jonathan Sacks", "year": "2015", "scope": "Abrahamic Textual Ethics", "tier": "Comparative & Systems", "difficulty": "Accessible", "why_changed_field": "Diagnosed pathological dualism in Abrahamic violence using game theory & close reading of Genesis."},
         {"title": "Religion Explained", "author": "Pascal Boyer", "year": "2001", "scope": "Cognitive Science of Religion", "tier": "Comparative & Systems", "difficulty": "Intermediate", "why_changed_field": "Explains why minimally counterintuitive concepts stick so effortlessly in human memory."},
+        {"title": "Joseph Smith: Rough Stone Rolling", "author": "Richard Lyman Bushman", "year": "2005", "scope": "Latter-day Saints", "tier": "Comparative & Systems", "difficulty": "Intermediate", "why_changed_field": "Acclaimed cultural biography balancing sympathetic archival immersion with rigorous academic candor."},
+        {"title": "Why Strict Churches Are Strong", "author": "Laurence Iannaccone", "year": "1994", "scope": "Economics of Religion", "tier": "Comparative & Systems", "difficulty": "Intermediate", "why_changed_field": "Formalized rational-choice free-rider screening proving why costly lifestyle standards boost church commitment."},
     ],
     "philosophy_of_religion": [
         {
@@ -550,6 +543,10 @@ RELIGION_GLOSSARY: list[dict[str, str]] = [
     {"term": "Default Mode Network (DMN)", "category": "Neuroscience", "intuition": "Brain network generating self-narrative time-travel and rumination; down-regulated during focused/non-dual practice."},
     {"term": "Routinization of Charisma", "category": "Sociology", "intuition": "Max Weber's model of how fragile visionary movements convert into enduring legal-textual institutions."},
     {"term": "Asabiyyah", "category": "Sociology", "intuition": "Ibn Khaldūn's measure of deep group solidarity decaying over urban comfort generations."},
+    {"term": "Open Canon & Living Prophecy", "category": "Restorationism", "intuition": "The principle that revelation and canon remain open rather than sealed inside first-century antiquity."},
+    {"term": "Eternal Progression (Theosis)", "category": "LDS Theology", "intuition": "Embodied uncreated intelligences advancing ethically and relationally alongside a finite, loving cosmic parent."},
+    {"term": "Evidential Problem of Evil", "category": "Phil. of Religion", "intuition": "Rowe & Schellenberg's Bayesian objection: gratuitous animal suffering and sincere non-belief sharply lower omnibenevolent planner odds."},
+    {"term": "Iannaccone Strictness Effect", "category": "Economics of Religion", "intuition": "High behavioral screening costs (tithing, diet, dress) weed out lukewarm free-riders and raise per-member mutual aid."},
 ]
 
 RELIGION_SRS_CARDS: list[dict[str, Any]] = [

@@ -644,9 +644,9 @@ export const GEOPOLITICS_TOUR_STEPS: TourStep<import("../types").GeopoliticsLabA
 ];
 
 export const RELIGION_TOUR_STEPS: TourStep<import("../types").ReligionLabAction>[] = [
-  { title: "1. Systems, Philology & Dialectics", body: "Explore 8 global traditions + Stoic/Secular baseline through game theory, oral checksums, logic & mind-tech.", hint: "Begin with the Lineage & Schism Timeline.", action: { tab: "overview" } },
+  { title: "1. Systems, Philology & Dialectics", body: "Explore 16 religious & secular worldviews (from Abrahamic, Dharmic & LDS Restorationism to Stoicism & Effective Altruism).", hint: "Begin with the Lineage & Schism Timeline.", action: { tab: "overview" } },
   { title: "2. Scrub 4,000 Years of Splits & Syncretism", body: "See why 70 CE Temple loss, 632 CE succession, and 1517 print drove major religious branching.", hint: "Switch to Dilemma Arena next.", action: { tab: "lineage-lab", eraYear: 1700, focusTrunk: "all" } },
-  { title: "3. Pit Dialectical Thinkers Head-to-Head", body: "Overlay 3 traditions on a 6-axis topology radar and compare Aquinas vs Nāgārjuna or Pikuach Nefesh vs Darura.", hint: "Ask the AI Tutor to moderate any debate live.", action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "stoic_secular"] } },
+  { title: "3. Pit Dialectical Thinkers Head-to-Head", body: "Overlay 3 traditions on a 6-axis topology radar and compare Aquinas vs Nāgārjuna or Pikuach Nefesh vs Darura.", hint: "Ask the AI Tutor to moderate any debate live.", action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "stoicism"] } },
   { title: "4. Tune Kuramoto Ritual & 0.1 Hz Mind-Tech", body: "Simulate costly-signaling free-rider defense and watch 6 bpm breathing quiet Default Mode chatter.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "mindtech-lab" } },
 ];
 

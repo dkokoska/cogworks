@@ -2335,6 +2335,7 @@ export interface ReligionCurriculum {
       goal: string;
       axiom: string;
       interactive?: boolean;
+      root_tier?: "core" | "root";
       influencers?: ReligionInfluencer[];
       reading_ladder?: ReligionBookEntry[];
     }[];
@@ -2351,6 +2352,7 @@ export interface ReligionLineageResult {
   focus_trunk: string;
   visible_nodes: { id: string; label: string; year: number; trunk: string; parent: string | null; y: number; accent: string; summary: string }[];
   edges: { from: string; to: string; trunk: string; accent: string }[];
+  syncretism_edges?: { from: string; to: string; label: string; accent: string }[];
   events: { id: string; year: number; title: string; trunk: string; driver: string; mechanism: string; branch_outcome: string }[];
   active_event: { id: string; year: number; title: string; trunk: string; driver: string; mechanism: string; branch_outcome: string } | null;
   active_branch_count: number;
@@ -2388,6 +2390,7 @@ export interface ReligionFrameworkResult {
     dilemma_reasoning: string;
     dilemma_verdict: string;
   }[];
+  axes_meta?: { key: string; label: string; low_label: string; high_label: string; description: string }[];
   all_traditions: { id: string; name: string; family: string; accent: string }[];
   all_dilemmas: { id: string; title: string }[];
 }

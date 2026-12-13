@@ -531,9 +531,9 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
   {
     factoryId: "religion",
     title: "Axiomatic Dilemma & Dialectical Thinkers Arena",
-    subtitle: "Overlay 8+1 traditions on 6 axes and pit Aquinas, Nāgārjuna, Maimonides & Hume live",
+    subtitle: "Overlay 16 worldviews on 6 axes and pit Aquinas, Nāgārjuna, Joseph Smith & Hume live",
     tab: "framework-lab",
-    keywords: "religion aquinas nagarjuna maimonides hume ethics dilemma first cause theodicy",
+    keywords: "religion aquinas nagarjuna maimonides joseph smith mormon lds hume ethics dilemma first cause theodicy",
   },
   {
     factoryId: "religion",

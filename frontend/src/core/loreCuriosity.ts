@@ -825,17 +825,17 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
   },
   religion: {
     whyItMatters:
-      "Understand why 8 major worldviews diverge philosophically yet independently engineer oral checksums, life-saving moral overrides, free-rider defense rituals, and 0.1 Hz contemplative states.",
-    powers: ["8+1 Comparative Matrix", "Dialectical Thinkers", "Kuramoto & Mind-Tech"],
-    featuredToy: { label: "Enter Dilemma Arena", tab: "framework-lab", demoId: "religion-framework", teaser: "Overlay 3 traditions on a 6-axis radar & watch Aquinas debate Nāgārjuna." },
+      "Compare 16 religious & secular worldviews (from Abrahamic & LDS Restorationism to Jainism & Effective Altruism) through game theory, oral checksums, logic & mind-tech.",
+    powers: ["16-Worldview Matrix", "Philosophy of Religion", "Kuramoto & Mind-Tech"],
+    featuredToy: { label: "Enter Dilemma Arena", tab: "framework-lab", demoId: "religion-framework", teaser: "Overlay 3 of 16 worldviews on a 6-axis radar & watch Aquinas debate Nāgārjuna." },
     rabbitHoles: [
-      { title: "Pit Aquinas vs. Nāgārjuna", why: "Why Necessary Ground meets Dependent Emptiness in a razor-sharp logical deadlock.", tab: "framework-lab", demoId: "religion-framework" },
+      { title: "Scrub 4,000 Years of Axial Schisms", why: "Trace Temple exile, Sunni/Shia, Joseph Smith's open canon & secular pivots live.", tab: "lineage-lab", demoId: "religion-lineage" },
       { title: "Defeat Free-Riders With Ritual Cost", why: "Simulate how costly signals and collective Kuramoto synchrony lock in communal trust.", tab: "mindtech-lab", demoId: "religion-mindtech" },
     ],
     sandboxLabels: {
-      "lineage-lab": { title: "Lineage & Schism Timeline", detail: "Traced 4,000 yrs from Axial convergence to Rabbinic, Nicene & Khalsa pivots" },
-      "framework-lab": { title: "Axiomatic Dilemma Arena", detail: "Contrasted 8+1 worldviews across 6 topology axes & thinker debates" },
-      "mindtech-lab": { title: "Ritual Synchrony & Mind-Tech", detail: "Simulated Kuramoto phase-locking, CREDs & 0.1 Hz DMN quieting" },
+      "lineage-lab": { title: "Lineage & Schism Timeline", detail: "Traced 4,000 yrs from Axial convergence to Rabbinic, Nicene, LDS & Khalsa pivots" },
+      "framework-lab": { title: "Axiomatic Dilemma Arena", detail: "Contrasted 16 worldviews across 6 topology axes & 9 ethical dilemmas" },
+      "mindtech-lab": { title: "Ritual Synchrony & Mind-Tech", detail: "Simulated Kuramoto phase-locking, 2D CREDs phase diagram & 0.1 Hz breath pacer" },
     },
   },
 };

@@ -80,7 +80,7 @@ export function ReligionFactoryApp({
   const [activeLabId, setActiveLabId] = useState<string>("");
   const [drillUnitId, setDrillUnitId] = useState<string>("ALL");
   const [atlasSection, setAtlasSection] = useState<string>("traditions");
-  const [eraYear, setEraYear] = useState<number>(1750);
+  const [eraYear, setEraYear] = useState<number>(2026);
   const [focusTrunk, setFocusTrunk] = useState<string>("all");
   const [dilemmaId, setDilemmaId] = useState<string>("first_cause");
   const [traditions, setTraditions] = useState<string[]>(["judaism", "buddhism", "effective_altruism"]);
@@ -161,7 +161,7 @@ export function ReligionFactoryApp({
     { id: "codex" as ReligionTab, label: "Codex", icon: <BookMarked className="h-4 w-4" /> },
     { id: "labs" as ReligionTab, label: "Guided Labs", icon: <Compass className="h-4 w-4" /> },
     { id: "lineage-lab" as ReligionTab, label: "Lineage & Schisms", icon: <GitBranch className="h-4 w-4" />, tagline: "Scrub 4,000 yrs of splits & syntheses", badge: "Play · Tree" },
-    { id: "framework-lab" as ReligionTab, label: "Dilemma Arena", icon: <Scale className="h-4 w-4" />, tagline: "6-Axis Radar + Dialectical Thinkers", badge: "Play · 8+1" },
+    { id: "framework-lab" as ReligionTab, label: "Dilemma Arena", icon: <Scale className="h-4 w-4" />, tagline: "6-Axis Radar + Dialectical Thinkers", badge: "Play · 16 Matrix" },
     { id: "mindtech-lab" as ReligionTab, label: "Mind-Tech & Synchrony", icon: <Activity className="h-4 w-4" />, tagline: "Kuramoto rituals & 0.1Hz DMN state-space", badge: "Play · Sim" },
     { id: "drills" as ReligionTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as ReligionTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
@@ -186,7 +186,7 @@ export function ReligionFactoryApp({
     return [
       {
         id: "traditions",
-        label: `11+4 Worldviews (${curriculum.atlas.traditions.length})`,
+        label: `16 Worldviews Matrix (${curriculum.atlas.traditions.length})`,
         render: () => (
           <WorldviewsAtlasPanel
             traditions={curriculum.atlas.traditions}
@@ -310,13 +310,14 @@ export function ReligionFactoryApp({
             {activeTab === "overview" && (
               <LoreExploreMapTab
                 accentColor={accent}
-                eyebrow="Core Ideas & Culture · 11+4 Matrix & Philosophy of Religion"
+                eyebrow="Core Ideas & Culture · 16-Worldview Matrix & Philosophy of Religion"
                 headline="Examine World Religions Through Phylogeny, Logic, Costly Signaling & Mind-Tech"
-                description="Contrast Aquinas, Nāgārjuna, Maimonides, Al-Ghazālī & Hume head-to-head while testing Vedic oral checksums, Free-Rider rituals, and 0.1 Hz contemplative dynamics."
+                description="Contrast Aquinas, Nāgārjuna, Joseph Smith, Al-Ghazālī & Hume head-to-head while testing Vedic oral checksums, Free-Rider rituals, and 0.1 Hz contemplative dynamics."
                 exploredCount={exploredCount}
                 heroActions={[
-                  { title: "Pit Aquinas vs. Nāgārjuna in the Dilemma Arena", subtitle: "Compare 8+1 worldviews across 6 topology axes & ethical dilemmas", highlight: true, onClick: () => setActiveTab("framework-lab") },
+                  { title: "Pit Aquinas vs. Nāgārjuna in the Dilemma Arena", subtitle: "Compare 16 worldviews across 6 topology axes & 9 ethical dilemmas", highlight: true, onClick: () => setActiveTab("framework-lab") },
                   ...rabbitHoles.map((rh) => ({ title: rh.title, subtitle: rh.why, onClick: () => handleStartDemo(rh.demoId) })),
+                  { title: "Philosophy of Religion · 6 Argument Arenas", subtitle: "Log credence sliders on Cosmological, Ontological, Evil & Hiddenness proofs", onClick: () => handleNavigate({ tab: "atlas", atlasSection: "philosophy" }) },
                 ]}
                 units={curriculum.units.map((u) => ({ id: u.id, code: u.code, title: u.title, subtitle: u.subtitle, description: u.description, accent: u.accent, durationMin: u.duration_min, keyConcepts: u.key_concepts }))}
                 labsByUnitId={labsByUnitId}
@@ -327,11 +328,11 @@ export function ReligionFactoryApp({
             )}
             {activeTab === "codex" && <LoreCodexTab factoryId="religion" factoryName={factory.name} factoryAccent={accent} chapters={RELIGION_CODEX_CHAPTERS} initialUnitId={codexUnitId} onNavigate={handleNavigate} onStartDemo={handleStartDemo} onAskTutor={handleAskTutor} />}
             {activeTab === "labs" && <LoreGuidedLabsTab factoryId="religion" factoryName={factory.name} accentColor={accent} labs={curriculum.labs} activeLabId={activeLabId} onSelectLab={setActiveLabId} completedSteps={completedSteps} onStepsUpdated={setCompletedSteps} onNavigate={handleNavigate} onOpenCodexUnit={(uid) => handleNavigate({ tab: "codex", codexUnitId: uid })} />}
-            {activeTab === "lineage-lab" && <LineageSchismLab initialEraYear={eraYear} initialTrunk={focusTrunk} />}
+            {activeTab === "lineage-lab" && <LineageSchismLab initialEraYear={eraYear} initialTrunk={focusTrunk} onAskTutor={handleAskTutor} />}
             {activeTab === "framework-lab" && <FrameworkDilemmaLab initialDilemmaId={dilemmaId} initialTraditions={traditions} onAskTutor={handleAskTutor} />}
             {activeTab === "mindtech-lab" && <MindTechSynchronyLab initialPreset={mindtechPreset} />}
             {activeTab === "drills" && <LorePracticeTab factoryId="religion" accentColor={accent} quizTitle="Comparative Religion & Dialectics Diagnostics" rubricTitle="Open-Ended Dialectical & Systems Grader" rubricPlaceholder="Debate Aquinas vs Nāgārjuna, Vedic oral checksums, Costly Signaling, or 0.1 Hz Kuramoto synchrony..." units={curriculum.units} quizQuestions={curriculum.quiz_questions} rubricChallenges={curriculum.rubric_challenges} selectedUnitId={drillUnitId} onSelectUnit={setDrillUnitId} />}
-            {activeTab === "atlas" && <LoreAtlasCoachTab factoryId="religion" accentColor={accent} sections={atlasSections} activeSection={atlasSection} onSelectSection={setAtlasSection} glossary={curriculum.glossary} glossaryPlaceholder="Filter religious philosophy, philology & mind-tech terms..." tutorContextKey="religion-atlas" tutorTopic={tutorTopic} tutorContext="Global 8+1 Traditions, Axial Phylogeny, Aquinas vs Nagarjuna, Maimonides/Averroes Two-Books, Costly Signaling & Kuramoto Mind-Tech" pendingPrompt={pendingPrompt} onConsumedPrompt={() => setPendingPrompt("")} />}
+            {activeTab === "atlas" && <LoreAtlasCoachTab factoryId="religion" accentColor={accent} sections={atlasSections} activeSection={atlasSection} onSelectSection={setAtlasSection} glossary={curriculum.glossary} glossaryPlaceholder="Filter religious philosophy, philology & mind-tech terms..." tutorContextKey="religion-atlas" tutorTopic={tutorTopic} tutorContext="Global 16-Worldview Matrix, Axial Phylogeny, Joseph Smith & Restorationism, Aquinas vs Nagarjuna, Two-Books, CREDs & Mind-Tech" pendingPrompt={pendingPrompt} onConsumedPrompt={() => setPendingPrompt("")} />}
           </>
         )}
       </div>

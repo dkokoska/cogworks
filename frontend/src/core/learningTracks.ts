@@ -290,7 +290,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
   {
     id: "worldviews-mind-society",
     title: "Worldviews, Mind & Moral Systems",
-    subtitle: "Connect formal logic, cognitive neuroscience, economic trust games, and 8+1 world religious architectures.",
+    subtitle: "Connect formal logic, cognitive neuroscience, economic trust games, and 16 religious & secular worldviews.",
     accent: "#fbbf24",
     estimatedLabel: "6 stops · Culture & Mind",
     stops: [
@@ -321,7 +321,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       {
         factoryId: "religion",
         tab: "framework-lab",
-        label: "8+1 Comparative Matrix & Mind-Tech",
+        label: "16-Worldview Matrix & Mind-Tech",
         why: "Compare global ethical overrides, costly signaling, and 0.1 Hz contemplative states.",
       },
       {

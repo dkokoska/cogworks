@@ -220,7 +220,7 @@ export const MAP_NODES: MapNode[] = [
     accent: "#fbbf24",
     wing: "lore",
     tracks: ["core-ideas"],
-    summary: "8+1 traditions, dialectical thinkers, costly signaling & Kuramoto mind-tech.",
+    summary: "16 worldviews (incl. LDS, Stoicism, EA), philosophy of religion & mind-tech.",
   },
 
   // Col 3: Wield Studios
