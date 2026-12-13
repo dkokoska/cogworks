@@ -158,7 +158,7 @@ def get_suite_info(db: Session = Depends(get_db)):
 
 @router.get("/study/due")
 def get_cross_app_study_due(db: Session = Depends(get_db)):
-    """Lightweight due summary endpoint designed for Credenza/Metis integration."""
+    """Lightweight due summary endpoint designed for suite/widget integration."""
     global_summary = get_due_summary(db)
     by_factory = {}
     for spec in ACTIVE_FACTORIES:

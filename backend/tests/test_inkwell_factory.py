@@ -162,7 +162,7 @@ def test_inkwell_rubrics_assignments_grading_and_insights():
         assert ov.status_code == 200
         assert ov.json()["is_reviewed"] is True
 
-        # Dual-judge calibration (upgraded Credenza schema)
+        # Dual-judge calibration
         dj = client.post(f"/api/factories/inkwell/submissions/{sub_id}/dual-judge")
         assert dj.status_code == 200
         dj_report = dj.json()["dual_judge"]

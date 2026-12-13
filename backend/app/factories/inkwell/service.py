@@ -1,4 +1,4 @@
-"""Inkwell grading, AI usage odds, stylometrics, dual-judge calibration, insights & Credenza import."""
+"""Inkwell grading, AI usage odds, stylometrics, dual-judge calibration, and insights."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import io
 import json
 import math
 import re
-import sqlite3
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime, timezone
@@ -1666,145 +1665,3 @@ def generate_lesson_plan(
         "model_used": "offline-template",
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
-
-
-def probe_credenza_inkwell(credenza_db_path: str = r"c:\stockpicker\backend\stockpicker.db") -> dict[str, Any]:
-    path = Path(credenza_db_path)
-    if not path.is_file():
-        return {"available": False, "rubrics": 0, "assignments": 0, "submissions": 0}
-    try:
-        conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
-        rubrics = int(conn.execute("SELECT COUNT(*) FROM essay_rubrics").fetchone()[0])
-        assignments = int(conn.execute("SELECT COUNT(*) FROM essay_assignments").fetchone()[0])
-        submissions = int(conn.execute("SELECT COUNT(*) FROM essay_submissions").fetchone()[0])
-        conn.close()
-        return {"available": True, "rubrics": rubrics, "assignments": assignments, "submissions": submissions}
-    except Exception:
-        return {"available": False, "rubrics": 0, "assignments": 0, "submissions": 0}
-
-
-def import_from_credenza(db: Session, credenza_db_path: str = r"c:\stockpicker\backend\stockpicker.db") -> dict[str, int]:
-    """Non-destructive read-only import of Rubrics, Assignments, and Submissions (including AI Usage Odds & Dual-Judge) from Credenza."""
-    path = Path(credenza_db_path)
-    if not path.is_file():
-        raise FileNotFoundError(f"Credenza database not found at {credenza_db_path}")
-
-    conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    try:
-        rubrics_imported = 0
-        assignments_imported = 0
-        submissions_imported = 0
-
-        for row in conn.execute("SELECT * FROM essay_rubrics").fetchall():
-            rid = str(row["id"])
-            if not db.get(InkwellRubric, rid):
-                db.add(
-                    InkwellRubric(
-                        id=rid,
-                        name=str(row["name"]),
-                        rubric_type=str(row["rubric_type"] or "Custom"),
-                        scoring_mode=str(row["scoring_mode"] or "points"),
-                        total_points=float(row["total_points"] or 100.0),
-                        grade_level=str(row["grade_level"] or "Middle School (6-8)"),
-                        description=str(row["description"] or ""),
-                        criteria_json=str(row["criteria_json"] or "[]"),
-                        is_builtin=bool(row["is_builtin"]),
-                    )
-                )
-                rubrics_imported += 1
-        db.commit()
-
-        existing_asgns = {a.name: a for a in db.scalars(select(InkwellAssignment)).all()}
-        asgn_id_map: dict[int, int] = {}
-        for row in conn.execute("SELECT * FROM essay_assignments").fetchall():
-            old_id = int(row["id"])
-            name = str(row["name"])
-            if name in existing_asgns:
-                asgn_id_map[old_id] = existing_asgns[name].id
-            else:
-                new_a = InkwellAssignment(
-                    name=name,
-                    rubric_id=str(row["rubric_id"] if db.get(InkwellRubric, str(row["rubric_id"])) else "expository"),
-                    grade_level=str(row["grade_level"] or "Middle School (6-8)"),
-                    class_period=str(row["class_period"] or ""),
-                    due_date=str(row["due_date"] or ""),
-                    prompt_text=str(row["prompt_text"] or ""),
-                    is_archived=bool(row["is_archived"]) if "is_archived" in row.keys() else False,
-                )
-                db.add(new_a)
-                db.flush()
-                asgn_id_map[old_id] = new_a.id
-                existing_asgns[name] = new_a
-                assignments_imported += 1
-        db.commit()
-
-        existing_by_sig = {
-            (s.title, s.student_name, s.word_count): s
-            for s in db.scalars(select(InkwellSubmission)).all()
-        }
-        for row in conn.execute("SELECT * FROM essay_submissions").fetchall():
-            keys = set(row.keys())
-            sig = (str(row["title"]), str(row["student_name"] or ""), int(row["word_count"] or 0))
-            old_aid = row["assignment_id"] if "assignment_id" in keys else None
-            mapped_aid = asgn_id_map.get(int(old_aid)) if old_aid else None
-            cid = str(row["canvas_student_id"] or "") if "canvas_student_id" in keys else ""
-            pid = row["parent_submission_id"] if "parent_submission_id" in keys else None
-
-            if sig in existing_by_sig:
-                existing = existing_by_sig[sig]
-                # Backfill any missing metadata cleanly on already-imported records
-                if not existing.canvas_student_id and cid:
-                    existing.canvas_student_id = cid
-                if existing.assignment_id is None and mapped_aid is not None:
-                    existing.assignment_id = mapped_aid
-                if (existing.dual_judge_json in ("", "{}")) and "dual_judge_json" in keys and row["dual_judge_json"]:
-                    existing.dual_judge_json = str(row["dual_judge_json"])
-                if (existing.ai_check_json in ("", "{}")) and "ai_check_json" in keys and row["ai_check_json"]:
-                    existing.ai_check_json = str(row["ai_check_json"])
-                continue
-
-            sub = InkwellSubmission(
-                title=str(row["title"] or "Imported Essay"),
-                student_name=str(row["student_name"] or ""),
-                class_period=str(row["class_period"] or "") if "class_period" in keys else "",
-                assignment_id=mapped_aid,
-                assignment_name=str(row["assignment_name"] or "") if "assignment_name" in keys else "",
-                grade_level=str(row["grade_level"] or "Middle School (6-8)"),
-                rubric_id=str(row["rubric_id"] or "expository"),
-                rubric_name=str(row["rubric_name"] or ""),
-                prompt_text=str(row["prompt_text"] or ""),
-                essay_text=str(row["essay_text"] or ""),
-                word_count=int(row["word_count"] or 0),
-                overall_score=float(row["overall_score"] or 0.0),
-                earned_points=float(row["earned_points"] or 0.0),
-                max_points=float(row["max_points"] or 100.0),
-                scoring_mode=str(row["scoring_mode"] or "points"),
-                letter_grade=str(row["letter_grade"] or "C"),
-                summary=str(row["summary"] or ""),
-                criteria_scores_json=str(row["criteria_scores_json"] or "[]"),
-                strengths_json=str(row["strengths_json"] or "[]"),
-                improvements_json=str(row["improvements_json"] or "[]"),
-                line_edits_json=str(row["line_edits_json"] or "[]"),
-                sample_rewrite=str(row["sample_rewrite"] or ""),
-                ai_risk_level=str(row["ai_risk_level"] or "Low") if "ai_risk_level" in keys else "Low",
-                ai_risk_score=float(row["ai_risk_score"] or 0.0) if "ai_risk_score" in keys and row["ai_risk_score"] is not None else 0.0,
-                ai_check_json=str(row["ai_check_json"] or "{}") if "ai_check_json" in keys else "{}",
-                dual_judge_json=str(row["dual_judge_json"] or "{}") if "dual_judge_json" in keys else "{}",
-                teacher_notes=str(row["teacher_notes"] or "") if "teacher_notes" in keys else "",
-                is_reviewed=bool(row["is_reviewed"]) if "is_reviewed" in keys else False,
-                canvas_student_id=cid,
-                parent_submission_id=pid,
-                model_used=str(row["model_used"] or "credenza-import"),
-            )
-            db.add(sub)
-            existing_by_sig[sig] = sub
-            submissions_imported += 1
-        db.commit()
-        return {
-            "rubrics_imported": rubrics_imported,
-            "assignments_imported": assignments_imported,
-            "submissions_imported": submissions_imported,
-        }
-    finally:
-        conn.close()

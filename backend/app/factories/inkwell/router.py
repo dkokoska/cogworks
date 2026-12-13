@@ -32,9 +32,7 @@ from app.factories.inkwell.service import (
     generate_lesson_plan,
     get_class_insights,
     grade_essay,
-    import_from_credenza,
     override_submission_scores,
-    probe_credenza_inkwell,
     run_ai_usage_check,
     run_dual_judge_calibration,
     serialize_rubric,
@@ -641,16 +639,3 @@ def create_lesson_plan(payload: LessonPlanRequest, db: Session = Depends(get_db)
         focus_criterion=payload.focus_criterion,
         grade_level=payload.grade_level,
     )
-
-
-@router.get("/credenza-status")
-def read_credenza_status():
-    return probe_credenza_inkwell()
-
-
-@router.post("/import-credenza")
-def trigger_credenza_import(db: Session = Depends(get_db)):
-    try:
-        return import_from_credenza(db)
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=str(exc))

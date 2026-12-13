@@ -619,13 +619,6 @@ export const cogworksApi = {
     }
     return apiJson("/api/factories/inkwell/lesson-plan", { method: "POST", body: JSON.stringify(payload) });
   },
-  async getCredenzaStatus(): Promise<{ available: boolean; rubrics: number; assignments: number; submissions: number }> {
-    if (IS_STANDALONE) return { available: false, rubrics: 0, assignments: 0, submissions: 0 };
-    return apiJson("/api/factories/inkwell/credenza-status");
-  },
-  async importFromCredenza(): Promise<{ rubrics_imported: number; assignments_imported: number; submissions_imported: number }> {
-    return apiJson("/api/factories/inkwell/import-credenza", { method: "POST" });
-  },
 
   // ── CISSP Mastery Studio ──
   async getCisspCurriculum(): Promise<CisspCurriculum> {
