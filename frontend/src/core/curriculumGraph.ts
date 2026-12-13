@@ -99,6 +99,8 @@ export const MAP_NODES: MapNode[] = [
   { id: "cogpsych", title: "Cognitive Psych & Decision", shortTag: "Core Ideas · Mind", col: 1, row: 6, accent: "#8b5cf6", wing: "lore", tracks: ["core-ideas", "systems-gamedev"], summary: "4-chunk memory limits, SM-2 forgetting curves, attention residue & framing biases." },
   { id: "economics", title: "Economics & Game Theory", shortTag: "Core Ideas · Strategy", col: 1, row: 7, accent: "#eab308", wing: "lore", tracks: ["core-ideas", "systems-gamedev"], summary: "Opportunity cost, price ceilings, Goodhart's Law, Tit-for-Tat & real yield." },
   { id: "rhetoric", title: "Writing & Rhetoric Lab", shortTag: "Core Ideas · Craft", col: 1, row: 8, accent: "#ec4899", wing: "lore", tracks: ["core-ideas"], summary: "Contestable theses, Toulmin warrants, Steelmanning, Zinsser trims & burstiness." },
+  { id: "em", title: "Electromagnetism & Optics", shortTag: "Physics · EM", col: 1, row: 9, accent: "#38bdf8", wing: "lore", tracks: ["physics-quantum", "systems-gamedev"], summary: "2D dipoles, Gauss flux, RC/RLC, Faraday AC coils & fiber-optic TIR." },
+  { id: "relativity", title: "Relativity & Particle Physics", shortTag: "Physics · Modern", col: 1, row: 10, accent: "#f472b6", wing: "lore", tracks: ["physics-quantum", "core-ideas"], summary: "Minkowski light cones, Twin Paradox, GPS +38.7 μs/d, Fe-56 & 17 SM fields." },
 
   // Col 2: Applied & Deep Lore
   {
@@ -413,4 +415,13 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "religion", to: "philosophy", why: "Nāgārjuna, Advaita, Stoicism & Falsafa feed global epistemology & metaphysics" },
   { from: "philosophy", to: "decision", why: "Reflective equilibrium & moral frameworks discipline tough strategic calls" },
   { from: "philosophy", to: "feynman", why: "Plain-English teach-backs test Mary's Room, Kant & Śūnyatā without jargon" },
+  { from: "physics", to: "em", why: "Potential hills, wave superposition & Ohm loops scale up into fields, RLC & optics" },
+  { from: "calculus", to: "em", why: "Field gradients −∇V and Faraday derivatives −dΦ/dt drive voltage & Maxwell waves" },
+  { from: "em", to: "quantum", why: "Thin-film wave interference & standing cavities bridge cleanly into double-slit quanta" },
+  { from: "em", to: "relativity", why: "Maxwell's invariant light speed c forced Einstein to fuse space and time" },
+  { from: "em", to: "networking", why: "Fiber-optic Total Internal Reflection & EM carriers move internet traffic globally" },
+  { from: "relativity", to: "astro", why: "Solar p–p mass defect, Schwarzschild horizons & gravitational lensing govern stars" },
+  { from: "relativity", to: "philosophy", why: "Tilted simultaneity planes challenge Presentism and inform determinism debates" },
+  { from: "em", to: "feynman", why: "Explain Faraday flux, Lenz drag & fiber TIR cleanly without equation walls" },
+  { from: "relativity", to: "feynman", why: "Walk through Twin Paradox turnaround symmetry & proton gluon mass plainly" },
 ];

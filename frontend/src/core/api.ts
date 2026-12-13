@@ -785,6 +785,32 @@ export const cogworksApi = {
     if (IS_STANDALONE) return offlineStore.getPhysicsCurriculum();
     return apiJson("/api/factories/physics/curriculum");
   },
+  async analyzePhysicsMechanics(payload: {
+    mode?: string;
+    m1_kg?: number;
+    v1_ms?: number;
+    m2_kg?: number;
+    v2_ms?: number;
+    restitution?: number;
+    incline_deg?: number;
+    mu_static?: number;
+    mu_kinetic?: number;
+    track_height_m?: number;
+  }): Promise<import("./types").PhysicsMechanicsResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhysicsMechanicsOffline(payload);
+    return apiJson("/api/factories/physics/analyze/mechanics", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzePhysicsEm(payload: {
+    voltage_v?: number;
+    r1_ohm?: number;
+    r2_ohm?: number;
+    circuit_mode?: string;
+    b_tesla?: number;
+    coil_speed_rpm?: number;
+  }): Promise<import("./types").PhysicsEmBasicsResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhysicsEmOffline(payload);
+    return apiJson("/api/factories/physics/analyze/em", { method: "POST", body: JSON.stringify(payload) });
+  },
   async getAlgebraCurriculum(): Promise<import("./types").AlgebraCurriculum> {
     if (IS_STANDALONE) return offlineStore.getAlgebraCurriculum();
     return apiJson("/api/factories/algebra/curriculum");
@@ -917,6 +943,83 @@ export const cogworksApi = {
       "/api/factories/philosophy/quiz/check",
       { method: "POST", body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }) }
     );
+  },
+
+  // ── Electromagnetism, Circuits & Optics Studio ──
+  async getEmCurriculum(): Promise<import("./types").EmCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getEmCurriculum();
+    return apiJson("/api/factories/em/curriculum");
+  },
+  async analyzeEmField(payload: {
+    preset?: string;
+    q1_uc?: number;
+    q2_uc?: number;
+    separation_m?: number;
+    test_x?: number;
+    test_y?: number;
+  }): Promise<import("./types").EmFieldResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeEmFieldOffline();
+    return apiJson("/api/factories/em/analyze/field", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeEmCircuit(payload: {
+    mode?: string;
+    voltage_v?: number;
+    r1_ohm?: number;
+    r2_ohm?: number;
+    topology?: string;
+    capacitance_uf?: number;
+    inductance_mh?: number;
+    freq_hz?: number;
+    b_tesla?: number;
+    coil_turns?: number;
+    rpm?: number;
+  }): Promise<import("./types").EmCircuitResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeEmCircuitOffline(payload);
+    return apiJson("/api/factories/em/analyze/circuit", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeEmOptics(payload: {
+    mode?: string;
+    n1?: number;
+    n2?: number;
+    incident_deg?: number;
+    focal_length_cm?: number;
+    object_dist_cm?: number;
+    film_thickness_nm?: number;
+    film_n?: number;
+  }): Promise<import("./types").EmOpticsResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeEmOpticsOffline(payload);
+    return apiJson("/api/factories/em/analyze/optics", { method: "POST", body: JSON.stringify(payload) });
+  },
+
+  // ── Relativity, Spacetime & Particle Physics Studio ──
+  async getRelativityCurriculum(): Promise<import("./types").RelativityCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getRelativityCurriculum();
+    return apiJson("/api/factories/relativity/curriculum");
+  },
+  async analyzeRelativitySpacetime(payload: {
+    beta?: number;
+    proper_length_m?: number;
+    outbound_years?: number;
+  }): Promise<import("./types").RelativitySpacetimeResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeRelativitySpacetimeOffline();
+    return apiJson("/api/factories/relativity/analyze/spacetime", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeRelativityGravity(payload: {
+    mass_solar?: number;
+    orbital_altitude_km?: number;
+    impact_b_rs?: number;
+  }): Promise<import("./types").RelativityGravityResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeRelativityGravityOffline();
+    return apiJson("/api/factories/relativity/analyze/gravity", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeRelativityParticles(payload: {
+    reaction_id?: string;
+    half_life_s?: number;
+    initial_nuclei?: number;
+    elapsed_s?: number;
+  }): Promise<import("./types").RelativityParticlesResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeRelativityParticlesOffline();
+    return apiJson("/api/factories/relativity/analyze/particles", { method: "POST", body: JSON.stringify(payload) });
   },
 
   // ── Shared Quiz / SRS / Labs / Tutor ──

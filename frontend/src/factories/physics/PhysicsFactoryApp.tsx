@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, BookMarked, BookOpen, Flame, Layers, Map, Rocket, Sparkles } from "lucide-react";
+import { Activity, ArrowRightLeft, BookMarked, BookOpen, Flame, Layers, Map, Rocket, Sparkles, Zap } from "lucide-react";
 import { cogworksApi } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { GuidedTour, PHYSICS_TOUR_STEPS } from "../../core/components/GuidedTour";
@@ -16,29 +16,33 @@ import { getDemoForTab, TOY_DEMOS } from "../../core/toyDemos";
 import type { FactoryInfo, PhysicsCurriculum, PhysicsLabAction } from "../../core/types";
 import { PHYSICS_CODEX_CHAPTERS } from "./codexData";
 import { ProjectileCanvasLab } from "./components/ProjectileCanvasLab";
+import { PhysicsEmLab } from "./components/PhysicsEmLab";
+import { PhysicsMechanicsLab } from "./components/PhysicsMechanicsLab";
 import { ThermoHeatCanvasLab } from "./components/ThermoHeatCanvasLab";
 import { WaveTankCanvasLab } from "./components/WaveTankCanvasLab";
 
-type PhysicsTab = "overview" | "codex" | "labs" | "projectile-lab" | "waves-lab" | "thermo-lab" | "drills" | "atlas";
-const VALID_TABS: PhysicsTab[] = ["overview", "codex", "labs", "projectile-lab", "waves-lab", "thermo-lab", "drills", "atlas"];
+type PhysicsTab = "overview" | "codex" | "labs" | "projectile-lab" | "mechanics-lab" | "waves-lab" | "thermo-lab" | "em-lab" | "drills" | "atlas";
+const VALID_TABS: PhysicsTab[] = ["overview", "codex", "labs", "projectile-lab", "mechanics-lab", "waves-lab", "thermo-lab", "em-lab", "drills", "atlas"];
 const TAB_LABELS: Record<PhysicsTab, string> = {
   overview: "Explore Map",
   codex: "Codex",
   labs: "Guided Labs",
   "projectile-lab": "Projectile Worlds",
+  "mechanics-lab": "Forces & Collisions",
   "waves-lab": "Waves & Harmonics",
   "thermo-lab": "Thermo Heat Race",
+  "em-lab": "Circuits & Induction",
   drills: "Play & Refresh",
   atlas: "Atlas & Coach",
 };
 
 const UNIT_TO_LAB_TAB: Record<string, PhysicsTab> = {
   "phys1-kinematics": "projectile-lab",
-  "phys2-newton": "projectile-lab",
-  "phys3-energy": "projectile-lab",
+  "phys2-newton": "mechanics-lab",
+  "phys3-energy": "mechanics-lab",
   "phys4-waves": "waves-lab",
   "phys5-thermo": "thermo-lab",
-  "phys6-em": "atlas",
+  "phys6-em": "em-lab",
 };
 
 export function PhysicsFactoryApp({
@@ -154,21 +158,35 @@ export function PhysicsFactoryApp({
       label: "Projectile Worlds",
       icon: <Rocket className="h-4 w-4" />,
       tagline: "Launch Earth vs Moon arcs with vx/vy split & air drag",
-      badge: "New · Canvas",
+      badge: "Play · Canvas",
+    },
+    {
+      id: "mechanics-lab" as PhysicsTab,
+      label: "Forces & Collisions",
+      icon: <ArrowRightLeft className="h-4 w-4" />,
+      tagline: "Collisions, incline FBD friction & rollercoaster KE/PE",
+      badge: "New · Sim",
     },
     {
       id: "waves-lab" as PhysicsTab,
       label: "Waves & Harmonics",
       icon: <Activity className="h-4 w-4" />,
       tagline: "Test 180° cancellation, acoustic beats & standing string nodes",
-      badge: "New · Canvas",
+      badge: "Play · Canvas",
     },
     {
       id: "thermo-lab" as PhysicsTab,
       label: "Thermo Heat Race",
       icon: <Flame className="h-4 w-4" />,
       tagline: "Race copper vs cast iron bars & check Carnot ceiling",
-      badge: "New · Canvas",
+      badge: "Play · Canvas",
+    },
+    {
+      id: "em-lab" as PhysicsTab,
+      label: "Circuits & Induction",
+      icon: <Zap className="h-4 w-4" />,
+      tagline: "Series vs parallel Ohm loops & spinning-coil Faraday EMF",
+      badge: "New · Sim",
     },
     { id: "drills" as PhysicsTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as PhysicsTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
@@ -231,6 +249,37 @@ export function PhysicsFactoryApp({
                 <div className="font-bold text-white">{w.name}</div>
                 <div className="mt-1 font-mono text-cyan-300">{w.formula}</div>
                 <div className="mt-0.5 text-slate-400">{w.intuition}</div>
+              </div>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "experiments",
+        label: `Experiments (${curriculum.atlas.experiments?.length || 0})`,
+        render: () => (
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-xs">
+            {(curriculum.atlas.experiments || []).map((ex) => (
+              <div key={ex.name} className="rounded-xl border border-slate-800 bg-slate-950 p-3">
+                <div className="font-bold text-white">{ex.name}</div>
+                <div className="mt-1 text-slate-300">{ex.breakthrough}</div>
+              </div>
+            ))}
+          </div>
+        ),
+      },
+      {
+        id: "thinkers",
+        label: `Thinkers (${curriculum.atlas.thinkers?.length || 0})`,
+        render: () => (
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-xs">
+            {(curriculum.atlas.thinkers || []).map((th) => (
+              <div key={th.name} className="rounded-xl border border-slate-800 bg-slate-950 p-3">
+                <div className="flex justify-between font-bold text-white">
+                  <span>{th.name}</span>
+                  <span className="text-[11px] text-yellow-300">{th.era}</span>
+                </div>
+                <div className="mt-1 text-slate-300">{th.contribution}</div>
               </div>
             ))}
           </div>
@@ -346,8 +395,10 @@ export function PhysicsFactoryApp({
             )}
 
             {activeTab === "projectile-lab" && <ProjectileCanvasLab />}
+            {activeTab === "mechanics-lab" && <PhysicsMechanicsLab />}
             {activeTab === "waves-lab" && <WaveTankCanvasLab />}
             {activeTab === "thermo-lab" && <ThermoHeatCanvasLab />}
+            {activeTab === "em-lab" && <PhysicsEmLab />}
 
             {activeTab === "drills" && (
               <LorePracticeTab

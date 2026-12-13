@@ -161,3 +161,164 @@ def analyze_heat_conduction(
         "carnot_max_efficiency_pct": round(carnot_eff * 100.0, 2),
         "conductor_tier": tier,
     }
+
+
+def analyze_mechanics_and_collisions(
+    mode: str = "collision",
+    m1_kg: float = 4.0,
+    v1_ms: float = 6.0,
+    m2_kg: float = 2.0,
+    v2_ms: float = -3.0,
+    restitution: float = 1.0,
+    incline_deg: float = 28.0,
+    mu_static: float = 0.45,
+    mu_kinetic: float = 0.30,
+    track_height_m: float = 24.0,
+) -> dict[str, Any]:
+    """Simulate 1D collisions (momentum/restitution), incline FBD friction, and energy-track conservation."""
+    if mode == "incline":
+        mass = max(0.5, min(200.0, float(m1_kg)))
+        theta = max(2.0, min(85.0, float(incline_deg)))
+        mu_s = max(0.0, min(1.2, float(mu_static)))
+        mu_k = max(0.0, min(mu_s, float(mu_kinetic)))
+        g = 9.81
+        rad = math.radians(theta)
+        weight_n = mass * g
+        f_parallel = weight_n * math.sin(rad)
+        normal_n = weight_n * math.cos(rad)
+        f_static_max = mu_s * normal_n
+        f_kinetic = mu_k * normal_n
+        slips = f_parallel > f_static_max
+        net_force = max(0.0, f_parallel - f_kinetic) if slips else 0.0
+        accel = net_force / mass if slips else 0.0
+        crit_angle = math.degrees(math.atan(mu_s)) if mu_s > 0 else 0.0
+        return {
+            "mode": "incline",
+            "mass_kg": round(mass, 2),
+            "incline_deg": round(theta, 1),
+            "weight_n": round(weight_n, 2),
+            "f_parallel_n": round(f_parallel, 2),
+            "normal_n": round(normal_n, 2),
+            "f_static_max_n": round(f_static_max, 2),
+            "f_kinetic_n": round(f_kinetic, 2),
+            "slips": slips,
+            "net_force_n": round(net_force, 2),
+            "accel_ms2": round(accel, 2),
+            "critical_slip_deg": round(crit_angle, 1),
+            "intuition": (
+                f"Block SLIPS at {accel:.2f} m/s² because gravity down-slope ({f_parallel:.1f} N) exceeds max static friction ({f_static_max:.1f} N)."
+                if slips
+                else f"Block HOLDS STILL (0 m/s²): static friction matches down-slope gravity ({f_parallel:.1f} N <= max {f_static_max:.1f} N)."
+            ),
+        }
+
+    if mode == "coaster":
+        h0 = max(5.0, min(80.0, float(track_height_m)))
+        mass = max(10.0, min(1000.0, float(m1_kg)))
+        g = 9.81
+        total_e = mass * g * h0
+        profile_fracs = [1.0, 0.72, 0.35, 0.05, 0.32, 0.62, 0.50, 0.15, 0.42, 0.20, 0.0, 0.25]
+        points = []
+        for idx, frac in enumerate(profile_fracs):
+            h = round(h0 * frac, 2)
+            pe = round(mass * g * h, 1)
+            ke = round(max(0.0, total_e - pe), 1)
+            v = round(math.sqrt(max(0.0, 2.0 * g * (h0 - h))), 2)
+            points.append({"idx": idx, "x_pct": round((idx / (len(profile_fracs) - 1)) * 100.0, 1), "height_m": h, "speed_ms": v, "pe_j": pe, "ke_j": ke})
+        return {
+            "mode": "coaster",
+            "mass_kg": round(mass, 1),
+            "start_height_m": round(h0, 1),
+            "total_energy_j": round(total_e, 1),
+            "max_speed_ms": round(math.sqrt(2.0 * g * h0), 2),
+            "points": points,
+            "intuition": f"Path shape cancels out cleanly: at h=0, total mgh ({total_e:.0f} J) flips into max speed {math.sqrt(2.0 * g * h0):.1f} m/s regardless of track curves.",
+        }
+
+    # Default: collision
+    m1 = max(0.5, min(100.0, float(m1_kg)))
+    m2 = max(0.5, min(100.0, float(m2_kg)))
+    u1 = max(-25.0, min(25.0, float(v1_ms)))
+    u2 = max(-25.0, min(25.0, float(v2_ms)))
+    e = max(0.0, min(1.0, float(restitution)))
+
+    p_init = m1 * u1 + m2 * u2
+    v1_final = (m1 * u1 + m2 * u2 + m2 * e * (u2 - u1)) / (m1 + m2)
+    v2_final = (m1 * u1 + m2 * u2 + m1 * e * (u1 - u2)) / (m1 + m2)
+    ke_init = 0.5 * m1 * u1 * u1 + 0.5 * m2 * u2 * u2
+    ke_final = 0.5 * m1 * v1_final * v1_final + 0.5 * m2 * v2_final * v2_final
+    ke_lost = max(0.0, ke_init - ke_final)
+    loss_pct = (ke_lost / ke_init * 100.0) if ke_init > 1e-6 else 0.0
+    impulse_j = abs(m1 * (v1_final - u1))
+
+    return {
+        "mode": "collision",
+        "m1_kg": round(m1, 2),
+        "m2_kg": round(m2, 2),
+        "v1_initial": round(u1, 2),
+        "v2_initial": round(u2, 2),
+        "restitution": round(e, 2),
+        "p_initial": round(p_init, 2),
+        "p_final": round(m1 * v1_final + m2 * v2_final, 2),
+        "v1_final": round(v1_final, 2),
+        "v2_final": round(v2_final, 2),
+        "ke_initial_j": round(ke_init, 1),
+        "ke_final_j": round(ke_final, 1),
+        "ke_lost_pct": round(loss_pct, 1),
+        "impulse_ns": round(impulse_j, 2),
+        "regime": "Elastic Bounce" if e >= 0.95 else ("Perfectly Inelastic (Stuck Together)" if e <= 0.05 else "Partial Inelastic"),
+        "intuition": f"Linear momentum holds identically ({p_init:.1f} kg·m/s before & after), while {loss_pct:.1f}% kinetic energy converted into heat/sound at restitution e={e:.2f}.",
+    }
+
+
+def analyze_physics_em_basics(
+    voltage_v: float = 12.0,
+    r1_ohm: float = 4.0,
+    r2_ohm: float = 8.0,
+    circuit_mode: str = "series",
+    b_tesla: float = 0.8,
+    coil_speed_rpm: float = 1200.0,
+) -> dict[str, Any]:
+    """Compute Ohm/Kirchhoff series vs parallel circuits and spinning-coil Faraday peak EMF."""
+    v = max(1.0, min(240.0, float(voltage_v)))
+    r1 = max(1.0, min(100.0, float(r1_ohm)))
+    r2 = max(1.0, min(100.0, float(r2_ohm)))
+    b = max(0.05, min(5.0, float(b_tesla)))
+    rpm = max(0.0, min(6000.0, float(coil_speed_rpm)))
+
+    if circuit_mode == "parallel":
+        r_eq = (r1 * r2) / (r1 + r2)
+        i_total = v / r_eq
+        i1 = v / r1
+        i2 = v / r2
+    else:
+        r_eq = r1 + r2
+        i_total = v / r_eq
+        i1 = i_total
+        i2 = i_total
+
+    power_w = v * i_total
+    # 50-turn coil of area 0.01 m^2
+    omega = (rpm * 2.0 * math.pi) / 60.0
+    peak_emf_v = 50.0 * b * 0.01 * omega
+
+    return {
+        "voltage_v": round(v, 1),
+        "r1_ohm": round(r1, 1),
+        "r2_ohm": round(r2, 1),
+        "circuit_mode": "parallel" if circuit_mode == "parallel" else "series",
+        "r_eq_ohm": round(r_eq, 2),
+        "i_total_a": round(i_total, 2),
+        "i1_a": round(i1, 2),
+        "i2_a": round(i2, 2),
+        "power_w": round(power_w, 1),
+        "b_tesla": round(b, 2),
+        "coil_speed_rpm": round(rpm, 0),
+        "peak_emf_v": round(peak_emf_v, 2),
+        "intuition": (
+            f"Parallel branches share full {v:.0f} V drop cleanly, cutting R_eq to {r_eq:.2f} Ω ({i_total:.2f} A total). "
+            f"Spinning the magnet at {rpm:.0f} RPM sweeps flux continuously to induce {peak_emf_v:.1f} V peak AC!"
+            if circuit_mode == "parallel"
+            else f"Series resistors stack resistance to {r_eq:.1f} Ω so identical {i_total:.2f} A flows through both. Spin >0 RPM to generate {peak_emf_v:.1f} V!"
+        ),
+    }

@@ -27,6 +27,7 @@ import {
   Globe,
   Landmark,
   Lightbulb,
+  Magnet,
   MessageSquareQuote,
   MoreHorizontal,
   Music,
@@ -118,6 +119,8 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "globe") return <Globe className={className} />;
   if (icon === "landmark") return <Landmark className={className} />;
   if (icon === "scroll") return <ScrollText className={className} />;
+  if (icon === "magnet") return <Magnet className={className} />;
+  if (icon === "clock") return <Clock className={className} />;
   return <PenTool className={className} />;
 }
 
@@ -611,7 +614,7 @@ export function SuiteHomePage({
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
                 <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                  v{info?.suite.version || "2.7.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
+                  v{info?.suite.version || "2.8.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">

@@ -91,6 +91,18 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         why: "Decouple horizontal inertia from vertical freefall across Earth, Moon, and air drag.",
       },
       {
+        factoryId: "em",
+        tab: "field-lab",
+        label: "Electromagnetism, Circuits & Optics",
+        why: "Map Coulomb dipoles, tune RLC/Faraday coils & trap fiber-optic beams via TIR.",
+      },
+      {
+        factoryId: "relativity",
+        tab: "spacetime-lab",
+        label: "Relativity, GPS & Particle Physics",
+        why: "Scissor Minkowski cones, verify +38.7 μs/d GPS clock fixes & explore Fe-56 + 17 fields.",
+      },
+      {
         factoryId: "astro",
         tab: "orbit-lab",
         label: "Kepler Orbit & Slingshot Animator",

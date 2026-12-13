@@ -97,6 +97,23 @@ def test_physics_api_endpoints_and_playbook():
         assert q.status_code == 200
         assert q.json()["correct"] is True
 
+        m_res = client.post(
+            "/api/factories/physics/analyze/mechanics",
+            json={"mode": "collision", "m1_kg": 4.0, "v1_ms": 6.0, "m2_kg": 2.0, "v2_ms": 0.0, "restitution": 0.0},
+        )
+        assert m_res.status_code == 200
+        m = m_res.json()
+        assert abs(m["p_initial"] - m["p_final"]) < 0.01
+        assert m["ke_lost_pct"] > 20.0
+
+        em_res = client.post(
+            "/api/factories/physics/analyze/em",
+            json={"voltage_v": 12.0, "r1_ohm": 4.0, "r2_ohm": 8.0, "circuit_mode": "parallel", "coil_speed_rpm": 1200.0},
+        )
+        assert em_res.status_code == 200
+        assert em_res.json()["r_eq_ohm"] < 4.0
+        assert em_res.json()["peak_emf_v"] > 40.0
+
     pb = render_physics_playbook_html()
     assert "Classical Physics" in pb
     assert "Carnot" in pb

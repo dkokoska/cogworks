@@ -548,8 +548,10 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
     ],
     sandboxLabels: {
       "projectile-lab": { title: "Projectile & Gravity Worlds", detail: "Tested vx/vy independence across Earth, Moon, and air drag" },
+      "mechanics-lab": { title: "Collisions, FBD & Energy Track", detail: "Verified momentum conservation, incline friction slip & rollercoaster KE/PE" },
       "waves-lab": { title: "Wave Superposition & Harmonics", detail: "Created 180° silence, beat envelopes & standing string modes" },
       "thermo-lab": { title: "1D Fourier Heat Race & Carnot", detail: "Compared Copper vs Cast Iron diffusion speed and Kelvin limits" },
+      "em-lab": { title: "Circuits & Faraday Induction", detail: "Tested series/parallel Ohm loops and spinning-coil Faraday EMF" },
     },
   },
   algebra: {
@@ -851,6 +853,36 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "intuition-lab": { title: "Reflective Equilibrium Engine", detail: "Mapped 8 East–West dilemmas to philosophical schools and flagged moral tensions" },
       "epistemology-lab": { title: "Belief-Web & Science Lab", detail: "Simulated Münchhausen Trilemma shocks and Popper/Kuhn/Bayes crises" },
       "contract-mind-lab": { title: "Veil & Mind Matrix", detail: "Compared Rawls, Nozick & Sen contracts and evaluated AI vs human agency/qualia" },
+    },
+  },
+  em: {
+    whyItMatters:
+      "Unify Coulomb dipoles, RC timing clocks, power-grid Faraday coils, and fiber-optic laser internet into visual field geometry.",
+    powers: ["2D Electric Fields", "RLC & Faraday AC", "Fiber TIR & AR Films"],
+    featuredToy: { label: "Map 2D Dipoles", tab: "field-lab", demoId: "em-field", teaser: "Trace +q/-q vector arrows, check zero-field traps & measure Gauss flux." },
+    rabbitHoles: [
+      { title: "Spin Faraday Coils & Hit RLC f₀", why: "Watch EMF peak 90° ahead of flux and tune inductive-capacitive cancellation.", tab: "circuit-lab", demoId: "em-circuit" },
+      { title: "Trap Lasers via Total Internal Reflection", why: "Push glass angles past critical 41.8° or tune nanometer anti-glare lens coats.", tab: "optics-lab", demoId: "em-optics" },
+    ],
+    sandboxLabels: {
+      "field-lab": { title: "2D Electric Field & Gauss", detail: "Mapped dipoles, repulsion nulls & closed Gaussian flux" },
+      "circuit-lab": { title: "RC, RLC & Faraday Generator", detail: "Measured τ=RC exponentials, RLC f₀ resonance & 90° shifted AC coils" },
+      "optics-lab": { title: "Ray & Wave Optics Bench", detail: "Triggered fiber-optic TIR, lens image flips & quarter-wave anti-glare films" },
+    },
+  },
+  relativity: {
+    whyItMatters:
+      "Relativity isn't abstract sci-fi—every smartphone GPS needs SR & GR microsecond fixes daily, and every star shines via E = Δmc² toward Iron-56.",
+    powers: ["Minkowski Cones", "GPS (+38.7 μs/d)", "Fe-56 & Standard Model"],
+    featuredToy: { label: "Tilt Light Cones", tab: "spacetime-lab", demoId: "rel-spacetime", teaser: "Sweep velocity to 0.98c and break Twin Paradox symmetry geometrically." },
+    rabbitHoles: [
+      { title: "Fix +38.7 μs/d GPS Satellite Drift", why: "Compare ISS 400 km vs GPS 20,200 km SR and GR clock offsets live.", tab: "gravity-lab", demoId: "rel-gravity" },
+      { title: "Climb Fe-56 Peak & Tour 17 Quantum Fields", why: "Trace D-T fusion vs U-235 fission mass defect and see why gluons make proton mass.", tab: "particles-lab", demoId: "rel-particles" },
+    ],
+    sandboxLabels: {
+      "spacetime-lab": { title: "Minkowski & Twin Paradox", detail: "Swept β to 0.98c, tilted simultaneity slices & verified muon contraction" },
+      "gravity-lab": { title: "GPS Clocks & Lensing", detail: "Balanced SR −7.2 against GR +45.9 μs/d & bent starlight geodesics" },
+      "particles-lab": { title: "Fe-56 Binding & Standard Model", detail: "Inspected D-T/U-235 mass defect & explored quarks, leptons and gauge bosons" },
     },
   },
 };

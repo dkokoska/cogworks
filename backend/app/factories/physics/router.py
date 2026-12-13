@@ -21,6 +21,8 @@ from app.factories.physics.data import (
 )
 from app.factories.physics.engine import (
     analyze_heat_conduction,
+    analyze_mechanics_and_collisions,
+    analyze_physics_em_basics,
     analyze_wave_superposition,
     simulate_projectile,
 )
@@ -47,6 +49,28 @@ class HeatAnalyzeRequest(BaseModel):
     t_hot_c: float = 300.0
     t_cold_c: float = 25.0
     length_m: float = 0.25
+
+
+class MechanicsAnalyzeRequest(BaseModel):
+    mode: str = "collision"
+    m1_kg: float = 4.0
+    v1_ms: float = 6.0
+    m2_kg: float = 2.0
+    v2_ms: float = -3.0
+    restitution: float = 1.0
+    incline_deg: float = 28.0
+    mu_static: float = 0.45
+    mu_kinetic: float = 0.30
+    track_height_m: float = 24.0
+
+
+class PhysicsEmRequest(BaseModel):
+    voltage_v: float = 12.0
+    r1_ohm: float = 4.0
+    r2_ohm: float = 8.0
+    circuit_mode: str = "series"
+    b_tesla: float = 0.8
+    coil_speed_rpm: float = 1200.0
 
 
 class PhysicsQuizRequest(BaseModel):
@@ -224,6 +248,34 @@ def analyze_heat(payload: HeatAnalyzeRequest):
         payload.t_hot_c,
         payload.t_cold_c,
         payload.length_m,
+    )
+
+
+@router.post("/analyze/mechanics")
+def analyze_mechanics_endpoint(payload: MechanicsAnalyzeRequest):
+    return analyze_mechanics_and_collisions(
+        mode=payload.mode,
+        m1_kg=payload.m1_kg,
+        v1_ms=payload.v1_ms,
+        m2_kg=payload.m2_kg,
+        v2_ms=payload.v2_ms,
+        restitution=payload.restitution,
+        incline_deg=payload.incline_deg,
+        mu_static=payload.mu_static,
+        mu_kinetic=payload.mu_kinetic,
+        track_height_m=payload.track_height_m,
+    )
+
+
+@router.post("/analyze/em")
+def analyze_physics_em_endpoint(payload: PhysicsEmRequest):
+    return analyze_physics_em_basics(
+        voltage_v=payload.voltage_v,
+        r1_ohm=payload.r1_ohm,
+        r2_ohm=payload.r2_ohm,
+        circuit_mode=payload.circuit_mode,
+        b_tesla=payload.b_tesla,
+        coil_speed_rpm=payload.coil_speed_rpm,
     )
 
 

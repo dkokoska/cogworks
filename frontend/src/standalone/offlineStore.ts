@@ -2489,4 +2489,55 @@ export const offlineStore = {
       critique: "Run the CogWorks backend for full Veil of Ignorance and Mind/Free-Will analysis.",
     };
   },
+  analyzePhysicsMechanicsOffline(payload: { mode?: string }): import("../core/types").PhysicsMechanicsResult {
+    return {
+      mode: (payload.mode as "collision" | "incline" | "coaster") || "collision",
+      intuition: "Run the CogWorks backend for interactive Mechanics & Collisions analysis.",
+    };
+  },
+  analyzePhysicsEmOffline(payload: { circuit_mode?: string }): import("../core/types").PhysicsEmBasicsResult {
+    return {
+      voltage_v: 12,
+      r1_ohm: 4,
+      r2_ohm: 8,
+      circuit_mode: payload.circuit_mode === "parallel" ? "parallel" : "series",
+      r_eq_ohm: 12,
+      i_total_a: 1,
+      i1_a: 1,
+      i2_a: 1,
+      power_w: 12,
+      b_tesla: 0.8,
+      coil_speed_rpm: 1200,
+      peak_emf_v: 50.27,
+      intuition: "Run the CogWorks backend for interactive Circuits & Faraday EMF analysis.",
+    };
+  },
+  getEmCurriculum(): import("../core/types").EmCurriculum {
+    const emb = (embedded as Record<string, any>).em?.curriculum;
+    if (emb) return emb as import("../core/types").EmCurriculum;
+    return { factory_id: "em", title: "Electromagnetism, Circuits & Optics", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], thinkers: [], experiments: [], library: [] };
+  },
+  analyzeEmFieldOffline(): import("../core/types").EmFieldResult {
+    return { preset: "dipole", charges: [], grid: [], test_probe: { x: 0, y: 1.5, ex: 0, ey: 0, e_mag: 0, potential_v: 0 }, net_charge_uc: 0, gauss_flux_nm2_c: 0, intuition: "Run CogWorks backend for full 2D electric vector field computation." };
+  },
+  analyzeEmCircuitOffline(payload: { mode?: string }): import("../core/types").EmCircuitResult {
+    return { mode: payload.mode === "faraday" ? "faraday" : "circuit_rc", intuition: "Run CogWorks backend for full RC/RLC & Faraday AC computation." };
+  },
+  analyzeEmOpticsOffline(payload: { mode?: string }): import("../core/types").EmOpticsResult {
+    return { mode: (payload.mode as "snell" | "lens" | "thin_film") || "snell", intuition: "Run CogWorks backend for full optics bench computation." };
+  },
+  getRelativityCurriculum(): import("../core/types").RelativityCurriculum {
+    const emb = (embedded as Record<string, any>).relativity?.curriculum;
+    if (emb) return emb as import("../core/types").RelativityCurriculum;
+    return { factory_id: "relativity", title: "Relativity, Spacetime & Particle Physics", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], thinkers: [], experiments: [], library: [], binding_curve: [], reactions: [], standard_model: [] };
+  },
+  analyzeRelativitySpacetimeOffline(): import("../core/types").RelativitySpacetimeResult {
+    return { beta: 0.6, speed_km_s: 179875, gamma: 1.25, axes_tilt_deg: 30.96, proper_length_m: 100, contracted_length_m: 80, earth_roundtrip_yr: 10, traveler_roundtrip_yr: 8, age_gap_yr: 2, doppler_approach: 2, doppler_recede: 0.5, kinetic_energy_mc2: 0.25, momentum_mc: 0.75, turnaround_x_ly: 3, simultaneity_outbound_earth_yr: 3.2, simultaneity_inbound_earth_yr: 6.8, intuition: "Run CogWorks backend for interactive Minkowski spacetime." };
+  },
+  analyzeRelativityGravityOffline(): import("../core/types").RelativityGravityResult {
+    return { orbital_altitude_km: 20200, orbital_speed_km_s: 3.87, sr_clock_drift_us_day: -7.2, gr_clock_drift_us_day: 45.9, net_clock_drift_us_day: 38.7, uncorrected_nav_error_km_day: 11.6, mass_solar: 1, schwarzschild_km: 2.95, impact_b_rs: 10, deflection_deg: 11.46, deflection_arcsec: 41253, gravitational_redshift_z: 0.054, intuition: "Run CogWorks backend for interactive GR & GPS computation." };
+  },
+  analyzeRelativityParticlesOffline(): import("../core/types").RelativityParticlesResult {
+    return { reaction: { id: "dt_fusion", name: "D-T Fusion", equation: "2H + 3H -> 4He + n", kind: "Fusion", q_mev: 17.6, mass_defect_pct: 0.38, mev_per_kg_equiv: "3.4e14 J/kg", summary: "" }, half_life_s: 10, initial_nuclei: 1000, elapsed_s: 10, remaining_at_elapsed: 500, remaining_pct: 50, decay_curve: [], binding_curve: [], standard_model: [], intuition: "Run CogWorks backend for interactive nuclear & Standard Model analysis." };
+  },
 };

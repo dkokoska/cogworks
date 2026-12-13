@@ -79,7 +79,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Physics & Space",
     switcherTitle: "Lore · Physics & Space",
     wing: "lore",
-    ids: ["physics", "astro", "quantum"],
+    ids: ["physics", "em", "relativity", "astro", "quantum"],
   },
   {
     id: "chemistry",
@@ -144,6 +144,8 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   probstats: { name: "Probability, Statistics & Monte Carlo", accent: "#a855f7" },
   networking: { name: "Networking & Internet Internals", accent: "#22c55e" },
   physics: { name: "Classical Physics & Thermodynamics", accent: "#eab308" },
+  em: { name: "Electromagnetism, Circuits & Optics", accent: "#38bdf8" },
+  relativity: { name: "Relativity, Spacetime & Particle Physics", accent: "#f472b6" },
   algebra: { name: "Visual Algebra, Ratios & Logarithms", accent: "#14b8a6" },
   calculus: { name: "Visual Calculus & Change", accent: "#6366f1" },
   systems: { name: "Systems, Memory & C++ Architecture", accent: "#06b6d4" },

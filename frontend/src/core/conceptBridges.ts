@@ -419,6 +419,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "If you didn't know your future DNA or family wealth—only that heavy taxes shrink GDP by 15%—where would your personal risk aversion land?",
   },
+  {
+    id: "physics-em",
+    factoryA: "physics",
+    factoryB: "em",
+    title: "Gravitational Potential Hills vs. Electric Potential V",
+    tagline: "Gravitational gh maps cleanly onto Volts J/C—while spinning magnets bridge mechanics work straight to AC power.",
+    sharedPattern:
+      "Conservative forces act cleanly down potential gradients (−∇U): dropping mass through Δh converts mgh into ½mv² identically to accelerating charge q across ΔV—while Faraday's Lenz drag forces turbine torque conservation.",
+    sharedFormula: "$\\Delta K = q\\,\\Delta V \\quad \\leftrightarrow \\quad \\Delta K = m\\,g\\,\\Delta h$",
+    inA: {
+      heading: "Rollercoaster Energy & Incline FBDs",
+      detail: "Verify conservative gravitational work and spin introductory Faraday coils.",
+      tab: "mechanics-lab",
+    },
+    inB: {
+      heading: "2D Coulomb Fields, RC/RLC & AC Coils",
+      detail: "Map voltage contours around dipoles and measure 90° phase-shifted generator waveforms.",
+      tab: "field-lab",
+    },
+    thoughtExperiment: "Why can a steady magnetic field B NEVER speed up a free particle cleanly like gravity or electric field E does?",
+  },
+  {
+    id: "em-quantum",
+    factoryA: "em",
+    factoryB: "quantum",
+    title: "Wave Interference: Thin-Film Glare & Double-Slit Quanta",
+    tagline: "Identical sinusoidal phase shifts erase eyeglass glare macroscopically and paint interference fringes photon-by-photon.",
+    sharedPattern:
+      "Optics quarter-wave AR films shift front and back classical waves by 180° (λ/2) to cancel reflection; Quantum Double-Slit amplitudes add complex phases e^{iΔφ} identically until which-path measurement breaks coherence.",
+    sharedFormula: "$d = \\frac{\\lambda}{4 n_{\\text{film}}} \\quad \\longleftrightarrow \\quad I \\propto |\\psi_1 + \\psi_2|^2$",
+    inA: {
+      heading: "Thin-Film Glare & Snell Bench",
+      detail: "Tune nanometer coating thickness to watch green reflections drop toward zero.",
+      tab: "optics-lab",
+    },
+    inB: {
+      heading: "Single-Photon Double-Slit",
+      detail: "Fire single photons one-by-one and watch which-path erasure restore interference.",
+      tab: "double-slit",
+    },
+    thoughtExperiment: "If quarter-wave optical coatings cancel reflected photons completely, where does that light energy actually go?",
+  },
+  {
+    id: "relativity-astro",
+    factoryA: "relativity",
+    factoryB: "astro",
+    title: "Black-Hole Horizons, GPS Clocks & Stellar Hydrogen Burn",
+    tagline: "Einstein's curvature metrics govern both phone navigation orbits and starlight bending around black holes.",
+    sharedPattern:
+      "General Relativity replaces distant pull forces with spacetime geometry: high-altitude clocks tick faster out of gravity wells while solar cores burn 0.71% hydrogen mass into E = Δmc² heat along the Fe-56 curve.",
+    sharedFormula: "$R_s = \\frac{2 G M}{c^2}, \\qquad E = \\Delta m c^2$",
+    inA: {
+      heading: "GPS Satellite Drift & Fe-56 Curve",
+      detail: "Test ISS vs GPS clock shifts and trace solar proton–proton chain fusion energy.",
+      tab: "gravity-lab",
+    },
+    inB: {
+      heading: "H–R Lifecycles & Horizon Clock Dilation",
+      detail: "Watch M^3.5 luminosity burn stars rapidly toward compact Schwarzschild remnants.",
+      tab: "cosmos-lab",
+    },
+    thoughtExperiment: "Why does gravity weaken GPS clocks' slowdown so satellites run FASTER than ground watches even though satellites cruise at nearly 4 km/s?",
+  },
+  {
+    id: "relativity-philosophy",
+    factoryA: "relativity",
+    factoryB: "philosophy",
+    title: "Tilted Simultaneity, Eternalism & Block-Universe Time",
+    tagline: "Relativity of simultaneity shatters a universal cosmic 'present instant', igniting modern Metaphysics of Time.",
+    sharedPattern:
+      "On a Minkowski chart, observers cruising past each other slice 4D spacetime at opposing angles x' — assigning contradictory 'present moments' to distant galaxies, pushing metaphysics toward 4D Eternalism over Presentism.",
+    sharedFormula: "$\\Delta s^2 = (c\\Delta t)^2 - \\Delta x^2$",
+    inA: {
+      heading: "Minkowski Axes & Twin Paradox",
+      detail: "Scissor ct' & x' toward 45° light cones and trace the turnaround simultaneity jump.",
+      tab: "spacetime-lab",
+    },
+    inB: {
+      heading: "Metaphysics, Identity & Free Will Matrix",
+      detail: "Debate determinism, Compatibilism, and Parfit's Relation R across 4D time.",
+      tab: "contract-mind-lab",
+    },
+    thoughtExperiment: "If two rocket pilots flying past each other disagree cleanly on which distant supernova exploded 'right now', can 'the present instant' be physically unique?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

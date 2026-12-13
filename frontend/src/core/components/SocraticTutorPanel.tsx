@@ -184,6 +184,28 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about Kant, Zhuangzi, Nāgārjuna, Rawls, Mary's Room, or Compatibilism...",
     thinkingText: "Testing premises & counterexamples...",
   },
+  em: {
+    chips: [
+      "Why can Electric Field E = 0 halfway between like charges while Voltage V stays high?",
+      "Explain why Faraday AC voltage peaks when magnetic flux Φ crosses ZERO",
+      "How do glass fiber cables hit 100% TIR while lens coatings cancel glare to ~0%?",
+    ],
+    emptyText:
+      "Ask about Coulomb vectors, Gauss's Law, Faraday cages, RC/RLC impedance resonance, Maxwell displacement current, lenses, or wave optics.",
+    placeholder: "Ask about Gauss, RC/RLC, Faraday EMF, Maxwell's equations, or Snell TIR...",
+    thinkingText: "Checking field lines & flux gradients...",
+  },
+  relativity: {
+    chips: [
+      "Why does ONLY the rocket twin return younger if velocity looks symmetric?",
+      "Walk through why GPS needs −7.2 μs/d SR AND +45.9 μs/d GR clock fixes daily",
+      "If quarks inside a proton weigh ~9 MeV, why does a proton weigh 938 MeV?",
+    ],
+    emptyText:
+      "Explore Special & General Relativity, Minkowski light cones, GPS clock drift, gravitational lensing, Fe-56 fusion/fission, and the Standard Model.",
+    placeholder: "Ask about Minkowski cones, Twin Paradox, GPS drift, Fe-56, or quarks/gluons...",
+    thinkingText: "Evaluating invariants across frames...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {

@@ -657,6 +657,20 @@ export const PHILOSOPHY_TOUR_STEPS: TourStep<import("../types").PhilosophyLabAct
   { title: "4. Rawls' Veil, Mind/AI Matrix & Credence Sliders", body: "Tune inequality behind the Veil, evaluate AI agency vs qualia, and record your credences on 8 PhilPapers Open Problems.", hint: "Challenge 18 Thinkers directly in Atlas & Coach.", action: { tab: "contract-mind-lab", cmMode: "veil" } },
 ];
 
+export const EM_TOUR_STEPS: TourStep<import("../types").EmLabAction>[] = [
+  { title: "1. Fields, Circuits & Optical Waves", body: "Trace Coulomb vector fields, RC/RLC circuit phase resonance, Faraday AC coils & fiber-optic light.", hint: "Start in the 2D Electric Field Sandbox.", action: { tab: "overview" } },
+  { title: "2. Map Dipoles & Gauss Flux", body: "Toggle +/− dipoles vs +/+ repulsion nulls and inspect closed Gaussian surface flux.", hint: "Next, time RC charging & spin Faraday generators.", action: { tab: "field-lab", preset: "dipole" } },
+  { title: "3. Spin AC Coils & Hit RLC f₀", body: "Watch AC voltage lead magnetic flux by 90° and tune driving frequency onto RLC resonance.", hint: "Jump to the Optics Bench next.", action: { tab: "circuit-lab", circuitMode: "faraday" } },
+  { title: "4. Trap Fiber Lasers & Cancel Glare", body: "Cross the Snell critical angle for Total Internal Reflection and tune nanometer anti-glare thin films.", hint: "Lock concepts in Play & Refresh.", action: { tab: "optics-lab", opticsMode: "snell" } },
+];
+
+export const RELATIVITY_TOUR_STEPS: TourStep<import("../types").RelativityLabAction>[] = [
+  { title: "1. Light Cones, Gravity & Fundamental Fields", body: "Bridge Einstein's Minkowski spacetime and GPS satellite relativity directly into nuclear binding and particle physics.", hint: "Start by pushing β toward 0.98c.", action: { tab: "overview" } },
+  { title: "2. Break Twin Paradox Symmetry", body: "See how boosted x' planes of simultaneity tilt toward 45° and jump across Earth years at turnaround.", hint: "Check real satellite clocks next.", action: { tab: "spacetime-lab", beta: 0.85 } },
+  { title: "3. Calibrate +38.7 μs/d GPS Drift", body: "Compare ISS 400 km vs GPS 20,200 km to see SR slowdown battle GR height speedup.", hint: "Climb the Iron-56 curve next.", action: { tab: "gravity-lab", altitudeKm: 20200 } },
+  { title: "4. Fe-56 Binding & 17 Standard Model Fields", body: "Contrast D-T fusion against U-235 fission and inspect quarks, leptons & gauge bosons.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "particles-lab", reactionId: "dt_fusion" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

@@ -144,6 +144,15 @@ from app.factories.economics.router import (
     router as economics_router,
     seed_economics_data,
 )
+from app.factories.em.playbook import render_em_playbook_html
+from app.factories.em.router import (
+    export_em_snapshot,
+    get_em_summary_metrics,
+    import_em_snapshot,
+    reset_em_progress,
+    router as em_router,
+    seed_em_data,
+)
 from app.factories.gamedesign.playbook import render_gamedesign_playbook_html
 from app.factories.gamedesign.router import (
     export_gamedesign_snapshot,
@@ -297,6 +306,15 @@ from app.factories.religion.router import (
     router as religion_router,
     seed_religion_data,
 )
+from app.factories.relativity.playbook import render_relativity_playbook_html
+from app.factories.relativity.router import (
+    export_relativity_snapshot,
+    get_relativity_summary_metrics,
+    import_relativity_snapshot,
+    reset_relativity_progress,
+    router as relativity_router,
+    seed_relativity_data,
+)
 from app.factories.rhetoric.playbook import render_rhetoric_playbook_html
 from app.factories.rhetoric.router import (
     export_rhetoric_snapshot,
@@ -320,7 +338,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Lore (Interactive Learning) & Wield (Applied Studios)",
-    "version": "2.7.0",
+    "version": "2.8.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -945,22 +963,22 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
     FactorySpec(
         id="physics",
         name="Classical Physics & Thermodynamics",
-        subtitle="Kinematics, Newton's Laws, Energy & Momentum, Waves/Harmonics & Heat Flow",
+        subtitle="Kinematics, Collisions, Incline Forces, Waves/Harmonics, Heat Flow & Circuits",
         domain="Physics · Core Mechanics & Thermo",
         description=(
-            "Launch Earth/Moon/Drag projectiles with live vx/vy arrows, cancel waves at 180° & tune standing string harmonics, "
-            "and race Fourier heat conduction across Copper, Cast Iron & Wood alongside Carnot efficiency limits."
+            "Launch Earth/Moon/Drag projectiles, collide carts & balance incline FBDs, test rollercoaster KE/PE, "
+            "cancel waves at 180°, race Fourier heat bars, and spin Faraday induction loops."
         ),
         accent_color="#eab308",
         icon="zap",
         wing="lore",
         status="active",
-        tags=["Projectiles & Drag", "Newton F=ma", "Standing Harmonics", "Fourier Heat", "Carnot Bound"],
+        tags=["Projectiles & Drag", "Collisions & FBD", "Standing Harmonics", "Fourier & Carnot", "Faraday Loops"],
         highlights=[
-            "Interactive Earth vs Moon projectile launcher with quadratic drag & vx/vy vector split",
+            "Earth vs Moon projectile launcher + Collisions, Incline FBD & Rollercoaster KE/PE workbench",
             "Wave tank superposition (180° silence, acoustic beats & n=1..5 standing string nodes)",
-            "Side-by-side Copper vs Cast Iron vs Wood heat-diffusion race + Carnot ceiling readout",
-            "24 spaced-repetition cards + 6 Codex chapters + AI Physics Coach",
+            "Copper vs Cast Iron heat race + Ohm Series/Parallel & spinning-coil Faraday EMF lab",
+            "24 spaced-repetition cards + 6 Codex chapters + Landmark Experiments & Thinkers Atlas",
         ],
         has_playbook=True,
         has_portable=True,
@@ -1392,6 +1410,66 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_philosophy_playbook_html,
         router=philosophy_router,
         seed_fn=seed_philosophy_data,
+    ),
+    FactorySpec(
+        id="em",
+        name="Electromagnetism, Circuits & Optics",
+        subtitle="Coulomb Fields, Gauss Flux, RC/RLC Impedance, Faraday AC & Fiber-Optic TIR",
+        domain="Physics · EM & Optics",
+        description=(
+            "Map 2D Coulomb dipole vector fields & Gauss flux, time RC charging curves & tune RLC resonance, "
+            "watch AC generator EMF lead flux by 90°, and trap lasers via Total Internal Reflection or cancel glare in thin films."
+        ),
+        accent_color="#38bdf8",
+        icon="magnet",
+        wing="lore",
+        status="active",
+        tags=["2D Electric Fields", "Gauss Flux", "RC & RLC Resonance", "Faraday AC EMF", "Snell TIR & Lenses"],
+        highlights=[
+            "2D Electrostatic Vector Field Sandbox + Gauss's Law enclosed flux & probe voltage readout",
+            "Live RC exponential timer, Series/Parallel RLC impedance & spinning-coil Faraday AC waveforms",
+            "Ray & Wave Optics Bench: fiber-optic TIR critical angles, thin-lens flip & quarter-wave AR films",
+            "24 spaced-repetition cards + 6 Codex chapters + EM Pioneers & Experiments Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_em_summary_metrics,
+        export_snapshot_fn=export_em_snapshot,
+        import_snapshot_fn=import_em_snapshot,
+        reset_progress_fn=reset_em_progress,
+        render_playbook_fn=render_em_playbook_html,
+        router=em_router,
+        seed_fn=seed_em_data,
+    ),
+    FactorySpec(
+        id="relativity",
+        name="Relativity, Spacetime & Particle Physics",
+        subtitle="Minkowski Cones, Twin Paradox, GPS Clock Drift, Lensing, Fe-56 & Standard Model",
+        domain="Physics · Relativity & Matter",
+        description=(
+            "Watch Minkowski ct'/x' axes scissor toward light cones and break Twin Paradox symmetry, balance −7.2 μs/day SR "
+            "against +45.9 μs/day GR inside GPS satellites, climb the Fe-56 Binding Peak, and explore all 17 Standard Model fields."
+        ),
+        accent_color="#f472b6",
+        icon="clock",
+        wing="lore",
+        status="active",
+        tags=["Minkowski Cones", "Twin Paradox", "GPS (+38.7 μs/d)", "Fe-56 Binding", "Standard Model"],
+        highlights=[
+            "Interactive Minkowski Spacetime diagram showing tilted simultaneity slices & Twin Paradox turnaround",
+            "Real Earth GPS satellite SR vs GR clock drift (+38.7 μs/day) + Schwarzschild starlight lensing",
+            "Iron-56 Binding Energy curve (D-T fusion vs U-235 fission) + interactive 17-particle Standard Model",
+            "24 spaced-repetition cards + 6 Codex chapters + Einstein/Meitner/Noether Thinkers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_relativity_summary_metrics,
+        export_snapshot_fn=export_relativity_snapshot,
+        import_snapshot_fn=import_relativity_snapshot,
+        reset_progress_fn=reset_relativity_progress,
+        render_playbook_fn=render_relativity_playbook_html,
+        router=relativity_router,
+        seed_fn=seed_relativity_data,
     ),
 ]
 

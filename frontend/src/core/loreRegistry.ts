@@ -12,6 +12,7 @@ import { COGPSYCH_CODEX_CHAPTERS } from "../factories/cogpsych/codexData";
 import { CULINARY_CODEX_CHAPTERS } from "../factories/culinary/codexData";
 import { CYBER_CODEX_CHAPTERS } from "../factories/cyber/codexData";
 import { ECONOMICS_CODEX_CHAPTERS } from "../factories/economics/codexData";
+import { EM_CODEX_CHAPTERS } from "../factories/em/codexData";
 import { GAMEDESIGN_CODEX_CHAPTERS } from "../factories/gamedesign/codexData";
 import { GAMEENG_CODEX_CHAPTERS } from "../factories/gameeng/codexData";
 import { GENCHEM_CODEX_CHAPTERS } from "../factories/genchem/codexData";
@@ -28,6 +29,7 @@ import { PHYSICS_CODEX_CHAPTERS } from "../factories/physics/codexData";
 import { PROBSTATS_CODEX_CHAPTERS } from "../factories/probstats/codexData";
 import { QUANTUM_CODEX_CHAPTERS } from "../factories/quantum/codexData";
 import { RELIGION_CODEX_CHAPTERS } from "../factories/religion/codexData";
+import { RELATIVITY_CODEX_CHAPTERS } from "../factories/relativity/codexData";
 import { RHETORIC_CODEX_CHAPTERS } from "../factories/rhetoric/codexData";
 import { SYSTEMS_CODEX_CHAPTERS } from "../factories/systems/codexData";
 
@@ -65,6 +67,8 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "geopolitics", chapters: [CODEX_INTRO_CHAPTERS.geopolitics, ...GEOPOLITICS_CODEX_CHAPTERS] },
   { factoryId: "religion", chapters: [CODEX_INTRO_CHAPTERS.religion, ...RELIGION_CODEX_CHAPTERS] },
   { factoryId: "philosophy", chapters: [CODEX_INTRO_CHAPTERS.philosophy, ...PHILOSOPHY_CODEX_CHAPTERS] },
+  { factoryId: "em", chapters: [CODEX_INTRO_CHAPTERS.em, ...EM_CODEX_CHAPTERS] },
+  { factoryId: "relativity", chapters: [CODEX_INTRO_CHAPTERS.relativity, ...RELATIVITY_CODEX_CHAPTERS] },
 ];
 
 export const ALL_PLAY_LAB_SHORTCUTS: {
@@ -234,6 +238,62 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Race Copper vs Cast Iron vs Wood thermal waves & compute Carnot max engine efficiency",
     tab: "thermo-lab",
     keywords: "physics thermodynamics heat conduction fourier copper cast iron carnot efficiency entropy",
+  },
+  {
+    factoryId: "physics",
+    title: "Collisions, Incline FBDs & Rollercoaster Track",
+    subtitle: "Test elastic vs sticky momentum conservation, slip angle θ and mgh->½mv² speed",
+    tab: "mechanics-lab",
+    keywords: "physics newton incline friction momentum collision elastic inelastic rollercoaster energy",
+  },
+  {
+    factoryId: "physics",
+    title: "Ohm's Law Loops & Faraday Coil Induction",
+    subtitle: "Compare series vs parallel R_eq and spin magnets to generate AC EMF",
+    tab: "em-lab",
+    keywords: "physics circuits ohm resistor series parallel faraday generator induction emf",
+  },
+  {
+    factoryId: "em",
+    title: "2D Electrostatic Vector Field & Gauss Flux Lab",
+    subtitle: "Plot dipoles & repulsion dead zones and compute Gauss enclosed charge flux",
+    tab: "field-lab",
+    keywords: "em electromagnetism coulomb electric field dipole gauss flux potential voltage",
+  },
+  {
+    factoryId: "em",
+    title: "RC Exponentials, RLC Resonance & Faraday AC Wave",
+    subtitle: "Measure 63.2% 1τ capacitor charge, hit RLC f₀ and see EMF lead flux by 90°",
+    tab: "circuit-lab",
+    keywords: "em circuits rc time constant rlc resonance impedance faraday ac generator lenz",
+  },
+  {
+    factoryId: "em",
+    title: "Optics Bench: Fiber-Optic TIR, Lenses & Thin Films",
+    subtitle: "Trigger Total Internal Reflection, flip real/virtual lens images & tune AR films",
+    tab: "optics-lab",
+    keywords: "em optics snell refraction total internal reflection fiber lens focus thin film interference",
+  },
+  {
+    factoryId: "relativity",
+    title: "Minkowski Spacetime Cones & Twin Paradox Lab",
+    subtitle: "Sweep β to 0.98c and watch ct'/x' axes scissor shut and break twin symmetry",
+    tab: "spacetime-lab",
+    keywords: "relativity special relativity minkowski light cone twin paradox lorentz time dilation length contraction",
+  },
+  {
+    factoryId: "relativity",
+    title: "GPS Satellite Clock Drift & Gravitational Lensing",
+    subtitle: "Balance −7.2 μs/d SR vs +45.9 μs/d GR clock drift & bend starlight near horizons",
+    tab: "gravity-lab",
+    keywords: "relativity general relativity gps satellite clock drift schwarzschild lensing redshift",
+  },
+  {
+    factoryId: "relativity",
+    title: "Fe-56 Binding Curve, Fusion/Fission & Standard Model",
+    subtitle: "Compare D-T fusion vs U-235 fission mass defect & explore all 17 quantum fields",
+    tab: "particles-lab",
+    keywords: "relativity nuclear fusion fission binding energy iron 56 half life standard model quarks bosons higgs",
   },
   {
     factoryId: "genchem",

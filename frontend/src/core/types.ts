@@ -1792,13 +1792,63 @@ export interface NetworkingCurriculum {
 // ── Classical Physics & Thermodynamics ──
 
 export interface PhysicsLabAction {
-  tab: "overview" | "codex" | "labs" | "projectile-lab" | "waves-lab" | "thermo-lab" | "drills" | "atlas";
+  tab: "overview" | "codex" | "labs" | "projectile-lab" | "mechanics-lab" | "waves-lab" | "thermo-lab" | "em-lab" | "drills" | "atlas";
   codexUnitId?: string;
   labId?: string;
   unitId?: string;
   atlasSection?: string;
   tutorTopic?: string;
   tutorPrompt?: string;
+}
+
+export interface PhysicsMechanicsResult {
+  mode: "collision" | "incline" | "coaster";
+  mass_kg?: number;
+  incline_deg?: number;
+  weight_n?: number;
+  f_parallel_n?: number;
+  normal_n?: number;
+  f_static_max_n?: number;
+  f_kinetic_n?: number;
+  slips?: boolean;
+  net_force_n?: number;
+  accel_ms2?: number;
+  critical_slip_deg?: number;
+  start_height_m?: number;
+  total_energy_j?: number;
+  max_speed_ms?: number;
+  points?: { idx: number; x_pct: number; height_m: number; speed_ms: number; pe_j: number; ke_j: number }[];
+  m1_kg?: number;
+  m2_kg?: number;
+  v1_initial?: number;
+  v2_initial?: number;
+  restitution?: number;
+  p_initial?: number;
+  p_final?: number;
+  v1_final?: number;
+  v2_final?: number;
+  ke_initial_j?: number;
+  ke_final_j?: number;
+  ke_lost_pct?: number;
+  impulse_ns?: number;
+  regime?: string;
+  intuition: string;
+}
+
+export interface PhysicsEmBasicsResult {
+  voltage_v: number;
+  r1_ohm: number;
+  r2_ohm: number;
+  circuit_mode: "series" | "parallel";
+  r_eq_ohm: number;
+  i_total_a: number;
+  i1_a: number;
+  i2_a: number;
+  power_w: number;
+  b_tesla: number;
+  coil_speed_rpm: number;
+  peak_emf_v: number;
+  intuition: string;
 }
 
 export interface PhysicsCurriculum {
@@ -1822,6 +1872,8 @@ export interface PhysicsCurriculum {
     thermo: { name: string; formula: string; intuition: string }[];
     waves_em: { name: string; formula: string; intuition: string }[];
     glossary: { term: string; category: string; definition: string }[];
+    experiments?: { name: string; year: string; breakthrough: string }[];
+    thinkers?: { name: string; era: string; contribution: string }[];
   };
   glossary: { term: string; category: string; definition: string }[];
 }
@@ -2973,5 +3025,190 @@ export interface PhilosophyContractMindResult {
   }[];
   bridge_note?: string;
 }
+
+// ── Electromagnetism, Circuits & Optics (v2.8.0 Lore) ──
+
+export interface EmLabAction {
+  tab: "overview" | "codex" | "labs" | "field-lab" | "circuit-lab" | "optics-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  preset?: "dipole" | "like_repel" | "custom";
+  circuitMode?: "circuit_rc" | "faraday";
+  opticsMode?: "snell" | "lens" | "thin_film";
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface EmCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: EmLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  thinkers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  experiments: { name: string; breakthrough: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface EmFieldResult {
+  preset: string;
+  charges: { id: string; x: number; y: number; q_uc: number }[];
+  grid: { x: number; y: number; ux: number; uy: number; mag: number; potential: number }[];
+  test_probe: { x: number; y: number; ex: number; ey: number; e_mag: number; potential_v: number };
+  net_charge_uc: number;
+  gauss_flux_nm2_c: number;
+  intuition: string;
+}
+
+export interface EmCircuitResult {
+  mode: "circuit_rc" | "faraday";
+  topology?: "series" | "parallel";
+  voltage_v?: number;
+  r_eq_ohm?: number;
+  i_dc_a?: number;
+  power_w?: number;
+  tau_ms?: number;
+  rlc_resonant_hz?: number;
+  rlc_impedance_ohm?: number;
+  xl_ohm?: number;
+  xc_ohm?: number;
+  rc_curve?: { t_tau: number; t_ms: number; vc_v: number }[];
+  b_tesla?: number;
+  coil_turns?: number;
+  rpm?: number;
+  freq_hz?: number;
+  peak_flux_wb?: number;
+  peak_emf_v?: number;
+  rms_emf_v?: number;
+  waveform?: { deg: number; flux_wb: number; emf_v: number }[];
+  intuition: string;
+}
+
+export interface EmOpticsResult {
+  mode: "snell" | "lens" | "thin_film";
+  n1?: number;
+  n2?: number;
+  incident_deg?: number;
+  refracted_deg?: number;
+  critical_deg?: number | null;
+  total_internal_reflection?: boolean;
+  focal_length_cm?: number;
+  object_dist_cm?: number;
+  image_dist_cm?: number;
+  magnification?: number;
+  is_real?: boolean;
+  is_inverted?: boolean;
+  verdict?: string;
+  film_thickness_nm?: number;
+  film_n?: number;
+  optimal_quarter_wave_nm?: number;
+  spectrum?: { band: string; wavelength_nm: number; reflectance_pct: number }[];
+  intuition: string;
+}
+
+// ── Relativity, Spacetime & Particle Physics (v2.8.0 Lore) ──
+
+export interface RelativityLabAction {
+  tab: "overview" | "codex" | "labs" | "spacetime-lab" | "gravity-lab" | "particles-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  beta?: number;
+  altitudeKm?: number;
+  reactionId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface RelativityCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: RelativityLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  thinkers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  experiments: { name: string; breakthrough: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  binding_curve: { isotope: string; a: number; mev_per_nucleon: number }[];
+  reactions: { id: string; name: string; equation: string; kind: string; q_mev: number; mass_defect_pct: number; mev_per_kg_equiv: string; summary: string }[];
+  standard_model: { symbol: string; name: string; family: string; charge: string; spin: string; mass: string; role: string }[];
+}
+
+export interface RelativitySpacetimeResult {
+  beta: number;
+  speed_km_s: number;
+  gamma: number;
+  axes_tilt_deg: number;
+  proper_length_m: number;
+  contracted_length_m: number;
+  earth_roundtrip_yr: number;
+  traveler_roundtrip_yr: number;
+  age_gap_yr: number;
+  doppler_approach: number;
+  doppler_recede: number;
+  kinetic_energy_mc2: number;
+  momentum_mc: number;
+  turnaround_x_ly: number;
+  simultaneity_outbound_earth_yr: number;
+  simultaneity_inbound_earth_yr: number;
+  intuition: string;
+}
+
+export interface RelativityGravityResult {
+  orbital_altitude_km: number;
+  orbital_speed_km_s: number;
+  sr_clock_drift_us_day: number;
+  gr_clock_drift_us_day: number;
+  net_clock_drift_us_day: number;
+  uncorrected_nav_error_km_day: number;
+  mass_solar: number;
+  schwarzschild_km: number;
+  impact_b_rs: number;
+  deflection_deg: number;
+  deflection_arcsec: number;
+  gravitational_redshift_z: number;
+  intuition: string;
+}
+
+export interface RelativityParticlesResult {
+  reaction: { id: string; name: string; equation: string; kind: string; q_mev: number; mass_defect_pct: number; mev_per_kg_equiv: string; summary: string };
+  half_life_s: number;
+  initial_nuclei: number;
+  elapsed_s: number;
+  remaining_at_elapsed: number;
+  remaining_pct: number;
+  decay_curve: { t_s: number; remaining: number }[];
+  binding_curve: { isotope: string; a: number; mev_per_nucleon: number }[];
+  standard_model: { symbol: string; name: string; family: string; charge: string; spin: string; mass: string; role: string }[];
+  intuition: string;
+}
+
 
 
