@@ -90,6 +90,8 @@ from app.factories.probstats.data import PROBSTATS_SRS_CARDS, get_full_probstats
 from app.factories.probstats.playbook import render_probstats_playbook_html  # noqa: E402
 from app.factories.quantum.data import QUANTUM_SRS_CARDS, get_full_quantum_curriculum  # noqa: E402
 from app.factories.quantum.playbook import render_quantum_playbook_html  # noqa: E402
+from app.factories.religion.data import RELIGION_SRS_CARDS, get_full_religion_curriculum  # noqa: E402
+from app.factories.religion.playbook import render_religion_playbook_html  # noqa: E402
 from app.factories.systems.data import SYSTEMS_SRS_CARDS, get_full_systems_curriculum  # noqa: E402
 from app.factories.systems.playbook import render_systems_playbook_html  # noqa: E402
 
@@ -161,6 +163,7 @@ def build_embedded_data() -> dict:
         + [dict(c, factory_id="music") for c in MUSIC_SRS_CARDS]
         + [dict(c, factory_id="astro") for c in ASTRO_SRS_CARDS]
         + [dict(c, factory_id="geopolitics") for c in GEOPOLITICS_SRS_CARDS]
+        + [dict(c, factory_id="religion") for c in RELIGION_SRS_CARDS]
     )
 
     return {
@@ -277,6 +280,9 @@ def build_embedded_data() -> dict:
         "geopolitics": {
             "curriculum": get_full_geopolitics_curriculum(),
         },
+        "religion": {
+            "curriculum": get_full_religion_curriculum(),
+        },
         "deepdive": {
             "riemann_dossier": RIEMANN_DOSSIER_SEED,
             "builtin_dossiers": BUILTIN_DEEPDIVE_DOSSIERS,
@@ -349,6 +355,7 @@ def main() -> None:
         "music-playbook.html": render_music_playbook_html(),
         "astro-playbook.html": render_astro_playbook_html(),
         "geopolitics-playbook.html": render_geopolitics_playbook_html(),
+        "religion-playbook.html": render_religion_playbook_html(),
     }
     for fname, content in playbooks.items():
         p = exports_dir / fname

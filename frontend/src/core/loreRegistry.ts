@@ -26,6 +26,7 @@ import { ORGO_CODEX_CHAPTERS } from "../factories/orgo/codexData";
 import { PHYSICS_CODEX_CHAPTERS } from "../factories/physics/codexData";
 import { PROBSTATS_CODEX_CHAPTERS } from "../factories/probstats/codexData";
 import { QUANTUM_CODEX_CHAPTERS } from "../factories/quantum/codexData";
+import { RELIGION_CODEX_CHAPTERS } from "../factories/religion/codexData";
 import { RHETORIC_CODEX_CHAPTERS } from "../factories/rhetoric/codexData";
 import { SYSTEMS_CODEX_CHAPTERS } from "../factories/systems/codexData";
 
@@ -58,6 +59,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   music: { name: "Music Theory, Acoustics & Sound Synthesis", accent: "#d946ef" },
   astro: { name: "Astronomy, Orbits & Astrophysics", accent: "#818cf8" },
   geopolitics: { name: "History of Systems, Trade & Geopolitics", accent: "#fb923c" },
+  religion: { name: "Comparative Religion & World Traditions", accent: "#fbbf24" },
 };
 
 export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>[] }[] = [
@@ -89,6 +91,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "music", chapters: [CODEX_INTRO_CHAPTERS.music, ...MUSIC_CODEX_CHAPTERS] },
   { factoryId: "astro", chapters: [CODEX_INTRO_CHAPTERS.astro, ...ASTRO_CODEX_CHAPTERS] },
   { factoryId: "geopolitics", chapters: [CODEX_INTRO_CHAPTERS.geopolitics, ...GEOPOLITICS_CODEX_CHAPTERS] },
+  { factoryId: "religion", chapters: [CODEX_INTRO_CHAPTERS.religion, ...RELIGION_CODEX_CHAPTERS] },
 ];
 
 export const ALL_PLAY_LAB_SHORTCUTS: {
@@ -517,5 +520,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Contrast 1914 July Crisis chain-ganging against 1962 backchannel off-ramps",
     tab: "deterrence-lab",
     keywords: "geopolitics thucydides trap deterrence security dilemma 1914 1962 crisis",
+  },
+  {
+    factoryId: "religion",
+    title: "Lineage & Schism Timeline Map",
+    subtitle: "Scrub 4,000 years from Axial convergence to 70 CE Temple loss, Sunni/Shia, Zen & Sikhism",
+    tab: "lineage-lab",
+    keywords: "religion lineage phylogeny axial age schism rabbinic sunni shia reformation sikh",
+  },
+  {
+    factoryId: "religion",
+    title: "Axiomatic Dilemma & Dialectical Thinkers Arena",
+    subtitle: "Overlay 8+1 traditions on 6 axes and pit Aquinas, Nāgārjuna, Maimonides & Hume live",
+    tab: "framework-lab",
+    keywords: "religion aquinas nagarjuna maimonides hume ethics dilemma first cause theodicy",
+  },
+  {
+    factoryId: "religion",
+    title: "Kuramoto Ritual Synchrony & Mind-Tech Sim",
+    subtitle: "Test costly-signaling free-rider defense & tune 0.1 Hz breath/DMN states live",
+    tab: "mindtech-lab",
+    keywords: "religion costly signaling free rider kuramoto synchrony meditation dmn 0.1 hz breath",
   },
 ];

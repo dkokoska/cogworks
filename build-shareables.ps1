@@ -45,8 +45,8 @@ try {
         Write-Host "2/4 Building full-suite portable HTML (exports/cogworks-suite-portable.html)..." -ForegroundColor Cyan
         Invoke-PortableBuild -SingleAppId "" -OutFilename "cogworks-suite-portable.html"
 
-        Write-Host "3/4 Building single-factory portable HTMLs (34 factories)..." -ForegroundColor Cyan
-        foreach ($fid in @("orgo", "genchem", "biochem", "culinary", "physics", "quantum", "cyber", "ml", "llm", "agents", "inkwell", "cissp", "deepdive", "distiller", "decision", "mathlab", "feynman", "gamedesign", "gameeng", "linalg", "probstats", "networking", "algebra", "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic", "music", "astro", "geopolitics")) {
+        Write-Host "3/4 Building single-factory portable HTMLs (35 factories)..." -ForegroundColor Cyan
+        foreach ($fid in @("orgo", "genchem", "biochem", "culinary", "physics", "quantum", "cyber", "ml", "llm", "agents", "inkwell", "cissp", "deepdive", "distiller", "decision", "mathlab", "feynman", "gamedesign", "gameeng", "linalg", "probstats", "networking", "algebra", "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic", "music", "astro", "geopolitics", "religion")) {
             Invoke-PortableBuild -SingleAppId $fid -OutFilename "${fid}-portable.html"
         }
     } else {

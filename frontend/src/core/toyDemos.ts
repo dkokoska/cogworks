@@ -1411,6 +1411,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#fb923c",
     beats: [{ id: "ge-1", badge: "Step 1 · Maritime Bottleneck", headline: "Toggle Suez CLOSED to reroute ships around southern Africa (+14 transit days) and watch resilience drop live!", bubble: "Narrow 20-mile straits choke continental trade corridors.", takeaway: "Route redundancy buys systemic resilience.", durationMs: 3600, action: { tab: "trade-lab", blockedPoints: ["suez"], tariffPct: 5 } }],
   },
+  "religion-lineage": {
+    id: "religion-lineage",
+    factoryId: "religion",
+    tab: "lineage-lab",
+    title: "Scrub 4,000 Years of Splits & Syncretism",
+    accent: "#fbbf24",
+    beats: [{ id: "re-1", badge: "Step 1 · Axial & Schisms", headline: "Slide from 450 BCE Axial convergence to 70 CE Temple collapse and watch Rabbinic, Christian, Islam & Dharmic branches diverge!", bubble: "Catastrophes, succession vacuums & printing presses reshape living canons.", takeaway: "Institutional architecture determines survival as much as doctrine.", durationMs: 3600, action: { tab: "lineage-lab", eraYear: 1700, focusTrunk: "all" } }],
+  },
+  "religion-framework": {
+    id: "religion-framework",
+    factoryId: "religion",
+    tab: "framework-lab",
+    title: "Aquinas vs. Nāgārjuna + 6-Axis Matrix",
+    accent: "#818cf8",
+    beats: [{ id: "re-2", badge: "Step 1 · Dialectical Clash", headline: "Compare Judaism, Buddhism & Secular Humanism across 6 structural axes—then read Aquinas & Nāgārjuna collide on First Cause!", bubble: "Contrasting axioms make opposing conclusions completely rational inside each system.", takeaway: "Steelman every worldview's strongest deduction before judging.", durationMs: 3600, action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "stoic_secular"] } }],
+  },
+  "religion-mindtech": {
+    id: "religion-mindtech",
+    factoryId: "religion",
+    tab: "mindtech-lab",
+    title: "Kuramoto Ritual Synchrony & Free-Rider Sim",
+    accent: "#14b8a6",
+    beats: [{ id: "re-3", badge: "Step 1 · Costly Signaling", headline: "Watch 24 phase oscillators lock at Coupling K=2.1 and Cost=65—keeping cooperative trust alive despite high free-rider temptation!", bubble: "Observable shared cost + synchronized rhythm defeat cheap-talk opportunism.", takeaway: "Collective rituals operate as game-theoretic & neural coherence tech.", durationMs: 3600, action: { tab: "mindtech-lab", mindtechPreset: { mode: "synchrony", coupling_k: 2.1, ritual_cost: 65, free_rider_temptation: 75 } } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

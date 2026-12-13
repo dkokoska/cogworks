@@ -44,6 +44,7 @@ import { OrgoFactoryApp } from "./factories/orgo/OrgoFactoryApp";
 import { PhysicsFactoryApp } from "./factories/physics/PhysicsFactoryApp";
 import { ProbStatsFactoryApp } from "./factories/probstats/ProbStatsFactoryApp";
 import { QuantumFactoryApp } from "./factories/quantum/QuantumFactoryApp";
+import { ReligionFactoryApp } from "./factories/religion/ReligionFactoryApp";
 import { RhetoricFactoryApp } from "./factories/rhetoric/RhetoricFactoryApp";
 import { SystemsFactoryApp } from "./factories/systems/SystemsFactoryApp";
 
@@ -77,6 +78,7 @@ const FALLBACK_FACTORIES: Record<string, FactoryInfo> = {
   music: { id: "music", name: "Music Theory, Acoustics & Sound Synthesis", subtitle: "Harmonic Series, Just vs. 12-TET Ratios, Voice Leading & Euclidean Polyrhythms", domain: "Core Ideas & Culture", description: "", accent_color: "#d946ef", icon: "music", wing: "lore", status: "active", tags: [], highlights: [], has_playbook: true, has_portable: true, metrics: {} },
   astro: { id: "astro", name: "Astronomy, Orbits & Astrophysics", subtitle: "Keplerian Slingshots, Stellar H–R Lifecycles, Redshift & Black-Hole Relativity", domain: "Physics, Space & Cyber", description: "", accent_color: "#818cf8", icon: "orbit", wing: "lore", status: "active", tags: [], highlights: [], has_playbook: true, has_portable: true, metrics: {} },
   geopolitics: { id: "geopolitics", name: "History of Systems, Trade & Geopolitics", subtitle: "Maritime Chokepoints, Imperial Overstretch Curves, Alliance Cascades & Deterrence", domain: "Core Ideas & Culture", description: "", accent_color: "#fb923c", icon: "globe", wing: "lore", status: "active", tags: [], highlights: [], has_playbook: true, has_portable: true, metrics: {} },
+  religion: { id: "religion", name: "Comparative Religion & World Traditions", subtitle: "Axial Lineages, Axiomatic Ethics, Dialectical Thinkers & Mind-Tech", domain: "Core Ideas & Culture", description: "", accent_color: "#fbbf24", icon: "landmark", wing: "lore", status: "active", tags: [], highlights: [], has_playbook: true, has_portable: true, metrics: {} },
   inkwell: { id: "inkwell", name: "Inkwell Writing Studio", subtitle: "Analytic Rubric Grading, AI Usage Odds & Dual-Judge Coaching", domain: "Writing", description: "", accent_color: "#8b5cf6", icon: "pen", wing: "wield", status: "active", tags: [], highlights: [], has_playbook: true, has_portable: true, metrics: {} },
   cissp: { id: "cissp", name: "CISSP Mastery Studio", subtitle: "8-Domain Adaptive CAT Exam, Manager Lens Arena & Security Model Labs", domain: "Security Leadership · ISC2 Cert", description: "", accent_color: "#f59e0b", icon: "shield-check", wing: "wield", status: "active", tags: [], highlights: [], has_playbook: true, has_portable: true, metrics: {} },
   deepdive: { id: "deepdive", name: "Target Deep Dive Zone", subtitle: "4 Flagship Frontiers (Riemann, P vs NP, Protein Folding, QEC/Shor) + Custom Topic Briefs", domain: "Frontier Research · Living Dossiers", description: "", accent_color: "#06b6d4", icon: "target", wing: "wield", status: "active", tags: [], highlights: [], has_playbook: true, has_portable: true, metrics: {} },
@@ -246,6 +248,8 @@ export function App() {
             <AstroFactoryApp key="astro" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
           ) : fid === "geopolitics" ? (
             <GeopoliticsFactoryApp key="geopolitics" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
+          ) : fid === "religion" ? (
+            <ReligionFactoryApp key="religion" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} initialDemo={navState.demo} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
           ) : fid === "inkwell" ? (
             <InkwellFactoryApp key="inkwell" factory={activeFactory} showHomeButton={!SINGLE_APP} initialTour={navState.tour} initialTab={navState.tab} onGoHome={goHome} onOpenAiSettings={() => setAiModalOpen(true)} />
           ) : fid === "cissp" ? (

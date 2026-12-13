@@ -272,6 +272,69 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "How does trusting `alg: none` in a JWT violate the logical contrapositive of signature verification?",
   },
+  {
+    id: "religion-music",
+    factoryA: "religion",
+    factoryB: "music",
+    title: "Kuramoto Chant Synchrony & Vedic Pitch Parity",
+    tagline: "Sacred chants optimize vocal resonance, collective phase-locking, and 3,000-year oral error-correction.",
+    sharedPattern:
+      "Acoustic phase coupling pulls individual voices into high Kuramoto order R while tonal chanting at ~6 breaths/min entrains the 0.1 Hz vagal baroreflex; meanwhile Vedic Svara pitch accents lock syllabic memorization checksums.",
+    sharedFormula: "$R = \\left|\\frac{1}{N}\\sum_{j=1}^N e^{i\\theta_j}\\right|$",
+    inA: {
+      heading: "Kuramoto Rituals & 0.1 Hz Resonance",
+      detail: "Tune mutual coupling K and breath cadence to watch 24 oscillators synchronize and DMN chatter fade.",
+      tab: "mindtech-lab",
+    },
+    inB: {
+      heading: "Euclidean Polyrhythms & Acoustic Overtones",
+      detail: "Inspect integer harmonic series and feel how rhythmic regularity anchors collective entrainment.",
+      tab: "rhythm-lab",
+    },
+    thoughtExperiment: "Why did Catholic Gregorian rosaries, Yoga mantras, and Sufi Dhikr independently settle near 6 breaths per minute?",
+  },
+  {
+    id: "religion-economics",
+    factoryA: "religion",
+    factoryB: "economics",
+    title: "Costly Signaling, Free-Riders & Debt Jubilees",
+    tagline: "Why hard-to-fake dietary/ritual rules outlast frictionless communes 4-to-1 and curb inequality spirals.",
+    sharedPattern:
+      "Mutual-aid societies collapse under opportunistic free-riders unless membership carries observable sunk costs (CREDs). Paired with Shemittah debt resets, Zakāt wealth taxes, and Sikh Langar open kitchens, rituals encode durable macroeconomic game equilibrium.",
+    sharedFormula: "$E_{\\text{net}} = B_{\\text{coop}} - C_{\\text{signal}}$",
+    inA: {
+      heading: "Free-Rider Screening & CREDs Arena",
+      detail: "Drop ritual cost to 15 to watch communal trust collapse, then restore equilibrium above 65.",
+      tab: "mindtech-lab",
+    },
+    inB: {
+      heading: "Iterated Prisoner's Dilemma Tournament",
+      detail: "See how repeated-game shadow-of-the-future strategies turn mutual restraint into dominant payoffs.",
+      tab: "gametheory-lab",
+    },
+    thoughtExperiment: "If a modern mutual-aid co-op wants high solidarity without religious dogma, what non-trivial costly signal can still screen out opportunists?",
+  },
+  {
+    id: "religion-logic",
+    factoryA: "religion",
+    factoryB: "logic",
+    title: "Aquinas vs. Nāgārjuna & Four-Cornered Tetralemma",
+    tagline: "Classical theology hinges on formal modal necessity vs. Catuṣkoṭi negation of self-essence.",
+    sharedPattern:
+      "Eastern and Western philosophers clash over explicit formal axioms: Aquinas distinguishes hierarchical sustaining causes requiring Necessary Being, while Nāgārjuna applies a 4-valued filter (P, ~P, Both, Neither) proving self-existent essence blocks causal change.",
+    sharedFormula: "$\\neg P \\land \\neg(\\neg P) \\land \\neg(P \\land \\neg P) \\land \\neg(\\neg(P \\lor \\neg P))$",
+    inA: {
+      heading: "Dialectical Thinkers Arena",
+      detail: "Pit Aquinas, Nāgārjuna, Maimonides, and David Hume directly against one another across 6 dilemmas.",
+      tab: "framework-lab",
+    },
+    inB: {
+      heading: "Propositional Truth Tables & Contrapositives",
+      detail: "Audit classical two-valued inference rules before contrasting non-classical Catuṣkoṭi filters.",
+      tab: "truth-lab",
+    },
+    thoughtExperiment: "Why does denying Nāgārjuna's 'both P and not-P' NOT violate physics once you track interdependence instead of static essences?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

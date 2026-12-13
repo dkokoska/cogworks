@@ -823,6 +823,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "deterrence-lab": { title: "Security Dilemma Analyzer", detail: "Compared 1914 chain-ganging against 1962 backchannels" },
     },
   },
+  religion: {
+    whyItMatters:
+      "Understand why 8 major worldviews diverge philosophically yet independently engineer oral checksums, life-saving moral overrides, free-rider defense rituals, and 0.1 Hz contemplative states.",
+    powers: ["8+1 Comparative Matrix", "Dialectical Thinkers", "Kuramoto & Mind-Tech"],
+    featuredToy: { label: "Enter Dilemma Arena", tab: "framework-lab", demoId: "religion-framework", teaser: "Overlay 3 traditions on a 6-axis radar & watch Aquinas debate Nāgārjuna." },
+    rabbitHoles: [
+      { title: "Pit Aquinas vs. Nāgārjuna", why: "Why Necessary Ground meets Dependent Emptiness in a razor-sharp logical deadlock.", tab: "framework-lab", demoId: "religion-framework" },
+      { title: "Defeat Free-Riders With Ritual Cost", why: "Simulate how costly signals and collective Kuramoto synchrony lock in communal trust.", tab: "mindtech-lab", demoId: "religion-mindtech" },
+    ],
+    sandboxLabels: {
+      "lineage-lab": { title: "Lineage & Schism Timeline", detail: "Traced 4,000 yrs from Axial convergence to Rabbinic, Nicene & Khalsa pivots" },
+      "framework-lab": { title: "Axiomatic Dilemma Arena", detail: "Contrasted 8+1 worldviews across 6 topology axes & thinker debates" },
+      "mindtech-lab": { title: "Ritual Synchrony & Mind-Tech", detail: "Simulated Kuramoto phase-locking, CREDs & 0.1 Hz DMN quieting" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1362,6 +1377,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "geo4-alliances": { spark: "Rigid 1914 mobilization railway plans turned a Balkan spark into global war within 37 days.", why: "Zero pause buttons trap alliances inside destructive chain-ganging spirals." },
   "geo5-deterrence": { spark: "Purely defensive missiles still scare neighbors if they resemble first-strike gear (`Security Dilemma`).", why: "Clear redlines plus private backchannels (like 1962) restore stable deterrence." },
   "geo6-supply": { spark: "Subsea fiber cables and EUV chip fabs replicate 19th-century maritime chokepoint math cleanly.", why: "Single-node monopolies require strategic stockpiles and multi-year diversification." },
+  // Comparative Religion & World Traditions
+  "rel1-lineage": { spark: "Around 500 BCE, Buddha, Confucius, the Upanishads & Prophets independently replaced temple bribes with interior conscience!", why: "Axial urbanization + literacy decoupled morality from local altars into portable worldviews." },
+  "rel2-metaphysics": { spark: "Aquinas asks what holds borrowed existence open right now—while Nāgārjuna proves anything 'self-caused' could never interact or change!", why: "Both positions stay mathematically consistent once you inspect their opening premise." },
+  "rel3-canon": { spark: "Vedic Brahmins memorized 11 forward-backward word permutations so changing one vowel broke parity louder than parchment typos!", why: "Interlocking oral checksums & Islamic Isnad narrator DAGs solved pre-print integrity." },
+  "rel4-ethics": { spark: "Jewish Pikuach Nefesh, Islamic Darura & Confucian Quan ALL override sacred ritual rules immediately to save an innocent life!", why: "Mature legal-ethical traditions converge independently on human survival exception handlers." },
+  "rel5-gametheory": { spark: "Demanding 19th-century religious communes outlasted convenient secular ones ~4x longer by screening out free-riders!", why: "Hard-to-fake costly rituals work as Credibility-Enhancing Displays locking in group trust." },
+  "rel6-mindtech": { spark: "Catholic Rosary chants, Yoga Pranayama & Sufi Dhikr all cluster near ~6 breaths/min (`0.1 Hz`)—the cardiac baroreflex resonance peak!", why: "Traditional rituals double as collective Kuramoto oscillators & DMN brain tuning." },
 };
 
 export interface FamilyDiscovery {

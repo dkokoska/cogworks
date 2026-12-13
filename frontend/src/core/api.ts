@@ -72,6 +72,10 @@ import type {
   QuantumCurriculum,
   QuantumTunnelResult,
   QuantumWaveResult,
+  ReligionCurriculum,
+  ReligionFrameworkResult,
+  ReligionLineageResult,
+  ReligionMindTechResult,
   RiemannPrimeResponse,
   RiemannZetaResponse,
   RubricGradeResult,
@@ -823,6 +827,46 @@ export const cogworksApi = {
   async getGeopoliticsCurriculum(): Promise<import("./types").GeopoliticsCurriculum> {
     if (IS_STANDALONE) return offlineStore.getGeopoliticsCurriculum();
     return apiJson("/api/factories/geopolitics/curriculum");
+  },
+
+  // ── Comparative Religion & World Traditions ──
+  async getReligionCurriculum(): Promise<ReligionCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getReligionCurriculum();
+    return apiJson("/api/factories/religion/curriculum");
+  },
+  async analyzeReligionLineage(payload: {
+    era_year?: number;
+    focus_trunk?: string;
+    selected_event_id?: string;
+  }): Promise<ReligionLineageResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeReligionLineageOffline(payload);
+    return apiJson("/api/factories/religion/analyze/lineage", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeReligionFramework(payload: {
+    tradition_ids: string[];
+    dilemma_id?: string;
+  }): Promise<ReligionFrameworkResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeReligionFrameworkOffline(payload);
+    return apiJson("/api/factories/religion/analyze/framework", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeReligionMindTech(payload: {
+    mode?: string;
+    coupling_k?: number;
+    breath_bpm?: number;
+    ritual_cost?: number;
+    free_rider_temptation?: number;
+    attention_anchor?: number;
+    practice_preset?: string;
+  }): Promise<ReligionMindTechResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeReligionMindTechOffline(payload);
+    return apiJson("/api/factories/religion/analyze/mindtech", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkReligionQuiz(questionId: string, selectedIndex: number) {
+    if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, "religion");
+    return apiJson<{ correct: boolean; correct_index: number; explanation: string }>(
+      "/api/factories/religion/quiz/check",
+      { method: "POST", body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }) }
+    );
   },
 
   // ── Shared Quiz / SRS / Labs / Tutor ──

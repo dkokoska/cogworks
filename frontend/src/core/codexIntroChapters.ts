@@ -1378,4 +1378,40 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
     ],
     sections: [{ id: "geo-0-mental", heading: "1. Systems Constraints Across Eras", body: "- **Geography:** Oceans move cargo ~20x cheaper than roads until narrow straits pinch.\n- **Fiscal Limits:** Beyond optimal radius, logistics outrun core taxes.", links: [{ label: "Toggle Maritime Straits Live", description: "Measure Cape detours & resilience scores", kind: "sandbox", action: { tab: "trade-lab" } }] }],
   },
+  religion: {
+    id: "rel-ch-0",
+    unitId: "rel-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: Comparative Religion as Living Systems & Dialectics",
+    subtitle: "8+1 Global Traditions · Philology, Game Theory, Philosophy & Contemplative Mind-Tech",
+    accent: "#fbbf24",
+    readMinutes: 4,
+    hook: "Why did independently evolved religions invent 11-way oral checksums, demanding free-rider rituals, life-saving legal overrides, and ~6-breaths/min chanting around the same biological & social problems?",
+    keyTakeaway: "Treat world traditions cleanly as both deeply debated metaphysical architectures (Aquinas, Nāgārjuna, Maimonides, Hume) and resilient socio-cognitive engineering systems.",
+    featuredDemoId: "religion-framework",
+    featuredDemoLabel: "Open 8+1 Dilemma Arena",
+    labId: "rlab-1-lineage",
+    labTitle: "Lab 1: Lineage & Schisms",
+    prerequisites: [
+      { title: "Logic & Causal Reasoning", role: "recommended", factoryId: "logic", why: "Distinguishing valid logical deductions from axioms sharpens East–West metaphysical debates." },
+      { title: "Cognitive Psych & Memory", role: "helpful", factoryId: "cogpsych", why: "Working-memory limits and framing biases illuminate ritual design and meditation states." },
+      { title: "Systems History & Geopolitics", role: "helpful", factoryId: "geopolitics", why: "Empires, Silk Roads & printing tech explain why canons and schisms spread across regions." },
+    ],
+    sections: [
+      {
+        id: "rel-0-lenses",
+        heading: "1. Four Rational Lenses Across Nine Worldviews",
+        body: "- **Phylogeny & Institutions:** Track how exile, succession, and print technology force schisms.\n- **Canon & Logic:** Pit Aquinas, Nāgārjuna, Al-Ghazālī & Hume side-by-side without watering anyone down.\n- **Game Theory & Mind-Tech:** Measure costly signaling against free-riders and tune `0.1 Hz` vagal resonance.",
+        links: [
+          {
+            label: "Launch 8+1 Axiomatic Dilemma Arena",
+            description: "Overlay up to 3 worldviews & compare thinkers live",
+            kind: "sandbox",
+            action: { tab: "framework-lab" },
+          },
+        ],
+      },
+    ],
+  },
 };

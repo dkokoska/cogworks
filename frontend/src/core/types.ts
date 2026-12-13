@@ -2235,6 +2235,112 @@ export interface GeopoliticsCurriculum {
   glossary: { term: string; category: string; intuition: string }[];
 }
 
+export interface ReligionLabAction {
+  tab: "overview" | "codex" | "labs" | "lineage-lab" | "framework-lab" | "mindtech-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  eraYear?: number;
+  focusTrunk?: string;
+  dilemmaId?: string;
+  traditions?: string[];
+  mindtechPreset?: {
+    mode?: "synchrony" | "mindtech";
+    coupling_k?: number;
+    breath_bpm?: number;
+    ritual_cost?: number;
+    free_rider_temptation?: number;
+    attention_anchor?: number;
+    practice_preset?: string;
+  };
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface ReligionCurriculum {
+  factory_id: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: ReligionLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    traditions: { id: string; name: string; family: string; branches: string; core_text: string; goal: string; axiom: string }[];
+    thinkers: { name: string; tradition: string; thesis: string; counter: string }[];
+    mechanisms: { name: string; formula: string; role: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+export interface ReligionLineageResult {
+  era_year: number;
+  focus_trunk: string;
+  visible_nodes: { id: string; label: string; year: number; trunk: string; parent: string | null; y: number; accent: string; summary: string }[];
+  edges: { from: string; to: string; trunk: string; accent: string }[];
+  events: { id: string; year: number; title: string; trunk: string; driver: string; mechanism: string; branch_outcome: string }[];
+  active_event: { id: string; year: number; title: string; trunk: string; driver: string; mechanism: string; branch_outcome: string } | null;
+  active_branch_count: number;
+}
+
+export interface ReligionFrameworkResult {
+  dilemma: {
+    id: string;
+    title: string;
+    question: string;
+    thinker_a: string;
+    thesis_a: string;
+    thinker_b: string;
+    thesis_b: string;
+    synthesis_tension: string;
+  };
+  compared: {
+    id: string;
+    name: string;
+    family: string;
+    accent: string;
+    axes: {
+      time_linearity: number;
+      canon_centralization: number;
+      transcendence: number;
+      orthopraxy_weight: number;
+      signaling_cost: number;
+      communal_focus: number;
+    };
+    branches: string[];
+    core_text: string;
+    primary_goal: string;
+    core_axiom: string;
+    dilemma_axiom: string;
+    dilemma_reasoning: string;
+    dilemma_verdict: string;
+  }[];
+  all_traditions: { id: string; name: string; family: string; accent: string }[];
+  all_dilemmas: { id: string; title: string }[];
+}
+
+export interface ReligionMindTechResult {
+  mode: string;
+  final_synchrony_r: number;
+  r_trajectory: number[];
+  agent_phases: number[];
+  cooperation_stability: number;
+  cooperation_regime: string;
+  vagal_coherence: number;
+  breath_hz: number;
+  dmn_suppression: number;
+  cognitive_clarity: number;
+  preset_info: { name: string; tradition: string; mechanism: string; dmn_gain: number; clarity_bonus: number };
+  insight: string;
+}
+
 export interface MathRuleStep {
   rule: string;
   detail: string;

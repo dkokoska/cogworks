@@ -49,6 +49,7 @@ from app.factories.orgo.router import router as orgo_router, seed_orgo_data
 from app.factories.physics.router import router as physics_router, seed_physics_data
 from app.factories.probstats.router import router as probstats_router, seed_probstats_data
 from app.factories.quantum.router import router as quantum_router, seed_quantum_data
+from app.factories.religion.router import router as religion_router, seed_religion_data
 from app.factories.rhetoric.router import router as rhetoric_router, seed_rhetoric_data
 from app.factories.systems.router import router as systems_router, seed_systems_data
 
@@ -90,6 +91,7 @@ async def lifespan(_app: FastAPI):
         seed_music_data(db, force=False)
         seed_astro_data(db, force=False)
         seed_geopolitics_data(db, force=False)
+        seed_religion_data(db, force=False)
     database.checkpoint_db("PASSIVE")
     try:
         yield
@@ -100,7 +102,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="CogWorks — Interactive Knowledge Factories",
-    version="2.4.0",
+    version="2.6.0",
     lifespan=lifespan,
 )
 
@@ -151,6 +153,7 @@ app.include_router(feynman_router)
 app.include_router(music_router)
 app.include_router(astro_router)
 app.include_router(geopolitics_router)
+app.include_router(religion_router)
 
 
 @app.get("/api/health")

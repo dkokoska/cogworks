@@ -25,6 +25,7 @@ import {
   GitFork,
   GitMerge,
   Globe,
+  Landmark,
   Lightbulb,
   MessageSquareQuote,
   MoreHorizontal,
@@ -106,6 +107,7 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "music") return <Music className={className} />;
   if (icon === "orbit") return <Orbit className={className} />;
   if (icon === "globe") return <Globe className={className} />;
+  if (icon === "landmark") return <Landmark className={className} />;
   return <PenTool className={className} />;
 }
 
@@ -134,7 +136,7 @@ function loadPinnedWieldIds(): string[] {
 
 function getLoreDomain(id: string): Exclude<LoreDomainFilter, "all"> {
   if (id === "linalg" || id === "probstats" || id === "networking" || id === "algebra" || id === "calculus" || id === "systems" || id === "algorithms") return "foundations";
-  if (id === "logic" || id === "cogpsych" || id === "economics" || id === "rhetoric" || id === "music" || id === "geopolitics") return "core-ideas";
+  if (id === "logic" || id === "cogpsych" || id === "economics" || id === "rhetoric" || id === "music" || id === "geopolitics" || id === "religion") return "core-ideas";
   if (id === "orgo" || id === "genchem" || id === "biochem" || id === "culinary" || id === "cellbio") return "chemistry";
   if (id === "physics" || id === "quantum" || id === "cyber" || id === "astro") return "physics-cyber";
   if (id === "gamedesign" || id === "gameeng") return "game-dev";
@@ -627,7 +629,7 @@ export function SuiteHomePage({
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
                 <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                  v{info?.suite.version || "2.5.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
+                  v{info?.suite.version || "2.6.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">

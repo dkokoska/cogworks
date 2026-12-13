@@ -76,6 +76,10 @@ import type {
   QuantumCurriculum,
   QuantumTunnelResult,
   QuantumWaveResult,
+  ReligionCurriculum,
+  ReligionFrameworkResult,
+  ReligionLineageResult,
+  ReligionMindTechResult,
   RiemannPrimeResponse,
   RiemannZetaResponse,
   RubricGradeResult,
@@ -1501,6 +1505,105 @@ export const offlineStore = {
   getMusicCurriculum(): import("../core/types").MusicCurriculum { return (embedded as Record<string, any>).music.curriculum; },
   getAstroCurriculum(): import("../core/types").AstroCurriculum { return (embedded as Record<string, any>).astro.curriculum; },
   getGeopoliticsCurriculum(): import("../core/types").GeopoliticsCurriculum { return (embedded as Record<string, any>).geopolitics.curriculum; },
+  getReligionCurriculum(): ReligionCurriculum { return (embedded as Record<string, any>).religion.curriculum; },
+
+  analyzeReligionLineageOffline(payload: { era_year?: number; focus_trunk?: string; selected_event_id?: string }): ReligionLineageResult {
+    const eraYear = Math.max(-2200, Math.min(2026, payload.era_year ?? 1750));
+    const trunk = payload.focus_trunk || "all";
+    const nodes = [
+      { id: "ancient-near-east", label: "Ancient Near East", year: -2200, trunk: "Abrahamic", parent: null, y: 18, accent: "#94a3b8", summary: "Early covenant motifs & temple cities." },
+      { id: "israelite-judaism", label: "Second Temple Judaism", year: -1200, trunk: "Abrahamic", parent: "ancient-near-east", y: 18, accent: "#38bdf8", summary: "Portable Torah canon." },
+      { id: "rabbinic-judaism", label: "Rabbinic Talmud", year: 200, trunk: "Abrahamic", parent: "israelite-judaism", y: 10, accent: "#38bdf8", summary: "Distributed debate network." },
+      { id: "early-christianity", label: "Early Christianity & Nicaea", year: 30, trunk: "Abrahamic", parent: "israelite-judaism", y: 28, accent: "#818cf8", summary: "Universal creedal communion." },
+      { id: "islam-emergence", label: "Islam (Sunni/Shia/Sufi)", year: 610, trunk: "Abrahamic", parent: "israelite-judaism", y: 40, accent: "#10b981", summary: "Recited canon & Isnad provenance." },
+      { id: "indus-vedic", label: "Vedic Oral Checksums", year: -1500, trunk: "Dharmic", parent: null, y: 58, accent: "#f97316", summary: "11 recitation permutations." },
+      { id: "upanishadic-hinduism", label: "Advaita & Bhakti", year: -700, trunk: "Dharmic", parent: "indus-vedic", y: 54, accent: "#f97316", summary: "Brahman/Atman synthesis." },
+      { id: "sramana-buddhism", label: "Buddhism (Theravada/Mahayana)", year: -500, trunk: "Dharmic", parent: "indus-vedic", y: 68, accent: "#fbbf24", summary: "Anatta & emptiness dialectics." },
+      { id: "sikhism-synthesis", label: "Sikhism (1499)", year: 1499, trunk: "Synthesis & Secular", parent: "upanishadic-hinduism", y: 48, accent: "#a855f7", summary: "Adi Granth Eternal Guru." },
+      { id: "confucian-ruism", label: "Confucianism", year: -500, trunk: "East Asian", parent: null, y: 80, accent: "#ec4899", summary: "Civic Li & Ren tuning." },
+      { id: "daoism-path", label: "Daoism", year: -400, trunk: "East Asian", parent: null, y: 90, accent: "#14b8a6", summary: "Wu Wei spontaneity." },
+      { id: "stoic-secular-line", label: "Stoic & Secular Humanism", year: -300, trunk: "Synthesis & Secular", parent: null, y: 96, accent: "#06b6d4", summary: "Reason & empiricism baseline." },
+    ].filter((n) => n.year <= eraYear && (trunk === "all" || n.trunk === trunk));
+    const vis = new Set(nodes.map((n) => n.id));
+    const edges = nodes.filter((n) => n.parent && vis.has(n.parent)).map((n) => ({ from: n.parent!, to: n.id, trunk: n.trunk, accent: n.accent }));
+    const ev = { id: "axial-pivot", year: -500, title: "Axial Age Pivot (~500 BCE)", trunk: "Global Convergence", driver: "Urbanization & Literacy", mechanism: "Turns ritual bargains into portable interior ethics.", branch_outcome: "Parallel traditions converge independently." };
+    return { era_year: eraYear, focus_trunk: trunk, visible_nodes: nodes, edges, events: eraYear >= -500 ? [ev] : [], active_event: eraYear >= -500 ? ev : null, active_branch_count: nodes.length };
+  },
+
+  analyzeReligionFrameworkOffline(payload: { tradition_ids: string[]; dilemma_id?: string }): ReligionFrameworkResult {
+    const curr = this.getReligionCurriculum();
+    const list = curr.atlas.traditions;
+    const picked = (payload.tradition_ids?.length ? payload.tradition_ids : ["judaism", "buddhism", "stoic_secular"]).slice(0, 3);
+    const axesMap: Record<string, { time_linearity: number; canon_centralization: number; transcendence: number; orthopraxy_weight: number; signaling_cost: number; communal_focus: number }> = {
+      judaism: { time_linearity: 88, canon_centralization: 84, transcendence: 92, orthopraxy_weight: 94, signaling_cost: 88, communal_focus: 90 },
+      christianity: { time_linearity: 96, canon_centralization: 82, transcendence: 85, orthopraxy_weight: 54, signaling_cost: 62, communal_focus: 80 },
+      islam: { time_linearity: 94, canon_centralization: 96, transcendence: 98, orthopraxy_weight: 92, signaling_cost: 85, communal_focus: 92 },
+      hinduism: { time_linearity: 14, canon_centralization: 36, transcendence: 55, orthopraxy_weight: 78, signaling_cost: 68, communal_focus: 64 },
+      buddhism: { time_linearity: 26, canon_centralization: 48, transcendence: 38, orthopraxy_weight: 82, signaling_cost: 74, communal_focus: 68 },
+      daoism: { time_linearity: 18, canon_centralization: 22, transcendence: 28, orthopraxy_weight: 58, signaling_cost: 34, communal_focus: 35 },
+      confucianism: { time_linearity: 52, canon_centralization: 76, transcendence: 24, orthopraxy_weight: 95, signaling_cost: 78, communal_focus: 96 },
+      sikhism: { time_linearity: 68, canon_centralization: 94, transcendence: 76, orthopraxy_weight: 86, signaling_cost: 92, communal_focus: 94 },
+      stoic_secular: { time_linearity: 72, canon_centralization: 15, transcendence: 8, orthopraxy_weight: 60, signaling_cost: 22, communal_focus: 56 },
+    };
+    const colors: Record<string, string> = { judaism: "#38bdf8", christianity: "#818cf8", islam: "#10b981", hinduism: "#f97316", buddhism: "#fbbf24", daoism: "#14b8a6", confucianism: "#ec4899", sikhism: "#a855f7", stoic_secular: "#06b6d4" };
+    return {
+      dilemma: {
+        id: payload.dilemma_id || "first_cause",
+        title: "First Cause vs. Dependent Loops",
+        question: "Must causal reality rest on an Uncaused Ground—or operate via mutual dependence?",
+        thinker_a: "Thomas Aquinas (Pure Act)",
+        thesis_a: "Hierarchical contingent links need an Uncaused Sustainer right now.",
+        thinker_b: "Nāgārjuna (Madhyamaka)",
+        thesis_b: "Independent self-essence (svabhāva) prevents causality; emptiness connects everything.",
+        synthesis_tension: "Necessary asymmetric anchor vs. symmetric interdependent web.",
+      },
+      compared: picked.map((tid) => {
+        const meta = list.find((x) => x.id === tid) || list[0];
+        return {
+          id: tid,
+          name: meta.name,
+          family: meta.family,
+          accent: colors[tid] || "#fbbf24",
+          axes: axesMap[tid] || axesMap.buddhism,
+          branches: meta.branches.split(",").map((s) => s.trim()),
+          core_text: meta.core_text,
+          primary_goal: meta.goal,
+          core_axiom: meta.axiom,
+          dilemma_axiom: meta.goal,
+          dilemma_reasoning: meta.axiom,
+          dilemma_verdict: meta.goal,
+        };
+      }),
+      all_traditions: list.map((x) => ({ id: x.id, name: x.name, family: x.family, accent: colors[x.id] || "#fbbf24" })),
+      all_dilemmas: [{ id: "first_cause", title: "First Cause vs Dependent Loops" }, { id: "truth_vs_life", title: "Truth vs Life Override" }],
+    };
+  },
+
+  analyzeReligionMindTechOffline(payload: { mode?: string; coupling_k?: number; breath_bpm?: number; ritual_cost?: number; free_rider_temptation?: number; attention_anchor?: number; practice_preset?: string }): ReligionMindTechResult {
+    const k = payload.coupling_k ?? 1.6;
+    const bpm = payload.breath_bpm ?? 6.0;
+    const cost = payload.ritual_cost ?? 55;
+    const tempt = payload.free_rider_temptation ?? 45;
+    const anchor = payload.attention_anchor ?? 72;
+    const r = Math.min(0.98, Math.max(0.12, 1 / (1 + Math.exp(-(k - 1.1) * 2.2))));
+    const stab = Math.max(8, Math.min(98, 52 + 0.65 * (cost + r * 22 - 0.85 * tempt)));
+    const vagal = Math.max(15, Math.min(97, 96 * Math.exp(-0.5 * Math.pow((bpm - 6) / 3.4, 2))));
+    const dmn = Math.max(10, Math.min(94, (0.55 * anchor + 0.3 * vagal) * 0.85));
+    return {
+      mode: payload.mode || "synchrony",
+      final_synchrony_r: Number(r.toFixed(3)),
+      r_trajectory: Array.from({ length: 16 }, (_, i) => Number((0.18 + (r - 0.18) * (i / 15)).toFixed(3))),
+      agent_phases: Array.from({ length: 24 }, (_, i) => Number((((1 - r) * i * 0.4) % (2 * Math.PI)).toFixed(3))),
+      cooperation_stability: Number(stab.toFixed(1)),
+      cooperation_regime: stab >= 68 ? "High-Trust Cooperative Equilibrium" : stab >= 42 ? "Mixed Equilibrium" : "Free-Rider Collapse",
+      vagal_coherence: Number(vagal.toFixed(1)),
+      breath_hz: Number((bpm / 60).toFixed(3)),
+      dmn_suppression: Number(dmn.toFixed(1)),
+      cognitive_clarity: Number(Math.min(99, 0.5 * dmn + 0.35 * vagal + 14).toFixed(1)),
+      preset_info: { name: payload.practice_preset || "Śamatha", tradition: "Comparative Mind-Tech", mechanism: "Reduces predictive DMN chatter via attentional anchoring.", dmn_gain: 1.1, clarity_bonus: 14 },
+      insight: `Synchrony R=${r.toFixed(2)}, cooperation=${stab.toFixed(1)}%, vagal=${vagal.toFixed(1)}%.`,
+    };
+  },
 
   // ── Shared Quiz, SRS, Labs, Tutor, Rubric ──
   submitQuiz(questionId: string, selectedIndex: number, factoryId = "orgo") {
@@ -1557,6 +1660,8 @@ export const offlineStore = {
         ? ((embedded as Record<string, any>).astro.curriculum as import("../core/types").AstroCurriculum).quiz_questions
         : factoryId === "geopolitics"
         ? ((embedded as Record<string, any>).geopolitics.curriculum as import("../core/types").GeopoliticsCurriculum).quiz_questions
+        : factoryId === "religion"
+        ? ((embedded as Record<string, any>).religion.curriculum as ReligionCurriculum).quiz_questions
         : embedded.orgo.curriculum.quiz_questions;
     const q = pool.find((x) => x.id === questionId);
     if (!q) throw new Error("Question not found");

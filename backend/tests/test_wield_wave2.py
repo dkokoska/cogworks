@@ -6,7 +6,7 @@ from app.main import app
 def test_decision_forge_cases_ev_and_playbook():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] in ("2.2.0", "2.3.0", "2.4.0", "2.5.0")
+        assert suite["suite"]["version"] in ("2.2.0", "2.3.0", "2.4.0", "2.5.0", "2.6.0")
         assert len(suite["factories"]) >= 30
 
         res = client.get("/api/factories/decision/cases")

@@ -287,6 +287,50 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "worldviews-mind-society",
+    title: "Worldviews, Mind & Moral Systems",
+    subtitle: "Connect formal logic, cognitive neuroscience, economic trust games, and 8+1 world religious architectures.",
+    accent: "#fbbf24",
+    estimatedLabel: "6 stops · Culture & Mind",
+    stops: [
+      {
+        factoryId: "logic",
+        tab: "truth-lab",
+        label: "Propositional Logic & Counterfactuals",
+        why: "Build the deductive toolkit needed for Aquinas, Maimonides & Nāgārjuna's Tetralemma.",
+      },
+      {
+        factoryId: "cogpsych",
+        tab: "chunking-lab",
+        label: "Predictive Brain & Habit Systems",
+        why: "Understand attention limits, DMN chatter, and intuition vs reflective reasoning.",
+      },
+      {
+        factoryId: "economics",
+        tab: "gametheory-lab",
+        label: "Cooperation & Free-Rider Dilemmas",
+        why: "See how repeated interactions and shared commitments solve tragedy of the commons.",
+      },
+      {
+        factoryId: "music",
+        tab: "rhythm-lab",
+        label: "Rhythmic Coupling & Group Cohesion",
+        why: "Feel how synchronized pulse entrains groups from polyrhythmic circles to choral chants.",
+      },
+      {
+        factoryId: "religion",
+        tab: "framework-lab",
+        label: "8+1 Comparative Matrix & Mind-Tech",
+        why: "Compare global ethical overrides, costly signaling, and 0.1 Hz contemplative states.",
+      },
+      {
+        factoryId: "decision",
+        label: "Decision & Argument Forge",
+        why: "Synthesize competing moral axioms inside real-world ethical and strategic decisions.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

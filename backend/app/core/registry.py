@@ -217,6 +217,13 @@ from app.factories.quantum.router import (
     import_quantum_snapshot,
     reset_quantum_progress,
 )
+from app.factories.religion.playbook import render_religion_playbook_html
+from app.factories.religion.router import (
+    export_religion_snapshot,
+    get_religion_summary_metrics,
+    import_religion_snapshot,
+    reset_religion_progress,
+)
 from app.factories.rhetoric.playbook import render_rhetoric_playbook_html
 from app.factories.rhetoric.router import (
     export_rhetoric_snapshot,
@@ -236,7 +243,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Lore (Interactive Learning) & Wield (Applied Studios)",
-    "version": "2.5.0",
+    "version": "2.6.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1181,6 +1188,35 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         import_snapshot_fn=import_geopolitics_snapshot,
         reset_progress_fn=reset_geopolitics_progress,
         render_playbook_fn=render_geopolitics_playbook_html,
+    ),
+    FactorySpec(
+        id="religion",
+        name="Comparative Religion & World Traditions",
+        subtitle="Axial Lineages, Axiomatic Ethics, Dialectical Thinkers & Mind-Tech",
+        domain="Core Ideas & Culture",
+        description=(
+            "Explore 8 global traditions + Stoic/Secular baseline phylogenetically across 4,000 years, "
+            "pit Aquinas, Nāgārjuna, Maimonides & Hume head-to-head on ethical/metaphysical dilemmas, "
+            "and simulate Kuramoto ritual synchrony, free-rider defense & 0.1 Hz contemplative mind-tech."
+        ),
+        accent_color="#fbbf24",
+        icon="landmark",
+        wing="lore",
+        status="active",
+        tags=["8+1 Matrix", "Dialectical Arena", "Costly Signaling", "Mind-Tech", "6-Ch Codex"],
+        highlights=[
+            "Lineage & Schism Timeline scrubbing 2200 BCE -> Today (Rabbinic, Nicene, Sunni/Shia, Zen, Khalsa)",
+            "6-Axis Topology Radar + Dialectical Dilemma Arena (Aquinas vs Nāgārjuna, Pikuach Nefesh vs Darura)",
+            "Kuramoto Ritual Synchrony & Free-Rider Simulator + 0.1 Hz Contemplative DMN Explorer",
+            "24 spaced-repetition cards + 6 Codex chapters + Dialectical Thinkers Atlas & AI Moderator",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_religion_summary_metrics,
+        export_snapshot_fn=export_religion_snapshot,
+        import_snapshot_fn=import_religion_snapshot,
+        reset_progress_fn=reset_religion_progress,
+        render_playbook_fn=render_religion_playbook_html,
     ),
 ]
 

@@ -211,6 +211,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["core-ideas"],
     summary: "Suez/Malacca chokepoints, imperial overstretch cliffs & deterrence.",
   },
+  {
+    id: "religion",
+    title: "Comparative Religion",
+    shortTag: "Core Ideas · Culture",
+    col: 2,
+    row: 10,
+    accent: "#fbbf24",
+    wing: "lore",
+    tracks: ["core-ideas"],
+    summary: "8+1 traditions, dialectical thinkers, costly signaling & Kuramoto mind-tech.",
+  },
 
   // Col 3: Wield Studios
   {
@@ -375,4 +386,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "economics", to: "geopolitics", why: "Comparative advantage, tariffs & incentive games" },
   { from: "logic", to: "geopolitics", why: "Causal counterfactuals & alliance cascade dynamics" },
   { from: "geopolitics", to: "decision", why: "Historical pre-mortems & two-way vs one-way commitments" },
+  { from: "logic", to: "religion", why: "Aquinas First Cause, Catuṣkoṭi Tetralemma & Humean skepticism" },
+  { from: "cogpsych", to: "religion", why: "DMN quieting, 0.1 Hz resonance & contemplative prior relaxation" },
+  { from: "economics", to: "religion", why: "Costly Signaling (CREDs), free-rider screening & anti-usury locks" },
+  { from: "geopolitics", to: "religion", why: "70 CE Temple diaspora, printing schisms & Silk Road syncretism" },
+  { from: "religion", to: "decision", why: "Axiomatic moral overrides (Pikuach Nefesh, Quan) sharpen value tradeoffs" },
+  { from: "religion", to: "feynman", why: "Steelman Aquinas, Nāgārjuna & Spinoza in zero-jargon teach-backs" },
 ];
