@@ -838,6 +838,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "mindtech-lab": { title: "Ritual Synchrony & Mind-Tech", detail: "Simulated Kuramoto phase-locking, 2D CREDs phase diagram & 0.1 Hz breath pacer" },
     },
   },
+  philosophy: {
+    whyItMatters:
+      "Turn 2,600 years of East & West thought experiments into live labs—exposing contradictions in moral intuitions, shocking belief webs, and modeling Rawls' Veil & AI consciousness.",
+    powers: ["Reflective Equilibrium", "Quine & Nyāya Web", "Veil & AI Qualia"],
+    featuredToy: { label: "Audit Intuitions Live", tab: "intuition-lab", demoId: "phil-intuition", teaser: "Spot hidden moral & consciousness contradictions across 8 classic puzzles." },
+    rabbitHoles: [
+      { title: "Shock a Quinean Belief Web", why: "Watch Foundationalism crack vs. Holistic Coherentism & Kuhn paradigm crises.", tab: "epistemology-lab", demoId: "phil-epistemology" },
+      { title: "Design Behind Rawls' Veil", why: "Tune luck, risk aversion & Sen Capabilities or test Frontier AI qualia.", tab: "contract-mind-lab", demoId: "phil-veil-mind" },
+    ],
+    sandboxLabels: {
+      "intuition-lab": { title: "Reflective Equilibrium Engine", detail: "Mapped 8 East–West dilemmas to philosophical schools and flagged moral tensions" },
+      "epistemology-lab": { title: "Belief-Web & Science Lab", detail: "Simulated Münchhausen Trilemma shocks and Popper/Kuhn/Bayes crises" },
+      "contract-mind-lab": { title: "Veil & Mind Matrix", detail: "Compared Rawls, Nozick & Sen contracts and evaluated AI vs human agency/qualia" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

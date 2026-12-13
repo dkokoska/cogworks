@@ -23,6 +23,7 @@ import { ML_CODEX_CHAPTERS } from "../factories/ml/codexData";
 import { MUSIC_CODEX_CHAPTERS } from "../factories/music/codexData";
 import { NETWORKING_CODEX_CHAPTERS } from "../factories/networking/codexData";
 import { ORGO_CODEX_CHAPTERS } from "../factories/orgo/codexData";
+import { PHILOSOPHY_CODEX_CHAPTERS } from "../factories/philosophy/codexData";
 import { PHYSICS_CODEX_CHAPTERS } from "../factories/physics/codexData";
 import { PROBSTATS_CODEX_CHAPTERS } from "../factories/probstats/codexData";
 import { QUANTUM_CODEX_CHAPTERS } from "../factories/quantum/codexData";
@@ -63,6 +64,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "astro", chapters: [CODEX_INTRO_CHAPTERS.astro, ...ASTRO_CODEX_CHAPTERS] },
   { factoryId: "geopolitics", chapters: [CODEX_INTRO_CHAPTERS.geopolitics, ...GEOPOLITICS_CODEX_CHAPTERS] },
   { factoryId: "religion", chapters: [CODEX_INTRO_CHAPTERS.religion, ...RELIGION_CODEX_CHAPTERS] },
+  { factoryId: "philosophy", chapters: [CODEX_INTRO_CHAPTERS.philosophy, ...PHILOSOPHY_CODEX_CHAPTERS] },
 ];
 
 export const ALL_PLAY_LAB_SHORTCUTS: {
@@ -512,5 +514,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Test costly-signaling free-rider defense & tune 0.1 Hz breath/DMN states live",
     tab: "mindtech-lab",
     keywords: "religion costly signaling free rider kuramoto synchrony meditation dmn 0.1 hz breath",
+  },
+  {
+    factoryId: "philosophy",
+    title: "Intuition & Reflective Equilibrium Engine",
+    subtitle: "Expose hidden contradictions across Trolley, Experience Machine, Mary's Room & Chinese Room",
+    tab: "intuition-lab",
+    keywords: "philosophy reflective equilibrium trolley experience machine mary room chinese room ethics",
+  },
+  {
+    factoryId: "philosophy",
+    title: "Belief-Web, Trilemma & Kuhn Shift Lab",
+    subtitle: "Shock Quine's Web of Belief & compare Popper falsification vs Kuhn paradigm shifts",
+    tab: "epistemology-lab",
+    keywords: "philosophy epistemology gettier quine munchhausen trilemma nyaya popper kuhn bayes",
+  },
+  {
+    factoryId: "philosophy",
+    title: "Rawls' Veil of Ignorance & Mind/AI Matrix",
+    subtitle: "Tune Rawls vs Nozick vs Sen contracts & score LLM/split-brain agency vs qualia",
+    tab: "contract-mind-lab",
+    keywords: "philosophy rawls veil of ignorance nozick sen ubuntu free will compatibilism ai qualia",
   },
 ];

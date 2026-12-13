@@ -173,6 +173,17 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about comparative traditions, philosophy of religion, or EA/Stoic ethics...",
     thinkingText: "Testing theses & counterarguments...",
   },
+  philosophy: {
+    chips: [
+      "Audit my intuition split between Trolley Switch and Harvest Transplant",
+      "Connect Derek Parfit's Relation R directly to Nāgārjuna's Emptiness (Śūnyatā)",
+      "Can Searle's Chinese Room rule out understanding in grounded Frontier AI?",
+    ],
+    emptyText:
+      "Debate epistemology (Gettier, Quine, Nyāya), metaphysics (personal identity, free will), normative ethics, Rawls/Nozick/Sen justice, and AI consciousness.",
+    placeholder: "Ask about Kant, Zhuangzi, Nāgārjuna, Rawls, Mary's Room, or Compatibilism...",
+    thinkingText: "Testing premises & counterexamples...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {

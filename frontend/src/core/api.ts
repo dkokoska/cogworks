@@ -67,6 +67,10 @@ import type {
   MlThresholdResult,
   MoleculeAnalysis,
   OrgoCurriculum,
+  PhilosophyContractMindResult,
+  PhilosophyCurriculum,
+  PhilosophyEpistemologyResult,
+  PhilosophyEquilibriumResult,
   QuantumBlochResult,
   QuantumCircuitResult,
   QuantumCurriculum,
@@ -866,6 +870,51 @@ export const cogworksApi = {
     if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, "religion");
     return apiJson<{ correct: boolean; correct_index: number; explanation: string }>(
       "/api/factories/religion/quiz/check",
+      { method: "POST", body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }) }
+    );
+  },
+
+  // ── Global Philosophy Studio ──
+  async getPhilosophyCurriculum(): Promise<PhilosophyCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getPhilosophyCurriculum();
+    return apiJson("/api/factories/philosophy/curriculum");
+  },
+  async analyzePhilosophyEquilibrium(choices: Record<string, string>): Promise<PhilosophyEquilibriumResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhilosophyEquilibriumOffline(choices);
+    return apiJson("/api/factories/philosophy/analyze/equilibrium", { method: "POST", body: JSON.stringify({ choices }) });
+  },
+  async analyzePhilosophyEpistemology(payload: {
+    mode?: string;
+    architecture?: string;
+    shock_node_id?: string;
+    skeptic_pressure?: number;
+    anomaly_rate?: number;
+    paradigm_inertia?: number;
+    prior_confidence?: number;
+    likelihood_ratio?: number;
+  }): Promise<PhilosophyEpistemologyResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhilosophyEpistemologyOffline(payload);
+    return apiJson("/api/factories/philosophy/analyze/epistemology", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzePhilosophyContractMind(payload: {
+    mode?: string;
+    inequality_spread?: number;
+    risk_aversion?: number;
+    luck_weight?: number;
+    tax_redistribution?: number;
+    growth_penalty?: number;
+    physical_determinism?: number;
+    substrate_independence?: number;
+    qualia_irreducibility?: number;
+    self_continuity?: number;
+  }): Promise<PhilosophyContractMindResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhilosophyContractMindOffline(payload);
+    return apiJson("/api/factories/philosophy/analyze/contract-mind", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkPhilosophyQuiz(questionId: string, selectedIndex: number) {
+    if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, "philosophy");
+    return apiJson<{ correct: boolean; correct_index: number; explanation: string }>(
+      "/api/factories/philosophy/quiz/check",
       { method: "POST", body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }) }
     );
   },

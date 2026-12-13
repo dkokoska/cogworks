@@ -222,6 +222,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["core-ideas"],
     summary: "16 worldviews (incl. LDS, Stoicism, EA), philosophy of religion & mind-tech.",
   },
+  {
+    id: "philosophy",
+    title: "Global Philosophy",
+    shortTag: "Core Ideas · Mind",
+    col: 2,
+    row: 11,
+    accent: "#c084fc",
+    wing: "lore",
+    tracks: ["core-ideas"],
+    summary: "Reflective equilibrium, belief webs, Rawls' Veil, AI qualia & East–West canons.",
+  },
 
   // Col 3: Wield Studios
   {
@@ -392,4 +403,14 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "geopolitics", to: "religion", why: "70 CE Temple diaspora, printing schisms & Silk Road syncretism" },
   { from: "religion", to: "decision", why: "Axiomatic moral overrides (Pikuach Nefesh, Quan) sharpen value tradeoffs" },
   { from: "religion", to: "feynman", why: "Steelman Aquinas, Nāgārjuna & Spinoza in zero-jargon teach-backs" },
+  { from: "logic", to: "philosophy", why: "Formal deduction, paradoxes & Gettier rigor anchor analytical philosophy" },
+  { from: "probstats", to: "philosophy", why: "Bayesian updating, Newcomb's Paradox & credence calibration" },
+  { from: "cogpsych", to: "philosophy", why: "Dual-process intuitions & attention illuminate qualia and reflective equilibrium" },
+  { from: "physics", to: "philosophy", why: "Determinism vs laws of nature frame free will and Kuhn paradigm shifts" },
+  { from: "quantum", to: "philosophy", why: "Measurement & underdetermination clash across realist ontologies" },
+  { from: "llm", to: "philosophy", why: "QKV transformers test Searle's Chinese Room & Functionalist AI agency" },
+  { from: "economics", to: "philosophy", why: "Expected utility & inequality trade-offs drive Rawls vs Nozick contracts" },
+  { from: "religion", to: "philosophy", why: "Nāgārjuna, Advaita, Stoicism & Falsafa feed global epistemology & metaphysics" },
+  { from: "philosophy", to: "decision", why: "Reflective equilibrium & moral frameworks discipline tough strategic calls" },
+  { from: "philosophy", to: "feynman", why: "Plain-English teach-backs test Mary's Room, Kant & Śūnyatā without jargon" },
 ];

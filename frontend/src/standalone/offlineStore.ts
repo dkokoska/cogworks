@@ -71,6 +71,10 @@ import type {
   MlThresholdResult,
   MoleculeAnalysis,
   OrgoCurriculum,
+  PhilosophyContractMindResult,
+  PhilosophyCurriculum,
+  PhilosophyEpistemologyResult,
+  PhilosophyEquilibriumResult,
   QuantumBlochResult,
   QuantumCircuitResult,
   QuantumCurriculum,
@@ -1697,6 +1701,8 @@ export const offlineStore = {
         ? ((embedded as Record<string, any>).geopolitics.curriculum as import("../core/types").GeopoliticsCurriculum).quiz_questions
         : factoryId === "religion"
         ? ((embedded as Record<string, any>).religion.curriculum as ReligionCurriculum).quiz_questions
+        : factoryId === "philosophy"
+        ? (((embedded as Record<string, any>).philosophy?.curriculum as PhilosophyCurriculum | undefined)?.quiz_questions || [])
         : embedded.orgo.curriculum.quiz_questions;
     const q = pool.find((x) => x.id === questionId);
     if (!q) throw new Error("Question not found");
@@ -2431,5 +2437,56 @@ export const offlineStore = {
   getAiStatus(): AiStatusResponse {
     const s = loadState().ai_settings;
     return { provider_mode: s.provider_mode, ollama_reachable: false, ollama_url: s.ollama_url, ollama_model: s.ollama_model, ollama_model_installed: false, ollama_models: [], ollama_error: "Offline portable HTML mode", gemini_configured: false, gemini_model: s.gemini_model };
+  },
+  getPhilosophyCurriculum(): PhilosophyCurriculum {
+    const emb = (embedded as Record<string, any>).philosophy?.curriculum;
+    if (emb) return emb as PhilosophyCurriculum;
+    return {
+      factory_id: "philosophy",
+      units: [],
+      labs: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      glossary: [],
+      thought_experiments: [],
+      lineage_nodes: [],
+      lineage_edges: [],
+      thinkers: [],
+      library: [],
+      open_problems: [],
+    };
+  },
+  analyzePhilosophyEquilibriumOffline(_choices: Record<string, string>): PhilosophyEquilibriumResult {
+    return {
+      equilibrium_score: 82,
+      tension_count: 1,
+      selected: _choices,
+      top_school: { id: "utilitarian", name: "Consequentialism & Mohist Impartial Care", tradition: "Bentham / Mill / Mozi", accent: "#10b981", summary: "Offline fallback", alignment_pct: 78 },
+      runner_up: { id: "kantian", name: "Kantian Deontology", tradition: "Kant", accent: "#818cf8", summary: "Offline fallback", alignment_pct: 64 },
+      schools: [],
+      tensions: [],
+      east_west_bridge: "Interactive equilibrium analysis requires the CogWorks backend studio.",
+    };
+  },
+  analyzePhilosophyEpistemologyOffline(payload: { mode?: string }): PhilosophyEpistemologyResult {
+    return {
+      mode: payload.mode === "science_shift" ? "science_shift" : "trilemma_web",
+      architecture_title: "Offline Fallback",
+      mean_confidence: 75,
+      nodes: [],
+      edges: [],
+      epochs: [],
+      synthesis: "Run the CogWorks backend for full belief-web & Kuhn/Bayes modeling.",
+    };
+  },
+  analyzePhilosophyContractMindOffline(payload: { mode?: string }): PhilosophyContractMindResult {
+    return {
+      mode: payload.mode === "mind_freewill" ? "mind_freewill" : "veil",
+      contracts: [],
+      theories: [],
+      entities: [],
+      critique: "Run the CogWorks backend for full Veil of Ignorance and Mind/Free-Will analysis.",
+    };
   },
 };

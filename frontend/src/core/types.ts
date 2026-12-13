@@ -2772,3 +2772,206 @@ export interface ConceptBridgeSynthesis {
   model_used: string;
 }
 
+// ── Global Philosophy Studio (v2.7.0 Lore) ──
+
+export interface PhilosophyLabAction {
+  tab: "overview" | "codex" | "labs" | "intuition-lab" | "epistemology-lab" | "contract-mind-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  preset?: "mixed" | "utilitarian" | "kantian" | "buddhist";
+  epiMode?: "trilemma_web" | "science_shift";
+  architecture?: string;
+  shockNodeId?: string;
+  cmMode?: "veil" | "mind_freewill";
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface PhilosophyThoughtExperimentChoice {
+  id: string;
+  label: string;
+  weights: Record<string, number>;
+}
+
+export interface PhilosophyThoughtExperiment {
+  id: string;
+  title: string;
+  origin: string;
+  prompt: string;
+  question: string;
+  choices: PhilosophyThoughtExperimentChoice[];
+}
+
+export interface PhilosophyLineageNode {
+  id: string;
+  year: number;
+  name: string;
+  stream: string;
+  summary: string;
+}
+
+export interface PhilosophyThinker {
+  id: string;
+  name: string;
+  era: string;
+  tradition: string;
+  core_idea: string;
+  prompt: string;
+}
+
+export interface PhilosophyBook {
+  id: string;
+  title: string;
+  author: string;
+  category: string;
+  thinker_id: string;
+  why: string;
+}
+
+export interface PhilosophyOpenProblem {
+  id: string;
+  title: string;
+  question: string;
+  philpapers_baseline: string;
+  pro_thesis: string;
+  con_thesis: string;
+  east_west_parallel: string;
+  related_thinkers: string[];
+  default_credence: number;
+}
+
+export interface PhilosophyCurriculum {
+  factory_id: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: PhilosophyLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  thought_experiments: PhilosophyThoughtExperiment[];
+  lineage_nodes: PhilosophyLineageNode[];
+  lineage_edges: { from: string; to: string; kind: string }[];
+  thinkers: PhilosophyThinker[];
+  library: PhilosophyBook[];
+  open_problems: PhilosophyOpenProblem[];
+}
+
+export interface PhilosophySchoolAlignment {
+  id: string;
+  name: string;
+  tradition: string;
+  accent: string;
+  summary: string;
+  alignment_pct: number;
+}
+
+export interface PhilosophyEquilibriumTension {
+  id: string;
+  title: string;
+  severity: string;
+  explanation: string;
+  reconciliation: string;
+}
+
+export interface PhilosophyEquilibriumResult {
+  equilibrium_score: number;
+  tension_count: number;
+  selected: Record<string, string>;
+  top_school: PhilosophySchoolAlignment;
+  runner_up: PhilosophySchoolAlignment;
+  schools: PhilosophySchoolAlignment[];
+  tensions: PhilosophyEquilibriumTension[];
+  east_west_bridge: string;
+}
+
+export interface PhilosophyEpistemologyResult {
+  mode: "trilemma_web" | "science_shift";
+  architecture?: string;
+  architecture_title?: string;
+  trilemma_horn?: string;
+  gettier_risk?: string;
+  shock_node_id?: string;
+  mean_confidence?: number;
+  total_web_strain?: number;
+  nodes?: {
+    id: string;
+    label: string;
+    layer: string;
+    x: number;
+    y: number;
+    before_conf: number;
+    after_conf: number;
+    drop: number;
+    distance_from_shock: number;
+  }[];
+  edges?: { source: string; target: string }[];
+  east_west_note?: string;
+  epochs?: {
+    epoch: number;
+    bayesian_posterior_pct: number;
+    kuhnian_crisis_pct: number;
+    cumulative_anomalies: number;
+    popper_status: string;
+    kuhn_phase: string;
+  }[];
+  popper_falsified_epoch?: number | null;
+  kuhnian_shift_epoch?: number | null;
+  final_bayesian_pct?: number;
+  lakatos_belt_strain?: number;
+  synthesis?: string;
+}
+
+export interface PhilosophyContractMindResult {
+  mode: "veil" | "mind_freewill";
+  winner?: {
+    id: string;
+    name: string;
+    accent: string;
+    quintiles: number[];
+    floor_q1: number;
+    mean_welfare: number;
+    gini: number;
+    veil_score: number;
+    rationale: string;
+  };
+  contracts?: {
+    id: string;
+    name: string;
+    accent: string;
+    quintiles: number[];
+    floor_q1: number;
+    mean_welfare: number;
+    gini: number;
+    veil_score: number;
+    rationale: string;
+  }[];
+  quintile_labels?: string[];
+  sen_capabilities_floor?: number;
+  ubuntu_solidarity_index?: number;
+  expected_utility_rawls?: number;
+  expected_utility_harsanyi?: number;
+  critique?: string;
+  top_theory?: { id: string; name: string; fit_pct: number; summary: string };
+  theories?: { id: string; name: string; fit_pct: number; summary: string }[];
+  entities?: {
+    id: string;
+    name: string;
+    agency_score: number;
+    phenomenal_prob: number;
+    moral_patiency: number;
+    verdict: string;
+  }[];
+  bridge_note?: string;
+}
+
+

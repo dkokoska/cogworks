@@ -1414,4 +1414,40 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  philosophy: {
+    id: "phil-ch-0",
+    unitId: "phil-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: Global Philosophy as Rigorous Intuition & Model Auditing",
+    subtitle: "Epistemology, Ethics, Political Justice, AI Mind & East–West Synthesis",
+    accent: "#c084fc",
+    readMinutes: 4,
+    hook: "Every mathematical theorem, physics theory, legal constitution, and AI benchmark rests on hidden philosophical axioms—what is knowledge, what counts as fair, and does computation feel anything from the inside?",
+    keyTakeaway: "Treat philosophy not as memorized quotes, but as executable thought experiments: audit contradictions across your own intuitions (Reflective Equilibrium), stress-test belief webs, and pit Eastern & Western traditions side-by-side.",
+    featuredDemoId: "phil-intuition",
+    featuredDemoLabel: "Run Intuition Audit",
+    labId: "plab-1-equilibrium",
+    labTitle: "Lab 1: Intuition & Equilibrium",
+    prerequisites: [
+      { title: "Formal Logic & Causal Reasoning", role: "recommended", factoryId: "logic", why: "Deduction, contrapositives & fallacy hunting sharpen every philosophical dialectic." },
+      { title: "Probability & Bayesian Reasoning", role: "helpful", factoryId: "probstats", why: "Credence sliders, Bayesian paradigm shifts, and Newcomb's Paradox run on probability math." },
+      { title: "Comparative Religion & Worldviews", role: "helpful", factoryId: "religion", why: "Axial traditions, Nāgārjuna's Tetralemma, and Stoicism cross directly into Metaphysics & Ethics." },
+    ],
+    sections: [
+      {
+        id: "phil-0-lenses",
+        heading: "1. Three Ways to Play Philosophy Here",
+        body: "- **Intuition Engine:** Answer 8 famous dilemmas (Trolley, Transplant, Experience Machine, Mary's Room, Chinese Room) and detect hidden self-contradictions.\n- **Belief Web & Science Shifts:** Shock a Quinean network or pit Popper against Kuhn & Bayes.\n- **Veil of Ignorance & Mind Matrix:** Simulate Rawls vs. Nozick vs. Sen and score Frontier AI agency vs. qualia.",
+        links: [
+          {
+            label: "Audit Your Intuitions Live",
+            description: "Run the Reflective Equilibrium contradiction detector across 8 puzzles",
+            kind: "sandbox",
+            action: { tab: "intuition-lab", preset: "mixed" },
+          },
+        ],
+      },
+    ],
+  },
 };

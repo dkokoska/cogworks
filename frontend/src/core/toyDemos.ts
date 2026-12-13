@@ -1435,6 +1435,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#14b8a6",
     beats: [{ id: "re-3", badge: "Step 1 · Costly Signaling", headline: "Watch 24 phase oscillators lock at Coupling K=2.1 and Cost=65—keeping cooperative trust alive despite high free-rider temptation!", bubble: "Observable shared cost + synchronized rhythm defeat cheap-talk opportunism.", takeaway: "Collective rituals operate as game-theoretic & neural coherence tech.", durationMs: 3600, action: { tab: "mindtech-lab", mindtechPreset: { mode: "synchrony", coupling_k: 2.1, ritual_cost: 65, free_rider_temptation: 75 } } }],
   },
+  "phil-intuition": {
+    id: "phil-intuition",
+    factoryId: "philosophy",
+    tab: "intuition-lab",
+    title: "Stress-Test Your Own Moral & Mind Intuitions",
+    accent: "#c084fc",
+    beats: [{ id: "ph-1", badge: "Step 1 · Reflective Equilibrium", headline: "Load the Mixed Everyday profile to see why pulling the Trolley switch while refusing the Transplant triggers a Kantian Means/Ends split!", bubble: "Most people hold mutually incompatible gut intuitions across cases.", takeaway: "Reflective Equilibrium iteratively sharpens both cases and principles.", durationMs: 3600, action: { tab: "intuition-lab", preset: "mixed" } }],
+  },
+  "phil-epistemology": {
+    id: "phil-epistemology",
+    factoryId: "philosophy",
+    tab: "epistemology-lab",
+    title: "Shock Sense Data in Quine's Web of Belief",
+    accent: "#06b6d4",
+    beats: [{ id: "ph-2", badge: "Step 1 · Belief Web & Trilemma", headline: "Target Immediate Sense Experience under Foundationalism vs. Coherentism and watch whether core axioms survive!", bubble: "Quine's Neurath Boat distributes shock horizontally instead of banking on brittle bedrock.", takeaway: "Compares Descartes, Quine, and Indian Nyāya Pramāṇas directly.", durationMs: 3600, action: { tab: "epistemology-lab", epiMode: "trilemma_web", architecture: "coherentism", shockNodeId: "sense_data" } }],
+  },
+  "phil-veil-mind": {
+    id: "phil-veil-mind",
+    factoryId: "philosophy",
+    tab: "contract-mind-lab",
+    title: "Veil of Ignorance & Frontier AI Mind Matrix",
+    accent: "#f59e0b",
+    beats: [{ id: "ph-3", badge: "Step 1 · Social Contract & AI", headline: "Raise Birth-Luck Weight & Risk Aversion behind Rawls' Veil, then switch to Mind Matrix to separate AI agency from qualia!", bubble: "Ignorance of your own fortune turns self-interest into constitutional fairness.", takeaway: "Quantifies Rawls vs Nozick vs Sen and Compatibilism vs Functionalism.", durationMs: 3600, action: { tab: "contract-mind-lab", cmMode: "veil" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

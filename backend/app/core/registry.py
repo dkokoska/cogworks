@@ -252,6 +252,15 @@ from app.factories.orgo.router import (
     router as orgo_router,
     seed_orgo_data,
 )
+from app.factories.philosophy.playbook import render_philosophy_playbook_html
+from app.factories.philosophy.router import (
+    export_philosophy_snapshot,
+    get_philosophy_summary_metrics,
+    import_philosophy_snapshot,
+    reset_philosophy_progress,
+    router as philosophy_router,
+    seed_philosophy_data,
+)
 from app.factories.physics.playbook import render_physics_playbook_html
 from app.factories.physics.router import (
     export_physics_snapshot,
@@ -311,7 +320,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Lore (Interactive Learning) & Wield (Applied Studios)",
-    "version": "2.6.0",
+    "version": "2.7.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1353,6 +1362,36 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_religion_playbook_html,
         router=religion_router,
         seed_fn=seed_religion_data,
+    ),
+    FactorySpec(
+        id="philosophy",
+        name="Global Philosophy: Epistemology, Ethics & Mind",
+        subtitle="Reflective Equilibrium, Belief-Webs, Veil of Ignorance, Qualia & East–West Canons",
+        domain="Core Ideas & Mind",
+        description=(
+            "Stress-test your own moral and consciousness intuitions across East–West thought experiments, shock a Quinean Web of Belief "
+            "against the Münchhausen Trilemma & Kuhn/Popper shifts, design societies behind Rawls' Veil of Ignorance, and compare 18 global thinkers."
+        ),
+        accent_color="#c084fc",
+        icon="scroll",
+        wing="lore",
+        status="active",
+        tags=["Reflective Equilibrium", "Quine & Nyāya", "Rawls & Sen", "AI Mind & Qualia", "7-Ch Codex"],
+        highlights=[
+            "Intuition & Reflective Equilibrium Engine detecting contradictions across 8 thought experiments",
+            "Quinean Belief-Web / Münchhausen Trilemma + Popper vs. Kuhn vs. Bayes paradigm shift lab",
+            "Rawls' Veil of Ignorance vs. Nozick vs. Sen/Ubuntu + Mind, AI & Free-Will ontology matrix",
+            "24 spaced-repetition cards + 7 Codex chapters + 8 PhilPapers-style Open Problem credence arenas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_philosophy_summary_metrics,
+        export_snapshot_fn=export_philosophy_snapshot,
+        import_snapshot_fn=import_philosophy_snapshot,
+        reset_progress_fn=reset_philosophy_progress,
+        render_playbook_fn=render_philosophy_playbook_html,
+        router=philosophy_router,
+        seed_fn=seed_philosophy_data,
     ),
 ]
 

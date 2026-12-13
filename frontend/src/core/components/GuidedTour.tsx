@@ -650,6 +650,13 @@ export const RELIGION_TOUR_STEPS: TourStep<import("../types").ReligionLabAction>
   { title: "4. Tune Kuramoto Ritual & 0.1 Hz Mind-Tech", body: "Simulate costly-signaling free-rider defense and watch 6 bpm breathing quiet Default Mode chatter.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "mindtech-lab" } },
 ];
 
+export const PHILOSOPHY_TOUR_STEPS: TourStep<import("../types").PhilosophyLabAction>[] = [
+  { title: "1. East & West Philosophical Synthesis", body: "Explore 7 units pairing Analytic, Continental, Indian (Nyāya, Madhyamaka), Chinese (Confucian, Daoist, Mohist), Falsafa & Ubuntu traditions.", hint: "Start in the Intuition & Reflective Equilibrium Engine.", action: { tab: "overview" } },
+  { title: "2. Expose Contradictions in Your Own Intuitions", body: "Compare Trolley, Transplant, Experience Machine, Mary's Room & Chinese Room to see which global schools match you—and where splits appear.", hint: "Next, shock a Quinean Belief Web.", action: { tab: "intuition-lab", preset: "mixed" } },
+  { title: "3. Shock Belief Webs & Simulate Kuhn Crises", body: "Target nodes in the Münchhausen Trilemma SVG or track Popper vs. Kuhn vs. Bayes over 20 scientific epochs.", hint: "Switch to Veil of Ignorance & AI Mind Matrix next.", action: { tab: "epistemology-lab", epiMode: "trilemma_web", architecture: "coherentism", shockNodeId: "sense_data" } },
+  { title: "4. Rawls' Veil, Mind/AI Matrix & Credence Sliders", body: "Tune inequality behind the Veil, evaluate AI agency vs qualia, and record your credences on 8 PhilPapers Open Problems.", hint: "Challenge 18 Thinkers directly in Atlas & Coach.", action: { tab: "contract-mind-lab", cmMode: "veil" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

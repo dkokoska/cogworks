@@ -325,6 +325,12 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         why: "Compare global ethical overrides, costly signaling, and 0.1 Hz contemplative states.",
       },
       {
+        factoryId: "philosophy",
+        tab: "intuition-lab",
+        label: "Global Philosophy & Intuition Engine",
+        why: "Audit moral/mind contradictions, Quinean belief webs, Rawls' Veil & East–West canons.",
+      },
+      {
         factoryId: "decision",
         label: "Decision & Argument Forge",
         why: "Synthesize competing moral axioms inside real-world ethical and strategic decisions.",

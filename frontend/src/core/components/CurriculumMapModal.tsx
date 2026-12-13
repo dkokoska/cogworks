@@ -274,7 +274,7 @@ export function CurriculumMapModal({
             <div className="min-h-0 flex-1 overflow-auto bg-[#070b14] p-3">
               <svg
                 data-curriculum-map-svg="true"
-                viewBox="0 0 1120 716"
+                viewBox="0 0 1120 774"
                 className="mx-auto block w-full min-w-[820px] select-none"
                 role="img"
                 aria-label="CogWorks prerequisite graph"
@@ -300,7 +300,7 @@ export function CurriculumMapModal({
                         x={x - 8}
                         y={10}
                         width={NODE_W + 16}
-                        height={694}
+                        height={752}
                         rx={14}
                         fill="#0d1424"
                         fillOpacity={0.55}

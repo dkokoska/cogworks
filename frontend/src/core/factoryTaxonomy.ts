@@ -93,7 +93,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Philosophy & Mind",
     switcherTitle: "Lore · Philosophy & Mind",
     wing: "lore",
-    ids: ["logic", "cogpsych", "religion"],
+    ids: ["logic", "cogpsych", "philosophy", "religion"],
   },
   {
     id: "society-arts",
@@ -157,4 +157,5 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   astro: { name: "Astronomy, Orbits & Astrophysics", accent: "#818cf8" },
   geopolitics: { name: "History of Systems, Trade & Geopolitics", accent: "#fb923c" },
   religion: { name: "Comparative Religion & World Traditions", accent: "#fbbf24" },
+  philosophy: { name: "Global Philosophy: Epistemology, Ethics & Mind", accent: "#c084fc" },
 };

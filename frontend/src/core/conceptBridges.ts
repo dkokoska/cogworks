@@ -335,6 +335,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does denying Nāgārjuna's 'both P and not-P' NOT violate physics once you track interdependence instead of static essences?",
   },
+  {
+    id: "philosophy-religion",
+    factoryA: "philosophy",
+    factoryB: "religion",
+    title: "East–West Metaphysics: Nāgārjuna, Advaita, Aquinas & Spinoza",
+    tagline: "Secular philosophy and theology share formal debates over non-duality, personal identity & necessary grounding.",
+    sharedPattern:
+      "Derek Parfit's branching teletransporter solution (Relation R) converges tightly onto Buddhist Anattā and Nāgārjuna's Two Truths, while Spinoza's monism echoes Advaita Vedānta's non-dual Brahman.",
+    sharedFormula: "$\\text{Survival} \\propto \\text{Relation } R(t_1, t_2) \\quad \\text{vs.} \\quad \\text{Static } \\bar{A}\\text{tman}$",
+    inA: {
+      heading: "Global Lineage & Teletransporter Engine",
+      detail: "Scrub East–West cross-pollination from -600 BCE to Parfit & Chalmers and resolve identity paradoxes.",
+      tab: "intuition-lab",
+    },
+    inB: {
+      heading: "16 Worldviews & Philosophy of Religion",
+      detail: "Inspect the Cosmological, Ontological & Evidential Evil arenas alongside 16 living traditions.",
+      tab: "framework-lab",
+    },
+    thoughtExperiment: "If Parfit and Buddhist philosophy dissolve the permanent ego, how does moral responsibility toward your future self stay intact?",
+  },
+  {
+    id: "philosophy-llm",
+    factoryA: "philosophy",
+    factoryB: "llm",
+    title: "Chinese Room, Functionalism & Frontier AI Consciousness",
+    tagline: "Decoupling next-token statistical competence from semantic understanding and subjective qualia.",
+    sharedPattern:
+      "Transformers compute contextual QK^T vector attention across billions of tokens (pure syntax to Searle, rich functional world-modeling to Turing/Chalmers). Separating agency from phenomenal sentience resolves sloppy hype.",
+    sharedFormula: "$\\text{Mind} \\stackrel{?}{=} f(\\text{Syntax},\\; \\text{World-Grounding},\\; \\text{Qualia})$",
+    inA: {
+      heading: "Mind, AI & Free Will Matrix",
+      detail: "Adjust Substrate Independence vs Qualia Irreducibility to see Frontier AI agency & qualia verdicts move live.",
+      tab: "contract-mind-lab",
+    },
+    inB: {
+      heading: "Transformer Attention & Sampling Studio",
+      detail: "Watch QK^T attention matrices route meaning across tokens mechanically inside real LLMs.",
+      tab: "attn-lab",
+    },
+    thoughtExperiment: "Does giving a Transformer vision sensors, persistent memory, and physical actions answer Searle's Chinese Room—or does Chalmers' Hard Problem still remain?",
+  },
+  {
+    id: "philosophy-quantum",
+    factoryA: "philosophy",
+    factoryB: "quantum",
+    title: "Popper, Kuhn, Underdetermination & Quantum Determinism",
+    tagline: "Quantum measurement splits realist ontologies while scientific paradigms shield core theories until crisis.",
+    sharedPattern:
+      "Everett Many-Worlds, Bohmian mechanics, and Copenhagen instrumentalism predict the exact same Born-rule statistics—an archetypal Duhem–Quine underdetermination case alongside Kuhnian paradigm shifts.",
+    sharedFormula: "$P(\\text{Obs}) = |\\langle \\psi | \\phi \\rangle|^2 \\quad \\text{(Empirical Equivalence, Different Ontologies)}$",
+    inA: {
+      heading: "Popper vs. Kuhn vs. Bayes Simulator",
+      detail: "Contrast instant Popperian falsification with Lakatosian protective belts and Kuhnian crisis shifts.",
+      tab: "epistemology-lab",
+    },
+    inB: {
+      heading: "Double-Slit & Measurement Collapse",
+      detail: "Toggle which-path observation to test why quantum interpretations diverge over what exists between clicks.",
+      tab: "double-slit",
+    },
+    thoughtExperiment: "If two quantum interpretations give identical experimental probabilities forever, should scientists pick the simpler ontology via Occam's Razor?",
+  },
+  {
+    id: "philosophy-economics",
+    factoryA: "philosophy",
+    factoryB: "economics",
+    title: "Rawls' Veil of Ignorance, Expected Utility & Social Choice",
+    tagline: "Political justice translates moral impartiality into CRRA risk aversion, Gini curves, and capability floors.",
+    sharedPattern:
+      "Behind Rawls' Veil of Ignorance, extreme risk aversion yields the Maximin Difference Principle, whereas Harsanyi's equiprobable expected-utility math balances averages—while Nozick highlights incentive deadweight drag.",
+    sharedFormula: "$\\max \\min_i U(Q_i) \\quad \\text{vs.} \\quad \\max \\frac{1}{N}\\sum_{i=1}^N \\frac{Q_i^{1-\\gamma}}{1-\\gamma}$",
+    inA: {
+      heading: "Veil of Ignorance Simulator",
+      detail: "Tune inequality spread, birth-luck weight & growth drag across Rawls, Harsanyi, Nozick & Sen floors.",
+      tab: "contract-mind-lab",
+    },
+    inB: {
+      heading: "Incentives & Game-Theory Equilibria",
+      detail: "Watch how strategic agents respond when payoff matrices and cooperative constraints shift.",
+      tab: "gametheory-lab",
+    },
+    thoughtExperiment: "If you didn't know your future DNA or family wealth—only that heavy taxes shrink GDP by 15%—where would your personal risk aversion land?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {
