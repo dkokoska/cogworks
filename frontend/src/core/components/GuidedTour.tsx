@@ -1,0 +1,710 @@
+import { ArrowRight, CheckCircle2, Compass, X } from "lucide-react";
+import type { AgentsLabAction, CyberLabAction, LlmLabAction, MlLabAction, OrgoLabAction, QuantumLabAction } from "../types";
+
+export interface TourStep<TAction = any> {
+  title: string;
+  body: string;
+  hint: string;
+  action?: TAction;
+}
+
+export const ORGO_TOUR_STEPS: TourStep<OrgoLabAction>[] = [
+  {
+    title: "1. Curriculum Skill Tree",
+    body: "Six structured units take you from ARIO pKa logic and stereochemistry all the way to carbonyl synthesis and spectroscopy.",
+    hint: "Toggle 'Learning Mode' in the top bar anytime to show or hide amber Intuition coaching boxes.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Step-by-Step Curved-Arrow Reactions",
+    body: "Inspect 10 classic reactions step-by-step with nucleophile/electrophile highlighting and live Reaction Coordinate Energy Diagrams.",
+    hint: "Try stepping through SN2 Walden Inversion or Hydroboration-Oxidation.",
+    action: { tab: "reaction-lab", subtab: "mechanisms", mechanismId: "sn2-walden" },
+  },
+  {
+    title: "3. Interactive SN/E Matrix & Live RDKit Inspector",
+    body: "Adjust substrate steric bulk, nucleophile vs base, solvent polarity, and heat — then inspect SMILES structures for chiral R/S centers.",
+    hint: "Watch 1° → 3° or NaCN → KOtBu flip SN2 vs E2 instantly.",
+    action: { tab: "reaction-lab", subtab: "simulator", smiles: "CC[C@H](O)C" },
+  },
+  {
+    title: "4. Unknown Spectroscopy Puzzles (IR + ¹H NMR)",
+    body: "Click diagnostic peaks on interactive IR and ¹H NMR spectra to unlock clues, compute IHD, and match against RDKit-rendered candidates.",
+    hint: "Watch the 4.1 ppm quartet + 1.26 ppm triplet ethyl fingerprint in Mystery 2!",
+    action: { tab: "spectroscopy", mysteryId: "spec-ethyl-acetate" },
+  },
+  {
+    title: "5. Spaced Repetition (SM-2) + Rubric Grader + Socratic AI",
+    body: "Lock in high-yield rules with flashcards, test deep reasoning against open-ended rubrics, and ask local Ollama Gemma 4 for hints.",
+    hint: "Press Space to flip cards and 1–4 to rate your recall!",
+    action: { tab: "drills" },
+  },
+];
+
+export const QUANTUM_TOUR_STEPS: TourStep<QuantumLabAction>[] = [
+  {
+    title: "1. Quantum Skill Tree",
+    body: "Move cleanly from 1D wavefunctions and barrier tunneling into Dirac operators, Bloch sphere phase rotations, and Bell entanglement.",
+    hint: "Each unit tracks its own SM-2 flashcards.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. 1D Well Wavefunctions & Superposition",
+    body: "Adjust quantum number n, box width L, and mix a 2nd eigenstate with variable phase φ to watch interference break symmetry.",
+    hint: "Notice how n=3 shows exactly 2 interior nodes!",
+    action: { tab: "wave-lab", wavePreset: { n: 1, width_nm: 1.0, mix_n2: 2, phase_rad: 0 } },
+  },
+  {
+    title: "3. Exponential Barrier Tunneling",
+    body: "Sweep particle energy E below barrier V₀ and double wall thickness L to witness exponential transmission drop.",
+    hint: "This exact physics drives Scanning Tunneling Microscopes.",
+    action: { tab: "wave-lab", tunnelPreset: { energy_ev: 2.0, barrier_ev: 4.0, width_nm: 0.3 } },
+  },
+  {
+    title: "4. 3D Bloch Sphere & Bell Entanglement",
+    body: "Apply H, S, Z gates on the Bloch sphere, then load Bell Pair |Φ+> to verify reduced purity Tr(ρA²) drops to 0.50!",
+    hint: "Try H → Z → H to confirm interference acts like an X bit flip.",
+    action: { tab: "circuit-lab", circuitPresetId: "bell-phi-plus" },
+  },
+  {
+    title: "5. SM-2 Recall & Quantum Socratic Tutor",
+    body: "Drill 24 core quantum flashcards and test open-ended derivations against analytical rubrics.",
+    hint: "Use Hint vs Full Explain in Atlas & Tutor anytime.",
+    action: { tab: "drills" },
+  },
+];
+
+export const CYBER_TOUR_STEPS: TourStep<CyberLabAction>[] = [
+  {
+    title: "1. Cybersecurity Defense Path",
+    body: "Six core security units spanning threat boundaries, TLS 1.3, cryptography, OWASP patching, cloud IAM, and SOC triage.",
+    hint: "Learning Mode highlights attacker vs defender mental models.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. TLS 1.3 Handshake & JWT Breakables",
+    body: "Step through TLS 1.3 ECDHE flights, flip misconfiguration toggles, inspect real alg:none / tampered JWTs, and compare PBKDF2 vs SHA-256.",
+    hint: "Check why Base64URL JWT payloads are readable without any secret!",
+    action: { tab: "crypto-lab", jwtScenario: "alg_none" },
+  },
+  {
+    title: "3. OWASP Code Patch Bench & SOC Log Triage",
+    body: "Spot SQLi, XSS, IDOR, SSRF, and Path Traversal bugs in real snippets, then isolate IOCs across auth/WAF/EDR/CloudTrail logs.",
+    hint: "Check Incident 1 to see credential stuffing IOCs highlighted cleanly.",
+    action: { tab: "defense-bench", owaspId: "owasp-sqli" },
+  },
+  {
+    title: "4. Security Matrix, Headers & Socratic Coach",
+    body: "Reference the Crypto Primitive Selector, Security Headers baseline, MITRE ATT&CK flow, and 24 SRS defense cards.",
+    hint: "Press Space and 1–4 inside Drills & SRS.",
+    action: { tab: "drills" },
+  },
+];
+
+export const INKWELL_TOUR_STEPS: TourStep<{ tab: "grader" | "rubrics" | "history" | "coach" }>[] = [
+  {
+    title: "1. Analytic Essay Grader & AI Usage Odds",
+    body: "Paste an essay or upload .txt/.md/.docx/.pdf/images, pick a rubric, grade single or batch drafts, and inspect AI Usage Odds + Dual-Judge calibration.",
+    hint: "Click 'Sample Essay' to test trait scoring, stylometrics & SpeedGrader export in 1 click!",
+    action: { tab: "grader" },
+  },
+  {
+    title: "2. Rubrics, File Extraction & Assignments",
+    body: "Import rubric documents directly, clone or customize analytic matrices, organize classroom assignments, and track period KPIs.",
+    hint: "Use 'Import Rubric File' to parse criteria automatically from .docx or PDF rubrics.",
+    action: { tab: "rubrics" },
+  },
+  {
+    title: "3. Scoped History, Insights & Lesson Plans",
+    body: "Switch between Class, Assignment, or Student scopes, inspect 10-bucket score distributions & error taxonomies, and generate targeted remediation plans.",
+    hint: "Use 'Revise Draft' on any submission to iterate directly in the Grader.",
+    action: { tab: "history" },
+  },
+  {
+    title: "4. Rhetoric Atlas & Writing Coach",
+    body: "Reference high-leverage rhetorical moves, precision transitions, and logical fallacy fixes alongside your context-aware AI writing coach.",
+    hint: "Use this workspace anytime for quick model phrasing or conference preparation.",
+    action: { tab: "coach" },
+  },
+];
+
+export const ML_TOUR_STEPS: TourStep<MlLabAction>[] = [
+  {
+    title: "1. ML & Deep Learning Path",
+    body: "Six core mathematical units covering optimizers, backprop Jacobians, bias–variance regularization, GBDT boosting, normalization, and contrastive geometry.",
+    hint: "Learning Mode highlights intuition before algebra.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Optimizer & Backprop Simulators",
+    body: "Watch SGD oscillate and blow up in ill-conditioned ravines while AdamW converges cleanly, then test sigmoid vs GELU + residual gradient flow across 12 layers.",
+    hint: "Toggle Residuals ON to watch Layer-1 gradient starvation vanish immediately.",
+    action: { tab: "opt-lab", optimizerPreset: { surface: "ill_conditioned_ravine", optimizer: "adamw", lr: 0.25 } },
+  },
+  {
+    title: "3. Bias–Variance & Rare-Event Thresholds",
+    body: "Fit exact Ridge polynomials against noisy sine data and inspect why 98% accuracy lies when positive prevalence drops to 5%.",
+    hint: "Check PR-AUC alongside Precision/Recall.",
+    action: { tab: "gen-lab", bvPreset: { degree: 10, reg_lambda: 0.0, noise: 0.35 } },
+  },
+  {
+    title: "4. 24-Card SM-2 Recall & Atlas",
+    body: "Drill optimizer, Jacobian, boosting, and contrastive concepts with spaced repetition and AI rubric challenges.",
+    hint: "Use Space / 1-4 inside Drills & SRS.",
+    action: { tab: "drills" },
+  },
+];
+
+export const LLM_TOUR_STEPS: TourStep<LlmLabAction>[] = [
+  {
+    title: "1. Transformers & LLMs Architecture Path",
+    body: "Six units going from BPE tokenization and embedding geometry straight into scaled dot-product attention, KV caches, decoding, and quantization.",
+    hint: "Connect every concept directly to local inference flags.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Self-Attention & Embedding Geometry",
+    body: "Inspect live N x N QK^T/sqrt(d_k) matrices across head modes, toggle causal masking, and test semantic vector analogies.",
+    hint: "Try Uniform Sink mode to spot BOS attention sinks.",
+    action: { tab: "attn-lab", headMode: "syntax_anchor", causalMask: true },
+  },
+  {
+    title: "3. Logit Sampling & GPU VRAM Budgeting",
+    body: "Watch temperature, top_k, top_p, and repeat_penalty reshape candidate probabilities, then calculate exact Q4_K_M + Q8_0 KV-cache footprints.",
+    hint: "Matches llama.cpp flags like -ctk q8_0 -ctv q8_0.",
+    action: { tab: "samp-lab", samplingPreset: { preset: "code_completion", temperature: 0.8, top_k: 5, top_p: 0.95 } },
+  },
+  {
+    title: "4. 24-Card SM-2 Recall & Decoder Atlas",
+    body: "Master prefill vs decode bottlenecks, RoPE, GQA, LoRA merging, and DPO alignment.",
+    hint: "Ask the Socratic Tutor for deeper derivations anytime.",
+    action: { tab: "drills" },
+  },
+];
+
+export const AGENTS_TOUR_STEPS: TourStep<AgentsLabAction>[] = [
+  {
+    title: "1. Agentic AI, RAG & Evals Path",
+    body: "Six production systems units spanning structured contracts, hybrid retrieval, context compaction, circuit breakers, eval calibration, and prompt security.",
+    hint: "Reliable agents are built from deterministic harnesses around the model.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Hybrid RRF RAG Sandbox",
+    body: "Compare BM25, Dense vectors, and Hybrid RRF fusion on exact error codes vs conceptual queries while tuning chunk size and top-K.",
+    hint: "Watch Dense fail on ERR_4092_KV_SYNC until Hybrid RRF recovers it #1.",
+    action: { tab: "rag-lab", ragPreset: { query: "ERR_4092_KV_SYNC rollback", mode: "hybrid_rrf", chunk_size: 220, top_k: 3 } },
+  },
+  {
+    title: "3. Trace Debugger & Eval Bias Harness",
+    body: "Patch 5 broken agent execution traces and expose uncalibrated LLM-Judge verbosity illusions against an 8-case golden suite.",
+    hint: "Test Verbose Fluff v3 under Verbosity-Biased mode.",
+    action: { tab: "eval-lab", traceId: "trace-retry-loop" },
+  },
+  {
+    title: "4. 24-Card SM-2 Recall & Reliability Atlas",
+    body: "Drill RRF, Lethal Trifecta defenses, circuit breakers, and eval invariants with spaced repetition.",
+    hint: "Use Atlas tables as quick production design checklists.",
+    action: { tab: "drills" },
+  },
+];
+
+export const GENCHEM_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Curiosity-First Chemistry Overview",
+    body: "Pick any unit hook, open its interactive Codex chapter, or launch directly into 3D shapes, phase transitions, and titrations.",
+    hint: "Click Show Me inside any toy to watch Story Bubbles drive controls live.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. VSEPR 3D Shapes & Supercritical Phases",
+    body: "Compare polar bent H₂O against linear CO₂ dipoles—then push CO₂ across its critical point into a supercritical coffee extractor.",
+    hint: "Switch Water and CO₂ on the Phase Diagram to see why dry ice sublimes at 1 atm.",
+    action: { tab: "shape-lab", vseprId: "h2o", phasePreset: { substance: "co2", temp_c: 42, pressure_atm: 85 } },
+  },
+  {
+    title: "3. Titration Curves & Le Chatelier Shifts",
+    body: "Surf acetic acid's flat buffer plateau at pH = pKa, snap past phenolphthalein's color shift, and squeeze Haber ammonia synthesis.",
+    hint: "Drag NaOH to 12.5 mL to lock onto exact half-equivalence.",
+    action: { tab: "titration-lab", titrationPreset: { acid_id: "acetic", base_ml: 12.5, indicator_id: "universal" } },
+  },
+  {
+    title: "4. 24 Flashcards, Codex & AI Coaching",
+    body: "Test concepts in SM-2 spaced repetition, open the GenChem Codex, or ask the Socratic Tutor without spoilers.",
+    hint: "Use Atlas VSEPR & periodic trend cards anytime while solving.",
+    action: { tab: "drills" },
+  },
+];
+
+export const BIOCHEM_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Molecular Machines & Medicine Overview",
+    body: "See how enzymes accelerate cellular life, how DNA mutations alter folded proteins, and how medicines sneak past the blood–brain barrier.",
+    hint: "Read the 6 Biochemistry Codex chapters with live lab links inside.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Michaelis–Menten Kinetics & Drug Inhibitors",
+    body: "Compare Competitive blockers vs Non-Competitive allosteric switches vs Uncompetitive locks across live reaction velocity curves.",
+    hint: "Notice Competitive drugs recover Vmax at high substrate while Non-Competitive drops Vmax permanently.",
+    action: { tab: "enzyme-lab", kineticsPreset: { vmax: 100, km: 20, inhibitor_type: "competitive", inhibitor_conc: 30, ki: 15 } },
+  },
+  {
+    title: "3. Sickle-Cell Codon Bench & RDKit BBB Rules",
+    body: "Flip 1 base in Hemoglobin β (GAG → GTG) and audit Caffeine, Aspirin, and Penicillin against Lipinski & CNS BBB thresholds.",
+    hint: "Click Sickle-Cell Missense, then test Caffeine's TPSA ≤ 90 Å² score.",
+    action: { tab: "codon-lab", mutationPreset: "sickle_missense", smiles: "Cn1cnc2c1c(=O)n(c(=O)n2C)C" },
+  },
+  {
+    title: "4. 24 Biochem Cards & Socratic Tutor",
+    body: "Lock enzyme kinetics, amino acid chemistry, bioenergetics, and prodrug tricks into memory.",
+    hint: "Check the Atlas amino acid and bioenergetics yield reference tables.",
+    action: { tab: "drills" },
+  },
+];
+
+export const CULINARY_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Everyday Kitchen Chemistry Overview",
+    body: "Turn pan heat, baking soda pH, egg-yolk lecithin, and flavor chemistry into intuitive superpowers at the stove.",
+    hint: "Every unit opens both an interactive Codex chapter and hands-on lab.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Maillard Browning vs. Creamy Emulsions",
+    body: "Break through the 100°C evaporative steam barrier for mahogany crust—and shrink oil droplets with whisk shear into silky mayo.",
+    hint: "Drop moisture below 15% and raise pH slightly to watch Maillard pyrazines surge.",
+    action: { tab: "heat-lab", maillardPreset: { temp_c: 185, moisture_pct: 12, ph: 7.5, minutes: 4 }, emulsionPreset: { oil_pct: 70, emulsifier_level: 75, shear_energy: 85 } },
+  },
+  {
+    title: "3. RDKit Flavor & Sensory Receptor Explorer",
+    body: "Compare spicy greasy Capsaicin (TRPV1) against cooling Menthol (TRPM8) and sweet volatile Vanillin in real 2D chemistry.",
+    hint: "Watch high cLogP explain why chili spice blooms in warm oil and dissolves in whole milk.",
+    action: { tab: "flavor-lab", smiles: "COc1cc(CNC(=O)CCCC/C=C/C(C)C)ccc1O" },
+  },
+  {
+    title: "4. Kitchen Temperature Atlas & Flashcards",
+    body: "Check exact steak myosin (55°C) vs braise collagen (85°C) thresholds and drill flavor pairings in SM-2 decks.",
+    hint: "Visit the Atlas tab for an instant chef's temperature & flavor-pairing guide.",
+    action: { tab: "atlas" },
+  },
+];
+
+export const CISSP_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Adaptive CAT & 8-Domain Readiness Radar",
+    body: "Launch a Rasch-adaptive CISSP CAT exam weighted across all 8 ISC2 domains (700/1000 pass bar) and watch your domain radar update live.",
+    hint: "Focus on weakest-domain drills or generate fresh AI Manager-Lens scenarios anytime.",
+    action: { tab: "cat" },
+  },
+  {
+    title: "2. Think Like a Manager Dilemma Arena",
+    body: "Train on FIRST / BEST / MOST leadership questions using the 5-step ISC2 Priority Ladder so you avoid tempting technician traps.",
+    hint: "Human life safety and legal governance always outrank quick technical fixes.",
+    action: { tab: "dilemmas" },
+  },
+  {
+    title: "3. Risk / BCP & Formal Security Model Labs",
+    body: "Experiment live with SLE/ALE/ROI math, MTD >= RTO + WRT recovery timelines, Bell-LaPadula/Biba/Clark-Wilson rules, and Kerberos 5 steps.",
+    hint: "Flip between Bell-LaPadula (No Write Down) and Biba (No Write Up) in one click.",
+    action: { tab: "labs" },
+  },
+  {
+    title: "4. 8-Domain Codex, SM-2 Deck & AI CISO Coach",
+    body: "Read concise exam blueprints linked straight to drills, drill 32 high-yield flashcards, or debate dilemmas with the Socratic CISO Coach.",
+    hint: "Use SM-2 spaced repetition daily to lock down confusable distinctions.",
+    action: { tab: "codex" },
+  },
+];
+
+export const GAMEDESIGN_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Curiosity-First Game Design Overview",
+    body: "Six UE5-flavored units spanning Coyote Time & Input Buffers, Hitstop Juice, Flow Channels, GAS Combat Math, Loot Pity & Diegetic Conveyance.",
+    hint: "Click Show Me inside any toy for animated Story Bubbles driving controls live.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Playable Game Feel & Juice Canvas",
+    body: "Control the 60fps Canvas character (or toggle Auto-Bot!) while tuning Coyote Time, Jump Buffer, Fall GravityScale, Hitstop & Camera Trauma live.",
+    hint: "Switch 'Dead Prototype' -> 'Celeste-Tight' and strike the sparring dummy!",
+    action: { tab: "feel-lab", feelPreset: "celeste" },
+  },
+  {
+    title: "3. Combat GAS Math & Pity Economy Sim",
+    body: "Contrast Additive vs Multiplicative buff scaling on TTK, inspect asymptotic armor EHP, and run 500-trial Loot Pity Monte Carlo simulations.",
+    hint: "Watch Soft + Hard Pity chop off cruel 100-pull dry streaks cleanly.",
+    action: { tab: "economy-lab", economySection: "combat" },
+  },
+  {
+    title: "4. 6-Chapter Codex, Flashcards & Game Director Coach",
+    body: "Explore the 6-chapter Codex, reinforce 24 SM-2 cards, and ask the Socratic Game Director Coach why feel levers work.",
+    hint: "Use the Atlas Feel & GAS tables whenever tuning new prototypes.",
+    action: { tab: "drills" },
+  },
+];
+
+export const GAMEENG_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. UE5 Game Systems Overview",
+    body: "Six core engineering pillars: 3D Vectors & Quaternions, Fixed Timesteps, A* & Vision Raycasts, Seeded PCG Procgen, C++/BP Architecture, and Netcode.",
+    hint: "Every lab lets you poke math and networking failures live in the browser.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Paintable Pathfinding Race & Stealth Cone",
+    body: "Draw mud swamps and brick walls to pit BFS vs Dijkstra vs A*, then move the player around pillars against a live dot-product + raycast Stealth Guard!",
+    hint: "Watch BFS ignore 4x mud penalties while A* routes cleanly around them.",
+    action: { tab: "ai-lab", algo: "astar", focusStealth: true },
+  },
+  {
+    title: "3. Seeded PCG Worlds & Replication Rewind",
+    body: "Carve Cellular Caves, BSP Dungeons & Perlin Biomes, then test Client Prediction & Server Hitbox Rewind under 180ms Ping + Packet Loss.",
+    hint: "Click 'Fire Shot' at 180ms ping to compare missed naive shots vs Lag-Comp Rewind.",
+    action: { tab: "world-net-lab", procgenAlgo: "cellular_caves", netMode: "lag_comp_rewind", pingMs: 180 },
+  },
+  {
+    title: "4. 6-Chapter UE5 Codex, SM-2 & Architect Coach",
+    body: "Master dot/cross math, fixed-dt accumulators, and UE5 replication patterns across 24 spaced-repetition cards and the AI Engine Coach.",
+    hint: "Check Vector & UE5 Pattern cheatsheets inside the Atlas anytime.",
+    action: { tab: "drills" },
+  },
+];
+
+export const LINALG_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Shared Visual Linear Algebra Foundation",
+    body: "Six visual units powering Quantum qubits, LLM embeddings, PCA compression, and 3D Game cameras directly from geometry.",
+    hint: "Explore any Codex unit or jump straight onto the draggable basis grid.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Drag Basis Arrows & Trigger det = 0 Collapse",
+    body: "Pull transformed î and ĵ vectors live, watch mirror reflections flip determinant negative, and toggle real Eigenvector invariant rays.",
+    hint: "Try Rotate 45° to watch all real eigenvectors disappear!",
+    action: { tab: "matrix-lab" },
+  },
+  {
+    title: "3. Dot Products, Stealth Cones & PCA Compression",
+    body: "Switch Dot Projection seamlessly across Geometry, UE5 Stealth FOV & LLM Cosine, then paint point clouds in PCA/SVD Lab.",
+    hint: "Click anywhere in PCA/SVD Lab to re-aim PC1 live.",
+    action: { tab: "dot-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Codex & Coach",
+    body: "Lock basis span, rank deficiency, trace/det eigenvalue shortcuts, and SVD compression into SM-2 memory.",
+    hint: "Check Canonical Warps inside Atlas anytime.",
+    action: { tab: "drills" },
+  },
+];
+
+export const PROBSTATS_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Probability, Statistics & Monte Carlo Overview",
+    body: "Build intuition for base rates, skewed distributions, Central Limit bell emergence, and stochastic simulation.",
+    hint: "Supports ML, LLMs, Quantum measurement odds, and Game Economy RNG directly.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. 1,000-Dot Bayes Base-Rate Grid",
+    body: "See visually why a 95%-accurate detector on a 1% rare issue still produces ~84% false positive alerts unless prevalence rises.",
+    hint: "Slide Prevalence vs False-Positive Rate to watch orange false alarms shrink.",
+    action: { tab: "bayes-lab" },
+  },
+  {
+    title: "3. Central Limit Morph & Monte Carlo π Darts",
+    body: "Crank Sample Size N = 1 -> 30 to turn bimodal/skewed shapes Gaussian, then toss thousands of π darts and verify coin independence.",
+    hint: "Notice post-5-streak coin tosses stay cleanly near 50%!",
+    action: { tab: "clt-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Reference & Coach",
+    body: "Drill Bayes odds updating, Geometric tails, `σ/√N` poll scaling, and p99 latency metrics.",
+    hint: "Review Bayes Odds & Classic Distributions inside Atlas.",
+    action: { tab: "drills" },
+  },
+];
+
+export const NETWORKING_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Networking & Internet Internals Overview",
+    body: "Trace packets from Link-layer MAC hops and IPv4 CIDR binary masks up to TCP congestion, DNS delegation, and HTTP/2–3 streams.",
+    hint: "Shared foundation powering Cyber, CISSP, Agent APIs, and Multiplayer Netcode.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. TCP 3-Way Handshake & AIMD Drop Lab",
+    body: "Watch SYN/SYN-ACK/ACK setup complete, inject packet drops, and inspect TCP's multiplicative half-cut sawtooth live.",
+    hint: "Adjust RTT to feel how latency slows high-speed pipe recovery.",
+    action: { tab: "handshake-lab" },
+  },
+  {
+    title: "3. DNS Hierarchy, HTTP/2 & Binary CIDR Slicer",
+    body: "Trace cold Root -> TLD -> Auth lookups vs instant Cache Hits, cure HoL stalls via HTTP/2, and test Longest-Prefix Match routing.",
+    hint: "Probe `10.42.8.150` in CIDR Lab to watch `/25` beat `/16` and `/0`!",
+    action: { tab: "subnet-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Layer Tables & Systems Coach",
+    body: "Reinforce MAC vs IP scopes, `/26` usable hosts, DNS TTL migrations, and HTTP/3 QUIC gains.",
+    hint: "Browse Service Ports & 4-Layer stack reference inside Atlas.",
+    action: { tab: "drills" },
+  },
+];
+
+export const PHYSICS_TOUR_STEPS: TourStep[] = [
+  {
+    title: "1. Classical Physics & Thermodynamics Blueprint",
+    body: "Six visual units rebuilding kinematics, Newton force pairs, conservation & impulse, waves/harmonics, Fourier heat & Carnot limits, and EM induction.",
+    hint: "Acts as the bridge straight into Quantum Mechanics, Kitchen Chemistry, and Game Engineering.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Launch Projectiles Across Earth, Moon & Drag",
+    body: "See horizontal vx glide steady while vertical vy crosses zero at peak height, then toggle Moon gravity and quadratic air drag.",
+    hint: "Try lining up 45° @ 30 m/s cleanly onto the target pad.",
+    action: { tab: "projectile-lab" },
+  },
+  {
+    title: "3. Cancel Waves 180° & Race Heat Diffusion Bars",
+    body: "Test destructive noise cancellation and standing string harmonics in Waves Lab, then race Copper vs Cast Iron vs Wood in Thermo Heat Lab.",
+    hint: "Watch Fourier k = 401 vs 16 separate metallic conductors cleanly!",
+    action: { tab: "thermo-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Physics Codex & AI Coach",
+    body: "Drill kinetic squared braking (`4×`), Carnot Kelvin efficiency, and Faraday changing-flux laws across SM-2 flashcards.",
+    hint: "Browse Mechanics, Thermo & Waves/EM equations inside Atlas anytime.",
+    action: { tab: "drills" },
+  },
+];
+
+export const ALGEBRA_TOUR_STEPS: TourStep<import("../types").AlgebraLabAction>[] = [
+  {
+    title: "1. Tier 0 Gateway Into Chemistry, Physics & ML",
+    body: "Explore how percentage multipliers, line intersections, powers/logarithms, and vertex parabolas form the shared math backbone across CogWorks.",
+    hint: "Jump into Lines & Systems anytime or follow guided labs.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Intersect Lines, Trigger 90° Slopes & Parallel Locks",
+    body: "Drag slopes m₁, m₂ and watch perpendicular intersections or zero-solution parallel locks link directly into Matrices.",
+    hint: "Try 90° Pair and Parallel Lock presets right inside the canvas.",
+    action: { tab: "balance-lab" },
+  },
+  {
+    title: "3. Flip Log Scales & Inspect Vertex Parabolas",
+    body: "Fold negative exponents cleanly into fractions (`b⁻ⁿ = 1/bⁿ`), toggle Log10 axis view, and sweep discriminant roots from 2 -> 1 -> 0.",
+    hint: "Every Play Lab bridges straight to its next upper CogWorks factory.",
+    action: { tab: "exp-log-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Algebra Codex & AI Coach",
+    body: "Drill percent reversal traps (`+25%` vs `−20%`), zero/negative exponent laws, and quadratic discriminants via SM-2 flashcards.",
+    hint: "Filter glossary terms inside Atlas & Coach anytime.",
+    action: { tab: "drills" },
+  },
+];
+
+export const CALCULUS_TOUR_STEPS: TourStep<import("../types").CalculusLabAction>[] = [
+  {
+    title: "1. Rebuilding Derivatives, Integrals & Gradients Visually",
+    body: "Replace dusty memorized formulas with animated secant zooms, Riemann rectangle sums, and 2D contour gradient vectors.",
+    hint: "Every Calculus unit powers Physics motion and Machine Learning.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Shrink Δx Secants Onto Instantaneous Tangents",
+    body: "Watch average slope Δy/Δx glide smoothly into tangent slope f'(x) as Step Width Δx narrows toward zero.",
+    hint: "Watch tangent sign switch cleanly from climbing (+) to flat zero apex to descending (−).",
+    action: { tab: "slope-lab" },
+  },
+  {
+    title: "3. Stack Riemann Rectangles & Walk 2D Gradient Hills",
+    body: "Increase slice count N until jagged staircase error collapses, then follow `-∇f` steepest descent inside 2D contour valleys.",
+    hint: "Bridge portals jump straight into Physics Kinematics or ML Descent.",
+    action: { tab: "gradient-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Calculus Codex & AI Coach",
+    body: "Practice chain rule amplification, product rule geometry, and Fundamental Theorem area cancellation with SM-2 cards.",
+    hint: "Ask Socratic AI Tutor to explain any slope or partial gradient intuitively.",
+    action: { tab: "drills" },
+  },
+];
+
+export const SYSTEMS_TOUR_STEPS: TourStep<import("../types").SystemsLabAction>[] = [
+  {
+    title: "1. What Happens Under the Hood in C++, UE5 & Cyber",
+    body: "Peek below high-level scripts to see Stack unwinding, Heap RAII pointers, 64-byte L1 cache lines, and 16.6ms game frame budgets.",
+    hint: "Systems intuition connects Game Engine Blueprints, C++ & Security exploits.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Watch Scope Returns Free Stack — Or Leak Raw Heap",
+    body: "Allocate variables onto Stack vs Heap, return from scope, and toggle RAII unique_ptr to stop memory leaks without GC pauses.",
+    hint: "Notice Use-After-Free risk appears the moment dangling pointers stay behind.",
+    action: { tab: "memory-lab" },
+  },
+  {
+    title: "3. Race L1 Cache Sweeps & Spot 16.6ms GC Frame Hitches",
+    body: "Benchmark contiguous AoS/SoA memory loops against linked-list pointer chasing, then simulate Stop-the-World GC hitches on 60Hz games.",
+    hint: "Jump directly to Game Engineering or Cybersecurity via Bridge Portals.",
+    action: { tab: "gc-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Systems Codex & AI Coach",
+    body: "Master Stack vs Heap lifetimes, cache spatial locality, AoS->SoA hot loops, and atomic locks across 24 spaced-repetition cards.",
+    hint: "Inspect C++ vs GC reference tables inside Atlas & Coach.",
+    action: { tab: "drills" },
+  },
+];
+
+export const CELLBIO_TOUR_STEPS: TourStep<import("../types").CellBioLabAction>[] = [
+  {
+    title: "1. Living Compartments, Energy & Inherited Code",
+    body: "Bridge General Chemistry straight into Biochemistry through eukaryotic cells, lipid membranes, ATP proton turbines, DNA, and Punnett squares.",
+    hint: "Click any unit's Sandbox button to jump directly into its simulator.",
+    action: { tab: "overview" },
+  },
+  {
+    title: "2. Test Hypotonic Swell vs 0.9% Isotonic IV Saline",
+    body: "Slide external solute concentration from pure distilled water (`0.0 M`) to brine (`1.2 M`) and watch net water collisions respond live.",
+    hint: "Water always chases higher dissolved solute concentration.",
+    action: { tab: "membrane-lab" },
+  },
+  {
+    title: "3. Spin the H⁺ ATP Turbine & Simulate +100 Punnett Births",
+    body: "Compare `~32 ATP` Aerobic O₂ against `2 ATP` fermentation, then cross `Aa × Aa` alleles to verify `25% : 50% : 25%` ratios.",
+    hint: "Bridge portals connect straight into Biochemistry Enzymes & Probability.",
+    action: { tab: "punnett-lab" },
+  },
+  {
+    title: "4. 24 Flashcards, Cell Bio Codex & AI Coach",
+    body: "Drill Chargaff DNA symmetries (`%A=%T, %G=%C`), semi-conservative copying, and Mendelian independence with SM-2 cards.",
+    hint: "Review side-by-side Organelle & Genetics specs inside Atlas.",
+    action: { tab: "drills" },
+  },
+];
+
+export const ALGORITHMS_TOUR_STEPS: TourStep<import("../types").AlgorithmsLabAction>[] = [
+  { title: "1. Pattern Intuition Over Memorized Proofs", body: "Connect Big-O curve exponents, O(1) Hash lookups, Binary halving, Graphs & Dynamic Programming.", hint: "Start in Big-O Race or pick any unit card.", action: { tab: "overview" } },
+  { title: "2. Race Big-O Growth Curves & Flip Log10 View", body: "Watch exponential O(2ⁿ) explode past O(N log N) and compare Binary halving against linear scans.", hint: "Every Play Lab connects straight into Systems or Game Eng.", action: { tab: "bigo-lab" } },
+  { title: "3. Collapse Exponential Call Trees With DP Memo", body: "Toggle Memoization Cache ON inside Fibonacci's call tree to see overlapping states turn instant.", hint: "Check Time-Space tradeoffs in Atlas anytime.", action: { tab: "dp-tree-lab" } },
+  { title: "4. 24 SM-2 Flashcards & Pattern Codex", body: "Reinforce binary midpoint bounds, DAG cycle guards & DP recurrence transitions.", hint: "Drill cleanly in Play & Refresh anytime.", action: { tab: "drills" } },
+];
+
+export const ECONOMICS_TOUR_STEPS: TourStep<import("../types").EconomicsLabAction>[] = [
+  { title: "1. Incentives, Markets & Strategic Patterns", body: "See opportunity costs, market clearing signals, Goodhart traps, Nash equilibria & inflation-adjusted compounding.", hint: "Jump straight into Market or Game Theory Play Labs.", action: { tab: "overview" } },
+  { title: "2. Shift Supply & Demand Into Price Ceilings", body: "Inject frost shocks and turn on Price Caps below clearing equilibrium to measure exact shortages.", hint: "Compare line clearing directly with Algebra Systems.", action: { tab: "market-lab" } },
+  { title: "3. Battle Tit-for-Tat Across Repeated Rounds", body: "See why 1-shot betrayal flips straight into cooperative winning once games repeat across 20+ rounds.", hint: "Explore Nominal vs Real Yield in Real Compounding.", action: { tab: "gametheory-lab" } },
+  { title: "4. 24 SM-2 Cards & Economics Coach", body: "Test Rule of 72 math, sunk-cost discipline & Nash vs Pareto tradeoffs.", hint: "Browse Strategy rules inside Atlas.", action: { tab: "drills" } },
+];
+
+export const RHETORIC_TOUR_STEPS: TourStep<import("../types").RhetoricLabAction>[] = [
+  { title: "1. Compelling Arguments & Clarity Craft", body: "Learn contestable theses, explicit warrants, Steelmanning, Zinsser trimming & human voice feeding Inkwell Studio.", hint: "Assemble live arguments inside Argument Builder.", action: { tab: "overview" } },
+  { title: "2. Build 100/100 Steelman Argument Blueprints", body: "Toggle Claim, Proofs, Warrant & Steelman Rebuttal to see why evidence requires explicit bridge warrants.", hint: "Follow Inkwell Bridge Portals once drafts are ready!", action: { tab: "argument-lab" } },
+  { title: "3. Cut Bloat >65% & Plot Sentence Burstiness", body: "Run Zinsser revision passes cleanly and contrast monotonous AI cadence against lively varied sentence waveforms.", hint: "Listen to sentence rhythm before submitting essays.", action: { tab: "rhythm-lab" } },
+  { title: "4. 24 SM-2 Flashcards & Writing Coach", body: "Drill de-nominalization fixes, End-Focus emphasis & Reverse Outlining.", hint: "Pair directly with Inkwell Studio rubrics!", action: { tab: "drills" } },
+];
+
+export const COGPSYCH_TOUR_STEPS: TourStep<import("../types").CogPsychLabAction>[] = [
+  { title: "1. Understand How Your Brain Learns & Decides", body: "Explore Cowan's ~4-chunk limit, why CogWorks relies on SM-2 spacing, attention residue & Prospect biases.", hint: "Explore Forgetting Curves or Working Memory labs first.", action: { tab: "overview" } },
+  { title: "2. Compare 1-Night Cramming vs SM-2 Spacing", body: "Plot 30-day retention curves showing expanding active retrieval beating marathon cramming 5×.", hint: "See why CogWorks quizzes feel mildly challenging on purpose!", action: { tab: "forgetting-lab" } },
+  { title: "3. Pack 4 Chunks & Trigger Prospect Bias Flips", body: "Test semantic chunking alongside context-switch residue, then flip Gain vs Loss frames inside Bias Arena.", hint: "Bridge straight into ProbStats Bayes Grid to cure Availability bias.", action: { tab: "bias-lab" } },
+  { title: "4. 24 SM-2 Flashcards & Decision Science Coach", body: "Master System 1/2 guards, 20-second habit friction & sleep consolidation.", hint: "Review Debiasing Checklists in Atlas.", action: { tab: "drills" } },
+];
+
+export const LOGIC_TOUR_STEPS: TourStep<import("../types").LogicLabAction>[] = [
+  { title: "1. Structure, Causality & Critical Calibration", body: "Spot Converse fallacies, invert pooled numbers in Simpson's Paradox & untangle Causal DAG colliders.", hint: "Jump directly into Simpson Paradox or Causal DAGs.", action: { tab: "overview" } },
+  { title: "2. Verify Contrapositives & De Morgan Symmetry", body: "See why P->Q matches ~Q->~P identically across all 4 Boolean cases while Converse Q->P breaks!", hint: "Useful across code conditionals, proofs & everyday debate.", action: { tab: "truth-lab" } },
+  { title: "3. Trigger Simpson's Paradox & Collider DAG Bias", body: "Slide hospital severity weights cleanly and observe why controlling Colliders creates fake bias.", hint: "Check Judea Pearl's Fork/Chain/Collider motifs.", action: { tab: "causal-lab" } },
+  { title: "4. 24 SM-2 Flashcards & Critical Reasoning Coach", body: "Practice Popper falsifiability, Fermi sanity checks & Pre-Mortem risk hygiene.", hint: "Complete all 12 diagnostics inside Play & Refresh.", action: { tab: "drills" } },
+];
+
+export const MUSIC_TOUR_STEPS: TourStep<import("../types").MusicLabAction>[] = [
+  { title: "1. Harmonics, Ratios & World Rhythms", body: "Explore why instruments sound distinct at the same pitch, why 12-TET detunes thirds, and how Euclid powers rhythms.", hint: "Start in Harmonic Synth or Euclidean Wheel.", action: { tab: "overview" } },
+  { title: "2. Sculpt 8 Overtones Live", body: "Flip between pure Sine, Clarinet odd harmonics, and Sawtooth recipes while watching Spectral Centroid climb.", hint: "Hit Hear Composite Sound to audition your wave.", action: { tab: "wave-lab", wavePreset: "saw" } },
+  { title: "3. Catch 12-TET Beats vs Pure 5:4", body: "Compare Just 5:4 vs Equal Tempered Major 3rd (+13.7 cents error) and trigger V7 tritone tension.", hint: "Notice how beat frequency disappears at pure ratios.", action: { tab: "chord-lab", semitones: 4 } },
+  { title: "4. Spin Dual-Ring Euclidean Polyrhythms", body: "Watch Tresillo E(3,8) and 3:4 Hemiola rings realign at LCM steps.", hint: "Practice 24 SM-2 cards in Play & Refresh.", action: { tab: "rhythm-lab", rhythmPreset: "tresillo" } },
+];
+
+export const ASTRO_TOUR_STEPS: TourStep<import("../types").AstroLabAction>[] = [
+  { title: "1. Orbits, Stars & Spacetime", body: "Travel from Keplerian slingshots and Stellar H-R lifecycles to cosmic redshift and event horizons.", hint: "Jump directly into Kepler Orbits.", action: { tab: "overview" } },
+  { title: "2. Stretch Eccentric Comets", body: "Raise eccentricity e to watch perihelion speed spike while equal-area sweeps hold steady.", hint: "Double star mass to see Period shrink!", action: { tab: "orbit-lab", orbitPreset: { mass_solar: 1.0, semi_major_au: 1.5, eccentricity: 0.7 } } },
+  { title: "3. Forge Light vs Massive Stars", body: "Slide mass from 0.3 M☉ to 15 M☉ and watch lifetime drop from >200 Gyr down to ~11 Myr!", hint: "Inspect Wien peak color shift simultaneously.", action: { tab: "star-lab", massSolar: 12 } },
+  { title: "4. Stretch Redshift & Approach Horizons", body: "Slide galaxy distance to shift H-alpha into IR and bring probes near 1.08 Rs.", hint: "Verify insights in Play & Refresh.", action: { tab: "cosmos-lab" } },
+];
+
+export const GEOPOLITICS_TOUR_STEPS: TourStep<import("../types").GeopoliticsLabAction>[] = [
+  { title: "1. Geography, Fiscal Cliffs & Deterrence", body: "See history through systems: narrow maritime straits, imperial logistics curves, and crisis stability.", hint: "Open Maritime Chokepoints Lab first.", action: { tab: "overview" } },
+  { title: "2. Close Suez & Malacca Live", body: "Click strait nodes to inspect +14d Cape reroutes and supply-chain resilience drops.", hint: "Add tariff friction to stack shocks.", action: { tab: "trade-lab", blockedPoints: ["suez"] } },
+  { title: "3. Cross the Overstretch Threshold", body: "Expand territorial reach past optimal radius until superlinear frontier costs flip surplus negative.", hint: "Test 1914 vs 1962 presets next!", action: { tab: "empire-lab" } },
+  { title: "4. Defuse Thucydides Escalation Spirals", body: "Raise signaling clarity and backchannel hotlines while growth gaps stay high.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "deterrence-lab" } },
+];
+
+export function GuidedTour<TAction = any>({
+  stepIndex,
+  steps,
+  onSelectStep,
+  onClose,
+}: {
+  stepIndex: number;
+  steps: TourStep<TAction>[];
+  onSelectStep: (idx: number) => void;
+  onClose: () => void;
+}) {
+  const step = steps[stepIndex];
+  if (!step) return null;
+  const isLast = stepIndex >= steps.length - 1;
+
+  return (
+    <div className="mb-4 rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-emerald-950/60 via-slate-900/95 to-indigo-950/60 p-4 shadow-lg">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <Compass className="h-4 w-4" />
+            <span>Guided Walkthrough ({stepIndex + 1} / {steps.length})</span>
+          </div>
+          <h3 className="text-base font-semibold text-white">{step.title}</h3>
+          <p className="mt-1 text-sm text-slate-200">{step.body}</p>
+          <p className="mt-1.5 text-xs text-emerald-200/80">{step.hint}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {stepIndex > 0 && (
+            <button
+              onClick={() => onSelectStep(stepIndex - 1)}
+              className="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            >
+              Back
+            </button>
+          )}
+          {!isLast ? (
+            <button
+              onClick={() => onSelectStep(stepIndex + 1)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            >
+              Next Step
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            <button
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Finish Tour
+            </button>
+          )}
+          <button
+            onClick={onClose}
+            aria-label="Close guided tour"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

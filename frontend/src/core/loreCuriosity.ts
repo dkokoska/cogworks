@@ -1,0 +1,1418 @@
+export interface LoreRabbitHole {
+  title: string;
+  why: string;
+  tab: string;
+  demoId: string;
+}
+
+export interface LoreFactoryCuriosity {
+  whyItMatters: string;
+  powers: string[];
+  featuredToy: {
+    label: string;
+    tab: string;
+    demoId: string;
+    teaser: string;
+  };
+  rabbitHoles: LoreRabbitHole[];
+  sandboxLabels: Record<string, { title: string; detail: string }>;
+}
+
+export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
+  orgo: {
+    whyItMatters:
+      "Why spearmint and caraway smell completely different despite identical formulas, and how medicines lock into receptors in 3D.",
+    powers: ["Medicines & Enzymes", "Flavors & Fragrances", "Polymer Materials"],
+    featuredToy: {
+      label: "Try Reaction Lab",
+      tab: "reaction-lab",
+      demoId: "orgo-sn2",
+      teaser: "Step curved arrows through real reactions and energy peaks.",
+    },
+    rabbitHoles: [
+      {
+        title: "Watch an SN2 Backside Attack",
+        why: "See why molecules flip like an umbrella inside-out.",
+        tab: "reaction-lab",
+        demoId: "orgo-sn2",
+      },
+      {
+        title: "Decode Mystery Spectrum #1",
+        why: "Identify an unknown compound from real IR & NMR clues.",
+        tab: "spectroscopy",
+        demoId: "orgo-spec",
+      },
+    ],
+    sandboxLabels: {
+      "reaction-lab": {
+        title: "Orgo Reaction Lab",
+        detail: "Stepped curved-arrow electron flow and energy profiles",
+      },
+      spectroscopy: {
+        title: "Spectroscopy Bench",
+        detail: "Hunted mystery molecules from IR & 1H NMR peaks",
+      },
+    },
+  },
+  quantum: {
+    whyItMatters:
+      "Why particles act like standing waves, how electrons tunnel right through walls in flash memory, and why entanglement breaks classical intuition.",
+    powers: ["Flash Memory & Chips", "MRI & Lasers", "Quantum Computers"],
+    featuredToy: {
+      label: "Try Tunneling Lab",
+      tab: "wave-lab",
+      demoId: "quantum-tunnel",
+      teaser: "Send quantum waves straight through impossible energy barriers.",
+    },
+    rabbitHoles: [
+      {
+        title: "Send a Particle Through a Wall",
+        why: "Watch evanescent waves leak through a classical barrier.",
+        tab: "wave-lab",
+        demoId: "quantum-tunnel",
+      },
+      {
+        title: "Entangle Two Qubits",
+        why: "Rotate the 3D Bloch sphere and test Bell state purity.",
+        tab: "circuit-lab",
+        demoId: "quantum-entangle",
+      },
+    ],
+    sandboxLabels: {
+      "wave-lab": {
+        title: "Quantum Wave & Tunneling",
+        detail: "Simulated standing waves and barrier tunneling transmission",
+      },
+      "circuit-lab": {
+        title: "Bloch Sphere & Circuits",
+        detail: "Rotated qubit states and created Bell entanglement",
+      },
+    },
+  },
+  cyber: {
+    whyItMatters:
+      "How HTTPS locks down the web in milliseconds—and how tiny flaws in tokens, SQL queries, or logs let attackers slip past.",
+    powers: ["HTTPS & Banking", "Password Vaults", "Cloud Zero Trust"],
+    featuredToy: {
+      label: "Forge a JWT Token",
+      tab: "crypto-lab",
+      demoId: "cyber-jwt",
+      teaser: "Inspect TLS 1.3 handshakes and test live JWT signature tampering.",
+    },
+    rabbitHoles: [
+      {
+        title: "Tamper With a Login Token",
+        why: "Test alg:none & weak secrets on real signed payloads.",
+        tab: "crypto-lab",
+        demoId: "cyber-jwt",
+      },
+      {
+        title: "Patch a Live SQL Injection",
+        why: "Turn vulnerable code into parameterized ironclad defense.",
+        tab: "defense-bench",
+        demoId: "cyber-owasp",
+      },
+    ],
+    sandboxLabels: {
+      "crypto-lab": {
+        title: "Protocol & Crypto Bench",
+        detail: "Audited TLS 1.3 handshakes and JWT token tampering",
+      },
+      "defense-bench": {
+        title: "OWASP & SOC Defense Bench",
+        detail: "Patched vulnerable web snippets and hunted IOCs",
+      },
+    },
+  },
+  ml: {
+    whyItMatters:
+      "Why training a neural net feels like skiing down a foggy canyon, and why dazzling training scores still flop in the real world without regularization.",
+    powers: ["Medical Imaging", "Fraud & Risk Scoring", "Voice & Vision AI"],
+    featuredToy: {
+      label: "Race Optimizers",
+      tab: "opt-lab",
+      demoId: "ml-opt",
+      teaser: "Pit SGD, Momentum, and AdamW against each other on steep ravines.",
+    },
+    rabbitHoles: [
+      {
+        title: "Race SGD vs AdamW Live",
+        why: "Watch Momentum surf past zig-zagging valleys in 2D contours.",
+        tab: "opt-lab",
+        demoId: "ml-opt",
+      },
+      {
+        title: "Break the Overfitting Curve",
+        why: "Dial polynomial complexity and Ridge penalty in real time.",
+        tab: "gen-lab",
+        demoId: "ml-overfit",
+      },
+    ],
+    sandboxLabels: {
+      "opt-lab": {
+        title: "Optimizer & Backprop Lab",
+        detail: "Raced gradient descent optimizers across curved loss ravines",
+      },
+      "gen-lab": {
+        title: "Bias-Variance & Metrics Lab",
+        detail: "Explored overfitting curves and rare-event PR-AUC thresholds",
+      },
+    },
+  },
+  llm: {
+    whyItMatters:
+      "How next-token prediction turns raw text into reasoning—and why attention heads, temperature, and KV caches govern what fits on your GPU.",
+    powers: ["Local Ollama Models", "Coding Copilots", "Smart Search"],
+    featuredToy: {
+      label: "Inspect Attention",
+      tab: "attn-lab",
+      demoId: "llm-attn",
+      teaser: "Peek inside QK^T attention heatmaps and meaning vectors.",
+    },
+    rabbitHoles: [
+      {
+        title: "Watch Attention Heads Route Meaning",
+        why: "See which words reach across a sentence to resolve pronouns.",
+        tab: "attn-lab",
+        demoId: "llm-attn",
+      },
+      {
+        title: "Crank Temperature & Size a GPU",
+        why: "Dial Top-P nucleus cutoffs and compute Q4_K_M VRAM budgets.",
+        tab: "samp-lab",
+        demoId: "llm-samp",
+      },
+    ],
+    sandboxLabels: {
+      "attn-lab": {
+        title: "Attention & Embeddings Lab",
+        detail: "Inspected attention weights and semantic cosine directions",
+      },
+      "samp-lab": {
+        title: "Sampling & VRAM Lab",
+        detail: "Tested Top-P decoding and local GPU KV-cache memory math",
+      },
+    },
+  },
+  agents: {
+    whyItMatters:
+      "How to turn chatty models into dependable teammates that search your own files cleanly, avoid retry loops, and resist hidden prompt traps.",
+    powers: ["Private Doc Q&A", "Reliable Tool Agents", "Automated Evals"],
+    featuredToy: {
+      label: "Tune Hybrid Search",
+      tab: "rag-lab",
+      demoId: "agents-rag",
+      teaser: "Pit keyword BM25 against dense vector search using Reciprocal Rank Fusion.",
+    },
+    rabbitHoles: [
+      {
+        title: "Pit Keyword vs Vector Search",
+        why: "See exact part numbers rescue semantic search when meanings drift.",
+        tab: "rag-lab",
+        demoId: "agents-rag",
+      },
+      {
+        title: "Catch a Runaway Agent Trace",
+        why: "Spot subtle indirect prompt injections inside real agent logs.",
+        tab: "eval-lab",
+        demoId: "agents-trace",
+      },
+    ],
+    sandboxLabels: {
+      "rag-lab": {
+        title: "RAG & Retrieval Sandbox",
+        detail: "Compared BM25 keyword, dense vector, and RRF hybrid fusion",
+      },
+      "eval-lab": {
+        title: "Agent Traces & Evals",
+        detail: "Debugged multi-step tool traces and calibrated eval judges",
+      },
+    },
+  },
+  genchem: {
+    whyItMatters:
+      "Why water bends into a sticky magnet at 104.5°, why dry ice sublimes cleanly into fog, and why tiny buffer tweaks keep blood pH steady.",
+    powers: ["Clean Energy & Batteries", "Supercritical Decaf Coffee", "Ocean & Blood Buffers"],
+    featuredToy: {
+      label: "Bend 3D Shapes",
+      tab: "shape-lab",
+      demoId: "genchem-vsepr",
+      teaser: "Watch invisible lone pairs bend H₂O into a magnet while CO₂ stays flat and nonpolar.",
+    },
+    rabbitHoles: [
+      {
+        title: "Bend H₂O vs Flatten CO₂",
+        why: "Compare dipole cancellation across 8 real VSEPR geometries.",
+        tab: "shape-lab",
+        demoId: "genchem-vsepr",
+      },
+      {
+        title: "Hit the Buffer Plateau & Equivalence Cliff",
+        why: "Drop base into acetic acid and watch pH hold steady—then soar past 7.",
+        tab: "titration-lab",
+        demoId: "genchem-titration",
+      },
+    ],
+    sandboxLabels: {
+      "shape-lab": {
+        title: "VSEPR & Phase Lab",
+        detail: "Explored 3D molecular shapes, lone-pair dipoles, and supercritical CO₂",
+      },
+      "titration-lab": {
+        title: "Titration & Equilibrium Lab",
+        detail: "Measured buffer plateaus, indicators, and Le Chatelier shifts",
+      },
+      "periodic-lab": {
+        title: "Periodic Shells & Polarizability",
+        detail: "Compared Periods 1–4 Bohr valence shells and O vs S nucleophile size",
+      },
+    },
+  },
+  biochem: {
+    whyItMatters:
+      "How tiny folded proteins accelerate life a billion-fold, how a single DNA letter causes sickle-cell anemia, and what lets medicines cross the blood–brain barrier.",
+    powers: ["Precision Medicines", "Genetic Code & Crispr", "Metabolism & Energy"],
+    featuredToy: {
+      label: "Compare Drug Inhibitors",
+      tab: "enzyme-lab",
+      demoId: "biochem-enzyme",
+      teaser: "Watch Competitive vs Non-Competitive blockers warp Michaelis–Menten curves live.",
+    },
+    rabbitHoles: [
+      {
+        title: "Race Substrate Against a Drug Blocker",
+        why: "See why high substrate rescues Vmax for competitive drugs—but not allosteric ones.",
+        tab: "enzyme-lab",
+        demoId: "biochem-enzyme",
+      },
+      {
+        title: "Flip 1 DNA Letter to Trigger Sickle-Cell",
+        why: "Trace GAG → GTG through mRNA codons straight into hemoglobin proteins.",
+        tab: "codon-lab",
+        demoId: "biochem-codon",
+      },
+    ],
+    sandboxLabels: {
+      "enzyme-lab": {
+        title: "Enzyme Kinetics Lab",
+        detail: "Simulated Michaelis–Menten curves under competitive and allosteric drugs",
+      },
+      "codon-lab": {
+        title: "DNA & Bio-Molecule Lab",
+        detail: "Translated hemoglobin mutations and audited BBB/Lipinski scores with RDKit",
+      },
+    },
+  },
+  culinary: {
+    whyItMatters:
+      "Why searing a dry steak builds savory nutty crust in seconds while wet meat steams grey, why cold water spreads chili burn, and what keeps hollandaise silky.",
+    powers: ["Crispy Steaks & Crusts", "Velvety Pan Emulsions", "Flavor & Spice Chemistry"],
+    featuredToy: {
+      label: "Master the Sear",
+      tab: "heat-lab",
+      demoId: "culinary-maillard",
+      teaser: "Adjust heat, moisture, and baking-soda pH to break past the 100°C steam stall.",
+    },
+    rabbitHoles: [
+      {
+        title: "Break the 100°C Steam Barrier",
+        why: "Pat surface water dry and watch Maillard pyrazines ignite crust flavor.",
+        tab: "heat-lab",
+        demoId: "culinary-maillard",
+      },
+      {
+        title: "Why Milk Cools Chili Burn",
+        why: "Compare hydrophobic Capsaicin against water-friendly Vanillin in RDKit 2D.",
+        tab: "flavor-lab",
+        demoId: "culinary-flavor",
+      },
+    ],
+    sandboxLabels: {
+      "heat-lab": {
+        title: "Maillard & Emulsion Lab",
+        detail: "Tuned sear heat vs steam barrier and egg-lecithin sauce stability",
+      },
+      "flavor-lab": {
+        title: "Flavor & Receptor Explorer",
+        detail: "Inspected spicy capsaicin, cool menthol, and roasted aromas via RDKit",
+      },
+    },
+  },
+  gamedesign: {
+    whyItMatters:
+      "Why Mario and Celeste feel Effortless—how 110ms input forgiveness, 60ms hitstop pauses, and balanced GAS math turn stiff boxes into magic.",
+    powers: ["Crisp UE5 Platforming", "Visceral Combat Juice", "Fair Loot Economies"],
+    featuredToy: {
+      label: "Play Feel Arena",
+      tab: "feel-lab",
+      demoId: "gamedesign-feel",
+      teaser: "Jump, strike a dummy & tune Coyote Time, Gravity & Hitstop at 60fps.",
+    },
+    rabbitHoles: [
+      {
+        title: "Compare Dead Prototype vs Celeste Feel",
+        why: "Feel live ledge jumps before and after Coyote Time + Fall Gravity!",
+        tab: "feel-lab",
+        demoId: "gamedesign-feel",
+      },
+      {
+        title: "Break a Boss With Multiplicative GAS Buffs",
+        why: "Watch TTK collapse and test 500-run Loot Pity RNG tails.",
+        tab: "economy-lab",
+        demoId: "gamedesign-economy",
+      },
+    ],
+    sandboxLabels: {
+      "feel-lab": {
+        title: "Playable Game Feel Canvas",
+        detail: "Tuned Coyote Time, Jump Buffers, Fall Gravity & Hitstop in real time",
+      },
+      "economy-lab": {
+        title: "Combat & Economy Lab",
+        detail: "Balanced UE5 GAS stacking curves and Pity-Timer Monte Carlo loot",
+      },
+    },
+  },
+  gameeng: {
+    whyItMatters:
+      "How engines route 100 guards smartly around swamps, generate endless dungeons from one seed, and conquer 180ms internet ping cleanly.",
+    powers: ["UE5 NavMesh & EQS", "Procedural Worlds (PCG)", "Low-Ping Netcode"],
+    featuredToy: {
+      label: "Race AI & Cones",
+      tab: "ai-lab",
+      demoId: "gameeng-ai",
+      teaser: "Paint swamps and race A* vs BFS + sneak past raycast guard vision cones.",
+    },
+    rabbitHoles: [
+      {
+        title: "Watch BFS Blunder Into Mud Swamps",
+        why: "Paint mud and watch Dijkstra & A* route smartly while BFS ignores costs.",
+        tab: "ai-lab",
+        demoId: "gameeng-ai",
+      },
+      {
+        title: "Carve Procedural Caves & Rewind High Ping",
+        why: "Flip Cellular Caves vs BSP Dungeons and test server hitbox rewind.",
+        tab: "world-net-lab",
+        demoId: "gameeng-procgen",
+      },
+    ],
+    sandboxLabels: {
+      "ai-lab": {
+        title: "AI Pathfinding & Vision Arena",
+        detail: "Raced BFS/Dijkstra/A* grids and tested Guard dot-product FOV raycasts",
+      },
+      "world-net-lab": {
+        title: "Procgen & Netcode Lab",
+        detail: "Generated seeded worlds and simulated Client Prediction + Hitbox Rewind",
+      },
+    },
+  },
+  linalg: {
+    whyItMatters:
+      "The shared visual language behind quantum qubits, neural-network embeddings, PCA compression, and 3D game cameras.",
+    powers: ["Basis Warps & det(A)", "Eigenvector Invariance", "Cosine & SVD Geometry"],
+    featuredToy: {
+      label: "Warp Basis Space",
+      tab: "matrix-lab",
+      demoId: "linalg-matrix",
+      teaser: "Grab î and ĵ handles directly to warp grids, crash det=0, and expose eigenvectors.",
+    },
+    rabbitHoles: [
+      {
+        title: "Drag î & ĵ to Collapse 2D Space",
+        why: "Trigger det = 0 singular rank collapse and reveal hidden gold eigenvector lines.",
+        tab: "matrix-lab",
+        demoId: "linalg-matrix",
+      },
+      {
+        title: "See Dot Products Power Stealth FOV & LLMs",
+        why: "Switch one vector canvas seamlessly across Geometry, Game FOV Cones & RAG Cosine.",
+        tab: "dot-lab",
+        demoId: "linalg-dot",
+      },
+      {
+        title: "Compress Scatter Clouds With Live PCA",
+        why: "Drop custom points and watch PC1 capture variance via Rank-1 SVD drop lines.",
+        tab: "svd-lab",
+        demoId: "linalg-svd",
+      },
+    ],
+    sandboxLabels: {
+      "matrix-lab": { title: "2D Matrix Warp & Eigenvectors", detail: "Dragged î/ĵ basis vectors and checked det(A) & eigen-rays" },
+      "dot-lab": { title: "Dot Projection & Cosine Lab", detail: "Projected vectors across Geometry, Stealth Cones & Embeddings" },
+      "svd-lab": { title: "PCA & SVD Cloud Compressor", detail: "Extracted PC1 principal axis and rank-1 reconstruction error" },
+    },
+  },
+  probstats: {
+    whyItMatters:
+      "Stop getting fooled by rare-disease alarm paradoxes, misleading averages, and 'overdue' coin streaks in ML evals & game loot.",
+    powers: ["Bayes 1,000-Dot Grid", "Central Limit Morph", "Monte Carlo π Darts"],
+    featuredToy: {
+      label: "Bayes 1,000 Grid",
+      tab: "bayes-lab",
+      demoId: "probstats-bayes",
+      teaser: "Watch false alarms across healthy crowds swamp rare 1% alerts visually.",
+    },
+    rabbitHoles: [
+      {
+        title: "Expose the 95% Test Base-Rate Trap",
+        why: "Count pink true positives vs amber false alarms across 1,000 live icons.",
+        tab: "bayes-lab",
+        demoId: "probstats-bayes",
+      },
+      {
+        title: "Watch Skewed Shapes Turn Normal",
+        why: "Crank Sample Size N = 1 -> 30 to witness the Central Limit Theorem emerge cleanly.",
+        tab: "clt-lab",
+        demoId: "probstats-clt",
+      },
+      {
+        title: "Throw Monte Carlo Darts for π",
+        why: "Estimate π via random geometry and measure next-coin odds after 5+ Heads streaks.",
+        tab: "montecarlo-lab",
+        demoId: "probstats-mc",
+      },
+    ],
+    sandboxLabels: {
+      "bayes-lab": { title: "1,000-Dot Bayes Base-Rate Array", detail: "Explored how prevalence shifts posterior alarm precision" },
+      "clt-lab": { title: "Central Limit Sampling Lab", detail: "Morphed skewed/bimodal parents into Gaussian bell curves" },
+      "montecarlo-lab": { title: "Monte Carlo π & Coin Tracker", detail: "Converged on π while busting Gambler's Fallacy" },
+    },
+  },
+  networking: {
+    whyItMatters:
+      "Every API call, TLS handshake, multiplayer shot rewind, and DNS lookup crosses these exact routing, packet, and stream layers.",
+    powers: ["TCP AIMD Sawtooth", "Recursive DNS & HTTP/2", "Binary CIDR Masks"],
+    featuredToy: {
+      label: "Drop TCP Packets",
+      tab: "handshake-lab",
+      demoId: "networking-tcp",
+      teaser: "Watch SYN/ACK setup and inject congestion drops onto live cwnd curves.",
+    },
+    rabbitHoles: [
+      {
+        title: "Halve TCP Windows on Congestion Drops",
+        why: "Inject a packet drop into TCP's live ladder and watch AIMD sawtooth respond.",
+        tab: "handshake-lab",
+        demoId: "networking-tcp",
+      },
+      {
+        title: "Cure HTTP/1.1 Stalls With HTTP/2 Streams",
+        why: "Compare cold 4-hop DNS walks, cache hits & concurrent multiplexed responses.",
+        tab: "dns-lab",
+        demoId: "networking-dns",
+      },
+      {
+        title: "Slice IPv4 Binary Masks & LPM Routing",
+        why: "Slide `/16` to `/30` bit boundaries and test Longest-Prefix-Match tables.",
+        tab: "subnet-lab",
+        demoId: "networking-cidr",
+      },
+    ],
+    sandboxLabels: {
+      "handshake-lab": { title: "TCP Handshake & AIMD Lab", detail: "Traced 3-way handshake and tested cwnd packet drop halving" },
+      "dns-lab": { title: "DNS Walk & HTTP/2 Multiplexer", detail: "Compared cold Root->TLD DNS against Cache Hit & HTTP/2" },
+      "subnet-lab": { title: "IPv4 CIDR & Longest-Prefix Lab", detail: "Sliced subnet masks and probed router prefix precedence" },
+    },
+  },
+  physics: {
+    whyItMatters:
+      "Classical physics turns throwing balls, guitar harmonics, pan heat transfer, and power grids into clean everyday visual intuition before any heavy calculus.",
+    powers: ["Projectile Split", "180° Wave Null & Harmonics", "Fourier Heat & Carnot"],
+    featuredToy: {
+      label: "Launch Moon vs Earth",
+      tab: "projectile-lab",
+      demoId: "physics-projectile",
+      teaser: "Split constant vx from gravity vy and race Earth vs Moon vs air drag.",
+    },
+    rabbitHoles: [
+      {
+        title: "Launch Projectiles Across Earth, Moon & Drag",
+        why: "Compare horizontal cruise velocity vx vs falling vy with live ghost trails.",
+        tab: "projectile-lab",
+        demoId: "physics-projectile",
+      },
+      {
+        title: "Flatten Waves 180° Out of Phase & Count Nodes",
+        why: "Watch overlapping sine tones cancel out or lock into standing string harmonics.",
+        tab: "waves-lab",
+        demoId: "physics-waves",
+      },
+      {
+        title: "Race Copper vs Cast Iron & Check Carnot Ceiling",
+        why: "See Fourier conduction bars race live and watch Kelvin Carnot efficiency scale.",
+        tab: "thermo-lab",
+        demoId: "physics-thermo",
+      },
+    ],
+    sandboxLabels: {
+      "projectile-lab": { title: "Projectile & Gravity Worlds", detail: "Tested vx/vy independence across Earth, Moon, and air drag" },
+      "waves-lab": { title: "Wave Superposition & Harmonics", detail: "Created 180° silence, beat envelopes & standing string modes" },
+      "thermo-lab": { title: "1D Fourier Heat Race & Carnot", detail: "Compared Copper vs Cast Iron diffusion speed and Kelvin limits" },
+    },
+  },
+  algebra: {
+    whyItMatters:
+      "Turn symbolic equations into visual lines, fractions & log sliders—building the shared Tier 0 math engine powering Chemistry pH, Physics, Matrices & ML.",
+    powers: ["Line Intersections", "Powers & Logs", "Parabola Vertex (h, k)"],
+    featuredToy: {
+      label: "Intersect & Lock Lines",
+      tab: "balance-lab",
+      demoId: "algebra-balance",
+      teaser: "Snap two lines 90° perpendicular or lock them parallel with zero solutions.",
+    },
+    rabbitHoles: [
+      {
+        title: "Intersect Lines & Trigger Parallel Deadlocks",
+        why: "Watch slopes meet at 90°, lock parallel zero-solutions & jump straight to Matrices.",
+        tab: "balance-lab",
+        demoId: "algebra-balance",
+      },
+      {
+        title: "Fold Negative Powers & Flip Log10 Scale",
+        why: "See b⁻ⁿ invert into fractions cleanly and flatten 10⁶ jumps into pH steps.",
+        tab: "exp-log-lab",
+        demoId: "algebra-explog",
+      },
+    ],
+    sandboxLabels: {
+      "balance-lab": { title: "Lines & Systems Sandbox", detail: "Solved 2×2 line intersections and triggered parallel deadlocks" },
+      "exp-log-lab": { title: "Powers & Logarithms Sandbox", detail: "Compared linear vs Log10 scales across pH/decibel orders of magnitude" },
+      "parabola-lab": { title: "Parabola Vertex Explorer", detail: "Steered apex (h, k) and counted 2 -> 1 -> 0 real roots" },
+    },
+  },
+  calculus: {
+    whyItMatters:
+      "Replace rusty formula cramming with animated secant tangents, Riemann area slices & 2D contour gradients that make Physics and ML click immediately.",
+    powers: ["Tangent Limits", "Riemann Integrals", "2D Gradient Hills"],
+    featuredToy: {
+      label: "Shrink Secant -> Tangent",
+      tab: "slope-lab",
+      demoId: "calculus-slope",
+      teaser: "Pull Δx toward zero until the secant locks cleanly onto instantaneous f'(x).",
+    },
+    rabbitHoles: [
+      {
+        title: "Zoom Secants Into Instant Tangents",
+        why: "Watch Δy/Δx lock smoothly onto peak zero-slope velocity inside projectiles.",
+        tab: "slope-lab",
+        demoId: "calculus-slope",
+      },
+      {
+        title: "Step Down 2D Contour Loss Valleys",
+        why: "Compare uphill +∇f Gradient Ascent against ML Gradient Descent steps.",
+        tab: "gradient-lab",
+        demoId: "calculus-gradient",
+      },
+    ],
+    sandboxLabels: {
+      "slope-lab": { title: "Secant -> Tangent Derivative Lab", detail: "Shrank Δx cleanly into instantaneous slope f'(x)" },
+      "area-lab": { title: "Riemann Area Accumulator", detail: "Packed Left vs Midpoint slices toward exact definite integrals" },
+      "gradient-lab": { title: "2D Contour Gradient Lab", detail: "Walked perpendicular contour slopes across bowl and saddle valleys" },
+    },
+  },
+  systems: {
+    whyItMatters:
+      "Peek beneath Python & Blueprints to see Stack unwinding, Heap RAII pointers, 64B L1 cache lines, and why Garbage Collection hitches break 60fps games.",
+    powers: ["Stack vs Heap RAII", "64B Cache Lines", "60Hz Frame Pacing"],
+    featuredToy: {
+      label: "Catch Memory Leaks",
+      tab: "memory-lab",
+      demoId: "systems-memory",
+      teaser: "Allocate raw Heap vs Stack frames and stop leaks deterministically with RAII.",
+    },
+    rabbitHoles: [
+      {
+        title: "Trace Stack Unwinds vs Orphan Heap Leaks",
+        why: "See automatic Stack cleanup vs raw pointers and RAII unique_ptr ownership.",
+        tab: "memory-lab",
+        demoId: "systems-memory",
+      },
+      {
+        title: "Race L1 Cache Lines vs Linked-List Pointers",
+        why: "Watch sequential array traversal crush strided pointer chasing in RAM latency.",
+        tab: "cache-lab",
+        demoId: "systems-cache",
+      },
+    ],
+    sandboxLabels: {
+      "memory-lab": { title: "Stack vs Heap & RAII Lab", detail: "Traced LIFO stack frames, raw leaks & deterministic unique_ptr cleanup" },
+      "cache-lab": { title: "CPU Cache Locality Lab", detail: "Compared 64-byte sequential sweeps against random heap pointer stalls" },
+      "gc-lab": { title: "60Hz Frame Pacing & GC Lab", detail: "Simulated 16.6ms frame spikes across GC vs C++ object pooling" },
+    },
+  },
+  cellbio: {
+    whyItMatters:
+      "See how microscopic lipid membranes survive osmosis, how O₂ unlocks ~16× more ATP per glucose, and how Punnett allele draws turn into Biochemistry & Probability.",
+    powers: ["Bilayer Osmosis", "O₂ ATP Turbine", "Punnett Crosses"],
+    featuredToy: {
+      label: "Test Osmosis & Saline",
+      tab: "membrane-lab",
+      demoId: "cellbio-osmosis-burst",
+      teaser: "Watch pure H₂O swell cells violently vs safe isotonic 0.9% IV saline.",
+    },
+    rabbitHoles: [
+      {
+        title: "Watch Hypotonic Burst vs 0.9% IV Saline",
+        why: "See water chase salt across phospholipid bilayers under real particle collisions.",
+        tab: "membrane-lab",
+        demoId: "cellbio-osmosis-burst",
+      },
+      {
+        title: "Cut O₂ on the ATP Synthase Turbine",
+        why: "Watch ~32 ATP aerobic proton turbines drop to 2 ATP anaerobic fermentation.",
+        tab: "atp-lab",
+        demoId: "cellbio-atp-crash",
+      },
+      {
+        title: "Roll +100 Offspring on Aa × Aa Carriers",
+        why: "Compare single Punnett crosses against large-sample Mendelian frequencies.",
+        tab: "punnett-lab",
+        demoId: "cellbio-punnett-carrier",
+      },
+    ],
+    sandboxLabels: {
+      "membrane-lab": { title: "Membrane & Osmosis Chamber", detail: "Tested Hypotonic, Isotonic 0.30 M saline & Hypertonic crenation" },
+      "atp-lab": { title: "Mitochondrial ATP Turbine", detail: "Compared O₂ aerobic ~32 ATP yield against Complex IV hypoxia block" },
+      "punnett-lab": { title: "Punnett Cross & 100-Birth Sampler", detail: "Simulated diploid Mendelian ratios across AA/Aa/aa crosses" },
+    },
+  },
+  algorithms: {
+    whyItMatters:
+      "Turn algorithmic complexity from intimidating proofs into visual intuition: spot scaling curves early, trade tiny RAM for O(1) hashing, and collapse exponential trees with DP memoization.",
+    powers: ["Big-O Curves", "Binary Search & Hash", "DP Memoization Trees"],
+    featuredToy: {
+      label: "Race Big-O Curves",
+      tab: "bigo-lab",
+      demoId: "algo-bigo-wall",
+      teaser: "Sweep N up to 128 and watch O(2^n) explode past O(N log N).",
+    },
+    rabbitHoles: [
+      { title: "Hit the O(2ⁿ) Combinatorial Wall", why: "Flip Log10 axis view to see exponential vs log scaling clearly.", tab: "bigo-lab", demoId: "algo-bigo-wall" },
+      { title: "Prune Fibonacci Recursion Trees", why: "Flip Memo Cache ON to turn exponential branching linear.", tab: "dp-tree-lab", demoId: "algo-dp-memo" },
+    ],
+    sandboxLabels: {
+      "bigo-lab": { title: "Big-O Growth Race", detail: "Compared O(log N), O(N log N), O(N²), and O(2ⁿ) curves" },
+      "search-sort-lab": { title: "Binary Search & Hash Probes", detail: "Stepped exact midpoint halving against full linear scans" },
+      "dp-tree-lab": { title: "Recursion Tree & Memoizer", detail: "Collapsed overlapping Fibonacci subtrees via DP Memo Cache" },
+    },
+  },
+  economics: {
+    whyItMatters:
+      "See the invisible incentives driving prices, queues, human gaming (Goodhart's Law), multi-round cooperation, and why real wealth depends on outpacing inflation.",
+    powers: ["Supply & Shortages", "Tit-for-Tat Games", "Rule of 72 Real Yield"],
+    featuredToy: {
+      label: "Battle Tit-for-Tat",
+      tab: "gametheory-lab",
+      demoId: "econ-tit-for-tat",
+      teaser: "Watch repeated 20-round plays turn betrayal into mutual cooperation.",
+    },
+    rabbitHoles: [
+      { title: "Trigger Price-Ceiling Shortages", why: "Set a binding price cap and inspect Qd > Qs gaps live.", tab: "market-lab", demoId: "econ-market-ceiling" },
+      { title: "Run Prisoner's Dilemma Matchups", why: "Compare 1-round betrayal vs 20-round Tit-for-Tat reciprocity.", tab: "gametheory-lab", demoId: "econ-tit-for-tat" },
+    ],
+    sandboxLabels: {
+      "market-lab": { title: "Supply, Demand & Ceilings", detail: "Shifted shocks and triggered binding price-cap shortages" },
+      "gametheory-lab": { title: "Prisoner's Dilemma Arena", detail: "Simulated 1-shot vs 20-round Tit-for-Tat strategy tournaments" },
+      "compound-lab": { title: "Nominal vs Real Yield", detail: "Tracked inflation erosion vs Rule-of-72 doubling rates" },
+    },
+  },
+  rhetoric: {
+    whyItMatters:
+      "Separate persuasive steelman writing from bloated robotic filler—engineering strong claims, explicit warrants, active clarity trims, and lively human cadence feeding Inkwell Studio.",
+    powers: ["Toulmin Blueprints", "Active Clarity Cuts", "Human Burstiness Waves"],
+    featuredToy: {
+      label: "Cut Bloat >65%",
+      tab: "clarity-lab",
+      demoId: "rhetoric-cuts",
+      teaser: "Flip three surgical Zinsser passes and watch 46 bloated words shrink crisp.",
+    },
+    rabbitHoles: [
+      { title: "Build a 100/100 Steelman Blueprint", why: "Add Warrant + Steelman layers to upgrade weak assertions.", tab: "argument-lab", demoId: "rhetoric-blueprint" },
+      { title: "Trim Bureaucratic Bloat Live", why: "De-nominalize zombie nouns and strip hollow openers fast.", tab: "clarity-lab", demoId: "rhetoric-cuts" },
+    ],
+    sandboxLabels: {
+      "argument-lab": { title: "Argument & Steelman Builder", detail: "Assembled Claim, Evidence, Warrant & Steelman structure" },
+      "clarity-lab": { title: "Zinsser Clarity Trimmer", detail: "Applied active-verb & zombie-noun trim passes (>65% cut)" },
+      "rhythm-lab": { title: "Burstiness Rhythm Canvas", detail: "Contrasted flat robotic metronome prose with human waves" },
+    },
+  },
+  cogpsych: {
+    whyItMatters:
+      "Learn how your own brain chunks 4-slot memories, why CogWorks relies on SM-2 spaced recall instead of cramming, and how framing & anchors silently bend judgment.",
+    powers: ["4-Slot Chunking", "SM-2 Forgetting Curve", "Loss & Anchor Traps"],
+    featuredToy: {
+      label: "Compare Cram vs SM-2",
+      tab: "forgetting-lab",
+      demoId: "cogpsych-forgetting",
+      teaser: "See how 4 brief SM-2 reviews preserve >80% recall at Day 30.",
+    },
+    rabbitHoles: [
+      { title: "Outsmart Ebbinghaus Forgetting", why: "Compare 1-night cramming crashes vs expanding SM-2 intervals.", tab: "forgetting-lab", demoId: "cogpsych-forgetting" },
+      { title: "Compress 12 Digits Into 3 Chunks", why: "See semantic chunking + multitasking switch-costs inside 4 slots.", tab: "chunking-lab", demoId: "cogpsych-chunking" },
+    ],
+    sandboxLabels: {
+      "forgetting-lab": { title: "Forgetting Curve vs SM-2", detail: "Plotted exponential decay against expanding CogWorks reviews" },
+      "chunking-lab": { title: "Working Memory Chunk Lab", detail: "Tested 4±1 slot saturation and notification residue costs" },
+      "bias-lab": { title: "Prospect & Anchor Arena", detail: "Triggered high-anchor bids and Gain vs Loss risk inversions" },
+    },
+  },
+  logic: {
+    whyItMatters:
+      "Sharpen structured thinking against subtle everyday illusions: converse fallacies, Causal DAG collider bias, Simpson subgroup reversals, and overconfident forecasts.",
+    powers: ["Truth & Contrapositives", "Causal DAG Colliders", "Simpson's Paradox"],
+    featuredToy: {
+      label: "Flip Simpson's Paradox",
+      tab: "simpson-lab",
+      demoId: "logic-simpson-flip",
+      teaser: "Watch Treatment B beat A everywhere yet trail the pooled average.",
+    },
+    rabbitHoles: [
+      { title: "Trigger Collider Selection Bias", why: "Condition on middle node Z and watch clean independent traits tangle!", tab: "causal-lab", demoId: "logic-causal-collider" },
+      { title: "Invert Winners via Case Weights", why: "Slide Mild vs Severe shares to trigger Simpson's Paradox live.", tab: "simpson-lab", demoId: "logic-simpson-flip" },
+    ],
+    sandboxLabels: {
+      "truth-lab": { title: "Truth Table & Contrapositive", detail: "Verified P->Q ≡ ~Q->~P vs Converse traps & De Morgan" },
+      "simpson-lab": { title: "Simpson's Paradox Lab", detail: "Tested how unequal subgroup severity weights invert pooled totals" },
+      "causal-lab": { title: "Causal DAG Fork/Collider", detail: "Compared confounder control against Berkson collider bias" },
+    },
+  },
+  music: {
+    whyItMatters:
+      "Unlock why identical A4 pitches sound radically different across instruments, why pianos gently detune Major 3rds, and why Euclidean math drives world grooves.",
+    powers: ["Overtones & WebAudio Synth", "Just vs 12-TET Beats", "Euclidean Polyrhythms"],
+    featuredToy: { label: "Sculpt Overtone Timbre", tab: "wave-lab", demoId: "music-harmonics", teaser: "Mix 8 harmonic partials and hear flute, clarinet & violin tone colors live." },
+    rabbitHoles: [
+      { title: "Hear Clarinet vs Sawtooth Overtones", why: "Suppress even partials to reveal hollow cylindrical resonance.", tab: "wave-lab", demoId: "music-harmonics" },
+      { title: "Spin Cuban Tresillo E(3,8)", why: "Watch Bjorklund remainder division turn GCD into groove.", tab: "rhythm-lab", demoId: "music-harmonics" },
+    ],
+    sandboxLabels: {
+      "wave-lab": { title: "Harmonic Overtone Synth", detail: "Mixed 8 partials and heard composite acoustic timbres" },
+      "chord-lab": { title: "Just vs 12-TET Tuning Lab", detail: "Measured pure 5:4 vs equal-tempered acoustic beating" },
+      "rhythm-lab": { title: "Euclidean Rhythm Wheel", detail: "Spun dual-ring polyrhythms across Tresillo & 3:4 cycles" },
+    },
+  },
+  astro: {
+    whyItMatters:
+      "Measure unseen worlds from 0.01% light dips, see why heavy blue supergiants explode in millions of years, and watch clocks slow near event horizons.",
+    powers: ["Kepler Equal-Area Orbits", "H-R Mass-Lifetime", "Redshift & Black Holes"],
+    featuredToy: { label: "Launch Comet Slingshot", tab: "orbit-lab", demoId: "astro-orbit", teaser: "Stretch orbital eccentricity and trace angular momentum whips past the Sun." },
+    rabbitHoles: [
+      { title: "Watch Perihelion Slingshots", why: "Boost eccentricity to e = 0.70 and compare perihelion vs aphelion speed.", tab: "orbit-lab", demoId: "astro-orbit" },
+      { title: "Approach a Black Hole Horizon", why: "Hover near 1.08 Rs to watch distant clocks outpace local proper time.", tab: "cosmos-lab", demoId: "astro-orbit" },
+    ],
+    sandboxLabels: {
+      "orbit-lab": { title: "Kepler Orbit Simulator", detail: "Animated eccentric ellipses and equal-area sweeps" },
+      "star-lab": { title: "H-R Stellar Mass Forge", detail: "Explored M^3.5 burn rates, Wien color & stellar remnants" },
+      "cosmos-lab": { title: "Redshift & Horizon Lab", detail: "Shifted H-alpha lines and measured Schwarzschild time dilation" },
+    },
+  },
+  geopolitics: {
+    whyItMatters:
+      "Decode why history repeats around narrow waterways, why over-extended empires hit fiscal cliffs, and how crisis hotlines defuse security dilemmas.",
+    powers: ["Maritime Chokepoints", "Imperial Overstretch", "Deterrence & Off-Ramps"],
+    featuredToy: { label: "Close Suez & Malacca Live", tab: "trade-lab", demoId: "geopolitics-chokepoints", teaser: "Toggle world straits and watch shipping detours and resilience scores shift." },
+    rabbitHoles: [
+      { title: "Close Suez Canal (+14d Detour)", why: "Trace why 20 miles of blocked water ripples across global supply chains.", tab: "trade-lab", demoId: "geopolitics-chokepoints" },
+      { title: "Contrast 1914 vs 1962 Crises", why: "See how hotlines and redlines steer rivals away from escalation spirals.", tab: "deterrence-lab", demoId: "geopolitics-chokepoints" },
+    ],
+    sandboxLabels: {
+      "trade-lab": { title: "Maritime Chokepoints Lab", detail: "Simulated Suez, Malacca & Hormuz reroutes and freight spikes" },
+      "empire-lab": { title: "Imperial Overstretch Curve", detail: "Plotted diminishing revenue vs superlinear frontier logistics" },
+      "deterrence-lab": { title: "Security Dilemma Analyzer", detail: "Compared 1914 chain-ganging against 1962 backchannels" },
+    },
+  },
+};
+
+export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
+  // Organic Chemistry
+  "u1-structure": {
+    spark: "Why vinegar (acetic acid) beats rubbing alcohol by 10 trillion times in acidity.",
+    why: "Resonance spreads negative charge across two oxygens like shock absorbers.",
+  },
+  "u2-stereo": {
+    spark: "Why spearmint and caraway have the exact same atoms—just mirror-flipped.",
+    why: "Your nose receptors are chiral gloves that tell left-handed carvone from right.",
+  },
+  "u3-subst-elim": {
+    spark: "One tweak of heat or solvent flips a molecule from clean swap to double-bond elimination.",
+    why: "Understanding backside trajectories beats memorizing dozens of reaction tables.",
+  },
+  "u4-alkenes": {
+    spark: "Why flat double bonds behave like generous electron springs ready to snap open.",
+    why: "Markovnikov selectivity falls naturally out of where positive charge feels safest.",
+  },
+  "u5-carbonyls": {
+    spark: "How C=O bonds build everything from aspirin and plastics to brain neurotransmitters.",
+    why: "Nature runs almost all complex carbon-skeleton construction through enolates.",
+  },
+  "u6-aromatic-spec": {
+    spark: "How chemists weigh and fingerprint invisible molecules using light and magnetic spin.",
+    why: "Every peak on an IR or NMR chart is a direct structural clue you can decode.",
+  },
+
+  // Quantum Mechanics
+  "q1-wavefunctions": {
+    spark: "Why electrons in atoms can only stand on certain rungs—just like guitar harmonics.",
+    why: "Boundary walls force smooth waves to fit whole numbers of half-wavelengths.",
+  },
+  "q2-schrodinger": {
+    spark: "How the flash chip in your phone uses particles teleporting through solid barriers.",
+    why: "Quantum waves decay exponentially inside walls instead of hitting zero immediately.",
+  },
+  "q3-operators": {
+    spark: "Why sharpening a particle's position automatically blurs its speed—even with perfect tools.",
+    why: "Narrow pulses literally require many frequencies added together.",
+  },
+  "q4-spin-bloch": {
+    spark: "Why a single qubit holds a 3D compass needle instead of a flat 0-or-1 coin flip.",
+    why: "Phase angles around the equator unlock interference that bits can never express.",
+  },
+  "q5-circuits": {
+    spark: "How Hadamard gates make wrong answers cancel each other out while right answers double.",
+    why: "Quantum algorithms sculpt probability amplitudes rather than brute-forcing guesses.",
+  },
+  "q6-entanglement": {
+    spark: "How two entangled qubits share more certainty together than either one has alone.",
+    why: "Measuring half of a maximally entangled Bell pair looks pure randomness locally.",
+  },
+
+  // Cybersecurity
+  "c1-cia-threat": {
+    spark: "Think like a lockpicker for 5 minutes to spot the unlocked side door in any system.",
+    why: "Security breaks at handoffs between components, not inside fancy algorithms.",
+  },
+  "c2-network-tls": {
+    spark: "How two strangers on coffee-shop Wi-Fi agree on a secret key in one round trip.",
+    why: "Ephemeral ECDHE ensures leaked server keys later can't unlock today's traffic.",
+  },
+  "c3-crypto": {
+    spark: "Why a tiny bug in a login cookie (`alg: none`) lets anyone claim to be Admin.",
+    why: "Signing payloads without pinning the allowed algorithm lets attackers pick 'no signature'.",
+  },
+  "c4-owasp": {
+    spark: "Why gluing user input into a database string is still the #1 million-dollar mistake.",
+    why: "Parameterized queries keep data strictly separated from SQL instructions.",
+  },
+  "c5-iam-cloud": {
+    spark: "Why a single leaked API token in Git history can expose an entire cloud account in seconds.",
+    why: "Least-privilege roles and short-lived credentials shrink blast radius dramatically.",
+  },
+  "c6-soc-attack": {
+    spark: "How security analysts spot a quiet intruder inside thousands of normal server logs.",
+    why: "Connecting base64 payloads, odd child processes, and beacons reveals the story.",
+  },
+
+  // ML & Deep Learning Foundations
+  "ml-u1": {
+    spark: "Why plain gradient descent bounces back and forth in narrow canyon valleys like a pinball.",
+    why: "Momentum and AdamW smooth cross-canyon jitter while accelerating downhill.",
+  },
+  "ml-u2": {
+    spark: "Why stacking 14 sigmoid layers starves early layers of signal until training freezes.",
+    why: "Each sigmoid derivative shrinks the gradient below 0.25 until ReLU/ResNets rescue it.",
+  },
+  "ml-u3": {
+    spark: "Why chasing 99.9% training accuracy often produces the worst real-world predictions.",
+    why: "Memorizing random noise fails on fresh data; Ridge pulls wild weights back to sanity.",
+  },
+  "ml-u4": {
+    spark: "Why crooked boosted trees crush deep neural nets on everyday spreadsheet tables.",
+    why: "Each new small tree specifically patches the mistakes left behind by earlier trees.",
+  },
+  "ml-u5": {
+    spark: "The two-line highway trick (ResNets + LayerNorm) that unlocked 100+ layer networks.",
+    why: "Skip connections give gradients an express lane straight back to the input.",
+  },
+  "ml-u6": {
+    spark: "How models organize 'king, queen, Paris, France' into geometric compass directions.",
+    why: "Contrastive training pulls matching meanings together and pushes unrelated ones apart.",
+  },
+
+  // Transformers & LLMs
+  "llm-u1": {
+    spark: "Why an LLM can struggle to count the 'r's in strawberry—it never sees single letters.",
+    why: "Subword tokenizers chop text into frequent chunks before the model ever reads it.",
+  },
+  "llm-u2": {
+    spark: "How turning words into 4,096-number arrows turns grammar and analogies into geometry.",
+    why: "Similar contexts pull vectors into shared neighborhoods via cosine angle.",
+  },
+  "llm-u3": {
+    spark: "How a word like 'bank' checks nearby 'river' vs 'deposit' in a single parallel step.",
+    why: "Queries ask what context is needed; Keys advertise what each token offers.",
+  },
+  "llm-u4": {
+    spark: "Why your chat window slows down on giant threads—it's carrying every past Key & Value.",
+    why: "The KV cache trades GPU VRAM to avoid recomputing earlier tokens every word.",
+  },
+  "llm-u5": {
+    spark: "What temperature and Top-P actually do to turn cautious math into creative prose.",
+    why: "Low temperature spikes the safest token; Top-P trims out absurd long-tail guesses.",
+  },
+  "llm-u6": {
+    spark: "How compressing 16-bit weights down to 4 bits squeezes a 70B brain onto a home GPU.",
+    why: "Careful quantization preserves most signal while slashing memory bandwidth by 4x.",
+  },
+
+  // Agentic AI, RAG & Evals
+  "ag-u1": {
+    spark: "How JSON schemas turn free-form poetry into dependable buttons and API calls.",
+    why: "Strict output contracts catch malformed responses before downstream code sees them.",
+  },
+  "ag-u2": {
+    spark: "Why pure vector search misses exact SKU codes—and how old-school keyword search saves it.",
+    why: "Reciprocal Rank Fusion rewards chunks that rank well across both search styles.",
+  },
+  "ag-u3": {
+    spark: "Why stuffing 50 pages into an LLM prompt makes it forget facts buried in the middle.",
+    why: "Clean, high-signal context beats giant noisy dumps for both speed and accuracy.",
+  },
+  "ag-u4": {
+    spark: "How a polite retry loop without a circuit breaker can burn thousands of tokens in a minute.",
+    why: "Step budgets, deduplication, and explicit stop conditions keep agents bounded.",
+  },
+  "ag-u5": {
+    spark: "Why an LLM grader often prefers longer answers even when they say nothing new.",
+    why: "Pairwise rubrics and randomized ordering expose verbosity bias before shipping.",
+  },
+  "ag-u6": {
+    spark: "How invisible text inside a webpage can hijack a browsing agent's next tool call.",
+    why: "Untrusted fetched content must never be given the same authority as system rules.",
+  },
+
+  // General & Physical Chemistry
+  "gc-u1": {
+    spark: "Why atoms grow smaller as you march left-to-right across the Periodic Table—even though they get heavier.",
+    why: "Extra protons tighten nuclear pull on the same electron shell.",
+  },
+  "gc-u2": {
+    spark: "Why H₂O is a sticky magnet while heavier CO₂ floats away as a nonpolar gas at −78°C.",
+    why: "Two invisible lone pairs bend water to 104.5° so its bond dipoles add instead of canceling.",
+  },
+  "gc-u3": {
+    spark: "How just knowing mass lets chemists count exact trillions-of-trillions of molecules before mixing a single drop.",
+    why: "Limiting reactants stop a reaction the instant the scarcest ingredient runs out.",
+  },
+  "gc-u4": {
+    spark: "Why dry ice turns straight from solid to fog—and how supercritical CO₂ strips caffeine cleanly from coffee beans.",
+    why: "Phase depends on pressure and temperature together, not temperature alone.",
+  },
+  "gc-u5": {
+    spark: "How pushing pressure to 200 atm forces reluctant nitrogen gas to synthesize fertilizer ammonia.",
+    why: "Le Chatelier shifts gas equilibria toward whichever side occupies less crowding.",
+  },
+  "gc-u6": {
+    spark: "Why equal weak acid and conjugate base lock pH into a nearly flat plateau when strong base drips in.",
+    why: "At half-equivalence [HA] = [A⁻], buffering peaks cleanly right at pH = pKa.",
+  },
+
+  // Biochemistry & Molecular Medicine
+  "bc-u1": {
+    spark: "How a ribbon of just 20 amino-acid letters folds itself automatically into a microscopic enzyme machine.",
+    why: "Water pushes greasy side chains inward while surface charges hug water and bind targets.",
+  },
+  "bc-u2": {
+    spark: "How ibuprofen slows an enzyme without ruining its ceiling Vmax—while allosteric drugs cap Vmax permanently.",
+    why: "Kinetic curves immediately reveal whether a drug competes at the active pocket or jams a side switch.",
+  },
+  "bc-u3": {
+    spark: "How flipping a single A to T in human DNA turns supple blood cells into rigid sickles.",
+    why: "Swapping one polar glutamate for hydrophobic valine triggers hemoglobin fibers to clump.",
+  },
+  "bc-u4": {
+    spark: "How cells pay for uphill molecule-building reactions without using steam-engine heat.",
+    why: "ATP transfers energized phosphate groups directly onto substrates to make impossible steps downhill.",
+  },
+  "bc-u5": {
+    spark: "Why hormones can whisper to the outside of a cell and spark millions of responses inside.",
+    why: "7-transmembrane GPCRs amplify single docked ligands through cyclic-AMP cascades.",
+  },
+  "bc-u6": {
+    spark: "Why caffeine breezes into your brain in minutes while pure dopamine pills stop dead at the blood–brain wall.",
+    why: "Compact low-TPSA drugs cross lipids passively; polar molecules need an active ferry like L-DOPA.",
+  },
+
+  // Kitchen & Flavor Chemistry
+  "cu-u1": {
+    spark: "Why a heavy dry cast-iron pan builds deep brown crust before steaming the steak gray.",
+    why: "Surface moisture pins temperature at 100°C until evaporated—stealing precious searing time.",
+  },
+  "cu-u2": {
+    spark: "Why adding a pinch of baking soda makes onions brown twice as fast—and why pretzels turn mahogany.",
+    why: "Alkaline pH strips extra protons off amino acids so they attack sugars eagerly above 140°C.",
+  },
+  "cu-u3": {
+    spark: "How two liquids—water and oil—turn into thick scoopable mayonnaise without cooking a single starch.",
+    why: "Tadpole-shaped lecithin wraps millions of microscopic oil droplets so tightly they can barely slide past.",
+  },
+  "cu-u4": {
+    spark: "Why steak turns rubbery past 65°C, yet tough beef chuck turns spoon-tender at 85°C.",
+    why: "Fast heat squeezes delicate muscle fibers, whereas slow moist heat unwinds tough collagen into silky gelatin.",
+  },
+  "cu-u5": {
+    spark: "Why ice water spreads chili fire around your mouth while a sip of whole milk brings instant relief.",
+    why: "Greasy capsaicin ignores water completely and dissolves readily into milk fats and casein.",
+  },
+  "cu-u6": {
+    spark: "Why salting meat the night before keeps juices locked inside—and why 2% salt preserves crunchy pickles.",
+    why: "Osmotic brine uncoils surface myosin to hold water while lactic bacteria drop pH safely below spoilage limits.",
+  },
+  // Game Design & UE5 Gameplay
+  "gd1-feel": {
+    spark: "Why games secretly let you jump *after* walking off a cliff—and why players call it 'tight controls' instead of cheating.",
+    why: "Coyote Time + Jump Buffering align physics boundaries with human visual perception.",
+  },
+  "gd2-juice": {
+    spark: "How pausing characters for just 60 milliseconds on hit makes plastic swings feel like thunderous greatswords.",
+    why: "Hitstop, squared trauma shake, and squash-stretch sell impact energy instantly.",
+  },
+  "gd3-loops": {
+    spark: "How great games hide 5-second combat thrills inside 10-minute quests inside 50-hour progression arcs.",
+    why: "Sawtooth intensity peaks & calm recovery valleys sustain Flow without fatigue.",
+  },
+  "gd4-combat-gas": {
+    spark: "Why stacking four '+40%' damage perks multiplicatively accidentally lets players melt bosses in 0.8 seconds.",
+    why: "Additive GAS buckets and asymptotic armor keep combat balanced across builds.",
+  },
+  "gd5-economy": {
+    spark: "Why a 'fair' 5% boss drop still leaves 1 in 200 players empty-handed past 100 clears without Pity.",
+    why: "Soft & Hard Pity caps cruel tail variance while keeping early lucky drops exciting.",
+  },
+  "gd6-narrative": {
+    spark: "How Dead Space hid the entire health bar on Isaac's spine—and why UE5 GameplayTags beat boolean soup.",
+    why: "Diegetic cues and tag hierarchies simplify both immersion and multiplayer combat logic.",
+  },
+  // Game Engineering & UE5 Systems
+  "ge1-math": {
+    spark: "How a single cosine multiplication tells a stealth guard instantly if you stepped inside its 70-degree sight cone.",
+    why: "Dot products, cross normals, and SLERP quaternions power every 3D camera, cone & rig.",
+  },
+  "ge2-loop-physics": {
+    spark: "Why unlocking framerate to 240Hz without a fixed physics accumulator makes bullets tunnel straight through walls.",
+    why: "Accumulator sub-steps + swept raycasts yield identical physics on every monitor.",
+  },
+  "ge3-ai": {
+    spark: "Why BFS blindly wades through 4x-slow mud swamps while A* bends gracefully around them in half the node checks.",
+    why: "Admissible heuristics plus EQS spatial scoring give AI fast, believable movement.",
+  },
+  "ge4-procgen": {
+    spark: "How a single 4-digit seed expands into millions of reproducible caves, dungeons, and mountain biomes.",
+    why: "Deterministic Cellular Automata, BSP trees & FBM noise anchor UE5 PCG worlds cleanly.",
+  },
+  "ge5-ue5-arch": {
+    spark: "Why spawning 60 bullets/second freezes frames—and how pre-allocated Object Pools keep 120fps glass-smooth.",
+    why: "Separating C++ hot paths, pooling, and Event Dispatchers keeps Tick budgets clean.",
+  },
+  "ge6-netcode": {
+    spark: "How online shooters feel instantaneous at 160ms ping while catching shots you landed cleanly on your screen.",
+    why: "Client Prediction, Server Reconciliation, and Lag-Comp Hitbox Rewind beat network latency.",
+  },
+  // Foundations: Linear Algebra
+  "la1-vectors": {
+    spark: "Reading coordinates `(3, 2)` as a recipe stretching `î` and `ĵ` across space.",
+    why: "Basis combinations explain spans, rank, and independence in one mental image.",
+  },
+  "la2-warps": {
+    spark: "Reading the columns of a 2x2 matrix literally tells you where space bends without rote arithmetic.",
+    why: "Rotations, shears, and quantum Hadamard gates are instantly visual.",
+  },
+  "la3-det": {
+    spark: "Determinant zero means 2D area squashed completely onto a flat 1D line permanently.",
+    why: "Signed area explains negative mirror flips and non-invertible matrices cleanly.",
+  },
+  "la4-dot": {
+    spark: "One scalar formula drives 3D lighting, UE5 guard sight cones, and RAG vector similarity.",
+    why: "Cosine alignment compares direction without length distortion.",
+  },
+  "la5-eigen": {
+    spark: "Spin or shear every grid arrow—only rare eigenvectors refuse to leave their own span line.",
+    why: "Invariant axes turn huge matrix powers and stability analysis into simple scalars.",
+  },
+  "la6-svd": {
+    spark: "Rotate → stretch → rotate again compresses gigabytes of messy data & powers LoRA adapters.",
+    why: "PCA/SVD aligns perpendicular axes straight along maximum signal variance.",
+  },
+  // Foundations: ProbStats
+  "ps1-spaces": {
+    spark: "Just 23 people share >50% birthday collision odds while fair coins forget 6-streak runs immediately.",
+    why: "Counting N(N-1)/2 pairs beats human gut instincts about randomness.",
+  },
+  "ps2-bayes": {
+    spark: "Why a 95%-accurate test on a 1% condition rings false alarms 84% of the time.",
+    why: "Picturing 1,000 icons prevents base-rate neglect in security and medicine.",
+  },
+  "ps3-ev": {
+    spark: "Averaging $20 wins and 5% jackpots hides brutal Geometric wait tails.",
+    why: "Pair Expected Value with tail checks before trusting headline probabilities.",
+  },
+  "ps4-variance": {
+    spark: "Why 120ms average latency hides 1-second outages affecting 10% of users.",
+    why: "Spot skewed tails and bimodal averages before shipping blind summaries.",
+  },
+  "ps5-clt": {
+    spark: "Average 30 weird skewed draws and a smooth Normal bell curve appears automatically.",
+    why: "Standard Error `σ/√N` governs polls, A/B tests, and confidence precision.",
+  },
+  "ps6-montecarlo": {
+    spark: "Estimate π cleanly just by counting random darts landing inside a quarter circle.",
+    why: "Law of Large Numbers turns intractable stochastic math into repeatable experiments.",
+  },
+  // Foundations: Networking
+  "nw1-layers": {
+    spark: "At every router hop Ethernet MAC wraps swap while IP aims straight end-to-end.",
+    why: "Encapsulation lets apps ignore fiber, Wi-Fi, and local hardware changes.",
+  },
+  "nw2-cidr": {
+    spark: "How `/26` slices one network into 4 blocks of 62 usable machines while NAT shares RFC1918 space.",
+    why: "Binary bit boundaries remove all mystery from IPv4 netmasks.",
+  },
+  "nw3-routing": {
+    spark: "Routers ignore row order and strictly pick the Longest-Prefix Match every time.",
+    why: "Specific `/24` overrides carve cleanly inside broad `/16` and `0.0.0.0/0` trunks.",
+  },
+  "nw4-tcp": {
+    spark: "Why dropping a single packet cuts TCP speed in half immediately while climbing linearly afterward.",
+    why: "AIMD sawtooth fairness and RTT tax explain TCP vs UDP choices in apps & games.",
+  },
+  "nw5-dns": {
+    spark: "Why lowering DNS TTL before migrating IPs saves you from half-day outages.",
+    why: "Root -> TLD -> Authoritative delegation scales billions of names via caching.",
+  },
+  "nw6-http": {
+    spark: "How HTTP/2 streams and HTTP/3 QUIC stop slow JSON calls from blocking urgent stylesheets.",
+    why: "Multiplexing and TLS 1.3 cut round-trip tax cleanly across mobile and AI apps.",
+  },
+  // Classical Physics & Thermodynamics
+  "phys1-kinematics": {
+    spark: "Drop a bullet vs fire it sideways horizontally—both hit level dirt at the exact same instant.",
+    why: "Horizontal inertia and downward gravity pull live on perpendicular axes without interfering.",
+  },
+  "phys2-newton": {
+    spark: "Why a tiny bike and a 20-ton truck hit each other with strictly equal Newton force.",
+    why: "Unequal acceleration (a = F/m) comes from dividing equal interaction force by unequal mass.",
+  },
+  "phys3-energy": {
+    spark: "Double your highway speed and braking distance jumps 4×, not 2×.",
+    why: "Kinetic energy ½mv² grows with speed squared while momentum mv scales linearly.",
+  },
+  "phys4-waves": {
+    spark: "How noise-canceling headphones turn loud cabin drone into quietness using flipped sound waves.",
+    why: "Linear superposition adds +A and −A cleanly to zero—and confined harmonics seed quantum orbits.",
+  },
+  "phys5-thermo": {
+    spark: "Why room-temperature steel feels freezing next to room-temperature wood.",
+    why: "Conductivity k controls heat flow speed dq/dt while Carnot Kelvin ratios cap engine work.",
+  },
+  "phys6-em": {
+    spark: "Stepping power-line voltage up 100× cuts wire heating waste I²R by 10,000×.",
+    why: "Faraday rotating generators feed high-elevation voltage hills cleanly across long grids.",
+  },
+  // Visual Algebra, Ratios & Logarithms
+  "alg1-ratios": {
+    spark: "Why gaining +25% on a stock and losing −25% never puts you back at break-even.",
+    why: "Percentages multiply rather than subtract (`1.25 × 0.75 = 0.9375`), making factor reversal essential.",
+  },
+  "alg2-lines": {
+    spark: "Flipping a fraction upside-down and negating it spins any line strictly 90° perpendicular.",
+    why: "Reciprocal negative slopes `m₁ · m₂ = −1` underpin normals in graphics and linear boundaries.",
+  },
+  "alg3-systems": {
+    spark: "Two parallel slopes create a system that has ZERO intersections anywhere—unless they overlap identically.",
+    why: "Parallel deadlocks correspond directly to singular zero-determinant (`det = 0`) matrices.",
+  },
+  "alg4-exponents": {
+    spark: "Why `x⁰` equals `1` cleanly instead of `0`, and negative exponents divide instead of turning negative.",
+    why: "Reducing an exponent by 1 always divides by base `b`, making fractions and roots natural.",
+  },
+  "alg5-logs": {
+    spark: "Every single 1-step bump on the acid `pH` scale actually multiplies proton crowding by 10×.",
+    why: "Logarithms report exponents linearly so massive `10⁶×` dynamic ranges fit one slider.",
+  },
+  "alg6-quadratics": {
+    spark: "Moving `(h, k)` inside `a(x − h)² + k` lets you park a curve's turning peak anywhere instantly.",
+    why: "Vertex form reveals projectile apexes and real vs imaginary root thresholds visually.",
+  },
+  // Visual Calculus & Change
+  "calc1-limits": {
+    spark: "Even a sharp bend looks cleanly straight the closer you zoom into one single point.",
+    why: "Shrinking secant span `Δx -> 0` defines instantaneous velocity and smooth derivative tangents.",
+  },
+  "calc2-derivatives": {
+    spark: "Every turning peak or bottom valley marks a flat spot where tangent slope `f'(x)` crosses zero.",
+    why: "Setting `f'(x) = 0` locates max projectile heights and minimal optimization loss!",
+  },
+  "calc3-chain": {
+    spark: "Pedaling gears multiply speeds across linkages just like Chain Rule derivatives.",
+    why: "Multiplying local step ratios backpropagates errors cleanly through deep neural layers.",
+  },
+  "calc4-integrals": {
+    spark: "Packing skinny rectangles under a speed curve recovers the exact distance traveled.",
+    why: "Riemann sums convert continuous area and mechanical work into convergent sums.",
+  },
+  "calc5-ftc": {
+    spark: "Differentiating an accumulating area function simply hands back the curve's current height!",
+    why: "Derivatives and integrals act as symmetric inverse operations across physics & probability.",
+  },
+  "calc6-multivar": {
+    spark: "Standing on any hillside, the Gradient vector `∇f` always points straight UPHILL perpendicular to level trails.",
+    why: "Reversing gradient direction (`−η∇f`) drives Gradient Descent across AI training.",
+  },
+  // Systems, Memory & C++ Architecture
+  "sys1-stack-heap": {
+    spark: "Stack frames auto-vanish the microsecond a function returns—while unfreed Heap pointers linger as leaks.",
+    why: "Connecting Stack vs Heap lifetimes prevents memory leaks and dangling Use-After-Free traps.",
+  },
+  "sys2-pointers": {
+    spark: "Why `unique_ptr` gives C++ automatic leak-proof Heap cleanup with zero Garbage Collector stalls.",
+    why: "RAII ties ownership deterministically to variable scopes instead of background collector sweeps.",
+  },
+  "sys3-cache": {
+    spark: "Stepping through adjacent array bytes runs dramatically faster than chasing identical item counts along linked lists.",
+    why: "64-byte L1 cache lines reward spatial locality over pointer-chasing RAM hops.",
+  },
+  "sys4-aos-soa": {
+    spark: "Storing `[xxxx...], [yyyy...]` instead of `[xyz, xyz...]` lets SIMD and caches blaze through particle loops.",
+    why: "Struct-of-Arrays layouts cut wasted cache bandwidth across game engines and GPU kernels.",
+  },
+  "sys5-gc-pacing": {
+    spark: "A 60fps game gets just `16.6ms` total per frame—one Garbage Collector pause blows the budget.",
+    why: "Frame budgets explain object pooling and deterministic C++ patterns in Unreal Engine.",
+  },
+  "sys6-concurrency": {
+    spark: "Why two CPU cores incrementing the same plain counter simultaneously silently drop updates.",
+    why: "Atomics and mutexes order interleaved writes cleanly against subtle multi-thread data races.",
+  },
+  // Cell Biology & Genetics
+  "bio1-organelles": {
+    spark: "Cells pack digestive acid inside Lysosomes right beside fragile DNA without dissolving themselves.",
+    why: "Membrane compartments let incompatible metabolic chemistry run safely side by side.",
+  },
+  "bio2-membranes": {
+    spark: "Why pure distilled water in an IV ruptures blood cells while `0.9%` saline protects them.",
+    why: "Water moves osmotically across bilayers toward higher solute concentration (`Hypo -> Hyper`).",
+  },
+  "bio3-atp": {
+    spark: "Breathing Oxygen spins a literal molecular proton turbine yielding `~32 ATP` vs `2 ATP` in sprints.",
+    why: "O₂ pulls electrons down mitochondria chains, powering H⁺ gradients that spin ATP Synthase.",
+  },
+  "bio4-dna": {
+    spark: "Knowing just `30% A` inside double-stranded DNA lets you deduce exact `%T`, `%G`, and `%C` instantly.",
+    why: "Mirrored `A=T` / `G≡C` strands let cells build semi-conservative copies and proofread damage.",
+  },
+  "bio5-expression": {
+    spark: "Why skin cells stay silent on Insulin despite holding the exact same DNA sequence as your pancreas.",
+    why: "Selective chromatin access and mRNA photocopies express tailored proteins per tissue.",
+  },
+  "bio6-genetics": {
+    spark: "Why having three dominant-trait kids never guarantees the fourth hits the `25%` recessive odds.",
+    why: "Each conception draws an independent Mendelian Punnett coin flip with zero family memory.",
+  },
+  // Algorithms & Data Structures
+  "algo1-bigo": { spark: "Buying a 2× faster CPU only lets `O(2ⁿ)` solve ONE more item (`n -> n+1`), while better algorithms unlock 10,000×!", why: "Asymptotic exponent order dominates constant factors completely at real scale." },
+  "algo2-hashing": { spark: "Trading tiny `O(N)` RAM for a Hash Set collapses billion-pair birthday searches straight down to instant single passes.", why: "Hash dispatch computes exact bucket locations in `O(1)` average steps." },
+  "algo3-twoptr": { spark: "Guessing any number in 1,000,000,000 sorted entries takes at most 30 yes/no halves.", why: "Monotonic halving shrinks search space by 2× every check." },
+  "algo4-sorting": { spark: "No pairwise comparison sort can ever outrun `O(N log N)` decision-tree limits cleanly.", why: "Merge/Quick sorts organize `N` items in balanced `log2 N` tree depths." },
+  "algo5-graphs": { spark: "CogWorks' own 26-subject prerequisite map is literally a Directed Acyclic Graph (DAG) preventing circular loops!", why: "Queues (`BFS`) guarantee fewest hops while Stacks (`DFS`) explore DAG dependencies cleanly." },
+  "algo6-dp": { spark: "Caching repeated `fib(k)` calls drops 2.6 million recursive steps down to 59 steps immediately!", why: "Dynamic Programming = Recursion + Memo Cache over overlapping subproblems." },
+  // Economics & Game Theory
+  "econ1-scarcity": { spark: "Even a free concert ticket still costs the highest-value opportunity you gave up sitting there cleanly.", why: "Rational choices weigh forward marginal tradeoffs—never past sunk cash." },
+  "econ2-markets": { spark: "Locking apartment or hurricane prices below equilibrium guarantees queues and bare shelves cleanly.", why: "Prices coordinate distributed scarcity faster than central guessing." },
+  "econ3-incentives": { spark: "Paying bounties per dead cobra spawned indoor cobra-breeding farms (`Goodhart's Law`)!", why: "When proxy metrics become cash targets, systems game the metric cleanly." },
+  "econ4-gametheory": { spark: "Wait—why do cutthroat defectors crush nice guys in 1 round yet lose badly across 20 repeated games?", why: "Iteration introduces Tit-for-Tat reciprocity (`Shadow of the Future`)." },
+  "econ5-compounding": { spark: "Divide `72` by your REAL inflation-adjusted interest rate to spot wealth doubling years cleanly in your head!", why: "Inflation silently eats nominal bank returns whenever `i > r`." },
+  "econ6-macro": { spark: "Doubling printed currency overnight changes price tags without adding a single extra house or loaf of bread.", why: "Productivity per hour worked drives true long-run living standards cleanly." },
+  // Writing, Rhetoric & Argument Lab
+  "rhet1-thesis": { spark: "If nobody reasonable could disagree with your opening claim, it isn't a thesis yet—it's just a summary.", why: "Strong Toulmin claims pair contestable assertions with evidence and warrants." },
+  "rhet2-steelman": { spark: "Addressing your skeptic's SMARTEST worry first disarms resistance 3× faster than mocking weak strawmen.", why: "Steelman concessions earn reader Ethos trust immediately." },
+  "rhet3-evidence": { spark: "Replacing 'sustainability benefits' with '138°F blacktop beside Bus Lane 4' hooks memory immediately.", why: "Concrete sensory nouns and grounded numbers prove real observation." },
+  "rhet4-clarity": { spark: "Smothered verbs hiding inside `-tion` nouns (`conduct an examination of`) inflate sentences twice over.", why: "Active agents + strong verbs let half as many words hit twice as hard." },
+  "rhet5-rhythm": { spark: "Mixing crisp 4-word hits alongside flowing 24-word clauses separates vibrant prose from robotic AI cadence.", why: "Sentence Burstiness + End-Focus positioning give writing audible music." },
+  "rhet6-revision": { spark: "Letting your strict editor critique paragraph 1 mid-draft guarantees blank-page paralysis cleanly!", why: "Draft fast imperfectly first; reverse-outline and trim cold second." },
+  // Cognitive Psych, Memory & Decision Science
+  "psy1-workingmem": { spark: "Remembering 12 random digits feels miserable until grouped into 3 historic years: `1776 · 1492 · 1969`!", why: "Human Working Memory caps near `~4±1` chunks unless Long-Term schemas compress details." },
+  "psy2-retrieval": { spark: "Struggling 10 seconds to recall an answer before checking beats smooth highlighting 3× over 30 days!", why: "Active recall + SM-2 spacing is why CogWorks schedules expanding flashcards." },
+  "psy3-attention": { spark: "One quick 10-second notification glance steals prefrontal attention slots across the next 15+ minutes.", why: "Attention Residue + skipped sleep sabotage memory consolidation cleanly." },
+  "psy4-dualprocess": { spark: "Bat + Ball = `$1.10`, Bat `$1` more -> System 1 yells `$0.10`, yet System 2 algebra proves `$0.05`!", why: "Deliberate verification catches neat-looking intuitive traps cleanly." },
+  "psy5-biases": { spark: "Losing `$100` stings roughly twice as painfully as winning `$100` delights (`Prospect Theory`).", why: "Gain vs Loss phrasing + opening price anchors reverse choices on identical math." },
+  "psy6-habits": { spark: "Moving a guitar 1 step closer to your couch triples yearly practice compared to closing it inside a closet.", why: "Cutting startup friction below 20 seconds outperforms raw willpower cleanly." },
+  // Formal Logic, Causal Reasoning & Critical Thinking
+  "log1-propositions": { spark: "If `Rain -> Wet Streets`, dry-day fire hydrants prove reversing straight into `Wet -> Rain` fails!", why: "`P -> Q` equals its Contrapositive `~Q -> ~P`, never its Converse." },
+  "log2-fallacies": { spark: "Two opposite policies can BOTH use 100% airtight valid logic whenever starting assumptions differ!", why: "True arguments demand BOTH valid logical form AND factually sound premises." },
+  "log3-causation": { spark: "Controlling a variable fixes Fork Confounders (`Heat`)—yet controlling Colliders (`Fame`) INVENTS fake bias!", why: "Causal DAG direction determines whether filtering helps or corrupts." },
+  "log4-simpson": { spark: "Hospital B beats A inside BOTH Mild (`96>92%`) and Severe (`60>50%`) cases—yet trails A overall!", why: "Unequal group case-severity mixes invert naive pooled percentages cleanly." },
+  "log5-falsify": { spark: "A theory that celebrates BOTH heads AND tails predicts zero future events (`Likelihood Ratio = 1`).", why: "Popper falsifiability asks what concrete test would genuinely prove you wrong." },
+  "log6-calibration": { spark: "Asking 'Imagine 1 year ahead this failed completely—why?' surfaces hidden bugs safely before launch.", why: "Calibrated odds, Fermi sanity bounds & Pre-Mortems anchor realistic judgment." },
+  "mus1-harmonics": { spark: "Two instruments playing the exact same 440 Hz A4 diverge purely by overtone recipes `f_n = n*f_0`!", why: "Odd-only harmonics turn cylindrical pipes hollow; full 1/n harmonics add violin brightness." },
+  "mus2-intervals": { spark: "A piano intentionally detunes every Major 3rd `+13.7 cents` sharp so all 12 keys play cleanly!", why: "Stacking twelve pure 3:2 fifths slightly misses seven octaves (`Pythagorean Comma`)." },
+  "mus3-chords": { spark: "V7 chords feel urgent because their 3rd and b7th form a tense tritone begging to step inward.", why: "Minimal half-step voice leading explains harmonic gravity." },
+  "mus4-scales": { spark: "Rotating C Major white keys onto D shifts mood immediately from bright Ionian to groovy Dorian.", why: "Where half-steps land relative to tonic defines modal brightness." },
+  "mus5-rhythm": { spark: "Cuban Tresillo `3+3+2` comes from Euclid's algorithm dividing 3 hits evenly across 8 slots!", why: "Maximal evenness beats cleanly on discrete percussion grids worldwide." },
+  "mus6-acoustics": { spark: "Adding a second identical 50W amp only lifts sound +3 dB—feeling twice as loud takes 500W!", why: "Loudness scales logarithmically with acoustic intensity (`10*log10`)." },
+  "ast1-orbits": { spark: "Adding just `41.4%` extra speed (`sqrt(2)`) to circular velocity breaks solar gravity forever!", why: "Comets slingshot past perihelion by conserving energy and angular momentum." },
+  "ast2-light": { spark: "Hot stars glow blue-white at 25,000 K while cool stars peak infrared—revealing temperature remotely.", why: "Wien displacement law pairs cleanly with atomic absorption barcodes." },
+  "ast3-stars": { spark: "A `15 Msun` giant packs 15x more fuel than our Sun yet blows up ~1,000x sooner (~11 Myr)!", why: "Luminosity scales roughly as `M^3.5`, shrinking main-sequence lifetime as `M^-2.5`." },
+  "ast4-exoplanets": { spark: "Combining tiny transit dips (`Rp/R*)^2` with star Doppler wobble weighs invisible planets!", why: "Mass divided by volume exposes rocky worlds vs puffy mini-Neptunes." },
+  "ast5-galaxies": { spark: "Outer galaxy stars refuse to slow down cleanly—betraying vast halos of invisible Dark Matter.", why: "Meanwhile expanding space stretches 656nm red Hydrogen toward near-infrared!" },
+  "ast6-blackholes": { spark: "Hover at `1.08 Rs` outside a black hole and 1 local hour passes `>3.6` Earth hours outside.", why: "Gravitational curvature slows proper time asymptotically near Schwarzschild horizons." },
+  "geo1-chokepoints": { spark: "Deep-sea cargo moves `~20x` cheaper than roads—yet funnels Asia–Europe trade through 20-mile straits!", why: "Blocking Suez adds ~14-day Cape detours and tightens global ship supply instantly." },
+  "geo2-trade": { spark: "Zero-inventory Just-in-Time boosts calm-year ROI until a single port closure stalls global assembly.", why: "Durable trade balances comparative advantage with regional redundancy." },
+  "geo3-empires": { spark: "Conquering distant borders often weakens an empire because logistics grow faster than core taxes!", why: "Paul Kennedy's Overstretch curve crosses negative once `R^2.25` garrison costs outpace `R^1.35`." },
+  "geo4-alliances": { spark: "Rigid 1914 mobilization railway plans turned a Balkan spark into global war within 37 days.", why: "Zero pause buttons trap alliances inside destructive chain-ganging spirals." },
+  "geo5-deterrence": { spark: "Purely defensive missiles still scare neighbors if they resemble first-strike gear (`Security Dilemma`).", why: "Clear redlines plus private backchannels (like 1962) restore stable deterrence." },
+  "geo6-supply": { spark: "Subsea fiber cables and EUV chip fabs replicate 19th-century maritime chokepoint math cleanly.", why: "Single-node monopolies require strategic stockpiles and multi-year diversification." },
+};
+
+export interface FamilyDiscovery {
+  id: string;
+  factoryId: string;
+  factoryName: string;
+  title: string;
+  detail: string;
+  accent: string;
+  tab?: string;
+  timestamp: string;
+}
+
+const DISCOVERY_STORAGE_KEY = "cogworks_family_discoveries_v1";
+const MAX_DISCOVERIES = 40;
+
+export function getDiscoveries(): FamilyDiscovery[] {
+  try {
+    const raw = window.localStorage.getItem(DISCOVERY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as FamilyDiscovery[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordDiscovery(entry: Omit<FamilyDiscovery, "timestamp">): FamilyDiscovery[] {
+  const existing = getDiscoveries();
+  const nextItem: FamilyDiscovery = {
+    ...entry,
+    timestamp: new Date().toISOString(),
+  };
+  const next = [nextItem, ...existing.filter((item) => item.id !== entry.id)].slice(0, MAX_DISCOVERIES);
+  try {
+    window.localStorage.setItem(DISCOVERY_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
+  }
+  return next;
+}
+
+export function clearDiscoveries(): void {
+  try {
+    window.localStorage.removeItem(DISCOVERY_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export function getFactoryDiscoveryCount(factoryId: string, discoveries?: FamilyDiscovery[]): number {
+  const list = discoveries ?? getDiscoveries();
+  return list.filter((d) => d.factoryId === factoryId).length;
+}

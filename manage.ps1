@@ -1,0 +1,349 @@
+﻿param(
+    [ValidateSet("start", "stop", "restart", "rebuild", "status", "logs", "dev")]
+    [string]$Action = "status",
+    [int]$Port = 8050,
+    [switch]$Follow,
+    [switch]$Open
+)
+
+$ErrorActionPreference = "Stop"
+
+$RootDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$BackendDir = Join-Path $RootDir "backend"
+$FrontendDir = Join-Path $RootDir "frontend"
+$PythonExe = Join-Path $BackendDir ".venv\Scripts\python.exe"
+$DistIndex = Join-Path $FrontendDir "dist\index.html"
+$RunDir = Join-Path $RootDir ".run"
+$PidFile = Join-Path $RunDir "server.pid"
+$OutLog = Join-Path $RunDir "server.log"
+$ErrLog = Join-Path $RunDir "server.err.log"
+
+if (!(Test-Path $RunDir)) {
+    New-Item -ItemType Directory -Path $RunDir -Force | Out-Null
+}
+
+function Get-LanIp {
+    try {
+        $addrs = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+            Where-Object {
+                $_.IPAddress -ne "127.0.0.1" -and
+                $_.IPAddress -notlike "169.254.*" -and
+                $_.PrefixOrigin -ne "WellKnown"
+            } |
+            Sort-Object @{ Expression = { if ($_.InterfaceAlias -match "Wi-Fi|Ethernet") { 0 } else { 1 } } }, InterfaceMetric
+        if ($addrs -and $addrs.Count -gt 0) {
+            return $addrs[0].IPAddress
+        }
+        if ($addrs) {
+            return $addrs.IPAddress
+        }
+    } catch {
+        # fall back
+    }
+    return "localhost"
+}
+
+function Get-PortListeners {
+    param([int]$TargetPort)
+    $pids = New-Object System.Collections.Generic.List[int]
+    try {
+        $conns = Get-NetTCPConnection -LocalPort $TargetPort -State Listen -ErrorAction SilentlyContinue
+        foreach ($c in $conns) {
+            $owner = [int]$c.OwningProcess
+            if ($owner -gt 0 -and !$pids.Contains($owner)) {
+                $pids.Add($owner)
+            }
+        }
+    } catch {
+        $lines = netstat -ano | Select-String (":$TargetPort\s+.*LISTENING\s+(\d+)$")
+        foreach ($m in $lines) {
+            $owner = [int]$m.Matches[0].Groups[1].Value
+            if ($owner -gt 0 -and !$pids.Contains($owner)) {
+                $pids.Add($owner)
+            }
+        }
+    }
+    return $pids.ToArray()
+}
+
+function Get-ProtectedAncestorPids {
+    $protected = New-Object 'System.Collections.Generic.HashSet[int]'
+    [void]$protected.Add([int]$PID)
+    try {
+        $all = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue
+        $parentMap = @{}
+        foreach ($item in $all) {
+            $parentMap[[int]$item.ProcessId] = [int]$item.ParentProcessId
+        }
+        $cur = [int]$PID
+        for ($i = 0; $i -lt 16; $i++) {
+            if (!$parentMap.ContainsKey($cur)) { break }
+            $ppid = [int]$parentMap[$cur]
+            if ($ppid -le 0 -or $protected.Contains($ppid)) { break }
+            [void]$protected.Add($ppid)
+            $cur = $ppid
+        }
+    } catch {
+        # keep at least current PID protected
+    }
+    return $protected
+}
+
+function Kill-ProcessTree {
+    param([int]$TargetPid)
+    if ($TargetPid -le 0 -or $TargetPid -eq [int]$PID) { return }
+    $protected = @(Get-ProtectedAncestorPids | Where-Object { $_ -ne $TargetPid })
+    try {
+        $all = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue
+        if ($null -ne $all) {
+            $childrenByParent = @{}
+            foreach ($item in $all) {
+                $ppid = [int]$item.ParentProcessId
+                if (!$childrenByParent.ContainsKey($ppid)) {
+                    $childrenByParent[$ppid] = New-Object System.Collections.Generic.List[int]
+                }
+                [void]$childrenByParent[$ppid].Add([int]$item.ProcessId)
+            }
+            $toKill = New-Object System.Collections.Generic.List[int]
+            $queue = New-Object System.Collections.Generic.Queue[int]
+            $queue.Enqueue($TargetPid)
+            while ($queue.Count -gt 0) {
+                $curr = $queue.Dequeue()
+                if ($protected -contains $curr) { continue }
+                if (!$toKill.Contains($curr)) { $toKill.Add($curr) }
+                if ($childrenByParent.ContainsKey($curr)) {
+                    foreach ($ch in $childrenByParent[$curr]) {
+                        if (-not ($protected -contains $ch) -and !$toKill.Contains($ch)) {
+                            $queue.Enqueue($ch)
+                        }
+                    }
+                }
+            }
+            for ($idx = $toKill.Count - 1; $idx -ge 0; $idx--) {
+                Stop-Process -Id $toKill[$idx] -Force -ErrorAction SilentlyContinue
+            }
+        } else {
+            & taskkill /F /T /PID $TargetPid 2>$null | Out-Null
+        }
+    } catch {
+        # already exited
+    }
+}
+
+function Stop-ServerTree {
+    param([int]$TargetPort)
+    $killedAny = $false
+
+    $listeners = Get-PortListeners -TargetPort $TargetPort
+    foreach ($lp in $listeners) {
+        if ($lp -ne [int]$PID) {
+            Write-Host "Stopping listener on port $TargetPort (PID $lp)..." -ForegroundColor Yellow
+            Kill-ProcessTree -TargetPid $lp
+            $killedAny = $true
+        }
+    }
+
+    if (Test-Path $PidFile) {
+        $rawPid = (Get-Content $PidFile -ErrorAction SilentlyContinue | Select-Object -First 1)
+        if ($rawPid -match "^\d+$") {
+            $savedPid = [int]$rawPid
+            if ($savedPid -ne [int]$PID) {
+                $proc = Get-Process -Id $savedPid -ErrorAction SilentlyContinue
+                if ($null -ne $proc) {
+                    Write-Host "Stopping tracked server process tree (PID $savedPid)..." -ForegroundColor Yellow
+                    Kill-ProcessTree -TargetPid $savedPid
+                    $killedAny = $true
+                }
+            }
+        }
+        Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
+    }
+
+    $deadline = (Get-Date).AddSeconds(6)
+    while ((Get-Date) -lt $deadline) {
+        $remaining = Get-PortListeners -TargetPort $TargetPort
+        if ($remaining.Count -eq 0) { break }
+        Start-Sleep -Milliseconds 250
+    }
+
+    $stillBusy = Get-PortListeners -TargetPort $TargetPort
+    if ($stillBusy.Count -gt 0) {
+        Write-Warning "Port $TargetPort is still held by PID(s): $($stillBusy -join ', ')."
+        return $false
+    }
+
+    if ($killedAny) {
+        Write-Host "Server stopped cleanly." -ForegroundColor Green
+    } else {
+        Write-Host "No running server found on port $TargetPort." -ForegroundColor DarkGray
+    }
+    return $true
+}
+
+function Build-Frontend {
+    Write-Host "Building CogWorks frontend production bundle (frontend/dist)..." -ForegroundColor Cyan
+    Push-Location $FrontendDir
+    try {
+        & npm.cmd run build
+        if ($LASTEXITCODE -ne 0) {
+            throw "Frontend build failed with exit code $LASTEXITCODE."
+        }
+    } finally {
+        Pop-Location
+    }
+    Write-Host "Frontend build complete." -ForegroundColor Green
+}
+
+function Start-SingleServer {
+    param([int]$TargetPort)
+
+    if (!(Test-Path $PythonExe)) {
+        throw "Backend virtualenv python not found at $PythonExe"
+    }
+
+    if (!(Test-Path $DistIndex)) {
+        Write-Host "frontend/dist missing — building once before start..." -ForegroundColor Yellow
+        Build-Frontend
+    }
+
+    $existing = Get-PortListeners -TargetPort $TargetPort
+    if ($existing.Count -gt 0 -or (Test-Path $PidFile)) {
+        $ok = Stop-ServerTree -TargetPort $TargetPort
+        if (!$ok) {
+            throw "Cannot start on port $TargetPort because it is still occupied."
+        }
+    }
+
+    if (Test-Path $OutLog) { Remove-Item $OutLog -Force -ErrorAction SilentlyContinue }
+    if (Test-Path $ErrLog) { Remove-Item $ErrLog -Force -ErrorAction SilentlyContinue }
+
+    Write-Host "Starting CogWorks server on 0.0.0.0:$TargetPort..." -ForegroundColor Cyan
+    $proc = Start-Process -FilePath $PythonExe `
+        -ArgumentList "-u", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "$TargetPort" `
+        -WorkingDirectory $BackendDir `
+        -RedirectStandardOutput $OutLog `
+        -RedirectStandardError $ErrLog `
+        -WindowStyle Hidden `
+        -PassThru
+
+    Set-Content -Path $PidFile -Value $proc.Id -Encoding Ascii
+
+    $healthy = $false
+    $deadline = (Get-Date).AddSeconds(25)
+    while ((Get-Date) -lt $deadline) {
+        if ($proc.HasExited) {
+            Write-Host "Server process exited unexpectedly (code $($proc.ExitCode))." -ForegroundColor Red
+            if (Test-Path $ErrLog) {
+                Get-Content $ErrLog -Tail 30 | Write-Host -ForegroundColor Red
+            }
+            Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
+            throw "Server crashed on startup."
+        }
+        try {
+            $resp = Invoke-RestMethod -Uri "http://127.0.0.1:$TargetPort/api/health" -TimeoutSec 2 -ErrorAction Stop
+            if ($resp.status -eq "ok") {
+                $healthy = $true
+                break
+            }
+        } catch {
+            Start-Sleep -Milliseconds 400
+        }
+    }
+
+    if (!$healthy) {
+        Write-Warning "Server PID $($proc.Id) started, but /api/health did not respond within 25s."
+    } else {
+        Write-Host "CogWorks is UP and healthy!" -ForegroundColor Green
+    }
+
+    $lanIp = Get-LanIp
+    Write-Host ""
+    Write-Host "  PID       : $($proc.Id)" -ForegroundColor White
+    Write-Host "  Local URL : http://127.0.0.1:$TargetPort" -ForegroundColor Cyan
+    Write-Host "  LAN URL   : http://${lanIp}:$TargetPort" -ForegroundColor Green
+    Write-Host "  Logs      : $RunDir" -ForegroundColor DarkGray
+    Write-Host ""
+
+    if ($Open -and $healthy) {
+        Start-Process "http://127.0.0.1:$TargetPort"
+    }
+}
+
+function Show-Status {
+    param([int]$TargetPort)
+    $lanIp = Get-LanIp
+    $trackedPid = $null
+    $trackedAlive = $false
+
+    if (Test-Path $PidFile) {
+        $raw = (Get-Content $PidFile -ErrorAction SilentlyContinue | Select-Object -First 1)
+        if ($raw -match "^\d+$") {
+            $trackedPid = [int]$raw
+            $trackedAlive = $null -ne (Get-Process -Id $trackedPid -ErrorAction SilentlyContinue)
+        }
+    }
+
+    $listeners = Get-PortListeners -TargetPort $TargetPort
+    $healthOk = $false
+    try {
+        $resp = Invoke-RestMethod -Uri "http://127.0.0.1:$TargetPort/api/health" -TimeoutSec 2 -ErrorAction Stop
+        if ($resp.status -eq "ok") { $healthOk = $true }
+    } catch {
+        $healthOk = $false
+    }
+
+    Write-Host "CogWorks Server Status (Port $TargetPort)" -ForegroundColor Cyan
+    Write-Host "  Tracked PID : $(if ($trackedPid) { "$trackedPid (alive=$trackedAlive)" } else { 'none' })"
+    Write-Host "  Port $TargetPort  : $(if ($listeners.Count -gt 0) { "LISTENING (PID $($listeners -join ', '))" } else { 'not listening' })"
+    Write-Host "  Health API  : $(if ($healthOk) { 'OK' } else { 'unreachable' })"
+    Write-Host "  LAN URL     : http://${lanIp}:$TargetPort"
+}
+
+function Show-Logs {
+    if ($Follow) {
+        if (!(Test-Path $ErrLog)) {
+            Write-Host "No stderr log yet in $RunDir." -ForegroundColor DarkGray
+            return
+        }
+        Get-Content -Path $ErrLog -Tail 40 -Wait
+        return
+    }
+    if (Test-Path $OutLog) {
+        Write-Host "=== stdout ($OutLog) ===" -ForegroundColor Cyan
+        Get-Content $OutLog -Tail 40
+    }
+    if (Test-Path $ErrLog) {
+        Write-Host "=== stderr ($ErrLog) ===" -ForegroundColor Yellow
+        Get-Content $ErrLog -Tail 40
+    }
+}
+
+function Start-DevMode {
+    param([int]$TargetPort)
+    Stop-ServerTree -TargetPort $TargetPort | Out-Null
+    Write-Host "Starting foreground DEV mode (Backend :$TargetPort + Vite :5150)..." -ForegroundColor Cyan
+    $backend = Start-Process -FilePath $PythonExe `
+        -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "$TargetPort", "--reload" `
+        -WorkingDirectory $BackendDir `
+        -PassThru
+    $frontend = Start-Process -FilePath "npm.cmd" `
+        -ArgumentList "run", "dev", "--", "--host", "0.0.0.0" `
+        -WorkingDirectory $FrontendDir `
+        -PassThru
+    try {
+        Wait-Process -Id $backend.Id, $frontend.Id
+    } finally {
+        Kill-ProcessTree -TargetPid $backend.Id
+        Kill-ProcessTree -TargetPid $frontend.Id
+    }
+}
+
+switch ($Action) {
+    "start"   { Start-SingleServer -TargetPort $Port }
+    "stop"    { Stop-ServerTree -TargetPort $Port | Out-Null }
+    "restart" { Stop-ServerTree -TargetPort $Port | Out-Null; Start-SingleServer -TargetPort $Port }
+    "rebuild" { Stop-ServerTree -TargetPort $Port | Out-Null; Build-Frontend; Start-SingleServer -TargetPort $Port }
+    "status"  { Show-Status -TargetPort $Port }
+    "logs"    { Show-Logs }
+    "dev"     { Start-DevMode -TargetPort $Port }
+}

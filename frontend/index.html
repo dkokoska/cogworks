@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090d16" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./src/assets/favicon-64.png" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <title>CogWorks — Interactive Knowledge Factories</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("cogworks_theme_v1");
+          var valid = ["midnight", "oled", "amber", "emerald", "crimson", "tokyo", "nordic", "gruvbox", "monochrome"];
+          if (t && valid.indexOf(t) !== -1) {
+            document.documentElement.dataset.theme = t;
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#090d16] text-slate-100 antialiased selection:bg-indigo-500/30">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

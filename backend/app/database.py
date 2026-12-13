@@ -1,0 +1,98 @@
+"""SQLite database setup for CogWorks."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Generator
+
+from sqlalchemy import create_engine, event
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+def _resolve_db_path() -> Path:
+    custom = os.environ.get("COGWORKS_DB_PATH", "").strip()
+    if custom:
+        return Path(custom)
+    return BACKEND_DIR / "cogworks.db"
+
+
+DB_PATH = _resolve_db_path()
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
+
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+)
+
+
+@event.listens_for(engine, "connect")
+def _set_sqlite_pragmas(dbapi_conn, _connection_record) -> None:
+    cursor = dbapi_conn.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL;")
+    cursor.execute("PRAGMA foreign_keys=ON;")
+    cursor.close()
+
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+class Base(DeclarativeBase):
+    """Base ORM class for CogWorks tables."""
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a SQLAlchemy database session."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def checkpoint_db(mode: str = "TRUNCATE") -> tuple[int, int, int] | None:
+    """Checkpoint the SQLite WAL back into the main database file."""
+    normalized = mode.strip().upper()
+    if normalized not in {"PASSIVE", "FULL", "RESTART", "TRUNCATE"}:
+        raise ValueError(f"Unsupported SQLite WAL checkpoint mode: {mode!r}")
+    try:
+        with engine.connect() as conn:
+            row = conn.exec_driver_sql(f"PRAGMA wal_checkpoint({normalized});").fetchone()
+            if row and len(row) >= 3:
+                return (int(row[0]), int(row[1]), int(row[2]))
+    except SQLAlchemyError:
+        return None
+    return None
+
+
+def init_db() -> None:
+    """Create all registered ORM tables if they do not exist and run lightweight column migrations."""
+    import app.core.models  # noqa: F401
+    import app.factories.cissp.models  # noqa: F401
+    import app.factories.decision.models  # noqa: F401
+    import app.factories.deepdive.models  # noqa: F401
+    import app.factories.distiller.models  # noqa: F401
+    import app.factories.feynman.models  # noqa: F401
+    import app.factories.inkwell.models  # noqa: F401
+    import app.factories.mathlab.models  # noqa: F401
+
+    Base.metadata.create_all(bind=engine)
+
+    with engine.begin() as conn:
+        cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(inkwell_submissions)").fetchall()}
+        if "canvas_student_id" not in cols:
+            conn.exec_driver_sql("ALTER TABLE inkwell_submissions ADD COLUMN canvas_student_id TEXT NOT NULL DEFAULT ''")
+        if "parent_submission_id" not in cols:
+            conn.exec_driver_sql("ALTER TABLE inkwell_submissions ADD COLUMN parent_submission_id INTEGER")
+
+        dd_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(deepdive_dossiers)").fetchall()}
+        if dd_cols and "visualizer_kind" not in dd_cols:
+            conn.exec_driver_sql("ALTER TABLE deepdive_dossiers ADD COLUMN visualizer_kind TEXT NOT NULL DEFAULT ''")
+        if dd_cols:
+            conn.exec_driver_sql(
+                "UPDATE deepdive_dossiers SET visualizer_kind = 'riemann' "
+                "WHERE (has_riemann_lab = 1 OR slug = 'riemann-hypothesis') AND visualizer_kind = ''"
+            )

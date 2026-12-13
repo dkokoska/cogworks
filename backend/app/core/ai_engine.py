@@ -1,0 +1,973 @@
+"""Shared AI engine routing between local Ollama (Gemma 4) and Gemini."""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import re
+from typing import Any, Optional
+
+import requests
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.models import AppSetting
+
+DEFAULT_AI_SETTINGS = {
+    "provider_mode": "hybrid",  # ollama | hybrid | gemini
+    "ollama_url": "http://127.0.0.1:11434",
+    "ollama_model": "gemma4:e4b",
+    "gemini_api_key": "",
+    "gemini_model": "gemini-4-hydrogen",
+    "learning_mode_default": "true",
+}
+
+
+class AiUnavailableError(RuntimeError):
+    """Raised when neither local Ollama nor Gemini can fulfill a request."""
+
+
+def ensure_default_settings(db: Session) -> None:
+    """Seed missing AI settings keys idempotently."""
+    existing = {row.key for row in db.scalars(select(AppSetting)).all()}
+    added = False
+    for key, default_val in DEFAULT_AI_SETTINGS.items():
+        if key not in existing:
+            db.add(AppSetting(key=key, value=default_val))
+            added = True
+    if added:
+        db.commit()
+
+
+def get_ai_config(db: Session, include_secret: bool = True) -> dict[str, Any]:
+    """Read persisted AI routing configuration with env fallbacks."""
+    ensure_default_settings(db)
+    rows = {row.key: row.value for row in db.scalars(select(AppSetting)).all()}
+    ollama_url = (rows.get("ollama_url") or os.environ.get("OLLAMA_URL") or DEFAULT_AI_SETTINGS["ollama_url"]).strip().rstrip("/")
+    ollama_model = (rows.get("ollama_model") or DEFAULT_AI_SETTINGS["ollama_model"]).strip()
+    gemini_key = (rows.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    gemini_model = (rows.get("gemini_model") or DEFAULT_AI_SETTINGS["gemini_model"]).strip()
+    provider_mode = (rows.get("provider_mode") or DEFAULT_AI_SETTINGS["provider_mode"]).strip().lower()
+    if provider_mode not in {"ollama", "hybrid", "gemini"}:
+        provider_mode = "hybrid"
+    learning_mode_default = (rows.get("learning_mode_default") or "true").strip().lower() == "true"
+
+    masked_hint = ""
+    if gemini_key:
+        masked_hint = f"{gemini_key[:4]}...{gemini_key[-4:]}" if len(gemini_key) > 8 else "configured"
+
+    cfg: dict[str, Any] = {
+        "provider_mode": provider_mode,
+        "ollama_url": ollama_url,
+        "ollama_model": ollama_model,
+        "gemini_model": gemini_model,
+        "has_gemini_key": bool(gemini_key),
+        "gemini_key_hint": masked_hint,
+        "learning_mode_default": learning_mode_default,
+    }
+    if include_secret:
+        cfg["gemini_api_key"] = gemini_key
+    return cfg
+
+
+def update_ai_config(db: Session, updates: dict[str, Any]) -> dict[str, Any]:
+    """Persist AI settings safely (never overwrite key with empty unless explicitly cleared)."""
+    ensure_default_settings(db)
+    allowed = {
+        "provider_mode",
+        "ollama_url",
+        "ollama_model",
+        "gemini_model",
+        "learning_mode_default",
+    }
+    for key in allowed:
+        if key in updates and updates[key] is not None:
+            val = str(updates[key]).strip()
+            if key == "learning_mode_default":
+                val = "true" if str(updates[key]).lower() in {"true", "1", "yes"} else "false"
+            row = db.get(AppSetting, key)
+            if row:
+                row.value = val
+            else:
+                db.add(AppSetting(key=key, value=val))
+
+    if "gemini_api_key" in updates and updates["gemini_api_key"] is not None:
+        raw_key = str(updates["gemini_api_key"]).strip()
+        if raw_key != "__UNCHANGED__":
+            row = db.get(AppSetting, "gemini_api_key")
+            if row:
+                row.value = raw_key
+            else:
+                db.add(AppSetting(key="gemini_api_key", value=raw_key))
+
+    db.commit()
+    return get_ai_config(db, include_secret=False)
+
+
+def probe_ai_status(db: Session) -> dict[str, Any]:
+    """Check Ollama server reachability & available local models plus Gemini key availability."""
+    cfg = get_ai_config(db, include_secret=True)
+    ollama_ok = False
+    ollama_models: list[str] = []
+    ollama_error = ""
+    try:
+        resp = requests.get(f"{cfg['ollama_url']}/api/tags", timeout=2.5)
+        if resp.status_code == 200:
+            data = resp.json()
+            ollama_models = [str(m.get("name") or "") for m in data.get("models", []) if isinstance(m, dict) and m.get("name")]
+            ollama_ok = True
+        else:
+            ollama_error = f"HTTP {resp.status_code}"
+    except Exception as exc:
+        ollama_error = str(exc)
+
+    return {
+        "provider_mode": cfg["provider_mode"],
+        "ollama_reachable": ollama_ok,
+        "ollama_url": cfg["ollama_url"],
+        "ollama_model": cfg["ollama_model"],
+        "ollama_model_installed": cfg["ollama_model"] in ollama_models,
+        "ollama_models": ollama_models,
+        "ollama_error": ollama_error,
+        "gemini_configured": bool(cfg["has_gemini_key"]),
+        "gemini_model": cfg["gemini_model"],
+    }
+
+
+def _call_ollama_chat(
+    ollama_url: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    history: Optional[list[dict[str, str]]] = None,
+    temperature: float = 0.35,
+    timeout: int = 45,
+) -> tuple[str, str]:
+    messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    for item in history or []:
+        role = item.get("role", "user")
+        content = item.get("content", "")
+        if role in {"user", "assistant"} and content:
+            messages.append({"role": role, "content": content})
+    messages.append({"role": "user", "content": user_prompt})
+
+    resp = requests.post(
+        f"{ollama_url}/api/chat",
+        json={
+            "model": model,
+            "messages": messages,
+            "stream": False,
+            "options": {"temperature": temperature},
+        },
+        timeout=timeout,
+    )
+    if resp.status_code != 200:
+        raise AiUnavailableError(f"Ollama returned HTTP {resp.status_code}: {resp.text[:200]}")
+    body = resp.json()
+    content = str(body.get("message", {}).get("content") or "").strip()
+    if not content:
+        raise AiUnavailableError("Ollama returned an empty response.")
+    return content, f"ollama/{model}"
+
+
+def _extract_gemini_parts_text(parts: list[Any]) -> str:
+    """Join Gemini candidate text parts while excluding thinking blocks unless no other text exists."""
+    visible = "".join(str(p.get("text") or "") for p in parts if isinstance(p, dict) and not p.get("thought")).strip()
+    if visible:
+        return visible
+    return "".join(str(p.get("text") or "") for p in parts if isinstance(p, dict)).strip()
+
+
+def _call_gemini_generate(
+    api_key: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    history: Optional[list[dict[str, str]]] = None,
+    temperature: float = 0.35,
+    timeout: int = 45,
+) -> tuple[str, str]:
+    if not api_key:
+        raise AiUnavailableError("Gemini API key is not configured.")
+    contents: list[dict[str, Any]] = []
+    for item in history or []:
+        role = "model" if item.get("role") == "assistant" else "user"
+        text = item.get("content", "")
+        if text:
+            contents.append({"role": role, "parts": [{"text": text}]})
+    contents.append({"role": "user", "parts": [{"text": user_prompt}]})
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    resp = requests.post(
+        url,
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+        json={
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "generationConfig": {"temperature": temperature},
+        },
+        timeout=timeout,
+    )
+    if resp.status_code != 200:
+        raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}")
+    body = resp.json()
+    candidates = body.get("candidates") or []
+    if not candidates:
+        raise AiUnavailableError("Gemini returned no candidates.")
+    parts = candidates[0].get("content", {}).get("parts") or []
+    text = _extract_gemini_parts_text(parts)
+    if not text:
+        raise AiUnavailableError("Gemini returned empty text.")
+    return text, f"gemini/{model}"
+
+
+def generate_text(
+    db: Session,
+    system_prompt: str,
+    user_prompt: str,
+    history: Optional[list[dict[str, str]]] = None,
+    temperature: float = 0.35,
+) -> tuple[str, str]:
+    """Route generation across local Ollama and optional Gemini according to settings."""
+    cfg = get_ai_config(db, include_secret=True)
+    mode = cfg["provider_mode"]
+    errors: list[str] = []
+
+    if mode in {"ollama", "hybrid"}:
+        try:
+            return _call_ollama_chat(
+                cfg["ollama_url"],
+                cfg["ollama_model"],
+                system_prompt,
+                user_prompt,
+                history=history,
+                temperature=temperature,
+            )
+        except Exception as exc:
+            errors.append(f"Ollama: {exc}")
+            if mode == "ollama":
+                raise AiUnavailableError("; ".join(errors)) from exc
+
+    if mode in {"gemini", "hybrid"}:
+        try:
+            return _call_gemini_generate(
+                cfg.get("gemini_api_key", ""),
+                cfg["gemini_model"],
+                system_prompt,
+                user_prompt,
+                history=history,
+                temperature=temperature,
+            )
+        except Exception as exc:
+            errors.append(f"Gemini: {exc}")
+
+    raise AiUnavailableError(" | ".join(errors) or "No AI provider available.")
+
+
+def _prepare_image_for_vision(content_bytes: bytes, mime_type: str, max_dim: int = 1600) -> tuple[bytes, str]:
+    """EXIF-transpose and downscale/compress oversized images for reliable local & cloud vision OCR."""
+    if not mime_type.startswith("image/"):
+        return content_bytes, mime_type
+    try:
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(content_bytes)) as opened:
+            orig_orientation = opened.getexif().get(274, 1)
+            img = ImageOps.exif_transpose(opened)
+            needs_convert = mime_type not in {"image/jpeg", "image/png", "image/webp"}
+            needs_resize = max(img.size) > max_dim
+            needs_compress = len(content_bytes) > 450_000
+            if not (needs_convert or needs_resize or needs_compress or orig_orientation != 1):
+                return content_bytes, mime_type
+
+            if needs_resize:
+                img.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+
+            if img.mode in {"RGBA", "LA", "P"}:
+                rgba = img.convert("RGBA")
+                bg = Image.new("RGB", rgba.size, (255, 255, 255))
+                bg.paste(rgba, mask=rgba.split()[3])
+                img = bg
+            elif img.mode != "RGB":
+                img = img.convert("RGB")
+
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=85, optimize=True)
+            return buf.getvalue(), "image/jpeg"
+    except Exception:
+        return content_bytes, mime_type
+
+
+def _extract_page_text_fallback(raw_page: str) -> str:
+    """Clean markdown fences and recover `"text"` content if a vision model emits slightly malformed JSON."""
+    cleaned = raw_page.strip()
+    fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", cleaned, re.DOTALL)
+    if fence:
+        cleaned = fence.group(1).strip()
+
+    m = re.search(r'"text"\s*:\s*"(.*?)"(?=\s*,\s*"detected_[a-z_]+"\s*:|\s*\}\s*$)', cleaned, re.DOTALL)
+    if not m:
+        m = re.search(r'"text"\s*:\s*"(.*)', cleaned, re.DOTALL)
+    if m:
+        candidate = m.group(1).rstrip()
+        if candidate.endswith("}"):
+            candidate = candidate[:-1].rstrip()
+        if candidate.endswith('"'):
+            candidate = candidate[:-1]
+        candidate = candidate.replace('\\"', '"').replace("\\n", "\n").strip()
+        if candidate:
+            return candidate
+    return cleaned
+
+
+def generate_multimodal_text(
+    db: Session,
+    system_prompt: str,
+    user_prompt: str,
+    mime_type: str,
+    content_bytes: bytes,
+    temperature: float = 0.1,
+    timeout: int = 90,
+) -> tuple[str, str]:
+    """Send image or PDF bytes to Gemini inlineData or local Ollama vision model."""
+    cfg = get_ai_config(db, include_secret=True)
+    mode = cfg["provider_mode"]
+    content_bytes, mime_type = _prepare_image_for_vision(content_bytes, mime_type)
+    b64 = base64.b64encode(content_bytes).decode("ascii")
+    errors: list[str] = []
+
+    if mode in {"gemini", "hybrid"} and cfg.get("gemini_api_key"):
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{cfg['gemini_model']}:generateContent"
+            resp = requests.post(
+                url,
+                headers={"x-goog-api-key": cfg["gemini_api_key"], "Content-Type": "application/json"},
+                json={
+                    "systemInstruction": {"parts": [{"text": system_prompt}]},
+                    "contents": [
+                        {
+                            "role": "user",
+                            "parts": [
+                                {"text": user_prompt},
+                                {"inlineData": {"mimeType": mime_type, "data": b64}},
+                            ],
+                        }
+                    ],
+                    "generationConfig": {"temperature": temperature},
+                },
+                timeout=timeout,
+            )
+            if resp.status_code != 200:
+                raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}")
+            body = resp.json()
+            parts = ((body.get("candidates") or [{}])[0].get("content", {}) or {}).get("parts") or []
+            text = _extract_gemini_parts_text(parts)
+            if not text:
+                raise AiUnavailableError("Gemini returned empty multimodal text.")
+            return text, f"gemini/{cfg['gemini_model']}"
+        except Exception as exc:
+            errors.append(f"Gemini: {exc}")
+
+    if mode in {"ollama", "hybrid"} and mime_type.startswith("image/"):
+        try:
+            resp = requests.post(
+                f"{cfg['ollama_url']}/api/chat",
+                json={
+                    "model": cfg["ollama_model"],
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt, "images": [b64]},
+                    ],
+                    "stream": False,
+                    "options": {"temperature": temperature},
+                },
+                timeout=timeout,
+            )
+            if resp.status_code != 200:
+                raise AiUnavailableError(f"Ollama returned HTTP {resp.status_code}: {resp.text[:200]}")
+            text = str(resp.json().get("message", {}).get("content") or "").strip()
+            if not text:
+                raise AiUnavailableError("Ollama returned empty vision response.")
+            return text, f"ollama/{cfg['ollama_model']}"
+        except Exception as exc:
+            errors.append(f"Ollama: {exc}")
+
+    raise AiUnavailableError(" | ".join(errors) or f"No multimodal provider available for {mime_type}.")
+
+
+def generate_multimodal_multi_text(
+    db: Session,
+    system_prompt: str,
+    user_prompt: str,
+    attachments: list[tuple[str, str, bytes]],
+    temperature: float = 0.1,
+    timeout: int = 120,
+) -> tuple[str, str]:
+    """Send multiple ordered image/PDF attachments to Gemini (single stitched call) or Ollama vision (per-page stitched)."""
+    if not attachments:
+        raise ValueError("No attachments provided for multimodal transcription.")
+
+    cfg = get_ai_config(db, include_secret=True)
+    mode = cfg["provider_mode"]
+    prepared_attachments = [
+        (label, *_prepare_image_for_vision(content_bytes, mime_type)[::-1])
+        for label, mime_type, content_bytes in attachments
+    ]
+    errors: list[str] = []
+
+    if mode in {"gemini", "hybrid"} and cfg.get("gemini_api_key"):
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{cfg['gemini_model']}:generateContent"
+            parts: list[dict[str, Any]] = [{"text": user_prompt}]
+            for idx, (label, mime_type, content_bytes) in enumerate(prepared_attachments, start=1):
+                b64 = base64.b64encode(content_bytes).decode("ascii")
+                parts.append({"text": f"--- Page {idx} of {len(prepared_attachments)} ({label}) ---"})
+                parts.append({"inlineData": {"mimeType": mime_type, "data": b64}})
+
+            resp = requests.post(
+                url,
+                headers={"x-goog-api-key": cfg["gemini_api_key"], "Content-Type": "application/json"},
+                json={
+                    "systemInstruction": {"parts": [{"text": system_prompt}]},
+                    "contents": [{"role": "user", "parts": parts}],
+                    "generationConfig": {"temperature": temperature},
+                },
+                timeout=timeout,
+            )
+            if resp.status_code != 200:
+                raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}")
+            body = resp.json()
+            cand_parts = ((body.get("candidates") or [{}])[0].get("content", {}) or {}).get("parts") or []
+            text = _extract_gemini_parts_text(cand_parts)
+            if not text:
+                raise AiUnavailableError("Gemini returned empty multimodal text.")
+            return text, f"gemini/{cfg['gemini_model']}"
+        except Exception as exc:
+            errors.append(f"Gemini: {exc}")
+
+    if mode in {"ollama", "hybrid"} and all(mime.startswith("image/") for _, mime, _ in prepared_attachments):
+        try:
+            page_texts: list[str] = []
+            meta: dict[str, str] = {"detected_student": "", "detected_class_period": "", "detected_title": ""}
+            total = len(prepared_attachments)
+            for idx, (label, _mime_type, content_bytes) in enumerate(prepared_attachments, start=1):
+                b64 = base64.b64encode(content_bytes).decode("ascii")
+                page_prompt = (
+                    f"Transcribe ONLY this single page (Page {idx} of {total}, file '{label}') verbatim. "
+                    "Preserve paragraph breaks with blank lines."
+                    + (
+                        " Capture student name, class period, and essay title from the header if visible."
+                        if idx == 1
+                        else " Do not invent other pages."
+                    )
+                )
+                resp = requests.post(
+                    f"{cfg['ollama_url']}/api/chat",
+                    json={
+                        "model": cfg["ollama_model"],
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": page_prompt, "images": [b64]},
+                        ],
+                        "stream": False,
+                        "options": {"temperature": temperature},
+                    },
+                    timeout=timeout,
+                )
+                if resp.status_code != 200:
+                    raise AiUnavailableError(f"Ollama returned HTTP {resp.status_code} on page {idx}: {resp.text[:200]}")
+                raw_page = str(resp.json().get("message", {}).get("content") or "").strip()
+                parsed_page = _extract_json_block(raw_page)
+                if isinstance(parsed_page, dict):
+                    page_txt = str(parsed_page.get("text") or "").strip()
+                    for k in ("detected_student", "detected_class_period", "detected_title"):
+                        if not meta[k] and parsed_page.get(k):
+                            meta[k] = str(parsed_page[k]).strip()
+                    if not page_txt:
+                        page_txt = _extract_page_text_fallback(raw_page)
+                else:
+                    page_txt = _extract_page_text_fallback(raw_page)
+                if page_txt:
+                    page_texts.append(page_txt)
+
+            combined = "\n\n".join(page_texts).strip()
+            if not combined:
+                raise AiUnavailableError("Ollama returned empty vision response across pages.")
+            return json.dumps({**meta, "text": combined}), f"ollama/{cfg['ollama_model']}"
+        except Exception as exc:
+            errors.append(f"Ollama: {exc}")
+
+    raise AiUnavailableError(" | ".join(errors) or "No multimodal provider available for multi-page upload.")
+
+
+def socratic_tutor_reply(
+    db: Session,
+    factory_name: str,
+    topic: str,
+    context_text: str,
+    user_message: str,
+    history: Optional[list[dict[str, str]]] = None,
+    reveal_answer: bool = False,
+) -> tuple[str, str]:
+    """Generate a Socratic coaching response (with deterministic fallback if offline)."""
+    style_rule = (
+        "Provide a clear, complete mechanistic explanation with explicit electron/physical reasoning."
+        if reveal_answer
+        else "Coach Socratically: validate any correct intuition first, give one sharp physical/chemical clue, and end with ONE targeted check-question so the learner figures out the next step instead of reading a spoiler."
+    )
+    system_prompt = (
+        f"You are the CogWorks {factory_name} Socratic Tutor. Focus topic: {topic}. "
+        f"Context: {context_text}. {style_rule} Keep answers tight, concrete, and structured."
+    )
+    try:
+        return generate_text(db, system_prompt, user_message, history=history, temperature=0.35)
+    except AiUnavailableError:
+        if reveal_answer:
+            reply = (
+                f"**Offline Tutor Guide ({topic})**\n\n"
+                f"Local Ollama (`gemma4:e4b`) and Gemini are not reachable right now, so here is the core principle:\n"
+                f"{context_text or 'Trace electron density from electron-rich (HOMO / nucleophile / base) toward electron-poor (LUMO / electrophile / acidic H), checking sterics, stability of intermediates, and solvent.'}"
+            )
+        else:
+            reply = (
+                f"**Socratic Hint ({topic} — Offline Mode)**\n\n"
+                f"Local AI isn't running yet, so let's reason step-by-step using first principles:\n"
+                f"1. Identify the highest-energy electron pair (nucleophile or base) and the lowest-energy sink (electrophile or acidic proton).\n"
+                f"2. Ask yourself: *Which species best stabilizes charge in the conjugate base or transition state (Atom, Resonance, Induction, Orbital)?*\n\n"
+                f"Context cue: {context_text or topic}\n\n"
+                f"*(Start Ollama with `gemma4:e4b` or add a Gemini key in AI Settings for live conversational tutoring.)*"
+            )
+        return reply, "offline-heuristic"
+
+
+def _extract_json_block(raw: str) -> Optional[dict[str, Any]]:
+    raw = raw.strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, re.DOTALL)
+    candidate = fence_match.group(1) if fence_match else raw
+    brace_match = re.search(r"\{.*\}", candidate, re.DOTALL)
+    if not brace_match:
+        return None
+    snippet = brace_match.group(0)
+    for strict in (True, False):
+        try:
+            parsed = json.loads(snippet, strict=strict)
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            continue
+    return None
+
+
+def _heuristic_rubric_grade(
+    rubric_criteria: list[str],
+    model_answer: str,
+    user_answer: str,
+) -> dict[str, Any]:
+    """Deterministic keyword/concept rubric scorer used when offline."""
+    answer_lower = user_answer.lower()
+    tokens = set(re.findall(r"[a-z0-9]{3,}", answer_lower))
+    criteria_scores = []
+    strengths = []
+    gaps = []
+    hits = 0
+
+    for crit in rubric_criteria:
+        crit_tokens = [
+            w for w in re.findall(r"[a-z0-9]{3,}", crit.lower())
+            if w not in {"the", "and", "for", "with", "that", "from", "why", "how", "explain", "state"}
+        ]
+        matched = any(t in tokens or t in answer_lower for t in crit_tokens)
+        criteria_scores.append({"criterion": crit, "met": matched})
+        if matched:
+            hits += 1
+            strengths.append(crit)
+        else:
+            gaps.append(crit)
+
+    total = max(1, len(rubric_criteria))
+    length_bonus = 0.1 if len(user_answer.split()) >= 18 else 0.0
+    score = round(min(100.0, (hits / total) * 90.0 + length_bonus * 100.0), 1)
+    if len(user_answer.strip()) < 8:
+        score = 10.0
+
+    verdict = "Strong Mastery" if score >= 80 else "Developing" if score >= 50 else "Needs Deeper Mechanism"
+    return {
+        "score": score,
+        "verdict": verdict,
+        "criteria_scores": criteria_scores,
+        "strengths": strengths or ["Attempted response; connect specific electronic/steric terms to score higher."],
+        "gaps": gaps,
+        "next_step": "Compare your explanation line-by-line against the missed rubric points and model answer.",
+        "model_answer": model_answer,
+        "model_used": "offline-rubric",
+    }
+
+
+def grade_open_answer(
+    db: Session,
+    factory_name: str,
+    prompt: str,
+    rubric_criteria: list[str],
+    model_answer: str,
+    user_answer: str,
+) -> dict[str, Any]:
+    """Grade an open-ended learner explanation against rubric criteria."""
+    system_prompt = (
+        f"You are an expert {factory_name} examiner. Grade the student's answer strictly against the rubric. "
+        'Respond ONLY with valid JSON: {"score": 0-100 number, "verdict": short label, '
+        '"criteria_scores": [{"criterion": str, "met": bool}], '
+        '"strengths": [str], "gaps": [str], "next_step": str}.'
+    )
+    user_prompt = (
+        f"Question: {prompt}\n\n"
+        f"Rubric Criteria:\n" + "\n".join(f"- {c}" for c in rubric_criteria) + "\n\n"
+        f"Reference Answer: {model_answer}\n\n"
+        f"Student Answer: {user_answer}"
+    )
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.15)
+        parsed = _extract_json_block(raw)
+        if parsed and "score" in parsed:
+            parsed["model_answer"] = model_answer
+            parsed["model_used"] = model_used
+            parsed.setdefault("criteria_scores", [])
+            parsed.setdefault("strengths", [])
+            parsed.setdefault("gaps", [])
+            parsed.setdefault("next_step", "Review missed concepts in the Concept Atlas.")
+            parsed.setdefault("verdict", "Graded")
+            return parsed
+    except Exception:
+        pass
+
+    return _heuristic_rubric_grade(rubric_criteria, model_answer, user_answer)
+
+
+def generate_custom_drill(
+    db: Session,
+    factory_name: str,
+    unit_title: str,
+    topic: str,
+    difficulty: str = "intermediate",
+) -> dict[str, Any]:
+    """Generate a fresh multiple-choice drill via AI with curated offline fallback."""
+    system_prompt = (
+        f"Create one crisp {difficulty} {factory_name} multiple-choice question for unit '{unit_title}' ({topic}). "
+        'Respond ONLY with valid JSON: {"question": str, "options": [4 short strings], '
+        '"correct_index": 0-3 int, "explanation": str, "hint": str}.'
+    )
+    user_prompt = f"Generate a conceptual/mechanistic {topic} question that avoids trivial memorization."
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.55)
+        parsed = _extract_json_block(raw)
+        if (
+            parsed
+            and isinstance(parsed.get("options"), list)
+            and len(parsed["options"]) == 4
+            and isinstance(parsed.get("correct_index"), int)
+        ):
+            parsed["unit_title"] = unit_title
+            parsed["topic"] = topic
+            parsed["model_used"] = model_used
+            return parsed
+    except Exception:
+        pass
+
+    return {
+        "unit_title": unit_title,
+        "topic": topic,
+        "question": (
+            f"[{topic}] When comparing competing pathways in {unit_title}, which factor most strongly "
+            "lowers the activation barrier of a polarized transition state in a polar aprotic solvent?"
+        ),
+        "options": [
+            "An unsolvated, compact nucleophile attacking along the C–LG σ* trajectory",
+            "Hydrogen-bond caging of the anionic nucleophile by protic solvent shells",
+            "Increasing steric hindrance on the α-carbon to block backside approach",
+            "Using a poor leaving group such as –OH without protonation",
+        ],
+        "correct_index": 0,
+        "hint": "Think about whether polar aprotic solvents solvate anions tightly or leave them reactive.",
+        "explanation": (
+            "Polar aprotic solvents solvate cations well while leaving anionic nucleophiles relatively unencumbered, "
+            "dramatically accelerating concerted SN2 displacement along the backside σ* orbital."
+        ),
+        "model_used": "offline-generator",
+    }
+
+
+def explain_concept_briefly(
+    db: Session,
+    factory_name: str,
+    term: str,
+    context_text: str = "",
+) -> tuple[str, str]:
+    """Explain an unfamiliar term or phrase concisely with a plain-English analogy."""
+    clean_term = (term or "").strip()[:120]
+    if not clean_term:
+        return "Select a word or short concept phrase to see an explanation.", "validation"
+    system_prompt = (
+        f"You are a warm, crystal-clear tutor inside CogWorks ({factory_name}). "
+        "Explain the selected term or concept in AT MOST 2 short plain-English sentences followed by "
+        "1 concrete everyday analogy starting with 'Analogy:'. Keep total length under 85 words, no markdown headers."
+    )
+    ctx_snippet = (context_text or "").strip()[:450]
+    user_prompt = f"Term: {clean_term}\nContext where it appeared: {ctx_snippet or factory_name}"
+    try:
+        return generate_text(db, system_prompt, user_prompt, temperature=0.3)
+    except AiUnavailableError:
+        return (
+            f"'{clean_term}' is a key term in {factory_name}. Check the Atlas Glossary or configure Ollama/Gemini in AI Settings for live custom analogies.",
+            "offline-fallback",
+        )
+
+
+_LENS_GUIDES: dict[str, tuple[str, str]] = {
+    "worked_example": (
+        "Worked Step-by-Step Walkthrough",
+        "Walk through a concrete numerical or mechanistic worked example step by step so the reader sees every rule in action.",
+    ),
+    "case_study": (
+        "Real-World Case Study",
+        "Show how real engineers, scientists, or practitioners applied this exact principle to ship something real or prevent a failure.",
+    ),
+    "blueprint": (
+        "Architecture / Code Blueprint",
+        "Provide a concrete engine pattern, pseudocode/C++/Python snippet, or Markdown comparison table turning the theory into practice.",
+    ),
+    "pitfalls": (
+        "Edge Cases & Common Traps",
+        "Highlight subtle misconceptions, edge cases, and failure modes with how to diagnose and fix each one.",
+    ),
+    "family_analogy": (
+        "Intuitive Everyday Analogy",
+        "Build a vivid everyday-life mental model and map every part of the analogy cleanly back to the real technical mechanism.",
+    ),
+}
+
+
+def generate_codex_deep_dive(
+    db: Session,
+    factory_name: str,
+    chapter_title: str,
+    chapter_context: str,
+    lens: str = "worked_example",
+    custom_prompt: str = "",
+) -> dict[str, str]:
+    """Generate a rich structured Codex section extending a chapter via Ollama/Gemini with offline fallback."""
+    lens_key = (lens or "worked_example").strip().lower()
+    lens_label, lens_desc = _LENS_GUIDES.get(lens_key, ("Custom Deep Dive", "Explore the learner's custom angle thoroughly."))
+    focus_line = custom_prompt.strip() or lens_desc
+
+    system_prompt = (
+        f"You are authoring a rich supplementary section for CogWorks ({factory_name}), chapter '{chapter_title}'. "
+        f"Perspective: {lens_label} — {focus_line}. "
+        "Include Markdown tables, inline code, or equations where helpful for clarity. "
+        'Respond ONLY with valid JSON: {"heading": str, "body": str, "callout_kind": "analogy"|"rule"|"myth", '
+        '"callout_title": str, "callout_body": str}. Keep body 2-4 crisp paragraphs (120-260 words).'
+    )
+    user_prompt = (
+        f"Chapter: {chapter_title}\n"
+        f"Existing Summary/Context:\n{(chapter_context or '')[:1400]}\n\n"
+        f"Angle: {focus_line}"
+    )
+
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.35)
+        parsed = _extract_json_block(raw)
+        if parsed and parsed.get("heading") and parsed.get("body"):
+            ck = str(parsed.get("callout_kind") or "rule").lower()
+            if ck not in {"analogy", "rule", "myth"}:
+                ck = "rule"
+            return {
+                "heading": str(parsed["heading"])[:180],
+                "body": str(parsed["body"]).strip(),
+                "callout_kind": ck if parsed.get("callout_body") else "",
+                "callout_title": str(parsed.get("callout_title") or lens_label)[:140],
+                "callout_body": str(parsed.get("callout_body") or "").strip(),
+                "model_used": model_used,
+            }
+        # Clean fallback if LLM returned plain prose instead of JSON
+        return {
+            "heading": f"{lens_label}: {chapter_title}",
+            "body": raw.strip(),
+            "callout_kind": "rule",
+            "callout_title": "Key Takeaway",
+            "callout_body": "Review how this perspective connects back to the chapter's interactive sandbox.",
+            "model_used": model_used,
+        }
+    except AiUnavailableError:
+        return {
+            "heading": f"{lens_label}: {chapter_title}",
+            "body": (
+                f"**Focused Angle ({lens_label}):** {focus_line}\n\n"
+                f"{(chapter_context or '').strip() or chapter_title}\n\n"
+                "Try pairing this rule directly with the interactive sandbox experiments in this factory, "
+                "or connect local Ollama / Gemini in **AI Settings** to synthesize a full custom worked walkthrough."
+            ),
+            "callout_kind": "analogy" if lens_key == "family_analogy" else "rule",
+            "callout_title": f"{lens_label} Check",
+            "callout_body": "Anchor every mechanism by predicting what changes first when you double the main slider.",
+            "model_used": "offline-fallback",
+        }
+
+
+def distill_codex_material(
+    db: Session,
+    factory_name: str,
+    chapter_title: str,
+    source_text: str,
+    custom_heading: str = "",
+) -> dict[str, str]:
+    """Distill pasted study notes, articles, or transcripts into a formatted Codex section."""
+    cleaned = (source_text or "").strip()[:12000]
+    if not cleaned:
+        raise ValueError("Source material text cannot be empty.")
+
+    heading_hint = custom_heading.strip()
+    system_prompt = (
+        f"You are distilling learner-provided study notes or transcript excerpts into a clean CogWorks Codex section "
+        f"for {factory_name} ('{chapter_title}'). Preserve accurate technical details, pull out key formulas or Markdown comparison tables "
+        "when present, and omit filler chatter. "
+        'Respond ONLY with valid JSON: {"heading": str, "body": str, "callout_kind": "rule"|"analogy"|"myth", '
+        '"callout_title": str, "callout_body": str}.'
+    )
+    user_prompt = (
+        f"Preferred heading (optional): {heading_hint or 'Auto-pick crisp heading'}\n\n"
+        f"Material to distill:\n{cleaned}"
+    )
+
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.25)
+        parsed = _extract_json_block(raw)
+        if parsed and parsed.get("body"):
+            ck = str(parsed.get("callout_kind") or "rule").lower()
+            if ck not in {"analogy", "rule", "myth"}:
+                ck = "rule"
+            return {
+                "heading": (heading_hint or str(parsed.get("heading") or f"Notes: {chapter_title}"))[:180],
+                "body": str(parsed["body"]).strip(),
+                "callout_kind": ck if parsed.get("callout_body") else "",
+                "callout_title": str(parsed.get("callout_title") or "Distilled Summary")[:140],
+                "callout_body": str(parsed.get("callout_body") or "").strip(),
+                "model_used": model_used,
+            }
+        return {
+            "heading": heading_hint or f"Study Notes: {chapter_title}",
+            "body": raw.strip(),
+            "callout_kind": "",
+            "callout_title": "",
+            "callout_body": "",
+            "model_used": model_used,
+        }
+    except AiUnavailableError:
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", cleaned) if s.strip()]
+        bullets = "\n".join(f"- {s}" for s in sentences[:6]) or cleaned[:1000]
+        return {
+            "heading": heading_hint or f"Distilled Notes: {chapter_title}",
+            "body": f"**Key Highlights Extracted Offline:**\n\n{bullets}",
+            "callout_kind": "rule",
+            "callout_title": "Offline Extract Mode",
+            "callout_body": "Saved locally from your pasted material. Connect Ollama or Gemini in AI Settings for AI synthesis.",
+            "model_used": "offline-fallback",
+        }
+
+
+def narrate_formula_steps(
+    db: Session,
+    formula: str,
+    analysis: dict[str, Any],
+    factory_id: str = "",
+    prefer_local: bool = True,
+) -> dict[str, Any]:
+    """Narrate SymPy-verified formula steps using local Ollama (e.g. gemma4:e4b) first, with Gemini/SymPy fallbacks."""
+    cfg = get_ai_config(db, include_secret=True)
+    parsed = bool(analysis.get("parsed"))
+    rule_steps = analysis.get("rule_steps") or []
+    derivatives = analysis.get("derivatives") or []
+    solutions = analysis.get("solutions") or []
+
+    facts: list[str] = [f"Formula: {formula}"]
+    if factory_id:
+        facts.append(f"Subject factory: {factory_id}")
+    if parsed:
+        if analysis.get("simplified"):
+            facts.append(f"SymPy simplified: {analysis['simplified']}")
+        if derivatives:
+            facts.append(
+                "SymPy derivatives: " + "; ".join(f"{d.get('label')} = {d.get('expr')}" for d in derivatives)
+            )
+        if analysis.get("integral"):
+            facts.append(f"SymPy integral: {analysis['integral']}")
+        if solutions:
+            facts.append("SymPy solutions/critical points: " + "; ".join(str(s) for s in solutions))
+        if rule_steps:
+            formatted_rules = "\n".join(
+                f"- {rs.get('rule')}: {rs.get('detail')} => {rs.get('expression')}"
+                for rs in rule_steps[:10]
+            )
+            facts.append(f"Verified rule-by-rule steps:\n{formatted_rules}")
+    else:
+        facts.append("Note: Conceptual / non-algebraic notation (SymPy did not expand symbolically).")
+
+    system_prompt = (
+        "You are CogWorks' local math step narrator helping a family learner understand an equation clearly. "
+        "CRITICAL: Every expression, sign, coefficient, and solution provided under 'Verified rule-by-rule steps' "
+        "comes from SymPy and is mathematically exact. Explain WHY each step works in plain English with brief intuition "
+        "in 3 to 5 short numbered points. NEVER alter or contradict SymPy's verified numbers or expressions. "
+        "If conceptual notation was not parsed by SymPy, explain what each symbol represents and the core rule intuitively."
+    )
+    user_prompt = "\n".join(facts)
+
+    narration = ""
+    model_used = ""
+
+    # Prioritize local Ollama (gemma4:e4b) for zero-cost local tutoring when prefer_local=True
+    if prefer_local:
+        try:
+            narration, model_used = _call_ollama_chat(
+                cfg["ollama_url"],
+                cfg["ollama_model"],
+                system_prompt,
+                user_prompt,
+                temperature=0.25,
+                timeout=35,
+            )
+        except Exception:
+            narration = ""
+
+    # Respect configured routing or fall back to Gemini if Ollama is unavailable
+    if not narration:
+        try:
+            narration, model_used = generate_text(
+                db,
+                system_prompt,
+                user_prompt,
+                temperature=0.25,
+            )
+        except AiUnavailableError:
+            narration = ""
+
+    # Final deterministic fallback from SymPy rule_steps (100% offline, never fails)
+    if not narration:
+        model_used = "sympy-local"
+        if rule_steps:
+            narration = "\n".join(
+                f"{idx + 1}. **{rs.get('rule')}**: {rs.get('detail')} (`{rs.get('expression')}`)"
+                for idx, rs in enumerate(rule_steps[:8])
+            )
+        else:
+            narration = (
+                f"1. Read `{formula}` carefully as a relationship between its quantities.\n"
+                "2. Connect Ollama locally (`gemma4:e4b`) or add a Gemini key in AI Engine settings for a conversational walkthrough."
+            )
+
+    return {
+        "formula": formula,
+        "narration": narration.strip(),
+        "model_used": model_used,
+        "used_local": model_used.startswith("ollama/") or model_used == "sympy-local",
+        "verified_by_sympy": parsed,
+    }
+

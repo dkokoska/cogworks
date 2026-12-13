@@ -1,0 +1,2588 @@
+export interface SuiteMeta {
+  id: string;
+  name: string;
+  tagline: string;
+  version: string;
+}
+
+export interface FactoryInfo {
+  id: string;
+  name: string;
+  subtitle: string;
+  domain: string;
+  description: string;
+  accent_color: string;
+  icon: string;
+  wing?: "lore" | "wield";
+  status: "active" | "roadmap";
+  tags: string[];
+  highlights: string[];
+  has_playbook: boolean;
+  has_portable: boolean;
+  metrics: Record<string, number | string>;
+}
+
+export interface SrsSummary {
+  total_cards: number;
+  due_now: number;
+  new_count: number;
+  learning_count: number;
+  mastered_count: number;
+  mastery_pct: number;
+  total_reviews: number;
+  streak_days: number;
+  by_unit: Record<string, { total: number; due: number; mastered: number }>;
+}
+
+export interface SuiteInfoResponse {
+  suite: SuiteMeta;
+  summary: SrsSummary;
+  factories: FactoryInfo[];
+}
+
+export interface SrsCard {
+  id: string;
+  factory_id: string;
+  unit_id: string;
+  topic: string;
+  difficulty: string;
+  card_type: string;
+  front: string;
+  back: string;
+  hint: string;
+  formula_or_smiles: string;
+  ease_factor: number;
+  interval_days: number;
+  repetitions: number;
+  lapses: number;
+  state: string;
+  is_due: boolean;
+  due_at: string | null;
+  last_reviewed_at: string | null;
+  next_intervals: Record<string, string>;
+}
+
+export interface AiSettings {
+  provider_mode: "ollama" | "hybrid" | "gemini";
+  ollama_url: string;
+  ollama_model: string;
+  gemini_model: string;
+  has_gemini_key: boolean;
+  gemini_key_hint: string;
+  learning_mode_default: boolean;
+}
+
+export interface AiStatusResponse {
+  provider_mode: string;
+  ollama_reachable: boolean;
+  ollama_url: string;
+  ollama_model: string;
+  ollama_model_installed: boolean;
+  ollama_models: string[];
+  ollama_error: string;
+  gemini_configured: boolean;
+  gemini_model: string;
+}
+
+export interface TutorChatMessage {
+  id?: number;
+  role: "user" | "assistant";
+  content: string;
+  model_used?: string;
+  created_at?: string | null;
+}
+
+export interface RubricGradeResult {
+  score: number;
+  verdict: string;
+  criteria_scores: { criterion: string; met: boolean }[];
+  strengths: string[];
+  gaps: string[];
+  next_step: string;
+  model_answer: string;
+  model_used: string;
+}
+
+export interface CustomDrillQuestion {
+  unit_title: string;
+  topic: string;
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+  hint: string;
+  model_used: string;
+}
+
+export interface OrgoUnit {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  accent: string;
+  key_concepts: string[];
+  estimated_minutes: number;
+}
+
+export interface OrgoPresetMolecule {
+  id: string;
+  name: string;
+  smiles: string;
+  unit_id: string;
+  tag: string;
+  note: string;
+}
+
+export interface OrgoLabAction {
+  tab: "overview" | "codex" | "labs" | "reaction-lab" | "spectroscopy" | "retro-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  subtab?: "mechanisms" | "simulator";
+  mechanismId?: string;
+  stepIdx?: number;
+  smiles?: string;
+  mysteryId?: string;
+  unitId?: string;
+  labId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+  snePreset?: {
+    substrate: string;
+    reagent: string;
+    solvent: string;
+    temperature: string;
+  };
+}
+
+export interface OrgoLabStep {
+  id: string;
+  title: string;
+  instruction: string;
+  intuition: string;
+  takeaway: string;
+  action?: OrgoLabAction;
+}
+
+export interface OrgoGuidedLab {
+  id: string;
+  unit_id: string;
+  title: string;
+  difficulty: string;
+  duration_min: number;
+  goal: string;
+  steps: OrgoLabStep[];
+}
+
+export interface OrgoEnergyPoint {
+  label: string;
+  energy: number;
+  type: "reactant" | "ts" | "intermediate" | "product";
+}
+
+export interface OrgoMechanismStep {
+  step_num: number;
+  title: string;
+  reactants_label: string;
+  products_label: string;
+  nucleophile: string;
+  electrophile: string;
+  electron_flow: string;
+  intuition: string;
+  arrow: {
+    from_label: string;
+    to_label: string;
+    bond_break: string;
+  };
+  energy_index: number;
+}
+
+export interface OrgoMechanism {
+  id: string;
+  unit_id: string;
+  title: string;
+  category: string;
+  overall_equation: string;
+  rate_law: string;
+  stereochemistry: string;
+  regiochemistry: string;
+  solvent_note: string;
+  energy_profile: OrgoEnergyPoint[];
+  steps: OrgoMechanismStep[];
+}
+
+export interface OrgoIrPeak {
+  wavenumber: number;
+  intensity: string;
+  shape: string;
+  assignment: string;
+  clue: string;
+}
+
+export interface OrgoNmrPeak {
+  ppm: number;
+  integration: number;
+  multiplicity: string;
+  j_hz: number;
+  assignment: string;
+  clue: string;
+}
+
+export interface OrgoSpecMystery {
+  id: string;
+  title: string;
+  difficulty: string;
+  formula: string;
+  mw: number;
+  ihd: number;
+  ir_peaks: OrgoIrPeak[];
+  nmr_peaks: OrgoNmrPeak[];
+  candidates: { id: string; name: string; smiles: string }[];
+  correct_id: string;
+  hints: string[];
+  walkthrough: string;
+}
+
+export interface OrgoRubricChallenge {
+  id: string;
+  unit_id: string;
+  topic: string;
+  prompt: string;
+  rubric_criteria: string[];
+  model_answer: string;
+  hint: string;
+}
+
+export interface OrgoQuizQuestion {
+  id: string;
+  unit_id: string;
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+}
+
+export interface OrgoCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: OrgoUnit[];
+  presets: OrgoPresetMolecule[];
+  labs: OrgoGuidedLab[];
+  mechanisms: OrgoMechanism[];
+  spectroscopy: OrgoSpecMystery[];
+  atlas: {
+    pka_ladder: { acid: string; formula: string; pka: number; conj_base: string; ario: string; color: string }[];
+    ir_bands: { range: string; shape: string; group: string; note: string }[];
+    nmr_zones: { zone: string; group: string; note: string }[];
+    eas_directors: { group: string; effect: string; directs: string; reason: string }[];
+    carbonyl_ladder: { rank: number; family: string; leaving_group: string; reactivity: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string; action?: OrgoLabAction }[];
+  rubric_challenges: OrgoRubricChallenge[];
+  quiz_questions: OrgoQuizQuestion[];
+}
+
+export interface MoleculeAnalysis {
+  input_smiles: string;
+  canonical_smiles: string;
+  formula: string;
+  mw: number;
+  ihd: number;
+  clogp: number;
+  tpsa: number;
+  hbd: number;
+  hba: number;
+  rotatable_bonds: number;
+  ring_count: number;
+  aromatic_rings: number;
+  heavy_atoms: number;
+  chiral_centers: { atom_index: number; symbol: string; label: string }[];
+  ez_bonds: { begin_atom: number; end_atom: number; config: string }[];
+  functional_groups: { name: string; count: number; note: string }[];
+  svg: string;
+}
+
+export interface SneSimulationResult {
+  inputs: {
+    substrate: string;
+    reagent: string;
+    solvent: string;
+    temperature: string;
+  };
+  percentages: {
+    SN2: number;
+    SN1: number;
+    E2: number;
+    E1: number;
+  };
+  major_pathway: string;
+  rate_law: string;
+  stereochemistry: string;
+  regiochemistry: string;
+  rules: string[];
+}
+
+// ── Quantum Mechanics Types ───────────────────────────────────────────────────
+export interface QuantumLabAction {
+  tab: "overview" | "codex" | "labs" | "wave-lab" | "circuit-lab" | "double-slit" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: "gates" | "dirac" | "scaling" | "glossary";
+  wavePreset?: { n: number; width_nm: number; mix_n2: number; phase_rad: number };
+  tunnelPreset?: { energy_ev: number; barrier_ev: number; width_nm: number };
+  blochGates?: string[];
+  circuitPresetId?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface QuantumCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: OrgoUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: QuantumLabAction }[];
+  }[];
+  circuit_presets: { id: string; name: string; tag: string; description: string; ops: { gate: string; target: number; control?: number }[] }[];
+  atlas: {
+    gates: { gate: string; matrix: string; bloch: string; effect: string }[];
+    dirac: { notation: string; meaning: string; math: string }[];
+    scaling: { system: string; formula: string; spacing: string; ground: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string; action?: QuantumLabAction }[];
+  rubric_challenges: OrgoRubricChallenge[];
+  quiz_questions: OrgoQuizQuestion[];
+}
+
+export interface QuantumWaveResult {
+  n: number;
+  mix_n2: number | null;
+  phase_rad: number;
+  width_nm: number;
+  energy_ev: number;
+  energy_levels: { n: number; energy_ev: number }[];
+  nodes: number | null;
+  integral_check: number;
+  mean_x_nm: number;
+  delta_x_nm: number;
+  points: { x: number; psi_real: number; psi_imag: number; prob: number }[];
+}
+
+export interface QuantumTunnelResult {
+  energy_ev: number;
+  barrier_ev: number;
+  width_nm: number;
+  regime: string;
+  kappa_nm_inv: number;
+  transmission: number;
+  transmission_pct: number;
+  reflection: number;
+  reflection_pct: number;
+  envelope: { x: number; psi: number }[];
+}
+
+export interface QuantumBlochResult {
+  gates: string[];
+  alpha: { real: number; imag: number; text: string };
+  beta: { real: number; imag: number; text: string };
+  ket_display: string;
+  bloch: { x: number; y: number; z: number; theta_deg: number; phi_deg: number };
+  probabilities: { "0": number; "1": number };
+  counts: { "0": number; "1": number };
+}
+
+export interface QuantumCircuitResult {
+  ops: { gate: string; target: number; control?: number }[];
+  amplitudes: { basis: string; prob: number; pct: number; real: number; imag: number; text: string; phase_deg: number; shots: number }[];
+  purity: number;
+  entangled: boolean;
+  classification: string;
+}
+
+// ── Cybersecurity Types ───────────────────────────────────────────────────────
+export interface CyberLabAction {
+  tab: "overview" | "codex" | "labs" | "crypto-lab" | "defense-bench" | "packet-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: "crypto" | "headers" | "mitre" | "glossary";
+  jwtScenario?: string;
+  owaspId?: string;
+  socId?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface CyberCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: OrgoUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: CyberLabAction }[];
+  }[];
+  tls_steps: { step: number; title: string; direction: string; summary: string; intuition: string }[];
+  owasp_challenges: { id: string; title: string; cwe: string; language: string; vulnerable_code: string; attack_payload: string; patches: string[]; correct_index: number; explanation: string }[];
+  soc_scenarios: { id: string; title: string; severity: string; tactics: string[]; correct_tactic: string; containments: string[]; correct_containment: number; logs: { ts: string; src: string; msg: string; ioc: boolean }[]; debrief: string }[];
+  atlas: {
+    crypto_matrix: { need: string; choose: string; avoid: string }[];
+    headers: { header: string; value: string; protects: string }[];
+    mitre_flow: { tactic: string; signal: string; defense: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string; action?: CyberLabAction }[];
+  rubric_challenges: OrgoRubricChallenge[];
+  quiz_questions: OrgoQuizQuestion[];
+}
+
+export interface JwtInspectResult {
+  scenario: string;
+  token: string;
+  valid: boolean;
+  signature_verified: boolean;
+  header: Record<string, any>;
+  payload: Record<string, any>;
+  findings: { severity: string; detail: string }[];
+  remediation: string;
+}
+
+export interface HashAnalyzeResult {
+  length: number;
+  charset_pool: number;
+  entropy_bits: number;
+  strength_tier: string;
+  common_dictionary_hit: boolean;
+  sha256_unsalted: string;
+  pbkdf2_100k_salted: string;
+  salt_used: string;
+  recommendation: string;
+}
+
+export interface TlsEvaluateResult {
+  score: number;
+  grade: string;
+  forward_secrecy: boolean;
+  issues: { control: string; risk: string; msg: string }[];
+}
+
+// ── Inkwell Writing Lab Types ─────────────────────────────────────────────────
+export interface InkwellRubric {
+  id: string;
+  name: string;
+  rubric_type: string;
+  scoring_mode: string;
+  total_points: number;
+  grade_level: string;
+  description: string;
+  criteria: { name: string; max_points: number; weight: number; description: string; levels?: { label: string; points: number; description: string }[] }[];
+  is_builtin: boolean;
+  created_at?: string;
+}
+
+export interface InkwellAssignment {
+  id: number;
+  name: string;
+  rubric_id: string;
+  rubric_name?: string;
+  grade_level: string;
+  class_period: string;
+  due_date: string;
+  prompt_text: string;
+  is_archived?: boolean;
+  submission_count?: number;
+  avg_score?: number | null;
+  ai_flagged_count?: number;
+  weakest_criterion?: string;
+  weakest_criterion_pct?: number | null;
+  grade_distribution?: Record<string, number>;
+  period_breakdown?: { period: string; count: number; avg_score: number }[];
+  created_at?: string;
+}
+
+export interface InkwellAiStylometrics {
+  word_count: number;
+  reading_grade_level: number;
+  avg_sentence_length: number;
+  sentence_length_std: number;
+  burstiness_label: string;
+  vocab_diversity: number;
+  ai_phrase_hits: string[];
+  grade_mismatch_note?: string;
+}
+
+export interface InkwellAiCheck {
+  risk_level: string;
+  score: number;
+  summary: string;
+  signals: string[];
+  flagged_excerpts?: string[];
+  verification_questions: string[];
+  stylometrics: InkwellAiStylometrics;
+}
+
+export interface InkwellDualJudgeCriterionDiff {
+  name: string;
+  max_points: number;
+  local_score: number;
+  cloud_score: number;
+  diff_pct: number;
+  flagged: boolean;
+  local_feedback?: string;
+  cloud_feedback?: string;
+}
+
+export interface InkwellDualJudgeReport {
+  local_model: string;
+  cloud_model: string;
+  local_overall_pct: number;
+  cloud_overall_pct: number;
+  overall_diff_pct: number;
+  needs_review: boolean;
+  flagged_count: number;
+  criteria_diffs: InkwellDualJudgeCriterionDiff[];
+  generated_at?: string;
+}
+
+export interface InkwellSubmission {
+  id: number;
+  title: string;
+  student_name: string;
+  canvas_student_id?: string;
+  class_period: string;
+  assignment_id: number | null;
+  assignment_name: string;
+  parent_submission_id?: number | null;
+  grade_level: string;
+  rubric_id: string;
+  rubric_name: string;
+  prompt_text?: string;
+  essay_text?: string;
+  word_count: number;
+  overall_score: number;
+  earned_points: number;
+  max_points: number;
+  scoring_mode: string;
+  letter_grade: string;
+  summary: string;
+  criteria_scores?: { name: string; weight: number; max_points: number; score: number; level_label: string; feedback: string }[];
+  strengths?: string[];
+  improvements?: string[];
+  line_edits?: { original: string; suggestion: string; reason: string }[];
+  sample_rewrite?: string;
+  ai_risk_level: string;
+  ai_risk_score: number;
+  ai_check?: InkwellAiCheck;
+  dual_judge?: InkwellDualJudgeReport | null;
+  teacher_notes: string;
+  is_reviewed: boolean;
+  model_used: string;
+  created_at: string;
+}
+
+export interface InkwellInsightsResponse {
+  scope: string;
+  scope_label: string;
+  rubric_name?: string;
+  scoring_mode?: string;
+  max_points?: number;
+  submission_count: number;
+  avg_score: number;
+  avg_earned_points?: number | null;
+  bottom25_avg?: number | null;
+  top25_avg?: number | null;
+  ai_flagged_count: number;
+  weakest_criterion: string;
+  weakest_criterion_pct: number | null;
+  criteria_averages: { name: string; avg_pct: number; max_points?: number }[];
+  grade_distribution: Record<string, number>;
+  distribution?: { label: string; min_pct: number; max_pct: number; count: number; zone: "bottom25" | "middle" | "top25" }[];
+  rubric_breakdown?: { name: string; avg_pct: number; avg_score: number; max_points: number; gap_pct?: number }[];
+  error_breakdown?: {
+    category: string;
+    count: number;
+    pct: number;
+    color?: string;
+    suggestion?: string;
+    examples: { student_name?: string; original: string; suggestion: string; reason: string }[];
+  }[];
+  timeline?: { date: string; count: number; avg_score: number; ai_flagged_count: number }[];
+  dual_judge_rollup?: {
+    calibrated_count: number;
+    total_submissions?: number;
+    flagged_count: number;
+    agreement_rate_pct?: number;
+    avg_local_pct?: number;
+    avg_cloud_pct?: number;
+    avg_signed_bias_pct?: number;
+    avg_abs_diff_pct: number;
+    criteria_bias: {
+      name: string;
+      calibrated_count?: number;
+      avg_local_pct?: number;
+      avg_cloud_pct?: number;
+      avg_signed_bias_pct?: number;
+      avg_abs_diff_pct: number;
+      flagged_count: number;
+    }[];
+  } | null;
+  available_periods?: string[];
+  available_students?: string[];
+}
+
+export interface InkwellLessonPlanItem {
+  topic: string;
+  summary: string;
+  bullets?: string[];
+}
+
+export interface InkwellLessonPlanResponse {
+  scope_label?: string;
+  focus_criterion: string;
+  focus_on: (InkwellLessonPlanItem | string)[];
+  spend_less_time_on: (InkwellLessonPlanItem | string)[];
+  plan_markdown: string;
+  model_used: string;
+  generated_at?: string;
+}
+
+export interface InkwellCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: OrgoUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: any }[];
+  }[];
+  atlas: {
+    moves: { move: string; template: string; why: string }[];
+    transitions: { function: string; weak: string; strong: string }[];
+    fallacies: { fallacy: string; spot: string; fix: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string; action?: any }[];
+  sample_draft: { title: string; grade_level: string; prompt_text: string; essay_text: string };
+}
+
+// ── ML Foundations Types ──────────────────────────────────────────────────────
+export interface MlOptimizerResult {
+  surface: string;
+  optimizer: string;
+  lr: number;
+  steps: number;
+  diverged: boolean;
+  initial_loss: number;
+  final_loss: number;
+  trajectory: { step: number; x: number; y: number; loss: number }[];
+  takeaway: string;
+}
+
+export interface MlBackpropResult {
+  activation: string;
+  depth: number;
+  init_scale: number;
+  residual: boolean;
+  status: string;
+  early_grad_norm: number;
+  layers: { layer: number; activation_norm: number; grad_norm: number }[];
+  takeaway: string;
+}
+
+export interface MlBiasVarianceResult {
+  degree: number;
+  reg_lambda: number;
+  noise: number;
+  train_mse: number;
+  val_mse: number;
+  regime: string;
+  train_points: { x: number; y: number }[];
+  val_points: { x: number; y: number }[];
+  true_curve: { x: number; y: number }[];
+  fit_curve: { x: number; y: number }[];
+  takeaway: string;
+}
+
+export interface MlThresholdResult {
+  threshold: number;
+  prevalence: number;
+  separation: number;
+  tp: number;
+  fp: number;
+  tn: number;
+  fn: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  accuracy: number;
+  fpr: number;
+  roc_auc: number;
+  pr_auc: number;
+  roc_curve: { fpr: number; tpr: number }[];
+  pr_curve: { recall: number; precision: number }[];
+  takeaway: string;
+}
+
+export interface MlLabAction {
+  tab: "overview" | "codex" | "labs" | "opt-lab" | "gen-lab" | "nn-playground" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  optimizerPreset?: { surface: string; optimizer: string; lr: number };
+  backpropPreset?: { activation: string; depth: number; init_scale: number; residual: boolean };
+  bvPreset?: { degree: number; reg_lambda: number; noise: number };
+  threshPreset?: { threshold: number; prevalence: number; separation: number };
+  atlasSection?: "optimizers" | "activations" | "metrics" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface LoreUnit {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  duration_min: number;
+  accent: string;
+  description: string;
+  key_concepts: string[];
+}
+
+export interface MlCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: MlLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    optimizers: { name: string; update: string; strength: string; pitfall: string }[];
+    activations: { name: string; formula: string; max_deriv: string; use_case: string }[];
+    metrics: { metric: string; formula: string; when: string }[];
+    glossary: { term: string; category: string; intuition: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+// ── Transformers & LLMs Types ─────────────────────────────────────────────────
+export interface LlmAttentionResult {
+  tokens: string[];
+  head_mode: string;
+  causal_mask: boolean;
+  temperature: number;
+  d_k: number;
+  matrix: number[][];
+  row_entropies: number[];
+  top_links: { query_idx: number; query_token: string; target_idx: number; target_token: string; weight: number }[];
+  takeaway: string;
+}
+
+export interface LlmSamplingResult {
+  preset: string;
+  temperature: number;
+  top_k: number;
+  top_p: number;
+  repeat_penalty: number;
+  active_count: number;
+  entropy_bits: number;
+  candidates: { token: string; raw_logit: number; adj_logit: number; base_prob: number; final_prob: number; kept: boolean; is_repeat: boolean }[];
+  takeaway: string;
+}
+
+export interface LlmVramResult {
+  params_b: number;
+  context_len: number;
+  weight_quant: string;
+  kv_quant: string;
+  lora_rank: number;
+  weights_gb: number;
+  kv_cache_gb: number;
+  kv_per_1k_gb: number;
+  activations_gb: number;
+  lora_gb: number;
+  total_gb: number;
+  fits_tiers: { "8gb_gpu": boolean; "16gb_gpu": boolean; "24gb_gpu": boolean; "48gb_gpu": boolean };
+  takeaway: string;
+}
+
+export interface LlmEmbeddingResult {
+  query_word: string;
+  points: { word: string; x: number; y: number; group: string; cosine_sim: number; is_query: boolean }[];
+  analogy: {
+    a: string;
+    b: string;
+    c: string;
+    result_word: string;
+    result_similarity: number;
+    top_candidates: { word: string; cosine_sim: number }[];
+  };
+  takeaway: string;
+}
+
+export interface LlmLabAction {
+  tab: "overview" | "codex" | "labs" | "attn-lab" | "samp-lab" | "bpe-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  headMode?: string;
+  causalMask?: boolean;
+  queryWord?: string;
+  samplingPreset?: { preset: string; temperature: number; top_k: number; top_p: number; repeat_penalty?: number };
+  vramPreset?: { params_b: number; context_len: number; weight_quant: string; kv_quant: string; lora_rank?: number };
+  atlasSection?: "quant" | "decoding" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface LlmCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: LlmLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    quant: { format: string; bytes_per_param: string; "8b_size": string; notes: string }[];
+    decoding: { knob: string; typical: string; effect: string }[];
+    glossary: { term: string; category: string; intuition: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+// ── Agentic AI, RAG & Evals Types ─────────────────────────────────────────────
+export interface AgentsRagResult {
+  query: string;
+  mode: string;
+  chunk_size: number;
+  overlap: number;
+  top_k: number;
+  total_chunks: number;
+  relevant_total: number;
+  hits_in_k: number;
+  recall_at_k: number;
+  mrr: number;
+  lost_in_middle_warning: boolean;
+  results: {
+    rank: number;
+    chunk_id: string;
+    doc_title: string;
+    text: string;
+    bm25_score: number;
+    dense_score: number;
+    rrf_score: number;
+    relevant: boolean;
+  }[];
+  takeaway: string;
+}
+
+export interface AgentTraceScenario {
+  id: string;
+  title: string;
+  category: string;
+  difficulty: string;
+  failure_mode: string;
+  symptom: string;
+  trace_steps: string[];
+  question: string;
+  options: string[];
+  correct_index: number;
+  debrief: string;
+  defense_pattern: string;
+}
+
+export interface AgentsEvalResult {
+  variant_id: string;
+  judge_bias_mode: string;
+  total_cases: number;
+  true_pass_rate: number;
+  judge_score: number;
+  bias_gap: number;
+  avg_latency_ms: number;
+  cases: { id: string; task: string; true_pass: boolean; judge_pass: boolean; discrepancy: boolean }[];
+  takeaway: string;
+}
+
+export interface AgentsLabAction {
+  tab: "overview" | "codex" | "labs" | "rag-lab" | "eval-lab" | "injection-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  ragPreset?: { query: string; mode: string; chunk_size: number; top_k: number };
+  traceId?: string;
+  evalPreset?: { variant_id: string; judge_bias_mode: string };
+  atlasSection?: "rag" | "failures" | "evals" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface AgentsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: AgentsLabAction }[];
+  }[];
+  trace_scenarios: AgentTraceScenario[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    rag: { pattern: string; best_for: string; weakness: string }[];
+    failures: { mode: string; signal: string; fix: string }[];
+    evals: { anti_pattern: string; consequence: string; fix: string }[];
+    glossary: { term: string; category: string; intuition: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+// ── General & Physical Chemistry ──
+
+export interface GenChemVseprNode {
+  label: string;
+  angle_deg: number;
+  dist: number;
+  type: "atom" | "lone_pair";
+  charge: string;
+}
+
+export interface GenChemVseprResult {
+  id: string;
+  formula: string;
+  name: string;
+  central: string;
+  outer: string;
+  bonding_pairs: number;
+  lone_pairs: number;
+  hybridization: string;
+  electron_geometry: string;
+  molecular_geometry: string;
+  bond_angle: string;
+  polar: boolean;
+  dipole_note: string;
+  nodes: GenChemVseprNode[];
+}
+
+export interface GenChemPhaseResult {
+  substance: string;
+  temp_c: number;
+  temp_k: number;
+  pressure_atm: number;
+  phase: string;
+  triple_point: { temp_c: number; pressure_atm: number };
+  critical_point: { temp_c: number; pressure_atm: number };
+  ideal_molar_volume_l: number | null;
+  takeaway: string;
+}
+
+export interface GenChemTitrationResult {
+  acid_id: string;
+  acid_name: string;
+  pka: number;
+  base_ml: number;
+  ph: number;
+  equivalence_ml: number;
+  equivalence_ph: number;
+  zone: string;
+  indicator_id: string;
+  indicator_color: string;
+  indicator_label: string;
+  curve: { ml: number; ph: number }[];
+  takeaway: string;
+}
+
+export interface GenChemEquilibriumResult {
+  reaction_id: string;
+  equation: string;
+  temp_c: number;
+  pressure_atm: number;
+  k_eq: number;
+  q_val: number;
+  yield_pct: number;
+  shift: string;
+  takeaway: string;
+}
+
+export interface GenChemLabAction {
+  tab: "overview" | "codex" | "labs" | "shape-lab" | "titration-lab" | "gas-lab" | "periodic-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  vseprId?: string;
+  phasePreset?: { substance: string; temp_c: number; pressure_atm: number };
+  titrationPreset?: { acid_id: string; base_ml: number; indicator_id: string };
+  equilibPreset?: { reaction_id: string; temp_c: number; pressure_atm: number; add_reactant: boolean };
+  atlasSection?: "vsepr" | "trends" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface GenChemCurriculum {
+  factory_id: string;
+  title: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: GenChemLabAction }[];
+  }[];
+  vsepr_presets: string[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    vsepr: { formula: string; regions: string; shape: string; angle: string; polarity: string }[];
+    trends: { trend: string; across: string; down: string; why: string }[];
+    glossary: { term: string; category: string; intuition: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+// ── Biochemistry & Molecular Medicine ──
+
+export interface BiochemPresetMolecule {
+  id: string;
+  name: string;
+  smiles: string;
+  class: string;
+  note: string;
+}
+
+export interface BiochemKineticsResult {
+  vmax: number;
+  km: number;
+  inhibitor_type: string;
+  inhibitor_conc: number;
+  ki: number;
+  vmax_app: number;
+  km_app: number;
+  curve: { s: number; v_baseline: number; v_inhibited: number }[];
+  takeaway: string;
+}
+
+export interface BiochemTranslateResult {
+  dna: string;
+  mrna: string;
+  wild_type_dna: string;
+  wild_type_protein: string;
+  protein: string;
+  residues: { codon: string; dna_codon: string; aa3: string; aa1: string; changed: string }[];
+  classification: string;
+  changed_count: number;
+  takeaway: string;
+  presets: { id: string; name: string; dna: string }[];
+}
+
+export interface BiochemMoleculeResult extends MoleculeAnalysis {
+  smiles?: string;
+  preset_name: string;
+  drug_class: string;
+  bio_note: string;
+  lipinski_checks: { rule: string; value: string; pass: boolean }[];
+  lipinski_violations: number;
+  oral_druglike: boolean;
+  bbb_permeable: boolean;
+  bbb_note: string;
+}
+
+export interface BiochemLabAction {
+  tab: "overview" | "codex" | "labs" | "enzyme-lab" | "codon-lab" | "fold-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  kineticsPreset?: { vmax: number; km: number; inhibitor_type: string; inhibitor_conc: number; ki: number };
+  mutationPreset?: string;
+  smiles?: string;
+  atlasSection?: "amino" | "bioenergetics" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface BiochemCurriculum {
+  factory_id: string;
+  title: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: BiochemLabAction }[];
+  }[];
+  presets: BiochemPresetMolecule[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    amino: { group: string; examples: string; role: string }[];
+    bioenergetics: { pathway: string; yield: string; intuition: string }[];
+    glossary: { term: string; category: string; intuition: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+// ── Kitchen & Flavor Chemistry ──
+
+export interface CulinaryFlavorPreset {
+  id: string;
+  name: string;
+  smiles: string;
+  receptor: string;
+  pairings: string;
+  note: string;
+}
+
+export interface CulinaryMaillardResult {
+  temp_c: number;
+  moisture_pct: number;
+  ph: number;
+  minutes: number;
+  effective_surface_c: number;
+  maillard_score: number;
+  caramel_score: number;
+  char_risk: number;
+  crust_hex: string;
+  status: string;
+  compounds: { name: string; level: number }[];
+  takeaway: string;
+}
+
+export interface CulinaryEmulsionResult {
+  oil_pct: number;
+  emulsifier_level: number;
+  shear_energy: number;
+  droplet_um: number;
+  stability_pct: number;
+  viscosity_score: number;
+  state: string;
+  droplets: { cx: number; cy: number; r: number }[];
+  takeaway: string;
+}
+
+export interface CulinaryFlavorResult extends MoleculeAnalysis {
+  smiles?: string;
+  preset_name: string;
+  receptor: string;
+  pairings: string;
+  culinary_note: string;
+  solubility_profile: string;
+  volatility_profile: string;
+}
+
+export interface CulinaryLabAction {
+  tab: "overview" | "codex" | "labs" | "heat-lab" | "flavor-lab" | "steak-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  maillardPreset?: { temp_c: number; moisture_pct: number; ph: number; minutes: number };
+  emulsionPreset?: { oil_pct: number; emulsifier_level: number; shear_energy: number };
+  smiles?: string;
+  atlasSection?: "temps" | "pairings" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface CulinaryCurriculum {
+  factory_id: string;
+  title: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: CulinaryLabAction }[];
+  }[];
+  presets: CulinaryFlavorPreset[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    temps: { temp: string; event: string; chemistry: string }[];
+    pairings: { pair: string; why: string }[];
+    glossary: { term: string; category: string; intuition: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+// ── Server Control ──
+
+export interface ServerHealthResponse {
+  status: string;
+  app: string;
+  version: string;
+  pid: number;
+  boot_id: string;
+  started_at: string;
+  uptime_sec: number;
+}
+
+export interface ServerStatusResponse {
+  status: string;
+  app: string;
+  version: string;
+  pid: number;
+  boot_id: string;
+  started_at: string;
+  uptime_sec: number;
+  port: number;
+  lan_url: string;
+  python_version: string;
+  platform: string;
+  manage_script_available: boolean;
+  supports_restart: boolean;
+  last_control_action: {
+    action: string;
+    port: number;
+    requested_at: string;
+    previous_pid: number;
+    previous_boot_id: string;
+  } | null;
+}
+
+export interface ServerLogsResponse {
+  stdout: string[];
+  stderr: string[];
+  stdout_path: string;
+  stderr_path: string;
+}
+
+export interface ServerActionResponse {
+  ok: boolean;
+  action: "restart" | "rebuild" | "stop";
+  port: number;
+  previous_boot_id: string;
+  previous_pid: number;
+  message: string;
+}
+
+// ── CISSP Mastery Studio Types ───────────────────────────────────────────────
+
+export interface CisspDomain {
+  id: string;
+  code: string;
+  number: number;
+  title: string;
+  weight_pct: number;
+  accent: string;
+  tagline: string;
+  manager_mantra: string;
+  key_topics: string[];
+}
+
+export interface CisspDilemma {
+  id: string;
+  domain_id: string;
+  title: string;
+  keyword: string;
+  prompt: string;
+  options: string[];
+  coach_prompt: string;
+}
+
+export interface CisspCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  domains: CisspDomain[];
+  dilemmas: CisspDilemma[];
+  kerberos_steps: { step: number; from: string; to: string; message: string; detail: string; exam_trap: string }[];
+  ir_steps: { phase: number; name: string; focus: string }[];
+  crypto_matrix: { algorithm: string; type: string; key_bits: string; use_case: string; exam_trap: string }[];
+  soc_audits: { report: string; focus: string; audience: string; trap: string }[];
+  sdlc_testing: { method: string; visibility: string; timing: string; strength: string }[];
+  glossary: { term: string; domain: string; definition: string }[];
+  question_bank_summary: { total: number; by_domain: Record<string, number> };
+  srs_count: number;
+}
+
+export interface CisspCatQuestion {
+  id: string;
+  domain_id: string;
+  domain_code: string;
+  domain_title: string;
+  difficulty: string;
+  question_type: string;
+  stem: string;
+  options: string[];
+}
+
+export interface CisspCatHistoryItem {
+  question_id: string;
+  domain_id: string;
+  difficulty: string;
+  b_param: number;
+  question_type: string;
+  stem: string;
+  options: string[];
+  selected_index: number;
+  correct_index: number;
+  is_correct: boolean;
+  manager_lens: string;
+  trap_analysis: string;
+  explanation: string;
+}
+
+export interface CisspCatAttempt {
+  id: number;
+  mode: string;
+  domain_filter: string;
+  strict_no_backtrack: boolean;
+  status: string;
+  target_min_q: number;
+  target_max_q: number;
+  questions_answered: number;
+  correct_count: number;
+  theta: number;
+  se_theta: number;
+  scaled_score: number;
+  domain_stats: Record<string, { answered: number; correct: number }>;
+  history: CisspCatHistoryItem[];
+  next_question: CisspCatQuestion | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface CisspCatAnswerResponse {
+  attempt: CisspCatAttempt;
+  review: {
+    question_id: string;
+    is_correct: boolean;
+    correct_index: number;
+    selected_index: number;
+    manager_lens: string;
+    trap_analysis: string;
+    explanation: string;
+  };
+}
+
+export interface CisspReadinessDomain {
+  domain_id: string;
+  code: string;
+  number: number;
+  title: string;
+  weight_pct: number;
+  accent: string;
+  answered: number;
+  correct: number;
+  accuracy_pct: number | null;
+  srs_mastered: number;
+  srs_total: number;
+  readiness_pct: number;
+}
+
+export interface CisspReadinessResponse {
+  readiness_score: number;
+  passing_threshold: number;
+  weighted_readiness_pct: number;
+  total_cat_sessions: number;
+  completed_cat_sessions: number;
+  total_questions_answered: number;
+  overall_accuracy_pct: number;
+  domains: CisspReadinessDomain[];
+  weakest_domains: CisspReadinessDomain[];
+  attempts: CisspCatAttempt[];
+}
+
+export interface CisspDilemmaCheckResult {
+  dilemma_id: string;
+  correct: boolean;
+  correct_index: number;
+  selected_archetype: string;
+  option_archetypes: string[];
+  priority_ladder: string[];
+  debrief: string;
+}
+
+export interface CisspRiskBcpResult {
+  sle: number;
+  ale_before: number;
+  ale_after: number;
+  gross_benefit: number;
+  safeguard_annual_cost: number;
+  net_annual_roi: number;
+  worth_implementing: boolean;
+  roi_verdict: string;
+  mtd_hours: number;
+  rto_hours: number;
+  wrt_hours: number;
+  total_recovery_hours: number;
+  mtd_slack_hours: number;
+  mtd_valid: boolean;
+  mtd_status: string;
+  rpo_hours: number;
+  recommended_site: string;
+  site_rationale: string;
+  recommended_backup: string;
+}
+
+export interface CisspSecurityModelResult {
+  model: string;
+  focus: string;
+  action: string;
+  subject_label: string;
+  object_label: string;
+  allowed: boolean;
+  governing_rule: string;
+  reason: string;
+  exam_tip: string;
+}
+
+export interface CisspAiScenarioResult {
+  domain_id: string;
+  domain_code: string;
+  domain_title: string;
+  difficulty: string;
+  question_type: string;
+  stem: string;
+  options: string[];
+  correct_index: number;
+  manager_lens: string;
+  trap_analysis: string;
+  explanation: string;
+  model_used: string;
+}
+
+// ── Game Design, Feel & UE5 Gameplay Types ────────────────────────────────────
+
+export interface GameDesignLabAction {
+  tab: "overview" | "codex" | "labs" | "feel-lab" | "economy-lab" | "pacing-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  feelPreset?: "dead" | "celeste" | "floaty" | "souls";
+  economySection?: "combat" | "loot" | "xp";
+  atlasSection?: "feel" | "gas" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface GameDesignCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: GameDesignLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    feel_tuning: { lever: string; sweet_spot: string; ue5_hook: string; why: string }[];
+    gas_stacking: { concept: string; rule: string; trap: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface GameDesignFeelResult {
+  peak_height_px: number;
+  time_to_apex_s: number;
+  fall_time_s: number;
+  total_airtime_s: number;
+  snappiness_score: number;
+  forgiveness_score: number;
+  impact_score: number;
+  juice_score: number;
+  feel_profile: string;
+  ue5_equivalents: {
+    GravityScale: number;
+    FallGravityScale: number;
+    JumpZVelocity: number;
+    AirControl: number;
+    CoyoteGraceSec: number;
+    HitstopTimeDilation: number;
+  };
+  takeaway: string;
+}
+
+export interface GameDesignEconomyResult {
+  raw_dps: number;
+  effective_dps: number;
+  effective_hp: number;
+  ttk_seconds: number;
+  buff_multiplier: number;
+  stacking_mode: string;
+  armor_mitigation_pct: number;
+  armor_curve: { armor: number; mitigation_pct: number; effective_dps: number; ttk_s: number }[];
+  loot_stats: {
+    pure_mean: number;
+    pure_p95: number;
+    pure_max: number;
+    pity_mean: number;
+    pity_p95: number;
+    pity_max: number;
+    histogram: { band: string; pure_rng: number; with_pity: number }[];
+  };
+  xp_curve: string;
+  xp_levels: { level: number; xp_required: number }[];
+  takeaway: string;
+}
+
+// ── Game Engineering & UE5 Systems Types ──────────────────────────────────────
+
+export interface GameEngLabAction {
+  tab: "overview" | "codex" | "labs" | "ai-lab" | "world-net-lab" | "quadtree-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  algo?: "bfs" | "dijkstra" | "astar";
+  focusStealth?: boolean;
+  procgenAlgo?: "cellular_caves" | "bsp_dungeon" | "perlin_biomes";
+  netMode?: "naive" | "prediction_reconciliation" | "lag_comp_rewind";
+  pingMs?: number;
+  atlasSection?: "ue5" | "vectors" | "glossary";
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface GameEngCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: GameEngLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    ue5_patterns: { system: string; pattern: string; use_when: string }[];
+    vector_cheats: { math: string; meaning: string; game_use: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface GameEngPathResult {
+  algorithm: "bfs" | "dijkstra" | "astar";
+  heuristic: string;
+  width: number;
+  height: number;
+  found: boolean;
+  visited_order: [number, number][];
+  path: [number, number][];
+  nodes_explored: number;
+  path_steps: number;
+  total_cost: number;
+  mud_crossed: number;
+  takeaway: string;
+}
+
+export interface GameEngProcgenResult {
+  algorithm: "cellular_caves" | "bsp_dungeon" | "perlin_biomes";
+  seed: number;
+  width: number;
+  height: number;
+  grid: number[][];
+  metrics: Record<string, number>;
+  legend: { code: number; label: string; color: string }[];
+  takeaway: string;
+}
+
+export interface GameEngNetcodeResult {
+  mode: "naive" | "prediction_reconciliation" | "lag_comp_rewind";
+  ping_ms: number;
+  jitter_ms: number;
+  packet_loss_pct: number;
+  delay_ticks: number;
+  avg_error: number;
+  max_error: number;
+  desync_offset_units: number;
+  hit_without_rewind: boolean;
+  hit_with_rewind: boolean;
+  snapshots: { tick: number; client_x: number; server_x: number; remote_interp_x: number; error: number; dropped: boolean }[];
+  takeaway: string;
+}
+
+export interface CodexNoteItem {
+  id: number;
+  factory_id: string;
+  chapter_id: string;
+  source_type: "deep_dive" | "material" | "manual";
+  lens: string;
+  heading: string;
+  body: string;
+  callout_kind?: string;
+  callout_title?: string;
+  callout_body?: string;
+  model_used?: string;
+  created_at?: string | null;
+}
+
+// ── Visual Linear Algebra & Vectors ──
+
+export interface LinalgLabAction {
+  tab: "overview" | "codex" | "labs" | "matrix-lab" | "dot-lab" | "svd-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface LinalgCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: LinalgLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    transforms: { name: string; matrix: string; det: string; meaning: string }[];
+    eigen: { concept: string; rule: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+// ── Probability, Statistics & Monte Carlo ──
+
+export interface ProbStatsLabAction {
+  tab: "overview" | "codex" | "labs" | "bayes-lab" | "clt-lab" | "montecarlo-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface ProbStatsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: ProbStatsLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    bayes: { concept: string; formula: string; intuition: string }[];
+    distributions: { name: string; domain: string; mean_var: string; when: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+// ── Networking & Internet Internals ──
+
+export interface NetworkingLabAction {
+  tab: "overview" | "codex" | "labs" | "handshake-lab" | "dns-lab" | "subnet-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface NetworkingCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: NetworkingLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    layers: { layer: string; unit: string; examples: string; job: string }[];
+    ports: { port: string; service: string; note: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+// ── Classical Physics & Thermodynamics ──
+
+export interface PhysicsLabAction {
+  tab: "overview" | "codex" | "labs" | "projectile-lab" | "waves-lab" | "thermo-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface PhysicsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: PhysicsLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    mechanics: { name: string; formula: string; intuition: string }[];
+    thermo: { name: string; formula: string; intuition: string }[];
+    waves_em: { name: string; formula: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+// ── Phase A Prerequisites: Algebra, Calculus, Systems, CellBio ──
+
+export interface AlgebraLabAction {
+  tab: "overview" | "codex" | "labs" | "balance-lab" | "exp-log-lab" | "parabola-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface AlgebraCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: AlgebraLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    linear_exp: { concept: string; rule: string; intuition: string }[];
+    logs: { concept: string; rule: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface CalculusLabAction {
+  tab: "overview" | "codex" | "labs" | "slope-lab" | "area-lab" | "gradient-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface CalculusCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: CalculusLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    rules: { concept: string; rule: string; intuition: string }[];
+    integrals: { concept: string; rule: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface SystemsLabAction {
+  tab: "overview" | "codex" | "labs" | "memory-lab" | "cache-lab" | "gc-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface SystemsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: SystemsLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    memory: { concept: string; spec: string; intuition: string }[];
+    performance: { concept: string; spec: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface CellBioLabAction {
+  tab: "overview" | "codex" | "labs" | "membrane-lab" | "atp-lab" | "punnett-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface CellBioCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: CellBioLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    cell: { concept: string; spec: string; intuition: string }[];
+    genetics: { concept: string; spec: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+// ── Freshman College Core: Ideas & Patterns (v2.0.0) ──
+
+export interface AlgorithmsLabAction {
+  tab: "overview" | "codex" | "labs" | "bigo-lab" | "search-sort-lab" | "dp-tree-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface AlgorithmsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: AlgorithmsLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    patterns: { concept: string; spec: string; intuition: string }[];
+    complexity: { concept: string; spec: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface EconomicsLabAction {
+  tab: "overview" | "codex" | "labs" | "market-lab" | "gametheory-lab" | "compound-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface EconomicsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: EconomicsLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    micro: { concept: string; spec: string; intuition: string }[];
+    strategy: { concept: string; spec: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface RhetoricLabAction {
+  tab: "overview" | "codex" | "labs" | "argument-lab" | "clarity-lab" | "rhythm-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface RhetoricCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: RhetoricLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    structure: { concept: string; spec: string; intuition: string }[];
+    craft: { concept: string; spec: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface CogPsychLabAction {
+  tab: "overview" | "codex" | "labs" | "forgetting-lab" | "chunking-lab" | "bias-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface CogPsychCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: CogPsychLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    memory: { concept: string; spec: string; intuition: string }[];
+    biases: { concept: string; spec: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface LogicLabAction {
+  tab: "overview" | "codex" | "labs" | "truth-lab" | "simpson-lab" | "causal-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface LogicCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: LogicLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    formal: { concept: string; spec: string; intuition: string }[];
+    causality: { concept: string; spec: string; intuition: string }[];
+    glossary: { term: string; category: string; definition: string }[];
+  };
+  glossary: { term: string; category: string; definition: string }[];
+}
+
+export interface MusicLabAction {
+  tab: "overview" | "codex" | "labs" | "wave-lab" | "chord-lab" | "rhythm-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  wavePreset?: "sine" | "triangle" | "saw" | "square";
+  semitones?: number;
+  chordId?: "major" | "minor" | "dim" | "dom7" | "maj7" | "sus4";
+  rhythmPreset?: "tresillo" | "3v4" | "bembe";
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface MusicCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: MusicLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    intervals: { name: string; ratio: string; cents: string; feel: string }[];
+    chords: { chord: string; semitones: string; tension: string; use: string }[];
+    acoustics: { concept: string; math: string; effect: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+export interface AstroLabAction {
+  tab: "overview" | "codex" | "labs" | "orbit-lab" | "star-lab" | "cosmos-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  orbitPreset?: { mass_solar: number; semi_major_au: number; eccentricity: number };
+  massSolar?: number;
+  cosmosPreset?: { distance_mpc: number; bh_mass_solar: number; radius_ratio: number };
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface AstroCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: AstroLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    orbits: { law: string; eq: string; insight: string }[];
+    stars: { type: string; temp: string; life: string; fate: string }[];
+    cosmology: { concept: string; eq: string; note: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+export interface GeopoliticsLabAction {
+  tab: "overview" | "codex" | "labs" | "trade-lab" | "empire-lab" | "deterrence-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  blockedPoints?: string[];
+  tariffPct?: number;
+  empirePreset?: { radius_scale: number; tax_rate_pct: number; frontier_threat: number };
+  deterrencePreset?: "1914" | "1962" | "balanced";
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface GeopoliticsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: GeopoliticsLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  atlas: {
+    chokepoints: { strait: string; share: string; detour: string }[];
+    cycles: { era: string; trigger: string; lesson: string }[];
+    strategy: { lever: string; role: string; cost: string }[];
+  };
+  glossary: { term: string; category: string; intuition: string }[];
+}
+
+export interface MathRuleStep {
+  rule: string;
+  detail: string;
+  expression: string;
+}
+
+export interface MathAnalyzeResponse {
+  raw: string;
+  normalized_latex: string;
+  parsed: boolean;
+  kind: "function_def" | "equation" | "expression" | "symbolic_only";
+  lhs: string | null;
+  variables: string[];
+  simplified: string | null;
+  expanded: string | null;
+  factored: string | null;
+  derivatives: { variable: string; label: string; expr: string }[];
+  integral: string | null;
+  solutions: string[];
+  steps: string[];
+  rule_steps: MathRuleStep[];
+  evaluated: { exact: string; numeric: string } | null;
+  error: string | null;
+  engine: string;
+}
+
+export interface MathNarrateResponse {
+  formula: string;
+  narration: string;
+  model_used: string;
+  used_local: boolean;
+  verified_by_sympy: boolean;
+}
+
+// ── Target Deep Dive Zone & Source Distiller Studio (v2.1.0 Wields) ──
+
+export interface DeepDiveWhyNowItem {
+  title: string;
+  badge: string;
+  detail: string;
+}
+
+export interface DeepDiveTier {
+  heading: string;
+  summary: string;
+  body: string;
+}
+
+export interface DeepDiveFormulaItem {
+  label: string;
+  latex: string;
+  note: string;
+}
+
+export interface DeepDiveLoreLink {
+  factory_id: string;
+  tab: string;
+  title: string;
+  reason: string;
+}
+
+export interface DeepDiveMilestone {
+  year: string;
+  title: string;
+  detail: string;
+}
+
+export interface DeepDiveNote {
+  id: string;
+  heading: string;
+  source_label: string;
+  body: string;
+  takeaway: string;
+  model_used: string;
+  created_at: string;
+}
+
+export interface DeepDiveDossier {
+  id: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  tagline: string;
+  accent_color: string;
+  is_builtin: boolean;
+  has_riemann_lab: boolean;
+  visualizer_kind?: string;
+  why_now: DeepDiveWhyNowItem[];
+  depth_ladder: {
+    intuition: DeepDiveTier;
+    college: DeepDiveTier;
+    frontier: DeepDiveTier;
+  };
+  key_formulas: DeepDiveFormulaItem[];
+  lore_links: DeepDiveLoreLink[];
+  milestones: DeepDiveMilestone[];
+  notes: DeepDiveNote[];
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface RiemannZetaPoint {
+  t: number;
+  mag: number;
+  re: number;
+  im: number;
+  siegel_z: number;
+}
+
+export interface RiemannZetaResponse {
+  t_min: number;
+  t_max: number;
+  sigma: number;
+  on_critical_line: boolean;
+  zeros_in_window: number[];
+  zero_count: number;
+  min_magnitude: number;
+  min_magnitude_t: number;
+  first_zero_magnitude: number;
+  points: RiemannZetaPoint[];
+}
+
+export interface RiemannPrimePoint {
+  x: number;
+  pi_x: number;
+  x_over_lnx: number;
+  li_x: number;
+  riemann_wave: number;
+}
+
+export interface RiemannPrimeResponse {
+  x_max: number;
+  num_zeros: number;
+  prime_count: number;
+  primes: number[];
+  max_li_error: number;
+  max_wave_error: number;
+  rh_bound_at_max: number;
+  series: RiemannPrimePoint[];
+}
+
+export interface DistillerFlashcard {
+  topic: string;
+  front: string;
+  back: string;
+  hint: string;
+  formula_or_smiles: string;
+  minted?: boolean;
+  minted_factory_id?: string;
+}
+
+export interface DistillerBrief {
+  id: number;
+  title: string;
+  source_type: string;
+  source_label: string;
+  target_factory_id: string;
+  source_excerpt: string;
+  summary: string;
+  claims: string[];
+  formulas: { label: string; latex: string }[];
+  glossary: { term: string; definition: string }[];
+  questions: string[];
+  flashcards: DistillerFlashcard[];
+  minted_count: number;
+  sent_to_codex: boolean;
+  sent_to_deepdive_slug: string;
+  model_used: string;
+  created_at?: string | null;
+}
+
+// ── Decision & Argument Forge & Formula Graph Workbench (v2.2.0 Wields) ──
+
+export interface DecisionBiasItem {
+  name: string;
+  severity: "low" | "medium" | "high" | string;
+  evidence: string;
+  lore_factory_id: string;
+  lore_tab: string;
+  lore_title: string;
+}
+
+export interface DecisionPremortemItem {
+  failure_mode: string;
+  probability_pct: number;
+  impact: string;
+  mitigation: string;
+}
+
+export interface DecisionCase {
+  id: number;
+  slug: string;
+  title: string;
+  case_type: string;
+  context_text: string;
+  proposed_action: string;
+  is_builtin: boolean;
+  steelman: {
+    for_case: string;
+    against_case: string;
+    crux: string;
+  };
+  biases: DecisionBiasItem[];
+  premortem: DecisionPremortemItem[];
+  base_rate: {
+    reference_class: string;
+    prior_pct: number;
+    evidence_lr: number;
+    notes: string;
+  };
+  verdict: string;
+  confidence_pct: number;
+  model_used: string;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface DecisionEvResult {
+  prior_pct: number;
+  evidence_lr: number;
+  prior_odds: number;
+  posterior_odds: number;
+  posterior_pct: number;
+  reversible: boolean;
+  door_type: string;
+  expected_value: number;
+  upside_contribution: number;
+  downside_exposure: number;
+  regret_adjusted_utility: number;
+  stance: string;
+  scenarios: {
+    label: string;
+    prob_pct: number;
+    payoff: number;
+    contribution: number;
+  }[];
+}
+
+export interface MathLabPreset {
+  id: string;
+  title: string;
+  formula: string;
+  tag: string;
+  x_min: number;
+  x_max: number;
+  y_min: number;
+  y_max: number;
+  note: string;
+}
+
+export interface MathLabPlotPayload {
+  mode: "1d" | "2d" | "none";
+  var_x: string | null;
+  var_y: string | null;
+  x_min: number;
+  x_max: number;
+  y_min: number;
+  y_max: number;
+  points: { x: number; y: number | null; dy: number | null }[];
+  roots: { x: number; y: number }[];
+  extrema: { x: number; y: number }[];
+  grid_size: number;
+  z_grid: (number | null)[][];
+  z_min: number;
+  z_max: number;
+  vectors: { x: number; y: number; gx: number; gy: number }[];
+}
+
+export interface MathLabPlotResult {
+  analysis: MathAnalyzeResponse;
+  plot: MathLabPlotPayload;
+}
+
+export interface MathLabWorksheet {
+  id: number;
+  title: string;
+  formula: string;
+  notes: string;
+  x_min: number;
+  x_max: number;
+  y_min: number;
+  y_max: number;
+  created_at?: string | null;
+}
+
+// ── Feynman Teach-Back Studio (v2.3.0 Wield) ──
+
+export interface FeynmanPersona {
+  id: string;
+  label: string;
+  tagline: string;
+  voice: string;
+  accent: string;
+}
+
+export interface FeynmanConceptPrompt {
+  id: string;
+  concept_title: string;
+  factory_id: string;
+  tab: string;
+  domain: string;
+  nudge: string;
+}
+
+export interface FeynmanHandWavingItem {
+  phrase: string;
+  issue: string;
+  probe: string;
+}
+
+export interface FeynmanLoreJump {
+  factory_id: string;
+  tab: string;
+  title: string;
+  reason: string;
+}
+
+export interface FeynmanAuditPayload {
+  clarity_summary: string;
+  what_landed: string[];
+  hand_waving: FeynmanHandWavingItem[];
+  hidden_assumptions: string[];
+  follow_up_questions: string[];
+  lore_jumps: FeynmanLoreJump[];
+  next_challenge: string;
+}
+
+export interface FeynmanRevisionEntry {
+  revision: number;
+  persona: string;
+  explanation: string;
+  clarity_summary: string;
+  hand_waving_count: number;
+  created_at: string;
+}
+
+export interface FeynmanSession {
+  id: number;
+  slug: string;
+  concept_title: string;
+  source_factory_id: string;
+  audience_persona: string;
+  user_explanation: string;
+  revision_count: number;
+  audit: FeynmanAuditPayload;
+  history: FeynmanRevisionEntry[];
+  model_used: string;
+  is_builtin: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
+}

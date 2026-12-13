@@ -1,0 +1,671 @@
+import embeddedRaw from "../standalone/embeddedData.json";
+
+export interface ConceptEntry {
+  id: string;
+  term: string;
+  category: string;
+  explanation: string;
+  rule?: string;
+  factoryId?: string;
+  aliases: string[];
+}
+
+export interface TextSegment {
+  type: "text" | "concept";
+  text: string;
+  entry?: ConceptEntry;
+}
+
+const UNIVERSAL_DEEP_WORDS: Omit<ConceptEntry, "id">[] = [
+  {
+    term: "Asymptotic",
+    category: "Universal Math",
+    explanation: "Approaching a limit closer and closer without ever quite reaching it — great for diminishing-returns curves like armor mitigation.",
+    rule: "f(x) -> L as x -> inf",
+    aliases: ["asymptotically", "asymptote"],
+  },
+  {
+    term: "Heuristic",
+    category: "Algorithms",
+    explanation: "An educated shortcut or rule of thumb that guides a search toward good answers fast when testing every possibility would take forever.",
+    rule: "f(n) = g(n) + h(n)",
+    aliases: ["heuristics", "admissible heuristic"],
+  },
+  {
+    term: "Admissible",
+    category: "Algorithms",
+    explanation: "A search estimate that NEVER overstates the true remaining cost to the goal, guaranteeing A* still finds the optimal shortest route.",
+    rule: "h(n) <= true_cost(n)",
+    aliases: ["admissibility"],
+  },
+  {
+    term: "Deterministic",
+    category: "Systems & Seeds",
+    explanation: "Given the exact same starting seed and inputs, the system produces the exact same output bit-for-bit every single time.",
+    aliases: ["deterministically", "determinism"],
+  },
+  {
+    term: "Stochastic",
+    category: "Probability & ML",
+    explanation: "Involving structured randomness — individual outcomes vary, yet the overall average follows predictable odds.",
+    aliases: ["stochastically", "stochasticity"],
+  },
+  {
+    term: "Orthogonal",
+    category: "Vectors & Design",
+    explanation: "At right angles (90 degrees) in geometry, or completely independent in system design so changing one knob does not break another.",
+    rule: "dot(A, B) = 0",
+    aliases: ["orthogonally"],
+  },
+  {
+    term: "Entropy",
+    category: "Physics & Information",
+    explanation: "A measure of disorder or uncertainty — high entropy means energy or probability is spread thin and unpredictable.",
+    aliases: ["entropic"],
+  },
+  {
+    term: "Eigenvalue",
+    category: "Linear Algebra & QM",
+    explanation: "The exact scalar factor by which an operator stretches its special direction vector (or the allowed discrete energy outcome of a quantum measurement).",
+    aliases: ["eigenvalues", "eigenstate", "eigenstates"],
+  },
+  {
+    term: "Gradient",
+    category: "Calculus & ML",
+    explanation: "The uphill slope arrow pointing in the direction a value increases fastest — neural nets step the opposite way to shrink error.",
+    aliases: ["gradients", "gradient descent"],
+  },
+  {
+    term: "Backpropagation",
+    category: "Deep Learning",
+    explanation: "Sending error signals backward from output to earlier weights via the chain rule so every layer learns how much it contributed to a mistake.",
+    aliases: ["backprop"],
+  },
+  {
+    term: "Overfitting",
+    category: "Machine Learning",
+    explanation: "Memorizing random noise in training examples instead of learning the real underlying rule, causing accuracy to crash on fresh data.",
+    aliases: ["overfit", "overfits"],
+  },
+  {
+    term: "Regularization",
+    category: "Machine Learning",
+    explanation: "Adding a gentle penalty against oversized weights or overly twisty curves so models generalize cleanly to unseen inputs.",
+    aliases: ["regularize", "regularized"],
+  },
+  {
+    term: "Quantization",
+    category: "LLMs & Computing",
+    explanation: "Shrinking high-precision 16-bit or 32-bit weights down into compact 8-bit or 4-bit buckets so huge models fit in everyday GPU VRAM.",
+    aliases: ["quantize", "quantized"],
+  },
+  {
+    term: "Tokenization",
+    category: "LLMs",
+    explanation: "Slicing raw text into frequent word pieces (subwords) and ID numbers before an LLM can read or predict probabilities.",
+    aliases: ["tokenizer", "subword"],
+  },
+  {
+    term: "Hallucination",
+    category: "LLMs & Agents",
+    explanation: "Confidently inventing plausible-sounding facts when the model guesses tokens without grounded evidence.",
+    aliases: ["hallucinate", "hallucinations"],
+  },
+  {
+    term: "KV Cache",
+    category: "Transformers",
+    explanation: "Saving past Key and Value vectors from earlier tokens so an LLM does not recompute the entire conversation from scratch on every new word.",
+    aliases: ["kv-cache"],
+  },
+  {
+    term: "Reciprocal Rank Fusion",
+    category: "Search & RAG",
+    explanation: "Blending rankings from keyword search (BM25) and semantic vectors so documents scored well by either system rise cleanly to the top.",
+    rule: "sum(1 / (k + rank))",
+    aliases: ["rrf", "hybrid retrieval"],
+  },
+  {
+    term: "Chirality",
+    category: "Chemistry",
+    explanation: "Handedness — a molecule whose mirror image cannot rotate cleanly on top of itself, just like your left and right gloves.",
+    aliases: ["chiral", "chiral center"],
+  },
+  {
+    term: "Enantiomer",
+    category: "Chemistry",
+    explanation: "Two non-superimposable mirror-image molecules that share melting points yet can taste or act completely differently in biology.",
+    aliases: ["enantiomers", "enantiomeric"],
+  },
+  {
+    term: "Nucleophile",
+    category: "Organic Chemistry",
+    explanation: "An electron-rich donor atom looking for a partially positive nucleus to share a pair of electrons with.",
+    aliases: ["nucleophiles", "nucleophilic"],
+  },
+  {
+    term: "Electrophile",
+    category: "Organic Chemistry",
+    explanation: "An electron-hungry atom or center with partial positive charge ready to accept an electron pair.",
+    aliases: ["electrophiles", "electrophilic"],
+  },
+  {
+    term: "Carbocation",
+    category: "Organic Chemistry",
+    explanation: "A positively charged, electron-deficient carbon intermediate with only three bonds and an empty p orbital.",
+    aliases: ["carbocations"],
+  },
+  {
+    term: "Resonance",
+    category: "Chemistry",
+    explanation: "Spreading electron density across multiple neighboring atoms so no single atom carries too much concentrated charge — making molecules much more stable.",
+    aliases: ["resonance stabilization", "delocalized"],
+  },
+  {
+    term: "Steric Hindrance",
+    category: "Chemistry",
+    explanation: "Physical crowding from bulky nearby groups that blocks an incoming reactant from reaching a reaction center.",
+    aliases: ["steric", "sterics"],
+  },
+  {
+    term: "Allosteric",
+    category: "Biochemistry",
+    explanation: "Controlling an enzyme by binding at a separate side pocket, reshaping the active site remotely like twisting a thermostat knob.",
+    aliases: ["allostery"],
+  },
+  {
+    term: "Emulsion",
+    category: "Food Science",
+    explanation: "Suspending microscopic droplets of oil inside water (or vice versa) with amphiphilic helper molecules like egg lecithin.",
+    aliases: ["emulsions", "emulsifier"],
+  },
+  {
+    term: "Maillard Reaction",
+    category: "Kitchen Chemistry",
+    explanation: "High-heat chemical browning between amino acids and reducing sugars above ~140°C that builds toasted crust aroma.",
+    aliases: ["maillard"],
+  },
+  {
+    term: "Superposition",
+    category: "Quantum Mechanics",
+    explanation: "Existing in a weighted blend of multiple states at once before a measurement locks the outcome to a single classical result.",
+    aliases: [],
+  },
+  {
+    term: "Entanglement",
+    category: "Quantum Mechanics",
+    explanation: "A shared quantum state where two particles become correlated so measuring one immediately reveals the partner state regardless of distance.",
+    aliases: ["entangled"],
+  },
+  {
+    term: "Decoherence",
+    category: "Quantum Computing",
+    explanation: "Unwanted interactions with noisy surroundings that scramble delicate quantum phase information back into ordinary classical probabilities.",
+    aliases: [],
+  },
+  {
+    term: "Wavefunction",
+    category: "Quantum Mechanics",
+    explanation: "The complex probability amplitude wave whose squared height tells you where a quantum particle is likely to be found.",
+    rule: "P(x) = |psi(x)|^2",
+    aliases: ["wavefunctions"],
+  },
+  {
+    term: "Quaternion",
+    category: "3D Math",
+    explanation: "A 4-number orientation format on a unit sphere that smoothly blends 3D rotations (SLERP) without ever suffering Euler gimbal lock.",
+    aliases: ["quaternions", "slerp"],
+  },
+  {
+    term: "Gimbal Lock",
+    category: "3D Math",
+    explanation: "Losing a rotation axis when pitch hits 90° and two Euler rotation rings line up on top of each other.",
+    aliases: [],
+  },
+  {
+    term: "Raycast",
+    category: "Game Engines",
+    explanation: "Firing an invisible math line segment through the 3D scene to detect the exact first wall, enemy hitbox, or ground surface it hits.",
+    aliases: ["raycasts", "line trace", "linetrace"],
+  },
+  {
+    term: "Occlusion",
+    category: "Rendering & AI",
+    explanation: "One solid object blocking line of sight or light from reaching what sits behind it.",
+    aliases: ["occluded", "line-of-sight", "line of sight"],
+  },
+  {
+    term: "Interpolation",
+    category: "Game Loops & Netcode",
+    explanation: "Smoothly blending positions between two known snapshots so motion stays silky at 120Hz even if physics or network ticks arrive at 20–60Hz.",
+    aliases: ["interpolate", "interpolated", "linear interpolation", "lerp"],
+  },
+  {
+    term: "Coyote Time",
+    category: "Game Feel",
+    explanation: "A 80–120ms invisible ledge-grace window letting a player still jump cleanly right after running off a cliff edge.",
+    aliases: ["coyote"],
+  },
+  {
+    term: "Jump Buffer",
+    category: "Game Feel",
+    explanation: "Remembering a Jump press made a fraction of a second before touching ground so the character leaps instantly on landing frame 1.",
+    aliases: ["input buffer", "jump buffering"],
+  },
+  {
+    term: "Hitstop",
+    category: "Game Feel",
+    explanation: "A crisp 40–90ms micro-pause on heavy strike frames that lets the eye register impact silhouette and makes hits feel powerful.",
+    aliases: ["freeze frames"],
+  },
+  {
+    term: "Trauma",
+    category: "Camera Juice",
+    explanation: "A 0..1 impact stress meter whose squared value (`trauma^2`) drives camera shake so tiny bumps feel subtle while massive crits rumble.",
+    aliases: [],
+  },
+  {
+    term: "Authoritative Server",
+    category: "Multiplayer Netcode",
+    explanation: "A server that treats every client's input only as a request and computes the official world state itself so cheaters cannot rewrite rules.",
+    aliases: ["server authority"],
+  },
+  {
+    term: "Reconciliation",
+    category: "Multiplayer Netcode",
+    explanation: "When a predicted client learns the server corrected an earlier step, snapping cleanly to server truth and immediately replaying unacked newer inputs.",
+    aliases: ["server reconciliation"],
+  },
+  {
+    term: "Hitbox Rewind",
+    category: "Lag Compensation",
+    explanation: "Temporarily rolling server enemy hitboxes backward to the exact millisecond the shooter saw the target on their screen before checking a hit.",
+    aliases: ["lag compensation", "lag-comp"],
+  },
+  {
+    term: "NavMesh",
+    category: "Game AI",
+    explanation: "A simplified polygon floor mesh telling AI agents where feet can safely walk, jump, or flank instead of testing every render triangle.",
+    aliases: ["navmeshes"],
+  },
+  {
+    term: "Object Pooling",
+    category: "Game Architecture",
+    explanation: "Pre-creating reusable bullets or particles up front and toggling them active/inactive instead of creating & garbage-collecting them mid-combat.",
+    aliases: ["pooled actors", "object pool"],
+  },
+  {
+    term: "Garbage Collection",
+    category: "Memory & Frame Pacing",
+    explanation: "Automatic cleanup of discarded objects from RAM — sudden spikes cause noticeable frame stutters in real-time games.",
+    aliases: [],
+  },
+  {
+    term: "Forward Secrecy",
+    category: "Cryptography",
+    explanation: "Generating a throwaway session key for every connection (ephemeral ECDHE) so stealing a server's long-term key later still cannot decrypt past traffic.",
+    aliases: ["ephemeral ecdhe", "pfs"],
+  },
+  {
+    term: "Zero Trust",
+    category: "Security Architecture",
+    explanation: "Never assuming traffic is safe just because it came from inside the office LAN — verify identity, device posture, and least privilege on every request.",
+    aliases: [],
+  },
+  {
+    term: "Non-Repudiation",
+    category: "Security & Crypto",
+    explanation: "Cryptographic proof (digital signatures + tamper-evident audit logs) so a sender cannot falsely deny having signed or sent a message.",
+    aliases: [],
+  },
+  {
+    term: "Idempotent",
+    category: "Distributed Systems",
+    explanation: "Safe to retry — running the exact same request or operation twice produces the same final result as running it once.",
+    aliases: ["idempotency", "idempotently"],
+  },
+  {
+    term: "Diegetic",
+    category: "Game Design",
+    explanation: "Information built right inside the fictional world (like ammo numbers on a rifle or sparks on a damaged mech) instead of floating flat HUD bars.",
+    aliases: ["diegetic ui"],
+  },
+  {
+    term: "Broadphase",
+    category: "Physics Engines",
+    explanation: "A super-fast spatial grid or box check that throws out far-apart pairs before doing expensive exact mesh collision tests.",
+    aliases: ["spatial hash"],
+  },
+  {
+    term: "Eigenvector",
+    category: "Linear Algebra",
+    explanation: "A special nonzero vector that only stretches along its exact own span line (`Av = λv`) when transformed by a matrix, instead of twisting sideways.",
+    aliases: ["eigenvectors", "eigenvalue", "eigenvalues"],
+  },
+  {
+    term: "Determinant",
+    category: "Linear Algebra",
+    explanation: "The signed area (2D) or volume (3D) scaling multiplier of a linear matrix transformation (`det = 0` means space collapsed flat permanently).",
+    aliases: ["det(a)", "singular matrix"],
+  },
+  {
+    term: "Base Rate",
+    category: "Probability & Bayes",
+    explanation: "The background prevalence of a condition BEFORE running a test — ignoring low base rates causes false alarms to swamp true detections.",
+    aliases: ["prior", "base-rate neglect"],
+  },
+  {
+    term: "Central Limit Theorem",
+    category: "Probability & Stats",
+    explanation: "Averaging `N` independent finite-variance samples morphs even weird skewed or bimodal distributions into a predictable Normal bell curve tightening at `σ/√N`.",
+    aliases: ["clt", "standard error"],
+  },
+  {
+    term: "Longest-Prefix Match",
+    category: "Networking & Routing",
+    explanation: "Router forwarding rule selecting whichever matching route prefix specifies the most exact leading network bits (`/28 > /24 > /16 > /0`).",
+    aliases: ["lpm", "cidr"],
+  },
+  {
+    term: "AIMD",
+    category: "Networking & TCP",
+    explanation: "Additive Increase, Multiplicative Decrease — TCP gently probes capacity `+1 MSS/RTT` upward and immediately halves `cwnd` (`×0.5`) on packet loss.",
+    aliases: ["cwnd", "congestion window"],
+  },
+  {
+    term: "Fourier Conduction",
+    category: "Physics & Thermo",
+    explanation: "Steady heat flow rate `q = k · ΔT / L` driven by temperature difference and material thermal conductivity `k`.",
+    aliases: ["thermal conductivity", "heat flux"],
+  },
+  {
+    term: "Carnot Efficiency",
+    category: "Physics & Thermo",
+    explanation: "Absolute theoretical maximum fraction `1 − (Tc / Th)` (in Kelvin!) any reversible engine can convert from heat into mechanical work.",
+    aliases: ["carnot", "carnot limit"],
+  },
+  {
+    term: "Faraday Induction",
+    category: "Physics & EM",
+    explanation: "Voltage generated along a coil strictly by CHANGING magnetic flux `−dΦ_B / dt` — static stationary magnets induce zero voltage.",
+    aliases: ["faraday", "magnetic flux"],
+  },
+  {
+    term: "Logarithm",
+    category: "Algebra & Foundations",
+    explanation: "The exponent needed on base b to hit a target value (`log10(1000) = 3`)—compressing giant multiplicative scales like acidity `pH` and sound decibels.",
+    aliases: ["logarithmic", "log10", "ph scale"],
+  },
+  {
+    term: "Derivative",
+    category: "Calculus & Change",
+    explanation: "Instantaneous slope rate `dy/dx` obtained by shrinking a secant interval `Δx -> 0` until a line kisses one curve point tangently.",
+    aliases: ["derivatives", "tangent slope", "rate of change"],
+  },
+  {
+    term: "Riemann Sum",
+    category: "Calculus & Change",
+    explanation: "Approximating curved area cleanly by slicing intervals into rectangles (`height × width`) whose error vanishes as slices grow finer into the Integral.",
+    aliases: ["definite integral", "area under curve"],
+  },
+  {
+    term: "Cache Line",
+    category: "Systems & C++",
+    explanation: "A contiguous ~64-byte chunk fetched at once from RAM into fast L1 CPU cache—rewarding contiguous arrays (`SoA`) over random heap pointer chasing.",
+    aliases: ["cache locality", "spatial locality", "l1 cache"],
+  },
+  {
+    term: "RAII",
+    category: "Systems & C++",
+    explanation: "Resource Acquisition Is Initialization—tying heap memory or file locks strictly to deterministic C++ scope destructors so cleanup happens automatically without GC pauses.",
+    aliases: ["unique_ptr", "deterministic destructor"],
+  },
+  {
+    term: "Osmosis",
+    category: "Cell Bio & Membranes",
+    explanation: "Net diffusion of water across a semi-permeable phospholipid bilayer toward whichever side contains HIGHER dissolved solute (`Hypotonic -> Hypertonic`).",
+    aliases: ["hypotonic", "hypertonic", "isotonic", "tonicity"],
+  },
+  {
+    term: "ATP Synthase",
+    category: "Cell Bio & Energy",
+    explanation: "Spinning rotary mitochondrial membrane turbine converting downhill `H⁺` proton gradient energy cleanly into chemical ATP bonds (`~32 ATP/glucose` with O₂).",
+    aliases: ["proton turbine", "chemiosmosis"],
+  },
+  {
+    term: "Punnett Square",
+    category: "Cell Bio & Genetics",
+    explanation: "2×2 combinatorial gamete matrix computing exact diploid genotype (`AA/Aa/aa`) and phenotype probabilities per independent fertilization event.",
+    aliases: ["heterozygous carrier", "recessive allele"],
+  },
+  {
+    term: "Big-O Complexity",
+    category: "Algorithms & Computing",
+    explanation: "Asymptotic step-growth family (`O(1)`, `O(log N)`, `O(N log N)`, `O(N²)`, `O(2ⁿ)`) governing how algorithms scale cleanly past millions of items.",
+    aliases: ["time complexity", "asymptotic", "memoization"],
+  },
+  {
+    term: "Opportunity Cost",
+    category: "Economics & Strategy",
+    explanation: "True value sacrificed by picking one option over its single best unchosen alternative—ignoring unrecoverable past sunk cash completely.",
+    aliases: ["sunk cost", "comparative advantage"],
+  },
+  {
+    term: "Nash Equilibrium",
+    category: "Economics & Game Theory",
+    explanation: "Strategic outcome where no single player gains by changing ONLY their own choice unilaterally (`Defect-Defect` traps in one-shot Prisoner's Dilemmas).",
+    aliases: ["prisoner's dilemma", "tit-for-tat"],
+  },
+  {
+    term: "Goodhart's Law",
+    category: "Economics & Systems",
+    explanation: "Once any proxy measurement becomes an incentive target, actors reliably game the metric instead of honoring the original goal.",
+    aliases: ["cobra effect", "externality"],
+  },
+  {
+    term: "Steelmanning",
+    category: "Rhetoric & Writing",
+    explanation: "Engaging and answering an opponent's strongest possible good-faith argument before pivoting—winning skeptical Ethos credibility cleanly.",
+    aliases: ["steelman", "strawman", "warrant", "burstiness"],
+  },
+  {
+    term: "Working Memory Chunking",
+    category: "Cognitive Psychology",
+    explanation: "Grouping raw items into meaningful schemas (`~4 ± 1` active slots) so human attention holds vast ideas without saturating.",
+    aliases: ["attention residue", "active recall", "desirable difficulty"],
+  },
+  {
+    term: "Prospect Theory",
+    category: "Decision Science",
+    explanation: "Behavioral discovery that losing `$100` stings ~2× harder than winning `$100` delights—flipping choices between Gain & Loss frames cleanly.",
+    aliases: ["loss aversion", "anchoring bias", "system 1"],
+  },
+  {
+    term: "Contrapositive",
+    category: "Formal Logic",
+    explanation: "Exact equivalent logical inverse `~Q -> ~P` for `If P then Q`, guarding against the false Converse leap (`Q -> P`).",
+    aliases: ["converse fallacy", "de morgan", "soundness"],
+  },
+  {
+    term: "Collider Bias",
+    category: "Causal Reasoning",
+    explanation: "Fake correlation manufactured whenever an analysis selects or conditions on a shared downstream effect (`X -> Z <- Y`, Berkson's Paradox).",
+    aliases: ["fork confounder", "simpson's paradox", "survivorship bias"],
+  },
+];
+
+function cleanFormulaFromCard(val?: string): string | undefined {
+  const s = (val || "").trim();
+  if (!s || s.length > 52) return undefined;
+  return s;
+}
+
+function buildRegistry(): {
+  allEntries: ConceptEntry[];
+  byFactory: Map<string, ConceptEntry[]>;
+} {
+  const allEntries: ConceptEntry[] = [];
+  const byFactory = new Map<string, ConceptEntry[]>();
+  const globalByLower = new Map<string, ConceptEntry>();
+
+  const register = (entry: ConceptEntry, factoryKey?: string) => {
+    allEntries.push(entry);
+    globalByLower.set(entry.term.toLowerCase(), entry);
+    for (const al of entry.aliases) globalByLower.set(al.toLowerCase(), entry);
+    if (factoryKey) {
+      const list = byFactory.get(factoryKey) || [];
+      list.push(entry);
+      byFactory.set(factoryKey, list);
+    }
+  };
+
+  const raw = embeddedRaw as Record<string, any>;
+  for (const [fid, fData] of Object.entries(raw)) {
+    if (!fData || typeof fData !== "object" || !fData.curriculum) continue;
+    const glossary: any[] = fData.curriculum.glossary || fData.curriculum.atlas?.glossary || [];
+    const cards: any[] = fData.srs_cards || [];
+
+    for (const item of glossary) {
+      const term = String(item.term || "").trim();
+      const explanation = String(item.intuition || item.definition || "").trim();
+      if (!term || term.length < 3 || !explanation) continue;
+
+      const cardHit = cards.find((c) =>
+        String(c.topic || "").toLowerCase().includes(term.toLowerCase()) ||
+        term.toLowerCase().includes(String(c.topic || "").toLowerCase())
+      );
+
+      const aliases: string[] = [];
+      // Generate safe stripped parenthetical form e.g. "Bell-LaPadula Model (Confidentiality)" -> "Bell-LaPadula"
+      const parenTrim = term.replace(/\s*\([^)]*\)\s*/g, "").trim();
+      if (parenTrim && parenTrim.length >= 4 && parenTrim.toLowerCase() !== term.toLowerCase()) {
+        aliases.push(parenTrim);
+      }
+
+      register(
+        {
+          id: `${fid}:${term.toLowerCase()}`,
+          term,
+          category: String(item.category || item.domain || fid),
+          explanation,
+          rule: cleanFormulaFromCard(cardHit?.formula_or_smiles),
+          factoryId: fid,
+          aliases,
+        },
+        fid
+      );
+    }
+  }
+
+  for (const uw of UNIVERSAL_DEEP_WORDS) {
+    register({
+      ...uw,
+      id: `uni:${uw.term.toLowerCase()}`,
+    });
+  }
+
+  return { allEntries, byFactory };
+}
+
+const REGISTRY = buildRegistry();
+const REGEX_CACHE = new Map<string, { regex: RegExp; lookup: Map<string, ConceptEntry> }>();
+
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function getMatcher(factoryId?: string): { regex: RegExp; lookup: Map<string, ConceptEntry> } {
+  const key = factoryId || "_global";
+  const cached = REGEX_CACHE.get(key);
+  if (cached) return cached;
+
+  // Priority order: current factory entries first, then universal deep words, then other factories
+  const prioritized: ConceptEntry[] = [];
+  if (factoryId && REGISTRY.byFactory.has(factoryId)) {
+    prioritized.push(...(REGISTRY.byFactory.get(factoryId) || []));
+  }
+  for (const e of REGISTRY.allEntries) {
+    if (!e.factoryId) prioritized.push(e);
+  }
+  for (const e of REGISTRY.allEntries) {
+    if (e.factoryId && e.factoryId !== factoryId) prioritized.push(e);
+  }
+
+  const lookup = new Map<string, ConceptEntry>();
+  const forms: string[] = [];
+
+  for (const entry of prioritized) {
+    const candidates = [entry.term, ...entry.aliases];
+    for (const rawForm of candidates) {
+      const clean = rawForm.trim();
+      if (clean.length < 4) continue;
+      // Skip overly generic words or slash combinations that clutter prose
+      if (/^(note|mode|loop|ping|cost|goal|seed|risk|wave|spin|bit)$/i.test(clean)) continue;
+      const low = clean.toLowerCase();
+      if (!lookup.has(low)) {
+        lookup.set(low, entry);
+        forms.push(clean);
+      }
+    }
+  }
+
+  // Sort longest match first
+  forms.sort((a, b) => b.length - a.length);
+  const pattern = forms.map(escapeRegex).join("|");
+  const regex = new RegExp(`(?<![A-Za-z0-9_])${pattern}(?![A-Za-z0-9_])`, "gi");
+  const built = { regex, lookup };
+  REGEX_CACHE.set(key, built);
+  return built;
+}
+
+export function lookupConcept(rawTerm: string, factoryId?: string): ConceptEntry | undefined {
+  const q = rawTerm.trim().toLowerCase();
+  if (!q) return undefined;
+  const { lookup } = getMatcher(factoryId);
+  const exact = lookup.get(q);
+  if (exact) return exact;
+
+  // Fuzzy prefix/substring match inside prioritized list
+  for (const [k, entry] of lookup.entries()) {
+    if (k.includes(q) || q.includes(k)) return entry;
+  }
+  return undefined;
+}
+
+export function segmentTextWithConcepts(
+  text: string,
+  factoryId?: string,
+  seenIds?: Set<string>
+): TextSegment[] {
+  if (!text || text.length < 4) return [{ type: "text", text }];
+  const { regex, lookup } = getMatcher(factoryId);
+  regex.lastIndex = 0;
+
+  const segments: TextSegment[] = [];
+  let lastIndex = 0;
+  let m: RegExpExecArray | null;
+
+  while ((m = regex.exec(text)) !== null) {
+    const matchedText = m[0];
+    const start = m.index;
+    const entry = lookup.get(matchedText.toLowerCase());
+    if (!entry) continue;
+
+    // Only highlight first occurrence per section/seenIds to keep prose calm
+    if (seenIds && seenIds.has(entry.id)) {
+      continue;
+    }
+
+    if (start > lastIndex) {
+      segments.push({ type: "text", text: text.slice(lastIndex, start) });
+    }
+    if (seenIds) seenIds.add(entry.id);
+    segments.push({ type: "concept", text: matchedText, entry });
+    lastIndex = start + matchedText.length;
+  }
+
+  if (lastIndex === 0) return [{ type: "text", text }];
+  if (lastIndex < text.length) {
+    segments.push({ type: "text", text: text.slice(lastIndex) });
+  }
+  return segments;
+}

@@ -1,0 +1,417 @@
+"""Persistence, AI dossier generation, and note distillation for Target Deep Dive Zone."""
+
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.ai_engine import AiUnavailableError, _extract_json_block, generate_text
+from app.factories.deepdive.data import BUILTIN_DEEPDIVE_DOSSIERS, RIEMANN_DOSSIER_SEED
+from app.factories.deepdive.models import DeepDiveDossier
+
+VALID_LORE_FACTORIES: set[str] = {
+    "orgo", "genchem", "biochem", "culinary", "quantum", "cyber", "ml", "llm", "agents",
+    "gamedesign", "gameeng", "linalg", "probstats", "networking", "physics", "algebra",
+    "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
+    "music", "astro", "geopolitics",
+}
+
+
+def _slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.strip().lower()).strip("-")
+    return slug[:80] or f"target-{uuid.uuid4().hex[:6]}"
+
+
+def _loads_json(raw: str, default: Any) -> Any:
+    try:
+        return json.loads(raw) if raw else default
+    except Exception:
+        return default
+
+
+def serialize_dossier(row: DeepDiveDossier) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "slug": row.slug,
+        "title": row.title,
+        "subtitle": row.subtitle,
+        "tagline": row.tagline,
+        "accent_color": row.accent_color,
+        "is_builtin": row.is_builtin,
+        "has_riemann_lab": row.has_riemann_lab,
+        "visualizer_kind": row.visualizer_kind or ("riemann" if row.has_riemann_lab else ""),
+        "why_now": _loads_json(row.why_now_json, []),
+        "depth_ladder": _loads_json(row.depth_ladder_json, {}),
+        "key_formulas": _loads_json(row.key_formulas_json, []),
+        "lore_links": _loads_json(row.lore_links_json, []),
+        "milestones": _loads_json(row.milestones_json, []),
+        "notes": _loads_json(row.notes_json, []),
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+    }
+
+
+def seed_deepdive_data(db: Session, force: bool = False) -> None:
+    """Seed all built-in Target Deep Dive flagship dossiers idempotently."""
+    for seed in BUILTIN_DEEPDIVE_DOSSIERS:
+        existing = db.scalar(select(DeepDiveDossier).where(DeepDiveDossier.slug == seed["slug"]))
+        if existing and not force:
+            if not existing.visualizer_kind and seed.get("visualizer_kind"):
+                existing.visualizer_kind = seed["visualizer_kind"]
+                db.commit()
+            continue
+        if existing and force:
+            db.delete(existing)
+            db.commit()
+
+        row = DeepDiveDossier(
+            slug=seed["slug"],
+            title=seed["title"],
+            subtitle=seed["subtitle"],
+            tagline=seed["tagline"],
+            accent_color=seed["accent_color"],
+            is_builtin=True,
+            has_riemann_lab=bool(seed.get("has_riemann_lab", False)),
+            visualizer_kind=str(seed.get("visualizer_kind") or ""),
+            why_now_json=json.dumps(seed["why_now"]),
+            depth_ladder_json=json.dumps(seed["depth_ladder"]),
+            key_formulas_json=json.dumps(seed["key_formulas"]),
+            lore_links_json=json.dumps(seed["lore_links"]),
+            milestones_json=json.dumps(seed["milestones"]),
+            notes_json="[]",
+        )
+        db.add(row)
+        db.commit()
+
+
+def list_dossiers(db: Session) -> list[dict[str, Any]]:
+    seed_deepdive_data(db)
+    rows = db.scalars(
+        select(DeepDiveDossier).order_by(DeepDiveDossier.is_builtin.desc(), DeepDiveDossier.id.asc())
+    ).all()
+    return [serialize_dossier(r) for r in rows]
+
+
+def get_dossier_by_slug(db: Session, slug: str) -> dict[str, Any]:
+    seed_deepdive_data(db)
+    row = db.scalar(select(DeepDiveDossier).where(DeepDiveDossier.slug == slug))
+    if not row:
+        raise ValueError(f"Deep dive dossier '{slug}' not found")
+    return serialize_dossier(row)
+
+
+def _infer_lore_links(text: str) -> list[dict[str, str]]:
+    low = text.lower()
+    if any(w in low for w in ("crispr", "gene", "dna", "protein", "cell", "rna", "enzyme", "drug", "bio", "fold")):
+        return [
+            {"factory_id": "biochem", "tab": "codex", "title": "Biochemistry & Medicine", "reason": "Connect molecular catalysis, codons & drug binding"},
+            {"factory_id": "cellbio", "tab": "codex", "title": "Cell Biology & Genetics", "reason": "Trace genetic expression, repair & cellular pathways"},
+            {"factory_id": "orgo", "tab": "codex", "title": "Organic Chemistry", "reason": "Ground covalent mechanisms & biomolecular geometry"},
+            {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify signal-to-noise & experimental confidence"},
+        ]
+    if any(w in low for w in ("transformer", "llm", "interpretability", "attention", "neural", "ai", "agent", "diffusion", "model")):
+        return [
+            {"factory_id": "llm", "tab": "attn-lab", "title": "Transformers & LLMs", "reason": "Inspect QK^T attention patterns & latent activations live"},
+            {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
+            {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
+            {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("music", "chord", "harmonic", "timbre", "acoustic", "rhythm", "audio")):
+        return [
+            {"factory_id": "music", "tab": "wave-lab", "title": "Music Theory & Acoustics", "reason": "Inspect overtones, Just vs 12-TET beats & Euclidean rhythms"},
+            {"factory_id": "physics", "tab": "wave-lab", "title": "Physics: Waves & Harmonics", "reason": "Ground standing string modes & interference"},
+            {"factory_id": "algebra", "tab": "codex", "title": "Visual Algebra: Logs", "reason": "Connect logarithmic decibels & frequency doubling"},
+            {"factory_id": "cogpsych", "tab": "codex", "title": "Cognitive Psychology", "reason": "Understand auditory pattern expectation"},
+        ]
+    if any(w in low for w in ("orbit", "star", "galaxy", "black hole", "planet", "cosmos", "redshift", "astro")):
+        return [
+            {"factory_id": "astro", "tab": "orbit-lab", "title": "Astronomy & Astrophysics", "reason": "Model Kepler orbits, stellar lifetimes & horizon dilation"},
+            {"factory_id": "physics", "tab": "heat-lab", "title": "Classical Physics", "reason": "Connect gravitation, thermal radiation & energy conservation"},
+            {"factory_id": "calculus", "tab": "calculus-lab", "title": "Visual Calculus", "reason": "Derive orbital trajectories & escape integrals"},
+            {"factory_id": "quantum", "tab": "tunnel-lab", "title": "Quantum Mechanics", "reason": "Link atomic spectra & nuclear fusion tunneling"},
+        ]
+    if any(w in low for w in ("geopolit", "empire", "chokepoint", "suez", "malacca", "deterrence", "trade", "alliance")):
+        return [
+            {"factory_id": "geopolitics", "tab": "trade-lab", "title": "Systems & Geopolitics", "reason": "Test maritime chokepoints, overstretch & deterrence spirals"},
+            {"factory_id": "economics", "tab": "game-lab", "title": "Economics & Game Theory", "reason": "Ground comparative advantage, payoffs & incentives"},
+            {"factory_id": "logic", "tab": "causal-lab", "title": "Formal Logic & Causality", "reason": "Trace systemic feedback vs counterfactuals"},
+            {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Base Rates", "reason": "Calibrate escalation odds and tail-risk buffers"},
+        ]
+    if any(w in low for w in ("fusion", "plasma", "tokamak", "relativity", "quantum", "superconduct", "thermo", "photon")):
+        return [
+            {"factory_id": "physics", "tab": "heat-lab", "title": "Classical Physics & Thermo", "reason": "Ground conservation laws, heat transport & wave mechanics"},
+            {"factory_id": "quantum", "tab": "tunnel-lab", "title": "Quantum Mechanics", "reason": "Explore tunneling barriers, wavefunctions & energy levels"},
+            {"factory_id": "calculus", "tab": "calculus-lab", "title": "Visual Calculus", "reason": "Rates, differential equations & conserved integrals"},
+            {"factory_id": "linalg", "tab": "eigen-lab", "title": "Visual Linear Algebra", "reason": "Eigenmodes, operators & stability matrices"},
+        ]
+    if any(w in low for w in ("crypto", "rsa", "zero-knowledge", "cipher", "security", "network", "consensus", "algorithm", "complexity")):
+        return [
+            {"factory_id": "cyber", "tab": "rsa-lab", "title": "Cybersecurity", "reason": "Connect threat models, key exchange & verification protocols"},
+            {"factory_id": "algorithms", "tab": "bigo-lab", "title": "Algorithms & Complexity", "reason": "Compare tractable vs exponential search scaling"},
+            {"factory_id": "logic", "tab": "truth-lab", "title": "Formal Logic", "reason": "Verify soundness, proofs & invariant guarantees"},
+            {"factory_id": "networking", "tab": "tcp-lab", "title": "Networking Internals", "reason": "Inspect distributed packet timing & consensus trade-offs"},
+        ]
+    if any(w in low for w in ("econ", "market", "game theory", "bias", "decision", "memory", "rhetoric", "policy")):
+        return [
+            {"factory_id": "economics", "tab": "game-lab", "title": "Economics & Game Theory", "reason": "Model incentives, equilibria & opportunity costs"},
+            {"factory_id": "cogpsych", "tab": "bias-lab", "title": "Cognitive Psychology", "reason": "Audit framing effects, memory limits & human heuristics"},
+            {"factory_id": "logic", "tab": "causal-lab", "title": "Logic & Causality", "reason": "Untangle confounding variables & causal claims"},
+            {"factory_id": "rhetoric", "tab": "codex", "title": "Writing & Rhetoric", "reason": "Sharpen warrants & counterargument steelmans"},
+        ]
+    return [
+        {"factory_id": "calculus", "tab": "codex", "title": "Visual Calculus", "reason": "Rates, limits & accumulation"},
+        {"factory_id": "probstats", "tab": "codex", "title": "Probability & Stats", "reason": "Distributions & uncertainty bounds"},
+        {"factory_id": "logic", "tab": "codex", "title": "Formal Logic & Causality", "reason": "Proof structure & counterexamples"},
+        {"factory_id": "algorithms", "tab": "codex", "title": "Algorithms & Patterns", "reason": "Complexity limits & tractable structure"},
+    ]
+
+
+def _detect_visualizer_kind(topic: str) -> str:
+    low = topic.lower()
+    if "riemann" in low:
+        return "riemann"
+    if "p vs np" in low or "p=np" in low or "np-complete" in low or "3-coloring" in low:
+        return "p-vs-np"
+    if "protein fold" in low or "energy funnel" in low or "levinthal" in low:
+        return "protein-folding"
+    if "shor" in low or "quantum error" in low or "qec" in low:
+        return "quantum-shor"
+    return ""
+
+
+def _offline_target_payload(topic: str, focus: str, source_text: str) -> dict[str, Any]:
+    ctx = focus.strip() or "Core principles, mathematical structure, and why it matters right now"
+    excerpt = (source_text or "").strip()[:500]
+    lore_links = _infer_lore_links(f"{topic} {ctx} {excerpt}")
+    primary = lore_links[0]["title"]
+    secondary = lore_links[1]["title"]
+    return {
+        "subtitle": f"Multi-Depth Target Briefing · {ctx[:110]}",
+        "tagline": f"Structured exploration of {topic}: intuitive mental model, formal mechanisms connecting {primary} & {secondary}, and the open research frontier.",
+        "why_now": [
+            {
+                "title": "Why It Matters Now",
+                "badge": "Frontier Lens",
+                "detail": f"{topic} connects fundamental invariants directly to modern breakthroughs. {excerpt or ctx}",
+            },
+            {
+                "title": "Key Bottleneck / Question",
+                "badge": "Open Problem",
+                "detail": f"What separates known heuristics in {topic} from an airtight general theory or scalable engineering threshold?",
+            },
+            {
+                "title": "CogWorks Prerequisite Bridge",
+                "badge": "Foundations",
+                "detail": f"Ground this target by pairing {primary} with {secondary} in the Lore bridge portals below.",
+            },
+        ],
+        "depth_ladder": {
+            "intuition": {
+                "heading": f"Tier 1 · Intuition — The Big Picture of {topic}",
+                "summary": f"Plain-English mental model for {topic} with zero jargon overload.",
+                "body": f"**Core Idea:** Think of **{topic}** through competing forces, bottlenecks, and feedback loops.\n\n- **Focus:** {ctx}\n- **Analogy Check:** Ask what breaks first when you scale the main variable by 10x or flip the symmetry constraint.",
+            },
+            "college": {
+                "heading": f"Tier 2 · College Level — Quantitative Framework",
+                "summary": f"Connecting {primary} and {secondary} directly to {topic}.",
+                "body": f"At the formal undergraduate level, **{topic}** expresses trade-offs with conserved rates, distributions, and boundary conditions.\n\n{excerpt or 'Open any matched Lore factory below for hands-on equations, or connect local Ollama / Gemini AI for custom worked derivations.'}",
+            },
+            "frontier": {
+                "heading": f"Tier 3 · Research Frontier — Open Questions",
+                "summary": "Where today's papers and active debates push past textbook theory.",
+                "body": f"Current research around **{topic}** centers on edge regimes, sharper bounds, and bridging computational evidence with rigorous proof or real-world deployment.",
+            },
+        },
+        "key_formulas": [
+            {
+                "label": "Core Scaling Relationship",
+                "latex": "y = a \\cdot x^b",
+                "note": "Test power-law vs exponential sensitivity in Formula Lab or MathLab.",
+            }
+        ],
+        "lore_links": lore_links,
+        "milestones": [
+            {"year": "Foundations", "title": "Core Formulation", "detail": f"Early principles behind {topic}."},
+            {"year": "Today", "title": "Active Target Frontier", "detail": ctx},
+        ],
+    }
+
+
+def create_target_dossier(
+    db: Session,
+    topic: str,
+    focus: str = "",
+    source_text: str = "",
+) -> dict[str, Any]:
+    """Generate and persist a new multi-depth Deep Dive dossier on any hot topic."""
+    clean_topic = topic.strip()[:160]
+    if not clean_topic:
+        raise ValueError("Please enter a target topic title.")
+
+    base_slug = _slugify(clean_topic)
+    slug = base_slug
+    if db.scalar(select(DeepDiveDossier).where(DeepDiveDossier.slug == slug)):
+        slug = f"{base_slug}-{uuid.uuid4().hex[:4]}"
+
+    payload = _offline_target_payload(clean_topic, focus, source_text)
+    system_prompt = (
+        "You build structured multi-depth learning dossiers for CogWorks Target Deep Dive Zone. "
+        "Respond ONLY with valid JSON matching keys: subtitle, tagline, why_now (list of {title, badge, detail}), "
+        "depth_ladder ({intuition, college, frontier}, each having {heading, summary, body} with clean Markdown and $...$ math), "
+        "key_formulas (list of {label, latex, note}), lore_links (list of {factory_id, tab, title, reason} picking from "
+        "orgo, genchem, biochem, physics, quantum, cyber, ml, llm, agents, algorithms, economics, rhetoric, cogpsych, logic, algebra, calculus, linalg, probstats, systems, networking), "
+        "milestones (list of {year, title, detail}). Keep math crisp and intuition memorable."
+    )
+    user_prompt = (
+        f"Target Topic: {clean_topic}\n"
+        f"Learner Focus: {focus.strip() or 'Full intuition-to-frontier exploration'}\n"
+        f"Optional Source Notes:\n{(source_text or '').strip()[:6000]}"
+    )
+
+    try:
+        raw, _model_used = generate_text(db, system_prompt, user_prompt, temperature=0.3)
+        parsed = _extract_json_block(raw)
+        if parsed and isinstance(parsed.get("depth_ladder"), dict):
+            for key in ("subtitle", "tagline", "why_now", "depth_ladder", "key_formulas", "lore_links", "milestones"):
+                if parsed.get(key):
+                    if key == "lore_links" and isinstance(parsed[key], list):
+                        filtered = [
+                            lk for lk in parsed[key]
+                            if isinstance(lk, dict) and str(lk.get("factory_id") or "") in VALID_LORE_FACTORIES
+                        ]
+                        if filtered:
+                            payload[key] = filtered
+                    else:
+                        payload[key] = parsed[key]
+    except AiUnavailableError:
+        pass
+
+    vis_kind = _detect_visualizer_kind(clean_topic)
+    row = DeepDiveDossier(
+        slug=slug,
+        title=clean_topic,
+        subtitle=str(payload["subtitle"])[:250],
+        tagline=str(payload["tagline"])[:310],
+        accent_color="#38bdf8",
+        is_builtin=False,
+        has_riemann_lab=(vis_kind == "riemann"),
+        visualizer_kind=vis_kind,
+        why_now_json=json.dumps(payload["why_now"]),
+        depth_ladder_json=json.dumps(payload["depth_ladder"]),
+        key_formulas_json=json.dumps(payload["key_formulas"]),
+        lore_links_json=json.dumps(payload["lore_links"]),
+        milestones_json=json.dumps(payload["milestones"]),
+        notes_json="[]",
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return serialize_dossier(row)
+
+
+def distill_into_dossier(
+    db: Session,
+    dossier_id: int,
+    source_text: str,
+    source_label: str = "",
+    custom_heading: str = "",
+) -> dict[str, Any]:
+    """Distill an article, arXiv abstract, or study note directly into a Deep Dive dossier's update feed."""
+    row = db.get(DeepDiveDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Dossier #{dossier_id} not found")
+
+    cleaned = (source_text or "").strip()[:12000]
+    if not cleaned:
+        raise ValueError("Source text cannot be empty.")
+
+    heading = custom_heading.strip()
+    body = ""
+    takeaway = ""
+    model_used = "offline-extract"
+
+    system_prompt = (
+        f"You are distilling new source material into the '{row.title}' Deep Dive dossier. "
+        "Extract concrete breakthroughs, intuition, and any $...$ equations without fluff. "
+        'Respond ONLY with JSON: {"heading": str, "body": str, "takeaway": str}.'
+    )
+    user_prompt = f"Preferred heading: {heading or 'Auto crisp heading'}\n\nSource material:\n{cleaned}"
+
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.25)
+        parsed = _extract_json_block(raw)
+        if parsed and parsed.get("body"):
+            heading = heading or str(parsed.get("heading") or f"Frontier Update: {row.title}")
+            body = str(parsed["body"]).strip()
+            takeaway = str(parsed.get("takeaway") or "").strip()
+        else:
+            heading = heading or f"Distilled Update: {source_label or row.title}"
+            body = raw.strip()
+    except AiUnavailableError:
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", cleaned) if s.strip()]
+        bullets = "\n".join(f"- {s}" for s in sentences[:5]) or cleaned[:900]
+        heading = heading or f"Distilled Source: {source_label or row.title}"
+        body = f"**Key Points Extracted:**\n\n{bullets}"
+        takeaway = sentences[0][:220] if sentences else "Saved into dossier."
+
+    notes = _loads_json(row.notes_json, [])
+    note_entry = {
+        "id": uuid.uuid4().hex[:8],
+        "heading": heading[:180],
+        "source_label": source_label.strip() or "Direct Drop",
+        "body": body,
+        "takeaway": takeaway,
+        "model_used": model_used,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    notes.insert(0, note_entry)
+    row.notes_json = json.dumps(notes)
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return serialize_dossier(row)
+
+
+def delete_dossier_note(db: Session, dossier_id: int, note_id: str) -> dict[str, Any]:
+    row = db.get(DeepDiveDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Dossier #{dossier_id} not found")
+    notes = [n for n in _loads_json(row.notes_json, []) if n.get("id") != note_id]
+    row.notes_json = json.dumps(notes)
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return serialize_dossier(row)
+
+
+def delete_dossier(db: Session, dossier_id: int) -> None:
+    row = db.get(DeepDiveDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Dossier #{dossier_id} not found")
+    if row.is_builtin:
+        raise ValueError("Built-in flagship dossiers cannot be deleted.")
+    db.delete(row)
+    db.commit()
+
+
+def get_deepdive_summary_metrics(db: Session) -> dict[str, Any]:
+    seed_deepdive_data(db)
+    rows = db.scalars(select(DeepDiveDossier)).all()
+    notes_count = sum(len(_loads_json(r.notes_json, [])) for r in rows)
+    flagship_count = sum(1 for r in rows if r.is_builtin)
+    return {
+        "dossiers": len(rows),
+        "distilled_updates": notes_count,
+        "flagships": flagship_count,
+        "flagship": "4 Flagship Frontiers",
+    }
+
+
+def export_deepdive_snapshot(db: Session) -> dict[str, Any]:
+    return {"dossiers": list_dossiers(db)}

@@ -1,0 +1,253 @@
+"""Core tests for CogWorks SM-2 SRS, multi-factory suite API, snapshot import/export, and portable seeding."""
+
+from __future__ import annotations
+
+import os
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+_TMP_DB = Path(tempfile.gettempdir()) / "cogworks_test_core.db"
+if _TMP_DB.exists():
+    _TMP_DB.unlink()
+os.environ["COGWORKS_DB_PATH"] = str(_TMP_DB)
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND_DIR))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import database  # noqa: E402
+from app.core.portable_export import inject_live_seed_into_html  # noqa: E402
+from app.core.srs import compute_sm2_next  # noqa: E402
+from app.main import app  # noqa: E402
+
+
+def test_sm2_intervals():
+    now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
+    good1 = compute_sm2_next(2.5, 0, 0, 0, rating=3, now=now)
+    assert good1["interval_days"] == 1
+    assert good1["repetitions"] == 1
+
+    good2 = compute_sm2_next(good1["ease_factor"], good1["interval_days"], good1["repetitions"], 0, rating=3, now=now)
+    assert good2["interval_days"] == 6
+    assert good2["repetitions"] == 2
+
+    easy = compute_sm2_next(2.5, 0, 0, 0, rating=4, now=now)
+    assert easy["interval_days"] == 4
+
+    again = compute_sm2_next(2.5, 6, 2, 0, rating=1, now=now)
+    assert again["interval_days"] == 0
+    assert again["lapses"] == 1
+    assert again["state"] == "learning"
+
+
+def test_suite_all_active_lore_and_wield_factories():
+    with TestClient(app) as client:
+        info = client.get("/api/suite/info")
+        assert info.status_code == 200
+        data = info.json()
+        assert data["suite"]["id"] == "cogworks"
+        by_id = {f["id"]: f for f in data["factories"]}
+        for fid in ("orgo", "genchem", "biochem", "culinary", "physics", "quantum", "cyber", "ml", "llm", "agents", "gamedesign", "gameeng", "linalg", "probstats", "networking", "algebra", "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic"):
+            assert by_id[fid]["status"] == "active"
+            assert by_id[fid]["wing"] == "lore"
+        assert by_id["inkwell"]["status"] == "active"
+        assert by_id["inkwell"]["wing"] == "wield"
+        assert "assignments" in by_id["inkwell"]["metrics"]
+        assert "ai_flagged" in by_id["inkwell"]["metrics"]
+        assert by_id["cissp"]["status"] == "active"
+        assert by_id["cissp"]["wing"] == "wield"
+        assert by_id["cissp"]["metrics"]["domains"] == 8
+        assert by_id["cissp"]["metrics"]["total_cards"] == 32
+        assert by_id["deepdive"]["status"] == "active"
+        assert by_id["deepdive"]["wing"] == "wield"
+        assert by_id["deepdive"]["metrics"]["dossiers"] >= 1
+        assert by_id["distiller"]["status"] == "active"
+        assert by_id["distiller"]["wing"] == "wield"
+        assert "briefs" in by_id["distiller"]["metrics"]
+        assert by_id["decision"]["status"] == "active"
+        assert by_id["decision"]["wing"] == "wield"
+        assert by_id["decision"]["metrics"]["cases"] >= 1
+        assert by_id["mathlab"]["status"] == "active"
+        assert by_id["mathlab"]["wing"] == "wield"
+        assert by_id["mathlab"]["metrics"]["presets"] == 6
+
+        due = client.get("/api/study/due")
+        assert due.status_code == 200
+        due_data = due.json()
+        assert due_data["total_cards"] == 706
+        assert due_data["due_total"] == 706
+
+        # Review a card and confirm due count drops by 1
+        review_resp = client.post("/api/srs/cards/orgo-srs-01/review", json={"rating": 3})
+        assert review_resp.status_code == 200
+        assert review_resp.json()["summary"]["due_now"] == 29
+        assert client.get("/api/study/due").json()["due_total"] == 705
+
+        # Toggle lab step progress
+        lab_resp = client.post(
+            "/api/labs/progress",
+            json={"factory_id": "orgo", "lab_id": "lab-1-ario", "step_id": "orgo-lab1-s1", "completed": True},
+        )
+        assert lab_resp.status_code == 200
+        assert lab_resp.json()["completed_steps"]["orgo-lab1-s1"] is True
+
+        # Export & reset & restore snapshot
+        snap = client.get("/api/suite/snapshot").json()
+        reset_resp = client.post("/api/suite/progress/reset")
+        assert reset_resp.status_code == 200
+        assert client.get("/api/study/due").json()["due_total"] == 706
+
+        restore_resp = client.post("/api/suite/snapshot", json={"factories": snap["factories"]})
+        assert restore_resp.status_code == 200
+        assert client.get("/api/study/due").json()["due_total"] == 705
+
+
+def test_ai_rubric_fallback_and_portable_seed_injection():
+    with TestClient(app) as client:
+        grade_resp = client.post(
+            "/api/ai/grade-answer",
+            json={
+                "factory_id": "orgo",
+                "topic": "Acid-Base",
+                "prompt": "Why is acetic acid stronger than ethanol?",
+                "rubric_criteria": [
+                    "Resonance delocalization across two oxygens",
+                    "Conjugate base stability",
+                ],
+                "model_answer": "Acetate stabilizes charge via resonance over two oxygens.",
+                "user_answer": "Acetate stabilizes the conjugate base through resonance across two oxygens.",
+            },
+        )
+        assert grade_resp.status_code == 200
+        body = grade_resp.json()
+        assert body["score"] >= 80
+        assert len(body["criteria_scores"]) == 2
+
+        explain_resp = client.post(
+            "/api/ai/explain",
+            json={
+                "factory_id": "gamedesign",
+                "term": "coyote time",
+                "context_text": "Coyote Time grants a tiny grace timer after stepping off a ledge.",
+            },
+        )
+        assert explain_resp.status_code == 200
+        ex_body = explain_resp.json()
+        assert ex_body["term"] == "coyote time"
+        assert len(ex_body["explanation"]) > 10
+        assert "model_used" in ex_body
+
+
+def test_codex_notes_deep_dive_distill_and_delete():
+    with TestClient(app) as client:
+        gen_resp = client.post(
+            "/api/codex/notes/generate",
+            json={
+                "factory_id": "gamedesign",
+                "chapter_id": "gd-ch1-feel",
+                "chapter_title": "Platformer Feel, Coyote Time & Jump Buffers",
+                "chapter_context": "Coyote time and jump buffers make platforming responsive.",
+                "lens": "worked_example",
+            },
+        )
+        assert gen_resp.status_code == 200
+        gen_note = gen_resp.json()
+        assert gen_note["factory_id"] == "gamedesign"
+        assert gen_note["chapter_id"] == "gd-ch1-feel"
+        assert gen_note["source_type"] == "deep_dive"
+
+        raw_resp = client.post(
+            "/api/codex/notes/distill",
+            json={
+                "factory_id": "gamedesign",
+                "chapter_id": "gd-ch1-feel",
+                "chapter_title": "Platformer Feel, Coyote Time & Jump Buffers",
+                "source_text": "Keep FallGravityScale near 1.8x so jumps land sharply.",
+                "custom_heading": "Custom Platformer Note",
+                "save_raw": True,
+            },
+        )
+        assert raw_resp.status_code == 200
+        raw_note = raw_resp.json()
+        assert raw_note["source_type"] == "manual"
+        assert raw_note["heading"] == "Custom Platformer Note"
+
+        dist_resp = client.post(
+            "/api/codex/notes/distill",
+            json={
+                "factory_id": "gamedesign",
+                "chapter_id": "gd-ch1-feel",
+                "chapter_title": "Platformer Feel, Coyote Time & Jump Buffers",
+                "source_text": "Apex hang gravity reduction lowers GravityScale near Velocity.Z == 0. Fall gravity boosts descending acceleration.",
+            },
+        )
+        assert dist_resp.status_code == 200
+        dist_note = dist_resp.json()
+        assert dist_note["source_type"] == "material"
+
+        listed = client.get("/api/codex/notes?factory_id=gamedesign&chapter_id=gd-ch1-feel")
+        assert listed.status_code == 200
+        ids = [n["id"] for n in listed.json()["notes"]]
+        assert gen_note["id"] in ids and raw_note["id"] in ids and dist_note["id"] in ids
+
+        for nid in (gen_note["id"], raw_note["id"], dist_note["id"]):
+            del_r = client.delete(f"/api/codex/notes/{nid}")
+            assert del_r.status_code == 200
+            assert del_r.json()["ok"] is True
+
+        assert client.delete("/api/codex/notes/999999").status_code == 404
+
+    html_in = "<html><head><title>CogWorks</title></head><body></body></html>"
+    seeded = inject_live_seed_into_html(html_in, {"export_id": "test-123", "srs_cards": [{"id": "c1"}]})
+    assert "window.__COGWORKS_LIVE_SEED__=" in seeded
+    assert '"test-123"' in seeded
+
+
+def test_server_control_status_logs_and_validation(monkeypatch):
+    from app.core import server_control
+
+    spawned: list[tuple[str, int]] = []
+    monkeypatch.setattr(server_control, "_spawn_manage_action", lambda action, port: spawned.append((action, port)))
+
+    with TestClient(app) as client:
+        health = client.get("/api/health")
+        assert health.status_code == 200
+        h_body = health.json()
+        assert h_body["status"] == "ok"
+        assert h_body["boot_id"]
+        assert isinstance(h_body["pid"], int)
+
+        st = client.get("/api/server/status")
+        assert st.status_code == 200
+        s_body = st.json()
+        assert s_body["boot_id"] == h_body["boot_id"]
+        assert s_body["manage_script_available"] is True
+
+        logs = client.get("/api/server/logs?lines=25")
+        assert logs.status_code == 200
+        assert "stdout" in logs.json() and "stderr" in logs.json()
+
+        bad = client.post("/api/server/action", json={"action": "explode"})
+        assert bad.status_code == 400
+
+        for act in ("restart", "rebuild", "stop"):
+            ok = client.post("/api/server/action", json={"action": act})
+            assert ok.status_code == 200
+            assert ok.json()["action"] == act
+            assert ok.json()["previous_boot_id"] == h_body["boot_id"]
+
+    assert [a for a, _ in spawned] == ["restart", "rebuild", "stop"]
+
+
+def test_database_wal_checkpoint():
+    with TestClient(app):
+        res = database.checkpoint_db("PASSIVE")
+        assert res is None or (isinstance(res, tuple) and len(res) == 3 and all(isinstance(x, int) for x in res))
+    try:
+        database.checkpoint_db("INVALID_MODE")
+        assert False, "Expected ValueError for invalid checkpoint mode"
+    except ValueError:
+        pass

@@ -1,0 +1,2173 @@
+import embeddedRaw from "./embeddedData.json";
+import { normalizeFormulaToLatex } from "../core/formulaUtils";
+import type {
+  AgentsCurriculum,
+  AgentsEvalResult,
+  AgentsRagResult,
+  AiSettings,
+  AiStatusResponse,
+  BiochemCurriculum,
+  BiochemKineticsResult,
+  BiochemMoleculeResult,
+  BiochemTranslateResult,
+  CisspAiScenarioResult,
+  CisspCatAnswerResponse,
+  CisspCatAttempt,
+  CisspCurriculum,
+  CodexNoteItem,
+  CisspDilemmaCheckResult,
+  CisspReadinessResponse,
+  CisspRiskBcpResult,
+  CisspSecurityModelResult,
+  CulinaryCurriculum,
+  CulinaryEmulsionResult,
+  CulinaryFlavorResult,
+  CulinaryMaillardResult,
+  CustomDrillQuestion,
+  CyberCurriculum,
+  DecisionCase,
+  DecisionEvResult,
+  DeepDiveDossier,
+  DistillerBrief,
+  FactoryInfo,
+  FeynmanConceptPrompt,
+  FeynmanPersona,
+  FeynmanSession,
+  GameDesignCurriculum,
+  GameDesignEconomyResult,
+  GameDesignFeelResult,
+  GameEngCurriculum,
+  GameEngNetcodeResult,
+  GameEngPathResult,
+  GameEngProcgenResult,
+  GenChemCurriculum,
+  GenChemEquilibriumResult,
+  GenChemPhaseResult,
+  GenChemTitrationResult,
+  GenChemVseprResult,
+  HashAnalyzeResult,
+  InkwellAiCheck,
+  InkwellAssignment,
+  InkwellCurriculum,
+  InkwellInsightsResponse,
+  InkwellRubric,
+  InkwellSubmission,
+  JwtInspectResult,
+  LlmAttentionResult,
+  LlmCurriculum,
+  LlmEmbeddingResult,
+  LlmSamplingResult,
+  LlmVramResult,
+  MathAnalyzeResponse,
+  MathLabPlotResult,
+  MathLabPreset,
+  MathLabWorksheet,
+  MathNarrateResponse,
+  MlBackpropResult,
+  MlBiasVarianceResult,
+  MlCurriculum,
+  MlOptimizerResult,
+  MlThresholdResult,
+  MoleculeAnalysis,
+  OrgoCurriculum,
+  QuantumBlochResult,
+  QuantumCircuitResult,
+  QuantumCurriculum,
+  QuantumTunnelResult,
+  QuantumWaveResult,
+  RiemannPrimeResponse,
+  RiemannZetaResponse,
+  RubricGradeResult,
+  SneSimulationResult,
+  SrsCard,
+  SrsSummary,
+  SuiteInfoResponse,
+  TlsEvaluateResult,
+  TutorChatMessage,
+} from "../core/types";
+
+const STORAGE_KEY = "cogworks_standalone_state_v2";
+
+interface OfflineState {
+  seed_export_id?: string;
+  cards: SrsCard[];
+  lab_steps: Record<string, boolean>;
+  drills: { id: number; factory_id: string; drill_type: string; topic: string; prompt: string; user_answer: string; score: number; created_at: string }[];
+  tutor_history: Record<string, TutorChatMessage[]>;
+  inkwell_rubrics: InkwellRubric[];
+  inkwell_assignments: InkwellAssignment[];
+  inkwell_submissions: InkwellSubmission[];
+  cissp_attempts?: CisspCatAttempt[];
+  codex_notes?: CodexNoteItem[];
+  deepdive_dossiers?: DeepDiveDossier[];
+  distiller_briefs?: DistillerBrief[];
+  decision_cases?: DecisionCase[];
+  mathlab_worksheets?: MathLabWorksheet[];
+  feynman_sessions?: FeynmanSession[];
+  ai_settings: AiSettings;
+  streak_dates: string[];
+}
+
+const embedded = embeddedRaw as {
+  suite: { id: string; name: string; tagline: string; version: string };
+  factories: Omit<FactoryInfo, "metrics">[];
+  srs_cards?: any[];
+  orgo: {
+    curriculum: OrgoCurriculum;
+    srs_cards: any[];
+    molecules_by_smiles: Record<string, MoleculeAnalysis>;
+  };
+  quantum: { curriculum: QuantumCurriculum };
+  cyber: { curriculum: CyberCurriculum };
+  ml: { curriculum: MlCurriculum };
+  llm: { curriculum: LlmCurriculum };
+  agents: { curriculum: AgentsCurriculum };
+  genchem: { curriculum: GenChemCurriculum };
+  biochem: { curriculum: BiochemCurriculum; molecules_by_smiles: Record<string, BiochemMoleculeResult> };
+  culinary: { curriculum: CulinaryCurriculum; molecules_by_smiles: Record<string, CulinaryFlavorResult> };
+  inkwell: { curriculum: InkwellCurriculum; builtin_rubrics: InkwellRubric[] };
+  cissp: { curriculum: CisspCurriculum; question_bank: any[] };
+  gamedesign: { curriculum: GameDesignCurriculum };
+  gameeng: { curriculum: GameEngCurriculum };
+  linalg: { curriculum: import("../core/types").LinalgCurriculum };
+  probstats: { curriculum: import("../core/types").ProbStatsCurriculum };
+  networking: { curriculum: import("../core/types").NetworkingCurriculum };
+  deepdive?: { riemann_dossier?: any; builtin_dossiers?: any[]; default_zeta?: RiemannZetaResponse; default_primes?: RiemannPrimeResponse };
+  distiller?: { title?: string };
+  decision?: { starter_case?: any };
+  mathlab?: { presets?: MathLabPreset[]; default_2d_plot?: MathLabPlotResult; default_1d_plot?: MathLabPlotResult };
+  feynman?: { personas?: FeynmanPersona[]; concept_prompts?: FeynmanConceptPrompt[]; starter_session?: any };
+};
+
+function computeNextIntervalsClient(card: Pick<SrsCard, "ease_factor" | "interval_days" | "repetitions">): Record<string, string> {
+  const ef = Math.max(1.3, card.ease_factor || 2.5);
+  const prev = Math.max(0, card.interval_days || 0);
+  const reps = Math.max(0, card.repetitions || 0);
+  const hard = reps === 0 ? 1 : reps === 1 ? 3 : Math.max(prev + 1, Math.round(prev * 1.2));
+  const good = reps === 0 ? 1 : reps === 1 ? 6 : Math.max(prev + 1, Math.round(prev * ef));
+  const easy = reps === 0 ? 4 : reps === 1 ? 10 : Math.max(prev + 2, Math.round(prev * Math.min(3.2, ef + 0.15) * 1.3));
+  return { "1": "10m", "2": `${hard}d`, "3": `${good}d`, "4": `${easy}d` };
+}
+
+function hydrateDefaultCards(): SrsCard[] {
+  const liveSeed = window.__COGWORKS_LIVE_SEED__;
+  if (liveSeed?.srs_cards && liveSeed.srs_cards.length > 0) {
+    return liveSeed.srs_cards.map((c: any) => ({
+      ...c,
+      is_due: !c.due_at || new Date(c.due_at).getTime() <= Date.now(),
+      next_intervals: computeNextIntervalsClient(c),
+    }));
+  }
+  const sourceCards = embedded.srs_cards || embedded.orgo.srs_cards.map((c: any) => ({ ...c, factory_id: "orgo" }));
+  return sourceCards.map((c: any) => ({
+    ...c,
+    factory_id: c.factory_id || "orgo",
+    ease_factor: 2.5,
+    interval_days: 0,
+    repetitions: 0,
+    lapses: 0,
+    state: "new",
+    is_due: true,
+    due_at: new Date().toISOString(),
+    last_reviewed_at: null,
+    next_intervals: { "1": "10m", "2": "1d", "3": "1d", "4": "4d" },
+  }));
+}
+
+function loadState(): OfflineState {
+  const liveSeed = window.__COGWORKS_LIVE_SEED__;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as OfflineState;
+      if (!liveSeed?.export_id || parsed.seed_export_id === liveSeed.export_id) {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  const initial: OfflineState = {
+    seed_export_id: liveSeed?.export_id,
+    cards: hydrateDefaultCards(),
+    lab_steps: liveSeed?.lab_progress ? { ...liveSeed.lab_progress } : {},
+    drills: liveSeed?.drill_attempts ? [...liveSeed.drill_attempts] : [],
+    tutor_history: {},
+    inkwell_rubrics: [...(embedded.inkwell?.builtin_rubrics || [])],
+    inkwell_assignments: [],
+    inkwell_submissions: [],
+    cissp_attempts: [],
+    ai_settings: {
+      provider_mode: "ollama",
+      ollama_url: "http://127.0.0.1:11434",
+      ollama_model: "gemma4:e4b",
+      gemini_model: "gemini-4-hydrogen",
+      has_gemini_key: false,
+      gemini_key_hint: "",
+      learning_mode_default: true,
+    },
+    streak_dates: [],
+  };
+  saveState(initial);
+  return initial;
+}
+
+function saveState(state: OfflineState): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function computeSummary(state: OfflineState, factoryId?: string): SrsSummary {
+  const nowMs = Date.now();
+  const cards = factoryId ? state.cards.filter((c) => c.factory_id === factoryId) : state.cards;
+  let dueNow = 0;
+  let newCount = 0;
+  let learningCount = 0;
+  let masteredCount = 0;
+  const byUnit: Record<string, { total: number; due: number; mastered: number }> = {};
+
+  for (const c of cards) {
+    const isDue = !c.due_at || new Date(c.due_at).getTime() <= nowMs;
+    if (isDue) dueNow += 1;
+    if (c.state === "new") newCount += 1;
+    else if (c.state === "learning") learningCount += 1;
+    const isMastered = c.state === "mastered" || c.interval_days >= 14 || c.repetitions >= 2;
+    if (isMastered) masteredCount += 1;
+
+    const bucket = (byUnit[c.unit_id] = byUnit[c.unit_id] || { total: 0, due: 0, mastered: 0 });
+    bucket.total += 1;
+    if (isDue) bucket.due += 1;
+    if (isMastered) bucket.mastered += 1;
+  }
+
+  return {
+    total_cards: cards.length,
+    due_now: dueNow,
+    new_count: newCount,
+    learning_count: learningCount,
+    mastered_count: masteredCount,
+    mastery_pct: cards.length > 0 ? Math.round((masteredCount / cards.length) * 1000) / 10 : 0,
+    total_reviews: state.streak_dates.length,
+    streak_days: state.streak_dates.length > 0 ? 1 : 0,
+    by_unit: byUnit,
+  };
+}
+
+// ── Client-side Quantum math helpers for standalone portable HTML ─────────────
+type Cpx = [number, number];
+const cAdd = (a: Cpx, b: Cpx): Cpx => [a[0] + b[0], a[1] + b[1]];
+const cMul = (a: Cpx, b: Cpx): Cpx => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cConj = (a: Cpx): Cpx => [a[0], -a[1]];
+const cAbs2 = (a: Cpx): number => a[0] * a[0] + a[1] * a[1];
+const cFmt = (a: Cpx): string => {
+  const re = Math.abs(a[0]) < 1e-4 ? 0 : a[0];
+  const im = Math.abs(a[1]) < 1e-4 ? 0 : a[1];
+  if (Math.abs(im) < 1e-4) return re.toFixed(3);
+  return `${re.toFixed(3)}${im >= 0 ? "+" : "-"}${Math.abs(im).toFixed(3)}i`;
+};
+
+function gateMat(g: string): [Cpx, Cpx, Cpx, Cpx] {
+  const s = Math.SQRT1_2;
+  switch (g.toUpperCase()) {
+    case "X": return [[0, 0], [1, 0], [1, 0], [0, 0]];
+    case "Y": return [[0, 0], [0, -1], [0, 1], [0, 0]];
+    case "Z": return [[1, 0], [0, 0], [0, 0], [-1, 0]];
+    case "H": return [[s, 0], [s, 0], [s, 0], [-s, 0]];
+    case "S": return [[1, 0], [0, 0], [0, 0], [0, 1]];
+    case "T": return [[1, 0], [0, 0], [0, 0], [s, s]];
+    case "RX90": return [[s, 0], [0, -s], [0, -s], [s, 0]];
+    case "RY90": return [[s, 0], [-s, 0], [s, 0], [s, 0]];
+    default: return [[1, 0], [0, 0], [0, 0], [1, 0]];
+  }
+}
+
+export const offlineStore = {
+  getSuiteInfo(): SuiteInfoResponse {
+    const state = loadState();
+    const loreSummary = computeSummary(state);
+    const factories: FactoryInfo[] = embedded.factories.map((f): FactoryInfo => {
+      const wing = (f as FactoryInfo).wing || (f.id === "inkwell" ? "wield" : "lore");
+      if (f.status !== "active") {
+        const emptyMetrics: Record<string, string | number> = {};
+        return { ...f, wing, metrics: emptyMetrics };
+      }
+      if (wing === "wield" && f.id === "inkwell") {
+        const aiFlagged = state.inkwell_submissions.filter(
+          (x) => x.ai_risk_level === "High" || x.ai_risk_level === "Elevated"
+        ).length;
+        const metrics: Record<string, string | number> = {
+          submissions: state.inkwell_submissions.length,
+          assignments: state.inkwell_assignments.length,
+          rubrics: state.inkwell_rubrics.length,
+          ai_flagged: aiFlagged,
+        };
+        return { ...f, wing, metrics };
+      }
+      if (wing === "wield" && f.id === "cissp") {
+        const attempts = state.cissp_attempts || [];
+        const readiness = this.getCisspReadiness();
+        const metrics: Record<string, string | number> = {
+          domains: 8,
+          cat_sessions: attempts.length,
+          readiness_score: readiness.readiness_score,
+          questions_answered: readiness.total_questions_answered,
+        };
+        return { ...f, wing, metrics };
+      }
+      const fSum = computeSummary(state, f.id);
+      const labsList =
+        f.id === "orgo"
+          ? embedded.orgo.curriculum.labs
+          : f.id === "quantum"
+          ? embedded.quantum.curriculum.labs
+          : f.id === "cyber"
+          ? embedded.cyber.curriculum.labs
+          : f.id === "ml"
+          ? embedded.ml.curriculum.labs
+          : f.id === "llm"
+          ? embedded.llm.curriculum.labs
+          : f.id === "gamedesign"
+          ? embedded.gamedesign.curriculum.labs
+          : f.id === "gameeng"
+          ? embedded.gameeng.curriculum.labs
+          : embedded.agents.curriculum.labs;
+      const prefix =
+        f.id === "orgo"
+          ? "orgo-"
+          : f.id === "quantum"
+          ? "q-"
+          : f.id === "cyber"
+          ? "c-"
+          : f.id === "ml"
+          ? "ml-"
+          : f.id === "llm"
+          ? "llm-"
+          : f.id === "gamedesign"
+          ? "gd-"
+          : f.id === "gameeng"
+          ? "ge-"
+          : "ag-";
+      const totalLabSteps = labsList.reduce((acc, l) => acc + l.steps.length, 0);
+      const doneSteps = Object.entries(state.lab_steps).filter(([k, v]) => v && k.startsWith(prefix)).length;
+      const metrics: Record<string, string | number> = {
+        units: 6,
+        due_cards: fSum.due_now,
+        total_cards: fSum.total_cards,
+        mastered_cards: fSum.mastered_count,
+        mastery_pct: fSum.mastery_pct,
+        lab_steps_done: doneSteps,
+        lab_steps_total: totalLabSteps,
+        drills_completed: state.drills.filter((d) => d.factory_id === f.id).length,
+      };
+      return { ...f, wing, metrics };
+    });
+    return { suite: embedded.suite, summary: loreSummary, factories };
+  },
+
+  // ── Orgo ──
+  getOrgoCurriculum(): OrgoCurriculum { return embedded.orgo.curriculum; },
+  analyzeSmiles(smiles: string): MoleculeAnalysis {
+    const clean = smiles.trim();
+    const hit = embedded.orgo.molecules_by_smiles[clean] || Object.values(embedded.orgo.molecules_by_smiles).find((m) => m.canonical_smiles === clean);
+    if (hit) return hit;
+    throw new Error("Offline portable mode includes all 37 pre-rendered curriculum RDKit molecules.");
+  },
+  simulateSne(substrate: string, reagent: string, solvent: string, temperature: string): SneSimulationResult {
+    const scores = { SN2: 0, SN1: 0, E2: 0, E1: 0 };
+    const rules: string[] = [];
+    if (substrate === "methyl") { scores.SN2 = 100; rules.push("Methyl has no β-H and zero steric hindrance."); }
+    else if (substrate === "primary") {
+      if (reagent === "bulky_base") { scores.E2 = 90; scores.SN2 = 10; }
+      else { scores.SN2 = 90; scores.E2 = 10; }
+      rules.push("Unhindered 1° α-carbon favors backside SN2 unless base is bulky.");
+    } else if (substrate === "secondary") {
+      if (reagent === "bulky_base" || reagent === "strong_nu_strong_base") { scores.E2 = 85; scores.SN2 = 15; }
+      else if (reagent === "strong_nu_weak_base") { scores.SN2 = solvent === "aprotic" ? 92 : 76; scores.SN1 = 14; scores.E2 = 100 - scores.SN2 - 14; }
+      else { scores.SN1 = temperature === "room" ? 70 : 42; scores.E1 = 100 - scores.SN1; }
+      rules.push("2° sits at the crossroads of nucleophile strength, sterics, and solvent.");
+    } else {
+      if (reagent === "bulky_base" || reagent === "strong_nu_strong_base") { scores.E2 = 98; scores.E1 = 2; }
+      else { scores.SN1 = temperature === "room" ? 68 : 32; scores.E1 = 100 - scores.SN1; }
+      rules.push("3° blocks backside SN2 (0%).");
+    }
+    const major = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+    return {
+      inputs: { substrate, reagent, solvent, temperature },
+      percentages: scores,
+      major_pathway: major,
+      rate_law: major === "SN2" ? "Rate = k[Sub][Nu]" : major === "E2" ? "Rate = k[Sub][Base]" : "Rate = k[Sub]",
+      stereochemistry: major === "SN2" ? "Backside inversion" : major === "E2" ? "Anti-periplanar 180°" : "Planar intermediate",
+      regiochemistry: major === "E2" && reagent === "bulky_base" ? "Hofmann" : "Zaitsev / Direct",
+      rules,
+    };
+  },
+  checkSpectroscopy(mysteryId: string, candidateId: string) {
+    const m = embedded.orgo.curriculum.spectroscopy.find((x) => x.id === mysteryId);
+    if (!m) throw new Error("Mystery not found");
+    const correct = m.correct_id === candidateId;
+    const chosen = m.candidates.find((c) => c.id === candidateId);
+    return { correct, chosen_name: chosen?.name || candidateId, correct_id: m.correct_id, walkthrough: correct ? m.walkthrough : m.hints[0] };
+  },
+
+  // ── Quantum ──
+  getQuantumCurriculum(): QuantumCurriculum { return embedded.quantum.curriculum; },
+  solveWavefunction(n: number, width_nm: number, mix_n2?: number | null, phase_rad = 0): QuantumWaveResult {
+    const e1 = 0.37603 / (width_nm * width_nm);
+    const norm = Math.sqrt(2 / width_nm);
+    const points: QuantumWaveResult["points"] = [];
+    const pts = 101;
+    const dx = width_nm / (pts - 1);
+    let mX = 0; let mX2 = 0;
+    const n2 = mix_n2 && mix_n2 !== n ? mix_n2 : null;
+    for (let i = 0; i < pts; i++) {
+      const x = i * dx;
+      const p1 = norm * Math.sin((n * Math.PI * x) / width_nm);
+      let pr = p1; let pi = 0; let prob = p1 * p1;
+      if (n2) {
+        const p2 = norm * Math.sin((n2 * Math.PI * x) / width_nm);
+        pr = Math.SQRT1_2 * (p1 + Math.cos(phase_rad) * p2);
+        pi = Math.SQRT1_2 * (Math.sin(phase_rad) * p2);
+        prob = pr * pr + pi * pi;
+      }
+      const w = i === 0 || i === pts - 1 ? 0.5 * dx : dx;
+      mX += x * prob * w;
+      mX2 += x * x * prob * w;
+      points.push({ x: Number(x.toFixed(4)), psi_real: Number(pr.toFixed(4)), psi_imag: Number(pi.toFixed(4)), prob: Number(prob.toFixed(4)) });
+    }
+    return {
+      n,
+      mix_n2: n2,
+      phase_rad,
+      width_nm,
+      energy_ev: Number((n * n * e1).toFixed(4)),
+      energy_levels: [1, 2, 3, 4, 5, 6].map((k) => ({ n: k, energy_ev: Number((k * k * e1).toFixed(4)) })),
+      nodes: n2 ? null : n - 1,
+      integral_check: 1.0,
+      mean_x_nm: Number(mX.toFixed(4)),
+      delta_x_nm: Number(Math.sqrt(Math.max(0, mX2 - mX * mX)).toFixed(4)),
+      points,
+    };
+  },
+  solveTunneling(energy_ev: number, barrier_ev: number, width_nm: number): QuantumTunnelResult {
+    const kC = 5.12317;
+    let kappa = 0; let t = 1; let regime = "threshold";
+    if (energy_ev < barrier_ev - 1e-4) {
+      kappa = kC * Math.sqrt(barrier_ev - energy_ev);
+      const arg = Math.min(50, kappa * width_nm);
+      t = 1 / (1 + (barrier_ev * barrier_ev / (4 * energy_ev * (barrier_ev - energy_ev))) * Math.sinh(arg) ** 2);
+      regime = "sub_barrier_tunneling";
+    } else if (energy_ev > barrier_ev + 1e-4) {
+      kappa = kC * Math.sqrt(energy_ev - barrier_ev);
+      t = 1 / (1 + (barrier_ev * barrier_ev / (4 * energy_ev * (energy_ev - barrier_ev))) * Math.sin(kappa * width_nm) ** 2);
+      regime = "above_barrier_resonance";
+    }
+    const r = Math.max(0, 1 - t);
+    const kOut = kC * Math.sqrt(energy_ev);
+    const ampOut = Math.sqrt(Math.max(0.002, t));
+    const envelope: { x: number; psi: number }[] = [];
+    for (let i = 0; i < 100; i++) {
+      const x = -0.7 + (i / 99) * (width_nm + 1.4);
+      const psi = x < 0 ? Math.cos(kOut * x) + 0.4 * Math.sqrt(r) * Math.cos(-kOut * x + 0.4) : x <= width_nm ? (energy_ev < barrier_ev ? Math.exp(-Math.min(20, kappa * x)) : Math.cos(kappa * x)) : ampOut * Math.cos(kOut * (x - width_nm));
+      envelope.push({ x: Number(x.toFixed(3)), psi: Number(psi.toFixed(4)) });
+    }
+    return { energy_ev, barrier_ev, width_nm, regime, kappa_nm_inv: Number(kappa.toFixed(3)), transmission: Number(t.toFixed(6)), transmission_pct: Number((t * 100).toFixed(3)), reflection: Number(r.toFixed(6)), reflection_pct: Number((r * 100).toFixed(3)), envelope };
+  },
+  runBloch(gates: string[], shots = 100): QuantumBlochResult {
+    let a: Cpx = [1, 0]; let b: Cpx = [0, 0];
+    for (const g of gates) {
+      const [u00, u01, u10, u11] = gateMat(g);
+      const na = cAdd(cMul(u00, a), cMul(u01, b));
+      const nb = cAdd(cMul(u10, a), cMul(u11, b));
+      a = na; b = nb;
+    }
+    const p0 = cAbs2(a); const p1 = cAbs2(b);
+    const ab = cMul(cConj(a), b);
+    const bx = Number((2 * ab[0]).toFixed(4));
+    const by = Number((2 * ab[1]).toFixed(4));
+    const bz = Number((p0 - p1).toFixed(4));
+    return {
+      gates,
+      alpha: { real: Number(a[0].toFixed(4)), imag: Number(a[1].toFixed(4)), text: cFmt(a) },
+      beta: { real: Number(b[0].toFixed(4)), imag: Number(b[1].toFixed(4)), text: cFmt(b) },
+      ket_display: `(${cFmt(a)})|0⟩ + (${cFmt(b)})|1⟩`,
+      bloch: { x: bx, y: by, z: bz, theta_deg: Number((Math.acos(Math.max(-1, Math.min(1, bz))) * 180 / Math.PI).toFixed(1)), phi_deg: Number((Math.atan2(by, bx) * 180 / Math.PI).toFixed(1)) },
+      probabilities: { "0": Number(p0.toFixed(4)), "1": Number(p1.toFixed(4)) },
+      counts: { "0": Math.round(p0 * shots), "1": shots - Math.round(p0 * shots) },
+    };
+  },
+  runCircuit(ops: { gate: string; target: number; control?: number }[], shots = 200): QuantumCircuitResult {
+    let st: Cpx[] = [[1, 0], [0, 0], [0, 0], [0, 0]];
+    for (const op of ops) {
+      const g = op.gate.toUpperCase();
+      if (g === "CNOT") {
+        st = (op.control ?? 0) === 0 ? [st[0], st[1], st[3], st[2]] : [st[0], st[3], st[2], st[1]];
+      } else if (g === "CZ") {
+        st = [st[0], st[1], st[2], [-st[3][0], -st[3][1]]];
+      } else {
+        const [u00, u01, u10, u11] = gateMat(g);
+        const nxt: Cpx[] = [[0, 0], [0, 0], [0, 0], [0, 0]];
+        if (op.target === 0) {
+          for (const q1 of [0, 1]) {
+            nxt[q1] = cAdd(cMul(u00, st[q1]), cMul(u01, st[2 + q1]));
+            nxt[2 + q1] = cAdd(cMul(u10, st[q1]), cMul(u11, st[2 + q1]));
+          }
+        } else {
+          for (const q0 of [0, 1]) {
+            nxt[q0 * 2] = cAdd(cMul(u00, st[q0 * 2]), cMul(u01, st[q0 * 2 + 1]));
+            nxt[q0 * 2 + 1] = cAdd(cMul(u10, st[q0 * 2]), cMul(u11, st[q0 * 2 + 1]));
+          }
+        }
+        st = nxt;
+      }
+    }
+    const labels = ["00", "01", "10", "11"];
+    const rho00 = cAbs2(st[0]) + cAbs2(st[1]);
+    const rho11 = cAbs2(st[2]) + cAbs2(st[3]);
+    const rho01 = cAdd(cMul(st[0], cConj(st[2])), cMul(st[1], cConj(st[3])));
+    const purity = Number(Math.max(0.5, Math.min(1, rho00 * rho00 + rho11 * rho11 + 2 * cAbs2(rho01))).toFixed(4));
+    return {
+      ops,
+      amplitudes: labels.map((basis, i) => {
+        const p = cAbs2(st[i]);
+        return { basis, prob: Number(p.toFixed(4)), pct: Number((p * 100).toFixed(1)), real: Number(st[i][0].toFixed(4)), imag: Number(st[i][1].toFixed(4)), text: cFmt(st[i]), phase_deg: Number((Math.atan2(st[i][1], st[i][0]) * 180 / Math.PI).toFixed(1)), shots: Math.round(p * shots) };
+      }),
+      purity,
+      entangled: purity < 0.99,
+      classification: purity <= 0.55 ? "Maximally Entangled (Bell)" : purity < 0.99 ? "Partially Entangled" : "Separable Product State",
+    };
+  },
+
+  // ── Cyber ──
+  getCyberCurriculum(): CyberCurriculum { return embedded.cyber.curriculum; },
+  inspectJwt(scenario: string): JwtInspectResult {
+    const header = { alg: scenario === "alg_none" ? "none" : "HS256", typ: "JWT" };
+    const payload = { sub: "usr_1042", email: "analyst@cogworks.local", role: scenario === "alg_none" || scenario === "tampered_role" ? "admin" : "student", exp: scenario === "expired" ? 1600000000 : 1999999999 };
+    const enc = (o: any) => btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const token = `${enc(header)}.${enc(payload)}.${scenario === "alg_none" ? "" : "offlineDemoHmacSig"}`;
+    const valid = scenario === "valid";
+    const findings = valid
+      ? [{ severity: "PASS", detail: "Strict alg allowlist + valid signature + unexpired token." }]
+      : [{ severity: "CRITICAL", detail: `Failed verification for scenario '${scenario}' — reject token on server.` }];
+    return { scenario, token, valid, signature_verified: valid, header, payload, findings, remediation: "Enforce explicit algorithm allowlist on server, strong keys, and validate exp." };
+  },
+  analyzeHash(password: string, salt = "cogworks-salt-01"): HashAnalyzeResult {
+    let pool = 0;
+    if (/[a-z]/.test(password)) pool += 26;
+    if (/[A-Z]/.test(password)) pool += 26;
+    if (/[0-9]/.test(password)) pool += 10;
+    if (/[^a-zA-Z0-9]/.test(password)) pool += 33;
+    const entropy = password ? Number((password.length * Math.log2(Math.max(1, pool))).toFixed(1)) : 0;
+    return {
+      length: password.length,
+      charset_pool: Math.max(1, pool),
+      entropy_bits: entropy,
+      strength_tier: entropy < 35 ? "Weak (Instant GPU Crack)" : entropy < 60 ? "Moderate" : "Strong Entropy",
+      common_dictionary_hit: ["password", "password123", "123456", "admin"].includes(password.toLowerCase()),
+      sha256_unsalted: "(run live server for WebCrypto/SHA-256 digest preview)",
+      pbkdf2_100k_salted: "(run live server for 100k PBKDF2-HMAC-SHA256 digest)",
+      salt_used: salt,
+      recommendation: "Use Argon2id or PBKDF2 with a unique random per-user salt.",
+    };
+  },
+  evaluateTls(cfg: { expired_cert: boolean; self_signed: boolean; legacy_tls10: boolean; missing_hsts: boolean }): TlsEvaluateResult {
+    let score = 100;
+    const issues: TlsEvaluateResult["issues"] = [];
+    if (cfg.expired_cert) { score -= 35; issues.push({ control: "X.509 Validity", risk: "HIGH", msg: "Expired cert fails browser trust." }); }
+    if (cfg.self_signed) { score -= 40; issues.push({ control: "CA Trust", risk: "CRITICAL", msg: "Self-signed cert allows active MITM impersonation." }); }
+    if (cfg.legacy_tls10) { score -= 30; issues.push({ control: "Protocol Floor", risk: "HIGH", msg: "TLS 1.0/1.1 enables downgrade attacks." }); }
+    if (cfg.missing_hsts) { score -= 15; issues.push({ control: "HSTS", risk: "MEDIUM", msg: "Initial HTTP hop susceptible to SSL stripping." }); }
+    score = Math.max(0, score);
+    return { score, grade: score === 100 ? "A+" : score >= 85 ? "A" : score >= 70 ? "B" : score >= 50 ? "C" : "F", forward_secrecy: !cfg.legacy_tls10, issues: issues.length ? issues : [{ control: "TLS 1.3", risk: "OK", msg: "Strong baseline active." }] };
+  },
+  checkOwasp(challengeId: string, patchIndex: number) {
+    const ch = embedded.cyber.curriculum.owasp_challenges.find((x) => x.id === challengeId);
+    if (!ch) throw new Error("Challenge not found");
+    return { correct: patchIndex === ch.correct_index, correct_index: ch.correct_index, explanation: ch.explanation };
+  },
+  checkSoc(scenarioId: string, tactic: string, containmentIndex: number) {
+    const sc = embedded.cyber.curriculum.soc_scenarios.find((x) => x.id === scenarioId);
+    if (!sc) throw new Error("Scenario not found");
+    return {
+      correct: tactic === sc.correct_tactic && containmentIndex === sc.correct_containment,
+      tactic_ok: tactic === sc.correct_tactic,
+      contain_ok: containmentIndex === sc.correct_containment,
+      correct_tactic: sc.correct_tactic,
+      correct_containment: sc.correct_containment,
+      debrief: sc.debrief,
+    };
+  },
+
+  // ── ML Foundations Offline ──
+  getMlCurriculum(): MlCurriculum { return embedded.ml.curriculum; },
+  simulateMlOptimizer(p: { surface: string; optimizer: string; lr: number; steps?: number; momentum?: number }): MlOptimizerResult {
+    const steps = Math.max(5, Math.min(80, p.steps || 35));
+    const lr = Math.max(0.005, Math.min(1.5, p.lr || 0.15));
+    const beta1 = p.momentum ?? 0.85;
+    let x = p.surface === "saddle_point" ? 2.6 : p.surface === "convex_bowl" ? 3.2 : 3.6;
+    let y = p.surface === "saddle_point" ? 0.08 : p.surface === "convex_bowl" ? 2.8 : 2.1;
+    let vx = 0, vy = 0, mx = 0, my = 0, v2x = 0, v2y = 0, diverged = false;
+    const lossFn = (xv: number, yv: number): [number, number, number] => {
+      if (p.surface === "convex_bowl") return [xv * xv + 1.4 * yv * yv, 2 * xv, 2.8 * yv];
+      if (p.surface === "saddle_point") return [0.6 * xv * xv - 0.5 * yv * yv + 0.08 * yv ** 4 + 1, 1.2 * xv, -yv + 0.32 * yv ** 3];
+      return [0.5 * (0.2 * xv * xv + 6 * yv * yv), 0.2 * xv, 6 * yv];
+    };
+    const [loss0] = lossFn(x, y);
+    const trajectory: MlOptimizerResult["trajectory"] = [{ step: 0, x: Number(x.toFixed(4)), y: Number(y.toFixed(4)), loss: Number(loss0.toFixed(4)) }];
+    for (let t = 1; t <= steps; t++) {
+      const [, gx, gy] = lossFn(x, y);
+      if (p.optimizer === "sgd") { x -= lr * gx; y -= lr * gy; }
+      else if (p.optimizer === "momentum") { vx = beta1 * vx + gx; vy = beta1 * vy + gy; x -= lr * vx; y -= lr * vy; }
+      else {
+        mx = 0.9 * mx + 0.1 * gx; my = 0.9 * my + 0.1 * gy;
+        v2x = 0.99 * v2x + 0.01 * gx * gx; v2y = 0.99 * v2y + 0.01 * gy * gy;
+        const mxh = mx / (1 - 0.9 ** t), myh = my / (1 - 0.9 ** t);
+        const vxh = v2x / (1 - 0.99 ** t), vyh = v2y / (1 - 0.99 ** t);
+        x = x * (1 - lr * 0.01) - lr * mxh / (Math.sqrt(vxh) + 1e-8);
+        y = y * (1 - lr * 0.01) - lr * myh / (Math.sqrt(vyh) + 1e-8);
+      }
+      const [nl] = lossFn(x, y);
+      if (!Number.isFinite(nl) || Math.abs(x) > 50 || Math.abs(y) > 50) { diverged = true; break; }
+      trajectory.push({ step: t, x: Number(x.toFixed(4)), y: Number(y.toFixed(4)), loss: Number(nl.toFixed(4)) });
+    }
+    const fl = trajectory[trajectory.length - 1]?.loss ?? loss0;
+    return { surface: p.surface, optimizer: p.optimizer, lr, steps, diverged, initial_loss: Number(loss0.toFixed(4)), final_loss: fl, trajectory, takeaway: diverged ? "Learning rate exceeded local curvature limit." : `${p.optimizer.toUpperCase()} converged to loss ${fl}.` };
+  },
+  simulateMlBackprop(p: { activation: string; depth: number; init_scale: number; residual: boolean }): MlBackpropResult {
+    const derivGain = p.activation === "sigmoid" ? 0.25 : p.activation === "tanh" ? 0.65 : p.activation === "relu" ? 0.72 : 0.78;
+    const fwdGain = p.activation === "sigmoid" ? 0.62 : p.activation === "tanh" ? 0.78 : 0.97;
+    const acts: number[] = [];
+    let a = 1;
+    for (let i = 0; i < p.depth; i++) { a = p.residual ? Math.min(25, a * (0.94 + 0.14 * Math.min(1.5, fwdGain * p.init_scale))) : Math.max(1e-6, a * fwdGain * p.init_scale); acts.push(a); }
+    const grads = new Array(p.depth).fill(0);
+    let g = 1;
+    for (let i = p.depth - 1; i >= 0; i--) { grads[i] = g; g = p.residual ? Math.max(1e-5, Math.min(1e4, g * (0.88 + 0.25 * derivGain * p.init_scale))) : Math.max(1e-9, Math.min(1e5, g * derivGain * p.init_scale)); }
+    const layers = acts.map((an, i) => ({ layer: i + 1, activation_norm: Number(an.toFixed(5)), grad_norm: Number(grads[i].toFixed(6)) }));
+    const early = grads[0];
+    const status = early < 0.02 ? "Vanishing" : early > 12 ? "Exploding" : "Healthy";
+    return { activation: p.activation, depth: p.depth, init_scale: p.init_scale, residual: p.residual, status, early_grad_norm: Number(early.toFixed(6)), layers, takeaway: `Layer-1 gradient status: ${status} (${early.toExponential(2)}).` };
+  },
+  simulateMlBiasVariance(p: { degree: number; reg_lambda: number; noise: number }): MlBiasVarianceResult {
+    const train_points = Array.from({ length: 12 }, (_, i) => { const x = -0.9 + (1.8 * i) / 11; return { x: Number(x.toFixed(2)), y: Number((Math.sin(Math.PI * x) + p.noise * ((i % 2 === 0 ? 1 : -1) * 0.4)).toFixed(3)) }; });
+    const true_curve = Array.from({ length: 31 }, (_, i) => { const x = -1 + (2 * i) / 30; return { x: Number(x.toFixed(2)), y: Number(Math.sin(Math.PI * x).toFixed(3)) }; });
+    const scale = p.degree <= 2 || p.reg_lambda >= 3 ? 0.55 : 0.96;
+    const fit_curve = true_curve.map((pt) => ({ x: pt.x, y: Number((pt.y * scale).toFixed(3)) }));
+    const train_mse = Number((p.degree >= 6 && p.reg_lambda < 0.05 ? 0.02 : p.degree <= 2 ? 0.28 : 0.07).toFixed(3));
+    const val_mse = Number((p.degree >= 6 && p.reg_lambda < 0.05 ? 0.42 : p.degree <= 2 ? 0.31 : 0.09).toFixed(3));
+    const regime = p.degree <= 2 || p.reg_lambda >= 3 ? "Underfitting (High Bias)" : val_mse > train_mse * 2.2 ? "Overfitting (High Variance)" : "Balanced Generalization";
+    return { degree: p.degree, reg_lambda: p.reg_lambda, noise: p.noise, train_mse, val_mse, regime, train_points, val_points: [], true_curve, fit_curve, takeaway: `${regime} (portable offline preview).` };
+  },
+  evaluateMlThreshold(p: { threshold: number; prevalence: number; separation: number }): MlThresholdResult {
+    const nPos = Math.max(5, Math.round(1000 * p.prevalence)), nNeg = 1000 - nPos;
+    const tp = Math.round(nPos * Math.max(0.1, Math.min(0.98, 1 - p.threshold * 0.72)));
+    const fp = Math.round(nNeg * Math.max(0.01, (1 - p.threshold) * (0.28 / p.separation)));
+    const fn = nPos - tp, tn = Math.max(0, nNeg - fp);
+    const precision = tp / Math.max(1, tp + fp), recall = tp / Math.max(1, tp + fn);
+    const f1 = (2 * precision * recall) / Math.max(1e-9, precision + recall);
+    return { threshold: p.threshold, prevalence: p.prevalence, separation: p.separation, tp, fp, tn, fn, precision: Number(precision.toFixed(4)), recall: Number(recall.toFixed(4)), f1: Number(f1.toFixed(4)), accuracy: Number(((tp + tn) / 1000).toFixed(4)), fpr: Number((fp / Math.max(1, nNeg)).toFixed(4)), roc_auc: 0.89, pr_auc: 0.64, roc_curve: [{ fpr: 0, tpr: 0 }, { fpr: fp / Math.max(1, nNeg), tpr: recall }, { fpr: 1, tpr: 1 }], pr_curve: [{ recall: 0.1, precision: 0.92 }, { recall, precision }, { recall: 1, precision: p.prevalence }], takeaway: `Precision ${(precision * 100).toFixed(1)}% vs Recall ${(recall * 100).toFixed(1)}% in portable preview.` };
+  },
+
+  // ── Transformers & LLMs Offline ──
+  getLlmCurriculum(): LlmCurriculum { return embedded.llm.curriculum; },
+  simulateLlmAttention(p: { tokens?: string[]; head_mode: string; causal_mask: boolean; temperature?: number }): LlmAttentionResult {
+    const tokens = p.tokens && p.tokens.length >= 2 ? p.tokens.slice(0, 10) : ["The", "cat", "sat", "because", "it", "was", "tired"];
+    const n = tokens.length;
+    const matrix = tokens.map((_, i) => {
+      const scores = tokens.map((__, j) => (p.causal_mask && j > i ? -1e9 : p.head_mode === "uniform_sink" && j === 0 ? 4 : 2.5 - 0.5 * Math.abs(i - j)));
+      const maxS = Math.max(...scores);
+      const exps = scores.map((s) => (s < -1e8 ? 0 : Math.exp((s - maxS) / (p.temperature || 1))));
+      const sum = exps.reduce((a, b) => a + b, 0) || 1;
+      return exps.map((e) => Number((e / sum).toFixed(3)));
+    });
+    return { tokens, head_mode: p.head_mode, causal_mask: p.causal_mask, temperature: p.temperature || 1, d_k: 8, matrix, row_entropies: matrix.map(() => 1.4), top_links: tokens.map((t, i) => ({ query_idx: i, query_token: t, target_idx: 0, target_token: tokens[0], weight: matrix[i][0] })), takeaway: `Rendered ${n}x${n} attention weights (${p.head_mode}) cleanly.` };
+  },
+  simulateLlmSampling(p: { preset: string; temperature: number; top_k: number; top_p: number; repeat_penalty: number }): LlmSamplingResult {
+    const base = p.preset === "creative_story" ? ["lantern", "shadow", "harbor", "echo", "velvet", "whisper"] : ["return", "raise", "if", "yield", "assert", "pass"];
+    const logits = base.map((t, idx) => ({ token: t, raw_logit: Number((9.5 - idx * 1.1).toFixed(2)), adj_logit: Number(((9.5 - idx * 1.1) / Math.max(0.1, p.temperature)).toFixed(2)), base_prob: 0.2, final_prob: 0, kept: idx < p.top_k, is_repeat: idx === 2 }));
+    const exps = logits.map((c) => (c.kept ? Math.exp(c.adj_logit) : 0));
+    const sum = exps.reduce((a, b) => a + b, 0) || 1;
+    logits.forEach((c, i) => { c.final_prob = Number((exps[i] / sum).toFixed(4)); });
+    return { preset: p.preset, temperature: p.temperature, top_k: p.top_k, top_p: p.top_p, repeat_penalty: p.repeat_penalty, active_count: p.top_k, entropy_bits: 1.5, candidates: logits, takeaway: `Reshaped sampling over ${p.top_k} active candidates.` };
+  },
+  estimateLlmVram(p: { params_b: number; context_len: number; weight_quant: string; kv_quant: string; lora_rank: number; num_layers?: number; kv_heads?: number; head_dim?: number }): LlmVramResult {
+    const wb = p.weight_quant === "fp16" ? 2 : p.weight_quant === "q8_0" ? 1.06 : p.weight_quant === "q6_k" ? 0.82 : 0.58;
+    const kb = p.kv_quant === "fp16" ? 2 : p.kv_quant === "q4_0" ? 0.52 : 1;
+    const weights_gb = Number(((p.params_b * 1e9 * wb) / 1024 ** 3).toFixed(2));
+    const kv_cache_gb = Number(((2 * (p.num_layers || 32) * (p.kv_heads || 8) * (p.head_dim || 128) * p.context_len * kb) / 1024 ** 3).toFixed(2));
+    const activations_gb = Number((0.45 + 0.08 * (p.context_len / 4096)).toFixed(2));
+    const lora_gb = Number((p.lora_rank * (p.num_layers || 32) * 0.0025).toFixed(2));
+    const total_gb = Number((weights_gb + kv_cache_gb + activations_gb + lora_gb).toFixed(2));
+    return { params_b: p.params_b, context_len: p.context_len, weight_quant: p.weight_quant, kv_quant: p.kv_quant, lora_rank: p.lora_rank, weights_gb, kv_cache_gb, kv_per_1k_gb: Number((kv_cache_gb / (p.context_len / 1000)).toFixed(3)), activations_gb, lora_gb, total_gb, fits_tiers: { "8gb_gpu": total_gb <= 7.6, "16gb_gpu": total_gb <= 15.2, "24gb_gpu": total_gb <= 23.2, "48gb_gpu": total_gb <= 46.5 }, takeaway: `Estimated total footprint: ${total_gb} GB (${weights_gb} GB weights + ${kv_cache_gb} GB KV).` };
+  },
+  computeLlmEmbeddings(p: { query_word: string; analogy_a: string; analogy_b: string; analogy_c: string }): LlmEmbeddingResult {
+    const pts = [
+      { word: "king", x: 0.82, y: 0.78, group: "Royalty", cosine_sim: 1, is_query: p.query_word === "king" },
+      { word: "queen", x: 0.8, y: 0.35, group: "Royalty", cosine_sim: 0.84, is_query: p.query_word === "queen" },
+      { word: "transformer", x: -0.72, y: 0.78, group: "AI Systems", cosine_sim: 0.12, is_query: p.query_word === "transformer" },
+      { word: "attention", x: -0.6, y: 0.64, group: "AI Systems", cosine_sim: 0.15, is_query: p.query_word === "attention" },
+    ];
+    return { query_word: p.query_word, points: pts, analogy: { a: p.analogy_a, b: p.analogy_b, c: p.analogy_c, result_word: "queen", result_similarity: 0.91, top_candidates: [{ word: "queen", cosine_sim: 0.91 }] }, takeaway: `${p.analogy_a} - ${p.analogy_b} + ${p.analogy_c} points near queen.` };
+  },
+
+  // ── Agentic AI, RAG & Evals Offline ──
+  getAgentsCurriculum(): AgentsCurriculum { return embedded.agents.curriculum; },
+  simulateAgentsRag(p: { query: string; chunk_size: number; overlap?: number; mode: string; top_k: number }): AgentsRagResult {
+    const isCode = p.query.includes("ERR_");
+    const hitFirst = p.mode !== "dense" || !isCode;
+    return { query: p.query, mode: p.mode, chunk_size: p.chunk_size, overlap: p.overlap || 40, top_k: p.top_k, total_chunks: 12, relevant_total: 2, hits_in_k: hitFirst ? 2 : 0, recall_at_k: hitFirst ? 1 : 0, mrr: hitFirst ? 1 : 0, lost_in_middle_warning: p.top_k >= 5, results: [{ rank: 1, chunk_id: "doc#c0", doc_title: hitFirst ? "GPU Cluster Sync Runbook" : "Generic Notes", text: hitFirst ? "Incident ERR_4092_KV_SYNC: pin -ctk q8_0 -ctv q8_0 and rollback batch size." : "General system troubleshooting overview.", bm25_score: hitFirst ? 6.4 : 0.4, dense_score: 0.62, rrf_score: 0.032, relevant: hitFirst }], takeaway: hitFirst ? "Hybrid RRF recovered exact match cleanly." : "Pure dense missed exact error identifier." };
+  },
+  checkAgentTrace(scenarioId: string, selectedFixIndex: number) {
+    const sc = embedded.agents.curriculum.trace_scenarios.find((x) => x.id === scenarioId);
+    if (!sc) throw new Error("Trace scenario not found");
+    return { scenario_id: scenarioId, correct: selectedFixIndex === sc.correct_index, correct_index: sc.correct_index, failure_mode: sc.failure_mode, debrief: sc.debrief, defense_pattern: sc.defense_pattern };
+  },
+  runAgentsEvalHarness(p: { variant_id: string; judge_bias_mode: string }): AgentsEvalResult {
+    const trueRate = p.variant_id === "structured_rubric_v2" ? 100 : p.variant_id === "baseline_v1" ? 62.5 : 50;
+    const judgeScore = p.judge_bias_mode === "verbosity_biased" && p.variant_id === "verbose_fluff_v3" ? 87.5 : trueRate;
+    return { variant_id: p.variant_id, judge_bias_mode: p.judge_bias_mode, total_cases: 8, true_pass_rate: trueRate, judge_score: judgeScore, bias_gap: judgeScore - trueRate, avg_latency_ms: p.variant_id === "verbose_fluff_v3" ? 1180 : 490, cases: [{ id: "ev-01", task: "Extract SKU strictly in JSON", true_pass: p.variant_id !== "verbose_fluff_v3", judge_pass: judgeScore >= 80, discrepancy: judgeScore !== trueRate }], takeaway: judgeScore !== trueRate ? "Verbosity bias inflated judge score above ground truth!" : "Calibrated eval aligned with golden checks." };
+  },
+
+  // ── General Chemistry Offline ──
+  getGenChemCurriculum(): GenChemCurriculum { return embedded.genchem.curriculum; },
+  analyzeGenChemVsepr(moleculeId: string): GenChemVseprResult {
+    const db: Record<string, GenChemVseprResult> = {
+      h2o: { id: "h2o", formula: "H₂O", name: "Water", central: "O", outer: "H", bonding_pairs: 2, lone_pairs: 2, hybridization: "sp³", electron_geometry: "Tetrahedral", molecular_geometry: "Bent", bond_angle: "104.5°", polar: true, dipole_note: "Two lone pairs bend O–H bonds down so bond dipoles sum upward.", nodes: [{ label: "H", angle_deg: 218, dist: 1.0, type: "atom", charge: "δ+" }, { label: "H", angle_deg: 322, dist: 1.0, type: "atom", charge: "δ+" }, { label: "LP", angle_deg: 65, dist: 0.72, type: "lone_pair", charge: "δ−" }, { label: "LP", angle_deg: 115, dist: 0.72, type: "lone_pair", charge: "δ−" }] },
+      co2: { id: "co2", formula: "CO₂", name: "Carbon Dioxide", central: "C", outer: "O", bonding_pairs: 2, lone_pairs: 0, hybridization: "sp", electron_geometry: "Linear", molecular_geometry: "Linear", bond_angle: "180°", polar: false, dipole_note: "Two identical C=O bonds pull 180° opposite and cancel to zero.", nodes: [{ label: "O", angle_deg: 180, dist: 1.0, type: "atom", charge: "δ−" }, { label: "O", angle_deg: 0, dist: 1.0, type: "atom", charge: "δ−" }] },
+      nh3: { id: "nh3", formula: "NH₃", name: "Ammonia", central: "N", outer: "H", bonding_pairs: 3, lone_pairs: 1, hybridization: "sp³", electron_geometry: "Tetrahedral", molecular_geometry: "Trigonal Pyramidal", bond_angle: "107°", polar: true, dipole_note: "Nitrogen's single top lone pair pushes 3 H atoms down into a polar pyramid.", nodes: [{ label: "H", angle_deg: 210, dist: 0.95, type: "atom", charge: "δ+" }, { label: "H", angle_deg: 270, dist: 0.85, type: "atom", charge: "δ+" }, { label: "H", angle_deg: 330, dist: 0.95, type: "atom", charge: "δ+" }, { label: "LP", angle_deg: 90, dist: 0.72, type: "lone_pair", charge: "δ−" }] },
+      ch4: { id: "ch4", formula: "CH₄", name: "Methane", central: "C", outer: "H", bonding_pairs: 4, lone_pairs: 0, hybridization: "sp³", electron_geometry: "Tetrahedral", molecular_geometry: "Tetrahedral", bond_angle: "109.5°", polar: false, dipole_note: "Perfect 4-corner tetrahedral symmetry cancels all dipoles.", nodes: [{ label: "H", angle_deg: 90, dist: 1.0, type: "atom", charge: "0" }, { label: "H", angle_deg: 210, dist: 0.95, type: "atom", charge: "0" }, { label: "H", angle_deg: 275, dist: 0.85, type: "atom", charge: "0" }, { label: "H", angle_deg: 330, dist: 0.95, type: "atom", charge: "0" }] },
+      bf3: { id: "bf3", formula: "BF₃", name: "Boron Trifluoride", central: "B", outer: "F", bonding_pairs: 3, lone_pairs: 0, hybridization: "sp²", electron_geometry: "Trigonal Planar", molecular_geometry: "Trigonal Planar", bond_angle: "120°", polar: false, dipole_note: "Three F atoms pull symmetrically at 120° apart in one plane.", nodes: [{ label: "F", angle_deg: 90, dist: 1.0, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 210, dist: 1.0, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 330, dist: 1.0, type: "atom", charge: "δ−" }] },
+      so2: { id: "so2", formula: "SO₂", name: "Sulfur Dioxide", central: "S", outer: "O", bonding_pairs: 2, lone_pairs: 1, hybridization: "sp²", electron_geometry: "Trigonal Planar", molecular_geometry: "Bent", bond_angle: "119°", polar: true, dipole_note: "One top lone pair forces the two S=O bonds bent downward.", nodes: [{ label: "O", angle_deg: 215, dist: 1.0, type: "atom", charge: "δ−" }, { label: "O", angle_deg: 325, dist: 1.0, type: "atom", charge: "δ−" }, { label: "LP", angle_deg: 90, dist: 0.72, type: "lone_pair", charge: "δ−" }] },
+      xef4: { id: "xef4", formula: "XeF₄", name: "Xenon Tetrafluoride", central: "Xe", outer: "F", bonding_pairs: 4, lone_pairs: 2, hybridization: "sp³d²", electron_geometry: "Octahedral", molecular_geometry: "Square Planar", bond_angle: "90°", polar: false, dipole_note: "Axial lone pairs cancel vertically and 4 fluorines cancel across the square.", nodes: [{ label: "F", angle_deg: 45, dist: 1.0, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 135, dist: 1.0, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 225, dist: 1.0, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 315, dist: 1.0, type: "atom", charge: "δ−" }, { label: "LP", angle_deg: 90, dist: 0.72, type: "lone_pair", charge: "δ−" }, { label: "LP", angle_deg: 270, dist: 0.72, type: "lone_pair", charge: "δ−" }] },
+      sf6: { id: "sf6", formula: "SF₆", name: "Sulfur Hexafluoride", central: "S", outer: "F", bonding_pairs: 6, lone_pairs: 0, hybridization: "sp³d²", electron_geometry: "Octahedral", molecular_geometry: "Octahedral", bond_angle: "90°", polar: false, dipole_note: "Six octahedral bonds cancel cleanly along every axis.", nodes: [{ label: "F", angle_deg: 90, dist: 1.0, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 270, dist: 1.0, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 35, dist: 0.92, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 145, dist: 0.92, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 215, dist: 0.92, type: "atom", charge: "δ−" }, { label: "F", angle_deg: 325, dist: 0.92, type: "atom", charge: "δ−" }] },
+    };
+    return db[moleculeId] || db.h2o;
+  },
+  simulateGenChemPhase(p: { substance: string; temp_c: number; pressure_atm: number }): GenChemPhaseResult {
+    const isCo2 = p.substance === "co2";
+    const triple = isCo2 ? { temp_c: -56.6, pressure_atm: 5.11 } : { temp_c: 0.01, pressure_atm: 0.006 };
+    const crit = isCo2 ? { temp_c: 31.1, pressure_atm: 72.8 } : { temp_c: 374.0, pressure_atm: 217.7 };
+    let phase = "Liquid";
+    if (p.temp_c >= crit.temp_c && p.pressure_atm >= crit.pressure_atm) phase = "Supercritical Fluid";
+    else if (p.pressure_atm < triple.pressure_atm) phase = p.temp_c < triple.temp_c ? "Solid" : "Gas (Vapor)";
+    else if (p.temp_c < triple.temp_c) phase = "Solid";
+    else phase = p.temp_c > (isCo2 ? 10 : 100) && p.pressure_atm < 20 ? "Gas (Vapor)" : "Liquid";
+    const temp_k = Number((p.temp_c + 273.15).toFixed(2));
+    return { substance: p.substance, temp_c: p.temp_c, temp_k, pressure_atm: p.pressure_atm, phase, triple_point: triple, critical_point: crit, ideal_molar_volume_l: Number(((0.08206 * temp_k) / Math.max(0.01, p.pressure_atm)).toFixed(2)), takeaway: `At ${p.temp_c}°C (${temp_k} K) & ${p.pressure_atm} atm, ${isCo2 ? "CO₂" : "Water"} sits in ${phase}.` };
+  },
+  simulateGenChemTitration(p: { acid_id: string; base_ml: number; indicator_id: string }): GenChemTitrationResult {
+    const pkas: Record<string, { name: string; pka: number }> = { hcl: { name: "Strong Acid (HCl)", pka: -6.3 }, acetic: { name: "Acetic Acid (CH₃COOH)", pka: 4.76 }, formic: { name: "Formic Acid (HCOOH)", pka: 3.75 }, carbonic: { name: "Carbonic Acid (H₂CO₃)", pka: 6.35 } };
+    const info = pkas[p.acid_id] || pkas.acetic;
+    const calcPh = (ml: number) => {
+      if (p.acid_id === "hcl") {
+        if (ml < 24.99) return Math.max(0.5, -Math.log10((25 - ml) * 0.1 / (25 + ml)));
+        if (Math.abs(ml - 25) <= 0.02) return 7.0;
+        return Math.min(13.3, 14 + Math.log10((ml - 25) * 0.1 / (25 + ml)));
+      }
+      if (ml <= 0.1) return 0.5 * (info.pka + 1.0);
+      if (ml < 24.8) return info.pka + Math.log10(ml / (25 - ml));
+      if (ml <= 25.2) return 8.72;
+      return Math.min(13.2, 14 + Math.log10((ml - 25) * 0.1 / (25 + ml)));
+    };
+    const ph = Number(calcPh(p.base_ml).toFixed(2));
+    const curve = Array.from({ length: 41 }, (_, i) => { const ml = Number((i * 1.25).toFixed(1)); return { ml, ph: Number(calcPh(ml).toFixed(2)) }; });
+    return { acid_id: p.acid_id, acid_name: info.name, pka: info.pka, base_ml: p.base_ml, ph, equivalence_ml: 25.0, equivalence_ph: p.acid_id === "hcl" ? 7.0 : 8.72, zone: Math.abs(p.base_ml - 12.5) <= 1.5 && p.acid_id !== "hcl" ? "Half-Equivalence Buffer Zone" : Math.abs(p.base_ml - 25) <= 0.5 ? "Equivalence Steep Cliff" : p.base_ml < 25 ? "Acidic Region" : "Excess Strong Base", indicator_id: p.indicator_id, indicator_color: ph < 6.0 ? "#f43f5e" : ph > 8.2 ? "#a855f7" : "#10b981", indicator_label: ph < 6 ? "Acid Color" : ph > 8.2 ? "Basic Color" : "Neutral Transition", curve, takeaway: `Current pH ${ph} for ${info.name} at ${p.base_ml} mL NaOH.` };
+  },
+  simulateGenChemEquilibrium(p: { reaction_id: string; temp_c: number; pressure_atm: number; add_reactant: boolean }): GenChemEquilibriumResult {
+    const isHaber = p.reaction_id !== "no2_dimer";
+    const baseK = isHaber ? Math.max(0.05, Math.exp((400 - p.temp_c) / 140) * 1.8) : Math.max(0.05, Math.exp((50 - p.temp_c) / 90) * 1.5);
+    const yieldPct = Math.max(5, Math.min(95, Number(((baseK * Math.sqrt(Math.max(1, p.pressure_atm)) * (p.add_reactant ? 1.18 : 1.0)) / (1 + baseK * 0.12)).toFixed(1))));
+    return { reaction_id: p.reaction_id, equation: isHaber ? "N₂(g) + 3H₂(g) ⇌ 2NH₃(g)" : "2NO₂(g) ⇌ N₂O₄(g)", temp_c: p.temp_c, pressure_atm: p.pressure_atm, k_eq: Number(baseK.toFixed(2)), q_val: Number((p.add_reactant ? baseK * 0.68 : baseK).toFixed(2)), yield_pct: yieldPct, shift: p.add_reactant ? "Right (Reactant Pulse Q < K)" : "Dynamic Equilibrium", takeaway: `Equilibrium settles near ${yieldPct}% product conversion under ${p.temp_c}°C & ${p.pressure_atm} atm.` };
+  },
+
+  // ── Biochemistry Offline ──
+  getBiochemCurriculum(): BiochemCurriculum { return embedded.biochem.curriculum; },
+  simulateBiochemKinetics(p: { vmax: number; km: number; inhibitor_type: string; inhibitor_conc: number; ki: number }): BiochemKineticsResult {
+    const a = p.inhibitor_type === "competitive" || p.inhibitor_type === "noncompetitive" ? 1 + p.inhibitor_conc / Math.max(1, p.ki) : 1;
+    const ap = p.inhibitor_type === "noncompetitive" || p.inhibitor_type === "uncompetitive" ? 1 + p.inhibitor_conc / Math.max(1, p.ki) : 1;
+    const vmax_app = Number((p.vmax / ap).toFixed(2));
+    const km_app = Number(((p.km * a) / ap).toFixed(2));
+    const sMax = Math.max(120, p.km * 8);
+    const curve = Array.from({ length: 25 }, (_, i) => {
+      const s = Number(((sMax * i) / 24).toFixed(2));
+      return { s, v_baseline: s > 0 ? Number(((p.vmax * s) / (p.km + s)).toFixed(2)) : 0, v_inhibited: s > 0 ? Number(((p.vmax * s) / (p.km * a + s * ap)).toFixed(2)) : 0 };
+    });
+    return { ...p, vmax_app, km_app, curve, takeaway: `Apparent Vmax=${vmax_app}, apparent Km=${km_app} under ${p.inhibitor_type} mode.` };
+  },
+  translateBiochemDna(p: { dna_seq?: string; preset_id?: string }): BiochemTranslateResult {
+    const wt = "ATGGTGCATCTGACTCCTGAGGAGAAG";
+    const presets = [{ id: "wild_type", name: "Wild-Type Hemoglobin β", dna: wt }, { id: "silent", name: "Silent Wobble (GAG→GAA)", dna: "ATGGTGCATCTGACTCCTGAAGAGAAG" }, { id: "sickle_missense", name: "Sickle-Cell Missense (GAG→GTG)", dna: "ATGGTGCATCTGACTCCTGTGGAGAAG" }, { id: "nonsense", name: "Premature Stop (GAG→TAG)", dna: "ATGGTGCATCTGACTCCTTAGGAGAAG" }, { id: "frameshift", name: "1-Base Frameshift Deletion", dna: "ATGGTGCATCTGACTCCTGAGAGAAG" }];
+    const dna = presets.find((x) => x.id === p.preset_id)?.dna || (p.dna_seq || wt).toUpperCase().replace(/[^ATCG]/g, "") || wt;
+    const mrna = dna.replace(/T/g, "U");
+    const tbl: Record<string, [string, string]> = { AUG: ["Met", "M"], GUG: ["Val", "V"], CAU: ["His", "H"], CAC: ["His", "H"], CUG: ["Leu", "L"], ACU: ["Thr", "T"], CCU: ["Pro", "P"], GAG: ["Glu", "E"], GAA: ["Glu", "E"], AAG: ["Lys", "K"], UAG: ["STOP", "*"], UAA: ["STOP", "*"], UGA: ["STOP", "*"], AGA: ["Arg", "R"], CGG: ["Arg", "R"] };
+    const wtAAs = ["Met", "Val", "His", "Leu", "Thr", "Pro", "Glu", "Glu", "Lys"];
+    const residues: BiochemTranslateResult["residues"] = [];
+    for (let i = 0; i + 2 < mrna.length; i += 3) {
+      const codon = mrna.slice(i, i + 3);
+      const [aa3, aa1] = tbl[codon] || ["Xaa", "?"];
+      residues.push({ codon, dna_codon: dna.slice(i, i + 3), aa3, aa1, changed: aa3 !== wtAAs[residues.length] ? "true" : "false" });
+      if (aa3 === "STOP") break;
+    }
+    const changed = residues.filter((r) => r.changed === "true").length;
+    return { dna, mrna, wild_type_dna: wt, wild_type_protein: "MVHLTPEEK", protein: residues.map((r) => r.aa1).join(""), residues, classification: dna === wt ? "Wild-Type (Unchanged)" : dna.length % 3 !== 0 ? "Frameshift Mutation" : changed === 0 ? "Silent Mutation" : residues.some((r) => r.aa3 === "STOP") ? "Nonsense Mutation" : "Missense Mutation", changed_count: changed, takeaway: "Translated codon triplets in offline portable mode.", presets };
+  },
+  analyzeBiochemMolecule(smiles: string): BiochemMoleculeResult {
+    const clean = smiles.trim();
+    const map = embedded.biochem?.molecules_by_smiles || {};
+    const hit = map[clean] || Object.values(map)[0];
+    if (hit) return hit;
+    throw new Error("Offline portable mode supports preloaded Bio-Molecule presets only.");
+  },
+
+  // ── Kitchen & Flavor Chemistry Offline ──
+  getCulinaryCurriculum(): CulinaryCurriculum { return embedded.culinary.curriculum; },
+  simulateCulinaryMaillard(p: { temp_c: number; moisture_pct: number; ph: number; minutes: number }): CulinaryMaillardResult {
+    const eff = Number((p.temp_c - p.moisture_pct * 0.45).toFixed(1));
+    const phBoost = Math.max(0.4, 1 + (p.ph - 6.0) * 0.35);
+    const maillard = Math.max(0, Math.min(100, Number((Math.max(0, eff - 115) * 1.45 * phBoost * Math.min(1.5, p.minutes / 4)).toFixed(1))));
+    const caramel = Math.max(0, Math.min(100, Number((Math.max(0, eff - 140) * 1.2 * Math.min(1.5, p.minutes / 5)).toFixed(1))));
+    const charRisk = Math.max(0, Math.min(100, Number((Math.max(0, eff - 185) * 2.2 * Math.max(1, p.minutes / 4)).toFixed(1))));
+    return { ...p, effective_surface_c: eff, maillard_score: maillard, caramel_score: caramel, char_risk: charRisk, crust_hex: charRisk > 55 ? "#1c120c" : maillard > 65 ? "#7c3f18" : maillard > 30 ? "#c98744" : "#e5d3b3", status: p.moisture_pct > 55 ? "Steam Barrier Stall (~100°C)" : charRisk > 55 ? "Over-Char / Acrid Risk" : maillard >= 60 ? "Deep Roasted Maillard Crust" : "Gentle Warming / Pale Surface", compounds: [{ name: "Roasted Pyrazines", level: Math.round(maillard) }, { name: "Buttery Diacetyl", level: Math.round(caramel * 0.8) }, { name: "Nutty Furans", level: Math.round(maillard * 0.75) }], takeaway: `Effective surface heat ${eff}°C yields ${maillard}% Maillard browning.` };
+  },
+  simulateCulinaryEmulsion(p: { oil_pct: number; emulsifier_level: number; shear_energy: number }): CulinaryEmulsionResult {
+    const droplet = Math.max(2.0, Number((38 - p.emulsifier_level * 0.22 - p.shear_energy * 0.16 + Math.max(0, p.oil_pct - 75) * 0.4).toFixed(1)));
+    const stability = Math.max(5, Math.min(99, Number((p.emulsifier_level * 0.55 + p.shear_energy * 0.45 - Math.max(0, p.oil_pct - 80) * 1.2).toFixed(1))));
+    const state = stability >= 68 && droplet <= 14 ? "Silky & Stable Emulsion" : stability >= 40 ? "Borderline / Coarse Emulsion" : "Broken / Phase-Separated";
+    const droplets = Array.from({ length: 18 }, (_, i) => ({ cx: Number((140 + Math.cos(i * 2.4) * (18 + (i % 5) * 18) * 1.4).toFixed(1)), cy: Number((70 + Math.sin(i * 2.4) * (18 + (i % 5) * 18) * 0.6).toFixed(1)), r: Number(Math.max(2.5, Math.min(18, droplet * 0.42)).toFixed(1)) }));
+    return { ...p, droplet_um: droplet, stability_pct: stability, viscosity_score: Math.round(Math.min(100, stability * 0.85)), state, droplets, takeaway: `${state}: mean oil droplet diameter ${droplet} µm.` };
+  },
+  analyzeCulinaryFlavor(smiles: string): CulinaryFlavorResult {
+    const clean = smiles.trim();
+    const map = embedded.culinary?.molecules_by_smiles || {};
+    const hit = map[clean] || Object.values(map)[0];
+    if (hit) return hit;
+    throw new Error("Offline portable mode supports preloaded Flavor presets only.");
+  },
+
+  // ── Inkwell ──
+  getInkwellCurriculum(): InkwellCurriculum { return embedded.inkwell.curriculum; },
+  listInkwellRubrics(): InkwellRubric[] { return loadState().inkwell_rubrics; },
+  createInkwellRubric(payload: any): InkwellRubric {
+    const state = loadState();
+    const total = payload.criteria.reduce((a: number, c: any) => a + Number(c.max_points || 20), 0) || 100;
+    const rub: InkwellRubric = { id: `custom_${Date.now().toString(36)}`, name: payload.name, rubric_type: payload.rubric_type || "Custom", scoring_mode: payload.scoring_mode || "points", total_points: total, grade_level: payload.grade_level || "Middle School (6-8)", description: payload.description || "", criteria: payload.criteria, is_builtin: false, created_at: new Date().toISOString() };
+    state.inkwell_rubrics.push(rub);
+    saveState(state);
+    return rub;
+  },
+  updateInkwellRubric(id: string, payload: any): InkwellRubric {
+    const state = loadState();
+    const idx = state.inkwell_rubrics.findIndex((r) => r.id === id);
+    if (idx < 0) throw new Error("Rubric not found");
+    const total = (payload.criteria || state.inkwell_rubrics[idx].criteria).reduce((a: number, c: any) => a + Number(c.max_points || 20), 0) || 100;
+    const updated: InkwellRubric = { ...state.inkwell_rubrics[idx], ...payload, total_points: total };
+    state.inkwell_rubrics[idx] = updated;
+    saveState(state);
+    return updated;
+  },
+  deleteInkwellRubric(id: string) { const s = loadState(); s.inkwell_rubrics = s.inkwell_rubrics.filter((r) => r.id !== id || r.is_builtin); saveState(s); },
+  listInkwellAssignments(): InkwellAssignment[] { return loadState().inkwell_assignments; },
+  createInkwellAssignment(payload: any): InkwellAssignment {
+    const s = loadState();
+    const a: InkwellAssignment = { id: Date.now(), name: payload.name, rubric_id: payload.rubric_id, grade_level: payload.grade_level || "Middle School (6-8)", class_period: payload.class_period || "", due_date: payload.due_date || "", prompt_text: payload.prompt_text || "", is_archived: false, submission_count: 0, avg_score: null };
+    s.inkwell_assignments.unshift(a);
+    saveState(s);
+    return a;
+  },
+  updateInkwellAssignment(id: number, payload: any): InkwellAssignment {
+    const s = loadState();
+    const idx = s.inkwell_assignments.findIndex((a) => a.id === id);
+    if (idx < 0) throw new Error("Assignment not found");
+    s.inkwell_assignments[idx] = { ...s.inkwell_assignments[idx], ...payload };
+    saveState(s);
+    return s.inkwell_assignments[idx];
+  },
+  archiveInkwellAssignment(id: number, archived: boolean): InkwellAssignment {
+    return this.updateInkwellAssignment(id, { is_archived: archived });
+  },
+  deleteInkwellAssignment(id: number) { const s = loadState(); s.inkwell_assignments = s.inkwell_assignments.filter((a) => a.id !== id); saveState(s); },
+  runInkwellAiCheckOffline(payload: { essay_text: string; grade_level?: string; submission_id?: number }): InkwellAiCheck {
+    const text = payload.essay_text || "";
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    const sents = text.split(/[.!?]+/).filter((x) => x.trim().length > 2);
+    const lens = sents.map((x) => x.trim().split(/\s+/).length);
+    const avgLen = lens.length ? Number((lens.reduce((a, b) => a + b, 0) / lens.length).toFixed(1)) : words.length;
+    const std = lens.length > 1 ? Number(Math.sqrt(lens.reduce((a, b) => a + (b - avgLen) ** 2, 0) / lens.length).toFixed(1)) : 0;
+    const res: InkwellAiCheck = {
+      risk_level: std < 3.5 && words.length > 80 ? "Moderate" : "Low",
+      score: std < 3.5 && words.length > 80 ? 44 : 18,
+      summary: "Stylometric baseline evaluated in offline portable mode.",
+      signals: [`Sentence std dev ${std} words`, `Burstiness: ${std >= 6 ? "Balanced Cadence" : "Low Variance"}`],
+      flagged_excerpts: [],
+      verification_questions: ["Walk me through your central claim and why you selected that piece of evidence."],
+      stylometrics: { word_count: words.length, reading_grade_level: 10.2, avg_sentence_length: avgLen, sentence_length_std: std, burstiness_label: std >= 6 ? "Balanced Cadence" : "Low Variance", vocab_diversity: 0.65, ai_phrase_hits: [] },
+    };
+    if (payload.submission_id) {
+      const s = loadState();
+      const hit = s.inkwell_submissions.find((x) => x.id === payload.submission_id);
+      if (hit) { hit.ai_check = res; hit.ai_risk_level = res.risk_level; hit.ai_risk_score = res.score; saveState(s); }
+    }
+    return res;
+  },
+  gradeEssayOffline(payload: any): InkwellSubmission {
+    const s = loadState();
+    const rub = s.inkwell_rubrics.find((r) => r.id === payload.rubric_id) || s.inkwell_rubrics[0];
+    const words = (payload.essay_text || "").trim().split(/\s+/).filter(Boolean);
+    const aiCheck = this.runInkwellAiCheckOffline({ essay_text: payload.essay_text || "", grade_level: payload.grade_level });
+    const cScores = rub.criteria.map((c) => {
+      const pts = Number((c.max_points * (words.length > 80 ? 0.85 : 0.72)).toFixed(1));
+      return { name: c.name, weight: c.weight, max_points: c.max_points, score: pts, level_label: pts / c.max_points >= 0.85 ? "Effective" : "Developing", feedback: "Evaluated locally in offline portable mode." };
+    });
+    const earned = Number(cScores.reduce((a, b) => a + b.score, 0).toFixed(1));
+    const maxPts = Number(cScores.reduce((a, b) => a + b.max_points, 0).toFixed(1)) || 100;
+    const pct = Number(((earned / maxPts) * 100).toFixed(1));
+    const sub: InkwellSubmission = {
+      id: Date.now(),
+      title: payload.title || "Untitled Draft",
+      student_name: payload.student_name || "",
+      canvas_student_id: payload.canvas_student_id || "",
+      class_period: payload.class_period || "",
+      assignment_id: payload.assignment_id || null,
+      assignment_name: "",
+      parent_submission_id: payload.parent_submission_id || null,
+      grade_level: payload.grade_level || "Middle School (6-8)",
+      rubric_id: rub.id,
+      rubric_name: rub.name,
+      prompt_text: payload.prompt_text || "",
+      essay_text: payload.essay_text,
+      word_count: words.length,
+      overall_score: pct,
+      earned_points: earned,
+      max_points: maxPts,
+      scoring_mode: rub.scoring_mode,
+      letter_grade: pct >= 90 ? "A-" : pct >= 80 ? "B" : "C+",
+      summary: `Graded ${words.length} words offline (${pct}%).`,
+      criteria_scores: cScores,
+      strengths: ["Clear claim progression across paragraphs."],
+      improvements: ["Expand warrant commentary connecting evidence directly to thesis."],
+      line_edits: [],
+      sample_rewrite: "",
+      ai_risk_level: aiCheck.risk_level,
+      ai_risk_score: aiCheck.score,
+      ai_check: aiCheck,
+      dual_judge: null,
+      teacher_notes: "",
+      is_reviewed: false,
+      model_used: "offline-portable",
+      created_at: new Date().toISOString(),
+    };
+    s.inkwell_submissions.unshift(sub);
+    saveState(s);
+    return sub;
+  },
+  listInkwellSubmissions(): InkwellSubmission[] { return loadState().inkwell_submissions; },
+  getInkwellSubmission(id: number): InkwellSubmission {
+    const hit = loadState().inkwell_submissions.find((x) => x.id === id);
+    if (!hit) throw new Error("Submission not found");
+    return hit;
+  },
+  overrideInkwellScores(id: number, criteria_scores: any[]): InkwellSubmission {
+    const s = loadState();
+    const sub = s.inkwell_submissions.find((x) => x.id === id);
+    if (!sub) throw new Error("Submission not found");
+    sub.criteria_scores = criteria_scores;
+    sub.earned_points = Number(criteria_scores.reduce((a, b) => a + Number(b.score || 0), 0).toFixed(1));
+    sub.max_points = Number(criteria_scores.reduce((a, b) => a + Number(b.max_points || 0), 0).toFixed(1)) || sub.max_points;
+    sub.overall_score = Number(((sub.earned_points / sub.max_points) * 100).toFixed(1));
+    sub.is_reviewed = true;
+    saveState(s);
+    return sub;
+  },
+  updateInkwellMeta(id: number, payload: { teacher_notes?: string; is_reviewed?: boolean }): InkwellSubmission {
+    const s = loadState();
+    const sub = s.inkwell_submissions.find((x) => x.id === id);
+    if (!sub) throw new Error("Submission not found");
+    if (payload.teacher_notes !== undefined) sub.teacher_notes = payload.teacher_notes;
+    if (payload.is_reviewed !== undefined) sub.is_reviewed = payload.is_reviewed;
+    saveState(s);
+    return sub;
+  },
+  deleteInkwellSubmission(id: number) {
+    const s = loadState();
+    s.inkwell_submissions = s.inkwell_submissions.filter((x) => x.id !== id);
+    saveState(s);
+  },
+  getInkwellInsights(params?: { scope?: string; assignment_id?: number; class_period?: string; student_name?: string }): InkwellInsightsResponse {
+    const allSubs = loadState().inkwell_submissions;
+    let subs = allSubs;
+    let scopeLabel = "All Graded Submissions";
+    if (params?.scope === "assignment" && params.assignment_id != null) {
+      subs = allSubs.filter((x) => x.assignment_id === params.assignment_id);
+      scopeLabel = subs[0]?.assignment_name || `Assignment #${params.assignment_id}`;
+    } else if (params?.scope === "class" && params.class_period) {
+      subs = allSubs.filter((x) => x.class_period === params.class_period);
+      scopeLabel = params.class_period;
+    } else if (params?.scope === "student" && params.student_name) {
+      subs = allSubs.filter((x) => x.student_name === params.student_name);
+      scopeLabel = params.student_name;
+    }
+    const dist: Record<string, number> = {
+      A: subs.filter((x) => x.overall_score >= 90).length,
+      B: subs.filter((x) => x.overall_score >= 80 && x.overall_score < 90).length,
+      C: subs.filter((x) => x.overall_score >= 70 && x.overall_score < 80).length,
+      "D/F": subs.filter((x) => x.overall_score < 70).length,
+    };
+    return {
+      scope: params?.scope || "class",
+      scope_label: scopeLabel,
+      submission_count: subs.length,
+      avg_score: subs.length ? Number((subs.reduce((a, b) => a + b.overall_score, 0) / subs.length).toFixed(1)) : 0,
+      ai_flagged_count: subs.filter((x) => x.ai_risk_level === "High" || x.ai_risk_level === "Elevated").length,
+      weakest_criterion: "",
+      weakest_criterion_pct: null,
+      criteria_averages: [],
+      grade_distribution: dist,
+      available_periods: Array.from(new Set(allSubs.map((x) => x.class_period).filter(Boolean))),
+      available_students: Array.from(new Set(allSubs.map((x) => x.student_name).filter(Boolean))),
+    };
+  },
+
+  // ── CISSP Mastery Studio Offline ──
+  getCisspCurriculum(): CisspCurriculum { return embedded.cissp.curriculum; },
+  getCisspReadiness(): CisspReadinessResponse {
+    const state = loadState();
+    const attempts = state.cissp_attempts || [];
+    const cards = state.cards.filter((c) => c.factory_id === "cissp");
+    const domains = embedded.cissp.curriculum.domains;
+    let totalAns = 0;
+    let totalCor = 0;
+    let weighted = 0;
+    const domStats: Record<string, { ans: number; cor: number }> = {};
+    for (const d of domains) domStats[d.id] = { ans: 0, cor: 0 };
+    for (const a of attempts) {
+      for (const h of a.history || []) {
+        if (domStats[h.domain_id]) {
+          domStats[h.domain_id].ans += 1;
+          totalAns += 1;
+          if (h.is_correct) {
+            domStats[h.domain_id].cor += 1;
+            totalCor += 1;
+          }
+        }
+      }
+    }
+    const domOut = domains.map((d) => {
+      const ds = domStats[d.id];
+      const sc = cards.filter((c) => c.unit_id === d.id);
+      const sm = sc.filter((c) => c.state === "review" || c.state === "mastered" || c.repetitions >= 1).length;
+      const acc = ds.ans > 0 ? Number(((ds.cor / ds.ans) * 100).toFixed(1)) : null;
+      const srsPct = sc.length > 0 ? (sm / sc.length) * 100 : 0;
+      const rPct = acc !== null ? Number((0.75 * acc + 0.25 * srsPct).toFixed(1)) : Number((0.35 * srsPct).toFixed(1));
+      weighted += rPct * (d.weight_pct / 100);
+      return {
+        domain_id: d.id,
+        code: d.code,
+        number: d.number,
+        title: d.title,
+        weight_pct: d.weight_pct,
+        accent: d.accent,
+        answered: ds.ans,
+        correct: ds.cor,
+        accuracy_pct: acc,
+        srs_mastered: sm,
+        srs_total: sc.length,
+        readiness_pct: rPct,
+      };
+    });
+    const finished = attempts.filter((a) => a.status !== "active" && a.questions_answered > 0);
+    const readinessScore = totalAns === 0 ? 0 : Math.round(350 + (weighted / 100) * 620);
+    return {
+      readiness_score: readinessScore,
+      passing_threshold: 700,
+      weighted_readiness_pct: Number(weighted.toFixed(1)),
+      total_cat_sessions: attempts.length,
+      completed_cat_sessions: finished.length,
+      total_questions_answered: totalAns,
+      overall_accuracy_pct: totalAns > 0 ? Number(((totalCor / totalAns) * 100).toFixed(1)) : 0,
+      domains: domOut,
+      weakest_domains: [...domOut].sort((a, b) => a.readiness_pct - b.readiness_pct).slice(0, 3),
+      attempts: attempts.slice(0, 15),
+    };
+  },
+  startCisspCat(payload: { mode: string; domain_filter?: string; strict_no_backtrack?: boolean }): CisspCatAttempt {
+    const state = loadState();
+    const list = (state.cissp_attempts = state.cissp_attempts || []);
+    const mode = payload.mode || "cat_quick";
+    const domainFilter = mode === "domain_drill" ? payload.domain_filter || "d1-risk" : "";
+    const bank = embedded.cissp.question_bank || [];
+    const pool = bank.filter((q) => !domainFilter || q.domain_id === domainFilter);
+    const first = pool.find((q) => Math.abs(q.b_param) <= 0.2) || pool[0] || null;
+    const dom = embedded.cissp.curriculum.domains.find((d) => d.id === first?.domain_id);
+    const att: CisspCatAttempt = {
+      id: Date.now(),
+      mode,
+      domain_filter: domainFilter,
+      strict_no_backtrack: payload.strict_no_backtrack ?? true,
+      status: "active",
+      target_min_q: mode === "domain_drill" ? 6 : mode === "cat_full" ? 24 : 12,
+      target_max_q: mode === "domain_drill" ? 6 : mode === "cat_full" ? 40 : 20,
+      questions_answered: 0,
+      correct_count: 0,
+      theta: 0,
+      se_theta: 1,
+      scaled_score: 700,
+      domain_stats: {},
+      history: [],
+      next_question: first
+        ? {
+            id: first.id,
+            domain_id: first.domain_id,
+            domain_code: dom?.code || first.domain_id,
+            domain_title: dom?.title || "",
+            difficulty: first.difficulty,
+            question_type: first.question_type,
+            stem: first.stem,
+            options: first.options,
+          }
+        : null,
+      created_at: new Date().toISOString(),
+      completed_at: null,
+    };
+    list.unshift(att);
+    saveState(state);
+    return att;
+  },
+  answerCisspCat(attemptId: number, payload: { question_id: string; selected_index: number }): CisspCatAnswerResponse {
+    const state = loadState();
+    const att = (state.cissp_attempts || []).find((a) => a.id === attemptId);
+    if (!att) throw new Error("CAT session not found");
+    const bank = embedded.cissp.question_bank || [];
+    const q = bank.find((x) => x.id === payload.question_id);
+    if (!q) throw new Error("Question not found");
+    const isCorrect = payload.selected_index === q.correct_index;
+    att.history.push({
+      question_id: q.id,
+      domain_id: q.domain_id,
+      difficulty: q.difficulty,
+      b_param: q.b_param,
+      question_type: q.question_type,
+      stem: q.stem,
+      options: q.options,
+      selected_index: payload.selected_index,
+      correct_index: q.correct_index,
+      is_correct: isCorrect,
+      manager_lens: q.manager_lens,
+      trap_analysis: q.trap_analysis,
+      explanation: q.explanation,
+    });
+    const p = 1 / (1 + Math.exp(-(att.theta - q.b_param)));
+    att.theta = Number(Math.max(-2.8, Math.min(2.8, att.theta + 0.6 * ((isCorrect ? 1 : 0) - p))).toFixed(3));
+    att.se_theta = Number((1 / Math.sqrt(0.65 + att.history.length * 0.24)).toFixed(3));
+    att.scaled_score = Math.round(Math.max(200, Math.min(1000, 700 + att.theta * 145)));
+    att.questions_answered = att.history.length;
+    att.correct_count = att.history.filter((h) => h.is_correct).length;
+    const ds = (att.domain_stats[q.domain_id] = att.domain_stats[q.domain_id] || { answered: 0, correct: 0 });
+    ds.answered += 1;
+    if (isCorrect) ds.correct += 1;
+
+    const used = new Set(att.history.map((h) => h.question_id));
+    const rem = bank.filter((x) => !used.has(x.id) && (!att.domain_filter || x.domain_id === att.domain_filter));
+    if (rem.length === 0 || att.questions_answered >= att.target_max_q) {
+      att.status = att.scaled_score >= 700 ? "passed" : "failed";
+      att.completed_at = new Date().toISOString();
+      att.next_question = null;
+    } else {
+      const nxt = [...rem].sort((a, b) => Math.abs(a.b_param - att.theta) - Math.abs(b.b_param - att.theta))[0];
+      const dom = embedded.cissp.curriculum.domains.find((d) => d.id === nxt.domain_id);
+      att.next_question = {
+        id: nxt.id,
+        domain_id: nxt.domain_id,
+        domain_code: dom?.code || nxt.domain_id,
+        domain_title: dom?.title || "",
+        difficulty: nxt.difficulty,
+        question_type: nxt.question_type,
+        stem: nxt.stem,
+        options: nxt.options,
+      };
+    }
+    saveState(state);
+    return {
+      attempt: { ...att },
+      review: {
+        question_id: q.id,
+        is_correct: isCorrect,
+        correct_index: q.correct_index,
+        selected_index: payload.selected_index,
+        manager_lens: q.manager_lens,
+        trap_analysis: q.trap_analysis,
+        explanation: q.explanation,
+      },
+    };
+  },
+  finishCisspCat(attemptId: number): CisspCatAttempt {
+    const state = loadState();
+    const att = (state.cissp_attempts || []).find((a) => a.id === attemptId);
+    if (!att) throw new Error("CAT session not found");
+    if (att.status === "active") {
+      att.status = att.questions_answered >= att.target_min_q && att.scaled_score >= 700 ? "passed" : att.questions_answered >= att.target_min_q ? "failed" : "completed";
+      att.completed_at = new Date().toISOString();
+      att.next_question = null;
+      saveState(state);
+    }
+    return { ...att };
+  },
+  deleteCisspCat(attemptId: number) {
+    const state = loadState();
+    state.cissp_attempts = (state.cissp_attempts || []).filter((a) => a.id !== attemptId);
+    saveState(state);
+  },
+  checkCisspDilemma(dilemmaId: string, selectedIndex: number): CisspDilemmaCheckResult {
+    const d = embedded.cissp.curriculum.dilemmas.find((x) => x.id === dilemmaId);
+    if (!d) throw new Error("Dilemma not found");
+    return {
+      dilemma_id: d.id,
+      correct: selectedIndex === 0,
+      correct_index: 0,
+      selected_archetype: selectedIndex === 0 ? "Manager / Governance" : "Technician / Non-Governance Trap",
+      option_archetypes: ["Manager / Governance", "Technician / Shortcut", "Scope Skip", "Compliance Risk"],
+      priority_ladder: ["1. Life Safety & Public Good", "2. Legal & Ethics", "3. Risk & BIA", "4. Policy & CAB", "5. Tech Execution"],
+      debrief: "In portable offline mode, inspect the Manager / Governance choice first: safety, law, risk analysis, and formal process beat ad-hoc technical fixes.",
+    };
+  },
+  simulateCisspRiskBcp(p: {
+    asset_value: number;
+    exposure_factor_pct: number;
+    aro_before: number;
+    aro_after: number;
+    safeguard_annual_cost: number;
+    mtd_hours: number;
+    rto_hours: number;
+    wrt_hours: number;
+    rpo_hours: number;
+  }): CisspRiskBcpResult {
+    const sle = Number((p.asset_value * (p.exposure_factor_pct / 100)).toFixed(2));
+    const ale_before = Number((sle * p.aro_before).toFixed(2));
+    const ale_after = Number((sle * p.aro_after).toFixed(2));
+    const gross_benefit = Number((ale_before - ale_after).toFixed(2));
+    const net_annual_roi = Number((gross_benefit - p.safeguard_annual_cost).toFixed(2));
+    const total_recovery_hours = Number((p.rto_hours + p.wrt_hours).toFixed(2));
+    const mtd_slack_hours = Number((p.mtd_hours - total_recovery_hours).toFixed(2));
+    const mtd_valid = total_recovery_hours <= p.mtd_hours;
+    return {
+      sle,
+      ale_before,
+      ale_after,
+      gross_benefit,
+      safeguard_annual_cost: p.safeguard_annual_cost,
+      net_annual_roi,
+      worth_implementing: net_annual_roi > 0,
+      roi_verdict: net_annual_roi > 0 ? `Cost-Effective Control (+$${net_annual_roi.toLocaleString()}/yr)` : `Net Loss (-$${Math.abs(net_annual_roi).toLocaleString()}/yr)`,
+      mtd_hours: p.mtd_hours,
+      rto_hours: p.rto_hours,
+      wrt_hours: p.wrt_hours,
+      total_recovery_hours,
+      mtd_slack_hours,
+      mtd_valid,
+      mtd_status: mtd_valid ? `PASS: ${total_recovery_hours}h <= ${p.mtd_hours}h MTD` : `BREACH: ${total_recovery_hours}h > ${p.mtd_hours}h MTD`,
+      rpo_hours: p.rpo_hours,
+      recommended_site: p.rto_hours <= 1 ? "Hot Site / Active-Active" : p.rto_hours <= 48 ? "Warm Site" : "Cold Site",
+      site_rationale: "Site tier chosen to honor RTO within continuity budget.",
+      recommended_backup: p.rpo_hours <= 0.25 ? "Synchronous Replication" : p.rpo_hours <= 4 ? "Frequent Snapshots / Logs" : "Nightly Immutable Offsite",
+    };
+  },
+  simulateCisspSecurityModel(p: {
+    model: string;
+    action: string;
+    subject_level: string;
+    object_level: string;
+    well_formed_tx?: boolean;
+    separation_of_duties?: boolean;
+    accessed_same_conflict_class?: boolean;
+    same_company?: boolean;
+  }): CisspSecurityModelResult {
+    const lv: Record<string, number> = { unclassified: 0, untrusted: 0, confidential: 1, low: 1, secret: 2, medium: 2, top_secret: 3, high: 3 };
+    const s = lv[p.subject_level] ?? 2;
+    const o = lv[p.object_level] ?? 3;
+    if (p.model === "biba") {
+      const ok = p.action === "read" ? s <= o : s >= o;
+      return {
+        model: "Biba (Integrity)",
+        focus: "Data Integrity",
+        action: p.action,
+        subject_label: p.subject_level,
+        object_label: p.object_level,
+        allowed: ok,
+        governing_rule: p.action === "read" ? "Simple Integrity (No Read Down)" : "*-Integrity (No Write Up)",
+        reason: ok ? "ALLOWED by Biba integrity lattice." : "DENIED by Biba integrity rule.",
+        exam_tip: "No Read Down, No Write Up.",
+      };
+    }
+    if (p.model === "clark_wilson") {
+      const ok = Boolean(p.well_formed_tx ?? true) && Boolean(p.separation_of_duties ?? true);
+      return {
+        model: "Clark-Wilson (Commercial Integrity)",
+        focus: "Well-Formed Transactions + SoD",
+        action: p.action,
+        subject_label: "Authorized Role",
+        object_label: "Constrained Data Item",
+        allowed: ok,
+        governing_rule: "TP -> CDI + SoD",
+        reason: ok ? "ALLOWED via validated Transformation Procedure." : "DENIED: Requires TP and Separation of Duties.",
+        exam_tip: "Commercial accounting/ERP integrity.",
+      };
+    }
+    if (p.model === "brewer_nash") {
+      const ok = !p.accessed_same_conflict_class || Boolean(p.same_company);
+      return {
+        model: "Brewer-Nash / Chinese Wall",
+        focus: "Conflict of Interest Segregation",
+        action: p.action,
+        subject_label: "Consultant",
+        object_label: "Client Dataset",
+        allowed: ok,
+        governing_rule: "Dynamic Conflict Class Barrier",
+        reason: ok ? "ALLOWED: No competitor conflict." : "DENIED: Rival in same conflict class already accessed.",
+        exam_tip: "Permissions update dynamically upon first read.",
+      };
+    }
+    const ok = p.action === "read" ? s >= o : s <= o;
+    return {
+      model: "Bell-LaPadula (Confidentiality)",
+      focus: "Data Secrecy",
+      action: p.action,
+      subject_label: p.subject_level,
+      object_label: p.object_level,
+      allowed: ok,
+      governing_rule: p.action === "read" ? "Simple Security (No Read Up)" : "*-Property (No Write Down)",
+      reason: ok ? "ALLOWED by Bell-LaPadula." : "DENIED by Bell-LaPadula.",
+      exam_tip: "No Read Up, No Write Down.",
+    };
+  },
+  generateCisspAiScenario(p: { domain_id: string }): CisspAiScenarioResult {
+    const bank = embedded.cissp.question_bank || [];
+    const q = bank.find((x) => x.domain_id === p.domain_id) || bank[0];
+    const dom = embedded.cissp.curriculum.domains.find((d) => d.id === q.domain_id) || embedded.cissp.curriculum.domains[0];
+    return {
+      domain_id: q.domain_id,
+      domain_code: dom.code,
+      domain_title: dom.title,
+      difficulty: q.difficulty,
+      question_type: q.question_type,
+      stem: q.stem,
+      options: q.options,
+      correct_index: q.correct_index,
+      manager_lens: q.manager_lens,
+      trap_analysis: q.trap_analysis,
+      explanation: q.explanation,
+      model_used: "offline-cissp-bank",
+    };
+  },
+
+  // ── Game Design, Feel & UE5 Gameplay Offline ──
+  getGameDesignCurriculum(): GameDesignCurriculum { return embedded.gamedesign.curriculum; },
+  simulateGameDesignFeel(p: {
+    gravity: number; jump_velocity: number; fall_multiplier: number; coyote_ms: number;
+    buffer_ms: number; apex_hang: number; hitstop_ms: number; shake_trauma: number; squash_stretch: number;
+  }): GameDesignFeelResult {
+    const tApex = Number((p.jump_velocity / Math.max(200, p.gravity)).toFixed(3));
+    const h = Number(((p.jump_velocity * p.jump_velocity) / (2 * Math.max(200, p.gravity))).toFixed(1));
+    const fallT = Number(Math.sqrt((2 * h) / (Math.max(200, p.gravity) * p.fall_multiplier)).toFixed(3));
+    const total = Number((tApex + fallT).toFixed(3));
+    const forg = Math.min(100, (p.coyote_ms / 110) * 50 + (p.buffer_ms / 120) * 50);
+    const imp = Math.min(100, (p.hitstop_ms / 60) * 40 + p.shake_trauma * 35 + (p.squash_stretch / 0.25) * 25);
+    const snap = Math.min(100, Math.max(10, (p.fall_multiplier - 0.8) * 55 + (1 - Math.min(0.8, tApex)) * 35));
+    const gs = Number((p.gravity / 980).toFixed(2));
+    return {
+      peak_height_px: h, time_to_apex_s: tApex, fall_time_s: fallT, total_airtime_s: total,
+      snappiness_score: Number(snap.toFixed(1)), forgiveness_score: Number(forg.toFixed(1)),
+      impact_score: Number(imp.toFixed(1)), juice_score: Number((forg * 0.35 + imp * 0.35 + snap * 0.3).toFixed(1)),
+      feel_profile: p.fall_multiplier >= 1.6 && p.coyote_ms >= 80 ? "Razor-Tight Action Platformer" : p.coyote_ms < 25 ? "Rigid Prototype" : "Balanced Action",
+      ue5_equivalents: { GravityScale: gs, FallGravityScale: Number((gs * p.fall_multiplier).toFixed(2)), JumpZVelocity: Math.round(p.jump_velocity * 0.95), AirControl: Number(Math.min(0.95, 0.25 + p.apex_hang * 0.7).toFixed(2)), CoyoteGraceSec: Number((p.coyote_ms / 1000).toFixed(3)), HitstopTimeDilation: p.hitstop_ms > 0 ? 0.05 : 1.0 },
+      takeaway: `Offline Feel Solver: peak ${h}px in ${tApex}s, drop in ${fallT}s.`,
+    };
+  },
+  simulateGameDesignEconomy(p: {
+    base_damage: number; attacks_per_sec: number; buff_pct: number; buff_count: number; stacking_mode: string;
+    crit_chance_pct: number; crit_multiplier: number; target_hp: number; target_armor: number;
+    drop_rate_pct: number; hard_pity_pulls: number; xp_curve: string;
+  }): GameDesignEconomyResult {
+    const buffMult = p.stacking_mode === "multiplicative" ? Math.pow(1 + p.buff_pct / 100, p.buff_count) : 1 + (p.buff_pct / 100) * p.buff_count;
+    const critMult = 1 + (p.crit_chance_pct / 100) * (p.crit_multiplier - 1);
+    const rawDps = Number((p.base_damage * buffMult * critMult * p.attacks_per_sec).toFixed(1));
+    const mit = 100 / (100 + p.target_armor);
+    const effDps = Number((rawDps * mit).toFixed(1));
+    const armorCurve = Array.from({ length: 11 }, (_, i) => {
+      const a = i * 40; const m = 100 / (100 + a); const d = Number((rawDps * m).toFixed(1));
+      return { armor: a, mitigation_pct: Number(((1 - m) * 100).toFixed(1)), effective_dps: d, ttk_s: Number((p.target_hp / Math.max(0.1, d)).toFixed(2)) };
+    });
+    const rate = Math.max(0.005, p.drop_rate_pct / 100);
+    const expMean = Number((1 / rate).toFixed(1));
+    const step = Math.max(3, Math.ceil(p.hard_pity_pulls / 4));
+    const hist = Array.from({ length: 5 }, (_, b) => ({
+      band: b < 4 ? `${b * step + 1}–${(b + 1) * step}` : `${b * step + 1}+`,
+      pure_rng: b < 4 ? Math.round(500 * rate * step * Math.pow(1 - rate, b * step)) : 45,
+      with_pity: b < 4 ? Math.round(125) : 0,
+    }));
+    const xpLevels = Array.from({ length: 20 }, (_, i) => {
+      const lv = i + 1;
+      const req = p.xp_curve === "linear" ? 200 * lv : p.xp_curve === "exponential" ? Math.round(100 * Math.pow(1.32, lv - 1)) : 100 * lv * lv;
+      return { level: lv, xp_required: req };
+    });
+    return {
+      raw_dps: rawDps, effective_dps: effDps, effective_hp: Number((p.target_hp * (1 + p.target_armor / 100)).toFixed(1)),
+      ttk_seconds: Number((p.target_hp / Math.max(0.1, effDps)).toFixed(2)), buff_multiplier: Number(buffMult.toFixed(2)),
+      stacking_mode: p.stacking_mode, armor_mitigation_pct: Number(((1 - mit) * 100).toFixed(1)), armor_curve: armorCurve,
+      loot_stats: { pure_mean: expMean, pure_p95: Math.round(Math.log(0.05) / Math.log(1 - rate)), pure_max: Math.min(250, Math.round(4.5 / rate)), pity_mean: Number((p.hard_pity_pulls * 0.52).toFixed(1)), pity_p95: p.hard_pity_pulls - 1, pity_max: p.hard_pity_pulls, histogram: hist },
+      xp_curve: p.xp_curve, xp_levels: xpLevels, takeaway: `Offline balance: ${effDps} eff. DPS (${(p.target_hp / Math.max(0.1, effDps)).toFixed(2)}s TTK).`,
+    };
+  },
+
+  // ── Game Engineering & UE5 Systems Offline ──
+  getGameEngCurriculum(): GameEngCurriculum { return embedded.gameeng.curriculum; },
+  simulateGameEngPathfinding(p: { algorithm: string; heuristic?: string; width?: number; height?: number; start?: number[]; goal?: number[]; walls?: number[][]; mud?: number[][] }): GameEngPathResult {
+    const W = p.width || 20; const H = p.height || 12;
+    const s = p.start || [1, 6]; const g = p.goal || [W - 2, 6];
+    const key = (x: number, y: number) => `${x},${y}`;
+    const walls = new Set((p.walls || []).map((pt) => key(pt[0], pt[1])));
+    const mud = new Set((p.mud || []).map((pt) => key(pt[0], pt[1])));
+    walls.delete(key(s[0], s[1])); walls.delete(key(g[0], g[1]));
+    const algo = p.algorithm || "astar";
+    const visited: [number, number][] = [];
+    const parent: Record<string, string | null> = { [key(s[0], s[1])]: null };
+    const dist: Record<string, number> = { [key(s[0], s[1])]: 0 };
+    const q: { x: number; y: number; f: number }[] = [{ x: s[0], y: s[1], f: 0 }];
+    const seen = new Set<string>();
+    let found = false;
+    while (q.length > 0) {
+      if (algo !== "bfs") q.sort((a, b) => a.f - b.f);
+      const cur = q.shift()!;
+      const ck = key(cur.x, cur.y);
+      if (seen.has(ck)) continue;
+      seen.add(ck);
+      visited.push([cur.x, cur.y]);
+      if (cur.x === g[0] && cur.y === g[1]) { found = true; break; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cur.x + dx; const ny = cur.y + dy;
+        const nk = key(nx, ny);
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || walls.has(nk)) continue;
+        const stepC = algo === "bfs" ? 1 : mud.has(nk) ? 4 : 1;
+        const ng = dist[ck] + stepC;
+        if (dist[nk] === undefined || ng < dist[nk]) {
+          dist[nk] = ng; parent[nk] = ck;
+          const h = algo === "astar" ? (p.heuristic === "euclidean" ? Math.hypot(nx - g[0], ny - g[1]) : Math.abs(nx - g[0]) + Math.abs(ny - g[1])) : 0;
+          q.push({ x: nx, y: ny, f: ng + h });
+        }
+      }
+    }
+    const path: [number, number][] = [];
+    if (found) {
+      let ck: string | null = key(g[0], g[1]);
+      while (ck) { const [px, py] = ck.split(",").map(Number); path.push([px, py]); ck = parent[ck] ?? null; }
+      path.reverse();
+    }
+    const trueCost = path.slice(1).reduce((a, pt) => a + (mud.has(key(pt[0], pt[1])) ? 4 : 1), 0);
+    const mudCrossed = path.slice(1).filter((pt) => mud.has(key(pt[0], pt[1]))).length;
+    return { algorithm: algo as any, heuristic: p.heuristic || "manhattan", width: W, height: H, found, visited_order: visited, path, nodes_explored: visited.length, path_steps: Math.max(0, path.length - 1), total_cost: trueCost, mud_crossed: mudCrossed, takeaway: `Offline ${algo.toUpperCase()}: explored ${visited.length} tiles (cost=${trueCost}).` };
+  },
+  generateGameEngProcgen(p: { algorithm: string; seed: number; wall_pct?: number; smooth_steps?: number }): GameEngProcgenResult {
+    const W = 32; const H = 20;
+    let s = (p.seed || 1337) >>> 0;
+    const nextRand = () => { s = (1664525 * s + 1013904223) >>> 0; return s / 4294967296; };
+    const grid: number[][] = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => (x === 0 || y === 0 || x === W - 1 || y === H - 1 ? 0 : nextRand() * 100 < (p.wall_pct || 45) ? 0 : 1)));
+    return { algorithm: (p.algorithm || "cellular_caves") as any, seed: p.seed, width: W, height: H, grid, metrics: { open_floor_pct: 55 }, legend: [{ code: 0, label: "Wall", color: "#1e293b" }, { code: 1, label: "Floor", color: "#38bdf8" }], takeaway: "Generated seeded offline world grid." };
+  },
+  simulateGameEngNetcode(p: { mode: string; ping_ms: number; jitter_ms: number; packet_loss_pct: number }): GameEngNetcodeResult {
+    const snaps = Array.from({ length: 60 }, (_, t) => {
+      const sx = Math.abs(((t * 3) % 160) - 80) + 10;
+      const err = p.mode === "naive" ? Number((p.ping_ms * 0.06).toFixed(1)) : Number((p.jitter_ms * 0.04).toFixed(1));
+      return { tick: t, client_x: p.mode === "naive" ? Math.max(0, sx - err) : sx, server_x: sx, remote_interp_x: Math.max(0, sx - 5), error: err, dropped: false };
+    });
+    const desync = Number((p.ping_ms * 0.045).toFixed(1));
+    return { mode: (p.mode || "prediction_reconciliation") as any, ping_ms: p.ping_ms, jitter_ms: p.jitter_ms, packet_loss_pct: p.packet_loss_pct, delay_ticks: Math.round(p.ping_ms / 100), avg_error: snaps[0].error, max_error: snaps[0].error, desync_offset_units: desync, hit_without_rewind: desync <= 6, hit_with_rewind: true, snapshots: snaps, takeaway: "Offline Netcode Simulator ready." };
+  },
+
+  // ── Foundations, Physics & Phase A Prereqs Offline ──
+  getLinalgCurriculum() { return embedded.linalg.curriculum; },
+  getProbStatsCurriculum() { return embedded.probstats.curriculum; },
+  getNetworkingCurriculum() { return embedded.networking.curriculum; },
+  getPhysicsCurriculum(): import("../core/types").PhysicsCurriculum { return (embedded as Record<string, any>).physics.curriculum; },
+  getAlgebraCurriculum(): import("../core/types").AlgebraCurriculum { return (embedded as Record<string, any>).algebra.curriculum; },
+  getCalculusCurriculum(): import("../core/types").CalculusCurriculum { return (embedded as Record<string, any>).calculus.curriculum; },
+  getSystemsCurriculum(): import("../core/types").SystemsCurriculum { return (embedded as Record<string, any>).systems.curriculum; },
+  getCellBioCurriculum(): import("../core/types").CellBioCurriculum { return (embedded as Record<string, any>).cellbio.curriculum; },
+  getAlgorithmsCurriculum(): import("../core/types").AlgorithmsCurriculum { return (embedded as Record<string, any>).algorithms.curriculum; },
+  getEconomicsCurriculum(): import("../core/types").EconomicsCurriculum { return (embedded as Record<string, any>).economics.curriculum; },
+  getRhetoricCurriculum(): import("../core/types").RhetoricCurriculum { return (embedded as Record<string, any>).rhetoric.curriculum; },
+  getCogPsychCurriculum(): import("../core/types").CogPsychCurriculum { return (embedded as Record<string, any>).cogpsych.curriculum; },
+  getLogicCurriculum(): import("../core/types").LogicCurriculum { return (embedded as Record<string, any>).logic.curriculum; },
+  getMusicCurriculum(): import("../core/types").MusicCurriculum { return (embedded as Record<string, any>).music.curriculum; },
+  getAstroCurriculum(): import("../core/types").AstroCurriculum { return (embedded as Record<string, any>).astro.curriculum; },
+  getGeopoliticsCurriculum(): import("../core/types").GeopoliticsCurriculum { return (embedded as Record<string, any>).geopolitics.curriculum; },
+
+  // ── Shared Quiz, SRS, Labs, Tutor, Rubric ──
+  submitQuiz(questionId: string, selectedIndex: number, factoryId = "orgo") {
+    const pool =
+      factoryId === "quantum"
+        ? embedded.quantum.curriculum.quiz_questions
+        : factoryId === "cyber"
+        ? embedded.cyber.curriculum.quiz_questions
+        : factoryId === "ml"
+        ? embedded.ml.curriculum.quiz_questions
+        : factoryId === "llm"
+        ? embedded.llm.curriculum.quiz_questions
+        : factoryId === "agents"
+        ? embedded.agents.curriculum.quiz_questions
+        : factoryId === "genchem"
+        ? embedded.genchem.curriculum.quiz_questions
+        : factoryId === "biochem"
+        ? embedded.biochem.curriculum.quiz_questions
+        : factoryId === "culinary"
+        ? embedded.culinary.curriculum.quiz_questions
+        : factoryId === "gamedesign"
+        ? embedded.gamedesign.curriculum.quiz_questions
+        : factoryId === "gameeng"
+        ? embedded.gameeng.curriculum.quiz_questions
+        : factoryId === "linalg"
+        ? embedded.linalg.curriculum.quiz_questions
+        : factoryId === "probstats"
+        ? embedded.probstats.curriculum.quiz_questions
+        : factoryId === "networking"
+        ? embedded.networking.curriculum.quiz_questions
+        : factoryId === "physics"
+        ? ((embedded as Record<string, any>).physics.curriculum as import("../core/types").PhysicsCurriculum).quiz_questions
+        : factoryId === "algebra"
+        ? ((embedded as Record<string, any>).algebra.curriculum as import("../core/types").AlgebraCurriculum).quiz_questions
+        : factoryId === "calculus"
+        ? ((embedded as Record<string, any>).calculus.curriculum as import("../core/types").CalculusCurriculum).quiz_questions
+        : factoryId === "systems"
+        ? ((embedded as Record<string, any>).systems.curriculum as import("../core/types").SystemsCurriculum).quiz_questions
+        : factoryId === "cellbio"
+        ? ((embedded as Record<string, any>).cellbio.curriculum as import("../core/types").CellBioCurriculum).quiz_questions
+        : factoryId === "algorithms"
+        ? ((embedded as Record<string, any>).algorithms.curriculum as import("../core/types").AlgorithmsCurriculum).quiz_questions
+        : factoryId === "economics"
+        ? ((embedded as Record<string, any>).economics.curriculum as import("../core/types").EconomicsCurriculum).quiz_questions
+        : factoryId === "rhetoric"
+        ? ((embedded as Record<string, any>).rhetoric.curriculum as import("../core/types").RhetoricCurriculum).quiz_questions
+        : factoryId === "cogpsych"
+        ? ((embedded as Record<string, any>).cogpsych.curriculum as import("../core/types").CogPsychCurriculum).quiz_questions
+        : factoryId === "logic"
+        ? ((embedded as Record<string, any>).logic.curriculum as import("../core/types").LogicCurriculum).quiz_questions
+        : factoryId === "music"
+        ? ((embedded as Record<string, any>).music.curriculum as import("../core/types").MusicCurriculum).quiz_questions
+        : factoryId === "astro"
+        ? ((embedded as Record<string, any>).astro.curriculum as import("../core/types").AstroCurriculum).quiz_questions
+        : factoryId === "geopolitics"
+        ? ((embedded as Record<string, any>).geopolitics.curriculum as import("../core/types").GeopoliticsCurriculum).quiz_questions
+        : embedded.orgo.curriculum.quiz_questions;
+    const q = pool.find((x) => x.id === questionId);
+    if (!q) throw new Error("Question not found");
+    const correct = q.correct_index === selectedIndex;
+    const state = loadState();
+    state.drills.unshift({ id: Date.now(), factory_id: factoryId, drill_type: "quiz", topic: q.unit_id, prompt: q.question, user_answer: q.options[selectedIndex], score: correct ? 100 : 0, created_at: new Date().toISOString() });
+    saveState(state);
+    return { correct, correct_index: q.correct_index, explanation: q.explanation };
+  },
+  listSrsCards(factoryId = "orgo", unitId?: string, dueOnly = false): { cards: SrsCard[]; summary: SrsSummary } {
+    const state = loadState();
+    const nowMs = Date.now();
+    let cards = state.cards.filter((c) => !factoryId || c.factory_id === factoryId).map((c) => ({ ...c, is_due: !c.due_at || new Date(c.due_at).getTime() <= nowMs, next_intervals: computeNextIntervalsClient(c) }));
+    if (unitId) cards = cards.filter((c) => c.unit_id === unitId);
+    if (dueOnly) cards = cards.filter((c) => c.is_due);
+    return { cards, summary: computeSummary(state, factoryId) };
+  },
+  reviewSrsCard(cardId: string, rating: 1 | 2 | 3 | 4): { card: SrsCard; summary: SrsSummary } {
+    const state = loadState();
+    const idx = state.cards.findIndex((c) => c.id === cardId);
+    if (idx < 0) throw new Error("Card not found");
+    const c = { ...state.cards[idx] };
+    const now = new Date();
+    if (rating === 1) { c.repetitions = 0; c.interval_days = 0; c.ease_factor = Math.max(1.3, Number((c.ease_factor - 0.2).toFixed(2))); c.lapses += 1; c.state = "learning"; c.due_at = new Date(now.getTime() + 600000).toISOString(); }
+    else {
+      const days = rating === 2 ? (c.repetitions === 0 ? 1 : c.repetitions === 1 ? 3 : Math.round(c.interval_days * 1.2)) : rating === 3 ? (c.repetitions === 0 ? 1 : c.repetitions === 1 ? 6 : Math.round(c.interval_days * c.ease_factor)) : (c.repetitions === 0 ? 4 : c.repetitions === 1 ? 10 : Math.round(c.interval_days * c.ease_factor * 1.3));
+      c.repetitions += 1; c.interval_days = Math.max(1, days);
+      c.state = c.interval_days >= 14 ? "mastered" : "review";
+      c.due_at = new Date(now.getTime() + c.interval_days * 86400000).toISOString();
+    }
+    c.last_reviewed_at = now.toISOString(); c.is_due = false; c.next_intervals = computeNextIntervalsClient(c);
+    state.cards[idx] = c; state.streak_dates.push(now.toISOString().slice(0, 10)); saveState(state);
+    return { card: c, summary: computeSummary(state, c.factory_id) };
+  },
+  createSrsCard(payload: any): SrsCard {
+    const state = loadState();
+    const card: SrsCard = { ...payload, id: `${payload.factory_id}-custom-${Date.now().toString(36)}`, difficulty: "core", card_type: "custom", ease_factor: 2.5, interval_days: 0, repetitions: 0, lapses: 0, state: "new", is_due: true, due_at: new Date().toISOString(), last_reviewed_at: null, next_intervals: { "1": "10m", "2": "1d", "3": "1d", "4": "4d" } };
+    state.cards.unshift(card); saveState(state); return card;
+  },
+  getLabProgress(): Record<string, boolean> { return loadState().lab_steps; },
+  toggleLabProgress(stepId: string, completed: boolean): Record<string, boolean> {
+    const state = loadState(); state.lab_steps[stepId] = completed; saveState(state); return { ...state.lab_steps };
+  },
+  gradeRubricOffline(rubricCriteria: string[], modelAnswer: string, userAnswer: string): RubricGradeResult {
+    const lower = userAnswer.toLowerCase();
+    const criteriaScores = rubricCriteria.map((criterion) => ({ criterion, met: (criterion.toLowerCase().match(/[a-z0-9]{4,}/g) || []).some((w) => lower.includes(w)) }));
+    const score = userAnswer.trim().length < 8 ? 10 : Math.min(100, Math.round((criteriaScores.filter((c) => c.met).length / Math.max(1, rubricCriteria.length)) * 100));
+    return { score, verdict: score >= 80 ? "Strong Mastery" : score >= 50 ? "Developing" : "Needs Deeper Mechanism", criteria_scores: criteriaScores, strengths: criteriaScores.filter((c) => c.met).map((c) => c.criterion), gaps: criteriaScores.filter((c) => !c.met).map((c) => c.criterion), next_step: "Compare against the reference answer.", model_answer: modelAnswer, model_used: "offline-rubric" };
+  },
+  getTutorReplyOffline(contextKey: string, topic: string, contextText: string, message: string, revealAnswer: boolean) {
+    const state = loadState();
+    const list = (state.tutor_history[contextKey] = state.tutor_history[contextKey] || []);
+    const reply = revealAnswer ? `**Offline Principle (${topic})**\n\n${contextText}` : `**Socratic Hint (${topic} — Portable Mode)**\n\nCue: ${contextText}\n\nWhat physical or logical invariant determines the next step?`;
+    list.push({ role: "user", content: message }); list.push({ role: "assistant", content: reply, model_used: "offline-portable" });
+    saveState(state); return { reply, model_used: "offline-portable" };
+  },
+  getTutorHistory(contextKey: string): TutorChatMessage[] { return loadState().tutor_history[contextKey] || []; },
+  clearTutorHistory(contextKey: string) { const s = loadState(); delete s.tutor_history[contextKey]; saveState(s); },
+  generateDrillOffline(unitTitle: string, topic: string): CustomDrillQuestion {
+    return { unit_title: unitTitle, topic, question: `[${topic}] Core conceptual check in ${unitTitle}: what invariant controls stability/outcome here?`, options: ["Fundamental boundary/invariant match", "Arbitrary external constant", "Unrelated naming label", "Reverse polarity swap"], correct_index: 0, explanation: "Always trace the governing physical/logical boundary condition first.", hint: "Check first principles.", model_used: "offline-portable" };
+  },
+  explainConceptOffline(factoryId: string, term: string, contextText?: string): { term: string; explanation: string; model_used: string } {
+    const q = term.trim().toLowerCase();
+    const fObj = (embedded as Record<string, any>)[factoryId];
+    const glossary: any[] = fObj?.curriculum?.glossary || fObj?.curriculum?.atlas?.glossary || [];
+    const hit = glossary.find((g) => String(g.term || "").toLowerCase().includes(q));
+    if (hit) {
+      return { term, explanation: String(hit.intuition || hit.definition || ""), model_used: "offline-glossary" };
+    }
+    const cardHit = loadState().cards.find((c) => c.factory_id === factoryId && (`${c.topic} ${c.front}`.toLowerCase().includes(q)));
+    if (cardHit) {
+      return { term, explanation: cardHit.back, model_used: "offline-srs" };
+    }
+    return {
+      term,
+      explanation: `'${term}' appears in this section (${(contextText || factoryId).slice(0, 120)}). Open the Atlas Glossary or live server AI Coach for deeper examples.`,
+      model_used: "offline-portable",
+    };
+  },
+  analyzeFormulaOffline(formula: string): MathAnalyzeResponse {
+    const trimmed = formula.trim();
+    const normalized_latex = normalizeFormulaToLatex(trimmed);
+    return {
+      raw: trimmed,
+      normalized_latex,
+      parsed: false,
+      kind: "symbolic_only",
+      lhs: null,
+      variables: [],
+      simplified: null,
+      expanded: null,
+      factored: null,
+      derivatives: [],
+      integral: null,
+      solutions: [],
+      steps: [],
+      rule_steps: [],
+      evaluated: null,
+      error: "Offline portable mode: click Ask Coach or connect to the local CogWorks server for SymPy rule steps + local Ollama tutoring.",
+      engine: "offline-fallback",
+    };
+  },
+  narrateFormulaOffline(formula: string): MathNarrateResponse {
+    return {
+      formula: formula.trim(),
+      narration: `Offline portable mode: open the CogWorks server with local Ollama or click Ask Coach to walk through \`${formula.trim()}\` interactively.`,
+      model_used: "offline-fallback",
+      used_local: true,
+      verified_by_sympy: false,
+    };
+  },
+  listDeepDiveDossiersOffline(): DeepDiveDossier[] {
+    const state = loadState();
+    const existing = state.deepdive_dossiers || [];
+    const builtins = embedded.deepdive?.builtin_dossiers?.length
+      ? embedded.deepdive.builtin_dossiers
+      : embedded.deepdive?.riemann_dossier
+      ? [embedded.deepdive.riemann_dossier]
+      : [];
+    if (builtins.length > 0) {
+      const existingSlugs = new Set(existing.map((d) => d.slug));
+      const missing = builtins
+        .filter((b: any) => !existingSlugs.has(b.slug))
+        .map((b: any, i: number) => ({ id: i + 1, ...b, notes: [] }));
+      if (missing.length > 0) {
+        const merged = [...existing, ...missing];
+        state.deepdive_dossiers = merged;
+        saveState(state);
+        return merged;
+      }
+    }
+    return existing;
+  },
+  generateDeepDiveDossierOffline(topic: string, focus?: string, sourceText?: string): DeepDiveDossier {
+    const dossiers = this.listDeepDiveDossiersOffline();
+    const state = loadState();
+    const clean = topic.trim() || "Target Topic";
+    const dossier: DeepDiveDossier = {
+      id: Date.now(),
+      slug: `${clean.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`,
+      title: clean,
+      subtitle: `Offline Deep Dive · ${focus || "Intuition to Frontier"}`,
+      tagline: `Portable exploration of ${clean}. Connect to live CogWorks server for full AI synthesis.`,
+      accent_color: "#38bdf8",
+      is_builtin: false,
+      has_riemann_lab: clean.toLowerCase().includes("riemann"),
+      why_now: [{ title: "Core Motivation", badge: "Portable", detail: focus || sourceText?.slice(0, 240) || `Why ${clean} matters.` }],
+      depth_ladder: {
+        intuition: { heading: `Tier 1 · Intuition — ${clean}`, summary: "Core mental model", body: sourceText?.slice(0, 400) || `Explore the big-picture intuition behind **${clean}**.` },
+        college: { heading: "Tier 2 · College Math & Structure", summary: "Formal mechanisms", body: "Connect derivatives, distributions, or scaling invariants here." },
+        frontier: { heading: "Tier 3 · Research Frontier", summary: "Open questions", body: `Current open questions surrounding **${clean}**.` },
+      },
+      key_formulas: [],
+      lore_links: [{ factory_id: "calculus", tab: "codex", title: "Visual Calculus", reason: "Foundational analysis" }],
+      milestones: [{ year: "Today", title: "Target Created", detail: focus || clean }],
+      notes: [],
+    };
+    state.deepdive_dossiers = [...dossiers, dossier];
+    saveState(state);
+    return dossier;
+  },
+  distillIntoDeepDiveOffline(dossierId: number, sourceText: string, sourceLabel?: string, customHeading?: string): DeepDiveDossier {
+    const dossiers = this.listDeepDiveDossiersOffline();
+    const state = loadState();
+    const idx = dossiers.findIndex((d) => d.id === dossierId);
+    if (idx < 0) throw new Error("Dossier not found");
+    const note = {
+      id: `${Date.now()}`,
+      heading: customHeading?.trim() || `Distilled Note: ${dossiers[idx].title}`,
+      source_label: sourceLabel || "Portable Drop",
+      body: sourceText.trim().slice(0, 1200),
+      takeaway: sourceText.trim().slice(0, 180),
+      model_used: "offline-portable",
+      created_at: new Date().toISOString(),
+    };
+    dossiers[idx] = { ...dossiers[idx], notes: [note, ...(dossiers[idx].notes || [])] };
+    state.deepdive_dossiers = dossiers;
+    saveState(state);
+    return dossiers[idx];
+  },
+  deleteDeepDiveNoteOffline(dossierId: number, noteId: string): DeepDiveDossier {
+    const dossiers = this.listDeepDiveDossiersOffline();
+    const state = loadState();
+    const idx = dossiers.findIndex((d) => d.id === dossierId);
+    if (idx < 0) throw new Error("Dossier not found");
+    dossiers[idx] = { ...dossiers[idx], notes: (dossiers[idx].notes || []).filter((n) => n.id !== noteId) };
+    state.deepdive_dossiers = dossiers;
+    saveState(state);
+    return dossiers[idx];
+  },
+  deleteDeepDiveDossierOffline(dossierId: number): void {
+    const dossiers = this.listDeepDiveDossiersOffline();
+    const state = loadState();
+    state.deepdive_dossiers = dossiers.filter((d) => d.id !== dossierId || d.is_builtin);
+    saveState(state);
+  },
+  analyzeRiemannZetaOffline(sigma = 0.5): RiemannZetaResponse {
+    const base = embedded.deepdive?.default_zeta;
+    if (base && Math.abs(sigma - 0.5) < 0.02) return base;
+    const pts = (base?.points || []).map((p) => {
+      const lift = Math.abs(sigma - 0.5) * 1.4;
+      const mag = Number((p.mag + lift).toFixed(4));
+      return { ...p, mag };
+    });
+    return { t_min: 0, t_max: 50, sigma, on_critical_line: Math.abs(sigma - 0.5) < 0.015, zeros_in_window: base?.zeros_in_window || [], zero_count: base?.zero_count || 0, min_magnitude: Math.min(...pts.map((p) => p.mag), 0.1), min_magnitude_t: 14.13, first_zero_magnitude: Math.abs(sigma - 0.5) * 1.4, points: pts };
+  },
+  analyzeRiemannPrimesOffline(xMax = 100, numZeros = 10): RiemannPrimeResponse {
+    const base = embedded.deepdive?.default_primes;
+    if (base) return { ...base, x_max: xMax, num_zeros: numZeros, series: base.series.filter((p) => p.x <= xMax) };
+    return { x_max: xMax, num_zeros: numZeros, prime_count: 25, primes: [], max_li_error: 5, max_wave_error: 1.5, rh_bound_at_max: 46, series: [] };
+  },
+  listDistillerBriefsOffline(): DistillerBrief[] {
+    return loadState().distiller_briefs || [];
+  },
+  distillSourceOffline(payload: { title?: string; source_text: string; target_factory_id?: string; source_label?: string; source_type?: string }): DistillerBrief {
+    const state = loadState();
+    const txt = payload.source_text.trim();
+    const sentences = txt.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 10);
+    const brief: DistillerBrief = {
+      id: Date.now(),
+      title: payload.title?.trim() || sentences[0]?.slice(0, 60) || "Distilled Brief",
+      source_type: payload.source_type || "text",
+      source_label: payload.source_label || "Portable Paste",
+      target_factory_id: payload.target_factory_id || "ml",
+      source_excerpt: txt.slice(0, 400),
+      summary: sentences.slice(0, 2).join(" ") || txt.slice(0, 260),
+      claims: sentences.slice(0, 4),
+      formulas: [],
+      glossary: [],
+      questions: ["What boundary condition controls the core mechanism here?"],
+      flashcards: sentences.slice(0, 3).map((cl, i) => ({
+        topic: payload.title?.trim() || "Distilled Concept",
+        front: `Key takeaway #${i + 1} from ${payload.title?.trim() || "source"}?`,
+        back: cl,
+        hint: "Recall main cause-effect.",
+        formula_or_smiles: "",
+        minted: false,
+      })),
+      minted_count: 0,
+      sent_to_codex: false,
+      sent_to_deepdive_slug: "",
+      model_used: "offline-portable",
+      created_at: new Date().toISOString(),
+    };
+    state.distiller_briefs = [brief, ...(state.distiller_briefs || [])];
+    saveState(state);
+    return brief;
+  },
+  deleteDistillerBriefOffline(briefId: number): void {
+    const state = loadState();
+    state.distiller_briefs = (state.distiller_briefs || []).filter((b) => b.id !== briefId);
+    saveState(state);
+  },
+  mintDistillerSrsOffline(briefId: number, factoryId?: string, cardIndices?: number[]): { minted_ids: string[]; minted_now: number; brief: DistillerBrief } {
+    const state = loadState();
+    const briefs = state.distiller_briefs || [];
+    const bIdx = briefs.findIndex((b) => b.id === briefId);
+    if (bIdx < 0) throw new Error("Brief not found");
+    const brief = briefs[bIdx];
+    const targetFid = factoryId || brief.target_factory_id || "ml";
+    const sel = new Set(cardIndices && cardIndices.length ? cardIndices : brief.flashcards.map((_, i) => i));
+    const minted_ids: string[] = [];
+    brief.flashcards.forEach((fc, idx) => {
+      if (!sel.has(idx) || fc.minted) return;
+      const cid = `distill-${brief.id}-${idx}-${Date.now()}`;
+      minted_ids.push(cid);
+      fc.minted = true;
+      fc.minted_factory_id = targetFid;
+      state.cards.unshift({
+        id: cid,
+        factory_id: targetFid,
+        unit_id: `${targetFid}-distilled`,
+        topic: fc.topic,
+        difficulty: "core",
+        card_type: "distilled",
+        front: fc.front,
+        back: fc.back,
+        hint: fc.hint,
+        formula_or_smiles: fc.formula_or_smiles,
+        ease_factor: 2.5,
+        interval_days: 0,
+        repetitions: 0,
+        lapses: 0,
+        state: "new",
+        is_due: true,
+        due_at: new Date().toISOString(),
+        last_reviewed_at: null,
+        next_intervals: { "1": "10m", "2": "1d", "3": "1d", "4": "4d" },
+      });
+    });
+    brief.minted_count += minted_ids.length;
+    state.distiller_briefs = briefs;
+    saveState(state);
+    return { minted_ids, minted_now: minted_ids.length, brief };
+  },
+  sendDistillerToCodexOffline(briefId: number, factoryId?: string, chapterId = "ch-0"): { codex_note_id: number; factory_id: string; brief: DistillerBrief } {
+    const state = loadState();
+    const briefs = state.distiller_briefs || [];
+    const bIdx = briefs.findIndex((b) => b.id === briefId);
+    if (bIdx < 0) throw new Error("Brief not found");
+    const brief = briefs[bIdx];
+    const targetFid = factoryId || brief.target_factory_id || "ml";
+    const note = this.addCodexNoteOffline({ factory_id: targetFid, chapter_id: chapterId, chapter_title: brief.title, source_type: "material", custom_heading: `Distilled: ${brief.title}`, source_text: `${brief.summary}\n\n${brief.claims.map((c) => `- ${c}`).join("\n")}` });
+    brief.sent_to_codex = true;
+    const nextState = loadState();
+    nextState.distiller_briefs = briefs;
+    saveState(nextState);
+    return { codex_note_id: note.id, factory_id: targetFid, brief };
+  },
+  sendDistillerToDeepDiveOffline(briefId: number, dossierId?: number): { dossier_slug: string; brief: DistillerBrief } {
+    const state = loadState();
+    const briefs = state.distiller_briefs || [];
+    const bIdx = briefs.findIndex((b) => b.id === briefId);
+    if (bIdx < 0) throw new Error("Brief not found");
+    const brief = briefs[bIdx];
+    const targetId = dossierId || this.listDeepDiveDossiersOffline()[0]?.id || 1;
+    const updatedDossier = this.distillIntoDeepDiveOffline(targetId, `${brief.summary}\n\n${brief.claims.map((c) => `- ${c}`).join("\n")}`, brief.source_label, `Distiller Drop: ${brief.title}`);
+    brief.sent_to_deepdive_slug = updatedDossier.slug;
+    const nextState = loadState();
+    nextState.distiller_briefs = briefs;
+    saveState(nextState);
+    return { dossier_slug: updatedDossier.slug, brief };
+  },
+  sendDistillerToDecisionOffline(briefId: number): { case_id: number; case_slug: string; brief: DistillerBrief } {
+    const state = loadState();
+    const briefs = state.distiller_briefs || [];
+    const brief = briefs.find((b) => b.id === briefId);
+    if (!brief) throw new Error("Brief not found");
+    const created = this.forgeDecisionCaseOffline({
+      title: `Audit: ${brief.title}`,
+      case_type: "article",
+      context_text: `${brief.summary}\n\n${brief.claims.map((c) => `- ${c}`).join("\n")}`,
+      proposed_action: brief.claims[0] || brief.title,
+    });
+    return { case_id: created.id, case_slug: created.slug, brief };
+  },
+  listDecisionCasesOffline(): DecisionCase[] {
+    const state = loadState();
+    const existing = state.decision_cases || [];
+    const starter = embedded.decision?.starter_case;
+    if (existing.length === 0 && starter) {
+      const built: DecisionCase = { id: 1, ...starter };
+      state.decision_cases = [built];
+      saveState(state);
+      return [built];
+    }
+    return existing;
+  },
+  forgeDecisionCaseOffline(payload: { title: string; case_type?: string; context_text: string; proposed_action?: string }): DecisionCase {
+    const cases = this.listDecisionCasesOffline();
+    const state = loadState();
+    const created: DecisionCase = {
+      id: Date.now(),
+      slug: `${payload.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`,
+      title: payload.title.trim(),
+      case_type: payload.case_type || "decision",
+      context_text: payload.context_text.trim(),
+      proposed_action: payload.proposed_action || "",
+      is_builtin: false,
+      steelman: {
+        for_case: `Strongest case for '${payload.proposed_action || payload.title}': unlocks upside and directly addresses stated goal.`,
+        against_case: `Strongest case against: switching costs, optimism bias, or hidden execution drag.`,
+        crux: "Test the highest-leverage unknown with a cheap reversible experiment first.",
+      },
+      biases: [
+        { name: "Base-Rate Neglect Check", severity: "medium", evidence: "Compare inside-view story against external outcome base rates.", lore_factory_id: "probstats", lore_tab: "bayes-lab", lore_title: "Bayesian Base Rates" },
+      ],
+      premortem: [
+        { failure_mode: "Over-optimistic timeline", probability_pct: 30, impact: "Medium", mitigation: "Add an explicit 2-week checkpoint." },
+      ],
+      base_rate: { reference_class: "Comparable family/technical decisions", prior_pct: 55, evidence_lr: 1.4, notes: "Connect live CogWorks server for AI-synthesized critiques." },
+      verdict: "Run a reversible probe before locking in full commitment.",
+      confidence_pct: 64,
+      model_used: "offline-forge",
+    };
+    state.decision_cases = [created, ...cases];
+    saveState(state);
+    return created;
+  },
+  deleteDecisionCaseOffline(caseId: number): void {
+    const state = loadState();
+    state.decision_cases = (state.decision_cases || []).filter((c) => c.id !== caseId || c.is_builtin);
+    saveState(state);
+  },
+  analyzeDecisionEvOffline(payload: { prior_pct?: number; evidence_lr?: number; scenarios?: { label: string; prob: number; payoff: number }[]; regret_weight?: number; reversible?: boolean }): DecisionEvResult {
+    const prior = Math.max(0.01, Math.min(0.99, (payload.prior_pct ?? 55) / 100));
+    const lr = Math.max(0.1, Math.min(10, payload.evidence_lr ?? 1.6));
+    const priorOdds = prior / (1 - prior);
+    const postOdds = priorOdds * lr;
+    const postPct = Number(((postOdds / (1 + postOdds)) * 100).toFixed(2));
+    const scens = payload.scenarios?.length ? payload.scenarios : [
+      { label: "Upside", prob: 35, payoff: 80 },
+      { label: "Base", prob: 45, payoff: 30 },
+      { label: "Downside", prob: 20, payoff: -45 },
+    ];
+    const totalW = scens.reduce((acc, s) => acc + Math.max(0, s.prob), 0) || scens.length;
+    let ev = 0;
+    let downside = 0;
+    let upside = 0;
+    const norm = scens.map((s) => {
+      const p = Math.max(0, s.prob) / totalW;
+      const c = p * s.payoff;
+      ev += c;
+      if (s.payoff < 0) downside += Math.abs(c);
+      else upside += c;
+      return { label: s.label, prob_pct: Number((p * 100).toFixed(1)), payoff: s.payoff, contribution: Number(c.toFixed(2)) };
+    });
+    const rev = payload.reversible ?? true;
+    const regretAdj = ev - downside * (payload.regret_weight ?? 0.35) * (rev ? 1 : 1.5);
+    return {
+      prior_pct: Number((prior * 100).toFixed(1)),
+      evidence_lr: lr,
+      prior_odds: Number(priorOdds.toFixed(3)),
+      posterior_odds: Number(postOdds.toFixed(3)),
+      posterior_pct: postPct,
+      reversible: rev,
+      door_type: rev ? "Two-Way Door (Reversible)" : "One-Way Door (High-Stakes)",
+      expected_value: Number(ev.toFixed(2)),
+      upside_contribution: Number(upside.toFixed(2)),
+      downside_exposure: Number(downside.toFixed(2)),
+      regret_adjusted_utility: Number(regretAdj.toFixed(2)),
+      stance: postPct >= 65 && regretAdj > 5 ? "Strong Go — Positive EV & Bayesian Support" : regretAdj >= 0 ? "Conditional Go — Run Low-Cost Test" : "Pause / Redesign — Downside Exceeds Upside",
+      scenarios: norm,
+    };
+  },
+  getMathLabPresetsOffline(): MathLabPreset[] {
+    return embedded.mathlab?.presets || [];
+  },
+  plotMathLabOffline(payload: { formula: string }): MathLabPlotResult {
+    const fLow = payload.formula.toLowerCase();
+    if (fLow.includes("y") && embedded.mathlab?.default_2d_plot) return embedded.mathlab.default_2d_plot;
+    if (embedded.mathlab?.default_1d_plot) return embedded.mathlab.default_1d_plot;
+    return {
+      analysis: this.analyzeFormulaOffline(payload.formula),
+      plot: { mode: "none", var_x: null, var_y: null, x_min: -6, x_max: 6, y_min: -6, y_max: 6, points: [], roots: [], extrema: [], grid_size: 0, z_grid: [], z_min: 0, z_max: 0, vectors: [] },
+    };
+  },
+  listMathLabWorksheetsOffline(): MathLabWorksheet[] {
+    return loadState().mathlab_worksheets || [];
+  },
+  saveMathLabWorksheetOffline(payload: { title?: string; formula: string; notes?: string; x_min?: number; x_max?: number; y_min?: number; y_max?: number }): MathLabWorksheet {
+    const state = loadState();
+    const row: MathLabWorksheet = {
+      id: Date.now(),
+      title: payload.title?.trim() || payload.formula.slice(0, 60),
+      formula: payload.formula,
+      notes: payload.notes || "",
+      x_min: payload.x_min ?? -6,
+      x_max: payload.x_max ?? 6,
+      y_min: payload.y_min ?? -6,
+      y_max: payload.y_max ?? 6,
+      created_at: new Date().toISOString(),
+    };
+    state.mathlab_worksheets = [row, ...(state.mathlab_worksheets || [])];
+    saveState(state);
+    return row;
+  },
+  deleteMathLabWorksheetOffline(worksheetId: number): void {
+    const state = loadState();
+    state.mathlab_worksheets = (state.mathlab_worksheets || []).filter((w) => w.id !== worksheetId);
+    saveState(state);
+  },
+  getFeynmanMetaOffline(): { personas: FeynmanPersona[]; concept_prompts: FeynmanConceptPrompt[] } {
+    return {
+      personas: embedded.feynman?.personas || [],
+      concept_prompts: embedded.feynman?.concept_prompts || [],
+    };
+  },
+  listFeynmanSessionsOffline(): FeynmanSession[] {
+    const state = loadState();
+    const existing = state.feynman_sessions || [];
+    const starter = embedded.feynman?.starter_session;
+    if (existing.length === 0 && starter) {
+      const built: FeynmanSession = { ...starter, id: 1, history: starter.history || [] };
+      state.feynman_sessions = [built];
+      saveState(state);
+      return [built];
+    }
+    return existing;
+  },
+  auditFeynmanTeachbackOffline(payload: {
+    concept_title: string;
+    explanation: string;
+    audience_persona?: string;
+    source_factory_id?: string;
+    session_id?: number | null;
+  }): FeynmanSession {
+    const sessions = this.listFeynmanSessionsOffline();
+    const state = loadState();
+    const words = payload.explanation.trim().split(/\s+/).filter(Boolean);
+    const hwTriggers = ["basically", "obviously", "simply", "just works", "somehow", "magic", "etc", "sort of", "kind of"];
+    const low = payload.explanation.toLowerCase();
+    const foundHw = hwTriggers
+      .filter((w) => low.includes(w))
+      .slice(0, 3)
+      .map((w) => ({
+        phrase: w,
+        issue: `'${w}' compresses a mechanism step instead of spelling it out.`,
+        probe: "Walk through what actually happens right there in slow motion.",
+      }));
+    const fid = payload.source_factory_id || "ml";
+    const auditObj = {
+      clarity_summary: `Portable audit: ${words.length} words explained (${foundHw.length} hand-waving flag(s) spotted).`,
+      what_landed: ["Clear opening framing of the core idea in plain language."],
+      hand_waving: foundHw.length ? foundHw : [{ phrase: payload.explanation.slice(0, 60), issue: "Test one edge case where your rule breaks.", probe: "What happens at the extreme limit?" }],
+      hidden_assumptions: ["Check whether your explanation holds when scale changes by 10x."],
+      follow_up_questions: ["Which concrete analogy makes the middle step obvious without buzzwords?", "When does this mechanism stop working?"],
+      lore_jumps: [{ factory_id: fid, tab: "codex", title: `CogWorks Lore (${fid})`, reason: "Inspect interactive sandbox & intuition chapter" }],
+      next_challenge: "Tighten one hand-waved phrase and run Pass #2.",
+    };
+    const existingIdx = payload.session_id ? sessions.findIndex((s) => s.id === payload.session_id && !s.is_builtin) : -1;
+    if (existingIdx >= 0) {
+      const prev = sessions[existingIdx];
+      const nextRev = prev.revision_count + 1;
+      const updated: FeynmanSession = {
+        ...prev,
+        concept_title: payload.concept_title,
+        audience_persona: payload.audience_persona || prev.audience_persona,
+        source_factory_id: fid,
+        user_explanation: payload.explanation,
+        revision_count: nextRev,
+        audit: auditObj,
+        history: [{ revision: nextRev, persona: payload.audience_persona || prev.audience_persona, explanation: payload.explanation, clarity_summary: auditObj.clarity_summary, hand_waving_count: auditObj.hand_waving.length, created_at: new Date().toISOString() }, ...(prev.history || [])],
+        model_used: "offline-feynman",
+        updated_at: new Date().toISOString(),
+      };
+      sessions[existingIdx] = updated;
+      state.feynman_sessions = sessions;
+      saveState(state);
+      return updated;
+    }
+    const created: FeynmanSession = {
+      id: Date.now(),
+      slug: `${payload.concept_title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`,
+      concept_title: payload.concept_title,
+      source_factory_id: fid,
+      audience_persona: payload.audience_persona || "curious_kid",
+      user_explanation: payload.explanation,
+      revision_count: 1,
+      audit: auditObj,
+      history: [{ revision: 1, persona: payload.audience_persona || "curious_kid", explanation: payload.explanation, clarity_summary: auditObj.clarity_summary, hand_waving_count: auditObj.hand_waving.length, created_at: new Date().toISOString() }],
+      model_used: "offline-feynman",
+      is_builtin: false,
+      created_at: new Date().toISOString(),
+    };
+    state.feynman_sessions = [...sessions, created];
+    saveState(state);
+    return created;
+  },
+  deleteFeynmanSessionOffline(sessionId: number): void {
+    const state = loadState();
+    state.feynman_sessions = (state.feynman_sessions || []).filter((s) => s.id !== sessionId || s.is_builtin);
+    saveState(state);
+  },
+  listCodexNotesOffline(factoryId: string, chapterId: string): CodexNoteItem[] {
+    const notes = loadState().codex_notes || [];
+    return notes.filter((n) => n.factory_id === factoryId && n.chapter_id === chapterId);
+  },
+  addCodexNoteOffline(payload: {
+    factory_id: string;
+    chapter_id: string;
+    chapter_title: string;
+    source_type: "deep_dive" | "material" | "manual";
+    lens?: string;
+    chapter_context?: string;
+    custom_prompt?: string;
+    custom_heading?: string;
+    source_text?: string;
+  }): CodexNoteItem {
+    const state = loadState();
+    const notes = state.codex_notes || [];
+    const lens = payload.lens || "worked_example";
+    const heading =
+      payload.custom_heading?.trim() ||
+      (payload.source_type === "manual"
+        ? `Personal Notes: ${payload.chapter_title}`
+        : payload.source_type === "material"
+        ? `Distilled Material: ${payload.chapter_title}`
+        : `Deep Dive (${lens.replace(/_/g, " ")}): ${payload.chapter_title}`);
+    const body =
+      payload.source_type === "deep_dive"
+        ? `**${lens.replace(/_/g, " ")} Focus:** ${payload.custom_prompt || payload.chapter_context || payload.chapter_title}\n\nConnect this concept directly with the live interactive sandbox in this studio.`
+        : (payload.source_text || "").trim();
+    const note: CodexNoteItem = {
+      id: Date.now(),
+      factory_id: payload.factory_id,
+      chapter_id: payload.chapter_id,
+      source_type: payload.source_type,
+      lens,
+      heading,
+      body,
+      callout_kind: payload.source_type === "manual" ? "" : "rule",
+      callout_title: payload.source_type === "manual" ? "" : "Portable Note",
+      callout_body: payload.source_type === "manual" ? "" : "Saved locally in this browser.",
+      model_used: payload.source_type === "manual" ? "user-notes" : "offline-portable",
+      created_at: new Date().toISOString(),
+    };
+    state.codex_notes = [...notes, note];
+    saveState(state);
+    return note;
+  },
+  deleteCodexNoteOffline(noteId: number): void {
+    const state = loadState();
+    state.codex_notes = (state.codex_notes || []).filter((n) => n.id !== noteId);
+    saveState(state);
+  },
+  exportSnapshot() { const s = loadState(); return { suite: embedded.suite, exported_at: new Date().toISOString(), factories: { orgo: { srs_cards: s.cards, lab_progress: s.lab_steps } } }; },
+  importSnapshot() {},
+  resetProgress() { window.localStorage.removeItem(STORAGE_KEY); loadState(); },
+  getAiSettings(): AiSettings { return loadState().ai_settings; },
+  getAiStatus(): AiStatusResponse {
+    const s = loadState().ai_settings;
+    return { provider_mode: s.provider_mode, ollama_reachable: false, ollama_url: s.ollama_url, ollama_model: s.ollama_model, ollama_model_installed: false, ollama_models: [], ollama_error: "Offline portable HTML mode", gemini_configured: false, gemini_model: s.gemini_model };
+  },
+};

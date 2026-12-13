@@ -1,0 +1,747 @@
+"""Shared FastAPI router for CogWorks (/api/suite, /api/study/due, /api/srs, /api/labs, /api/settings/ai, /api/ai)."""
+
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from app.core.ai_engine import (
+    distill_codex_material,
+    explain_concept_briefly,
+    generate_codex_deep_dive,
+    generate_custom_drill,
+    get_ai_config,
+    grade_open_answer,
+    narrate_formula_steps,
+    probe_ai_status,
+    socratic_tutor_reply,
+    update_ai_config,
+)
+from app.core.math_solver import MAX_FORMULA_LEN, analyze_formula
+from app.core.models import CodexNote, DrillAttempt, LabProgress, SrsCard, TutorMessage
+from app.core.portable_export import (
+    build_live_portable_seed,
+    inject_live_seed_into_html,
+    resolve_portable_html_path,
+)
+from app.core.registry import ACTIVE_FACTORIES, FACTORIES_BY_ID, REGISTERED_FACTORIES, SUITE_META
+from app.core.server_control import get_server_status, read_server_logs, trigger_server_action
+from app.core.srs import apply_sm2_review, get_due_summary, preview_next_intervals
+from app.database import get_db
+
+router = APIRouter(prefix="/api", tags=["core"])
+
+
+class SrsCardCreateRequest(BaseModel):
+    factory_id: str = "orgo"
+    unit_id: str
+    topic: str
+    difficulty: str = "core"
+    card_type: str = "custom"
+    front: str
+    back: str
+    hint: str = ""
+    formula_or_smiles: str = ""
+
+
+class SrsReviewRequest(BaseModel):
+    rating: int = Field(ge=1, le=4)
+
+
+class LabProgressToggleRequest(BaseModel):
+    factory_id: str = "orgo"
+    lab_id: str
+    step_id: str
+    completed: bool
+
+
+class AiSettingsUpdateRequest(BaseModel):
+    provider_mode: Optional[str] = None
+    ollama_url: Optional[str] = None
+    ollama_model: Optional[str] = None
+    gemini_api_key: Optional[str] = None
+    gemini_model: Optional[str] = None
+    learning_mode_default: Optional[bool] = None
+
+
+class TutorAskRequest(BaseModel):
+    factory_id: str = "orgo"
+    context_key: str = "general"
+    topic: str = "Organic Chemistry"
+    context_text: str = ""
+    message: str
+    reveal_answer: bool = False
+
+
+class GradeAnswerRequest(BaseModel):
+    factory_id: str = "orgo"
+    topic: str
+    prompt: str
+    rubric_criteria: list[str]
+    model_answer: str
+    user_answer: str
+
+
+class GenerateDrillRequest(BaseModel):
+    factory_id: str = "orgo"
+    unit_title: str
+    topic: str
+    difficulty: str = "intermediate"
+
+
+class ExplainConceptRequest(BaseModel):
+    factory_id: str = "orgo"
+    term: str
+    context_text: str = ""
+
+
+class CodexDeepDiveRequest(BaseModel):
+    factory_id: str
+    chapter_id: str
+    chapter_title: str
+    chapter_context: str = ""
+    lens: str = "worked_example"
+    custom_prompt: str = ""
+
+
+class CodexDistillRequest(BaseModel):
+    factory_id: str
+    chapter_id: str
+    chapter_title: str
+    source_text: str
+    custom_heading: str = ""
+    save_raw: bool = False
+
+
+class SnapshotRestoreRequest(BaseModel):
+    factories: dict[str, dict[str, Any]]
+
+
+@router.get("/suite/info")
+def get_suite_info(db: Session = Depends(get_db)):
+    factories_payload = []
+    for spec in REGISTERED_FACTORIES:
+        metrics = spec.summary_metrics_fn(db) if spec.summary_metrics_fn else {}
+        factories_payload.append(
+            {
+                "id": spec.id,
+                "name": spec.name,
+                "subtitle": spec.subtitle,
+                "domain": spec.domain,
+                "description": spec.description,
+                "accent_color": spec.accent_color,
+                "icon": spec.icon,
+                "wing": spec.wing,
+                "status": spec.status,
+                "tags": spec.tags,
+                "highlights": spec.highlights,
+                "has_playbook": spec.has_playbook,
+                "has_portable": spec.has_portable,
+                "metrics": metrics,
+            }
+        )
+    summary = get_due_summary(db)
+    return {
+        "suite": SUITE_META,
+        "summary": summary,
+        "factories": factories_payload,
+    }
+
+
+@router.get("/study/due")
+def get_cross_app_study_due(db: Session = Depends(get_db)):
+    """Lightweight due summary endpoint designed for Credenza/Metis integration."""
+    global_summary = get_due_summary(db)
+    by_factory = {}
+    for spec in ACTIVE_FACTORIES:
+        by_factory[spec.id] = get_due_summary(db, factory_id=spec.id)
+    return {
+        "suite": SUITE_META["name"],
+        "due_total": global_summary["due_now"],
+        "total_cards": global_summary["total_cards"],
+        "mastered_total": global_summary["mastered_count"],
+        "mastery_pct": global_summary["mastery_pct"],
+        "streak_days": global_summary["streak_days"],
+        "by_factory": by_factory,
+    }
+
+
+@router.get("/suite/snapshot")
+def export_suite_snapshot(
+    factory_id: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    targets = [FACTORIES_BY_ID[factory_id]] if factory_id and factory_id in FACTORIES_BY_ID else ACTIVE_FACTORIES
+    if factory_id and factory_id not in FACTORIES_BY_ID:
+        raise HTTPException(status_code=404, detail=f"Unknown factory '{factory_id}'")
+    factories_data = {
+        spec.id: spec.export_snapshot_fn(db)
+        for spec in targets
+        if spec.export_snapshot_fn
+    }
+    return {
+        "suite": SUITE_META,
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "factories": factories_data,
+    }
+
+
+@router.post("/suite/snapshot")
+def import_suite_snapshot(payload: SnapshotRestoreRequest, db: Session = Depends(get_db)):
+    restored: list[str] = []
+    for fid, fdata in payload.factories.items():
+        spec = FACTORIES_BY_ID.get(fid)
+        if spec and spec.import_snapshot_fn:
+            spec.import_snapshot_fn(db, fdata)
+            restored.append(fid)
+    return {"status": "ok", "restored_factories": restored}
+
+
+@router.post("/suite/progress/reset")
+def reset_suite_progress(
+    factory_id: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    targets = [FACTORIES_BY_ID[factory_id]] if factory_id and factory_id in FACTORIES_BY_ID else ACTIVE_FACTORIES
+    if factory_id and factory_id not in FACTORIES_BY_ID:
+        raise HTTPException(status_code=404, detail=f"Unknown factory '{factory_id}'")
+    for spec in targets:
+        if spec.reset_progress_fn:
+            spec.reset_progress_fn(db)
+    return {"status": "ok", "reset_factories": [s.id for s in targets]}
+
+
+@router.get("/suite/factories/{factory_id}/playbook")
+def get_factory_playbook(factory_id: str):
+    spec = FACTORIES_BY_ID.get(factory_id)
+    if not spec or not spec.render_playbook_fn:
+        raise HTTPException(status_code=404, detail=f"No playbook available for '{factory_id}'")
+    return HTMLResponse(content=spec.render_playbook_fn())
+
+
+@router.get("/suite/portable")
+def download_portable_html(
+    app_id: Optional[str] = Query(default="suite"),
+    db: Session = Depends(get_db),
+):
+    """Serve standalone single-file HTML bundle with live SQLite state baked in."""
+    if app_id not in {None, "", "suite"} and app_id not in FACTORIES_BY_ID:
+        raise HTTPException(status_code=404, detail=f"Unknown portable target '{app_id}'")
+    path, filename = resolve_portable_html_path(app_id)
+    if not path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail=f"Portable bundle '{filename}' not built yet. Run build-shareables.ps1 first.",
+        )
+    raw_html = path.read_text(encoding="utf-8")
+    live_seed = build_live_portable_seed(db, app_id)
+    injected_html = inject_live_seed_into_html(raw_html, live_seed)
+    return HTMLResponse(
+        content=injected_html,
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+def _serialize_card(card: SrsCard, now: Optional[datetime] = None) -> dict[str, Any]:
+    now_utc = now or datetime.now(timezone.utc)
+    due_at = card.due_at
+    if due_at and due_at.tzinfo is None:
+        due_at = due_at.replace(tzinfo=timezone.utc)
+    is_due = due_at <= now_utc if due_at else True
+    return {
+        "id": card.id,
+        "factory_id": card.factory_id,
+        "unit_id": card.unit_id,
+        "topic": card.topic,
+        "difficulty": card.difficulty,
+        "card_type": card.card_type,
+        "front": card.front,
+        "back": card.back,
+        "hint": card.hint,
+        "formula_or_smiles": card.formula_or_smiles,
+        "ease_factor": card.ease_factor,
+        "interval_days": card.interval_days,
+        "repetitions": card.repetitions,
+        "lapses": card.lapses,
+        "state": card.state,
+        "is_due": is_due,
+        "due_at": due_at.isoformat() if due_at else None,
+        "last_reviewed_at": card.last_reviewed_at.isoformat() if card.last_reviewed_at else None,
+        "next_intervals": preview_next_intervals(card, now_utc),
+    }
+
+
+@router.get("/srs/cards")
+def list_srs_cards(
+    factory_id: Optional[str] = Query(default=None),
+    unit_id: Optional[str] = Query(default=None),
+    due_only: bool = Query(default=False),
+    db: Session = Depends(get_db),
+):
+    stmt = select(SrsCard).order_by(SrsCard.due_at.asc(), SrsCard.id.asc())
+    if factory_id:
+        stmt = stmt.where(SrsCard.factory_id == factory_id)
+    if unit_id:
+        stmt = stmt.where(SrsCard.unit_id == unit_id)
+    now_utc = datetime.now(timezone.utc)
+    cards = [_serialize_card(c, now_utc) for c in db.scalars(stmt).all()]
+    if due_only:
+        cards = [c for c in cards if c["is_due"]]
+    return {
+        "cards": cards,
+        "summary": get_due_summary(db, factory_id=factory_id, now=now_utc),
+    }
+
+
+@router.post("/srs/cards")
+def create_srs_card(payload: SrsCardCreateRequest, db: Session = Depends(get_db)):
+    card_id = f"{payload.factory_id}-custom-{uuid.uuid4().hex[:8]}"
+    card = SrsCard(
+        id=card_id,
+        factory_id=payload.factory_id,
+        unit_id=payload.unit_id,
+        topic=payload.topic,
+        difficulty=payload.difficulty,
+        card_type=payload.card_type,
+        front=payload.front.strip(),
+        back=payload.back.strip(),
+        hint=payload.hint.strip(),
+        formula_or_smiles=payload.formula_or_smiles.strip(),
+    )
+    db.add(card)
+    db.commit()
+    db.refresh(card)
+    return _serialize_card(card)
+
+
+@router.post("/srs/cards/{card_id}/review")
+def review_srs_card(card_id: str, payload: SrsReviewRequest, db: Session = Depends(get_db)):
+    card = db.get(SrsCard, card_id)
+    if not card:
+        raise HTTPException(status_code=404, detail=f"Card '{card_id}' not found")
+    updated = apply_sm2_review(db, card, payload.rating)
+    return {
+        "card": _serialize_card(updated),
+        "summary": get_due_summary(db, factory_id=updated.factory_id),
+    }
+
+
+@router.get("/srs/summary")
+def read_srs_summary(
+    factory_id: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    return get_due_summary(db, factory_id=factory_id)
+
+
+@router.get("/labs/progress")
+def read_lab_progress(
+    factory_id: str = Query(default="orgo"),
+    db: Session = Depends(get_db),
+):
+    rows = db.scalars(select(LabProgress).where(LabProgress.factory_id == factory_id)).all()
+    return {
+        "factory_id": factory_id,
+        "completed_steps": {r.step_id: bool(r.completed) for r in rows},
+    }
+
+
+@router.post("/labs/progress")
+def update_lab_progress(payload: LabProgressToggleRequest, db: Session = Depends(get_db)):
+    row = db.get(LabProgress, payload.step_id)
+    if row:
+        row.completed = payload.completed
+        row.completed_at = datetime.now(timezone.utc)
+    else:
+        row = LabProgress(
+            step_id=payload.step_id,
+            factory_id=payload.factory_id,
+            lab_id=payload.lab_id,
+            completed=payload.completed,
+        )
+        db.add(row)
+    db.commit()
+    rows = db.scalars(select(LabProgress).where(LabProgress.factory_id == payload.factory_id)).all()
+    return {
+        "factory_id": payload.factory_id,
+        "completed_steps": {r.step_id: bool(r.completed) for r in rows},
+    }
+
+
+@router.get("/settings/ai")
+def read_ai_settings(db: Session = Depends(get_db)):
+    return get_ai_config(db, include_secret=False)
+
+
+@router.put("/settings/ai")
+def write_ai_settings(payload: AiSettingsUpdateRequest, db: Session = Depends(get_db)):
+    return update_ai_config(db, payload.model_dump())
+
+
+@router.get("/settings/ai/status")
+def read_ai_status(db: Session = Depends(get_db)):
+    return probe_ai_status(db)
+
+
+@router.get("/ai/tutor/history")
+def read_tutor_history(
+    factory_id: str = Query(default="orgo"),
+    context_key: str = Query(default="general"),
+    db: Session = Depends(get_db),
+):
+    msgs = db.scalars(
+        select(TutorMessage)
+        .where(TutorMessage.factory_id == factory_id)
+        .where(TutorMessage.context_key == context_key)
+        .order_by(TutorMessage.id.asc())
+        .limit(40)
+    ).all()
+    return {
+        "messages": [
+            {
+                "id": m.id,
+                "role": m.role,
+                "content": m.content,
+                "model_used": m.model_used,
+                "created_at": m.created_at.isoformat() if m.created_at else None,
+            }
+            for m in msgs
+        ]
+    }
+
+
+@router.delete("/ai/tutor/history")
+def clear_tutor_history(
+    factory_id: str = Query(default="orgo"),
+    context_key: str = Query(default="general"),
+    db: Session = Depends(get_db),
+):
+    db.execute(
+        delete(TutorMessage)
+        .where(TutorMessage.factory_id == factory_id)
+        .where(TutorMessage.context_key == context_key)
+    )
+    db.commit()
+    return {"status": "cleared"}
+
+
+@router.post("/ai/tutor")
+def ask_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+
+    prior_rows = db.scalars(
+        select(TutorMessage)
+        .where(TutorMessage.factory_id == payload.factory_id)
+        .where(TutorMessage.context_key == payload.context_key)
+        .order_by(TutorMessage.id.desc())
+        .limit(8)
+    ).all()
+    history = [{"role": m.role, "content": m.content} for m in reversed(prior_rows)]
+
+    reply, model_used = socratic_tutor_reply(
+        db=db,
+        factory_name=factory_name,
+        topic=payload.topic,
+        context_text=payload.context_text,
+        user_message=payload.message,
+        history=history,
+        reveal_answer=payload.reveal_answer,
+    )
+
+    user_row = TutorMessage(
+        factory_id=payload.factory_id,
+        context_key=payload.context_key,
+        role="user",
+        content=payload.message,
+        model_used="",
+    )
+    assistant_row = TutorMessage(
+        factory_id=payload.factory_id,
+        context_key=payload.context_key,
+        role="assistant",
+        content=reply,
+        model_used=model_used,
+    )
+    db.add(user_row)
+    db.add(assistant_row)
+    db.commit()
+    return {
+        "reply": reply,
+        "model_used": model_used,
+    }
+
+
+@router.post("/ai/grade-answer")
+def grade_learner_answer(payload: GradeAnswerRequest, db: Session = Depends(get_db)):
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+    result = grade_open_answer(
+        db=db,
+        factory_name=factory_name,
+        prompt=payload.prompt,
+        rubric_criteria=payload.rubric_criteria,
+        model_answer=payload.model_answer,
+        user_answer=payload.user_answer,
+    )
+    db.add(
+        DrillAttempt(
+            factory_id=payload.factory_id,
+            drill_type="rubric",
+            topic=payload.topic,
+            prompt=payload.prompt,
+            user_answer=payload.user_answer,
+            score=float(result.get("score", 0.0)),
+            feedback_json=json.dumps(result),
+        )
+    )
+    db.commit()
+    return result
+
+
+@router.post("/ai/generate-drill")
+def create_ai_drill(payload: GenerateDrillRequest, db: Session = Depends(get_db)):
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+    return generate_custom_drill(
+        db=db,
+        factory_name=factory_name,
+        unit_title=payload.unit_title,
+        topic=payload.topic,
+        difficulty=payload.difficulty,
+    )
+
+
+@router.post("/ai/explain")
+def explain_selected_concept(payload: ExplainConceptRequest, db: Session = Depends(get_db)):
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+    explanation, model_used = explain_concept_briefly(
+        db=db,
+        factory_name=factory_name,
+        term=payload.term,
+        context_text=payload.context_text,
+    )
+    return {
+        "term": payload.term,
+        "explanation": explanation,
+        "model_used": model_used,
+    }
+
+
+def _serialize_codex_note(row: CodexNote) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "factory_id": row.factory_id,
+        "chapter_id": row.chapter_id,
+        "source_type": row.source_type,
+        "lens": row.lens,
+        "heading": row.heading,
+        "body": row.body,
+        "callout_kind": row.callout_kind,
+        "callout_title": row.callout_title,
+        "callout_body": row.callout_body,
+        "model_used": row.model_used,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+    }
+
+
+@router.get("/codex/notes")
+def list_codex_notes(
+    factory_id: str = Query(...),
+    chapter_id: str = Query(...),
+    db: Session = Depends(get_db),
+):
+    rows = db.scalars(
+        select(CodexNote)
+        .where(CodexNote.factory_id == factory_id)
+        .where(CodexNote.chapter_id == chapter_id)
+        .order_by(CodexNote.id.asc())
+    ).all()
+    return {"notes": [_serialize_codex_note(r) for r in rows]}
+
+
+@router.post("/codex/notes/generate")
+def create_codex_deep_dive(payload: CodexDeepDiveRequest, db: Session = Depends(get_db)):
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+    res = generate_codex_deep_dive(
+        db=db,
+        factory_name=factory_name,
+        chapter_title=payload.chapter_title,
+        chapter_context=payload.chapter_context,
+        lens=payload.lens,
+        custom_prompt=payload.custom_prompt,
+    )
+    row = CodexNote(
+        factory_id=payload.factory_id,
+        chapter_id=payload.chapter_id,
+        source_type="deep_dive",
+        lens=payload.lens,
+        heading=res["heading"],
+        body=res["body"],
+        callout_kind=res.get("callout_kind", ""),
+        callout_title=res.get("callout_title", ""),
+        callout_body=res.get("callout_body", ""),
+        model_used=res.get("model_used", ""),
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _serialize_codex_note(row)
+
+
+@router.post("/codex/notes/distill")
+def create_codex_material_note(payload: CodexDistillRequest, db: Session = Depends(get_db)):
+    cleaned = payload.source_text.strip()
+    if not cleaned:
+        raise HTTPException(status_code=400, detail="Source material cannot be empty")
+    if payload.save_raw:
+        row = CodexNote(
+            factory_id=payload.factory_id,
+            chapter_id=payload.chapter_id,
+            source_type="manual",
+            lens="raw",
+            heading=(payload.custom_heading.strip() or f"Personal Notes: {payload.chapter_title}")[:180],
+            body=cleaned[:12000],
+            callout_kind="",
+            callout_title="",
+            callout_body="",
+            model_used="user-notes",
+        )
+    else:
+        spec = FACTORIES_BY_ID.get(payload.factory_id)
+        factory_name = spec.name if spec else payload.factory_id
+        res = distill_codex_material(
+            db=db,
+            factory_name=factory_name,
+            chapter_title=payload.chapter_title,
+            source_text=cleaned,
+            custom_heading=payload.custom_heading,
+        )
+        row = CodexNote(
+            factory_id=payload.factory_id,
+            chapter_id=payload.chapter_id,
+            source_type="material",
+            lens="distilled",
+            heading=res["heading"],
+            body=res["body"],
+            callout_kind=res.get("callout_kind", ""),
+            callout_title=res.get("callout_title", ""),
+            callout_body=res.get("callout_body", ""),
+            model_used=res.get("model_used", ""),
+        )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _serialize_codex_note(row)
+
+
+@router.delete("/codex/notes/{note_id}")
+def remove_codex_note(note_id: int, db: Session = Depends(get_db)):
+    row = db.get(CodexNote, note_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Codex note not found")
+    db.delete(row)
+    db.commit()
+    return {"ok": True, "deleted_id": note_id}
+
+
+@router.get("/drills/history")
+def read_drills_history(
+    factory_id: str = Query(default="orgo"),
+    limit: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    rows = db.scalars(
+        select(DrillAttempt)
+        .where(DrillAttempt.factory_id == factory_id)
+        .order_by(DrillAttempt.created_at.desc(), DrillAttempt.id.desc())
+        .limit(limit)
+    ).all()
+    return {
+        "attempts": [
+            {
+                "id": r.id,
+                "drill_type": r.drill_type,
+                "topic": r.topic,
+                "prompt": r.prompt,
+                "user_answer": r.user_answer,
+                "score": r.score,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ]
+    }
+
+
+class ServerActionRequest(BaseModel):
+    action: str
+
+
+@router.get("/server/status")
+def server_status_endpoint(request: Request):
+    port = request.url.port or 8050
+    return get_server_status(port=int(port))
+
+
+@router.get("/server/logs")
+def server_logs_endpoint(lines: int = Query(default=80, ge=10, le=300)):
+    return read_server_logs(tail_lines=lines)
+
+
+@router.post("/server/action")
+def server_action_endpoint(payload: ServerActionRequest, request: Request):
+    port = request.url.port or 8050
+    try:
+        return trigger_server_action(payload.action, port=int(port))
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class MathAnalyzeRequest(BaseModel):
+    formula: str = Field(min_length=1, max_length=MAX_FORMULA_LEN)
+    values: dict[str, float] = Field(default_factory=dict)
+    solve_for: Optional[str] = None
+
+
+@router.post("/math/analyze")
+def analyze_math_endpoint(payload: MathAnalyzeRequest):
+    try:
+        return analyze_formula(payload.formula, values=payload.values, solve_for=payload.solve_for)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class MathNarrateRequest(BaseModel):
+    formula: str = Field(min_length=1, max_length=MAX_FORMULA_LEN)
+    factory_id: str = ""
+    values: dict[str, float] = Field(default_factory=dict)
+    solve_for: Optional[str] = None
+    prefer_local: bool = True
+
+
+@router.post("/math/narrate")
+def narrate_math_endpoint(payload: MathNarrateRequest, db: Session = Depends(get_db)):
+    try:
+        analysis = analyze_formula(payload.formula, values=payload.values, solve_for=payload.solve_for)
+        return narrate_formula_steps(
+            db,
+            formula=payload.formula.strip(),
+            analysis=analysis,
+            factory_id=payload.factory_id,
+            prefer_local=payload.prefer_local,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc

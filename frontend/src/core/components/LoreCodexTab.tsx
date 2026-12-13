@@ -1,0 +1,987 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Compass,
+  FileText,
+  FlaskConical,
+  GraduationCap,
+  Layers,
+  Lightbulb,
+  Loader2,
+  MessageSquareQuote,
+  Play,
+  PlusCircle,
+  Search,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { cogworksApi } from "../api";
+import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
+import { getDiscoveries, recordDiscovery } from "../loreCuriosity";
+import { useNavigation } from "../navigation";
+import type { CodexNoteItem } from "../types";
+import { ConceptText } from "./ConceptPopover";
+import { RichTutorText } from "./RichTutorText";
+
+const lastChapterByFactory = new Map<string, { chapterId: string; initialUnit?: string }>();
+
+export function selectPendingCodexChapter(factoryId: string, chapterId: string): void {
+  lastChapterByFactory.set(factoryId, { chapterId });
+  window.dispatchEvent(
+    new CustomEvent("cogworks:codex-select", { detail: { factoryId, chapterId } })
+  );
+}
+
+export interface CodexActionLink<TAction = Record<string, any>> {
+  label: string;
+  description: string;
+  kind: "demo" | "sandbox" | "lab" | "atlas" | "refresh";
+  demoId?: string;
+  action?: TAction;
+}
+
+export interface CodexCallout {
+  kind: "analogy" | "rule" | "myth";
+  title: string;
+  body: string;
+}
+
+export interface CodexSection<TAction = Record<string, any>> {
+  id: string;
+  heading: string;
+  body: string;
+  callout?: CodexCallout;
+  links?: CodexActionLink<TAction>[];
+}
+
+export interface CodexPrerequisite {
+  title: string;
+  role: "helpful" | "recommended" | "future";
+  factoryId?: string;
+  why: string;
+}
+
+export interface CodexChapter<TAction = Record<string, any>> {
+  id: string;
+  unitId: string;
+  chapterNum: number;
+  code: string;
+  title: string;
+  subtitle: string;
+  accent: string;
+  readMinutes: number;
+  hook: string;
+  keyTakeaway: string;
+  labId?: string;
+  labTitle?: string;
+  featuredDemoId?: string;
+  featuredDemoLabel?: string;
+  prerequisites?: CodexPrerequisite[];
+  sections: CodexSection<TAction>[];
+}
+
+function linkIcon(kind: CodexActionLink["kind"]) {
+  if (kind === "demo") return <Play className="h-3.5 w-3.5" />;
+  if (kind === "lab") return <Sparkles className="h-3.5 w-3.5" />;
+  if (kind === "atlas") return <BookOpen className="h-3.5 w-3.5" />;
+  if (kind === "refresh") return <Layers className="h-3.5 w-3.5" />;
+  return <FlaskConical className="h-3.5 w-3.5" />;
+}
+
+function linkTypeLabel(kind: CodexActionLink["kind"]) {
+  if (kind === "demo") return "Animated Show Me";
+  if (kind === "lab") return "Guided Lab";
+  if (kind === "atlas") return "Reference Atlas";
+  if (kind === "refresh") return "Quick Refresh";
+  return "Live Sandbox";
+}
+
+export function LoreCodexTab<TAction = Record<string, any>>({
+  factoryId,
+  factoryName,
+  factoryAccent,
+  chapters,
+  initialUnitId,
+  onNavigate,
+  onStartDemo,
+  onAskTutor,
+}: {
+  factoryId: string;
+  factoryName: string;
+  factoryAccent: string;
+  chapters: CodexChapter<TAction>[];
+  initialUnitId?: string;
+  onNavigate: (action: TAction) => void;
+  onStartDemo: (demoId: string) => void;
+  onAskTutor: (topic: string, prompt: string, contextText: string) => void;
+}) {
+  const { launchFactory } = useNavigation();
+
+  const allChapters = useMemo(() => {
+    const intro = CODEX_INTRO_CHAPTERS[factoryId];
+    return intro && !chapters.some((c) => c.chapterNum === 0) ? [intro, ...chapters] : chapters;
+  }, [factoryId, chapters]);
+
+  const [activeId, setActiveId] = useState<string>(() => {
+    const saved = lastChapterByFactory.get(factoryId);
+    if (initialUnitId && saved?.initialUnit === initialUnitId && allChapters.some((c) => c.id === saved.chapterId)) {
+      return saved.chapterId;
+    }
+    if (initialUnitId) {
+      const hit = allChapters.find((c) => c.unitId === initialUnitId);
+      if (hit) return hit.id;
+    }
+    if (!initialUnitId && saved && allChapters.some((c) => c.id === saved.chapterId)) {
+      return saved.chapterId;
+    }
+    return allChapters[0]?.id || "";
+  });
+  const [search, setSearch] = useState("");
+  const [readIds, setReadIds] = useState<Set<string>>(() => {
+    const set = new Set<string>();
+    for (const d of getDiscoveries()) {
+      if (d.factoryId === factoryId && d.id.startsWith(`codex-${factoryId}-`)) {
+        set.add(d.id.replace(`codex-${factoryId}-`, ""));
+      }
+    }
+    return set;
+  });
+
+  const readerTopRef = useRef<HTMLDivElement | null>(null);
+  const prevInitialUnitRef = useRef<string | undefined>(initialUnitId);
+
+  const [notes, setNotes] = useState<CodexNoteItem[]>([]);
+  const [growOpen, setGrowOpen] = useState(false);
+  const [growMode, setGrowMode] = useState<"deep_dive" | "material">("deep_dive");
+  const [selectedLens, setSelectedLens] = useState("worked_example");
+  const [customDeepPrompt, setCustomDeepPrompt] = useState("");
+  const [materialHeading, setMaterialHeading] = useState("");
+  const [materialText, setMaterialText] = useState("");
+  const [growBusy, setGrowBusy] = useState(false);
+  const [growError, setGrowError] = useState("");
+  const materialFileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!initialUnitId || prevInitialUnitRef.current === initialUnitId) return;
+    prevInitialUnitRef.current = initialUnitId;
+    const hit = allChapters.find((c) => c.unitId === initialUnitId);
+    if (hit) setActiveId(hit.id);
+  }, [initialUnitId, allChapters]);
+
+  useEffect(() => {
+    if (activeId) {
+      lastChapterByFactory.set(factoryId, { chapterId: activeId, initialUnit: initialUnitId });
+    }
+  }, [factoryId, activeId, initialUnitId]);
+
+  useEffect(() => {
+    const onSelect = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ factoryId?: string; chapterId?: string }>).detail;
+      if (detail?.factoryId === factoryId && detail.chapterId && allChapters.some((c) => c.id === detail.chapterId)) {
+        setActiveId(detail.chapterId);
+      }
+    };
+    window.addEventListener("cogworks:codex-select", onSelect);
+    return () => window.removeEventListener("cogworks:codex-select", onSelect);
+  }, [factoryId, allChapters]);
+
+  const filteredChapters = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return allChapters;
+    return allChapters.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        c.subtitle.toLowerCase().includes(q) ||
+        c.hook.toLowerCase().includes(q) ||
+        c.sections.some(
+          (s) => s.heading.toLowerCase().includes(q) || s.body.toLowerCase().includes(q)
+        )
+    );
+  }, [allChapters, search]);
+
+  const activeChapter =
+    allChapters.find((c) => c.id === activeId) || filteredChapters[0] || allChapters[0];
+
+  const activeIdx = allChapters.findIndex((c) => c.id === activeChapter?.id);
+  const prevChapter = activeIdx > 0 ? allChapters[activeIdx - 1] : undefined;
+  const nextChapter =
+    activeIdx >= 0 && activeIdx < allChapters.length - 1 ? allChapters[activeIdx + 1] : undefined;
+
+  useEffect(() => {
+    if (!activeChapter) return;
+    recordDiscovery({
+      id: `codex-${factoryId}-${activeChapter.id}`,
+      factoryId,
+      factoryName,
+      title: `Codex Ch. ${activeChapter.chapterNum}: ${activeChapter.title}`,
+      detail: activeChapter.hook,
+      accent: activeChapter.accent || factoryAccent,
+      tab: "codex",
+    });
+    setReadIds((prev) => {
+      if (prev.has(activeChapter.id)) return prev;
+      const next = new Set(prev);
+      next.add(activeChapter.id);
+      return next;
+    });
+  }, [activeChapter, factoryAccent, factoryId, factoryName]);
+
+  const selectChapter = (chapterId: string) => {
+    setActiveId(chapterId);
+    readerTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleLinkClick = (link: CodexActionLink<TAction>) => {
+    if (link.kind === "demo" && link.demoId) {
+      onStartDemo(link.demoId);
+      return;
+    }
+    if (link.action) {
+      onNavigate(link.action);
+    }
+  };
+
+  useEffect(() => {
+    if (!activeChapter) return;
+    let cancelled = false;
+    cogworksApi
+      .listCodexNotes(factoryId, activeChapter.id)
+      .then((res) => {
+        if (!cancelled) setNotes(res);
+      })
+      .catch(() => {
+        if (!cancelled) setNotes([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [factoryId, activeChapter?.id]);
+
+  const handleGenerateDeepDive = async () => {
+    if (!activeChapter || growBusy) return;
+    setGrowBusy(true);
+    setGrowError("");
+    try {
+      const ctx = `${activeChapter.hook}\n${activeChapter.keyTakeaway}\n${activeChapter.sections
+        .map((s) => `${s.heading}: ${s.body}`)
+        .join("\n")}`.slice(0, 1400);
+      const created = await cogworksApi.generateCodexDeepDive({
+        factory_id: factoryId,
+        chapter_id: activeChapter.id,
+        chapter_title: activeChapter.title,
+        chapter_context: ctx,
+        lens: selectedLens,
+        custom_prompt: customDeepPrompt.trim(),
+      });
+      setNotes((prev) => [...prev, created]);
+      setCustomDeepPrompt("");
+    } catch (err) {
+      setGrowError((err as Error).message);
+    } finally {
+      setGrowBusy(false);
+    }
+  };
+
+  const handleSaveMaterial = async (saveRaw: boolean) => {
+    if (!activeChapter || growBusy) return;
+    if (!materialText.trim()) {
+      setGrowError("Paste study notes, an article excerpt, or a transcript first.");
+      return;
+    }
+    setGrowBusy(true);
+    setGrowError("");
+    try {
+      const created = await cogworksApi.distillCodexMaterial({
+        factory_id: factoryId,
+        chapter_id: activeChapter.id,
+        chapter_title: activeChapter.title,
+        source_text: materialText,
+        custom_heading: materialHeading.trim(),
+        save_raw: saveRaw,
+      });
+      setNotes((prev) => [...prev, created]);
+      setMaterialHeading("");
+      setMaterialText("");
+    } catch (err) {
+      setGrowError((err as Error).message);
+    } finally {
+      setGrowBusy(false);
+    }
+  };
+
+  const handleDeleteNote = async (noteId: number) => {
+    try {
+      await cogworksApi.deleteCodexNote(noteId);
+      setNotes((prev) => prev.filter((n) => n.id !== noteId));
+    } catch (err) {
+      setGrowError((err as Error).message);
+    }
+  };
+
+  const handleMaterialFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      setMaterialText((prev) => (prev ? `${prev}\n\n${text}` : text).slice(0, 12000));
+      if (!materialHeading.trim()) {
+        setMaterialHeading(file.name.replace(/\.[^.]+$/, ""));
+      }
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  if (!activeChapter) {
+    return (
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-10 text-center text-sm text-slate-400">
+        No Codex chapters available yet.
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Left Rail: Living Table of Contents */}
+      <aside className="space-y-3 lg:col-span-4 xl:col-span-3">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider" style={{ color: factoryAccent }}>
+            <BookOpen className="h-4 w-4" />
+            <span>Codex · Living Textbook</span>
+          </div>
+          <p className="mt-1 text-xs text-slate-400">
+            Story-first chapters linked straight to live toys, guided labs &amp; animated walkthroughs.
+          </p>
+          <div className="relative mt-3">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Filter chapters or concepts..."
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {filteredChapters.map((c) => {
+            const selected = c.id === activeChapter.id;
+            const visited = readIds.has(c.id);
+            return (
+              <button
+                key={c.id}
+                onClick={() => selectChapter(c.id)}
+                className={`w-full rounded-2xl border p-3.5 text-left transition ${
+                  selected
+                    ? "bg-slate-900 shadow-md"
+                    : "border-slate-800 bg-slate-900/65 hover:border-slate-700"
+                }`}
+                style={selected ? { borderColor: `${c.accent}88` } : undefined}
+              >
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-bold uppercase tracking-wider" style={{ color: c.accent }}>
+                    {c.chapterNum === 0 ? "Ch. 0 · Start Here" : `Ch. ${c.chapterNum}`}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {visited && (
+                      <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        ✨ Read
+                      </span>
+                    )}
+                    <span className="text-slate-500">~{c.readMinutes}m read</span>
+                  </div>
+                </div>
+                <div className="mt-1 text-sm font-bold text-white">{c.title}</div>
+                <div className="mt-0.5 text-[11px] text-slate-400">{c.subtitle}</div>
+              </button>
+            );
+          })}
+          {filteredChapters.length === 0 && (
+            <div className="rounded-xl border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
+              No chapters match &ldquo;{search}&rdquo;.
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* Right Column: Chapter Reader */}
+      <article ref={readerTopRef} data-concept-region className="space-y-5 lg:col-span-8 xl:col-span-9">
+        {/* Chapter Hero */}
+        <div
+          className="rounded-2xl border bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6"
+          style={{ borderColor: `${activeChapter.accent}44` }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+              style={{
+                borderColor: `${activeChapter.accent}55`,
+                backgroundColor: `${activeChapter.accent}18`,
+                color: activeChapter.accent,
+              }}
+            >
+              {activeChapter.code}
+            </span>
+            <span className="text-xs text-slate-400">~{activeChapter.readMinutes} min read</span>
+          </div>
+
+          <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-white">
+            {activeChapter.title}
+          </h2>
+          <div className="mt-0.5 text-sm text-slate-400">{activeChapter.subtitle}</div>
+
+          <div
+            className="mt-4 rounded-xl border px-4 py-3 text-xs leading-relaxed text-slate-200"
+            style={{
+              borderColor: `${activeChapter.accent}35`,
+              backgroundColor: `${activeChapter.accent}10`,
+            }}
+          >
+            <span className="font-bold uppercase tracking-wider" style={{ color: activeChapter.accent }}>
+              Why It&apos;s Cool:{" "}
+            </span>
+            <ConceptText
+              text={activeChapter.hook}
+              factoryId={factoryId}
+              onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {activeChapter.featuredDemoId && (
+              <button
+                onClick={() => onStartDemo(activeChapter.featuredDemoId!)}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:brightness-110"
+                style={{ backgroundColor: activeChapter.accent }}
+              >
+                <Play className="h-3.5 w-3.5" />
+                {activeChapter.featuredDemoLabel || "Watch Animated Show Me"}
+              </button>
+            )}
+            {activeChapter.labId && (
+              <button
+                onClick={() =>
+                  onNavigate({ tab: "labs", labId: activeChapter.labId } as unknown as TAction)
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+              >
+                <Sparkles className="h-3.5 w-3.5" style={{ color: activeChapter.accent }} />
+                {activeChapter.labTitle || "Open Guided Lab"}
+              </button>
+            )}
+            {activeChapter.chapterNum === 0 && nextChapter && (
+              <button
+                onClick={() => selectChapter(nextChapter.id)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+              >
+                <Compass className="h-3.5 w-3.5" />
+                Start Ch. {nextChapter.chapterNum} →
+              </button>
+            )}
+            <button
+              onClick={() =>
+                onNavigate(
+                  (activeChapter.chapterNum === 0
+                    ? { tab: factoryId === "cissp" ? "recall" : "drills" }
+                    : { tab: factoryId === "cissp" ? "recall" : "drills", unitId: activeChapter.unitId }) as unknown as TAction
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            >
+              <Layers className="h-3.5 w-3.5 text-indigo-300" />
+              Quick Refresh
+            </button>
+            {factoryId !== "feynman" && (
+              <button
+                type="button"
+                data-codex-teachback-btn="true"
+                onClick={() => {
+                  const payload = {
+                    concept_title: activeChapter.title,
+                    source_factory_id: factoryId,
+                  };
+                  try {
+                    window.sessionStorage.setItem("cogworks_pending_feynman_topic_v1", JSON.stringify(payload));
+                  } catch {
+                    // ignore storage errors
+                  }
+                  window.dispatchEvent(new CustomEvent("cogworks:feynman-load", { detail: payload }));
+                  launchFactory("feynman", false, "teach");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20"
+              >
+                <MessageSquareQuote className="h-3.5 w-3.5" />
+                Teach Back
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Helpful Foundations & AI University Map (Ch. 0) */}
+        {activeChapter.prerequisites && activeChapter.prerequisites.length > 0 && (
+          <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/20 p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
+                <GraduationCap className="h-4 w-4" />
+                <span>Before You Begin · Helpful Foundations</span>
+              </div>
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-200">
+                Zero Grades · Pure Curiosity &amp; Self-Paced Learning
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+              {activeChapter.prerequisites.map((p) => (
+                <div
+                  key={p.title}
+                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/80 p-3 space-y-2"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                          p.factoryId
+                            ? "border-sky-500/40 bg-sky-500/15 text-sky-200"
+                            : p.role === "future"
+                            ? "border-purple-500/40 bg-purple-500/15 text-purple-200"
+                            : "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                        }`}
+                      >
+                        {p.factoryId
+                          ? "In CogWorks Now"
+                          : p.role === "future"
+                          ? "Future AI University Subject"
+                          : "Open Access · Day 1"}
+                      </span>
+                    </div>
+                    <div className="text-xs font-bold text-white">{p.title}</div>
+                    <p className="text-[11px] leading-snug text-slate-300">{p.why}</p>
+                  </div>
+                  {p.factoryId && (
+                    <button
+                      onClick={() => launchFactory(p.factoryId!)}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25"
+                    >
+                      <span>Explore in CogWorks</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Chapter Sections */}
+        <div className="space-y-4">
+          {activeChapter.sections.map((section, sIdx) => (
+            <section
+              key={section.id}
+              className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-4"
+            >
+              <div className="flex items-center gap-2.5 border-b border-slate-800/80 pb-2.5">
+                <span
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-xs font-bold"
+                  style={{
+                    borderColor: `${activeChapter.accent}55`,
+                    backgroundColor: `${activeChapter.accent}18`,
+                    color: activeChapter.accent,
+                  }}
+                >
+                  {sIdx + 1}
+                </span>
+                <h3 className="text-base font-bold text-white">{section.heading}</h3>
+              </div>
+
+              <div className="max-w-[82ch]">
+                <RichTutorText
+                  content={section.body}
+                  conceptFactoryId={factoryId}
+                  onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                />
+              </div>
+
+              {section.callout && (
+                <div
+                  className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+                    section.callout.kind === "analogy"
+                      ? "border-amber-500/35 bg-amber-500/10 text-amber-100"
+                      : section.callout.kind === "myth"
+                      ? "border-rose-500/35 bg-rose-500/10 text-rose-100"
+                      : "border-emerald-500/35 bg-emerald-500/10 text-emerald-100"
+                  }`}
+                >
+                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
+                    <Lightbulb className="h-3.5 w-3.5" />
+                    <span>
+                      {section.callout.kind === "analogy"
+                        ? `Everyday Analogy · ${section.callout.title}`
+                        : section.callout.kind === "myth"
+                        ? `Myth Buster · ${section.callout.title}`
+                        : `Key Rule · ${section.callout.title}`}
+                    </span>
+                  </div>
+                  <RichTutorText
+                    content={section.callout.body}
+                    conceptFactoryId={factoryId}
+                    onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                  />
+                </div>
+              )}
+
+              {section.links && section.links.length > 0 && (
+                <div className="pt-1">
+                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Try It Live From This Section
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {section.links.map((lnk) => (
+                      <button
+                        key={`${section.id}-${lnk.label}`}
+                        onClick={() => handleLinkClick(lnk)}
+                        className="group flex items-start justify-between gap-3 rounded-xl border border-slate-700/80 bg-slate-950/85 p-3 text-left transition hover:border-slate-500 hover:bg-slate-900"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <div
+                            className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border"
+                            style={{
+                              borderColor: `${activeChapter.accent}55`,
+                              backgroundColor: `${activeChapter.accent}18`,
+                              color: activeChapter.accent,
+                            }}
+                          >
+                            {linkIcon(lnk.kind)}
+                          </div>
+                          <div>
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                              {linkTypeLabel(lnk.kind)}
+                            </div>
+                            <div className="text-xs font-bold text-white group-hover:underline">
+                              {lnk.label}
+                            </div>
+                            <div className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                              {lnk.description}
+                            </div>
+                          </div>
+                        </div>
+                        <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-white" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          ))}
+
+          {/* Saved Deep Dives & Custom Material Notes */}
+          {notes.map((note, nIdx) => (
+            <section
+              key={note.id}
+              className="rounded-2xl border border-sky-500/30 bg-slate-900/80 p-5 space-y-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-sky-500/45 bg-sky-500/15 text-xs font-bold text-sky-300"
+                  >
+                    {activeChapter.sections.length + nIdx + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-bold text-white">{note.heading}</h3>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                      <span className="font-semibold uppercase tracking-wider text-sky-300">
+                        {note.source_type === "manual"
+                          ? "Personal Note"
+                          : note.source_type === "material"
+                          ? "Distilled Material"
+                          : `AI Deep Dive · ${note.lens.replace(/_/g, " ")}`}
+                      </span>
+                      {note.model_used && <span>· {note.model_used}</span>}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleDeleteNote(note.id)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-400 hover:border-rose-500/50 hover:text-rose-300"
+                  title="Remove saved section"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Remove
+                </button>
+              </div>
+
+              <RichTutorText
+                content={note.body}
+                conceptFactoryId={factoryId}
+                onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+              />
+
+              {note.callout_body && (
+                <div
+                  className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+                    note.callout_kind === "analogy"
+                      ? "border-amber-500/35 bg-amber-500/10 text-amber-100"
+                      : note.callout_kind === "myth"
+                      ? "border-rose-500/35 bg-rose-500/10 text-rose-100"
+                      : "border-emerald-500/35 bg-emerald-500/10 text-emerald-100"
+                  }`}
+                >
+                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
+                    <Lightbulb className="h-3.5 w-3.5" />
+                    <span>{note.callout_title || "Key Takeaway"}</span>
+                  </div>
+                  <RichTutorText
+                    content={note.callout_body}
+                    conceptFactoryId={factoryId}
+                    onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                  />
+                </div>
+              )}
+            </section>
+          ))}
+
+          {/* + Grow This Chapter Studio */}
+          <div className="rounded-2xl border border-dashed border-sky-500/35 bg-slate-900/50 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <PlusCircle className="h-4 w-4 text-sky-400" />
+                <div>
+                  <div className="text-xs font-bold text-white">Grow This Chapter (Saved to Your Living Codex)</div>
+                  <div className="text-[11px] text-slate-400">
+                    Generate an AI deep-dive section or paste articles, class notes, or transcripts to distill cleanly.
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  setGrowOpen((v) => !v);
+                  setGrowError("");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+              >
+                <PlusCircle className="h-3.5 w-3.5" />
+                {growOpen ? "Hide Builder" : "+ Grow This Chapter"}
+              </button>
+            </div>
+
+            {growOpen && (
+              <div className="space-y-3 border-t border-slate-800/80 pt-3">
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    onClick={() => { setGrowMode("deep_dive"); setGrowError(""); }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+                      growMode === "deep_dive"
+                        ? "border-sky-500/50 bg-sky-500/20 text-sky-200"
+                        : "border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    AI Deep-Dive Expander
+                  </button>
+                  <button
+                    onClick={() => { setGrowMode("material"); setGrowError(""); }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+                      growMode === "material"
+                        ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-200"
+                        : "border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    Bring Your Own Material
+                  </button>
+                </div>
+
+                {growMode === "deep_dive" ? (
+                  <div className="space-y-3 text-xs">
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        ["worked_example", "Worked Step-by-Step Example"],
+                        ["case_study", "Real-World Case Study"],
+                        ["blueprint", "Code / Architecture Blueprint"],
+                        ["pitfalls", "Common Traps & Edge Cases"],
+                        ["family_analogy", "Everyday Family Analogy"],
+                      ].map(([id, label]) => (
+                        <button
+                          key={id}
+                          onClick={() => setSelectedLens(id)}
+                          className={`rounded-lg border px-2.5 py-1 font-medium transition ${
+                            selectedLens === id
+                              ? "border-sky-400 bg-sky-500/20 text-white"
+                              : "border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="text"
+                      value={customDeepPrompt}
+                      onChange={(e) => setCustomDeepPrompt(e.target.value)}
+                      placeholder="Optional custom focus (e.g. compare Unreal Engine 5 vs Unity, show numeric math trace)..."
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        onClick={handleGenerateDeepDive}
+                        disabled={growBusy}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+                      >
+                        {growBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                        {growBusy ? "Synthesizing..." : "Generate & Save to Chapter"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5 text-xs">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={materialHeading}
+                        onChange={(e) => setMaterialHeading(e.target.value)}
+                        placeholder="Optional section title (auto-generated if blank)..."
+                        className="flex-1 min-w-[200px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => materialFileRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-emerald-500/50"
+                      >
+                        <Upload className="h-3.5 w-3.5 text-emerald-400" />
+                        Load .txt / .md
+                      </button>
+                      <input ref={materialFileRef} type="file" accept=".txt,.md,.markdown" onChange={handleMaterialFile} className="hidden" />
+                    </div>
+                    <textarea
+                      rows={4}
+                      value={materialText}
+                      onChange={(e) => setMaterialText(e.target.value)}
+                      placeholder="Paste an article excerpt, textbook notes, or YouTube transcript here..."
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                    />
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSaveMaterial(true)}
+                        disabled={growBusy}
+                        className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                      >
+                        Save Raw Notes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveMaterial(false)}
+                        disabled={growBusy}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                      >
+                        {growBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                        {growBusy ? "Distilling..." : "Distill With AI & Save"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {growError && (
+                  <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
+                    {growError}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Chapter Takeaway & Family Depth Remix */}
+        <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/25 p-5 space-y-3">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+            One-Paragraph Takeaway
+          </div>
+          <p className="text-sm leading-relaxed text-slate-200">
+            <ConceptText
+              text={activeChapter.keyTakeaway}
+              factoryId={factoryId}
+              onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+            />
+          </p>
+
+          <div className="border-t border-slate-800/80 pt-3">
+            <div className="mb-2 text-[11px] font-semibold text-slate-400">
+              Ask the AI Tutor to remix this chapter for whoever is reading:
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() =>
+                  onAskTutor(
+                    activeChapter.title,
+                    `Explain "${activeChapter.title}" simply as if chatting around the family dinner table—keep jargon minimal and lead with intuition.`,
+                    activeChapter.keyTakeaway
+                  )
+                }
+                className="rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+              >
+                Explain Simply (Dinner Table)
+              </button>
+              <button
+                onClick={() =>
+                  onAskTutor(
+                    activeChapter.title,
+                    `Give me a vivid everyday-life analogy for "${activeChapter.title}" and show how it maps onto the real molecules.`,
+                    activeChapter.keyTakeaway
+                  )
+                }
+                className="rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+              >
+                Give a Real-World Analogy
+              </button>
+              <button
+                onClick={() =>
+                  onAskTutor(
+                    activeChapter.title,
+                    `Go deeper on "${activeChapter.title}": walk me through the orbital, energetic, and mechanistic details rigorously.`,
+                    activeChapter.keyTakeaway
+                  )
+                }
+                className="rounded-xl border border-indigo-500/35 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
+              >
+                Go Deeper (Full Mechanism)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Prev / Next Chapter Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          {prevChapter ? (
+            <button
+              onClick={() => selectChapter(prevChapter.id)}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:border-slate-700 hover:bg-slate-800"
+            >
+              <ArrowLeft className="h-4 w-4 text-slate-400" />
+              <span>
+                Ch. {prevChapter.chapterNum}: {prevChapter.title}
+              </span>
+            </button>
+          ) : (
+            <span />
+          )}
+
+          {nextChapter && (
+            <button
+              onClick={() => selectChapter(nextChapter.id)}
+              className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:brightness-110"
+              style={{ backgroundColor: nextChapter.accent }}
+            >
+              <span>
+                Next · Ch. {nextChapter.chapterNum}: {nextChapter.title}
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </article>
+    </div>
+  );
+}
