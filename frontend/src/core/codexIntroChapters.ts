@@ -1506,4 +1506,29 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  mcat: {
+    id: "mcat-ch-0",
+    unitId: "mcat-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Mission Briefing",
+    title: "Start Here: AAMC 472–528 Strategy & First-Principles Reasoning",
+    subtitle: "Turning Chemistry, Biology, Physics, Logic & Psych Lore Into Timed Exam Points",
+    accent: "#14b8a6",
+    readMinutes: 4,
+    hook: "The MCAT isn't a trivia memorization marathon—90% of missed points happen on dimensional unit slips, Lineweaver-Burk intercept inversions, or out-of-scope CARS distractors.",
+    keyTakeaway: "Use Lore Play Labs to build visual reflexes (Poiseuille r⁴, Peptide pI, Lineweaver-Burk), then drill passage traps and 32 SM-2 cards in MCAT Mastery Studio.",
+    prerequisites: [
+      { title: "Biochemistry & Amino Acids", role: "recommended", factoryId: "biochem", why: "20 side-chain pKa charges & enzyme kinetics anchor BBLS." },
+      { title: "General Chemistry Buffers", role: "recommended", factoryId: "genchem", why: "Henderson-Hasselbalch & ΔG = ΔH − TΔS appear every test." },
+      { title: "Formal Logic & Rhetoric", role: "helpful", factoryId: "logic", why: "Contrapositives & fallacy hunting eliminate tricky CARS traps." },
+    ],
+    sections: [
+      {
+        id: "mcat-0-loop",
+        heading: "1. The Closed-Loop Prep Cycle",
+        body: "- **4-Section Exam & Radar (`472–528`)**: Benchmark CPBS, CARS, BBLS & PSBB and follow your live Lore Prescription Queue.\n- **CARS Highlighter**: Track contrastive authorial turns ('yet', 'however').\n- **Live Cheat Labs**: Verify Peptide pI migration, Poiseuille r⁴ flow, and Lineweaver-Burk slopes interactively.",
+        links: [{ label: "Launch 4-Section Exam Simulator", description: "Calibrate your 472–528 projection now", kind: "lab", action: { tab: "exam" } }],
+      },
+    ],
+  },
 };

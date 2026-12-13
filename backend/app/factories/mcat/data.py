@@ -107,6 +107,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "By Poiseuille's Law, Q ∝ r⁴. With r_new = 1.20 r_old, flow increases by 1.20⁴ = 1.44 × 1.44 ≈ 2.07×.",
         "trap_note": "Trap A/B: Forgetting the fourth-power exponent on radius (using r¹ or cross-sectional area r²).",
         "linked_factory": "physics",
+        "linked_tab": "mechanics-lab",
+        "linked_chapter": "phys-ch-3",
     },
     {
         "id": "mcat-q02",
@@ -120,6 +122,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Henderson-Hasselbalch: pH = pKa + log([A-]/[HA]), so log([HCO3-]/[H2CO3]) = 7.15 − 6.37 = +0.78 -> ratio = 10^0.78 ≈ 6:1.",
         "trap_note": "Trap C: Using arterial pH 7.40 instead of muscle pH 7.15 from the passage.",
         "linked_factory": "genchem",
+        "linked_tab": "titration-lab",
+        "linked_chapter": "gc-ch-6",
     },
     {
         "id": "mcat-q03",
@@ -138,6 +142,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Beer-Lambert A = εcl remains unchanged when c×2 and l×0.5 cancel. Photon energy E = hc/λ is higher at shorter wavelength (540 nm < 576 nm).",
         "trap_note": "Trap C: Confusing shorter wavelength with lower frequency/energy.",
         "linked_factory": "em",
+        "linked_tab": "optics-lab",
+        "linked_chapter": "em-ch5-maxwell",
     },
     {
         "id": "mcat-q04",
@@ -151,6 +157,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "τ = RC = (100 × 10⁶ Ω)(20 × 10⁻¹² F) = 2000 × 10⁻⁶ s = 2.0 ms.",
         "trap_note": "Trap A/D: Prefix slip between mega (10⁶) and pico (10⁻¹²).",
         "linked_factory": "em",
+        "linked_tab": "circuit-lab",
+        "linked_chapter": "em-ch3-circuits",
     },
     {
         "id": "mcat-q05",
@@ -169,6 +177,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Base (NaHCO3 or NaOH) deprotonates carboxylic acids into water-soluble benzoate salts; acid (HCl) protonates basic amines into water-soluble anilinium chloride; neutral naphthalene stays in ether.",
         "trap_note": "Trap A: Reversing acid/base extraction targets (HCl protonates bases, base deprotonates acids).",
         "linked_factory": "orgo",
+        "linked_tab": "reaction-lab",
+        "linked_chapter": "orgo-ch-1",
     },
     {
         "id": "mcat-q06",
@@ -187,6 +197,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "AnOx / RedCat always holds. In a galvanic cell (spontaneous), electrons accumulate at the anode (-), travel through the external wire to the cathode (+), and salt-bridge anions migrate to the anode to balance positive cation buildup.",
         "trap_note": "Trap D: Ions move through the salt bridge; electrons ONLY travel through the external wire.",
         "linked_factory": "genchem",
+        "linked_tab": "titration-lab",
+        "linked_chapter": "gc-ch-5",
     },
     {
         "id": "mcat-q07",
@@ -200,6 +212,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "For myopia, an object at ∞ must form a virtual upright image at the far point (i = -2.0 m). P = 1/f = 1/∞ + 1/(-2.0 m) = -0.50 D (diverging).",
         "trap_note": "Trap D: Using f in meters directly as power without taking 1/f, or swapping lens sign.",
         "linked_factory": "em",
+        "linked_tab": "optics-lab",
+        "linked_chapter": "em-ch6-optics",
     },
     {
         "id": "mcat-q08",
@@ -218,6 +232,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "ΔG = ΔH - TΔS. Both ΔH < 0 and ΔS < 0, so enthalpy drives spontaneity at low T until TΔS outweighs ΔH at T_eq = (-40,000)/(-120) = 333 K.",
         "trap_note": "Trap A: Mixing kJ and J units or reversing the inequality for -ΔS.",
         "linked_factory": "genchem",
+        "linked_tab": "gas-lab",
+        "linked_chapter": "gc-ch-5",
     },
 
     # CARS (8 questions: 3 passage + 5 discretes)
@@ -238,6 +254,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "The passage centers on proxy selection: optimizing for billed healthcare costs rather than physiological illness underestimates risk in underserved groups.",
         "trap_note": "Trap A/C: Extreme or out-of-scope claims nowhere stated in the passage.",
         "linked_factory": "rhetoric",
+        "linked_tab": "argument-lab",
+        "linked_chapter": "rhet-ch-1",
     },
     {
         "id": "mcat-q10",
@@ -256,6 +274,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "'Sleight of hand' critiques how impressive retrospective accuracy distracts from a flawed proxy definition (cost != severity).",
         "trap_note": "Trap C: Over-attributing malicious fraud when the critique is methodological.",
         "linked_factory": "logic",
+        "linked_tab": "causal-lab",
+        "linked_chapter": "log-ch-3",
     },
     {
         "id": "mcat-q11",
@@ -274,6 +294,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Dispatch fees reflect geographic service access rather than true stroke severity—the exact cost-vs-need proxy failure analyzed by the author.",
         "trap_note": "Trap C/D: Positive clinical findings unrelated to proxy label bias.",
         "linked_factory": "logic",
+        "linked_tab": "causal-lab",
+        "linked_chapter": "log-ch-4",
     },
     {
         "id": "mcat-q12",
@@ -292,6 +314,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "'A only if B' means A -> B, whose valid contrapositive is ~B -> ~A. Without a pre-1925 facade (~B), a theater cannot receive the credits (~A).",
         "trap_note": "Trap A: Classic Sufficient-vs-Necessary reversal (assuming B -> A).",
         "linked_factory": "logic",
+        "linked_tab": "truth-lab",
+        "linked_chapter": "log-ch-1",
     },
     {
         "id": "mcat-q13",
@@ -305,6 +329,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "The argument slides illegally between descriptive physical laws ('law of gravity') and prescriptive legal statutes ('tax law').",
         "trap_note": "Trap A: No premise merely restates the conclusion; the error is shifting word meaning.",
         "linked_factory": "logic",
+        "linked_tab": "truth-lab",
+        "linked_chapter": "log-ch-2",
     },
     {
         "id": "mcat-q14",
@@ -323,6 +349,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Accounting for systemic second-order trust costs restores internal consistency inside consequentialist utility maximization.",
         "trap_note": "Trap C: Abandoning utilitarianism altogether concedes inconsistency rather than resolving it.",
         "linked_factory": "philosophy",
+        "linked_tab": "intuition-lab",
+        "linked_chapter": "phil-ch3-ethics",
     },
     {
         "id": "mcat-q15",
@@ -341,6 +369,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Pairing 'promising' with 'perilously fragile' signals balanced, qualified caution rather than blanket praise or rejection.",
         "trap_note": "Trap A/B: Extreme emotional labels violate CARS qualified-tone norms.",
         "linked_factory": "rhetoric",
+        "linked_tab": "rhythm-lab",
+        "linked_chapter": "rhet-ch-2",
     },
     {
         "id": "mcat-q16",
@@ -359,6 +389,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Comparing museums to free libraries only yields 'should abolish fees' if civic-literacy institutions share an obligation to avoid entry fees.",
         "trap_note": "Trap B/C: Irrelevant factual details not needed for the normative bridge.",
         "linked_factory": "rhetoric",
+        "linked_tab": "argument-lab",
+        "linked_chapter": "rhet-ch-1",
     },
 
     # BBLS (8 questions: 3 passage + 5 discretes)
@@ -379,6 +411,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "The oxidative + non-oxidative PPP yields NADPH (reducing ROS & building lipids) and ribose-5-phosphate (DNA/RNA nucleotide backbones).",
         "trap_note": "Trap A/C: Confusing PPP outputs with TCA cycle or beta-oxidation cofactors.",
         "linked_factory": "biochem",
+        "linked_tab": "enzyme-lab",
+        "linked_chapter": "bc-ch-4",
     },
     {
         "id": "mcat-q18",
@@ -397,6 +431,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "GAPDH requires NAD+ as an electron acceptor; without mitochondrial oxidation, LDH regenerates NAD+ by reducing pyruvate to lactate.",
         "trap_note": "Trap D: Hexokinase is inhibited by G6P, and slowing glycolysis would starve ATP.",
         "linked_factory": "biochem",
+        "linked_tab": "enzyme-lab",
+        "linked_chapter": "bc-ch-4",
     },
     {
         "id": "mcat-q19",
@@ -410,6 +446,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Phosphomimetic mutations replace phosphorylatable S/T/Y with negatively charged D or E to imitate a -1/-2 phosphate charge at pH 7.4 (whereas F/A block phosphorylation).",
         "trap_note": "Trap A: Y -> F removes the hydroxyl group and blocks phosphorylation ('phospho-null'), opposite of a phosphomimetic.",
         "linked_factory": "biochem",
+        "linked_tab": "fold-lab",
+        "linked_chapter": "bc-ch-1",
     },
     {
         "id": "mcat-q20",
@@ -428,6 +466,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Uncompetitive inhibitors bind ONLY the ES complex, shifting equilibrium toward ES (lowering apparent Km) while reducing active ES turnover (lowering Vmax by the same factor α'). Equal factor reduction keeps Km/Vmax constant -> parallel lines.",
         "trap_note": "Trap C: Describes pure NONcompetitive inhibition (both E and ES equally -> x-axis intersection).",
         "linked_factory": "biochem",
+        "linked_tab": "enzyme-lab",
+        "linked_chapter": "bc-ch-2",
     },
     {
         "id": "mcat-q21",
@@ -446,6 +486,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "High lactose removes lac repressor, BUT high glucose keeps adenylyl cyclase inactive (low cAMP -> no CAP activator), leaving transcription weak/basal.",
         "trap_note": "Trap A: Missing the positive regulation requirement (CAP-cAMP needs low glucose).",
         "linked_factory": "cellbio",
+        "linked_tab": "punnett-lab",
+        "linked_chapter": "bio-ch-4",
     },
     {
         "id": "mcat-q22",
@@ -459,6 +501,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "q² = 1/2500 = 0.0004 -> q = 0.02 -> p = 0.98. Carriers = 2pq = 2(0.98)(0.02) = 0.0392 = 3.92% (close to ~4%, exact is 3.92%).",
         "trap_note": "Trap D: Reporting q² (0.04%) instead of 2pq (~3.92%).",
         "linked_factory": "cellbio",
+        "linked_tab": "punnett-lab",
+        "linked_chapter": "bio-ch-4",
     },
     {
         "id": "mcat-q23",
@@ -477,6 +521,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Aldosterone (steroid from adrenal zona glomerulosa) boosts Na+/K+-ATPase and apical ENaC + ROMK channels -> reabsorbs Na+ (and water follows osmotically) while excreting K+.",
         "trap_note": "Trap C: ADH (vasopressin) inserts AQP2 pores; aldosterone raises osmolarity & blood pressure without changing osmolarity long-term.",
         "linked_factory": "cellbio",
+        "linked_tab": "membrane-lab",
+        "linked_chapter": "bio-ch-2",
     },
     {
         "id": "mcat-q24",
@@ -495,6 +541,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Rule of 8: All nucleated cells express MHC I (Class 1 × CD8 = 8) presenting endogenous/viral antigens to CD8+ cytotoxic T cells. APCs use MHC II (Class 2 × CD4 = 8).",
         "trap_note": "Trap A: Confusing endogenous nucleated presentation (MHC I) with exogenous APC phagocytosis (MHC II).",
         "linked_factory": "cellbio",
+        "linked_tab": "membrane-lab",
+        "linked_chapter": "bio-ch-1",
     },
 
     # PSBB (8 questions: 3 passage + 5 discretes)
@@ -515,6 +563,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Differential attrition creates selection bias at follow-up: the most overloaded waitlist trainees exited, artificially shrinking apparent waitlist stress at Week 12.",
         "trap_note": "Trap B/C: Irrelevant lab mechanics; differential attrition specifically breaks group equivalence.",
         "linked_factory": "cogpsych",
+        "linked_tab": "forgetting-lab",
+        "linked_chapter": "psy-ch-2",
     },
     {
         "id": "mcat-q26",
@@ -533,6 +583,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "'Fundamentally unfit for medicine' is internal, stable, and global (depressive/learned helplessness style); blaming one poorly calibrated rotation exam is external, unstable, and situation-specific.",
         "trap_note": "Trap B: Reverses the direction of attribution shift.",
         "linked_factory": "cogpsych",
+        "linked_tab": "bias-lab",
+        "linked_chapter": "psy-ch-5",
     },
     {
         "id": "mcat-q27",
@@ -551,6 +603,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "CRH from hypothalamus stimulates anterior pituitary corticotrophs to secrete ACTH, which drives adrenal cortex (zona fasciculata) cortisol synthesis.",
         "trap_note": "Trap B: Confuses slow HPA cortisol axis with fast SAM sympathetic-adrenal medulla catecholamines.",
         "linked_factory": "cogpsych",
+        "linked_tab": "chunking-lab",
+        "linked_chapter": "psy-ch-3",
     },
     {
         "id": "mcat-q28",
@@ -569,6 +623,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Lowering the threshold shifts both signal and noise classifications toward 'Signal Present', boosting Hits (Sensitivity) AND False Alarms.",
         "trap_note": "Trap B/C: Criterion shifts alter Hits/FAs in tandem; only better training/optics changes discriminability d'.",
         "linked_factory": "cogpsych",
+        "linked_tab": "bias-lab",
+        "linked_chapter": "psy-ch-4",
     },
     {
         "id": "mcat-q29",
@@ -582,6 +638,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Variable Ratio (slot-machine pattern) delivers reward after an unpredictable average number of responses -> rapid, steady responding and slowest extinction.",
         "trap_note": "Trap A/C: Fixed schedules show characteristic pauses or 'scallops' after reward.",
         "linked_factory": "cogpsych",
+        "linked_tab": "forgetting-lab",
+        "linked_chapter": "psy-ch-2",
     },
     {
         "id": "mcat-q30",
@@ -600,6 +658,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Procedural/motor learning relies on basal ganglia & cerebellum (spared), whereas declarative episodic consolidation requires the hippocampus.",
         "trap_note": "Trap B: Reverses explicit vs procedural preservation.",
         "linked_factory": "cogpsych",
+        "linked_tab": "chunking-lab",
+        "linked_chapter": "psy-ch-1",
     },
     {
         "id": "mcat-q31",
@@ -618,6 +678,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Defaulting to dispositional explanations for others (FAE) while invoking situational causes for one's own behavior defines the actor-observer asymmetry.",
         "trap_note": "Trap B: Neither group polarization nor effort reduction appears in this dyadic attribution scenario.",
         "linked_factory": "cogpsych",
+        "linked_tab": "bias-lab",
+        "linked_chapter": "psy-ch-5",
     },
     {
         "id": "mcat-q32",
@@ -636,6 +698,8 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "explanation": "Cumulative structural stressors elevate allostatic load (sustained catecholamines, cortisol, vascular remodeling), linking social stratification directly to cardiovascular pathology.",
         "trap_note": "Trap C: Parsons' Sick Role is functionalist and applies to excused illness behavior, not physiological allostatic wear.",
         "linked_factory": "philosophy",
+        "linked_tab": "contract-mind-lab",
+        "linked_chapter": "phil-ch4-political",
     },
 ]
 
@@ -837,14 +901,27 @@ MCAT_AMINO_ACIDS: list[dict[str, Any]] = [
 ]
 
 MCAT_EQUATIONS: list[dict[str, str]] = [
-    {"name": "Henderson-Hasselbalch", "formula": "pH = pKa + log10([A-] / [HA])", "section_id": "cpbs", "linked_factory": "genchem", "trap": "Buffer resists pH best within pKa ± 1; half-equivalence point has [A-] = [HA]."},
-    {"name": "Poiseuille's Law (Flow)", "formula": "Q = (π ΔP r⁴) / (8 η L)", "section_id": "cpbs", "linked_factory": "physics", "trap": "Doubling vessel radius increases flow 16x; halving drops flow to 1/16."},
-    {"name": "Ohm & RC Membrane Constant", "formula": "V = IR,   τ = RC,   P = IV = I²R", "section_id": "cpbs", "linked_factory": "em", "trap": "Parallel resistors add reciprocally; myelination drops membrane capacitance C."},
-    {"name": "Thin Lens & Diopters", "formula": "P = 1/f = 1/o + 1/i,   m = -i/o", "section_id": "cpbs", "linked_factory": "em", "trap": "f must be in meters for diopters; virtual images have i < 0 and upright m > 0."},
-    {"name": "Gibbs Spontaneity & Keq", "formula": "ΔG = ΔH - TΔS,   ΔG° = -RT ln(Keq)", "section_id": "cpbs", "linked_factory": "genchem", "trap": "Watch kJ vs J on TΔS! High T favors +ΔS reactions."},
-    {"name": "Michaelis-Menten & Lineweaver-Burk", "formula": "v0 = Vmax[S] / (Km + [S]),   1/v0 = (Km/Vmax)(1/[S]) + 1/Vmax", "section_id": "bbls", "linked_factory": "biochem", "trap": "Competitive shifts x-intercept (-1/Km) right; noncompetitive shifts y-intercept (1/Vmax) up."},
-    {"name": "Catalytic Efficiency", "formula": "kcat = Vmax / [E]total,   Efficiency = kcat / Km", "section_id": "bbls", "linked_factory": "biochem", "trap": "Adding MORE enzyme raises Vmax but does NOT alter Km or kcat."},
-    {"name": "Hardy-Weinberg Equilibrium", "formula": "p + q = 1,   p² + 2pq + q² = 1", "section_id": "bbls", "linked_factory": "cellbio", "trap": "Always solve q first from homozygous recessive prevalence q², never guess p."},
+    {"name": "Henderson-Hasselbalch", "formula": "pH = pKa + log10([A-] / [HA])", "section_id": "cpbs", "linked_factory": "genchem", "linked_tab": "titration-lab", "linked_chapter": "gc-ch-6", "trap": "Buffer resists pH best within pKa ± 1; half-equivalence point has [A-] = [HA]."},
+    {"name": "Poiseuille's Law (Flow)", "formula": "Q = (π ΔP r⁴) / (8 η L)", "section_id": "cpbs", "linked_factory": "physics", "linked_tab": "mechanics-lab", "linked_chapter": "phys-ch-3", "trap": "Doubling vessel radius increases flow 16x; halving drops flow to 1/16."},
+    {"name": "Ohm & RC Membrane Constant", "formula": "V = IR,   τ = RC,   P = IV = I²R", "section_id": "cpbs", "linked_factory": "em", "linked_tab": "circuit-lab", "linked_chapter": "em-ch3-circuits", "trap": "Parallel resistors add reciprocally; myelination drops membrane capacitance C."},
+    {"name": "Thin Lens & Diopters", "formula": "P = 1/f = 1/o + 1/i,   m = -i/o", "section_id": "cpbs", "linked_factory": "em", "linked_tab": "optics-lab", "linked_chapter": "em-ch6-optics", "trap": "f must be in meters for diopters; virtual images have i < 0 and upright m > 0."},
+    {"name": "Gibbs Spontaneity & Keq", "formula": "ΔG = ΔH - TΔS,   ΔG° = -RT ln(Keq)", "section_id": "cpbs", "linked_factory": "genchem", "linked_tab": "gas-lab", "linked_chapter": "gc-ch-5", "trap": "Watch kJ vs J on TΔS! High T favors +ΔS reactions."},
+    {"name": "Michaelis-Menten & Lineweaver-Burk", "formula": "v0 = Vmax[S] / (Km + [S]),   1/v0 = (Km/Vmax)(1/[S]) + 1/Vmax", "section_id": "bbls", "linked_factory": "biochem", "linked_tab": "enzyme-lab", "linked_chapter": "bc-ch-2", "trap": "Competitive shifts x-intercept (-1/Km) right; noncompetitive shifts y-intercept (1/Vmax) up."},
+    {"name": "Catalytic Efficiency", "formula": "kcat = Vmax / [E]total,   Efficiency = kcat / Km", "section_id": "bbls", "linked_factory": "biochem", "linked_tab": "enzyme-lab", "linked_chapter": "bc-ch-2", "trap": "Adding MORE enzyme raises Vmax but does NOT alter Km or kcat."},
+    {"name": "Hardy-Weinberg Equilibrium", "formula": "p + q = 1,   p² + 2pq + q² = 1", "section_id": "bbls", "linked_factory": "cellbio", "linked_tab": "punnett-lab", "linked_chapter": "bio-ch-4", "trap": "Always solve q first from homozygous recessive prevalence q², never guess p."},
+]
+
+MCAT_LORE_FOUNDATION_MAP: list[dict[str, Any]] = [
+    {"factory_id": "genchem", "sections": ["cpbs"], "recommended_tab": "titration-lab", "recommended_chapter": "gc-ch-6", "recommended_label": "Buffers, pKa & Thermo"},
+    {"factory_id": "orgo", "sections": ["cpbs", "bbls"], "recommended_tab": "reaction-lab", "recommended_chapter": "orgo-ch-1", "recommended_label": "Acids/Bases & Chirality"},
+    {"factory_id": "biochem", "sections": ["bbls", "cpbs"], "recommended_tab": "enzyme-lab", "recommended_chapter": "bc-ch-2", "recommended_label": "Amino Acids & Lineweaver-Burk"},
+    {"factory_id": "cellbio", "sections": ["bbls"], "recommended_tab": "membrane-lab", "recommended_chapter": "bio-ch-2", "recommended_label": "Membranes, ATP & Genetics"},
+    {"factory_id": "physics", "sections": ["cpbs"], "recommended_tab": "mechanics-lab", "recommended_chapter": "phys-ch-3", "recommended_label": "Fluids, Work & Forces"},
+    {"factory_id": "em", "sections": ["cpbs"], "recommended_tab": "optics-lab", "recommended_chapter": "em-ch6-optics", "recommended_label": "RC Circuits & Thin Lenses"},
+    {"factory_id": "cogpsych", "sections": ["psbb"], "recommended_tab": "forgetting-lab", "recommended_chapter": "psy-ch-2", "recommended_label": "Memory, Signal & Bias"},
+    {"factory_id": "logic", "sections": ["cars"], "recommended_tab": "truth-lab", "recommended_chapter": "log-ch-1", "recommended_label": "Conditionals & Causal Fallacies"},
+    {"factory_id": "rhetoric", "sections": ["cars"], "recommended_tab": "argument-lab", "recommended_chapter": "rhet-ch-1", "recommended_label": "Thesis, Warrants & Tone"},
+    {"factory_id": "philosophy", "sections": ["cars", "psbb"], "recommended_tab": "intuition-lab", "recommended_chapter": "phil-ch3-ethics", "recommended_label": "Applied Ethics & Justice"},
 ]
 
 MCAT_SRS_CARDS: list[dict[str, str]] = [

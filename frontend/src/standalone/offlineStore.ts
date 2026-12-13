@@ -1722,13 +1722,16 @@ export const offlineStore = {
     saveState(state);
     return { correct, correct_index: q.correct_index, explanation: q.explanation };
   },
-  listSrsCards(factoryId = "orgo", unitId?: string, dueOnly = false): { cards: SrsCard[]; summary: SrsSummary } {
+  listSrsCards(factoryId = "orgo", unitId?: string, dueOnly = false, factoryIds?: string[]): { cards: SrsCard[]; summary: SrsSummary } {
     const state = loadState();
     const nowMs = Date.now();
-    let cards = state.cards.filter((c) => !factoryId || c.factory_id === factoryId).map((c) => ({ ...c, is_due: !c.due_at || new Date(c.due_at).getTime() <= nowMs, next_intervals: computeNextIntervalsClient(c) }));
+    const allowSet = factoryIds && factoryIds.length > 0 ? new Set(factoryIds) : null;
+    let cards = state.cards
+      .filter((c) => (allowSet ? allowSet.has(c.factory_id) : !factoryId || c.factory_id === factoryId))
+      .map((c) => ({ ...c, is_due: !c.due_at || new Date(c.due_at).getTime() <= nowMs, next_intervals: computeNextIntervalsClient(c) }));
     if (unitId) cards = cards.filter((c) => c.unit_id === unitId);
     if (dueOnly) cards = cards.filter((c) => c.is_due);
-    return { cards, summary: computeSummary(state, factoryId) };
+    return { cards, summary: computeSummary(state, allowSet ? undefined : factoryId) };
   },
   reviewSrsCard(cardId: string, rating: 1 | 2 | 3 | 4): { card: SrsCard; summary: SrsSummary } {
     const state = loadState();
@@ -2554,7 +2557,7 @@ export const offlineStore = {
     return { sections: [], passages: [], cars_passages: [], amino_acids: [], equations: [], question_count: 32, srs_count: 32 };
   },
   getMcatReadiness(): import("../core/types").McatReadinessResponse {
-    return { projected_score: 0, percentile: 0, target_benchmark: 515, total_questions_answered: 0, overall_accuracy_pct: 0, weakest_section_code: "CPBS", weakest_factories: ["genchem", "physics"], sections: [], attempts: [] };
+    return { projected_score: 0, percentile: 0, target_benchmark: 515, total_questions_answered: 0, overall_accuracy_pct: 0, weakest_section_code: "CPBS", weakest_factories: ["genchem", "physics"], sections: [], lore_foundations: [], prescription_queue: [], attempts: [] };
   },
   startMcatExamOffline(mode: string, section_filter: string): import("../core/types").McatExamAttempt {
     return { id: 1, mode, section_filter, status: "completed", target_questions: 12, questions_answered: 0, correct_count: 0, scaled_total: 500, percentile: 50, section_scores: {}, history: [], next_question: null };

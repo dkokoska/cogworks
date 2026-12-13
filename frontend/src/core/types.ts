@@ -3242,6 +3242,8 @@ export interface McatQuestionPublic {
   stem: string;
   options: string[];
   linked_factory: string;
+  linked_tab?: string;
+  linked_chapter?: string;
 }
 
 export interface McatCarsQuestionPublic {
@@ -3280,6 +3282,8 @@ export interface McatEquation {
   formula: string;
   section_id: string;
   linked_factory: string;
+  linked_tab?: string;
+  linked_chapter?: string;
   trap: string;
 }
 
@@ -3306,6 +3310,8 @@ export interface McatHistoryEntry {
   trap_note: string;
   explanation: string;
   linked_factory: string;
+  linked_tab?: string;
+  linked_chapter?: string;
 }
 
 export interface McatExamAttempt {
@@ -3339,6 +3345,19 @@ export interface McatReadinessSection {
   linked_factories: string[];
 }
 
+export interface McatLoreFoundationItem {
+  factory_id: string;
+  sections: string[];
+  cards_total: number;
+  cards_mastered: number;
+  cards_due: number;
+  mastery_pct: number;
+  labs_completed: number;
+  recommended_tab: string;
+  recommended_chapter: string;
+  recommended_label: string;
+}
+
 export interface McatReadinessResponse {
   projected_score: number;
   percentile: number;
@@ -3348,6 +3367,8 @@ export interface McatReadinessResponse {
   weakest_section_code: string;
   weakest_factories: string[];
   sections: McatReadinessSection[];
+  lore_foundations: McatLoreFoundationItem[];
+  prescription_queue: McatLoreFoundationItem[];
   attempts: McatExamAttempt[];
 }
 

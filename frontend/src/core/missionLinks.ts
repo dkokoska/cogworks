@@ -1,0 +1,99 @@
+export interface MissionTag {
+  missionId: "mcat" | "cissp";
+  badge: string;
+  sectionCode: string;
+  targetTab: string;
+  targetDemo: string;
+  accent: string;
+  reason: string;
+}
+
+const MCAT_CPBS: Omit<MissionTag, "reason"> = {
+  missionId: "mcat",
+  badge: "MCAT · CPBS High-Yield",
+  sectionCode: "CPBS",
+  targetTab: "exam",
+  targetDemo: "cpbs",
+  accent: "#14b8a6",
+};
+
+const MCAT_CARS: Omit<MissionTag, "reason"> = {
+  missionId: "mcat",
+  badge: "MCAT · CARS High-Yield",
+  sectionCode: "CARS",
+  targetTab: "exam",
+  targetDemo: "cars",
+  accent: "#a855f7",
+};
+
+const MCAT_BBLS: Omit<MissionTag, "reason"> = {
+  missionId: "mcat",
+  badge: "MCAT · BBLS High-Yield",
+  sectionCode: "BBLS",
+  targetTab: "exam",
+  targetDemo: "bbls",
+  accent: "#10b981",
+};
+
+const MCAT_PSBB: Omit<MissionTag, "reason"> = {
+  missionId: "mcat",
+  badge: "MCAT · PSBB High-Yield",
+  sectionCode: "PSBB",
+  targetTab: "exam",
+  targetDemo: "psbb",
+  accent: "#f59e0b",
+};
+
+const CHAPTER_MISSION_MAP: Record<string, MissionTag[]> = {
+  // MCAT — GenChem
+  "genchem:gc-ch-4": [{ ...MCAT_CPBS, reason: "Phase diagrams & triple-point thermodynamics tested in CPBS." }],
+  "genchem:gc-ch-5": [{ ...MCAT_CPBS, reason: "ΔG = ΔH − TΔS, equilibrium & electrochemistry in CPBS." }],
+  "genchem:gc-ch-6": [{ ...MCAT_CPBS, reason: "Henderson-Hasselbalch buffers, pKa±1 zones & titrations." }],
+
+  // MCAT — Orgo
+  "orgo:orgo-ch-1": [{ ...MCAT_CPBS, reason: "pKa extraction separations, ARIO & acid-base reactivity." }],
+  "orgo:orgo-ch-2": [{ ...MCAT_BBLS, reason: "R/S stereocenters, diastereomers & chiral enzyme binding." }],
+  "orgo:orgo-ch-6": [{ ...MCAT_CPBS, reason: "IR carbonyl/hydroxyl bands & ¹H NMR structure puzzles." }],
+
+  // MCAT — Biochem
+  "biochem:bc-ch-1": [{ ...MCAT_BBLS, reason: "20 Amino Acids side-chain pKa, peptide pI & gel migration." }],
+  "biochem:bc-ch-2": [{ ...MCAT_BBLS, reason: "Michaelis-Menten & Lineweaver-Burk inhibition signatures." }],
+  "biochem:bc-ch-3": [{ ...MCAT_BBLS, reason: "Central dogma, missense/nonsense mutations & replication." }],
+  "biochem:bc-ch-4": [{ ...MCAT_BBLS, reason: "ATP coupling, glycolysis/PPP shunts & metabolic control." }],
+
+  // MCAT — Cell Bio
+  "cellbio:bio-ch-1": [{ ...MCAT_BBLS, reason: "Organelles, protein sorting & endogenous MHC I immunity." }],
+  "cellbio:bio-ch-2": [{ ...MCAT_BBLS, reason: "Osmolarity, Na+/K+ ATPase, nephron transport & osmosis." }],
+  "cellbio:bio-ch-3": [{ ...MCAT_BBLS, reason: "Chemiosmotic proton gradient & ETC ATP output." }],
+  "cellbio:bio-ch-4": [{ ...MCAT_BBLS, reason: "Lac operon, DNA semiconservative copy & Hardy-Weinberg." }],
+
+  // MCAT — Physics & EM
+  "physics:phys-ch-3": [{ ...MCAT_CPBS, reason: "Work-energy, fluids & Poiseuille r⁴ vascular flow." }],
+  "em:em-ch3-circuits": [{ ...MCAT_CPBS, reason: "RC membrane τ = RC constants & series/parallel loops." }],
+  "em:em-ch6-optics": [{ ...MCAT_CPBS, reason: "Thin-lens P = 1/f diopters, myopia & Snell TIR." }],
+
+  // MCAT — Psych, Logic, Rhetoric & Philosophy
+  "cogpsych:psy-ch-2": [{ ...MCAT_PSBB, reason: "SM-2 spacing, operant schedules & experimental validity." }],
+  "cogpsych:psy-ch-4": [{ ...MCAT_PSBB, reason: "Signal detection, heuristic biases & memory dissociation." }],
+  "logic:log-ch-1": [{ ...MCAT_CARS, reason: "Conditional contrapositives (~Q -> ~P) on CARS logic stems." }],
+  "logic:log-ch-2": [{ ...MCAT_CARS, reason: "Validity vs soundness & equivocation argument flaws." }],
+  "rhetoric:rhet-ch-1": [{ ...MCAT_CARS, reason: "Theses, logical warrants & unstated passage premises." }],
+  "rhetoric:rhet-ch-2": [{ ...MCAT_CARS, reason: "Authorial attitude, concessions & contrastive pivots." }],
+  "philosophy:phil-ch3-ethics": [{ ...MCAT_CARS, reason: "Ethical reasoning & counterarguments in CARS humanities passages." }],
+
+  // CISSP — Cyber, Networking & Systems
+  "cyber:cyber-ch-1": [{ missionId: "cissp", badge: "CISSP · D1/D3 Threat Modeling", sectionCode: "D1", targetTab: "cat", targetDemo: "d1-risk", accent: "#f59e0b", reason: "Defense in depth & risk governance." }],
+  "cyber:cyber-ch-2": [{ missionId: "cissp", badge: "CISSP · Domain 4 Network Sec", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "TLS 1.3 handshake, PFS & PKI identity verification." }],
+  "cyber:cyber-ch-3": [{ missionId: "cissp", badge: "CISSP · Domain 3 Cryptography", sectionCode: "D3", targetTab: "cat", targetDemo: "d3-arch", accent: "#f59e0b", reason: "AEAD, key lifecycle & token signing primitives." }],
+  "cyber:cyber-ch-4": [{ missionId: "cissp", badge: "CISSP · Domain 8 AppSec", sectionCode: "D8", targetTab: "cat", targetDemo: "d8-sdlc", accent: "#f59e0b", reason: "OWASP Top 10 & SDLC security remediation." }],
+  "cyber:cyber-ch-5": [{ missionId: "cissp", badge: "CISSP · Domain 5 IAM & Zero Trust", sectionCode: "D5", targetTab: "cat", targetDemo: "d5-iam", accent: "#f59e0b", reason: "Federation, Kerberos, OAuth & least privilege." }],
+  "networking:nw-ch-1": [{ missionId: "cissp", badge: "CISSP · Domain 4 OSI Layers", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "OSI encapsulation boundaries & perimeter controls." }],
+  "networking:nw-ch-2": [{ missionId: "cissp", badge: "CISSP · Domain 4 CIDR & NAT", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "Subnet segmentation & firewall boundary design." }],
+  "networking:nw-ch-3": [{ missionId: "cissp", badge: "CISSP · Domain 4 BGP & Routing", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "Route filtering & network plane resilience." }],
+  "networking:nw-ch-4": [{ missionId: "cissp", badge: "CISSP · Domain 4 TCP Security", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "SYN flood defense & transport availability." }],
+  "systems:sys-ch-3": [{ missionId: "cissp", badge: "CISSP · Domain 3/8 Memory Safety", sectionCode: "D3", targetTab: "cat", targetDemo: "d3-arch", accent: "#f59e0b", reason: "Use-after-free, bounds isolation & ring security." }],
+};
+
+export function getChapterMissionTags(factoryId: string, chapterId: string): MissionTag[] {
+  return CHAPTER_MISSION_MAP[`${factoryId}:${chapterId}`] || [];
+}

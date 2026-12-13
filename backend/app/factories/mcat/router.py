@@ -24,6 +24,7 @@ from app.factories.mcat.data import (
 from app.factories.mcat.engine import (
     analyze_biochem_buffer,
     analyze_kinetics_physio,
+    compute_lore_foundations,
     compute_mcat_readiness,
     compute_section_scores_from_history,
     evaluate_cars_passage,
@@ -196,8 +197,10 @@ def get_readiness(db: Session = Depends(get_db)):
     ).all()
     cards = db.scalars(select(SrsCard).where(SrsCard.factory_id == "mcat")).all()
     readiness = compute_mcat_readiness(attempts, cards)
+    foundations = compute_lore_foundations(db, readiness["sections"])
     return {
         **readiness,
+        **foundations,
         "attempts": [serialize_mcat_attempt(a) for a in attempts[:15]],
     }
 
@@ -272,6 +275,8 @@ def answer_exam_question(attempt_id: int, payload: McatAnswerRequest, db: Sessio
             "trap_note": q["trap_note"],
             "explanation": q["explanation"],
             "linked_factory": q["linked_factory"],
+            "linked_tab": q.get("linked_tab", ""),
+            "linked_chapter": q.get("linked_chapter", ""),
         }
     )
 
@@ -304,6 +309,8 @@ def answer_exam_question(attempt_id: int, payload: McatAnswerRequest, db: Sessio
             "trap_note": q["trap_note"],
             "explanation": q["explanation"],
             "linked_factory": q["linked_factory"],
+            "linked_tab": q.get("linked_tab", ""),
+            "linked_chapter": q.get("linked_chapter", ""),
         },
     }
 

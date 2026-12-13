@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -157,10 +157,17 @@ def apply_sm2_review(db: Session, card: SrsCard, rating: int, now: Optional[date
     return card
 
 
-def _compute_streak_days(db: Session, factory_id: Optional[str] = None, now: Optional[datetime] = None) -> int:
+def _compute_streak_days(
+    db: Session,
+    factory_id: Optional[str] = None,
+    factory_ids: Optional[Sequence[str]] = None,
+    now: Optional[datetime] = None,
+) -> int:
     now_utc = _ensure_utc(now)
     stmt = select(SrsReview.reviewed_at)
-    if factory_id:
+    if factory_ids:
+        stmt = stmt.where(SrsReview.factory_id.in_(list(factory_ids)))
+    elif factory_id:
         stmt = stmt.where(SrsReview.factory_id == factory_id)
     rows = db.scalars(stmt.order_by(SrsReview.reviewed_at.desc())).all()
     if not rows:
@@ -177,11 +184,18 @@ def _compute_streak_days(db: Session, factory_id: Optional[str] = None, now: Opt
     return streak
 
 
-def get_due_summary(db: Session, factory_id: Optional[str] = None, now: Optional[datetime] = None) -> dict[str, Any]:
+def get_due_summary(
+    db: Session,
+    factory_id: Optional[str] = None,
+    factory_ids: Optional[Sequence[str]] = None,
+    now: Optional[datetime] = None,
+) -> dict[str, Any]:
     """Compute due counts, mastery %, review streak, and unit breakdown."""
     now_utc = _ensure_utc(now)
     stmt = select(SrsCard)
-    if factory_id:
+    if factory_ids:
+        stmt = stmt.where(SrsCard.factory_id.in_(list(factory_ids)))
+    elif factory_id:
         stmt = stmt.where(SrsCard.factory_id == factory_id)
     cards = db.scalars(stmt).all()
 
@@ -215,12 +229,14 @@ def get_due_summary(db: Session, factory_id: Optional[str] = None, now: Optional
             bucket["mastered"] += 1
 
     review_stmt = select(func.count(SrsReview.id))
-    if factory_id:
+    if factory_ids:
+        review_stmt = review_stmt.where(SrsReview.factory_id.in_(list(factory_ids)))
+    elif factory_id:
         review_stmt = review_stmt.where(SrsReview.factory_id == factory_id)
     total_reviews = int(db.scalar(review_stmt) or 0)
 
     mastery_pct = round((mastered_count / total) * 100.0, 1) if total > 0 else 0.0
-    streak_days = _compute_streak_days(db, factory_id=factory_id, now=now_utc)
+    streak_days = _compute_streak_days(db, factory_id=factory_id, factory_ids=factory_ids, now=now_utc)
 
     return {
         "total_cards": total,

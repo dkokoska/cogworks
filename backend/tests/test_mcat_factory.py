@@ -127,3 +127,36 @@ def test_mcat_exam_labs_cars_playbook_and_snapshot():
         assert client.get("/api/factories/mcat/readiness").json()["total_questions_answered"] == 0
         assert client.post("/api/suite/snapshot", json={"factories": snap["factories"]}).status_code == 200
         assert client.get("/api/factories/mcat/readiness").json()["total_questions_answered"] >= 3
+
+
+def test_mcat_lore_deep_links_foundations_and_shared_srs():
+    with TestClient(app) as client:
+        curr = client.get("/api/factories/mcat/curriculum").json()
+        for q in MCAT_QUESTION_BANK:
+            assert q["linked_factory"]
+            assert q["linked_tab"]
+            assert q["linked_chapter"]
+        for eq in curr["equations"]:
+            assert eq["linked_factory"]
+            assert eq["linked_tab"]
+            assert eq["linked_chapter"]
+
+        ready_before = client.get("/api/factories/mcat/readiness").json()
+        assert len(ready_before["lore_foundations"]) == 10
+        assert len(ready_before["prescription_queue"]) == 3
+        biochem_before = next(x for x in ready_before["lore_foundations"] if x["factory_id"] == "biochem")
+        assert biochem_before["cards_total"] >= 24
+
+        # Shared multi-factory SRS fetch returns MCAT + Biochem cards together
+        shared = client.get("/api/srs/cards?factory_ids=mcat,biochem").json()
+        fids = {c["factory_id"] for c in shared["cards"]}
+        assert fids == {"mcat", "biochem"}
+        assert len(shared["cards"]) >= 56
+
+        # Reviewing a biochem SRS card via shared deck updates MCAT's live Lore Foundation readiness
+        bc_card = next(c for c in shared["cards"] if c["factory_id"] == "biochem")
+        assert client.post(f"/api/srs/cards/{bc_card['id']}/review", json={"rating": 4}).status_code == 200
+        ready_after = client.get("/api/factories/mcat/readiness").json()
+        biochem_after = next(x for x in ready_after["lore_foundations"] if x["factory_id"] == "biochem")
+        assert biochem_after["cards_due"] == biochem_before["cards_due"] - 1
+

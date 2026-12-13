@@ -28,6 +28,7 @@ import {
 import { cogworksApi } from "../api";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import { getDiscoveries, recordDiscovery } from "../loreCuriosity";
+import { getChapterMissionTags } from "../missionLinks";
 import { useNavigation } from "../navigation";
 import type { CodexNoteItem } from "../types";
 import { ConceptText } from "./ConceptPopover";
@@ -603,16 +604,37 @@ export function LoreCodexTab<TAction = Record<string, any>>({
           style={{ borderColor: `${activeChapter.accent}44` }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
-              style={{
-                borderColor: `${activeChapter.accent}55`,
-                backgroundColor: `${activeChapter.accent}18`,
-                color: activeChapter.accent,
-              }}
-            >
-              {activeChapter.code}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+                style={{
+                  borderColor: `${activeChapter.accent}55`,
+                  backgroundColor: `${activeChapter.accent}18`,
+                  color: activeChapter.accent,
+                }}
+              >
+                {activeChapter.code}
+              </span>
+              {getChapterMissionTags(factoryId, activeChapter.id).map((tag) => (
+                <button
+                  key={`${tag.missionId}-${tag.sectionCode}`}
+                  type="button"
+                  data-mission-tag={tag.missionId}
+                  data-mission-section={tag.targetDemo}
+                  onClick={() => launchFactory(tag.missionId, false, tag.targetTab, tag.targetDemo)}
+                  title={`${tag.reason} Click to jump straight to ${tag.missionId.toUpperCase()} drill.`}
+                  className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition hover:brightness-115"
+                  style={{
+                    borderColor: `${tag.accent}66`,
+                    backgroundColor: `${tag.accent}1a`,
+                    color: tag.accent,
+                  }}
+                >
+                  <span>⚡ {tag.badge}</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              ))}
+            </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-400">~{activeChapter.readMinutes} min read</span>
               <button
@@ -685,8 +707,8 @@ export function LoreCodexTab<TAction = Record<string, any>>({
               onClick={() =>
                 onNavigate(
                   (activeChapter.chapterNum === 0
-                    ? { tab: factoryId === "cissp" ? "recall" : "drills" }
-                    : { tab: factoryId === "cissp" ? "recall" : "drills", unitId: activeChapter.unitId }) as unknown as TAction
+                    ? { tab: factoryId === "cissp" || factoryId === "mcat" ? "recall" : "drills" }
+                    : { tab: factoryId === "cissp" || factoryId === "mcat" ? "recall" : "drills", unitId: activeChapter.unitId }) as unknown as TAction
                 )
               }
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"

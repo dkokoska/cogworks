@@ -349,6 +349,63 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "mcat-premed-path",
+    title: "MCAT Pre-Med Foundations & Exam Sprint",
+    subtitle: "Bridge Chemistry, Biochem, Cell Biology, Physics/EM & Psych straight into 472–528 MCAT Mastery.",
+    accent: "#14b8a6",
+    estimatedLabel: "8 stops · AAMC Mission",
+    stops: [
+      {
+        factoryId: "genchem",
+        tab: "titration-lab",
+        label: "Buffers, pKa±1 & Thermodynamics",
+        why: "Master Henderson-Hasselbalch ratios, electrochemistry & ΔG units tested on CPBS.",
+      },
+      {
+        factoryId: "orgo",
+        tab: "reaction-lab",
+        label: "Acid-Base Separations & Stereochemistry",
+        why: "Predict extraction pKa behavior, R/S handedness & IR carbonyl/OH peaks fast.",
+      },
+      {
+        factoryId: "biochem",
+        tab: "enzyme-lab",
+        label: "Amino Acid pI & Lineweaver-Burk Kinetics",
+        why: "Visual enzyme inhibition shifts & side-chain pKa charges drive half of BBLS.",
+      },
+      {
+        factoryId: "cellbio",
+        tab: "membrane-lab",
+        label: "Membranes, Renal Flow & Molecular Genetics",
+        why: "Track osmotic shifts, Lac operon logic, MHC Rule of 8 & Hardy-Weinberg alleles.",
+      },
+      {
+        factoryId: "physics",
+        tab: "mechanics-lab",
+        label: "Forces, Energy & Poiseuille r⁴ Hemodynamics",
+        why: "See why tiny vasoconstriction radius shifts dominate arterial flow by r⁴.",
+      },
+      {
+        factoryId: "em",
+        tab: "optics-lab",
+        label: "RC Membrane Time Constants & Thin Lenses",
+        why: "Master τ = RC, diopters P = 1/f & Snell Total Internal Reflection.",
+      },
+      {
+        factoryId: "cogpsych",
+        tab: "forgetting-lab",
+        label: "Memory Systems, Signal Detection & Bias",
+        why: "Pair neuroendocrine HPA loops with PSBB research attrition & attribution checks.",
+      },
+      {
+        factoryId: "mcat",
+        tab: "exam",
+        label: "MCAT Mastery Studio (472–528 Simulator)",
+        why: "Put every Lore foundation to work on AAMC passage mixes, CARS & live Peptide pI labs.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

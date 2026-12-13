@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import json
 import math
+from datetime import datetime, timezone
 from typing import Any, Optional
 
-from app.core.models import SrsCard
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.models import LabProgress, SrsCard
+from app.core.srs import _ensure_utc
 from app.factories.mcat.data import (
     MCAT_CARS_PASSAGES,
+    MCAT_LORE_FOUNDATION_MAP,
     MCAT_PASSAGES,
     MCAT_QUESTION_BANK,
     MCAT_SECTIONS,
@@ -76,6 +82,8 @@ def sanitize_mcat_question(q: dict[str, Any]) -> dict[str, Any]:
         "stem": q["stem"],
         "options": list(q["options"]),
         "linked_factory": q["linked_factory"],
+        "linked_tab": q.get("linked_tab", ""),
+        "linked_chapter": q.get("linked_chapter", ""),
     }
 
 
@@ -212,6 +220,69 @@ def compute_mcat_readiness(attempts: list[McatExamAttempt], cards: list[SrsCard]
         "weakest_section_code": weakest["code"],
         "weakest_factories": weakest["linked_factories"],
         "sections": section_rows,
+    }
+
+
+def compute_lore_foundations(db: Session, section_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute live SRS mastery, due counts & completed lab steps for MCAT's 10 linked Lore/Forge studios."""
+    linked_ids = [item["factory_id"] for item in MCAT_LORE_FOUNDATION_MAP]
+    now_utc = datetime.now(timezone.utc)
+    cards = db.scalars(select(SrsCard).where(SrsCard.factory_id.in_(linked_ids))).all()
+    lab_rows = db.scalars(
+        select(LabProgress).where(LabProgress.factory_id.in_(linked_ids), LabProgress.completed.is_(True))
+    ).all()
+
+    card_buckets: dict[str, dict[str, int]] = {
+        fid: {"total": 0, "mastered": 0, "due": 0} for fid in linked_ids
+    }
+    for c in cards:
+        b = card_buckets.get(c.factory_id)
+        if not b:
+            continue
+        b["total"] += 1
+        if c.state == "mastered" or c.interval_days >= 14 or c.repetitions >= 2:
+            b["mastered"] += 1
+        if _ensure_utc(c.due_at) <= now_utc:
+            b["due"] += 1
+
+    lab_counts: dict[str, int] = {fid: 0 for fid in linked_ids}
+    for row in lab_rows:
+        if row.factory_id in lab_counts:
+            lab_counts[row.factory_id] += 1
+
+    section_score_by_id = {s["id"]: (s["answered"] > 0, s["scaled_score"]) for s in section_rows}
+
+    foundations: list[dict[str, Any]] = []
+    for meta in MCAT_LORE_FOUNDATION_MAP:
+        fid = meta["factory_id"]
+        cb = card_buckets[fid]
+        tot = cb["total"]
+        mast = cb["mastered"]
+        mastery_pct = round(100.0 * mast / tot, 1) if tot > 0 else 0.0
+        foundations.append(
+            {
+                "factory_id": fid,
+                "sections": list(meta["sections"]),
+                "cards_total": tot,
+                "cards_mastered": mast,
+                "cards_due": cb["due"],
+                "mastery_pct": mastery_pct,
+                "labs_completed": lab_counts[fid],
+                "recommended_tab": meta["recommended_tab"],
+                "recommended_chapter": meta["recommended_chapter"],
+                "recommended_label": meta["recommended_label"],
+            }
+        )
+
+    def _priority_key(item: dict[str, Any]) -> tuple[int, float, int]:
+        sampled_scores = [section_score_by_id[s][1] for s in item["sections"] if s in section_score_by_id and section_score_by_id[s][0]]
+        min_sec = min(sampled_scores) if sampled_scores else 125
+        return (min_sec, item["mastery_pct"], -item["cards_due"])
+
+    prescription_queue = sorted(foundations, key=_priority_key)[:3]
+    return {
+        "lore_foundations": foundations,
+        "prescription_queue": prescription_queue,
     }
 
 

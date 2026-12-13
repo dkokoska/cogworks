@@ -27,6 +27,7 @@ export function CisspFactoryApp({
   showHomeButton,
   initialTour = false,
   initialTab,
+  initialDemo,
   onGoHome,
   onOpenAiSettings,
 }: {
@@ -34,6 +35,7 @@ export function CisspFactoryApp({
   showHomeButton: boolean;
   initialTour?: boolean;
   initialTab?: string;
+  initialDemo?: string;
   onGoHome: () => void;
   onOpenAiSettings: () => void;
 }) {
@@ -51,7 +53,15 @@ export function CisspFactoryApp({
   const [tourActive, setTourActive] = useState(initialTour);
   const [tourIndex, setTourIndex] = useState(0);
 
-  const [catDomainFilter, setCatDomainFilter] = useState<string | undefined>(undefined);
+  const [catDomainFilter, setCatDomainFilter] = useState<string | undefined>(
+    initialDemo && initialDemo.startsWith("d") ? initialDemo : undefined
+  );
+
+  useEffect(() => {
+    if (initialDemo && initialDemo.startsWith("d")) {
+      setCatDomainFilter(initialDemo);
+    }
+  }, [initialDemo]);
   const [dilemmaId, setDilemmaId] = useState<string | undefined>(undefined);
   const [labSection, setLabSection] = useState<"risk-bcp" | "security-models" | "matrices">("risk-bcp");
   const [securityModelPreset, setSecurityModelPreset] = useState<CisspLabAction["securityModelPreset"]>(undefined);

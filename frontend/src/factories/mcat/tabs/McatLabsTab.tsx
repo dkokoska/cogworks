@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowRight, Calculator, FlaskConical } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, Calculator, FlaskConical } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
+import { selectPendingCodexChapter } from "../../../core/components/LoreCodexTab";
 import { FACTORY_META_MAP } from "../../../core/factoryTaxonomy";
 import { useNavigation } from "../../../core/navigation";
 import type {
@@ -503,14 +504,29 @@ export function McatLabsTab({
                 {eq.formula}
               </div>
               <p className="text-xs text-amber-200/90"><strong>AAMC Trap:</strong> {eq.trap}</p>
-              <button
-                type="button"
-                onClick={() => launchFactory(eq.linked_factory)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-cyan-400 hover:text-white"
-              >
-                Explore Deeply in {FACTORY_META_MAP[eq.linked_factory]?.name || eq.linked_factory}
-                <ArrowRight className="h-3 w-3" />
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => launchFactory(eq.linked_factory, false, eq.linked_tab || "overview")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:border-cyan-400 hover:text-white"
+                >
+                  Open Play Lab ({FACTORY_META_MAP[eq.linked_factory]?.name.split(" ")[0] || eq.linked_factory})
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (eq.linked_chapter) {
+                      selectPendingCodexChapter(eq.linked_factory, eq.linked_chapter);
+                    }
+                    launchFactory(eq.linked_factory, false, "codex");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:border-emerald-400 hover:text-white"
+                >
+                  <BookOpen className="h-3 w-3" />
+                  Read Codex Chapter
+                </button>
+              </div>
             </div>
           ))}
         </div>

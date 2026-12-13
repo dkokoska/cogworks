@@ -317,12 +317,16 @@ def _serialize_card(card: SrsCard, now: Optional[datetime] = None) -> dict[str, 
 @router.get("/srs/cards")
 def list_srs_cards(
     factory_id: Optional[str] = Query(default=None),
+    factory_ids: Optional[str] = Query(default=None),
     unit_id: Optional[str] = Query(default=None),
     due_only: bool = Query(default=False),
     db: Session = Depends(get_db),
 ):
+    id_list = [x.strip() for x in factory_ids.split(",") if x.strip()] if factory_ids else None
     stmt = select(SrsCard).order_by(SrsCard.due_at.asc(), SrsCard.id.asc())
-    if factory_id:
+    if id_list:
+        stmt = stmt.where(SrsCard.factory_id.in_(id_list))
+    elif factory_id:
         stmt = stmt.where(SrsCard.factory_id == factory_id)
     if unit_id:
         stmt = stmt.where(SrsCard.unit_id == unit_id)
@@ -332,7 +336,7 @@ def list_srs_cards(
         cards = [c for c in cards if c["is_due"]]
     return {
         "cards": cards,
-        "summary": get_due_summary(db, factory_id=factory_id, now=now_utc),
+        "summary": get_due_summary(db, factory_id=None if id_list else factory_id, factory_ids=id_list, now=now_utc),
     }
 
 

@@ -27,6 +27,7 @@ export function McatFactoryApp({
   showHomeButton,
   initialTour = false,
   initialTab,
+  initialDemo,
   onGoHome,
   onOpenAiSettings,
 }: {
@@ -51,10 +52,18 @@ export function McatFactoryApp({
 
   const [tourActive, setTourActive] = useState(initialTour);
   const [tourIndex, setTourIndex] = useState(0);
-  const [sectionFilter, setSectionFilter] = useState<string | undefined>(undefined);
+  const [sectionFilter, setSectionFilter] = useState<string | undefined>(
+    initialDemo && ["cpbs", "cars", "bbls", "psbb"].includes(initialDemo) ? initialDemo : undefined
+  );
   const [labSubTab, setLabSubTab] = useState<"biochem-buffer" | "kinetics-physio" | "equations" | undefined>(undefined);
   const [tutorTopic, setTutorTopic] = useState("MCAT High-Yield Strategy");
   const [pendingPrompt, setPendingPrompt] = useState("");
+
+  useEffect(() => {
+    if (initialDemo && ["cpbs", "cars", "bbls", "psbb"].includes(initialDemo)) {
+      setSectionFilter(initialDemo);
+    }
+  }, [initialDemo]);
 
   const refreshData = useCallback(async () => {
     const [curr, ready] = await Promise.all([
@@ -156,6 +165,7 @@ export function McatFactoryApp({
             curriculum={curriculum}
             readiness={readiness}
             initialSectionFilter={sectionFilter}
+            onClearInitialSection={() => setSectionFilter(undefined)}
             onSessionUpdated={refreshData}
           />
         )}

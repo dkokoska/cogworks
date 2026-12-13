@@ -7,12 +7,14 @@ import type { SrsCard, SrsSummary } from "../types";
 
 export function SrsDeckPanel({
   factoryId = "orgo",
+  extraFactoryIds,
   units,
   selectedUnitId,
   onSelectUnit,
   onSummaryChange,
 }: {
   factoryId?: string;
+  extraFactoryIds?: string[];
   units: { id: string; code: string; title: string }[];
   selectedUnitId: string;
   onSelectUnit: (unitId: string) => void;
@@ -35,11 +37,14 @@ export function SrsDeckPanel({
     formula_or_smiles: "",
   });
 
+  const extraKey = (extraFactoryIds || []).join(",");
+
   const loadCards = useCallback(async () => {
     setLoading(true);
     try {
-      const unitParam = !selectedUnitId || selectedUnitId === "ALL" ? undefined : selectedUnitId;
-      const res = await cogworksApi.listSrsCards(factoryId, unitParam, dueOnly);
+      const mergedIds = extraFactoryIds && extraFactoryIds.length > 0 ? Array.from(new Set([factoryId, ...extraFactoryIds])) : undefined;
+      const unitParam = !mergedIds && selectedUnitId && selectedUnitId !== "ALL" ? selectedUnitId : undefined;
+      const res = await cogworksApi.listSrsCards(factoryId, unitParam, dueOnly, mergedIds);
       setCards(res.cards);
       setSummary(res.summary);
       onSummaryChange?.(res.summary);
@@ -49,7 +54,7 @@ export function SrsDeckPanel({
     } finally {
       setLoading(false);
     }
-  }, [factoryId, selectedUnitId, dueOnly, onSummaryChange]);
+  }, [factoryId, extraKey, selectedUnitId, dueOnly, onSummaryChange]);
 
   useEffect(() => {
     loadCards();
@@ -63,10 +68,11 @@ export function SrsDeckPanel({
       const res = await cogworksApi.reviewSrsCard(currentCard.id, rating);
       setSummary(res.summary);
       onSummaryChange?.(res.summary);
-      const fMeta = FACTORY_META_MAP[factoryId] || { name: factoryId, accent: "#10b981" };
+      const srcFactory = currentCard.factory_id || factoryId;
+      const fMeta = FACTORY_META_MAP[srcFactory] || { name: srcFactory, accent: "#10b981" };
       recordDiscovery({
-        id: `srs-${factoryId}-${currentCard.unit_id}`,
-        factoryId,
+        id: `srs-${srcFactory}-${currentCard.unit_id}`,
+        factoryId: srcFactory,
         factoryName: fMeta.name,
         title: `Refreshed: ${currentCard.topic}`,
         detail: "Locked in a key idea in Memory Gym",
@@ -272,11 +278,21 @@ export function SrsDeckPanel({
         </div>
       ) : (
         <div className="rounded-2xl border border-slate-700/80 bg-slate-950/85 p-5 shadow-inner">
-          <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-emerald-300">
-              <Sparkles className="h-3 w-3" />
-              {currentCard.topic} • {currentCard.state}
-            </span>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-emerald-300">
+                <Sparkles className="h-3 w-3" />
+                {currentCard.topic} • {currentCard.state}
+              </span>
+              {currentCard.factory_id && currentCard.factory_id !== factoryId && (
+                <span
+                  data-srs-source-factory={currentCard.factory_id}
+                  className="inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-200"
+                >
+                  From: {FACTORY_META_MAP[currentCard.factory_id]?.name || currentCard.factory_id}
+                </span>
+              )}
+            </div>
             <span>
               Card {index + 1} of {cards.length} (Space to flip, 1–4 to rate)
             </span>

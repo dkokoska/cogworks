@@ -20,6 +20,7 @@ import { GEOPOLITICS_CODEX_CHAPTERS } from "../factories/geopolitics/codexData";
 import { LINALG_CODEX_CHAPTERS } from "../factories/linalg/codexData";
 import { LLM_CODEX_CHAPTERS } from "../factories/llm/codexData";
 import { LOGIC_CODEX_CHAPTERS } from "../factories/logic/codexData";
+import { MCAT_CODEX_CHAPTERS } from "../factories/mcat/mcatCodex";
 import { ML_CODEX_CHAPTERS } from "../factories/ml/codexData";
 import { MUSIC_CODEX_CHAPTERS } from "../factories/music/codexData";
 import { NETWORKING_CODEX_CHAPTERS } from "../factories/networking/codexData";
@@ -49,6 +50,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "gamedesign", chapters: [CODEX_INTRO_CHAPTERS.gamedesign, ...GAMEDESIGN_CODEX_CHAPTERS] },
   { factoryId: "gameeng", chapters: [CODEX_INTRO_CHAPTERS.gameeng, ...GAMEENG_CODEX_CHAPTERS] },
   { factoryId: "cissp", chapters: [CODEX_INTRO_CHAPTERS.cissp, ...CISSP_CODEX_CHAPTERS] },
+  { factoryId: "mcat", chapters: [CODEX_INTRO_CHAPTERS.mcat, ...MCAT_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },

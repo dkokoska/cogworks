@@ -1030,9 +1030,19 @@ export const cogworksApi = {
       { method: "POST", body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }) }
     );
   },
-  async listSrsCards(factoryId = "orgo", unitId?: string, dueOnly = false): Promise<{ cards: SrsCard[]; summary: SrsSummary }> {
-    if (IS_STANDALONE) return offlineStore.listSrsCards(factoryId, unitId, dueOnly);
-    const params = new URLSearchParams({ factory_id: factoryId, due_only: String(dueOnly) });
+  async listSrsCards(
+    factoryId = "orgo",
+    unitId?: string,
+    dueOnly = false,
+    factoryIds?: string[]
+  ): Promise<{ cards: SrsCard[]; summary: SrsSummary }> {
+    if (IS_STANDALONE) return offlineStore.listSrsCards(factoryId, unitId, dueOnly, factoryIds);
+    const params = new URLSearchParams({ due_only: String(dueOnly) });
+    if (factoryIds && factoryIds.length > 0) {
+      params.set("factory_ids", factoryIds.join(","));
+    } else if (factoryId) {
+      params.set("factory_id", factoryId);
+    }
     if (unitId) params.set("unit_id", unitId);
     return apiJson(`/api/srs/cards?${params.toString()}`);
   },
@@ -1483,6 +1493,8 @@ export const cogworksApi = {
       trap_note: string;
       explanation: string;
       linked_factory: string;
+      linked_tab?: string;
+      linked_chapter?: string;
     };
   }> {
     if (IS_STANDALONE) return offlineStore.answerMcatQuestionOffline(attemptId, questionId, selectedIndex);
