@@ -1384,6 +1384,7 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "rel4-ethics": { spark: "Jewish Pikuach Nefesh, Islamic Darura & Confucian Quan ALL override sacred ritual rules immediately to save an innocent life!", why: "Mature legal-ethical traditions converge independently on human survival exception handlers." },
   "rel5-gametheory": { spark: "Demanding 19th-century religious communes outlasted convenient secular ones ~4x longer by screening out free-riders!", why: "Hard-to-fake costly rituals work as Credibility-Enhancing Displays locking in group trust." },
   "rel6-mindtech": { spark: "Catholic Rosary chants, Yoga Pranayama & Sufi Dhikr all cluster near ~6 breaths/min (`0.1 Hz`)—the cardiac baroreflex resonance peak!", why: "Traditional rituals double as collective Kuramoto oscillators & DMN brain tuning." },
+  "rel7-philosophy": { spark: "Plantinga's S5 modal logic & Rowe's evidential evil clash on Bayesian priors—while Joseph Smith's open canon and Effective Altruism's 10% pledge stress-test modern moral solidarity!", why: "Direct on-ramp into formal Philosophy (Metaphysics, Epistemology & Ethics)." },
 };
 
 export interface FamilyDiscovery {

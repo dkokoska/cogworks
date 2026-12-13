@@ -67,6 +67,16 @@ RELIGION_UNITS: list[dict[str, Any]] = [
         "description": "Connect Kuramoto collective phase-locking, 0.1 Hz respiratory-vagal resonance, and Default Mode Network (DMN) deconstruction across traditions.",
         "key_concepts": ["Kuramoto Order Parameter R", "0.1 Hz Vagal Resonance", "DMN Quietening", "Predictive Prior Relaxation", "Havruta vs Non-Dual"],
     },
+    {
+        "id": "rel7-philosophy",
+        "code": "Unit 7",
+        "title": "Philosophy of Religion, Open Canons & Secular Moral Engines",
+        "subtitle": "Modal Proofs, Evidential Evil, Joseph Smith's Restorationism & EA / Stoic Calculi",
+        "duration_min": 24,
+        "accent": "#60a5fa",
+        "description": "Stress-test formal Cosmological, Fine-Tuning, Ontological & Evidential Evil proofs, analyze LDS open-canon finitism & Iannaccone CREDs, and compare Stoicism, Humanism & Effective Altruism.",
+        "key_concepts": ["Modal S5 Proof", "Evidential Evil & Hiddenness", "Open Canon (Joseph Smith)", "Iannaccone Strictness", "EA 10% & Parfit"],
+    },
 ]
 
 RELIGION_LABS: list[dict[str, Any]] = [
@@ -148,6 +158,19 @@ RELIGION_LABS: list[dict[str, Any]] = [
             {"id": "rl6-s3", "title": "Complete Mind-Tech Drills & Teach Back", "instruction": "Test Unit 6 recall and debate a thinker in Atlas & Coach.", "intuition": "Bridging neuroscience and ancient manuals reveals concrete mechanisms.", "takeaway": "Rational inquiry deepens awe rather than flattening it.", "action": {"tab": "drills", "unitId": "rel6-mindtech"}},
         ],
     },
+    {
+        "id": "rlab-7-philosophy",
+        "unit_id": "rel7-philosophy",
+        "title": "Lab 7 · Philosophy of Religion, Open Canons & Credence Audit",
+        "difficulty": "Core",
+        "duration_min": 12,
+        "goal": "Log personal credence sliders on 6 formal arguments, compare LDS open-canon tithing vs EA, and curate your Reading List.",
+        "steps": [
+            {"id": "rl7-s1", "title": "Audit 6 Philosophy of Religion Arenas", "instruction": "Open Atlas -> Philosophy of Religion and dial your 0-100% credence sliders across Cosmological, Ontological & Evil arguments.", "intuition": "Putting explicit odds on each argument separates deductive validity from hidden prior assumptions.", "takeaway": "Prepares your conceptual bridge straight into our standalone Philosophy factory.", "action": {"tab": "atlas", "atlasSection": "philosophy"}},
+            {"id": "rl7-s2", "title": "Compare LDS, Christianity & Effective Altruism", "instruction": "Open Dilemma Arena and compare Latter-day Saints, Christianity & Effective Altruism on Wealth & Tithing.", "intuition": "Both LDS Restorationism and EA institutionalize costly 10% pledges despite opposite supernatural premises.", "takeaway": "Iannaccone Strict-Church economics operates cleanly across both religious and secular groups.", "action": {"tab": "framework-lab", "dilemmaId": "wealth_and_interest", "traditions": ["latter_day_saints", "christianity", "effective_altruism"]}},
+            {"id": "rl7-s3", "title": "Build Your Comparative Reading List", "instruction": "Open Atlas -> Books & Influencers and bookmark Entry Guides, Classics & Critiques.", "intuition": "Pairing insider classics (Maimonides, Joseph Smith) with sharp critiques (Brodie, Mackie, Hume) builds real fluency.", "takeaway": "Save primary discussions in the Socratic Tutor to track evolving credences over time.", "action": {"tab": "atlas", "atlasSection": "library"}},
+        ],
+    },
 ]
 
 RELIGION_QUIZ_QUESTIONS: list[dict[str, Any]] = [
@@ -165,8 +188,8 @@ RELIGION_QUIZ_QUESTIONS: list[dict[str, Any]] = [
     {"id": "rel-q12", "unit_id": "rel5-gametheory", "question": "How does Laurence Iannaccone's 'Strict Church' economics model explain thriving high-commitment communities like the LDS Church or Orthodox congregations?", "options": ["Strictly higher subsidies from governments", "Moderate-to-high costly signaling rules (tithing, Word of Wisdom, time service) raise average commitment and crowd out free-riders", "Eliminating all shared norms completely", "Charging market interest on charity"], "correct_index": 1, "explanation": "Iannaccone (1994) showed high screening costs deter lukewarm free-riders so earnest members invest deeper mutual aid and lay ministry."},
     {"id": "rel-q13", "unit_id": "rel2-metaphysics", "question": "What problem does Jain Anekāntavāda (sevenfold modal predication / Syādvāda) directly target?", "options": ["Refuting arithmetic", "Treating one partial perspective on complex reality as the complete absolute truth (dogmatic absolutism)", "Rejecting karma laws", "Elevating animal sacrifice"], "correct_index": 1, "explanation": "Like the parable of the Blind Men and the Elephant, Anekāntavāda encodes perspectival humility without collapsing into pure skepticism."},
     {"id": "rel-q14", "unit_id": "rel4-ethics", "question": "How does classical Zoroastrian theology solve Epicurus's Logical Problem of Evil differently from Aquinas?", "options": ["Denies suffering exists", "Limits initial cosmic power via dualism: Ahura Mazda is wholly good yet opposes a real rival chaos-spirit (Angra Mainyu)", "Treats all gods as illusions", "Claims animals suffer nothing"], "correct_index": 1, "explanation": "Zarathustra preserves divine goodness cleanly by rejecting sole authorship of evil, casting humans as allies of Asha against Druj."},
-    {"id": "rel-q15", "unit_id": "rel2-metaphysics", "question": "Where does philosopher Graham Oppy attack Alvin Plantinga's S5 Modal Ontological Argument?", "options": ["Saying S5 modal logic is invalid everywhere", "Showing symmetric S5 premises can equally prove parodies (e.g., a Maximally Great Naturalistic Void or Evil Anti-God)", "Claiming nobody believes in necessary truth", "Ignoring premise 1 completely"], "correct_index": 1, "explanation": "Both pro- and anti-theistic modal maximal claims appear equally coherent pre-evidence, shifting the debate onto prior plausibility."},
-    {"id": "rel-q16", "unit_id": "rel3-canon", "question": "In Philosophy of Religion, how do William Rowe's fawn example and J.L. Schellenberg's Divine Hiddenness differ from J.L. Mackie's Logical Evil?", "options": ["They reject science completely", "They argue not logical impossibility, but steep Bayesian/probabilistic improbability against an all-loving interventionist planner", "They prove polytheism mathematically", "They endorse Pascal's Wager unconditionally"], "correct_index": 1, "explanation": "Most analytic philosophers shifted from deductive impossibility (Mackie) to evidential odds (gratuitous animal pain & non-resistant non-belief)."},
+    {"id": "rel-q15", "unit_id": "rel7-philosophy", "question": "Where does philosopher Graham Oppy attack Alvin Plantinga's S5 Modal Ontological Argument?", "options": ["Saying S5 modal logic is invalid everywhere", "Showing symmetric S5 premises can equally prove parodies (e.g., a Maximally Great Naturalistic Void or Evil Anti-God)", "Claiming nobody believes in necessary truth", "Ignoring premise 1 completely"], "correct_index": 1, "explanation": "Both pro- and anti-theistic modal maximal claims appear equally coherent pre-evidence, shifting the debate onto prior plausibility."},
+    {"id": "rel-q16", "unit_id": "rel7-philosophy", "question": "In Philosophy of Religion, how do William Rowe's fawn example and J.L. Schellenberg's Divine Hiddenness differ from J.L. Mackie's Logical Evil?", "options": ["They reject science completely", "They argue not logical impossibility, but steep Bayesian/probabilistic improbability against an all-loving interventionist planner", "They prove polytheism mathematically", "They endorse Pascal's Wager unconditionally"], "correct_index": 1, "explanation": "Most analytic philosophers shifted from deductive impossibility (Mackie) to evidential odds (gratuitous animal pain & non-resistant non-belief)."},
 ]
 
 RELIGION_RUBRIC_CHALLENGES: list[dict[str, Any]] = [

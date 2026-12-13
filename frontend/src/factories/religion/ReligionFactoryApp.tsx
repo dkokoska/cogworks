@@ -40,6 +40,7 @@ const UNIT_TO_LAB_TAB: Record<string, ReligionTab> = {
   "rel4-ethics": "framework-lab",
   "rel5-gametheory": "mindtech-lab",
   "rel6-mindtech": "mindtech-lab",
+  "rel7-philosophy": "atlas",
 };
 
 export function ReligionFactoryApp({
@@ -323,7 +324,13 @@ export function ReligionFactoryApp({
                 labsByUnitId={labsByUnitId}
                 onOpenCodexUnit={(uid) => handleNavigate({ tab: "codex", codexUnitId: uid })}
                 onOpenLab={(lid) => handleNavigate({ tab: "labs", labId: lid })}
-                onOpenSandboxUnit={(uid) => handleNavigate({ tab: UNIT_TO_LAB_TAB[uid] || "framework-lab" })}
+                onOpenSandboxUnit={(uid) =>
+                  handleNavigate(
+                    uid === "rel7-philosophy"
+                      ? { tab: "atlas", atlasSection: "philosophy" }
+                      : { tab: UNIT_TO_LAB_TAB[uid] || "framework-lab" }
+                  )
+                }
               />
             )}
             {activeTab === "codex" && <LoreCodexTab factoryId="religion" factoryName={factory.name} factoryAccent={accent} chapters={RELIGION_CODEX_CHAPTERS} initialUnitId={codexUnitId} onNavigate={handleNavigate} onStartDemo={handleStartDemo} onAskTutor={handleAskTutor} />}

@@ -255,7 +255,7 @@ export const RELIGION_CODEX_CHAPTERS: CodexChapter<ReligionLabAction>[] = [
   },
   {
     id: "rel-ch7-philosophy",
-    unitId: "rel2-metaphysics",
+    unitId: "rel7-philosophy",
     chapterNum: 7,
     code: "Chapter 7 · Philosophy & Modern Engines",
     title: "Philosophy of Religion, Open Canons (Joseph Smith) & Secular Ethics",
@@ -267,8 +267,8 @@ export const RELIGION_CODEX_CHAPTERS: CodexChapter<ReligionLabAction>[] = [
       "Comparative religion flows straight into analytic Philosophy: modal/evidential arguments test theism probabilistically, Latter-day Saint Restorationism illustrates open prophetic canons & strict-church CREDs live, and Stoicism, Humanism & EA rebuild ethical architecture without supernatural premises.",
     featuredDemoId: "religion-framework",
     featuredDemoLabel: "Test All 16 Worldviews",
-    labId: "rlab-2-metaphysics",
-    labTitle: "Lab 2: Philosophy & Matrix",
+    labId: "rlab-7-philosophy",
+    labTitle: "Lab 7: Philosophy & Open Canons",
     sections: [
       {
         id: "rel-7-phil-religion",

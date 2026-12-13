@@ -25,8 +25,8 @@ def test_religion_curriculum_and_suite_parity():
 
         curr = client.get("/api/factories/religion/curriculum").json()
         assert curr["factory_id"] == "religion"
-        assert len(curr["units"]) == 6
-        assert len(curr["labs"]) == 6
+        assert len(curr["units"]) == 7
+        assert len(curr["labs"]) == 7
         assert len(curr["quiz_questions"]) == 16
         assert len(curr["rubric_challenges"]) == 6
         assert len(curr["atlas"]["traditions"]) == 16

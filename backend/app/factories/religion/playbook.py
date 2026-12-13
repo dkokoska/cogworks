@@ -70,7 +70,7 @@ def render_religion_playbook_html() -> str:
     </div>
     <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
   </header>
-  <h2>1. Curriculum Blueprint (6 Units)</h2>
+  <h2>1. Curriculum Blueprint (7 Units)</h2>
   <div class="grid">{units_html}</div>
   <h2>2. Guided Playable Labs</h2>
   <ul>{labs_html}</ul>

@@ -1195,20 +1195,20 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         subtitle="Axial Lineages, Axiomatic Ethics, Dialectical Thinkers & Mind-Tech",
         domain="Core Ideas & Culture",
         description=(
-            "Explore 8 global traditions + Stoic/Secular baseline phylogenetically across 4,000 years, "
-            "pit Aquinas, Nāgārjuna, Maimonides & Hume head-to-head on ethical/metaphysical dilemmas, "
+            "Compare 16 religious & secular worldviews (incl. Joseph Smith & LDS, Stoicism, Humanism & Effective Altruism) across 4,000 years, "
+            "pit Aquinas, Nāgārjuna, Maimonides & Hume head-to-head on 9 ethical/metaphysical dilemmas, "
             "and simulate Kuramoto ritual synchrony, free-rider defense & 0.1 Hz contemplative mind-tech."
         ),
         accent_color="#fbbf24",
         icon="landmark",
         wing="lore",
         status="active",
-        tags=["8+1 Matrix", "Dialectical Arena", "Costly Signaling", "Mind-Tech", "6-Ch Codex"],
+        tags=["16-Worldview Matrix", "Philosophy of Religion", "Costly Signaling", "Mind-Tech", "7-Ch Codex"],
         highlights=[
-            "Lineage & Schism Timeline scrubbing 2200 BCE -> Today (Rabbinic, Nicene, Sunni/Shia, Zen, Khalsa)",
-            "6-Axis Topology Radar + Dialectical Dilemma Arena (Aquinas vs Nāgārjuna, Pikuach Nefesh vs Darura)",
-            "Kuramoto Ritual Synchrony & Free-Rider Simulator + 0.1 Hz Contemplative DMN Explorer",
-            "24 spaced-repetition cards + 6 Codex chapters + Dialectical Thinkers Atlas & AI Moderator",
+            "Lineage & Schism Timeline scrubbing 2200 BCE -> Today (Rabbinic, Nicene, Sunni/Shia, LDS, Zen, Khalsa)",
+            "Full 16-Worldview 6-Axis Radar + Dialectical Dilemma Arena (Aquinas vs Nāgārjuna, Joseph Smith, EA 10%)",
+            "Kuramoto Ritual Synchrony & 2D CREDs Phase Map + 0.1 Hz Interactive Breath Pacer",
+            "24 spaced-repetition cards + 7 Codex chapters + 6 Philosophy of Religion Credence Arenas",
         ],
         has_playbook=True,
         has_portable=True,

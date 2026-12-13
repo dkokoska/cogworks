@@ -17,6 +17,7 @@ from app.factories.religion.data import (
     RELIGION_LABS,
     RELIGION_QUIZ_QUESTIONS,
     RELIGION_SRS_CARDS,
+    RELIGION_UNITS,
     get_full_religion_curriculum,
 )
 from app.factories.religion.engine import (
@@ -97,7 +98,7 @@ def get_religion_summary_metrics(db: Session) -> dict[str, Any]:
     done_steps = len(db.scalars(select(LabProgress.step_id).where(LabProgress.factory_id == "religion").where(LabProgress.completed.is_(True))).all())
     drills_completed = len(db.scalars(select(DrillAttempt.id).where(DrillAttempt.factory_id == "religion")).all())
     return {
-        "units": 6,
+        "units": len(RELIGION_UNITS),
         "due_cards": srs["due_now"],
         "total_cards": srs["total_cards"],
         "mastered_cards": srs["mastered_count"],
