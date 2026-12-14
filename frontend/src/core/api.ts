@@ -2318,7 +2318,7 @@ export const cogworksApi = {
       dateline?: string;
       pull_quote?: string;
       body?: string;
-      image_layout?: "banner" | "float_left" | "float_right";
+      image_layout?: "banner" | "float_left" | "float_right" | "bottom";
       image_caption?: string;
       image_credit?: string;
       col_span?: number;
@@ -2364,6 +2364,65 @@ export const cogworksApi = {
   async deleteScoopStoryImage(storyId: number): Promise<import("./types").ScoopStory> {
     if (IS_STANDALONE) throw new Error("Deleting cached image requires the local CogWorks server.");
     return apiJson(`/api/factories/scoop/stories/${storyId}/image`, { method: "DELETE" });
+  },
+  async insertScoopPhotoBox(
+    issueId: number,
+    file: File,
+    opts: { caption?: string; credit?: string; kicker?: string; col_span?: number } = {}
+  ): Promise<{ issue: import("./types").ScoopIssue; story: import("./types").ScoopStory }> {
+    if (IS_STANDALONE) throw new Error("Inserting a photo requires the local CogWorks server.");
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("caption", opts.caption ?? "");
+    fd.append("credit", opts.credit ?? "");
+    fd.append("kicker", opts.kicker ?? "PHOTO");
+    fd.append("col_span", String(opts.col_span ?? 1));
+    const resp = await fetch(`/api/factories/scoop/issues/${issueId}/stories/insert-photo`, {
+      method: "POST",
+      body: fd,
+    });
+    if (!resp.ok) {
+      let detail = `Photo upload failed (HTTP ${resp.status})`;
+      try {
+        const j = await resp.json();
+        if (j?.detail) detail = String(j.detail);
+      } catch {
+        // ignore parse failure
+      }
+      throw new Error(detail);
+    }
+    return (await resp.json()) as { issue: import("./types").ScoopIssue; story: import("./types").ScoopStory };
+  },
+  async insertScoopPhotoArtBox(
+    issueId: number,
+    payload: { kicker?: string; caption?: string; credit?: string; custom_prompt: string; col_span?: number }
+  ): Promise<{ issue: import("./types").ScoopIssue; story: import("./types").ScoopStory }> {
+    if (IS_STANDALONE) throw new Error("Gemini illustration requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/stories/insert-photo-ai`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async transferScoopStoryImage(
+    storyId: number,
+    targetStoryId: number,
+    mode: "move" | "copy" | "swap" = "move"
+  ): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Moving or copying photos requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/stories/${storyId}/transfer-image`, {
+      method: "POST",
+      body: JSON.stringify({ target_story_id: targetStoryId, mode }),
+    });
+  },
+  async detachScoopStoryImage(
+    storyId: number,
+    keepOriginal = false
+  ): Promise<{ issue: import("./types").ScoopIssue; story: import("./types").ScoopStory }> {
+    if (IS_STANDALONE) throw new Error("Detaching a photo requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/stories/${storyId}/detach-image`, {
+      method: "POST",
+      body: JSON.stringify({ keep_original: keepOriginal }),
+    });
   },
   async aiPolishScoopStory(
     storyId: number,

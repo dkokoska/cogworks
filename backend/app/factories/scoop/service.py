@@ -26,8 +26,8 @@ IMAGE_MODEL = "gemini-nano-banana-2.1"
 ALLOWED_FORMATS = {"newspaper", "magazine", "newsletter"}
 ALLOWED_THEMES = {"newsprint", "cream", "dark"}
 ALLOWED_FONT_SCALES = {"compact", "standard", "large"}
-ALLOWED_SLOTS = {"lead", "feature", "column", "brief"}
-ALLOWED_IMAGE_LAYOUTS = {"banner", "float_left", "float_right"}
+ALLOWED_SLOTS = {"lead", "feature", "column", "brief", "photo"}
+ALLOWED_IMAGE_LAYOUTS = {"banner", "float_left", "float_right", "bottom"}
 ALLOWED_WIDGET_KINDS = {"facts", "quote", "announcement"}
 ALLOWED_PRINT_PAPERS = {"letter", "a4", "letter_landscape"}
 ALLOWED_PRINT_INKS = {"white", "tinted", "bw"}
@@ -235,6 +235,150 @@ def delete_story_image_file(rel_path: str) -> None:
             resolved.unlink()
         except OSError:
             pass
+
+
+def copy_story_image_file(target_story_id: int, src_rel_path: str) -> str:
+    """Create an independent cached copy of an existing Scoop story image file."""
+    resolved = resolve_media_file(src_rel_path) if src_rel_path else None
+    if not resolved or not resolved.is_file():
+        raise ValueError("Source story image file could not be found.")
+    scoop_dir = get_scoop_media_dir()
+    ext = resolved.suffix.lower() if resolved.suffix else ".jpg"
+    filename = f"story_{target_story_id}_{uuid.uuid4().hex[:8]}{ext}"
+    out_path = scoop_dir / filename
+    out_path.write_bytes(resolved.read_bytes())
+    return f"scoop/{filename}"
+
+
+def transfer_story_image(
+    db: Session,
+    src: ScoopStory,
+    target: ScoopStory,
+    mode: str = "move",
+) -> tuple[ScoopStory, ScoopStory]:
+    """Move, copy, or swap an image between two stories in the same Scoop edition."""
+    if src.id == target.id:
+        raise ValueError("Source and target stories must be different.")
+    if src.issue_id != target.issue_id:
+        raise ValueError("Photos can only be transferred between stories in the same edition.")
+    if mode not in {"move", "copy", "swap"}:
+        raise ValueError("Transfer mode must be move, copy, or swap.")
+
+    src_resolved = resolve_media_file(src.image_rel_path) if src.image_rel_path else None
+    if not src_resolved or not src_resolved.is_file():
+        raise ValueError("Source story does not have an image to transfer.")
+
+    src_layout = src.image_layout if src.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
+    src_caption = src.image_caption or ""
+    src_credit = src.image_credit or ""
+
+    if mode == "swap":
+        tgt_rel = target.image_rel_path or ""
+        tgt_layout = target.image_layout if target.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
+        tgt_caption = target.image_caption or ""
+        tgt_credit = target.image_credit or ""
+
+        target.image_rel_path = src.image_rel_path
+        target.image_layout = src_layout
+        target.image_caption = src_caption
+        target.image_credit = src_credit
+
+        src.image_rel_path = tgt_rel
+        src.image_layout = tgt_layout
+        src.image_caption = tgt_caption
+        src.image_credit = tgt_credit
+    elif mode == "copy":
+        new_rel = copy_story_image_file(target.id, src.image_rel_path)
+        old_target_rel = target.image_rel_path
+        target.image_rel_path = new_rel
+        target.image_layout = src_layout
+        target.image_caption = src_caption
+        target.image_credit = src_credit
+        if old_target_rel and old_target_rel != src.image_rel_path:
+            delete_story_image_file(old_target_rel)
+    else:  # move
+        old_target_rel = target.image_rel_path
+        target.image_rel_path = src.image_rel_path
+        target.image_layout = src_layout
+        target.image_caption = src_caption
+        target.image_credit = src_credit
+
+        src.image_rel_path = ""
+        src.image_caption = ""
+        src.image_credit = ""
+        if old_target_rel and old_target_rel != target.image_rel_path:
+            delete_story_image_file(old_target_rel)
+
+    now = datetime.now(timezone.utc)
+    src.updated_at = now
+    target.updated_at = now
+    if src.issue:
+        src.issue.updated_at = now
+    db.commit()
+    db.refresh(src)
+    db.refresh(target)
+    return src, target
+
+
+def detach_story_image_to_photo_box(
+    db: Session,
+    src: ScoopStory,
+    keep_original: bool = False,
+) -> ScoopStory:
+    """Promote or copy a story's image into a standalone Photo Box placed right after the story."""
+    src_resolved = resolve_media_file(src.image_rel_path) if src.image_rel_path else None
+    if not src_resolved or not src_resolved.is_file():
+        raise ValueError("Story does not have an image to detach.")
+
+    issue_stories = list(
+        db.scalars(
+            select(ScoopStory)
+            .where(ScoopStory.issue_id == src.issue_id)
+            .order_by(ScoopStory.position.asc(), ScoopStory.id.asc())
+        )
+    )
+    for st in issue_stories:
+        if st.position > src.position:
+            st.position += 1
+
+    new_box = ScoopStory(
+        issue_id=src.issue_id,
+        source_kind="external",
+        slot="photo",
+        position=src.position + 1,
+        kicker="PHOTO SPOTLIGHT",
+        headline=(src.image_caption or f"Photo: {src.headline}")[:240],
+        subhead="",
+        byline="",
+        dateline="",
+        pull_quote="",
+        body="",
+        image_layout="banner",
+        image_caption=src.image_caption or "",
+        image_credit=src.image_credit or "",
+        col_span=1,
+        box_height=0,
+        word_count=0,
+    )
+    db.add(new_box)
+    db.flush()
+
+    if keep_original:
+        new_box.image_rel_path = copy_story_image_file(new_box.id, src.image_rel_path)
+    else:
+        new_box.image_rel_path = src.image_rel_path
+        src.image_rel_path = ""
+        src.image_caption = ""
+        src.image_credit = ""
+
+    now = datetime.now(timezone.utc)
+    src.updated_at = now
+    new_box.updated_at = now
+    if src.issue:
+        src.issue.updated_at = now
+    db.commit()
+    db.refresh(new_box)
+    return new_box
 
 
 def extract_starter_pull_quote(text: str) -> str:
@@ -845,7 +989,10 @@ def render_issue_html(
     margin_val = {"narrow": "0.4in", "standard": "0.6in", "wide": "0.85in"}[margins]
 
     ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
-    lead = next((s for s in ordered if s.slot == "lead"), ordered[0] if ordered else None)
+    lead = next(
+        (s for s in ordered if s.slot == "lead"),
+        next((s for s in ordered if s.slot != "photo"), ordered[0] if ordered else None),
+    )
     others = [s for s in ordered if lead is None or s.id != lead.id]
     widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
 
@@ -867,19 +1014,34 @@ def render_issue_html(
 
     def story_html(story: ScoopStory, is_lead: bool = False) -> str:
         kicker = f'<div class="kicker">{html.escape(story.kicker)}</div>' if story.kicker else ""
-        subhead = f'<p class="subhead">{html.escape(story.subhead)}</p>' if story.subhead else ""
-        dateline = f'<span class="dateline">{html.escape(story.dateline)}</span> — ' if story.dateline else ""
-        pq = f'<blockquote class="pull-quote">{html.escape(story.pull_quote)}</blockquote>' if story.pull_quote else ""
-        meta = f'<div class="byline">By <strong>{html.escape(story.byline)}</strong> · {story.word_count or _count_words(story.body)} words</div>'
         fig_markup, fig_layout = img_block(story)
         cls = "story lead-story" if is_lead else f"story slot-{html.escape(story.slot)}"
         if not is_lead and int(getattr(story, "col_span", 1) or 1) >= 2:
             cls += " story-span-2"
-        if fig_layout != "banner":
+        if fig_layout in {"float_left", "float_right"}:
             cls += " has-float-fig"
         box_h = max(0, min(1400, int(getattr(story, "box_height", 0) or 0)))
         box_style = f' style="min-height: {box_h}px;"' if box_h > 0 else ""
         pb_attr = ' data-page-break="true"' if bool(getattr(story, "page_break_before", False)) else ""
+
+        if story.slot == "photo":
+            show_title = bool(
+                (story.headline or "").strip()
+                and (story.headline or "").strip() != (story.image_caption or "").strip()
+            )
+            photo_title = f'<h3 class="photo-title">{html.escape(story.headline)}</h3>' if show_title else ""
+            return f"""
+        <article class="{cls}"{pb_attr}{box_style}>
+          {kicker}
+          {photo_title}
+          {fig_markup}
+        </article>
+        """
+
+        subhead = f'<p class="subhead">{html.escape(story.subhead)}</p>' if story.subhead else ""
+        dateline = f'<span class="dateline">{html.escape(story.dateline)}</span> — ' if story.dateline else ""
+        pq = f'<blockquote class="pull-quote">{html.escape(story.pull_quote)}</blockquote>' if story.pull_quote else ""
+        meta = f'<div class="byline">By <strong>{html.escape(story.byline)}</strong> · {story.word_count or _count_words(story.body)} words</div>'
         paras_raw = [p.strip() for p in re.split(r"\n\s*\n", story.body or "") if p.strip()]
         if paras_raw:
             first = f"<p>{dateline}{html.escape(paras_raw[0]).replace(chr(10), '<br/>')}</p>"
@@ -888,7 +1050,8 @@ def render_issue_html(
         else:
             body_markup = ""
         banner_fig = fig_markup if fig_layout == "banner" else ""
-        inline_fig = fig_markup if fig_layout != "banner" else ""
+        inline_fig = fig_markup if fig_layout in {"float_left", "float_right"} else ""
+        bottom_fig = fig_markup if fig_layout == "bottom" else ""
         return f"""
         <article class="{cls}"{pb_attr}{box_style}>
           <div class="story-header">
@@ -900,6 +1063,7 @@ def render_issue_html(
           {banner_fig}
           {pq}
           <div class="story-body">{inline_fig}{body_markup}</div>
+          {bottom_fig}
         </article>
         """
 
@@ -1190,6 +1354,8 @@ def render_issue_html(
     }}
     .story-fig {{ margin: 12px 0; break-inside: avoid; }}
     .story-fig img {{ width: 100%; max-height: 360px; object-fit: cover; border-radius: 5px; display: block; }}
+    .slot-photo .photo-title {{ font-size: 1.05rem; margin: 2px 0 6px; }}
+    .slot-photo figure img {{ width: 100%; height: auto; max-height: 460px; object-fit: cover; border-radius: 4px; }}
     body[data-ink="bw"] .story-fig img {{ filter: grayscale(100%) contrast(1.06); }}
     .fig-float_left {{ float: left; width: 44%; margin: 4px 16px 8px 0; }}
     .fig-float_right {{ float: right; width: 44%; margin: 4px 0 8px 16px; }}
@@ -1409,6 +1575,7 @@ def render_issue_booklet_html(
         stories_payload.append(
             {
                 "id": st.id,
+                "slot": st.slot,
                 "kicker": st.kicker or st.slot.upper(),
                 "headline": st.headline,
                 "subhead": st.subhead,
@@ -1797,10 +1964,13 @@ def render_issue_booklet_html(
         }});
 
         (data.stories || []).forEach(function(st) {{
+          var isPhoto = st.slot === "photo";
           var head = '<div class="b-kicker">' + esc(st.kicker) + '</div>' +
-            '<h2 class="b-h2">' + esc(st.headline) + '</h2>' +
-            (st.subhead ? '<div class="b-sub">' + esc(st.subhead) + '</div>' : '') +
-            '<div class="b-byline">By <strong>' + esc(st.byline) + '</strong> · ' + (st.word_count || 0) + ' words</div>';
+            (isPhoto ? (st.headline && st.headline !== st.image_caption ? '<h2 class="b-h2">' + esc(st.headline) + '</h2>' : '') : (
+              '<h2 class="b-h2">' + esc(st.headline) + '</h2>' +
+              (st.subhead ? '<div class="b-sub">' + esc(st.subhead) + '</div>' : '') +
+              '<div class="b-byline">By <strong>' + esc(st.byline) + '</strong> · ' + (st.word_count || 0) + ' words</div>'
+            ));
           var fig = st.image_src
             ? '<figure class="b-fig"><img src="' + st.image_src + '" alt="' + esc(st.headline) + '" />' +
               ((st.image_caption || st.image_credit) ? '<figcaption>' + esc(st.image_caption) + (st.image_caption && st.image_credit ? ' · ' : '') + (st.image_credit ? 'Credit: ' + esc(st.image_credit) : '') + '</figcaption>' : '') +

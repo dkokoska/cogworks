@@ -572,3 +572,116 @@ def test_scoop_resizable_article_boxes_and_ai_write_from_headline():
 
         assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
         assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200
+
+
+def test_scoop_insert_photo_box_and_transfer_detach_images(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_photos"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_blue = _make_png_bytes((20, 100, 220))
+    png_amber = _make_png_bytes((220, 140, 25))
+
+    with TestClient(app) as client:
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Photo Desk Daily", "issue_label": "Vol. 6"},
+        ).json()
+        issue_id = issue["id"]
+
+        client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "lead", "headline": "City Harbor Sunrise", "byline": "Elena Brooks", "body": "Lead opening story body."},
+        )
+        with_two = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "feature", "headline": "Transit Hub Upgrades", "byline": "Samira Patel", "body": "Feature story paragraphs."},
+        ).json()
+        st1_id = with_two["stories"][0]["id"]
+        st2_id = with_two["stories"][1]["id"]
+
+        # 1. Insert standalone Photo Box via multipart upload
+        ins = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/insert-photo",
+            data={"caption": "Morning Ferry Dock", "credit": "Staff Lens", "kicker": "PHOTO FEATURE", "col_span": "2"},
+            files={"file": ("ferry.png", png_blue, "image/png")},
+        )
+        assert ins.status_code == 200
+        ins_body = ins.json()
+        photo_box = ins_body["story"]
+        photo_box_id = photo_box["id"]
+        assert photo_box["slot"] == "photo"
+        assert photo_box["kicker"] == "PHOTO FEATURE"
+        assert photo_box["image_caption"] == "Morning Ferry Dock"
+        assert photo_box["image_credit"] == "Staff Lens"
+        assert photo_box["col_span"] == 2
+        assert photo_box["word_count"] == 0
+        assert client.get(photo_box["image_url"]).status_code == 200
+
+        # 2. Render HTML checks photo box renders cleanly (no Byline/0 words) & supports bottom image_layout
+        client.post(
+            f"/api/factories/scoop/stories/{st1_id}/image?caption=Harbor+View",
+            files={"file": ("harbor.png", png_amber, "image/png")},
+        )
+        patched_bottom = client.patch(
+            f"/api/factories/scoop/stories/{st1_id}",
+            json={"image_layout": "bottom", "image_credit": "Aria Cho"},
+        )
+        assert patched_bottom.status_code == 200
+        assert patched_bottom.json()["image_layout"] == "bottom"
+
+        html_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
+        assert "slot-photo" in html_out
+        assert "fig-bottom" in html_out
+        assert "Morning Ferry Dock" in html_out
+        assert "· 0 words" not in html_out
+
+        # 3. Transfer image: MOVE from st1 -> st2
+        moved = client.post(
+            f"/api/factories/scoop/stories/{st1_id}/transfer-image",
+            json={"target_story_id": st2_id, "mode": "move"},
+        )
+        assert moved.status_code == 200
+        stories_by_id = {s["id"]: s for s in moved.json()["stories"]}
+        assert stories_by_id[st1_id]["image_url"] == ""
+        assert stories_by_id[st2_id]["image_url"] != ""
+        assert stories_by_id[st2_id]["image_caption"] == "Harbor View"
+        assert stories_by_id[st2_id]["image_credit"] == "Aria Cho"
+
+        # 4. Transfer image: COPY from st2 -> st1 creates independent file (survives st2 image delete)
+        copied = client.post(
+            f"/api/factories/scoop/stories/{st2_id}/transfer-image",
+            json={"target_story_id": st1_id, "mode": "copy"},
+        )
+        assert copied.status_code == 200
+        copied_map = {s["id"]: s for s in copied.json()["stories"]}
+        st1_copy_url = copied_map[st1_id]["image_url"]
+        st2_orig_url = copied_map[st2_id]["image_url"]
+        assert st1_copy_url and st2_orig_url and st1_copy_url != st2_orig_url
+
+        # 5. SWAP between st1 and photo_box
+        swapped = client.post(
+            f"/api/factories/scoop/stories/{st1_id}/transfer-image",
+            json={"target_story_id": photo_box_id, "mode": "swap"},
+        )
+        assert swapped.status_code == 200
+        swapped_map = {s["id"]: s for s in swapped.json()["stories"]}
+        assert swapped_map[photo_box_id]["image_url"] == st1_copy_url
+        assert swapped_map[st1_id]["image_url"] == photo_box["image_url"]
+
+        # 6. Delete st2's image -> st1 and photo_box images stay intact; then DETACH st2? First detach st1 -> new photo box
+        assert client.delete(f"/api/factories/scoop/stories/{st2_id}/image").status_code == 200
+        assert client.get(swapped_map[photo_box_id]["image_url"]).status_code == 200
+
+        detached = client.post(
+            f"/api/factories/scoop/stories/{st1_id}/detach-image",
+            json={"keep_original": False},
+        )
+        assert detached.status_code == 200
+        det_body = detached.json()
+        det_box = det_body["story"]
+        assert det_box["slot"] == "photo"
+        assert det_box["position"] == 1  # placed right after st1 (position 0)
+        det_map = {s["id"]: s for s in det_body["issue"]["stories"]}
+        assert det_map[st1_id]["image_url"] == ""
+        assert client.get(det_box["image_url"]).status_code == 200
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200

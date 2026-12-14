@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -32,7 +32,9 @@ from app.factories.scoop.service import (
     _count_words,
     build_issue_video_source_text,
     clean_classroom_header,
+    copy_story_image_file,
     delete_story_image_file,
+    detach_story_image_to_photo_box,
     draft_editors_letter,
     draft_story_from_headline,
     duplicate_issue_record,
@@ -51,6 +53,7 @@ from app.factories.scoop.service import (
     seed_scoop_starter_issue,
     serialize_issue,
     serialize_story,
+    transfer_story_image,
 )
 
 router = APIRouter(prefix="/api/factories/scoop", tags=["scoop"])
@@ -98,7 +101,24 @@ class StoryCreateRequest(BaseModel):
     byline: str = Field(default="Staff Writer", max_length=160)
     dateline: str = Field(default="", max_length=120)
     pull_quote: str = Field(default="", max_length=320)
-    body: str = Field(..., min_length=1, max_length=50000)
+    body: str = Field(default="", max_length=50000)
+
+
+class TransferImageRequest(BaseModel):
+    target_story_id: int
+    mode: str = Field(default="move", pattern="^(move|copy|swap)$")
+
+
+class DetachImageRequest(BaseModel):
+    keep_original: bool = False
+
+
+class InsertPhotoArtRequest(BaseModel):
+    kicker: str = Field(default="PHOTO", max_length=80)
+    caption: str = Field(default="", max_length=240)
+    credit: str = Field(default="", max_length=160)
+    custom_prompt: str = Field(default="", max_length=600)
+    col_span: int = Field(default=1, ge=1, le=2)
 
 
 class StoryUpdateRequest(BaseModel):
@@ -309,17 +329,20 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
     next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
     slot = payload.slot if payload.slot in ALLOWED_SLOTS else ("lead" if next_pos == 0 else "feature")
     body_clean = payload.body.strip()
+    if slot != "photo" and not body_clean:
+        raise HTTPException(status_code=422, detail="Story body is required.")
+    byline_val = "" if (slot == "photo" and not (payload.byline or "").strip()) else normalize_byline(payload.byline or "Staff Writer")
     row = ScoopStory(
         issue_id=issue.id,
         source_kind="external",
         slot=slot,
         position=next_pos,
-        kicker=(payload.kicker or "FEATURE").strip().upper()[:80],
+        kicker=(payload.kicker or ("PHOTO" if slot == "photo" else "FEATURE")).strip().upper()[:80],
         headline=payload.headline.strip()[:240],
         subhead=payload.subhead.strip()[:320],
-        byline=normalize_byline(payload.byline or "Staff Writer"),
+        byline=byline_val,
         dateline=payload.dateline.strip()[:120],
-        pull_quote=(payload.pull_quote or extract_starter_pull_quote(body_clean)).strip()[:320],
+        pull_quote="" if slot == "photo" else (payload.pull_quote or extract_starter_pull_quote(body_clean)).strip()[:320],
         body=body_clean,
         word_count=_count_words(body_clean),
     )
@@ -328,6 +351,106 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
     db.commit()
     db.refresh(issue)
     return serialize_issue(issue, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/stories/insert-photo")
+async def insert_photo_box(
+    issue_id: int,
+    file: UploadFile = File(...),
+    caption: str = Form(default=""),
+    credit: str = Form(default=""),
+    kicker: str = Form(default="PHOTO"),
+    col_span: int = Form(default=1),
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    raw = await file.read()
+    if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
+        raise HTTPException(status_code=400, detail="Image must be non-empty and under 15 MB.")
+    next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
+    cap_clean = caption.strip()[:240]
+    stem = Path(file.filename or "Photo").stem.strip() or "Photo"
+    row = ScoopStory(
+        issue_id=issue.id,
+        source_kind="external",
+        slot="photo",
+        position=next_pos,
+        kicker=(kicker.strip() or "PHOTO").upper()[:80],
+        headline=(cap_clean or stem)[:240],
+        subhead="",
+        byline="",
+        dateline="",
+        pull_quote="",
+        body="",
+        image_layout="banner",
+        image_caption=cap_clean,
+        image_credit=credit.strip()[:160],
+        col_span=2 if int(col_span) >= 2 else 1,
+        word_count=0,
+    )
+    db.add(row)
+    db.flush()
+    try:
+        row.image_rel_path = save_story_image_bytes(row.id, raw)
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=f"Invalid image upload: {exc}") from exc
+    now = datetime.now(timezone.utc)
+    row.updated_at = now
+    issue.updated_at = now
+    db.commit()
+    db.refresh(row)
+    db.refresh(issue)
+    return {"issue": serialize_issue(issue, include_stories=True), "story": serialize_story(row)}
+
+
+@router.post("/issues/{issue_id}/stories/insert-photo-ai")
+def insert_photo_art_box(issue_id: int, payload: InsertPhotoArtRequest, db: Session = Depends(get_db)):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
+    cap_clean = payload.caption.strip()[:240]
+    prompt_clean = payload.custom_prompt.strip()
+    row = ScoopStory(
+        issue_id=issue.id,
+        source_kind="external",
+        slot="photo",
+        position=next_pos,
+        kicker=(payload.kicker.strip() or "PHOTO").upper()[:80],
+        headline=(cap_clean or prompt_clean or "Editorial Illustration")[:240],
+        subhead="",
+        byline="",
+        dateline="",
+        pull_quote="",
+        body="",
+        image_layout="banner",
+        image_caption=cap_clean,
+        image_credit=payload.credit.strip()[:160],
+        col_span=2 if int(payload.col_span) >= 2 else 1,
+        word_count=0,
+    )
+    db.add(row)
+    db.flush()
+    try:
+        rel_path = generate_story_illustration(
+            db,
+            row,
+            custom_prompt=prompt_clean,
+        )
+    except AiUnavailableError as exc:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    row.image_rel_path = rel_path
+    now = datetime.now(timezone.utc)
+    row.updated_at = now
+    issue.updated_at = now
+    db.commit()
+    db.refresh(row)
+    db.refresh(issue)
+    return {"issue": serialize_issue(issue, include_stories=True), "story": serialize_story(row)}
 
 
 @router.post("/issues/{issue_id}/stories/upload-text")
@@ -425,7 +548,7 @@ def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depen
         row.word_count = _count_words(row.body)
     if payload.image_layout is not None:
         if payload.image_layout not in ALLOWED_IMAGE_LAYOUTS:
-            raise HTTPException(status_code=400, detail="image_layout must be banner, float_left, or float_right.")
+            raise HTTPException(status_code=400, detail="image_layout must be banner, float_left, float_right, or bottom.")
         row.image_layout = payload.image_layout
     if payload.image_caption is not None:
         row.image_caption = payload.image_caption.strip()[:240]
@@ -542,10 +665,52 @@ def remove_story_image(story_id: int, db: Session = Depends(get_db)):
     delete_story_image_file(row.image_rel_path)
     row.image_rel_path = ""
     row.image_caption = ""
+    row.image_credit = ""
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(row)
     return serialize_story(row)
+
+
+@router.post("/stories/{story_id}/transfer-image")
+def transfer_image_between_stories(
+    story_id: int,
+    payload: TransferImageRequest,
+    db: Session = Depends(get_db),
+):
+    src = db.get(ScoopStory, story_id)
+    target = db.get(ScoopStory, payload.target_story_id)
+    if not src or not target:
+        raise HTTPException(status_code=404, detail="Source or target story not found.")
+    try:
+        transfer_story_image(db, src, target, mode=payload.mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    issue = db.get(ScoopIssue, src.issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    db.refresh(issue)
+    return serialize_issue(issue, include_stories=True)
+
+
+@router.post("/stories/{story_id}/detach-image")
+def detach_image_to_standalone_box(
+    story_id: int,
+    payload: DetachImageRequest = DetachImageRequest(),
+    db: Session = Depends(get_db),
+):
+    src = db.get(ScoopStory, story_id)
+    if not src:
+        raise HTTPException(status_code=404, detail="Story not found.")
+    try:
+        new_box = detach_story_image_to_photo_box(db, src, keep_original=payload.keep_original)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    issue = db.get(ScoopIssue, src.issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    db.refresh(issue)
+    return {"issue": serialize_issue(issue, include_stories=True), "story": serialize_story(new_box)}
 
 
 @router.get("/media/{filename}")

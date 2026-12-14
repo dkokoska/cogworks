@@ -4909,7 +4909,7 @@ export interface ScoopStory {
   issue_id: number;
   source_kind: "inkwell" | "external";
   inkwell_submission_id: number | null;
-  slot: "lead" | "feature" | "column" | "brief";
+  slot: "lead" | "feature" | "column" | "brief" | "photo";
   position: number;
   kicker: string;
   headline: string;
@@ -4919,7 +4919,7 @@ export interface ScoopStory {
   pull_quote: string;
   body: string;
   image_url: string;
-  image_layout: "banner" | "float_left" | "float_right";
+  image_layout: "banner" | "float_left" | "float_right" | "bottom";
   image_caption: string;
   image_credit: string;
   col_span?: number;

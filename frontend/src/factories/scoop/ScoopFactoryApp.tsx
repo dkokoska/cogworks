@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   AlertTriangle,
   ArrowDown,
+  ArrowRightLeft,
   ArrowUp,
   BookOpen,
   BookOpenCheck,
+  Camera,
   Check,
   CheckCircle2,
   Copy,
@@ -157,6 +159,18 @@ export function ScoopFactoryApp({
   const [artPrompt, setArtPrompt] = useState("");
   const [generatingArt, setGeneratingArt] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
+  const [photoPanelOpen, setPhotoPanelOpen] = useState(false);
+  const [photoTab, setPhotoTab] = useState<"upload" | "ai" | "from_edition">("upload");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoCaption, setPhotoCaption] = useState("");
+  const [photoCredit, setPhotoCredit] = useState("");
+  const [photoKicker, setPhotoKicker] = useState("PHOTO");
+  const [photoColSpan, setPhotoColSpan] = useState<1 | 2>(1);
+  const [photoAiPrompt, setPhotoAiPrompt] = useState("");
+  const [insertingPhoto, setInsertingPhoto] = useState(false);
+  const [photoTargetStoryId, setPhotoTargetStoryId] = useState<number | "">("");
+  const [photoSourceStoryId, setPhotoSourceStoryId] = useState<number | "">("");
+  const [transferringPhoto, setTransferringPhoto] = useState(false);
   const [polishingMode, setPolishingMode] = useState<"headline_pack" | "copy_edit" | null>(null);
   const [mdCopied, setMdCopied] = useState(false);
 
@@ -176,6 +190,7 @@ export function ScoopFactoryApp({
   const [lineupDragId, setLineupDragId] = useState<number | null>(null);
 
   const imgInputRef = useRef<HTMLInputElement | null>(null);
+  const insertPhotoInputRef = useRef<HTMLInputElement | null>(null);
   const txtInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeIssue = useMemo(
@@ -233,7 +248,20 @@ export function ScoopFactoryApp({
   useEffect(() => {
     setStoryDraft(activeStory ? { ...activeStory } : null);
     setArtPrompt("");
-  }, [activeStory?.id, activeStory?.updated_at, activeStory?.image_url]);
+    if (activeIssue?.stories && activeStory) {
+      const others = activeIssue.stories.filter((s) => s.id !== activeStory.id);
+      setPhotoTargetStoryId((prev) =>
+        prev && others.some((s) => s.id === Number(prev)) ? prev : others[0]?.id ?? ""
+      );
+      const othersWithImg = others.filter((s) => Boolean(s.image_url));
+      setPhotoSourceStoryId((prev) =>
+        prev && othersWithImg.some((s) => s.id === Number(prev)) ? prev : othersWithImg[0]?.id ?? ""
+      );
+    } else {
+      setPhotoTargetStoryId("");
+      setPhotoSourceStoryId("");
+    }
+  }, [activeStory?.id, activeStory?.updated_at, activeStory?.image_url, activeIssue?.stories]);
 
   useEffect(() => {
     if (!activeIssue) return;
@@ -788,6 +816,108 @@ export function ScoopFactoryApp({
       replaceStoryInIssue(updated);
     } catch (err) {
       setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleInsertPhotoUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeIssue || !photoFile) return;
+    setInsertingPhoto(true);
+    setErrorMsg("");
+    try {
+      const res = await cogworksApi.insertScoopPhotoBox(activeIssue.id, photoFile, {
+        caption: photoCaption.trim(),
+        credit: photoCredit.trim(),
+        kicker: photoKicker.trim() || "PHOTO",
+        col_span: photoColSpan,
+      });
+      replaceIssueInList(res.issue);
+      setSelectedStoryId(res.story.id);
+      setPhotoFile(null);
+      setPhotoCaption("");
+      setPhotoCredit("");
+      if (insertPhotoInputRef.current) insertPhotoInputRef.current.value = "";
+      setPhotoPanelOpen(false);
+      setStatusMsg("Inserted standalone Photo Box into edition.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setInsertingPhoto(false);
+    }
+  };
+
+  const handleInsertPhotoArt = async () => {
+    if (!activeIssue) return;
+    const promptVal = photoAiPrompt.trim() || photoCaption.trim();
+    if (!promptVal) return;
+    setInsertingPhoto(true);
+    setErrorMsg("");
+    try {
+      const res = await cogworksApi.insertScoopPhotoArtBox(activeIssue.id, {
+        kicker: photoKicker.trim() || "PHOTO",
+        caption: photoCaption.trim(),
+        credit: photoCredit.trim(),
+        custom_prompt: promptVal,
+        col_span: photoColSpan,
+      });
+      replaceIssueInList(res.issue);
+      setSelectedStoryId(res.story.id);
+      setPhotoAiPrompt("");
+      setPhotoCaption("");
+      setPhotoCredit("");
+      setPhotoPanelOpen(false);
+      setStatusMsg("Generated & inserted standalone Photo Box.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setInsertingPhoto(false);
+    }
+  };
+
+  const handleTransferPhoto = async (
+    srcId: number,
+    targetId: number,
+    mode: "move" | "copy" | "swap" = "move"
+  ) => {
+    if (!activeIssue || !srcId || !targetId || srcId === targetId) return;
+    setTransferringPhoto(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.transferScoopStoryImage(srcId, targetId, mode);
+      replaceIssueInList(updated);
+      setSelectedStoryId(targetId);
+      setStatusMsg(
+        mode === "copy"
+          ? "Copied photo to selected story."
+          : mode === "swap"
+          ? "Swapped photos between stories."
+          : "Moved photo to selected story."
+      );
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setTransferringPhoto(false);
+    }
+  };
+
+  const handleDetachPhoto = async (srcId: number, keepOriginal = false) => {
+    if (!activeIssue || !srcId) return;
+    setTransferringPhoto(true);
+    setErrorMsg("");
+    try {
+      const res = await cogworksApi.detachScoopStoryImage(srcId, keepOriginal);
+      replaceIssueInList(res.issue);
+      setSelectedStoryId(res.story.id);
+      setPhotoPanelOpen(false);
+      setStatusMsg(
+        keepOriginal
+          ? "Copied photo into its own standalone Photo Box."
+          : "Moved photo into its own standalone Photo Box."
+      );
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setTransferringPhoto(false);
     }
   };
 
@@ -1533,6 +1663,17 @@ export function ScoopFactoryApp({
                         Write Story
                       </button>
                       {!IS_STANDALONE && (
+                        <button
+                          type="button"
+                          data-scoop-insert-picture="true"
+                          onClick={() => setPhotoPanelOpen((v) => !v)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+                        >
+                          <Camera className="h-3.5 w-3.5" />
+                          Insert Picture
+                        </button>
+                      )}
+                      {!IS_STANDALONE && (
                         <>
                           <input
                             ref={txtInputRef}
@@ -1673,6 +1814,7 @@ export function ScoopFactoryApp({
                             <option value="feature">Feature</option>
                             <option value="column">Column</option>
                             <option value="brief">Brief</option>
+                            <option value="photo">Photo Box</option>
                           </select>
                         </div>
                         <textarea
@@ -1700,6 +1842,228 @@ export function ScoopFactoryApp({
                           </button>
                         </div>
                       </form>
+                    )}
+
+                    {photoPanelOpen && !IS_STANDALONE && (
+                      <div
+                        data-scoop-photo-panel="true"
+                        className="space-y-3 rounded-2xl border border-sky-500/35 bg-slate-900 p-4 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-sky-300">
+                            <Camera className="h-3.5 w-3.5" />
+                            Insert Standalone Picture Box
+                          </span>
+                          <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-[11px]">
+                            {(
+                              [
+                                ["upload", "Upload File"],
+                                ["ai", "Gemini Art"],
+                                ["from_edition", "From Edition"],
+                              ] as const
+                            ).map(([tid, label]) => (
+                              <button
+                                key={tid}
+                                type="button"
+                                data-scoop-photo-tab={tid}
+                                onClick={() => setPhotoTab(tid)}
+                                className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                                  photoTab === tid ? "bg-sky-500/25 text-sky-100" : "text-slate-400 hover:text-white"
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {photoTab === "upload" && (
+                          <form onSubmit={handleInsertPhotoUpload} className="space-y-2">
+                            <input
+                              ref={insertPhotoInputRef}
+                              type="file"
+                              accept="image/*"
+                              data-scoop-insert-photo-file="true"
+                              onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 file:mr-2.5 file:rounded-lg file:border-0 file:bg-sky-500/20 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-sky-200"
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                value={photoKicker}
+                                onChange={(e) => setPhotoKicker(e.target.value)}
+                                placeholder="Kicker (e.g. PHOTO)"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setPhotoColSpan((v) => (v === 2 ? 1 : 2))}
+                                className={`rounded-xl border px-2.5 py-1.5 font-semibold ${
+                                  photoColSpan === 2
+                                    ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
+                                    : "border-slate-700 bg-slate-950 text-slate-300"
+                                }`}
+                              >
+                                {photoColSpan === 2 ? "Width: Full Width (2-Col)" : "Width: 1-Column"}
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              <input
+                                type="text"
+                                value={photoCaption}
+                                onChange={(e) => setPhotoCaption(e.target.value)}
+                                placeholder="Caption (optional)"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              />
+                              <input
+                                type="text"
+                                value={photoCredit}
+                                onChange={(e) => setPhotoCredit(e.target.value)}
+                                placeholder="Credit (optional)"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              />
+                            </div>
+                            <div className="flex gap-2">
+                              <button
+                                type="submit"
+                                data-scoop-insert-photo-submit="true"
+                                disabled={!photoFile || insertingPhoto}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-45"
+                              >
+                                {insertingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
+                                <span>{insertingPhoto ? "Uploading..." : "Insert Photo Box"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPhotoPanelOpen(false)}
+                                className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                              >
+                                Close
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        {photoTab === "ai" && (
+                          <div className="space-y-2">
+                            <input
+                              type="text"
+                              value={photoAiPrompt}
+                              onChange={(e) => setPhotoAiPrompt(e.target.value)}
+                              placeholder="Describe editorial photo / illustration scene..."
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                value={photoKicker}
+                                onChange={(e) => setPhotoKicker(e.target.value)}
+                                placeholder="Kicker (e.g. PHOTO)"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setPhotoColSpan((v) => (v === 2 ? 1 : 2))}
+                                className={`rounded-xl border px-2.5 py-1.5 font-semibold ${
+                                  photoColSpan === 2
+                                    ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
+                                    : "border-slate-700 bg-slate-950 text-slate-300"
+                                }`}
+                              >
+                                {photoColSpan === 2 ? "Width: Full Width (2-Col)" : "Width: 1-Column"}
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              <input
+                                type="text"
+                                value={photoCaption}
+                                onChange={(e) => setPhotoCaption(e.target.value)}
+                                placeholder="Caption (optional)"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              />
+                              <input
+                                type="text"
+                                value={photoCredit}
+                                onChange={(e) => setPhotoCredit(e.target.value)}
+                                placeholder="Credit (optional)"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              />
+                            </div>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                disabled={!hasGeminiKey || !(photoAiPrompt.trim() || photoCaption.trim()) || insertingPhoto}
+                                onClick={handleInsertPhotoArt}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 font-bold text-white hover:bg-purple-400 disabled:opacity-45"
+                              >
+                                {insertingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+                                <span>{insertingPhoto ? "Generating..." : "Generate & Insert"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPhotoPanelOpen(false)}
+                                className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                              >
+                                Close
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {photoTab === "from_edition" && (
+                          <div className="space-y-2">
+                            <p className="text-[11px] text-slate-400">
+                              Turn any article image into its own movable Photo Box, or drag photos directly between boxes in the preview.
+                            </p>
+                            {activeIssue.stories.filter((s) => Boolean(s.image_url)).length === 0 ? (
+                              <div className="rounded-xl border border-dashed border-slate-700 p-4 text-center text-[11px] text-slate-400">
+                                No stories in this edition currently have a picture attached.
+                              </div>
+                            ) : (
+                              <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                {activeIssue.stories
+                                  .filter((s) => Boolean(s.image_url))
+                                  .map((st) => (
+                                    <div
+                                      key={st.id}
+                                      className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950 p-2"
+                                    >
+                                      <img
+                                        src={st.image_url}
+                                        alt={st.headline}
+                                        className="h-11 w-14 shrink-0 rounded object-cover"
+                                      />
+                                      <div className="min-w-0 flex-1">
+                                        <div className="truncate font-semibold text-white">{st.headline}</div>
+                                        <div className="truncate text-[10px] text-slate-400">
+                                          {st.slot.toUpperCase()} · {st.image_caption || "No caption"}
+                                        </div>
+                                      </div>
+                                      <div className="flex shrink-0 flex-col gap-1">
+                                        <button
+                                          type="button"
+                                          disabled={transferringPhoto}
+                                          onClick={() => handleDetachPhoto(st.id, false)}
+                                          className="rounded-lg bg-sky-500/20 px-2 py-1 text-[10px] font-bold text-sky-200 hover:bg-sky-500/30 disabled:opacity-45"
+                                        >
+                                          Move to Box
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={transferringPhoto}
+                                          onClick={() => handleDetachPhoto(st.id, true)}
+                                          className="rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:border-sky-400/50 disabled:opacity-45"
+                                        >
+                                          Copy to Box
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     )}
 
                     {/* Story Lineup */}
@@ -1743,13 +2107,16 @@ export function ScoopFactoryApp({
                               className="min-w-0 flex-1 text-left"
                             >
                               <div className="truncate text-xs font-bold text-white">{st.headline}</div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
-                                <span className="uppercase text-amber-300">{st.slot}</span>
-                                <span>· {st.byline}</span>
-                                {st.source_kind === "inkwell" && (
-                                  <span className="rounded bg-purple-500/20 px-1 text-purple-200">Inkwell</span>
-                                )}
-                              </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                                  <span className="uppercase text-amber-300">{st.slot}</span>
+                                  {st.image_url && (
+                                    <span className="rounded bg-sky-500/20 px-1 text-sky-200">IMG</span>
+                                  )}
+                                  {st.byline && <span>· {st.byline}</span>}
+                                  {st.source_kind === "inkwell" && (
+                                    <span className="rounded bg-purple-500/20 px-1 text-purple-200">Inkwell</span>
+                                  )}
+                                </div>
                             </button>
                             <div className="flex shrink-0 items-center gap-0.5">
                               <button
@@ -1825,6 +2192,7 @@ export function ScoopFactoryApp({
                             <option value="feature">Feature</option>
                             <option value="column">Column</option>
                             <option value="brief">Brief</option>
+                            <option value="photo">Photo Box</option>
                           </select>
                           <input
                             type="text"
@@ -1850,38 +2218,42 @@ export function ScoopFactoryApp({
                           type="text"
                           value={storyDraft.headline}
                           onChange={(e) => setStoryDraft({ ...storyDraft, headline: e.target.value })}
-                          placeholder="Headline"
+                          placeholder={storyDraft.slot === "photo" ? "Optional photo title" : "Headline"}
                           className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-semibold text-white"
                         />
-                        <input
-                          type="text"
-                          value={storyDraft.subhead}
-                          onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
-                          placeholder="Subhead / Dek"
-                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
-                        />
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                          <input
-                            type="text"
-                            value={storyDraft.byline}
-                            onChange={(e) => setStoryDraft({ ...storyDraft, byline: e.target.value })}
-                            placeholder="Author Byline"
-                            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-                          />
-                          <input
-                            type="text"
-                            value={storyDraft.pull_quote}
-                            onChange={(e) => setStoryDraft({ ...storyDraft, pull_quote: e.target.value })}
-                            placeholder="Pull quote"
-                            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
-                          />
-                        </div>
-                        <textarea
-                          rows={6}
-                          value={storyDraft.body}
-                          onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
-                          className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
-                        />
+                        {storyDraft.slot !== "photo" && (
+                          <>
+                            <input
+                              type="text"
+                              value={storyDraft.subhead}
+                              onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
+                              placeholder="Subhead / Dek"
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                            />
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              <input
+                                type="text"
+                                value={storyDraft.byline}
+                                onChange={(e) => setStoryDraft({ ...storyDraft, byline: e.target.value })}
+                                placeholder="Author Byline"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              />
+                              <input
+                                type="text"
+                                value={storyDraft.pull_quote}
+                                onChange={(e) => setStoryDraft({ ...storyDraft, pull_quote: e.target.value })}
+                                placeholder="Pull quote"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                              />
+                            </div>
+                            <textarea
+                              rows={6}
+                              value={storyDraft.body}
+                              onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
+                              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                            />
+                          </>
+                        )}
 
                         {/* Artwork & Photo Controls */}
                         {!IS_STANDALONE && (
@@ -1948,6 +2320,7 @@ export function ScoopFactoryApp({
                                         ["banner", "Banner"],
                                         ["float_left", "Float Left"],
                                         ["float_right", "Float Right"],
+                                        ["bottom", "Bottom"],
                                       ] as const
                                     ).map(([layoutId, label]) => (
                                       <button
@@ -1982,13 +2355,140 @@ export function ScoopFactoryApp({
                                     className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-slate-200"
                                   />
                                 </div>
+                                {activeStory &&
+                                  activeIssue.stories.some((s) => s.id !== activeStory.id) && (
+                                    <div
+                                      data-scoop-photo-transfer="true"
+                                      className="mt-2 space-y-2 rounded-xl border border-sky-500/30 bg-sky-500/5 p-2.5"
+                                    >
+                                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-sky-300">
+                                        <span className="inline-flex items-center gap-1">
+                                          <ArrowRightLeft className="h-3.5 w-3.5" />
+                                          Move / Reuse Photo
+                                        </span>
+                                        <span className="text-[10px] font-normal text-slate-400">
+                                          Or drag photo on preview
+                                        </span>
+                                      </div>
+                                      <div className="flex flex-wrap items-center gap-1.5">
+                                        <select
+                                          data-scoop-photo-target="true"
+                                          value={photoTargetStoryId}
+                                          onChange={(e) => setPhotoTargetStoryId(e.target.value ? Number(e.target.value) : "")}
+                                          className="min-w-[140px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white"
+                                        >
+                                          {activeIssue.stories
+                                            .filter((s) => s.id !== activeStory.id)
+                                            .map((s) => (
+                                              <option key={s.id} value={s.id}>
+                                                {s.headline.slice(0, 42)} ({s.image_url ? "has photo" : "empty"})
+                                              </option>
+                                            ))}
+                                        </select>
+                                        {(() => {
+                                          const tgt = activeIssue.stories.find(
+                                            (s) => s.id === Number(photoTargetStoryId)
+                                          );
+                                          const tgtHasImg = Boolean(tgt?.image_url);
+                                          return (
+                                            <>
+                                              <button
+                                                type="button"
+                                                data-scoop-photo-move="true"
+                                                disabled={!tgt || transferringPhoto}
+                                                onClick={() =>
+                                                  tgt && handleTransferPhoto(activeStory.id, tgt.id, tgtHasImg ? "swap" : "move")
+                                                }
+                                                className="rounded-lg bg-sky-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-45"
+                                              >
+                                                {tgtHasImg ? "Swap" : "Move"}
+                                              </button>
+                                              <button
+                                                type="button"
+                                                data-scoop-photo-copy="true"
+                                                disabled={!tgt || transferringPhoto}
+                                                onClick={() => tgt && handleTransferPhoto(activeStory.id, tgt.id, "copy")}
+                                                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-400/50 disabled:opacity-45"
+                                              >
+                                                Copy
+                                              </button>
+                                            </>
+                                          );
+                                        })()}
+                                        {activeStory.slot !== "photo" && (
+                                          <button
+                                            type="button"
+                                            data-scoop-photo-detach="true"
+                                            disabled={transferringPhoto}
+                                            onClick={() => handleDetachPhoto(activeStory.id, false)}
+                                            className="rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25 disabled:opacity-45"
+                                          >
+                                            Detach as Photo Box
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
                               </div>
                             )}
+                            {!storyDraft.image_url &&
+                              activeStory &&
+                              activeIssue.stories.some((s) => s.id !== activeStory.id && Boolean(s.image_url)) && (
+                                <div
+                                  data-scoop-photo-pull="true"
+                                  className="mt-2 space-y-2 rounded-xl border border-sky-500/30 bg-sky-500/5 p-2.5"
+                                >
+                                  <div className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-300">
+                                    <ArrowRightLeft className="h-3.5 w-3.5" />
+                                    Pull Photo from Another Story
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <select
+                                      data-scoop-photo-source="true"
+                                      value={photoSourceStoryId}
+                                      onChange={(e) => setPhotoSourceStoryId(e.target.value ? Number(e.target.value) : "")}
+                                      className="min-w-[140px] flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white"
+                                    >
+                                      {activeIssue.stories
+                                        .filter((s) => s.id !== activeStory.id && Boolean(s.image_url))
+                                        .map((s) => (
+                                          <option key={s.id} value={s.id}>
+                                            {s.headline.slice(0, 48)}
+                                          </option>
+                                        ))}
+                                    </select>
+                                    <button
+                                      type="button"
+                                      data-scoop-photo-pull-move="true"
+                                      disabled={!photoSourceStoryId || transferringPhoto}
+                                      onClick={() =>
+                                        photoSourceStoryId &&
+                                        handleTransferPhoto(Number(photoSourceStoryId), activeStory.id, "move")
+                                      }
+                                      className="rounded-lg bg-sky-500 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-45"
+                                    >
+                                      Move Here
+                                    </button>
+                                    <button
+                                      type="button"
+                                      data-scoop-photo-pull-copy="true"
+                                      disabled={!photoSourceStoryId || transferringPhoto}
+                                      onClick={() =>
+                                        photoSourceStoryId &&
+                                        handleTransferPhoto(Number(photoSourceStoryId), activeStory.id, "copy")
+                                      }
+                                      className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-sky-400/50 disabled:opacity-45"
+                                    >
+                                      Copy Here
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
                           </div>
                         )}
 
                         {/* AI Managing Editor */}
-                        {!IS_STANDALONE && (
+                        {!IS_STANDALONE && storyDraft.slot !== "photo" && (
                           <div className="space-y-2.5 border-t border-slate-800 pt-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
@@ -2120,6 +2620,7 @@ export function ScoopFactoryApp({
                       onMoveStory={handleMoveStory}
                       onPromoteToLead={handlePromoteToLead}
                       onResizeStory={handleResizeStory}
+                      onTransferPhoto={handleTransferPhoto}
                     />
                   )}
                 </div>

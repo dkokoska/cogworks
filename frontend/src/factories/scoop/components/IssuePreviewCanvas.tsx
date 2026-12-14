@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Columns2, Crown, GripVertical, Maximize2, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowUp, Camera, Columns2, Crown, GripVertical, Maximize2, RotateCcw } from "lucide-react";
 import type { ScoopIssue, ScoopStory } from "../../../core/types";
 
 const WHITE_INK_SAVER_PALETTE = {
@@ -53,6 +53,8 @@ function StoryBlock({
   selected,
   isDragging,
   isDragOver,
+  isPhotoDragOver,
+  photoDropAction,
   palette,
   onSelect,
   onMove,
@@ -60,6 +62,9 @@ function StoryBlock({
   canMoveDown,
   onPromoteToLead,
   onResizeStory,
+  hasPhotoTransfer,
+  onPhotoDragStart,
+  onPhotoDragEnd,
   onDragStart,
   onDragOver,
   onDrop,
@@ -71,6 +76,8 @@ function StoryBlock({
   selected: boolean;
   isDragging: boolean;
   isDragOver: boolean;
+  isPhotoDragOver?: boolean;
+  photoDropAction?: "move" | "swap" | null;
   palette: { bg: string; card: string; ink: string; muted: string; border: string };
   onSelect?: (storyId: number) => void;
   onMove?: (storyId: number, dir: -1 | 1) => void;
@@ -78,6 +85,9 @@ function StoryBlock({
   canMoveDown?: boolean;
   onPromoteToLead?: (storyId: number) => void;
   onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number }) => void;
+  hasPhotoTransfer?: boolean;
+  onPhotoDragStart?: (storyId: number) => void;
+  onPhotoDragEnd?: () => void;
   onDragStart?: (e: React.DragEvent<HTMLElement>) => void;
   onDragOver?: (e: React.DragEvent<HTMLElement>) => void;
   onDrop?: (e: React.DragEvent<HTMLElement>) => void;
@@ -88,6 +98,7 @@ function StoryBlock({
   const [liveColSpan, setLiveColSpan] = useState<number | null>(null);
   const articleRef = useRef<HTMLElement | null>(null);
 
+  const isPhotoBox = story.slot === "photo";
   const paragraphs = splitParagraphs(story.body);
   const accent = issue.accent_color || "#b91c1c";
   const isNewspaper = issue.format_style === "newspaper";
@@ -176,17 +187,61 @@ function StoryBlock({
   const renderFigure = () => {
     if (!story.image_url) return null;
     const floatCls =
-      imgLayout === "float_left"
+      isPhotoBox
+        ? "mt-2"
+        : imgLayout === "float_left"
         ? "my-2 md:float-left md:w-[44%] md:mr-4 md:mb-2"
         : imgLayout === "float_right"
         ? "my-2 md:float-right md:w-[44%] md:ml-4 md:mb-2"
+        : imgLayout === "bottom"
+        ? "mt-3"
         : "mt-3";
-    const imgHeightCls = imgLayout === "banner" ? "max-h-72" : "max-h-52";
+    const imgHeightCls =
+      isPhotoBox
+        ? effectiveHeight > 0
+          ? ""
+          : "max-h-96"
+        : imgLayout === "banner" || imgLayout === "bottom"
+        ? "max-h-72"
+        : "max-h-52";
+    const photoDragEnabled = Boolean(interactive && hasPhotoTransfer && !resizingMode);
     return (
-      <figure className={floatCls}>
+      <figure
+        draggable={photoDragEnabled}
+        onDragStart={
+          photoDragEnabled
+            ? (e) => {
+                e.stopPropagation();
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("application/x-scoop-photo", String(story.id));
+                onPhotoDragStart?.(story.id);
+              }
+            : undefined
+        }
+        onDragEnd={
+          photoDragEnabled
+            ? (e) => {
+                e.stopPropagation();
+                onPhotoDragEnd?.();
+              }
+            : undefined
+        }
+        title={photoDragEnabled ? "Drag photo onto another story to move or swap it" : undefined}
+        className={`relative group/fig ${floatCls} ${photoDragEnabled ? "cursor-grab active:cursor-grabbing" : ""}`}
+      >
+        {photoDragEnabled && (
+          <span
+            data-scoop-photo-drag-hint={story.id}
+            className="pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded bg-slate-950/80 px-2 py-0.5 font-sans text-[10px] font-semibold text-white opacity-0 shadow transition group-hover/fig:opacity-100"
+          >
+            <Camera className="h-3 w-3 text-sky-300" />
+            Drag photo to another story
+          </span>
+        )}
         <img
           src={story.image_url}
           alt={story.headline}
+          style={isPhotoBox && effectiveHeight > 0 ? { maxHeight: `${Math.max(160, effectiveHeight - 84)}px` } : undefined}
           className={`${imgHeightCls} w-full rounded object-cover`}
         />
         {(story.image_caption || story.image_credit) && (
@@ -210,11 +265,12 @@ function StoryBlock({
       onDragEnd={onDragEnd}
       onClick={() => onSelect?.(story.id)}
       data-scoop-story-id={story.id}
+      data-scoop-slot={story.slot}
       data-col-span={effectiveColSpan}
       data-box-height={effectiveHeight}
       style={{
-        borderColor: isDragOver || selected || resizingMode ? accent : palette.border,
-        boxShadow: isDragOver || resizingMode
+        borderColor: isPhotoDragOver || isDragOver || selected || resizingMode ? accent : palette.border,
+        boxShadow: isPhotoDragOver || isDragOver || resizingMode
           ? `0 0 0 2px ${accent}`
           : selected
           ? `0 0 0 2px ${accent}55`
@@ -227,7 +283,7 @@ function StoryBlock({
       } ${
         interactive && !resizingMode ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${isDragging ? "opacity-45 scale-[0.99]" : ""} ${
-        isDragOver ? "border-dashed ring-2 ring-inset" : ""
+        isPhotoDragOver || isDragOver ? "border-dashed ring-2 ring-inset" : ""
       } ${selected ? "ring-1 ring-inset p-3" : "p-2 hover:opacity-95"}`}
     >
       {resizingMode && (
@@ -251,7 +307,7 @@ function StoryBlock({
             style={{ borderColor: palette.border, backgroundColor: palette.card }}
           >
             <GripVertical className="h-3 w-3" />
-            <span>{isLead && !isNewspaper ? "Cover Story" : isLead ? "Lead Story" : "Drag to move"}</span>
+            <span>{isPhotoBox ? "Photo Box" : isLead && !isNewspaper ? "Cover Story" : isLead ? "Lead Story" : "Drag to move"}</span>
           </span>
 
           <div
@@ -288,7 +344,7 @@ function StoryBlock({
                 <span>Auto</span>
               </button>
             )}
-            {!isLead && issue.format_style !== "newsletter" && onPromoteToLead && (
+            {!isLead && !isPhotoBox && issue.format_style !== "newsletter" && onPromoteToLead && (
               <button
                 type="button"
                 data-scoop-make-lead={story.id}
@@ -341,12 +397,16 @@ function StoryBlock({
           &mdash; Starts on new printed page &mdash;
         </div>
       )}
-      {isDragOver && (
+      {(isPhotoDragOver || isDragOver) && (
         <div
           className="mb-2 rounded px-2 py-1 text-center font-sans text-[10px] font-bold uppercase tracking-wider text-white"
           style={{ backgroundColor: accent }}
         >
-          {isLead && issue.format_style !== "newsletter"
+          {isPhotoDragOver
+            ? photoDropAction === "swap"
+              ? "Drop photo here to swap images"
+              : "Drop photo here to move image"
+            : isLead && issue.format_style !== "newsletter"
             ? "Drop here to make Lead Story"
             : "Drop here to place story"}
         </div>
@@ -361,63 +421,87 @@ function StoryBlock({
         </div>
       )}
 
-      <h2
-        className={`mt-1 font-serif font-bold tracking-tight ${headlineCls}`}
-        style={{ color: palette.ink }}
-      >
-        {story.headline}
-      </h2>
-
-      {story.subhead && (
-        <p className="mt-1.5 font-serif text-sm italic leading-snug" style={{ color: palette.muted }}>
-          {story.subhead}
-        </p>
-      )}
-
-      <div className="mt-2 font-sans text-[11px]" style={{ color: palette.muted }}>
-        By <strong style={{ color: palette.ink }}>{story.byline}</strong> · {story.word_count} words
-      </div>
-
-      {imgLayout === "banner" && renderFigure()}
-
-      {story.pull_quote && (
-        <blockquote
-          className="my-3 rounded-r px-3.5 py-2.5 font-serif text-sm italic"
-          style={{
-            backgroundColor: palette.card,
-            borderLeft: `3px solid ${accent}`,
-            color: palette.ink,
-          }}
-        >
-          &ldquo;{story.pull_quote}&rdquo;
-        </blockquote>
-      )}
-
-      <div
-        className={`mt-3 flow-root space-y-2.5 font-serif ${bodySizeCls} ${
-          isLead && isNewspaper && imgLayout === "banner" ? "md:columns-2 md:gap-6" : ""
-        }`}
-        style={{ color: palette.ink }}
-      >
-        {imgLayout !== "banner" && renderFigure()}
-        {paragraphs.map((p, idx) => (
-          <p
-            key={idx}
-            className={
-              isLead && isMagazine && idx === 0
-                ? "first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.85]"
-                : undefined
-            }
+      {isPhotoBox ? (
+        <>
+          {story.headline && story.headline.trim() !== (story.image_caption || "").trim() && (
+            <h3 className="mt-1 font-serif text-base font-bold leading-snug" style={{ color: palette.ink }}>
+              {story.headline}
+            </h3>
+          )}
+          {story.image_url ? (
+            renderFigure()
+          ) : (
+            <div
+              className="mt-2 rounded-lg border border-dashed p-6 text-center font-sans text-xs"
+              style={{ borderColor: palette.border, color: palette.muted }}
+            >
+              No photo attached yet — upload a photo or drag an image onto this box.
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <h2
+            className={`mt-1 font-serif font-bold tracking-tight ${headlineCls}`}
+            style={{ color: palette.ink }}
           >
-            {idx === 0 && story.dateline ? (
-              <span className="font-sans text-[11px] font-bold uppercase tracking-wider">
-                {story.dateline} —{" "}
-              </span>
-            ) : null}
-            {p}
-          </p>
-        ))}
-      </div>
+            {story.headline}
+          </h2>
+
+          {story.subhead && (
+            <p className="mt-1.5 font-serif text-sm italic leading-snug" style={{ color: palette.muted }}>
+              {story.subhead}
+            </p>
+          )}
+
+          <div className="mt-2 font-sans text-[11px]" style={{ color: palette.muted }}>
+            By <strong style={{ color: palette.ink }}>{story.byline}</strong> · {story.word_count} words
+          </div>
+
+          {imgLayout === "banner" && renderFigure()}
+
+          {story.pull_quote && (
+            <blockquote
+              className="my-3 rounded-r px-3.5 py-2.5 font-serif text-sm italic"
+              style={{
+                backgroundColor: palette.card,
+                borderLeft: `3px solid ${accent}`,
+                color: palette.ink,
+              }}
+            >
+              &ldquo;{story.pull_quote}&rdquo;
+            </blockquote>
+          )}
+
+          <div
+            className={`mt-3 flow-root space-y-2.5 font-serif ${bodySizeCls} ${
+              isLead && isNewspaper && (imgLayout === "banner" || imgLayout === "bottom") ? "md:columns-2 md:gap-6" : ""
+            }`}
+            style={{ color: palette.ink }}
+          >
+            {(imgLayout === "float_left" || imgLayout === "float_right") && renderFigure()}
+            {paragraphs.map((p, idx) => (
+              <p
+                key={idx}
+                className={
+                  isLead && isMagazine && idx === 0
+                    ? "first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.85]"
+                    : undefined
+                }
+              >
+                {idx === 0 && story.dateline ? (
+                  <span className="font-sans text-[11px] font-bold uppercase tracking-wider">
+                    {story.dateline} —{" "}
+                  </span>
+                ) : null}
+                {p}
+              </p>
+            ))}
+          </div>
+
+          {imgLayout === "bottom" && renderFigure()}
+        </>
+      )}
 
       {interactive && onResizeStory && (
         <>
@@ -495,6 +579,7 @@ export function IssuePreviewCanvas({
   onMoveStory,
   onPromoteToLead,
   onResizeStory,
+  onTransferPhoto,
 }: {
   issue: ScoopIssue;
   selectedStoryId?: number | null;
@@ -505,8 +590,10 @@ export function IssuePreviewCanvas({
   onMoveStory?: (storyId: number, dir: -1 | 1) => void;
   onPromoteToLead?: (storyId: number) => void;
   onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number }) => void;
+  onTransferPhoto?: (sourceStoryId: number, targetStoryId: number, mode: "move" | "copy" | "swap") => void;
 }) {
   const [draggingId, setDraggingId] = useState<number | null>(null);
+  const [draggingPhotoId, setDraggingPhotoId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
   const [sheetHeight, setSheetHeight] = useState(1056);
   const sheetBodyRef = useRef<HTMLDivElement | null>(null);
@@ -529,47 +616,73 @@ export function IssuePreviewCanvas({
   const accent = issue.accent_color || "#b91c1c";
   const ordered = [...(issue.stories || [])].sort((a, b) => a.position - b.position || a.id - b.id);
   const orderIndexMap = new Map(ordered.map((s, idx) => [s.id, idx]));
-  const lead = ordered.find((s) => s.slot === "lead") || ordered[0] || null;
+  const lead = ordered.find((s) => s.slot === "lead") || ordered.find((s) => s.slot !== "photo") || ordered[0] || null;
   const others = lead ? ordered.filter((s) => s.id !== lead.id) : ordered;
 
   const dragPropsFor = (story: ScoopStory, isLeadBlock: boolean) => {
     const idx = orderIndexMap.get(story.id) ?? 0;
+    const canAcceptDrop = Boolean(onDropStory || onTransferPhoto);
     return {
       isDragging: draggingId === story.id,
-      isDragOver: dragOverId === story.id && draggingId !== null && draggingId !== story.id,
+      isDragOver: draggingPhotoId === null && dragOverId === story.id && draggingId !== null && draggingId !== story.id,
+      isPhotoDragOver: draggingPhotoId !== null && draggingPhotoId !== story.id && dragOverId === story.id,
+      photoDropAction: (story.image_url ? "swap" : "move") as "move" | "swap",
       canMoveUp: idx > 0,
       canMoveDown: idx < ordered.length - 1,
       onMove: onMoveStory,
       onPromoteToLead,
       onResizeStory,
+      hasPhotoTransfer: Boolean(onTransferPhoto),
+      onPhotoDragStart: (sid: number) => {
+        setDraggingPhotoId(sid);
+        setDraggingId(null);
+      },
+      onPhotoDragEnd: () => {
+        setDraggingPhotoId(null);
+        setDragOverId(null);
+      },
       onDragStart: onDropStory
         ? (e: React.DragEvent<HTMLElement>) => {
             e.dataTransfer.effectAllowed = "move";
             e.dataTransfer.setData("text/plain", String(story.id));
             setDraggingId(story.id);
+            setDraggingPhotoId(null);
           }
         : undefined,
-      onDragOver: onDropStory
+      onDragOver: canAcceptDrop
         ? (e: React.DragEvent<HTMLElement>) => {
             e.preventDefault();
             e.dataTransfer.dropEffect = "move";
             if (dragOverId !== story.id) setDragOverId(story.id);
           }
         : undefined,
-      onDrop: onDropStory
+      onDrop: canAcceptDrop
         ? (e: React.DragEvent<HTMLElement>) => {
             e.preventDefault();
+            const photoRaw = e.dataTransfer.getData("application/x-scoop-photo");
+            const photoSrcId = Number(photoRaw) || draggingPhotoId;
+            if (photoSrcId && onTransferPhoto) {
+              setDraggingPhotoId(null);
+              setDraggingId(null);
+              setDragOverId(null);
+              if (photoSrcId !== story.id) {
+                onTransferPhoto(photoSrcId, story.id, story.image_url ? "swap" : "move");
+              }
+              return;
+            }
             const raw = e.dataTransfer.getData("text/plain");
             const srcId = Number(raw) || draggingId;
             setDraggingId(null);
+            setDraggingPhotoId(null);
             setDragOverId(null);
-            if (srcId && srcId !== story.id) {
+            if (srcId && srcId !== story.id && onDropStory) {
               onDropStory(srcId, story.id, isLeadBlock && issue.format_style !== "newsletter");
             }
           }
         : undefined,
       onDragEnd: () => {
         setDraggingId(null);
+        setDraggingPhotoId(null);
         setDragOverId(null);
       },
     };
