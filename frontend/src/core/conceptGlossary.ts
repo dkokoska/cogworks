@@ -701,6 +701,48 @@ const UNIVERSAL_DEEP_WORDS: Omit<ConceptEntry, "id">[] = [
     explanation: "Threshold `1 − 1/R₀` immunity needed to keep effective reproduction `R_eff = R₀·S <= 1` and halt outbreak takeoff.",
     aliases: ["herd immunity", "basic reproduction number"],
   },
+  {
+    term: "WACC",
+    category: "Quantitative Finance",
+    explanation: "Weighted Average Cost of Capital blending equity cost (CAPM) and after-tax debt interest to discount Unlevered Free Cash Flow.",
+    aliases: ["weighted average cost of capital", "discount rate"],
+  },
+  {
+    term: "Option Vega",
+    category: "Derivatives & Convexity",
+    explanation: "Sensitivity `∂V/∂σ` measuring how much option price gains per +1% implied volatility—strictly positive for both Calls and Puts.",
+    aliases: ["vega", "implied volatility"],
+  },
+  {
+    term: "Young's Modulus",
+    category: "Materials Science",
+    explanation: "Linear elastic stiffness slope `E = σ/ε` reflecting interatomic bond curvature before permanent plastic dislocation slip begins.",
+    aliases: ["elastic modulus", "stiffness e"],
+  },
+  {
+    term: "Reynolds Number",
+    category: "Fluid Mechanics",
+    explanation: "Dimensionless ratio `Re = ρVL/μ` comparing fluid inertial momentum against viscous drag to distinguish laminar vs turbulent boundary flow.",
+    aliases: ["reynolds", "boundary layer separation"],
+  },
+  {
+    term: "Raft Consensus",
+    category: "Distributed Systems",
+    explanation: "Quorum-based leader replication (`⌊N/2⌋ + 1`) using monotonically rising Terms and log checks to preserve CP linearizability across partitions.",
+    aliases: ["raft", "quorum intersection", "split-brain"],
+  },
+  {
+    term: "Consistent Hashing",
+    category: "Distributed Systems",
+    explanation: "Ring partitioning placing virtual server tokens on `0..2³²−1` so adding a server migrates only `~1/(N+1)` keys cleanly.",
+    aliases: ["vnodes", "virtual nodes", "hash ring"],
+  },
+  {
+    term: "Little's Law",
+    category: "Queueing & SRE",
+    explanation: "Steady-state identity `L = λ · W` linking average in-flight queue concurrency `L`, arrival rate `λ`, and mean response latency `W`.",
+    aliases: ["littles law", "backpressure", "load shedding"],
+  },
 ];
 
 function cleanFormulaFromCard(val?: string): string | undefined {

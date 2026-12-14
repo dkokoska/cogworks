@@ -12,6 +12,7 @@ import { COGPSYCH_CODEX_CHAPTERS } from "../factories/cogpsych/codexData";
 import { COMPORG_CODEX_CHAPTERS } from "../factories/comporg/codexData";
 import { CULINARY_CODEX_CHAPTERS } from "../factories/culinary/codexData";
 import { CYBER_CODEX_CHAPTERS } from "../factories/cyber/codexData";
+import { DISTSYS_CODEX_CHAPTERS } from "../factories/distsys/codexData";
 import { DIFFEQ_CODEX_CHAPTERS } from "../factories/diffeq/codexData";
 import { EARTHLIFE_CODEX_CHAPTERS } from "../factories/earthlife/codexData";
 import { ECONOMICS_CODEX_CHAPTERS } from "../factories/economics/codexData";
@@ -26,6 +27,7 @@ import { LINALG_CODEX_CHAPTERS } from "../factories/linalg/codexData";
 import { LINGART_CODEX_CHAPTERS } from "../factories/lingart/codexData";
 import { LLM_CODEX_CHAPTERS } from "../factories/llm/codexData";
 import { LOGIC_CODEX_CHAPTERS } from "../factories/logic/codexData";
+import { MATFLUID_CODEX_CHAPTERS } from "../factories/matfluid/codexData";
 import { MCAT_CODEX_CHAPTERS } from "../factories/mcat/mcatCodex";
 import { ML_CODEX_CHAPTERS } from "../factories/ml/codexData";
 import { MUSIC_CODEX_CHAPTERS } from "../factories/music/codexData";
@@ -36,6 +38,7 @@ import { PHILOSOPHY_CODEX_CHAPTERS } from "../factories/philosophy/codexData";
 import { PHYSICS_CODEX_CHAPTERS } from "../factories/physics/codexData";
 import { PHYSIOLOGY_CODEX_CHAPTERS } from "../factories/physiology/codexData";
 import { PROBSTATS_CODEX_CHAPTERS } from "../factories/probstats/codexData";
+import { QUANTFIN_CODEX_CHAPTERS } from "../factories/quantfin/codexData";
 import { QUANTUM_CODEX_CHAPTERS } from "../factories/quantum/codexData";
 import { RELIGION_CODEX_CHAPTERS } from "../factories/religion/codexData";
 import { RELATIVITY_CODEX_CHAPTERS } from "../factories/relativity/codexData";
@@ -47,6 +50,9 @@ export { FACTORY_META_MAP };
 
 export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>[] }[] = [
   { factoryId: "orgo", chapters: [CODEX_INTRO_CHAPTERS.orgo, ...ORGO_CODEX_CHAPTERS] },
+  { factoryId: "quantfin", chapters: [CODEX_INTRO_CHAPTERS.quantfin, ...QUANTFIN_CODEX_CHAPTERS] },
+  { factoryId: "matfluid", chapters: [CODEX_INTRO_CHAPTERS.matfluid, ...MATFLUID_CODEX_CHAPTERS] },
+  { factoryId: "distsys", chapters: [CODEX_INTRO_CHAPTERS.distsys, ...DISTSYS_CODEX_CHAPTERS] },
   { factoryId: "genchem", chapters: [CODEX_INTRO_CHAPTERS.genchem, ...GENCHEM_CODEX_CHAPTERS] },
   { factoryId: "biochem", chapters: [CODEX_INTRO_CHAPTERS.biochem, ...BIOCHEM_CODEX_CHAPTERS] },
   { factoryId: "culinary", chapters: [CODEX_INTRO_CHAPTERS.culinary, ...CULINARY_CODEX_CHAPTERS] },
@@ -781,5 +787,68 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Snap stone lintels vs Pointed Gothic thrust H=wL²/8h & vanishing corridors",
     tab: "visual-lab",
     keywords: "lingart architecture gothic arch lintel catenary perspective golden ratio color",
+  },
+  {
+    factoryId: "quantfin",
+    title: "3-Statement DCF Valuation & Cash Bridge",
+    subtitle: "Shock WACC & Growth to trace NOPAT → UFCF → Enterprise & Equity Value",
+    tab: "dcf-lab",
+    keywords: "quantfin dcf cash flow statements wacc enterprise equity valuation accounting",
+  },
+  {
+    factoryId: "quantfin",
+    title: "Black–Scholes Option Payoff & Greeks",
+    subtitle: "Measure Call/Put Delta, Gamma, Vega & Theta convexity across Spot and Vol",
+    tab: "options-lab",
+    keywords: "quantfin options black scholes delta gamma vega theta volatility convexity",
+  },
+  {
+    factoryId: "quantfin",
+    title: "Markowitz Efficient Frontier Solver",
+    subtitle: "Lower correlation ρ to unlock diversification risk savings & Max-Sharpe weights",
+    tab: "portfolio-lab",
+    keywords: "quantfin markowitz portfolio frontier sharpe correlation variance diversification",
+  },
+  {
+    factoryId: "matfluid",
+    title: "Stress–Strain Crystal Tensile & Fracture",
+    subtitle: "Pull Steel, Titanium, CFRP & Borosilicate Glass past Elastic Yield to Fracture",
+    tab: "stress-lab",
+    keywords: "matfluid materials stress strain young modulus toughness brittle fracture steel",
+  },
+  {
+    factoryId: "matfluid",
+    title: "Airfoil Lift/Drag Polar & Reynolds Stall",
+    subtitle: "Exceed critical α = 14.5° to trigger separation stall across Air & Water flows",
+    tab: "aero-lab",
+    keywords: "matfluid fluid mechanics aerodynamics reynolds lift drag stall airfoil bernoulli",
+  },
+  {
+    factoryId: "matfluid",
+    title: "Carnot, Otto & Brayton Heat Engine P-V",
+    subtitle: "Compare compression ratios & T_hot limits on closed thermodynamic cycles",
+    tab: "engine-lab",
+    keywords: "matfluid thermodynamics carnot brayton otto heat engine pv loop efficiency",
+  },
+  {
+    factoryId: "distsys",
+    title: "5-Node Raft Consensus & CAP Partitions",
+    subtitle: "Test 3–2 & 2–2–1 splits across CP safety freezes vs AP divergent log writes",
+    tab: "raft-lab",
+    keywords: "distsys raft consensus quorum cap pacelc partition split brain leader election",
+  },
+  {
+    factoryId: "distsys",
+    title: "Consistent Hashing Ring & Vnodes",
+    subtitle: "Compare Modulo cache stampedes against Ring + virtual node load balance",
+    tab: "sharding-lab",
+    keywords: "distsys consistent hashing vnodes sharding partition rebalance cache stampede",
+  },
+  {
+    factoryId: "distsys",
+    title: "Little's Law Queueing & Backpressure",
+    subtitle: "Observe the M/M/1 ρ → 1 latency knee and flip Load Shedding ON at 98%",
+    tab: "queue-lab",
+    keywords: "distsys queueing littles law tail latency p99 backpressure load shedding fanout",
   },
 ];

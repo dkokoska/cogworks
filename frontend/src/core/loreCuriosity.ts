@@ -1005,6 +1005,51 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "visual-lab": { title: "Arch Statics & Linear Perspective", detail: "Measured wL²/8 lintel bending vs Gothic compression and vanishing geometry" },
     },
   },
+  quantfin: {
+    whyItMatters:
+      "Turn financial hype into verifiable math: link 3-Statement Free Cash Flow to EV bridges, measure Black–Scholes Delta/Vega convexity, and minimize variance along the Markowitz Frontier.",
+    powers: ["3-Statement DCF Waterfall", "Black–Scholes Option Greeks", "Markowitz Sharpe Frontier"],
+    featuredToy: { label: "Shock WACC & Growth", tab: "dcf-lab", demoId: "quantfin-dcf", teaser: "Raise discount rate WACC from 9.5% to 12.5% and watch Terminal Value compress." },
+    rabbitHoles: [
+      { title: "Spike Volatility σ → 50% on Options", why: "See why greater uncertainty raises both Calls AND Puts identically via Vega.", tab: "options-lab", demoId: "quantfin-options" },
+      { title: "Flip Asset Correlation ρ → −0.50", why: "Watch portfolio variance bow leftward far below weighted asset averages.", tab: "portfolio-lab", demoId: "quantfin-portfolio" },
+    ],
+    sandboxLabels: {
+      "dcf-lab": { title: "3-Statement DCF Valuation", detail: "Simulated 5-year UFCF bridges, Terminal Value & Enterprise-to-Equity waterfall" },
+      "options-lab": { title: "Black–Scholes Option Greeks", detail: "Computed Call/Put Delta, Gamma, Vega, Theta decay & Put–Call Parity" },
+      "portfolio-lab": { title: "Markowitz Efficient Frontier", detail: "Solved Min-Variance & Max-Sharpe portfolios across correlation regimes" },
+    },
+  },
+  matfluid: {
+    whyItMatters:
+      "Understand why skyscrapers bend instead of snapping, how wings sustain lift right up to stall angle, and why metallurgy limits jet turbine thermal efficiency.",
+    powers: ["Stress–Strain Tensile Curve", "Airfoil Reynolds & Stall", "Carnot/Brayton Heat Cycles"],
+    featuredToy: { label: "Snap Glass vs Bend Steel", tab: "stress-lab", demoId: "matfluid-stress", teaser: "Compare 0.18% brittle Griffith fracture against 14% ductile steel plasticity." },
+    rabbitHoles: [
+      { title: "Stall an Airfoil Past α = 18°", why: "Observe C_L drop steeply while form drag shoots upward past flow separation.", tab: "aero-lab", demoId: "matfluid-aero" },
+      { title: "Boost Brayton Jet Ratio to r = 24", why: "Push T_hot and compression ratio toward Carnot efficiency ceilings.", tab: "engine-lab", demoId: "matfluid-engine" },
+    ],
+    sandboxLabels: {
+      "stress-lab": { title: "Stress–Strain Tensile Lab", detail: "Compared Young's modulus, plastic hardening, necking & toughness MJ/m³" },
+      "aero-lab": { title: "Airfoil Polar & Reynolds Flow", detail: "Measured laminar vs turbulent Re, glide ratio L/D & critical stall drop" },
+      "engine-lab": { title: "Heat Engine P-V Workbench", detail: "Evaluated Carnot, Brayton, Otto & Rankine thermodynamic efficiency loops" },
+    },
+  },
+  distsys: {
+    whyItMatters:
+      "Master reliability at scale: survive fiber splits cleanly with Raft majority quorums, eliminate cache stampedes with Consistent Hashing vnodes, and crush p99 tail amplification.",
+    powers: ["5-Node Raft & CAP Splits", "Consistent Hash Vnodes", "Little's Law Backpressure"],
+    featuredToy: { label: "Split Cluster 2–2–1 Across CP/AP", tab: "raft-lab", demoId: "distsys-raft", teaser: "See how CP freezes minority partitions cleanly to forbid divergent truths." },
+    rabbitHoles: [
+      { title: "Boost Virtual Nodes 1 → 32", why: "Compare Naive % N cache invalidation (~80%) against Ring scaling (~20%).", tab: "sharding-lab", demoId: "distsys-sharding" },
+      { title: "Defeat 98% Queue Collapse With Shedding", why: "Flip Load Shedding ON to restore healthy response times under overload.", tab: "queue-lab", demoId: "distsys-queue" },
+    ],
+    sandboxLabels: {
+      "raft-lab": { title: "Raft Quorum & CAP Arena", detail: "Injected leader crashes & 3–2 / 2–2–1 splits across CP vs AP safety rules" },
+      "sharding-lab": { title: "Consistent Hashing Ring", detail: "Balanced key placement variance CV% using virtual nodes during N → N+1 scaling" },
+      "queue-lab": { title: "Queueing & Tail Latency Bench", detail: "Tested M/M/1 ρ → 1 knee blowup, k-fanout p99 & fail-fast load shedding" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1580,6 +1625,27 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "la4-pragmatics": { spark: "Saying ONLY 'He has neat handwriting' on a physics letter damns the applicant without breaking literal truth!", why: "Flouting Grice's Maxim of Quantity generates unmistakable conversational implicature." },
   "la5-visual": { spark: "Retinal opponent channels encode Red–Green and Yellow–Blue antagonistically—making 'reddish-green' biologically unseeable!", why: "Brunelleschi depth rays and opponent cones structure 2D visual perception cleanly." },
   "la6-architecture": { spark: "A horizontal stone lintel cracks under bottom tension past ~6 m, whereas pointed Gothic vaults channel loads smoothly outward onto flying buttresses!", why: "Raising crown height `h` cuts horizontal thrust `H = wL²/(8h)` cleanly." },
+  // Quantitative Finance & Accounting Mechanics
+  "qf1-statements": { spark: "A software firm can book +$10M Net Income while going bankrupt next month if unpaid Accounts Receivable swells by +$12M!", why: "Accrual revenue precedes cash receipt; only Free Cash Flow pays real payroll & debt." },
+  "qf2-tvm-dcf": { spark: "Raising WACC from 8% to 12% chops high-growth tech valuations roughly in half even before a single customer cancels!", why: "Year-5+ Terminal Value divides by (WACC − g), magnifying rate duration." },
+  "qf3-capm-wacc": { spark: "Buying both Pepsi and Coke earns zero diversification premium because systematic β risks cannot be eliminated inside a portfolio.", why: "CAPM prices non-diversifiable market covariance, never idiosyncratic single-firm risk." },
+  "qf4-options-bs": { spark: "Spiking stock volatility raises BOTH Call AND Put option prices cleanly—directional forecasts aren't even in Black–Scholes!", why: "Truncated $0 downside floors turn wider price swings into pure upside convexity (Vega > 0)." },
+  "qf5-portfolio-risk": { spark: "Two volatile assets with negative correlation ρ = −0.5 combine into a portfolio LESS risky than either asset alone!", why: "Covariance cancellation shrinks portfolio standard deviation below weighted averages." },
+  "qf6-credit-macros": { spark: "Corporate stockholders legally hold a Call Option on the firm's assets struck at the total Debt face value!", why: "Merton's structural model shows limited liability caps equity downside at $0." },
+  // Materials Science & Fluid/Aero Mechanics
+  "mf1-crystals": { spark: "Pure iron whiskers resist >14,000 MPa, yet structural steel bends around 450 MPa because atomic dislocations glide like rug wrinkles!", why: "Alloying & work-hardening tangle dislocations cleanly to boost yield strength." },
+  "mf2-stress-fracture": { spark: "Glass resists diamond scratches better than steel yet snaps cleanly from a kitchen drop—zero plastic crack blunting!", why: "Toughness equals total energy absorbed ∫ σ dε up to fracture, not peak hardness." },
+  "mf3-alloys-composites": { spark: "Woven carbon-fiber CFRP matches steel tensile stiffness at 1/5th the mass—as long as loads pull along the fiber axis!", why: "Directional fiber anisotropy trades 3D metal symmetry for huge specific stiffness E/ρ." },
+  "mf4-fluid-reynolds": { spark: "Bacteria experience water as thick honey (`Re ~ 10⁻⁴`) where inertia vanishes completely once cilia stop!", why: "Reynolds number ρVL/μ governs inertial-to-viscous regime across 10+ orders of magnitude." },
+  "mf5-airfoils-drag": { spark: "A supersonic jet can stall mid-air instantaneously if pulled above ~15° Angle of Attack—speed alone never guarantees attached flow!", why: "Adverse upper-surface pressure gradients separate boundary layers above critical α." },
+  "mf6-heat-engines": { spark: "Modern jet turbines glow safely inside gas streams 300 K hotter than their own nickel blades' melting point!", why: "Carnot efficiency climbs with T_hot, driven by film-cooled single-crystal superalloys." },
+  // Systems Design & Distributed Architecture
+  "ds1-fallacies": { spark: "Two perfectly synced NTP servers still flip ordering backward across leap seconds or asymmetric pause storms!", why: "Distributed databases order causality via Lamport/HLC monotonic counters + idempotency." },
+  "ds2-cap-pacelc": { spark: "When a fiber cut isolates 5 nodes into 2-2-1 islands, a strict CP database freezes ALL writes cleanly rather than invent split-brain forks!", why: "Only ⌊N/2⌋ + 1 = 3 overlapping nodes can guarantee linearizable single-truth writes." },
+  "ds3-raft-consensus": { spark: "Even if a frozen old Leader wakes up from a 10-second GC pause and tries writing, Raft minority followers fence it out instantly by Term!", why: "Rising monotonic terms make stale split leaders harmless without human babysitting." },
+  "ds4-sharding-ring": { spark: "Adding just 1 node to a 4-node cache using `hash % N` invalidates 80% of cached keys instantaneously—stamping the database!", why: "Consistent Hashing rings with 32+ virtual nodes move only ~20% cleanly with tiny skew." },
+  "ds5-queues-tail": { spark: "Running servers at 95% utilization multiplies M/M/1 latency 10× higher than 50%—and parallel fan-out across 40 RPCs ruins 33% of requests!", why: "1/(1 − ρ) blows up past 85%; fail-fast HTTP 503 load shedding preserves healthy goodput." },
+  "ds6-observability": { spark: "A 'Four Nines' (99.99%) availability SLA permits merely 4.32 MINUTES of total downtime across an entire 30-day month!", why: "Transactional Outboxes, compensating Sagas & Circuit Breakers automate resilience fast." },
 };
 
 export interface FamilyDiscovery {

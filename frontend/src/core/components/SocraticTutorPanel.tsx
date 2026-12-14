@@ -305,6 +305,39 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about CPBS, CARS traps, BBLS enzymes, or PSBB psych/soc theories...",
     thinkingText: "Analyzing AAMC stem & distractors...",
   },
+  quantfin: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why can GAAP Net Income stay positive while Operating Cash Flow turns negative?",
+      "Why does higher stock volatility raise BOTH Call and Put Black–Scholes values?",
+    ],
+    emptyText:
+      "Ask about 3-Statement FCF bridges, WACC vs Terminal Value, Enterprise-to-Equity math, Option Greeks, or Markowitz covariance diversification.",
+    placeholder: "Ask about DCF, WACC, Delta/Vega, Put–Call Parity, or Sharpe...",
+    thinkingText: "Checking cash bridges & convexity...",
+  },
+  matfluid: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why does structural steel bend plastically at 450 MPa instead of holding atomic lattice strength?",
+      "Why does pulling above critical Angle of Attack stall a jet even at 300 knots?",
+    ],
+    emptyText:
+      "Ask about dislocation work hardening, Griffith fracture toughness, CFRP anisotropy, Reynolds boundary layers, airfoil stall, or Brayton/Carnot turbines.",
+    placeholder: "Ask about Stress–Strain, Reynolds number, stall, or Carnot efficiency...",
+    thinkingText: "Solving continuum stress & flow...",
+  },
+  distsys: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "How does Raft fencing stop a paused zombie Leader from corrupting newer committed logs?",
+      "Why does Load Shedding at 85% save total goodput instead of letting M/M/1 queues grow?",
+    ],
+    emptyText:
+      "Ask about CAP vs PACELC, Raft term quorums, Consistent Hash vnodes, Little's Law queueing knees, tail-at-scale fanout, or Sagas/Outboxes.",
+    placeholder: "Ask about Raft, vnodes, Little's Law, p99 tail, or Sagas...",
+    thinkingText: "Tracing quorums, rings & queues...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {

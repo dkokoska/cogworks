@@ -734,6 +734,69 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Can a purely surface-level next-word predictor distinguish VP vs NP attachment in an unfamiliar rare noun-phrase without internal hierarchical representations?",
   },
+  {
+    id: "quantfin-diffeq",
+    factoryA: "quantfin",
+    factoryB: "diffeq",
+    title: "Black–Scholes Option PDE & The Physics Heat Equation",
+    tagline: "Eliminating directional drift via continuous Delta-hedging turns finance into diffusion physics.",
+    sharedPattern:
+      "When you replicate an option using Δ shares continuously, stochastic asset drift cancels completely—leaving an exact parabolic diffusion PDE governed solely by volatility squared σ² and risk-free rate r.",
+    sharedFormula: "$\\frac{\\partial V}{\\partial t} + \\frac{1}{2}\\sigma^2 S^2 \\frac{\\partial^2 V}{\\partial S^2} + r S \\frac{\\partial V}{\\partial S} - r V = 0$",
+    inA: {
+      heading: "Black–Scholes Greeks Lab",
+      detail: "Sweep volatility σ and time T to watch convex option time value melt via daily Theta.",
+      tab: "options-lab",
+    },
+    inB: {
+      heading: "Phase Portraits & PDE Flow",
+      detail: "Inspect stability, equilibria, and continuous trajectory flows across Differential Equations.",
+      tab: "phase-lab",
+    },
+    thoughtExperiment: "Why do option pricing quants and heat-transfer physicists use identical Gaussian kernels to solve boundary-value problems?",
+  },
+  {
+    id: "matfluid-physics",
+    factoryA: "matfluid",
+    factoryB: "physics",
+    title: "Jet Turbine Efficiency Limits: Crystal Creep Meets Carnot",
+    tagline: "Carnot's second-law efficiency demands extreme T_hot that only single-crystal superalloys survive.",
+    sharedPattern:
+      "Ideal thermodynamics states η_Carnot = 1 − T_cold / T_hot. Unlocking higher jet thrust-to-weight forces turbine gas temperatures past alloy melting points—resolved solely by ceramic thermal barriers and film-cooled crystal lattices.",
+    sharedFormula: "$\\eta_{\\mathrm{Carnot}} = 1 - \\frac{T_c}{T_h}, \\qquad \\sigma = E\\varepsilon \\;(\\text{Hooke})$",
+    inA: {
+      heading: "Heat Engine & Stress–Strain Labs",
+      detail: "Compare Carnot/Brayton efficiency loops alongside crystal tensile yield ceilings.",
+      tab: "engine-lab",
+    },
+    inB: {
+      heading: "Classical Mechanics & Thermodynamics",
+      detail: "Connect ideal gas PV work, adiabatic curves, and conservation laws directly.",
+      tab: "heat-lab",
+    },
+    thoughtExperiment: "Why would building a jet turbine blade out of pure stiff ceramic shatter on startup despite withstanding higher temperatures than steel?",
+  },
+  {
+    id: "distsys-algorithms",
+    factoryA: "distsys",
+    factoryB: "algorithms",
+    title: "Consistent Hashing Rings vs Modulo Reshuffling",
+    tagline: "Sorting server virtual nodes onto a 32-bit ring bounds scale-out key movement at O(1/(N+1)).",
+    sharedPattern:
+      "Naive `hash(key) % N` breaks nearly 80% of cache locality when N grows by 1 node. Mapping both keys and virtual server tokens onto a sorted uint32 ring turns rebalancing into O(log(N·V)) clockwise binary search.",
+    sharedFormula: "$\\text{KeysMoved} \\approx \\frac{K}{N+1}, \\qquad L = \\lambda W, \\qquad W = \\frac{1}{\\mu(1-\\rho)}$",
+    inA: {
+      heading: "Consistent Hash Ring Lab",
+      detail: "Raise virtual nodes 1 → 64 while watching shard skew CV% and migration collapse.",
+      tab: "sharding-lab",
+    },
+    inB: {
+      heading: "Binary Search & Hash Data Structures",
+      detail: "Trace O(log N) search bounds and uniform hash collision math interactively.",
+      tab: "search-lab",
+    },
+    thoughtExperiment: "Why do adding virtual nodes slash shard imbalance variance without increasing the fraction of keys displaced during cluster expansion?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

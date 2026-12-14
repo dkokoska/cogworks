@@ -2686,4 +2686,46 @@ export const offlineStore = {
   runLingartVisualOffline(): import("../core/types").LingartVisualResult {
     return { mode: "arch", structure_type: "pointed_gothic", span_m: 16, rise_m: 8, load_kn_m: 40, total_load_kn: 640, vertical_reaction_kn: 320, horizontal_thrust_kn: 160, midspan_moment_knm: 1280, tensile_stress_index: 12, compression_efficiency: 88, buttress_needed: true, curve_pts: [], horizon_y: 0.45, vanishing_x: 0.5, golden_ratio: 1.618034, harmony: "complementary", palette: [], insight: "Run CogWorks backend for Arch statics & Linear Perspective workbench." };
   },
+  getQuantfinCurriculum(): import("../core/types").QuantfinCurriculum {
+    const emb = (embedded as Record<string, any>).quantfin?.curriculum;
+    if (emb) return emb as import("../core/types").QuantfinCurriculum;
+    return { factory_id: "quantfin", title: "Quantitative Finance & Accounting Mechanics", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], formulas: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runQuantfinDcfOffline(): import("../core/types").QuantfinDcfResult {
+    return { wacc_pct: 9.5, terminal_g_pct: 2.5, pv_fcf_m: 98.4, terminal_value_m: 425.0, pv_terminal_m: 269.9, tv_share_pct: 73.3, enterprise_value_m: 368.3, equity_value_m: 328.3, implied_share_price: 32.83, years: [], cash_bridge_note: "Run CogWorks backend for live 3-Statement DCF Waterfall.", insight: "Run CogWorks backend for live DCF valuation engine." };
+  },
+  runQuantfinOptionsOffline(): import("../core/types").QuantfinOptionsResult {
+    return { option_type: "call", spot: 100, strike: 100, vol_pct: 25, years: 1, rate_pct: 4.5, call_price: 12.11, put_price: 7.71, active_price: 12.11, intrinsic: 0, time_value: 12.11, d1: 0.305, d2: 0.055, delta: 0.62, gamma: 0.015, vega_1pct: 0.38, theta_daily: -0.019, rho_1pct: 0.499, parity_gap: 0, curve: [], insight: "Run CogWorks backend for live Black-Scholes Greeks curve." };
+  },
+  runQuantfinPortfolioOffline(): import("../core/types").QuantfinPortfolioResult {
+    return { ret_a_pct: 11, vol_a_pct: 20, ret_b_pct: 6, vol_b_pct: 10, corr: 0, rf_pct: 4, weight_a: 0.5, selected: { ret: 8.5, vol: 11.18, sharpe: 0.403 }, diversification_saved_pct: 3.82, min_variance: { w_a: 0.2, ret: 7, vol: 8.94, sharpe: 0.335 }, max_sharpe: { w_a: 0.475, ret: 8.38, vol: 10.89, sharpe: 0.402 }, frontier: [], insight: "Run CogWorks backend for live Markowitz efficient frontier solver." };
+  },
+  getMatfluidCurriculum(): import("../core/types").MatfluidCurriculum {
+    const emb = (embedded as Record<string, any>).matfluid?.curriculum;
+    if (emb) return emb as import("../core/types").MatfluidCurriculum;
+    return { factory_id: "matfluid", title: "Materials Science & Fluid/Aero Mechanics", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], specs: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runMatfluidStressOffline(): import("../core/types").MatfluidStressResult {
+    return { material: "steel_1045", name: "Medium-Carbon Steel (1045)", mode: "Dislocation Slip & Ductile Work Hardening", e_gpa: 205, yield_mpa: 450, uts_mpa: 625, yield_strain_pct: 0.22, fracture_strain_pct: 14, applied_strain_pct: 0.5, current_stress_mpa: 465, state: "PLASTIC YIELDING (Permanent Deformation)", safety_factor: 0.97, toughness_mj_m3: 75, curve: [], all_materials: [], insight: "Run CogWorks backend for live Stress-Strain crystal tensile lab." };
+  },
+  runMatfluidAeroOffline(): import("../core/types").MatfluidAeroResult {
+    return { fluid: "air", airspeed_ms: 55, aoa_deg: 6, chord_m: 1.5, reynolds: 5580000, flow_regime: "High-Re Turbulent Boundary Layer", q_pa: 1852.8, cl: 0.85, cd: 0.051, l_over_d: 16.6, lift_n_m: 2362, drag_n_m: 142, stalled: false, polar: [], insight: "Run CogWorks backend for live Airfoil Lift/Drag & Stall polar." };
+  },
+  runMatfluidEngineOffline(): import("../core/types").MatfluidEngineResult {
+    return { cycle: "brayton", t_cold_k: 300, t_hot_k: 1500, comp_ratio: 12, gamma: 1.4, carnot_eff_pct: 80, cycle_eff_pct: 50.8, q_in_kj: 901, w_net_kj: 458, q_reject_kj: 443, pv_loop: [], insight: "Run CogWorks backend for live Carnot/Otto/Brayton heat engine cycle." };
+  },
+  getDistsysCurriculum(): import("../core/types").DistsysCurriculum {
+    const emb = (embedded as Record<string, any>).distsys?.curriculum;
+    if (emb) return emb as import("../core/types").DistsysCurriculum;
+    return { factory_id: "distsys", title: "Systems Design & Distributed Architecture", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], laws: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runDistsysRaftOffline(): import("../core/types").DistsysRaftResult {
+    return { scenario: "healthy", cap_mode: "CP", cluster_size: 5, quorum_size: 3, term: 4, majority_can_commit: true, split_brain_risk: false, cap_verdict: "Run CogWorks backend for live Raft Consensus & CAP quorum lab.", nodes: [], insight: "Run CogWorks backend for live Raft Consensus simulator." };
+  },
+  runDistsysShardingOffline(): import("../core/types").DistsysShardingResult {
+    return { num_servers: 4, vnodes_per_server: 16, num_keys: 800, naive_moved_pct: 79.8, ring_moved_pct: 20.1, ideal_moved_pct: 20.0, ring_cv_pct: 12.5, load_dist: [], insight: "Run CogWorks backend for live Consistent Hash Ring simulator." };
+  },
+  runDistsysQueueOffline(): import("../core/types").DistsysQueueResult {
+    return { raw_arrival_rps: 80, effective_arrival_rps: 80, service_rps: 100, shed_rps: 0, utilization_pct: 80, saturated: false, mean_wait_ms: 40, mean_response_ms: 50, queue_depth_l: 4, fanout_k: 5, tail_slow_odds_pct: 4.9, effective_p99_ms: 67.0, curve: [], insight: "Run CogWorks backend for live Little's Law & Tail Latency lab." };
+  },
 };

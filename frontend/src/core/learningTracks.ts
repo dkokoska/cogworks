@@ -597,6 +597,39 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "applied-craft",
+    title: "Applied Engineering, Valuation & Systems Craft",
+    subtitle: "Connect 3-statement DCF valuation, stress–strain propulsion turbines, and distributed system quorums in live Forge workshops.",
+    accent: "#10b981",
+    estimatedLabel: "4 stops · Applied Craft Spine",
+    stops: [
+      {
+        factoryId: "quantfin",
+        tab: "dcf-lab",
+        label: "3-Statement DCF, Black–Scholes & Markowitz",
+        why: "Master cash valuation waterfalls, option Vega convexity & portfolio covariance.",
+      },
+      {
+        factoryId: "matfluid",
+        tab: "stress-lab",
+        label: "Stress–Strain, Airfoil Stall & Carnot Turbines",
+        why: "Bridge atomic crystal defects straight into aerodynamics and heat engines.",
+      },
+      {
+        factoryId: "distsys",
+        tab: "raft-lab",
+        label: "Raft Consensus, Hash Rings & Tail Latency",
+        why: "Design CP quorums, balanced virtual-node rings & fail-fast load shedding.",
+      },
+      {
+        factoryId: "decision",
+        tab: "overview",
+        label: "Decision & Argument Forge",
+        why: "Apply pre-mortems and expected value rigor across high-stakes engineering calls.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

@@ -734,6 +734,27 @@ export const LINGART_TOUR_STEPS: TourStep<import("../types").LingartLabAction>[]
   { title: "4. Snap Lintels vs Raise Pointed Gothic Thrust", body: "Compare tensile cracks on flat 16m beams against steep compression arches, then open 1-point Linear Perspective & Color Harmonies.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "visual-lab", mode: "arch", structureType: "pointed_gothic", spanM: 16, riseM: 11 } },
 ];
 
+export const QUANTFIN_TOUR_STEPS: TourStep<import("../types").QuantfinLabAction>[] = [
+  { title: "1. Cash Truth, Convexity & Frontier Math", body: "Link Income Statements, Balance Sheets & DCF cash bridges straight to Black–Scholes option Greeks and Markowitz portfolios.", hint: "Start in the 3-Statement DCF Waterfall.", action: { tab: "overview" } },
+  { title: "2. Shock Growth & WACC Rate Duration", body: "Raise WACC from 9.5% to 12% to watch distant Terminal Value cash flows compress Implied Share Price cleanly.", hint: "Inspect Option Volatility Vega next.", action: { tab: "dcf-lab", growthPct: 22, waccPct: 12.0 } },
+  { title: "3. Measure Option Vega & Daily Theta Decay", body: "Spike volatility σ to 50% at Spot = Strike ($100) to verify both Calls and Puts climb from asymmetric payoff floors.", hint: "Solve the Markowitz Efficient Frontier next.", action: { tab: "options-lab", spot: 100, strike: 100, volPct: 50 } },
+  { title: "4. Bend Portfolio Risk via Correlation ρ", body: "Drag correlation ρ down to −0.50 to see portfolio variance drop well below weighted asset risk and lock the Max-Sharpe tangency.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "portfolio-lab", corr: -0.5, weightA: 0.45 } },
+];
+
+export const MATFLUID_TOUR_STEPS: TourStep<import("../types").MatfluidLabAction>[] = [
+  { title: "1. Atomic Lattices, Airfoils & Jet Engines", body: "Connect crystal dislocation slip and fracture toughness straight into airfoil boundary-layer stall and Carnot/Brayton engines.", hint: "Start in the Stress–Strain Tensile Lab.", action: { tab: "overview" } },
+  { title: "2. Trigger Brittle Snap vs Ductile Steel Yield", body: "Test Borosilicate Glass at 0.25% strain for instant brittle fracture, then compare ductile Steel 1045 plastic work hardening.", hint: "Stall an Airfoil past 14.5° next.", action: { tab: "stress-lab", material: "borosilicate_glass", strainPct: 0.25 } },
+  { title: "3. Cross Critical Stall Angle α = 14.5°", body: "Raise Angle of Attack to 18° to separate boundary flow and toggle Air vs Water Reynolds regimes.", hint: "Push Brayton Jet Efficiency next.", action: { tab: "aero-lab", airspeed: 55, aoa: 18, fluid: "air" } },
+  { title: "4. Push Compression Ratio & T_hot Toward Carnot", body: "Compare Carnot ceilings against Otto, Brayton & Rankine P-V work loops.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "engine-lab", cycle: "brayton", tHot: 1700, compRatio: 24 } },
+];
+
+export const DISTSYS_TOUR_STEPS: TourStep<import("../types").DistsysLabAction>[] = [
+  { title: "1. Quorums, Consistent Rings & Tail Budgets", body: "Inject real cluster splits, test virtual-node cache rebalancing, and tame M/M/1 queueing latency spikes cleanly.", hint: "Start in the Raft Consensus & CAP Lab.", action: { tab: "overview" } },
+  { title: "2. Inject a 2–2–1 Quorum Partition", body: "Compare strict CP safely halting minority/quorum-less islands against AP divergent split-brain log writes.", hint: "Scale Consistent Hash Shards next.", action: { tab: "raft-lab", scenario: "split_2_2_1", capMode: "cp" } },
+  { title: "3. Slash Shard Skew via Virtual Nodes", body: "Boost virtual nodes 1 → 32 during 4 → 5 scale-out to hold key churn near ~20% instead of ~80% Modulo churn.", hint: "Rescue overloaded queues next.", action: { tab: "sharding-lab", numServers: 4, vnodes: 32 } },
+  { title: "4. Turn Load Shedding ON at 98% Utilization", body: "Cut extreme tail amplification across k=20 parallel RPCs by failing fast with bounded queues.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "queue-lab", arrivalRps: 98, fanoutK: 20, backpressure: true } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

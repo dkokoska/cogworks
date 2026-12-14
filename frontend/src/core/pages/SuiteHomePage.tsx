@@ -10,6 +10,7 @@ import {
   Brain,
   BrainCircuit,
   Calculator,
+  ChartCandlestick,
   ChartSpline,
   ChevronDown,
   CircuitBoard,
@@ -47,6 +48,7 @@ import {
   ScrollText,
   Search,
   Server,
+  ServerCog,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -57,6 +59,7 @@ import {
   TrendingUp,
   Upload,
   Waypoints,
+  Wind,
   X,
   Zap,
 } from "lucide-react";
@@ -143,6 +146,9 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "sprout") return <Sprout className={className} />;
   if (icon === "gavel") return <Gavel className={className} />;
   if (icon === "languages") return <Languages className={className} />;
+  if (icon === "candlestick") return <ChartCandlestick className={className} />;
+  if (icon === "wind") return <Wind className={className} />;
+  if (icon === "server-cog") return <ServerCog className={className} />;
   return <PenTool className={className} />;
 }
 

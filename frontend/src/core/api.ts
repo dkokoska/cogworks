@@ -1847,4 +1847,108 @@ export const cogworksApi = {
       body: JSON.stringify({ passage_id, answers }),
     });
   },
+  // ── Quantitative Finance & Accounting Mechanics (quantfin) ──
+  async getQuantfinCurriculum(): Promise<import("./types").QuantfinCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getQuantfinCurriculum();
+    return apiJson("/api/factories/quantfin/curriculum");
+  },
+  async runQuantfinDcf(payload: {
+    revenue_m?: number;
+    growth_pct?: number;
+    ebit_margin_pct?: number;
+    tax_rate_pct?: number;
+    da_pct?: number;
+    capex_pct?: number;
+    wacc_pct?: number;
+    terminal_g_pct?: number;
+    net_debt_m?: number;
+    shares_m?: number;
+  }): Promise<import("./types").QuantfinDcfResult> {
+    if (IS_STANDALONE) return offlineStore.runQuantfinDcfOffline();
+    return apiJson("/api/factories/quantfin/labs/dcf", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runQuantfinOptions(payload: {
+    spot?: number;
+    strike?: number;
+    vol_pct?: number;
+    years?: number;
+    rate_pct?: number;
+    option_type?: string;
+  }): Promise<import("./types").QuantfinOptionsResult> {
+    if (IS_STANDALONE) return offlineStore.runQuantfinOptionsOffline();
+    return apiJson("/api/factories/quantfin/labs/options", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runQuantfinPortfolio(payload: {
+    ret_a_pct?: number;
+    vol_a_pct?: number;
+    ret_b_pct?: number;
+    vol_b_pct?: number;
+    corr?: number;
+    rf_pct?: number;
+    weight_a?: number;
+  }): Promise<import("./types").QuantfinPortfolioResult> {
+    if (IS_STANDALONE) return offlineStore.runQuantfinPortfolioOffline();
+    return apiJson("/api/factories/quantfin/labs/portfolio", { method: "POST", body: JSON.stringify(payload) });
+  },
+  // ── Materials Science & Fluid/Aero Mechanics (matfluid) ──
+  async getMatfluidCurriculum(): Promise<import("./types").MatfluidCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getMatfluidCurriculum();
+    return apiJson("/api/factories/matfluid/curriculum");
+  },
+  async runMatfluidStress(payload: {
+    material?: string;
+    applied_strain_pct?: number;
+  }): Promise<import("./types").MatfluidStressResult> {
+    if (IS_STANDALONE) return offlineStore.runMatfluidStressOffline();
+    return apiJson("/api/factories/matfluid/labs/stress", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runMatfluidAero(payload: {
+    airspeed_ms?: number;
+    aoa_deg?: number;
+    chord_m?: number;
+    fluid?: string;
+  }): Promise<import("./types").MatfluidAeroResult> {
+    if (IS_STANDALONE) return offlineStore.runMatfluidAeroOffline();
+    return apiJson("/api/factories/matfluid/labs/aero", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runMatfluidEngine(payload: {
+    cycle?: string;
+    t_cold_k?: number;
+    t_hot_k?: number;
+    comp_ratio?: number;
+    gamma?: number;
+  }): Promise<import("./types").MatfluidEngineResult> {
+    if (IS_STANDALONE) return offlineStore.runMatfluidEngineOffline();
+    return apiJson("/api/factories/matfluid/labs/engine", { method: "POST", body: JSON.stringify(payload) });
+  },
+  // ── Systems Design & Distributed Architecture (distsys) ──
+  async getDistsysCurriculum(): Promise<import("./types").DistsysCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getDistsysCurriculum();
+    return apiJson("/api/factories/distsys/curriculum");
+  },
+  async runDistsysRaft(payload: {
+    scenario?: string;
+    cap_mode?: string;
+  }): Promise<import("./types").DistsysRaftResult> {
+    if (IS_STANDALONE) return offlineStore.runDistsysRaftOffline();
+    return apiJson("/api/factories/distsys/labs/raft", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runDistsysSharding(payload: {
+    num_servers?: number;
+    vnodes_per_server?: number;
+    num_keys?: number;
+  }): Promise<import("./types").DistsysShardingResult> {
+    if (IS_STANDALONE) return offlineStore.runDistsysShardingOffline();
+    return apiJson("/api/factories/distsys/labs/sharding", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runDistsysQueue(payload: {
+    arrival_rps?: number;
+    service_rps?: number;
+    fanout_k?: number;
+    p99_single_ms?: number;
+    backpressure_shed?: boolean;
+  }): Promise<import("./types").DistsysQueueResult> {
+    if (IS_STANDALONE) return offlineStore.runDistsysQueueOffline();
+    return apiJson("/api/factories/distsys/labs/queue", { method: "POST", body: JSON.stringify(payload) });
+  },
 };

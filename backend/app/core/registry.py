@@ -149,6 +149,15 @@ from app.factories.distiller.service import (
     export_distiller_snapshot,
     get_distiller_summary_metrics,
 )
+from app.factories.distsys.playbook import render_distsys_playbook_html
+from app.factories.distsys.router import (
+    export_distsys_snapshot,
+    get_distsys_summary_metrics,
+    import_distsys_snapshot,
+    reset_distsys_progress,
+    router as distsys_router,
+    seed_distsys_data,
+)
 from app.factories.feynman.playbook import build_feynman_playbook_html
 from app.factories.feynman.router import router as feynman_router
 from app.factories.feynman.service import (
@@ -369,6 +378,24 @@ from app.factories.probstats.router import (
     router as probstats_router,
     seed_probstats_data,
 )
+from app.factories.matfluid.playbook import render_matfluid_playbook_html
+from app.factories.matfluid.router import (
+    export_matfluid_snapshot,
+    get_matfluid_summary_metrics,
+    import_matfluid_snapshot,
+    reset_matfluid_progress,
+    router as matfluid_router,
+    seed_matfluid_data,
+)
+from app.factories.quantfin.playbook import render_quantfin_playbook_html
+from app.factories.quantfin.router import (
+    export_quantfin_snapshot,
+    get_quantfin_summary_metrics,
+    import_quantfin_snapshot,
+    reset_quantfin_progress,
+    router as quantfin_router,
+    seed_quantfin_data,
+)
 from app.factories.quantum.playbook import render_quantum_playbook_html
 from app.factories.quantum.router import (
     export_quantum_snapshot,
@@ -419,7 +446,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.13.0",
+    "version": "2.14.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1821,6 +1848,96 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_lingart_playbook_html,
         router=lingart_router,
         seed_fn=seed_lingart_data,
+    ),
+    FactorySpec(
+        id="quantfin",
+        name="Quantitative Finance & Accounting Mechanics",
+        subtitle="3-Statement DCF Waterfall, Black-Scholes Option Greeks & Markowitz Efficient Frontier",
+        domain="Applied Craft · Finance & Valuation",
+        description=(
+            "Link Income Statement, Balance Sheet & Free Cash Flow in a live DCF Valuation Engine, "
+            "stress-test Black-Scholes option Delta/Gamma/Vega/Theta payoffs, and solve the Markowitz Sharpe-optimal frontier."
+        ),
+        accent_color="#10b981",
+        icon="candlestick",
+        wing="forge",
+        status="active",
+        tags=["3-Statement DCF", "WACC & Terminal Value", "Black-Scholes Greeks", "Markowitz Frontier", "Codex"],
+        highlights=[
+            "Live 5-year Revenue/EBITDA→UFCF→Enterprise Value & Equity Bridge Waterfall",
+            "Interactive Black-Scholes European Option Payoff, Delta, Gamma, Theta & Vega Greeks",
+            "Two-asset & risk-free Markowitz Capital Allocation Line + Maximum Sharpe Portfolio Solver",
+            "24 spaced-repetition cards + 6 Codex chapters + Pioneers & Paradoxes Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_quantfin_summary_metrics,
+        export_snapshot_fn=export_quantfin_snapshot,
+        import_snapshot_fn=import_quantfin_snapshot,
+        reset_progress_fn=reset_quantfin_progress,
+        render_playbook_fn=render_quantfin_playbook_html,
+        router=quantfin_router,
+        seed_fn=seed_quantfin_data,
+    ),
+    FactorySpec(
+        id="matfluid",
+        name="Materials Science & Fluid/Aero Mechanics",
+        subtitle="Stress-Strain Yield Curves, Bernoulli Lift/Drag Airfoils & Carnot/Otto Heat Engines",
+        domain="Applied Craft · Materials & Aero",
+        description=(
+            "Pull tensile Stress-Strain curves across steel, aluminum, titanium, CFRP & elastomer up to necking and fracture, "
+            "sweep angle-of-attack until airfoil stall, and trace Carnot/Otto/Brayton P-V engine efficiency loops."
+        ),
+        accent_color="#38bdf8",
+        icon="wind",
+        wing="forge",
+        status="active",
+        tags=["Stress-Strain", "Young's Modulus", "Reynolds & Stall", "Carnot/Otto P-V", "Codex"],
+        highlights=[
+            "Real-time Stress-Strain tensile testing with Elastic Modulus, Yield Strength & Toughness",
+            "Aerodynamic Lift/Drag Polar & Angle-of-Attack Stall Inspector across Mach/Reynolds regimes",
+            "Thermodynamic Otto, Diesel, Brayton & Carnot P-V cycle efficiency & work simulator",
+            "24 spaced-repetition cards + 6 Codex chapters + Materials Specs & Paradoxes Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_matfluid_summary_metrics,
+        export_snapshot_fn=export_matfluid_snapshot,
+        import_snapshot_fn=import_matfluid_snapshot,
+        reset_progress_fn=reset_matfluid_progress,
+        render_playbook_fn=render_matfluid_playbook_html,
+        router=matfluid_router,
+        seed_fn=seed_matfluid_data,
+    ),
+    FactorySpec(
+        id="distsys",
+        name="Systems Design & Distributed Architecture",
+        subtitle="Raft Leader Consensus, Consistent Hash Ring Rebalancing & Little's Law Backpressure",
+        domain="Applied Craft · Distributed Systems",
+        description=(
+            "Inject network partitions and node failures into a 5-node Raft cluster to test quorum safety, "
+            "measure consistent-hash ring key movement with virtual nodes, and tune Little's Law queue latency under bursts."
+        ),
+        accent_color="#a855f7",
+        icon="server-cog",
+        wing="forge",
+        status="active",
+        tags=["Raft Consensus", "Consistent Hashing", "Little's Law", "p99 Tail Latency", "Codex"],
+        highlights=[
+            "5-node Raft Election & Log Replication Simulator with split-brain partition safety checks",
+            "Consistent Hash Ring Balancer comparing virtual-node variance vs naive modulo reshuffling",
+            "Little's Law & Token-Bucket Backpressure Bench revealing p99 knee explosion & retries",
+            "24 spaced-repetition cards + 6 Codex chapters + Systems Laws & Pioneers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_distsys_summary_metrics,
+        export_snapshot_fn=export_distsys_snapshot,
+        import_snapshot_fn=import_distsys_snapshot,
+        reset_progress_fn=reset_distsys_progress,
+        render_playbook_fn=render_distsys_playbook_html,
+        router=distsys_router,
+        seed_fn=seed_distsys_data,
     ),
 ]
 

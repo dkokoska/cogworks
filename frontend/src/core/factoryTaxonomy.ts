@@ -23,6 +23,9 @@ export const FORGE_DISPLAY_ORDER: readonly string[] = [
   "gameeng",
   "culinary",
   "rhetoric",
+  "quantfin",
+  "matfluid",
+  "distsys",
 ];
 
 export const MISSIONS_DISPLAY_ORDER: readonly string[] = [
@@ -36,6 +39,9 @@ export const APPLIED_CRAFT_IDS: ReadonlySet<string> = new Set([
   "gameeng",
   "culinary",
   "rhetoric",
+  "quantfin",
+  "matfluid",
+  "distsys",
 ]);
 
 export const FORGE_CATEGORY_GROUPS: TaxonomyGroup<ForgeCategoryId>[] = [
@@ -58,7 +64,7 @@ export const FORGE_CATEGORY_GROUPS: TaxonomyGroup<ForgeCategoryId>[] = [
     label: "Applied Craft",
     switcherTitle: "Forge · Applied Craft",
     wing: "forge",
-    ids: ["gamedesign", "gameeng", "culinary", "rhetoric"],
+    ids: ["gamedesign", "gameeng", "culinary", "rhetoric", "quantfin", "matfluid", "distsys"],
   },
 ];
 
@@ -211,4 +217,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   earthlife: { name: "Evolution, Ecology & Earth Systems", accent: "#84cc16" },
   lawhist: { name: "World History, Law & Institutions", accent: "#f43f5e" },
   lingart: { name: "Linguistics, Language & Visual Architecture", accent: "#2dd4bf" },
+  quantfin: { name: "Quantitative Finance & Accounting Mechanics", accent: "#10b981" },
+  matfluid: { name: "Materials Science & Fluid/Aero Mechanics", accent: "#38bdf8" },
+  distsys: { name: "Systems Design & Distributed Architecture", accent: "#a855f7" },
 };

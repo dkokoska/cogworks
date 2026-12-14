@@ -53,7 +53,20 @@ def test_suite_all_active_lore_forge_and_missions_factories():
         for fid in ("orgo", "genchem", "biochem", "cellbio", "physiology", "physics", "em", "relativity", "quantum", "cyber", "ml", "llm", "agents", "linalg", "probstats", "networking", "algebra", "calculus", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart", "systems", "algorithms", "economics", "neuro", "cogpsych", "logic", "music", "astro", "geopolitics", "religion", "philosophy"):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "lore"
-        for fid in ("inkwell", "distiller", "decision", "mathlab", "feynman", "gamedesign", "gameeng", "culinary", "rhetoric"):
+        for fid in (
+            "inkwell",
+            "distiller",
+            "decision",
+            "mathlab",
+            "feynman",
+            "gamedesign",
+            "gameeng",
+            "culinary",
+            "rhetoric",
+            "quantfin",
+            "matfluid",
+            "distsys",
+        ):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "forge"
         assert "assignments" in by_id["inkwell"]["metrics"]

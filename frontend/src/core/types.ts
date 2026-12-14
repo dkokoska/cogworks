@@ -4234,6 +4234,307 @@ export interface LingartVisualResult {
   insight: string;
 }
 
+// ── Quantitative Finance & Accounting Mechanics (Forge · Applied Craft) ──
+
+export interface QuantfinLabAction {
+  tab?: "overview" | "codex" | "labs" | "dcf-lab" | "options-lab" | "portfolio-lab" | "drills" | "atlas";
+  growthPct?: number;
+  waccPct?: number;
+  spot?: number;
+  strike?: number;
+  volPct?: number;
+  corr?: number;
+  weightA?: number;
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface QuantfinCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: QuantfinLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  formulas: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface QuantfinDcfResult {
+  wacc_pct: number;
+  terminal_g_pct: number;
+  pv_fcf_m: number;
+  terminal_value_m: number;
+  pv_terminal_m: number;
+  tv_share_pct: number;
+  enterprise_value_m: number;
+  equity_value_m: number;
+  implied_share_price: number;
+  years: {
+    year: number;
+    revenue: number;
+    ebit: number;
+    nopat: number;
+    da: number;
+    capex: number;
+    ufcf: number;
+    pv_ufcf: number;
+  }[];
+  cash_bridge_note: string;
+  insight: string;
+}
+
+export interface QuantfinOptionsResult {
+  option_type: "call" | "put";
+  spot: number;
+  strike: number;
+  vol_pct: number;
+  years: number;
+  rate_pct: number;
+  call_price: number;
+  put_price: number;
+  active_price: number;
+  intrinsic: number;
+  time_value: number;
+  d1: number;
+  d2: number;
+  delta: number;
+  gamma: number;
+  vega_1pct: number;
+  theta_daily: number;
+  rho_1pct: number;
+  parity_gap: number;
+  curve: { spot: number; bs_price: number; expiry_payoff: number }[];
+  insight: string;
+}
+
+export interface QuantfinPortfolioResult {
+  ret_a_pct: number;
+  vol_a_pct: number;
+  ret_b_pct: number;
+  vol_b_pct: number;
+  corr: number;
+  rf_pct: number;
+  weight_a: number;
+  selected: { ret: number; vol: number; sharpe: number };
+  diversification_saved_pct: number;
+  min_variance: { w_a: number; ret: number; vol: number; sharpe: number };
+  max_sharpe: { w_a: number; ret: number; vol: number; sharpe: number };
+  frontier: { w_a: number; ret: number; vol: number; sharpe: number }[];
+  insight: string;
+}
+
+// ── Materials Science & Fluid/Aero Mechanics (Forge · Applied Craft) ──
+
+export interface MatfluidLabAction {
+  tab?: "overview" | "codex" | "labs" | "stress-lab" | "aero-lab" | "engine-lab" | "drills" | "atlas";
+  material?: string;
+  strainPct?: number;
+  aoaDeg?: number;
+  aoa?: number;
+  airspeed?: number;
+  fluid?: "air" | "water";
+  cycle?: "otto" | "brayton" | "rankine" | "carnot";
+  tHot?: number;
+  compRatio?: number;
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface MatfluidCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: MatfluidLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  specs: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface MatfluidStressResult {
+  material: string;
+  name: string;
+  mode: string;
+  e_gpa: number;
+  yield_mpa: number;
+  uts_mpa: number;
+  yield_strain_pct: number;
+  fracture_strain_pct: number;
+  applied_strain_pct: number;
+  current_stress_mpa: number;
+  state: string;
+  safety_factor: number;
+  toughness_mj_m3: number;
+  curve: { strain_pct: number; stress_mpa: number }[];
+  all_materials: { id: string; name: string }[];
+  insight: string;
+}
+
+export interface MatfluidAeroResult {
+  fluid: "air" | "water";
+  airspeed_ms: number;
+  aoa_deg: number;
+  chord_m: number;
+  reynolds: number;
+  flow_regime: string;
+  q_pa: number;
+  cl: number;
+  cd: number;
+  l_over_d: number;
+  lift_n_m: number;
+  drag_n_m: number;
+  stalled: boolean;
+  polar: { aoa: number; cl: number; cd: number; ld: number }[];
+  insight: string;
+}
+
+export interface MatfluidEngineResult {
+  cycle: "otto" | "brayton" | "rankine" | "carnot";
+  t_cold_k: number;
+  t_hot_k: number;
+  comp_ratio: number;
+  gamma: number;
+  carnot_eff_pct: number;
+  cycle_eff_pct: number;
+  q_in_kj: number;
+  w_net_kj: number;
+  q_reject_kj: number;
+  pv_loop: { v: number; p: number; state: string }[];
+  insight: string;
+}
+
+// ── Systems Design & Distributed Architecture (Forge · Applied Craft) ──
+
+export interface DistsysLabAction {
+  tab?: "overview" | "codex" | "labs" | "raft-lab" | "sharding-lab" | "queue-lab" | "drills" | "atlas";
+  scenario?: "healthy" | "leader_crash" | "split_3_2" | "split_2_2_1";
+  capMode?: "cp" | "ap";
+  numServers?: number;
+  vnodes?: number;
+  arrivalRps?: number;
+  fanoutK?: number;
+  backpressure?: boolean;
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface DistsysCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: DistsysLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  laws: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface DistsysRaftResult {
+  scenario: string;
+  cap_mode: string;
+  cluster_size: number;
+  quorum_size: number;
+  term: number;
+  majority_can_commit: boolean;
+  split_brain_risk: boolean;
+  cap_verdict: string;
+  nodes: { id: string; role: string; partition: string; can_commit: boolean; log_idx: number }[];
+  insight: string;
+}
+
+export interface DistsysShardingResult {
+  num_servers: number;
+  vnodes_per_server: number;
+  num_keys: number;
+  naive_moved_pct: number;
+  ring_moved_pct: number;
+  ideal_moved_pct: number;
+  ring_cv_pct: number;
+  load_dist: { server: string; ring_keys: number; naive_keys: number }[];
+  insight: string;
+}
+
+export interface DistsysQueueResult {
+  raw_arrival_rps: number;
+  effective_arrival_rps: number;
+  service_rps: number;
+  shed_rps: number;
+  utilization_pct: number;
+  saturated: boolean;
+  mean_wait_ms: number;
+  mean_response_ms: number;
+  queue_depth_l: number;
+  fanout_k: number;
+  tail_slow_odds_pct: number;
+  effective_p99_ms: number;
+  curve: { util_pct: number; latency_ms: number }[];
+  insight: string;
+}
+
 
 
 
