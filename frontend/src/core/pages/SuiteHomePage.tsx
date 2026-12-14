@@ -7,6 +7,7 @@ import {
   Bot,
   Boxes,
   Brain,
+  BrainCircuit,
   Calculator,
   ChevronDown,
   Clock,
@@ -25,6 +26,7 @@ import {
   GitFork,
   GitMerge,
   Globe,
+  HeartPulse,
   Landmark,
   Lightbulb,
   Magnet,
@@ -127,6 +129,8 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "magnet") return <Magnet className={className} />;
   if (icon === "clock") return <Clock className={className} />;
   if (icon === "stethoscope") return <Stethoscope className={className} />;
+  if (icon === "heart-pulse") return <HeartPulse className={className} />;
+  if (icon === "brain-circuit") return <BrainCircuit className={className} />;
   return <PenTool className={className} />;
 }
 

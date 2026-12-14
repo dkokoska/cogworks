@@ -206,6 +206,28 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about Minkowski cones, Twin Paradox, GPS drift, Fe-56, or quarks/gluons...",
     thinkingText: "Evaluating invariants across frames...",
   },
+  physiology: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why does halving arteriole radius spike vascular resistance 16x via Poiseuille?",
+      "How does the Bohr right shift help working muscle without starving lung loading?",
+    ],
+    emptyText:
+      "Ask about LV PV loops, Poiseuille r⁴ flow, Hemoglobin Bohr shifts, Loop of Henle countercurrent gradients, Winter's ABG rules, or MHC I/II immunity.",
+    placeholder: "Ask about PV loops, Bohr O₂ shift, Winter's ABG, insulin/glucagon, or immunity...",
+    thinkingText: "Tracing physiological feedback loops...",
+  },
+  neuro: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why does severe hyperkalemia paralyze action potentials instead of hyper-spiking?",
+      "Explain why NMDA requires BOTH glutamate and postsynaptic depolarization to trigger LTP",
+    ],
+    emptyText:
+      "Ask about Nernst/GHK resting voltage, Hodgkin-Huxley m/h/n gates, TTX vs TEA toxins, NMDA LTP, retinal lateral inhibition, or Patient H.M. memory.",
+    placeholder: "Ask about Hodgkin-Huxley, TTX, hyperkalemia, NMDA LTP, or brain lesions...",
+    thinkingText: "Integrating ion conductances & circuits...",
+  },
   mcat: {
     chips: [
       "How do I quickly compute net charge & pI of a peptide sequence like DEKRH at pH 7.4?",

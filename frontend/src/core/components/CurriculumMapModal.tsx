@@ -36,6 +36,8 @@ const NODE_H = 48;
 const COL_X = [20, 304, 588, 872];
 const TOP_Y = 64;
 const ROW_STEP = 58;
+const MAX_NODE_ROW = Math.max(...MAP_NODES.map((n) => n.row), 11);
+const SVG_HEIGHT = TOP_Y + (MAX_NODE_ROW + 1) * ROW_STEP + 16;
 
 function nodePos(n: MapNode): { x: number; y: number } {
   return { x: COL_X[n.col], y: TOP_Y + n.row * ROW_STEP };
@@ -274,7 +276,7 @@ export function CurriculumMapModal({
             <div className="min-h-0 flex-1 overflow-auto bg-[#070b14] p-3">
               <svg
                 data-curriculum-map-svg="true"
-                viewBox="0 0 1120 774"
+                viewBox={`0 0 1120 ${SVG_HEIGHT}`}
                 className="mx-auto block w-full min-w-[820px] select-none"
                 role="img"
                 aria-label="CogWorks prerequisite graph"
@@ -300,7 +302,7 @@ export function CurriculumMapModal({
                         x={x - 8}
                         y={10}
                         width={NODE_W + 16}
-                        height={752}
+                        height={SVG_HEIGHT - 22}
                         rx={14}
                         fill="#0d1424"
                         fillOpacity={0.55}

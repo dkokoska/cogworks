@@ -24,9 +24,11 @@ import { MCAT_CODEX_CHAPTERS } from "../factories/mcat/mcatCodex";
 import { ML_CODEX_CHAPTERS } from "../factories/ml/codexData";
 import { MUSIC_CODEX_CHAPTERS } from "../factories/music/codexData";
 import { NETWORKING_CODEX_CHAPTERS } from "../factories/networking/codexData";
+import { NEURO_CODEX_CHAPTERS } from "../factories/neuro/codexData";
 import { ORGO_CODEX_CHAPTERS } from "../factories/orgo/codexData";
 import { PHILOSOPHY_CODEX_CHAPTERS } from "../factories/philosophy/codexData";
 import { PHYSICS_CODEX_CHAPTERS } from "../factories/physics/codexData";
+import { PHYSIOLOGY_CODEX_CHAPTERS } from "../factories/physiology/codexData";
 import { PROBSTATS_CODEX_CHAPTERS } from "../factories/probstats/codexData";
 import { QUANTUM_CODEX_CHAPTERS } from "../factories/quantum/codexData";
 import { RELIGION_CODEX_CHAPTERS } from "../factories/religion/codexData";
@@ -71,6 +73,8 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "philosophy", chapters: [CODEX_INTRO_CHAPTERS.philosophy, ...PHILOSOPHY_CODEX_CHAPTERS] },
   { factoryId: "em", chapters: [CODEX_INTRO_CHAPTERS.em, ...EM_CODEX_CHAPTERS] },
   { factoryId: "relativity", chapters: [CODEX_INTRO_CHAPTERS.relativity, ...RELATIVITY_CODEX_CHAPTERS] },
+  { factoryId: "physiology", chapters: [CODEX_INTRO_CHAPTERS.physiology, ...PHYSIOLOGY_CODEX_CHAPTERS] },
+  { factoryId: "neuro", chapters: [CODEX_INTRO_CHAPTERS.neuro, ...NEURO_CODEX_CHAPTERS] },
 ];
 
 export const ALL_PLAY_LAB_SHORTCUTS: {
@@ -296,6 +300,48 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Compare D-T fusion vs U-235 fission mass defect & explore all 17 quantum fields",
     tab: "particles-lab",
     keywords: "relativity nuclear fusion fission binding energy iron 56 half life standard model quarks bosons higgs",
+  },
+  {
+    factoryId: "physiology",
+    title: "LV Pressure-Volume Loops & Poiseuille r⁴ Hemodynamics",
+    subtitle: "Pump Frank-Starling preload vs afterload and watch r=0.5x spike resistance 16x",
+    tab: "cardio-lab",
+    keywords: "physiology cardio pv loop frank starling poiseuille heart rate blood pressure",
+  },
+  {
+    factoryId: "physiology",
+    title: "Bohr O₂-Hemoglobin Curve & Winter's Renal ABG Analyzer",
+    subtitle: "Compare Adult HbA, Fetal HbF & Myoglobin shifts alongside metabolic/respiratory ABG rules",
+    tab: "resp-renal-lab",
+    keywords: "physiology bohr hemoglobin fetal oxygen curve abg winters nephron kidney",
+  },
+  {
+    factoryId: "physiology",
+    title: "Endocrine Glucose Loops & Primary vs Memory IgG Kinetics",
+    subtitle: "Compare Type 1 vs Type 2 post-meal curves & anamnestic vaccine antibody surges",
+    tab: "endo-immune-lab",
+    keywords: "physiology insulin glucagon diabetes type 1 type 2 mhc immune igg memory",
+  },
+  {
+    factoryId: "neuro",
+    title: "Hodgkin-Huxley 4-ODE Spikes, TTX & Hyperkalemia Block",
+    subtitle: "Integrate Nernst rest, Nav/Kv m-h-n gates, TTX toxins & saltatory myelin speed",
+    tab: "neuron-lab",
+    keywords: "neuro hodgkin huxley action potential nernst ttx hyperkalemia myelin saltatory",
+  },
+  {
+    factoryId: "neuro",
+    title: "Axon Hillock EPSP Summation, NMDA LTP & Benzodiazepines",
+    subtitle: "Trigger Mg²⁺ coincidence potentiation or clamp excitation via GABA-A modulators",
+    tab: "synapse-lab",
+    keywords: "neuro synapse epsp ipsp nmda ampa ltp hebbian benzo ssri ldopa",
+  },
+  {
+    factoryId: "neuro",
+    title: "Retinal Edge Contrast, Patient H.M. Lesions & Sleep EEG",
+    subtitle: "Explore center-surround lateral inhibition, 5 lesion syndromes & N2/N3/REM waves",
+    tab: "circuits-lab",
+    keywords: "neuro retina lateral inhibition hippocampus hm parkinson broca wernicke sleep rem delta",
   },
   {
     factoryId: "genchem",

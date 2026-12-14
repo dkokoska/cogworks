@@ -1022,6 +1022,97 @@ export const cogworksApi = {
     return apiJson("/api/factories/relativity/analyze/particles", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Human Physiology & Organ Systems Studio ──
+  async getPhysiologyCurriculum(): Promise<import("./types").PhysiologyCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getPhysiologyCurriculum();
+    return apiJson("/api/factories/physiology/curriculum");
+  },
+  async analyzePhysiologyCardio(payload: {
+    heart_rate_bpm?: number;
+    preload_edv_ml?: number;
+    afterload_mmhg?: number;
+    contractility?: number;
+    arteriole_radius_factor?: number;
+  }): Promise<import("./types").PhysiologyCardioResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhysiologyCardioOffline();
+    return apiJson("/api/factories/physiology/labs/cardio", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzePhysiologyRespRenal(payload: {
+    pao2_mmhg?: number;
+    ph?: number;
+    paco2_mmhg?: number;
+    hco3_meq?: number;
+    temp_c?: number;
+    bpg_factor?: number;
+    hb_type?: string;
+  }): Promise<import("./types").PhysiologyRespRenalResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhysiologyRespRenalOffline();
+    return apiJson("/api/factories/physiology/labs/resp-renal", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzePhysiologyEndoImmune(payload: {
+    mode?: "glucose" | "immune";
+    carb_load_g?: number;
+    insulin_sensitivity?: number;
+    beta_cell_capacity?: number;
+    exposure_type?: "primary" | "secondary";
+    antigen_dose?: number;
+  }): Promise<import("./types").PhysiologyEndoImmuneResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePhysiologyEndoImmuneOffline(payload);
+    return apiJson("/api/factories/physiology/labs/endo-immune", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkPhysiologyQuiz(questionId: string, selectedIndex: number) {
+    if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, "physiology");
+    return apiJson<{ correct: boolean; correct_index: number; explanation: string }>(
+      "/api/factories/physiology/quiz/check",
+      { method: "POST", body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }) }
+    );
+  },
+
+  // ── Neuroscience & Brain Circuits Studio ──
+  async getNeuroCurriculum(): Promise<import("./types").NeuroCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getNeuroCurriculum();
+    return apiJson("/api/factories/neuro/curriculum");
+  },
+  async analyzeNeuroNeuron(payload: {
+    stim_ua_cm2?: number;
+    pulse_ms?: number;
+    extracellular_k_mm?: number;
+    ttx_block?: number;
+    tea_block?: number;
+    myelinated?: boolean;
+    axon_diameter_um?: number;
+  }): Promise<import("./types").NeuroNeuronResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeNeuroNeuronOffline();
+    return apiJson("/api/factories/neuro/labs/neuron", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeNeuroSynapse(payload: {
+    epsp_count?: number;
+    ipsp_count?: number;
+    isi_ms?: number;
+    paired_post_depol?: boolean;
+    drug?: string;
+  }): Promise<import("./types").NeuroSynapseResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeNeuroSynapseOffline();
+    return apiJson("/api/factories/neuro/labs/synapse", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeNeuroCircuits(payload: {
+    circuit_id?: string;
+    lesion_node?: string;
+    sleep_stage?: string;
+    stimulus_center?: number;
+    stimulus_surround?: number;
+  }): Promise<import("./types").NeuroCircuitsResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeNeuroCircuitsOffline();
+    return apiJson("/api/factories/neuro/labs/circuits", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkNeuroQuiz(questionId: string, selectedIndex: number) {
+    if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, "neuro");
+    return apiJson<{ correct: boolean; correct_index: number; explanation: string }>(
+      "/api/factories/neuro/quiz/check",
+      { method: "POST", body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }) }
+    );
+  },
+
   // ── Shared Quiz / SRS / Labs / Tutor ──
   async submitQuiz(questionId: string, selectedIndex: number, factoryId = "orgo") {
     if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, factoryId);

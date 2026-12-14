@@ -352,9 +352,9 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
   {
     id: "mcat-premed-path",
     title: "MCAT Pre-Med Foundations & Exam Sprint",
-    subtitle: "Bridge Chemistry, Biochem, Cell Biology, Physics/EM & Psych straight into 472–528 MCAT Mastery.",
+    subtitle: "Bridge Chemistry, Biochem, Cell Bio, Physiology, Physics/EM & Neuro straight into 472–528 MCAT Mastery.",
     accent: "#14b8a6",
-    estimatedLabel: "8 stops · AAMC Mission",
+    estimatedLabel: "10 stops · AAMC Mission",
     stops: [
       {
         factoryId: "genchem",
@@ -377,20 +377,32 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       {
         factoryId: "cellbio",
         tab: "membrane-lab",
-        label: "Membranes, Renal Flow & Molecular Genetics",
-        why: "Track osmotic shifts, Lac operon logic, MHC Rule of 8 & Hardy-Weinberg alleles.",
+        label: "Membranes, Osmosis & Molecular Genetics",
+        why: "Track osmotic shifts, Lac operon logic & Hardy-Weinberg alleles.",
+      },
+      {
+        factoryId: "physiology",
+        tab: "resp-renal-lab",
+        label: "Cardio PV Loops, Bohr O₂ & Nephron ABG",
+        why: "See Poiseuille r⁴ vascular flow, Bohr shifts, Winter's rule & MHC I/II live.",
       },
       {
         factoryId: "physics",
         tab: "mechanics-lab",
         label: "Forces, Energy & Poiseuille r⁴ Hemodynamics",
-        why: "See why tiny vasoconstriction radius shifts dominate arterial flow by r⁴.",
+        why: "Connect fluid continuity & arterial pressure mechanics across CPBS.",
       },
       {
         factoryId: "em",
         tab: "optics-lab",
         label: "RC Membrane Time Constants & Thin Lenses",
         why: "Master τ = RC, diopters P = 1/f & Snell Total Internal Reflection.",
+      },
+      {
+        factoryId: "neuro",
+        tab: "neuron-lab",
+        label: "Nernst Rest, Action Potentials & Synapses",
+        why: "Solve hyperkalemic h-block, myelinated conduction & NMDA LTP cleanly.",
       },
       {
         factoryId: "cogpsych",
@@ -403,6 +415,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         tab: "exam",
         label: "MCAT Mastery Studio (472–528 Simulator)",
         why: "Put every Lore foundation to work on AAMC passage mixes, CARS & live Peptide pI labs.",
+      },
+    ],
+  },
+  {
+    id: "molecules-to-consciousness",
+    title: "Molecules to Consciousness",
+    subtitle: "Follow emergence from lipid membranes and enzyme fuel up through whole organs, action potentials, and philosophy of mind.",
+    accent: "#06b6d4",
+    estimatedLabel: "6 stops · Emergent Mind",
+    stops: [
+      {
+        factoryId: "cellbio",
+        tab: "membrane-lab",
+        label: "Cell Membranes & Na⁺/K⁺ Pumps",
+        why: "Start with phospholipid boundaries and ATP gradients keeping life out of equilibrium.",
+      },
+      {
+        factoryId: "biochem",
+        tab: "fold-lab",
+        label: "Proteins, Receptors & Catalysts",
+        why: "See how 20 amino acids fold into ion channels, hemoglobin & metabolic switches.",
+      },
+      {
+        factoryId: "physiology",
+        tab: "cardio-lab",
+        label: "Whole-Body Organ Homeostasis",
+        why: "Scale pumps and vessels into closed PV loops, Bohr gas exchange & HPA loops.",
+      },
+      {
+        factoryId: "neuro",
+        tab: "neuron-lab",
+        label: "Hodgkin-Huxley Spikes & NMDA Memory",
+        why: "Compute with 100 mV pulses, hyperpolarizing Cl⁻ brakes & H.M. lesion dissociations.",
+      },
+      {
+        factoryId: "cogpsych",
+        tab: "chunking-lab",
+        label: "4-Slot Working Memory & Biases",
+        why: "Inspect how billions of spiking synapses manifest as attention limits and heuristics.",
+      },
+      {
+        factoryId: "philosophy",
+        tab: "contract-mind-lab",
+        label: "Consciousness, Qualia & Identity",
+        why: "Confront Mary's Room, Functionalism & Parfit's continuity using empirical neuroscience.",
       },
     ],
   },

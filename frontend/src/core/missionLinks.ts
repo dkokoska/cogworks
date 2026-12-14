@@ -81,6 +81,17 @@ const CHAPTER_MISSION_MAP: Record<string, MissionTag[]> = {
   "rhetoric:rhet-ch-2": [{ ...MCAT_CARS, reason: "Authorial attitude, concessions & contrastive pivots." }],
   "philosophy:phil-ch3-ethics": [{ ...MCAT_CARS, reason: "Ethical reasoning & counterarguments in CARS humanities passages." }],
 
+  // MCAT — Human Physiology & Neuroscience
+  "physiology:physio-ch2-cardio": [{ ...MCAT_BBLS, reason: "Frank-Starling PV loops, CO = HR × SV & Poiseuille r⁴ flow." }],
+  "physiology:physio-ch3-respiratory": [{ ...MCAT_BBLS, reason: "Bohr O₂-Hb CADET right shift, HbF & bicarbonate chloride shift." }],
+  "physiology:physio-ch4-renal": [{ ...MCAT_BBLS, reason: "Loop of Henle countercurrent gradient, ADH/Aldosterone & Winter's ABG." }],
+  "physiology:physio-ch5-endocrine": [{ ...MCAT_BBLS, reason: "FLAT PEG, HPA cortisol cascade, peptide vs steroid & GLUT4 loops." }],
+  "physiology:physio-ch6-immune": [{ ...MCAT_BBLS, reason: "MHC I (CD8) vs MHC II (CD4) Rule of 8 & IgG secondary anamnesis." }],
+  "neuro:neuro-ch1-membrane": [{ ...MCAT_PSBB, reason: "Nernst potential, Na⁺/K⁺ 3-out 2-in pump & GHK resting −70 mV." }],
+  "neuro:neuro-ch2-ap": [{ ...MCAT_BBLS, reason: "All-or-none −55 mV spikes, refractory h-gates & saltatory myelination." }],
+  "neuro:neuro-ch3-synapses": [{ ...MCAT_PSBB, reason: "Ca²⁺ SNARE release, EPSP/IPSP hillock summation & NMDA LTP." }],
+  "neuro:neuro-ch5-circuits": [{ ...MCAT_PSBB, reason: "Patient H.M. memory dissociation, basal ganglia & N3/REM sleep EEG." }],
+
   // CISSP — Cyber, Networking & Systems
   "cyber:cyber-ch-1": [{ missionId: "cissp", badge: "CISSP · D1/D3 Threat Modeling", sectionCode: "D1", targetTab: "cat", targetDemo: "d1-risk", accent: "#f59e0b", reason: "Defense in depth & risk governance." }],
   "cyber:cyber-ch-2": [{ missionId: "cissp", badge: "CISSP · Domain 4 Network Sec", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "TLS 1.3 handshake, PFS & PKI identity verification." }],

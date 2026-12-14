@@ -464,7 +464,7 @@ export function McatExamTab({
                 Live Lore Foundations &amp; Study Prescription
               </div>
               <h3 className="mt-0.5 text-sm font-bold text-white">
-                Synced directly from your SQLite SM-2 card mastery &amp; Play Lab exploration across 10 linked studios
+                Synced directly from your SQLite SM-2 card mastery &amp; Play Lab exploration across {readiness?.lore_foundations?.length || 12} linked studios
               </h3>
             </div>
             <div className="inline-flex flex-wrap rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs">

@@ -2574,4 +2574,32 @@ export const offlineStore = {
   checkMcatCarsOffline(passage_id: string, _answers: number[]): import("../core/types").McatCarsCheckResult {
     return { passage_id, title: "CARS Passage", correct_count: 0, total_count: 3, accuracy_pct: 0, main_idea: "", author_tone: "", skill_breakdown: {}, items: [] };
   },
+  getPhysiologyCurriculum(): import("../core/types").PhysiologyCurriculum {
+    const emb = (embedded as Record<string, any>).physiology?.curriculum;
+    if (emb) return emb as import("../core/types").PhysiologyCurriculum;
+    return { factory_id: "physiology", title: "Human Physiology & Organ Systems", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], organ_systems: [], clinical_paradoxes: [], thinkers: [], library: [] };
+  },
+  analyzePhysiologyCardioOffline(): import("../core/types").PhysiologyCardioResult {
+    return { heart_rate_bpm: 72, preload_edv_ml: 120, esv_ml: 50, afterload_mmhg: 90, effective_afterload_mmhg: 90, contractility: 1, arteriole_radius_factor: 1, tpr_relative: 1, stroke_volume_ml: 70, ejection_fraction_pct: 58.3, cardiac_output_l_min: 5.04, map_mmhg: 93, systolic_mmhg: 120, diastolic_mmhg: 80, pulse_pressure_mmhg: 40, hemodynamic_status: "Balanced Homeostatic Perfusion", pv_loop: [], starling_curve: [], intuition: "Run CogWorks backend for live PV loop & Frank-Starling calculation." };
+  },
+  analyzePhysiologyRespRenalOffline(): import("../core/types").PhysiologyRespRenalResult {
+    return { hb_type: "adult", p50_mmhg: 26.8, baseline_p50_mmhg: 26.8, shift_direction: "Neutral", arterial_sat_pct: 97.2, venous_sat_pct: 74.1, o2_unloaded_pct: 23.1, calculated_ph: 7.4, paco2_mmhg: 40, hco3_meq: 24, winters_expected_paco2: 44, primary_disorder: "Normal Acid-Base Homeostasis", compensation_note: "Run CogWorks backend for full Bohr & ABG calculation.", o2_curve: [], intuition: "Run CogWorks backend for live Bohr O₂ & ABG computation." };
+  },
+  analyzePhysiologyEndoImmuneOffline(payload: { mode?: string }): import("../core/types").PhysiologyEndoImmuneResult {
+    return { mode: payload.mode === "immune" ? "immune" : "glucose", intuition: "Run CogWorks backend for full glucose/insulin & immune kinetics." };
+  },
+  getNeuroCurriculum(): import("../core/types").NeuroCurriculum {
+    const emb = (embedded as Record<string, any>).neuro?.curriculum;
+    if (emb) return emb as import("../core/types").NeuroCurriculum;
+    return { factory_id: "neuro", title: "Neuroscience & Brain Circuits", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], neurotransmitters: [], case_studies: [], thinkers: [], library: [] };
+  },
+  analyzeNeuroNeuronOffline(): import("../core/types").NeuroNeuronResult {
+    return { e_k_mv: -95.0, e_na_mv: 66.6, v_rest_ghk_mv: -70.0, peak_mv: 35.0, min_mv: -77.0, fired: true, spike_count: 1, state_label: "All-or-None Spike Fired", myelinated: true, conduction_mode: "Saltatory Conduction", lambda_mm: 5.7, tau_ms: 0.85, conduction_velocity_m_s: 60, trace: [], intuition: "Run CogWorks backend for live Hodgkin-Huxley RK4 computation." };
+  },
+  analyzeNeuroSynapseOffline(): import("../core/types").NeuroSynapseResult {
+    return { peak_mv: -45, threshold_mv: -55, fired_spike: true, ltp_weight_multiplier: 1.65, plasticity_state: "LTP Potentiated", drug: "none", drug_mechanism: "", trace: [], intuition: "Run CogWorks backend for live synaptic EPSP/LTP simulation." };
+  },
+  analyzeNeuroCircuitsOffline(): import("../core/types").NeuroCircuitsResult {
+    return { ganglion_firing_hz: 80, receptive_verdict: "Maximal On-Center Excitation", mach_profile: [], circuit: { id: "hippocampus_memory", title: "Hippocampal Consolidation", nodes: [], normal_function: "", lesion_target: "", lesion_syndrome: "" }, lesion_active: false, sleep_stage: "rem", sleep_profile: { label: "REM", freq_hz: 18, amp_uv: 24, role: "" }, eeg_waveform: [], intuition: "Run CogWorks backend for live retinal & circuit simulation." };
+  },
 };

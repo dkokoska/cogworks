@@ -885,6 +885,36 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "particles-lab": { title: "Fe-56 Binding & Standard Model", detail: "Inspected D-T/U-235 mass defect & explored quarks, leptons and gauge bosons" },
     },
   },
+  physiology: {
+    whyItMatters:
+      "See organs as living fluid, gas, electrical & immune machines—solving MCAT hemodynamics, Bohr shifts, Winter's ABG & diabetes loops cleanly from physics.",
+    powers: ["PV Loops & Poiseuille r⁴", "Bohr O₂ & Winter's ABG", "Glucose & IgG Memory"],
+    featuredToy: { label: "Pump PV Loop & r⁴", tab: "cardio-lab", demoId: "physio-cardio", teaser: "Halve arteriole radius to spike resistance 16x and watch Frank-Starling preload adapt." },
+    rabbitHoles: [
+      { title: "Drive the Working-Muscle Bohr Right Shift", why: "Drop pH to 7.15 & compare Adult HbA, Fetal HbF & Myoglobin O₂ curves.", tab: "resp-renal-lab", demoId: "physio-bohr" },
+      { title: "Contrast Type 1 vs Type 2 Diabetes & IgG Recall", why: "Simulate 6-hour GLUT4 insulin clearance & secondary vaccine antibody surges.", tab: "endo-immune-lab", demoId: "physio-endo" },
+    ],
+    sandboxLabels: {
+      "cardio-lab": { title: "Cardio PV Loops & Poiseuille r⁴", detail: "Pumped Frank-Starling preload, LV PV loops & arteriolar resistance" },
+      "resp-renal-lab": { title: "Bohr O₂ & Nephron ABG", detail: "Shifted Hb curves across HbA/HbF & solved Winter's compensation" },
+      "endo-immune-lab": { title: "Endocrine & Immune Memory", detail: "Compared T1D/T2D insulin resistance and primary vs secondary IgG titers" },
+    },
+  },
+  neuro: {
+    whyItMatters:
+      "Bridge cell membranes straight into thoughts, drugs & memory—via 4-ODE Hodgkin-Huxley spikes, NMDA Mg²⁺ coincidence, retinal edges & Patient H.M.",
+    powers: ["Hodgkin-Huxley RK4", "NMDA Coincidence LTP", "Lesions & Sleep EEG"],
+    featuredToy: { label: "Fire Action Potentials", tab: "neuron-lab", demoId: "neuro-hh", teaser: "Test pufferfish TTX sodium block, hyperkalemia paralysis & saltatory myelin speed." },
+    rabbitHoles: [
+      { title: "Unlock NMDA Mg²⁺ Hebbian LTP & Apply Benzos", why: "Co-time EPSPs to insert AMPA weights—or clamp firing via GABA-A modulators.", tab: "synapse-lab", demoId: "neuro-ltp" },
+      { title: "Explore Retinal Edges, Patient H.M. & Sleep EEG", why: "Watch lateral inhibition silence floodlights & trace hippocampal lesion dissociations.", tab: "circuits-lab", demoId: "neuro-circuits" },
+    ],
+    sandboxLabels: {
+      "neuron-lab": { title: "Hodgkin-Huxley & Cable Speed", detail: "Integrated m/h/n spikes, tested TTX toxins & hyperkalemic block" },
+      "synapse-lab": { title: "Synapse Summation & LTP", detail: "Cleared NMDA Mg²⁺ blocks & compared Benzo/SSRI/LDOPA modulation" },
+      "circuits-lab": { title: "Sensory Edges & Brain Lesions", detail: "Tested retinal center-surround contrast, Patient H.M. & N3/REM EEG" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

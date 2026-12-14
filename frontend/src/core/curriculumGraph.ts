@@ -101,6 +101,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "rhetoric", title: "Writing & Rhetoric Lab", shortTag: "Forge · Craft", col: 1, row: 8, accent: "#ec4899", wing: "forge", tracks: ["core-ideas"], summary: "Contestable theses, Toulmin warrants, Steelmanning, Zinsser trims & burstiness." },
   { id: "em", title: "Electromagnetism & Optics", shortTag: "Physics · EM", col: 1, row: 9, accent: "#38bdf8", wing: "lore", tracks: ["physics-quantum", "systems-gamedev"], summary: "2D dipoles, Gauss flux, RC/RLC, Faraday AC coils & fiber-optic TIR." },
   { id: "relativity", title: "Relativity & Particle Physics", shortTag: "Physics · Modern", col: 1, row: 10, accent: "#f472b6", wing: "lore", tracks: ["physics-quantum", "core-ideas"], summary: "Minkowski light cones, Twin Paradox, GPS +38.7 μs/d, Fe-56 & 17 SM fields." },
+  { id: "physiology", title: "Human Physiology & Organs", shortTag: "Chem & Bio · Systems", col: 1, row: 11, accent: "#f43f5e", wing: "lore", tracks: ["chem-life"], summary: "PV loops, Poiseuille r⁴, Bohr O₂ shift, Nephron gradients, Insulin & IgG." },
 
   // Col 2: Applied & Deep Lore
   {
@@ -234,6 +235,17 @@ export const MAP_NODES: MapNode[] = [
     wing: "lore",
     tracks: ["core-ideas"],
     summary: "Reflective equilibrium, belief webs, Rawls' Veil, AI qualia & East–West canons.",
+  },
+  {
+    id: "neuro",
+    title: "Neuroscience & Brain Circuits",
+    shortTag: "Mind · Brain",
+    col: 2,
+    row: 12,
+    accent: "#06b6d4",
+    wing: "lore",
+    tracks: ["chem-life", "core-ideas", "ai-math"],
+    summary: "Nernst rest, Hodgkin-Huxley RK4, NMDA LTP, retinal edges & Patient H.M.",
   },
 
   // Col 3: Forge & Missions Studios
@@ -442,4 +454,15 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "physics", to: "mcat", why: "Poiseuille r⁴ flow, Bernoulli pressure & optics feed CPBS" },
   { from: "cogpsych", to: "mcat", why: "Piaget/Erikson, Signal Detection & attribution styles anchor PSBB" },
   { from: "logic", to: "mcat", why: "Conditional contrapositives, equivocation & causal flaws sharpen CARS" },
+  { from: "cellbio", to: "physiology", why: "Ion pumps, membrane osmosis & organelles scale into whole organ loops" },
+  { from: "biochem", to: "physiology", why: "Hemoglobin Bohr allostery, enzyme saturation & hormone fuel switches" },
+  { from: "physics", to: "physiology", why: "Poiseuille r⁴ resistance, Boyle vacuum & Laplace pressure run heart/lungs" },
+  { from: "physiology", to: "mcat", why: "PV loops, Bohr shift, Winter's ABG, HPA cortisol & MHC I/II drive BBLS/CPBS" },
+  { from: "cellbio", to: "neuro", why: "3-out/2-in ATPase, ion channels & vesicle exocytosis power synapses" },
+  { from: "em", to: "neuro", why: "RC membrane time constant τ and cable space constant λ control spike speed" },
+  { from: "physiology", to: "neuro", why: "Plasma K⁺ homeostasis & HPA feedback directly modulate cortical excitability" },
+  { from: "neuro", to: "cogpsych", why: "Hodgkin-Huxley spikes, NMDA LTP & hippocampal ripples explain memory & bias" },
+  { from: "neuro", to: "philosophy", why: "Split-brain, blindsight & Patient H.M. anchor philosophy of mind and consciousness" },
+  { from: "neuro", to: "ml", why: "STDP local plasticity, Dopamine RPE & sparse firing inspire artificial neural nets" },
+  { from: "neuro", to: "mcat", why: "Nernst/GHK rest, action potentials, neurobiology & sleep stages power BBLS/PSBB" },
 ];

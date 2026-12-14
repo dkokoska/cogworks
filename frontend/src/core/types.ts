@@ -3433,5 +3433,216 @@ export interface McatCarsCheckResult {
   }[];
 }
 
+// ── Human Physiology & Organ Systems (v2.10.0 Lore) ──
+
+export interface PhysiologyLabAction {
+  tab: "overview" | "codex" | "labs" | "cardio-lab" | "resp-renal-lab" | "endo-immune-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  heartRateBpm?: number;
+  preloadEdvMl?: number;
+  afterloadMmhg?: number;
+  contractility?: number;
+  arterioleRadiusFactor?: number;
+  pao2Mmhg?: number;
+  ph?: number;
+  paco2Mmhg?: number;
+  hco3Meq?: number;
+  tempC?: number;
+  bpgFactor?: number;
+  hbType?: string;
+  endoMode?: "glucose" | "immune";
+  carbLoadG?: number;
+  insulinSensitivity?: number;
+  betaCellCapacity?: number;
+  exposureType?: "primary" | "secondary";
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface PhysiologyCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: PhysiologyLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  organ_systems: { name: string; flow_or_metric: string; key_physics: string }[];
+  clinical_paradoxes: { title: string; paradox: string; resolution: string }[];
+  thinkers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface PhysiologyCardioResult {
+  heart_rate_bpm: number;
+  preload_edv_ml: number;
+  esv_ml: number;
+  afterload_mmhg: number;
+  effective_afterload_mmhg: number;
+  contractility: number;
+  arteriole_radius_factor: number;
+  tpr_relative: number;
+  stroke_volume_ml: number;
+  ejection_fraction_pct: number;
+  cardiac_output_l_min: number;
+  map_mmhg: number;
+  systolic_mmhg: number;
+  diastolic_mmhg: number;
+  pulse_pressure_mmhg: number;
+  hemodynamic_status: string;
+  pv_loop: { vol_ml: number; pressure_mmhg: number; phase: string }[];
+  starling_curve: { edv_ml: number; sv_ml: number }[];
+  intuition: string;
+}
+
+export interface PhysiologyRespRenalResult {
+  hb_type: string;
+  p50_mmhg: number;
+  baseline_p50_mmhg: number;
+  shift_direction: string;
+  arterial_sat_pct: number;
+  venous_sat_pct: number;
+  o2_unloaded_pct: number;
+  calculated_ph: number;
+  paco2_mmhg: number;
+  hco3_meq: number;
+  winters_expected_paco2: number;
+  primary_disorder: string;
+  compensation_note: string;
+  o2_curve: { po2_mmhg: number; saturation_pct: number; baseline_adult_pct: number }[];
+  intuition: string;
+}
+
+export interface PhysiologyEndoImmuneResult {
+  mode: "glucose" | "immune";
+  peak_glucose_mg_dl?: number;
+  two_hr_glucose_mg_dl?: number;
+  ogtt_status?: string;
+  glucose_series?: { t_min: number; glucose_mg_dl: number; insulin_uu_ml: number; glucagon_pg_ml: number }[];
+  exposure_type?: string;
+  peak_igg_titer?: number;
+  peak_igm_titer?: number;
+  peak_viral_load?: number;
+  lag_days?: number;
+  immune_series?: { day: number; viral_load: number; igm_titer: number; igg_titer: number; memory_b_cells: number }[];
+  intuition: string;
+}
+
+// ── Neuroscience & Brain Circuits (v2.10.0 Lore) ──
+
+export interface NeuroLabAction {
+  tab: "overview" | "codex" | "labs" | "neuron-lab" | "synapse-lab" | "circuits-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  stimUa?: number;
+  pulseMs?: number;
+  kOutMm?: number;
+  ttxBlock?: number;
+  teaBlock?: number;
+  myelinated?: boolean;
+  axonDiameterUm?: number;
+  epspCount?: number;
+  ipspCount?: number;
+  isiMs?: number;
+  pairedPostDepol?: boolean;
+  drug?: string;
+  circuitId?: string;
+  lesionNode?: string;
+  sleepStage?: string;
+  stimulusCenter?: number;
+  stimulusSurround?: number;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface NeuroCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: NeuroLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  neurotransmitters: { name: string; family: string; receptors: string; clearance: string; role: string }[];
+  case_studies: { patient: string; lesion: string; insight: string }[];
+  thinkers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface NeuroNeuronResult {
+  e_k_mv: number;
+  e_na_mv: number;
+  v_rest_ghk_mv: number;
+  peak_mv: number;
+  min_mv: number;
+  fired: boolean;
+  spike_count: number;
+  state_label: string;
+  myelinated: boolean;
+  conduction_mode: string;
+  lambda_mm: number;
+  tau_ms: number;
+  conduction_velocity_m_s: number;
+  trace: { t_ms: number; v_mv: number; m_gate: number; h_gate: number; n_gate: number }[];
+  intuition: string;
+}
+
+export interface NeuroSynapseResult {
+  peak_mv: number;
+  threshold_mv: number;
+  fired_spike: boolean;
+  ltp_weight_multiplier: number;
+  plasticity_state: string;
+  drug: string;
+  drug_mechanism: string;
+  trace: { t_ms: number; v_mv: number; ca_influx: number }[];
+  intuition: string;
+}
+
+export interface NeuroCircuitsResult {
+  ganglion_firing_hz: number;
+  receptive_verdict: string;
+  mach_profile: { pos: number; luminance: number; perceived_response: number }[];
+  circuit: {
+    id: string;
+    title: string;
+    nodes: string[];
+    normal_function: string;
+    lesion_target: string;
+    lesion_syndrome: string;
+  };
+  lesion_active: boolean;
+  sleep_stage: string;
+  sleep_profile: { label: string; freq_hz: number; amp_uv: number; role: string };
+  eeg_waveform: { t_ms: number; uv: number }[];
+  intuition: string;
+}
+
+
 
 

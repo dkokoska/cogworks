@@ -678,6 +678,20 @@ export const MCAT_TOUR_STEPS: TourStep<{ tab: "exam" | "cars" | "labs" | "codex"
   { title: "4. 4-Section Codex & 32 SM-2 Flashcards", body: "Read condensed MCAT blueprints and drill spaced-repetition cards + Socratic MCAT Coach diagnostics.", hint: "Review weak Lore foundations straight from the Exam Radar.", action: { tab: "recall" } },
 ];
 
+export const PHYSIOLOGY_TOUR_STEPS: TourStep<import("../types").PhysiologyLabAction>[] = [
+  { title: "1. Whole-Body Fluid & Feedback Engineering", body: "Connect cellular transport up into LV Pressure-Volume loops, Poiseuille r⁴ vascular control, Bohr O₂ unloading, nephron gradients & immune recall.", hint: "Open Cardio & PV Loops Lab next.", action: { tab: "overview" } },
+  { title: "2. Pump LV PV Loops & Test Poiseuille 1/r⁴", body: "Toggle Exercise vs Vasoconstriction r = 0.5x to watch resistance jump 16x and Frank-Starling preload shift Stroke Volume.", hint: "Compare systolic vs diastolic changes live.", action: { tab: "cardio-lab", arterioleRadiusFactor: 0.5 } },
+  { title: "3. Trigger Working-Muscle Bohr Right Shift & ABG", body: "Drop muscle pH to 7.15 for O₂ release, compare Fetal HbF, and test Winter's metabolic acidosis formula.", hint: "Check Endocrine & Immunity next.", action: { tab: "resp-renal-lab", ph: 7.15, paco2Mmhg: 60 } },
+  { title: "4. Contrast T1D/T2D & Secondary IgG Memory", body: "Simulate insulin resistance vs beta-cell failure, then compare 7-day naive lag against 48-hour secondary IgG recall.", hint: "Drill 24 MCAT-ready cards in Play & Refresh.", action: { tab: "endo-immune-lab", endoMode: "immune", exposureType: "secondary" } },
+];
+
+export const NEURO_TOUR_STEPS: TourStep<import("../types").NeuroLabAction>[] = [
+  { title: "1. From 5nm Ion Batteries to Mind & Lesions", body: "Simulate 4-ODE Hodgkin-Huxley spikes, NMDA Mg²⁺ synaptic plasticity, retinal edge amplification, Patient H.M. amnesia & Sleep EEG waves.", hint: "Start in Hodgkin-Huxley Neuron Lab.", action: { tab: "overview" } },
+  { title: "2. Fire Spikes, Block With TTX & Test Hyperkalemia", body: "Watch fast Nav m-gates and h-inactivation drive spikes—then push blood K⁺ to 14 mM to trigger depolarization block.", hint: "Toggle Myelin OFF/ON to compare cable speeds.", action: { tab: "neuron-lab", stimUa: 15, kOutMm: 4.0 } },
+  { title: "3. Eject NMDA Mg²⁺ for LTP or Clamp With Benzos", body: "Tighten EPSP intervals below membrane τ with postsynaptic pairing ON to unlock Ca²⁺ LTP weight gain.", hint: "Inspect Sensory & Clinical Circuits next.", action: { tab: "synapse-lab", epspCount: 4, isiMs: 6, pairedPostDepol: true } },
+  { title: "4. Retinal Lateral Inhibition & Lesion Syndromes", body: "Cancel uniform floodlighting via center-surround subtraction, toggle Patient H.M.'s hippocampal lesion, and inspect N3/REM EEGs.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "circuits-lab", circuitId: "hippocampus_memory", lesionNode: "lesion" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

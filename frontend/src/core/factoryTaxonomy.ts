@@ -113,14 +113,14 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Chem & Bio",
     switcherTitle: "Lore · Chem & Bio",
     wing: "lore",
-    ids: ["genchem", "orgo", "cellbio", "biochem"],
+    ids: ["genchem", "orgo", "cellbio", "biochem", "physiology"],
   },
   {
     id: "philosophy-mind",
     label: "Philosophy & Mind",
     switcherTitle: "Lore · Philosophy & Mind",
     wing: "lore",
-    ids: ["logic", "cogpsych", "philosophy", "religion"],
+    ids: ["logic", "neuro", "cogpsych", "philosophy", "religion"],
   },
   {
     id: "society-arts",
@@ -203,4 +203,6 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   geopolitics: { name: "History of Systems, Trade & Geopolitics", accent: "#fb923c" },
   religion: { name: "Comparative Religion & World Traditions", accent: "#fbbf24" },
   philosophy: { name: "Global Philosophy: Epistemology, Ethics & Mind", accent: "#c084fc" },
+  physiology: { name: "Human Physiology & Organ Systems", accent: "#f43f5e" },
+  neuro: { name: "Neuroscience & Brain Circuits", accent: "#06b6d4" },
 };

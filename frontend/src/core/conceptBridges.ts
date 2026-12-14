@@ -566,6 +566,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "When a CARS passage says 'Innovation flourishes ONLY IF failure carries low stigma,' what can you safely conclude about a culture with brutal stigma?",
   },
+  {
+    id: "em-neuro",
+    factoryA: "em",
+    factoryB: "neuro",
+    title: "RC Time Constants, Cable Length λ & Saltatory Speed",
+    tagline: "Every axon is literally an electrical RC transmission cable wrapped in myelin insulation.",
+    sharedPattern:
+      "Increasing lipid myelin thickness boosts membrane resistance R_m and cuts capacitance C_m simultaneously—extending passive electrotonic decay length λ = √(r_m / r_i) so action potentials leap swiftly between Nodes of Ranvier.",
+    sharedFormula: "$\\tau = R_m C_m, \\qquad \\lambda = \\sqrt{\\frac{r_m}{r_i}}$",
+    inA: {
+      heading: "RC Charging Curves & Impedance",
+      detail: "Time 63.2% 1τ exponential charge/discharge across series resistors and capacitors.",
+      tab: "circuit-lab",
+    },
+    inB: {
+      heading: "Hodgkin-Huxley & Cable Conduction Lab",
+      detail: "Toggle Myelinated ON vs OFF and watch saltatory velocity drop 15× cleanly.",
+      tab: "neuron-lab",
+    },
+    thoughtExperiment: "Why does multiple sclerosis demyelination slow or block nerve conduction even when sodium channels at the axon core are healthy?",
+  },
+  {
+    id: "physiology-economics",
+    factoryA: "physiology",
+    factoryB: "economics",
+    title: "Negative Feedback, Allostasis & Incentive Equilibrium",
+    tagline: "Control loops govern arterial blood pressure and market clearing prices through identical stability math.",
+    sharedPattern:
+      "When deviation triggers opposing corrective action (baroreceptors countering MAP surges; higher prices curbing excess demand), systems converge stably. When delay or positive amplification dominates (cytokine storm or bank run), equilibrium collapses explosively.",
+    sharedFormula: "$\\text{Feedback Gain} = -\\frac{\\Delta \\text{Response}}{\\Delta \\text{Perturbation}}$",
+    inA: {
+      heading: "Cardio Hemodynamics & Glucose Loops",
+      detail: "Test Type 1/2 insulin feedback failure and Poiseuille baroreceptor stabilization.",
+      tab: "endo-immune-lab",
+    },
+    inB: {
+      heading: "Supply/Demand Shock & Game Theory Lab",
+      detail: "See price ceilings break negative clearing feedback into persistent shortages.",
+      tab: "market-lab",
+    },
+    thoughtExperiment: "Why can blocking negative feedback—whether disabling adrenal cortisol feedback or capping prices—drive runaway systemic oscillation?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

@@ -261,6 +261,15 @@ from app.factories.networking.router import (
     router as networking_router,
     seed_networking_data,
 )
+from app.factories.neuro.playbook import render_neuro_playbook_html
+from app.factories.neuro.router import (
+    export_neuro_snapshot,
+    get_neuro_summary_metrics,
+    import_neuro_snapshot,
+    reset_neuro_progress,
+    router as neuro_router,
+    seed_neuro_data,
+)
 from app.factories.orgo.playbook import render_orgo_playbook_html
 from app.factories.orgo.router import (
     export_orgo_snapshot,
@@ -287,6 +296,15 @@ from app.factories.physics.router import (
     reset_physics_progress,
     router as physics_router,
     seed_physics_data,
+)
+from app.factories.physiology.playbook import render_physiology_playbook_html
+from app.factories.physiology.router import (
+    export_physiology_snapshot,
+    get_physiology_summary_metrics,
+    import_physiology_snapshot,
+    reset_physiology_progress,
+    router as physiology_router,
+    seed_physiology_data,
 )
 from app.factories.probstats.playbook import render_probstats_playbook_html
 from app.factories.probstats.router import (
@@ -347,7 +365,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.9.0",
+    "version": "2.10.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1509,6 +1527,66 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=build_mcat_playbook_html,
         router=mcat_router,
         seed_fn=seed_mcat_data,
+    ),
+    FactorySpec(
+        id="physiology",
+        name="Human Physiology & Organ Systems",
+        subtitle="Cardio PV Loops, Poiseuille Flow, Bohr O₂ Curves, Nephron Countercurrent & Immunity",
+        domain="Chem & Bio · Organ Systems",
+        description=(
+            "Pump Left Ventricular Pressure-Volume loops & trace Frank-Starling preload vs Poiseuille r⁴ arteriolar tone, "
+            "drive Hemoglobin O₂ Bohr shifts & Winter's renal/ABG compensation, and compare Type 1/2 glucose loops + IgG immune memory."
+        ),
+        accent_color="#f43f5e",
+        icon="heart-pulse",
+        wing="lore",
+        status="active",
+        tags=["PV Loops & r⁴", "Bohr O₂ Curve", "Nephron & ABG", "Endocrine & IgG", "MCAT High-Yield"],
+        highlights=[
+            "Live LV Pressure-Volume Loop + Frank-Starling Curve & Poiseuille 1/r⁴ Hemodynamics",
+            "Hill O₂-Hb Bohr Shift (Adult HbA / Fetal HbF / Myoglobin) + Winter's ABG Compensation",
+            "Post-Meal Glucose-Insulin-Glucagon Curves (T1D / T2D / Fasted) + Primary vs Secondary IgG Memory",
+            "24 spaced-repetition cards + 6 Codex chapters + Organ Physics & Paradox Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_physiology_summary_metrics,
+        export_snapshot_fn=export_physiology_snapshot,
+        import_snapshot_fn=import_physiology_snapshot,
+        reset_progress_fn=reset_physiology_progress,
+        render_playbook_fn=render_physiology_playbook_html,
+        router=physiology_router,
+        seed_fn=seed_physiology_data,
+    ),
+    FactorySpec(
+        id="neuro",
+        name="Neuroscience & Brain Circuits",
+        subtitle="Nernst Batteries, Hodgkin-Huxley Spikes, NMDA LTP, Sensory Edges & Sleep Circuits",
+        domain="Philosophy & Mind · Brain",
+        description=(
+            "Integrate 4-variable Hodgkin-Huxley action potentials (TTX block, hyperkalemia paralysis & myelin speed), "
+            "trigger NMDA Mg²⁺ Hebbian LTP & benzo inhibition, test retinal lateral inhibition & lesion syndromes like Patient H.M."
+        ),
+        accent_color="#06b6d4",
+        icon="brain-circuit",
+        wing="lore",
+        status="active",
+        tags=["Hodgkin-Huxley", "NMDA & LTP", "TTX / Benzos", "Patient H.M. & EEG", "MCAT High-Yield"],
+        highlights=[
+            "Real 4-ODE Hodgkin-Huxley RK4 simulator with Nernst/GHK rest, TTX/TEA toxins & saltatory myelin",
+            "Axon Hillock EPSP/IPSP Summation + NMDA Mg²⁺ Coincidence LTP & Neuropharmacology Bench",
+            "Retinal On-Center Lateral Inhibition + 5 Brain Lesion Networks + N2/N3/REM Sleep EEG Explorer",
+            "24 spaced-repetition cards + 6 Codex chapters + Clinical Case Studies & Pioneers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_neuro_summary_metrics,
+        export_snapshot_fn=export_neuro_snapshot,
+        import_snapshot_fn=import_neuro_snapshot,
+        reset_progress_fn=reset_neuro_progress,
+        render_playbook_fn=render_neuro_playbook_html,
+        router=neuro_router,
+        seed_fn=seed_neuro_data,
     ),
 ]
 

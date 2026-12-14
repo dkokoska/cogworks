@@ -5,11 +5,11 @@ import { SrsDeckPanel } from "../../../core/components/SrsDeckPanel";
 import type { McatCurriculum } from "../../../core/types";
 
 const SECTION_LORE_FACTORIES: Record<string, string[]> = {
-  ALL: ["genchem", "orgo", "biochem", "cellbio", "physics", "em", "cogpsych", "logic", "rhetoric", "philosophy"],
-  cpbs: ["genchem", "orgo", "physics", "em", "biochem"],
+  ALL: ["genchem", "orgo", "biochem", "cellbio", "physiology", "physics", "em", "neuro", "cogpsych", "logic", "rhetoric", "philosophy"],
+  cpbs: ["genchem", "orgo", "physics", "em", "biochem", "physiology"],
   cars: ["logic", "rhetoric", "philosophy"],
-  bbls: ["cellbio", "biochem", "orgo"],
-  psbb: ["cogpsych", "economics", "philosophy"],
+  bbls: ["cellbio", "biochem", "physiology", "orgo"],
+  psbb: ["neuro", "cogpsych", "economics", "philosophy"],
 };
 
 export function McatRecallTab({

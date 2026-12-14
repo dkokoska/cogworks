@@ -491,6 +491,78 @@ const UNIVERSAL_DEEP_WORDS: Omit<ConceptEntry, "id">[] = [
     explanation: "Fake correlation manufactured whenever an analysis selects or conditions on a shared downstream effect (`X -> Z <- Y`, Berkson's Paradox).",
     aliases: ["fork confounder", "simpson's paradox", "survivorship bias"],
   },
+  {
+    term: "Hodgkin-Huxley",
+    category: "Neuroscience",
+    explanation: "Landmark 4-variable differential model (`V`, `m`, `h`, `n`) describing how voltage-gated Na⁺ and K⁺ channels generate all-or-none neuronal spikes.",
+    aliases: ["hodgkin huxley"],
+  },
+  {
+    term: "Nernst Potential",
+    category: "Neuroscience",
+    explanation: "Exact membrane voltage (`61.5/z log10([out]/[in])`) where electrical attraction balances diffusive ion escape.",
+    aliases: ["nernst equilibrium", "equilibrium potential"],
+  },
+  {
+    term: "Saltatory Conduction",
+    category: "Neuroscience",
+    explanation: "High-speed action potential leaping node-to-node across myelinated axons via boosted cable space constant `λ` and lowered capacitance.",
+    aliases: ["nodes of ranvier"],
+  },
+  {
+    term: "Long-Term Potentiation",
+    category: "Synaptic Plasticity",
+    explanation: "Lasting synaptic strengthening after coincident pre/post firing ejects NMDA's Mg²⁺ blocker, letting Ca²⁺ trigger CaMKII and extra AMPA insertion.",
+    aliases: ["nmda coincidence", "hebbian ltp"],
+  },
+  {
+    term: "Action Potential",
+    category: "Electrophysiology",
+    explanation: "Self-propagating all-or-none ~100 mV regenerative electrical pulse triggered above −55 mV threshold with one-way refractory travel.",
+    aliases: ["all-or-none", "refractory period"],
+  },
+  {
+    term: "Myelin Sheath",
+    category: "Neuroanatomy",
+    explanation: "Lipid-rich glial wrapping (oligodendrocytes in CNS, Schwann cells in PNS) drastically increasing axonal conduction velocity.",
+    aliases: ["myelination", "oligodendrocyte"],
+  },
+  {
+    term: "Bohr Effect",
+    category: "Human Physiology",
+    explanation: "Tissue acidity (`H⁺`), CO₂, heat, and 2,3-BPG shift Hemoglobin's O₂ curve RIGHT (`↑P50`) to unload more oxygen directly into working muscle.",
+    aliases: ["bohr right shift", "cadet faces right"],
+  },
+  {
+    term: "Frank-Starling Law",
+    category: "Cardiovascular Physiology",
+    explanation: "Higher end-diastolic venous preload stretches cardiac sarcomeres toward optimal overlap, automatically pumping a larger Stroke Volume.",
+    aliases: ["frank-starling curve", "preload reserve"],
+  },
+  {
+    term: "Poiseuille's Law",
+    category: "Hemodynamics",
+    explanation: "Vessel resistance scales inversely with radius to the FOURTH power (`R = 8ηL / πr⁴`)—making arteriolar tone the circulation's master flow knob.",
+    aliases: ["poiseuille", "vascular resistance"],
+  },
+  {
+    term: "Countercurrent Multiplier",
+    category: "Renal Physiology",
+    explanation: "Loop of Henle pairing of a water-permeable descending limb with an actively salt-pumping, water-impermeable thick ascending limb to concentrate medulla up to 1,200 mOsm.",
+    aliases: ["loop of henle", "medullary gradient"],
+  },
+  {
+    term: "HPA Axis",
+    category: "Endocrinology",
+    explanation: "Three-tier neuroendocrine stress loop (`Hypothalamic CRH -> Anterior Pituitary ACTH -> Adrenal Cortex Cortisol`) governed by negative feedback.",
+    aliases: ["flat peg", "cortisol feedback"],
+  },
+  {
+    term: "MHC Class I",
+    category: "Immunology",
+    explanation: "Surface display molecule present on ALL nucleated cells presenting intracellular viral/tumor peptides to `CD8+` cytotoxic T cells (`1 × 8 = 8`).",
+    aliases: ["rule of 8", "mhc class ii"],
+  },
 ];
 
 function cleanFormulaFromCard(val?: string): string | undefined {
