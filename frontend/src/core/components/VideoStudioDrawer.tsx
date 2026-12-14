@@ -137,6 +137,7 @@ export function VideoStudioDrawer() {
   const [ytKitOpen, setYtKitOpen] = useState(false);
   const [ytKitCopied, setYtKitCopied] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const loadedAudioUrlRef = useRef<string>("");
 
   // Omni Visual Clip form (Phase 2C)
   const [omniTitle, setOmniTitle] = useState("");
@@ -216,6 +217,11 @@ export function VideoStudioDrawer() {
 
   // Reset per-video player defaults when selection changes
   useEffect(() => {
+    loadedAudioUrlRef.current = "";
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+    }
     if (!selectedVideo) return;
     setSeekSeconds(selectedVideo.start_seconds || 0);
     setSeekNonce((n) => n + 1);
@@ -225,6 +231,20 @@ export function VideoStudioDrawer() {
     setExpPlayerView(selectedVideo.kind === "explainer" && selectedVideo.media_url ? "mp4" : "slides");
     window.speechSynthesis?.cancel();
   }, [selectedVideo?.id]);
+
+  // Reset loaded audio ref when slide index changes so next slide starts cleanly at 0:00
+  useEffect(() => {
+    loadedAudioUrlRef.current = "";
+  }, [slideIdx]);
+
+  // Ensure Interactive Slide audio never overlaps MP4 view or other drawer tabs
+  useEffect(() => {
+    if (tab !== "shelf" || expPlayerView === "mp4") {
+      setSlidePlaying(false);
+      window.speechSynthesis?.cancel();
+      if (audioRef.current) audioRef.current.pause();
+    }
+  }, [tab, expPlayerView]);
 
   // Background polling for rendering / generating jobs
   useEffect(() => {
@@ -249,15 +269,28 @@ export function VideoStudioDrawer() {
   }, [drawerOpen, selectedVideo?.id, selectedVideo?.status, refreshVideoCounts]);
 
   // Interactive Slide-Video playback controller (Gemini WAV audio OR browser speech fallback)
-  const slides: ExplainerSlide[] = (selectedVideo?.storyboard?.slides as ExplainerSlide[]) || [];
+  const slides: ExplainerSlide[] = useMemo(
+    () => (selectedVideo?.storyboard?.slides as ExplainerSlide[]) || [],
+    [selectedVideo?.storyboard?.slides]
+  );
+
   useEffect(() => {
-    if (!slidePlaying || !selectedVideo || selectedVideo.kind !== "explainer" || slides.length === 0) {
+    if (
+      !drawerOpen ||
+      tab !== "shelf" ||
+      expPlayerView !== "slides" ||
+      !slidePlaying ||
+      !selectedVideo ||
+      selectedVideo.kind !== "explainer" ||
+      slides.length === 0
+    ) {
       window.speechSynthesis?.cancel();
       if (audioRef.current) {
         audioRef.current.pause();
       }
       return;
     }
+
     const curSlide = slides[slideIdx];
     if (!curSlide) {
       setSlidePlaying(false);
@@ -266,21 +299,33 @@ export function VideoStudioDrawer() {
 
     const advance = () => {
       if (slideIdx + 1 < slides.length) {
+        loadedAudioUrlRef.current = "";
         setSlideIdx((i) => i + 1);
       } else {
         setSlidePlaying(false);
       }
     };
 
-    if (curSlide.audio_url && audioRef.current) {
-      audioRef.current.src = curSlide.audio_url;
-      audioRef.current.onended = advance;
-      audioRef.current.play().catch(() => {
-        const timer = window.setTimeout(advance, Math.max(3500, (curSlide.duration_sec || 6) * 1000));
-        return () => window.clearTimeout(timer);
+    const rawAudioUrl = curSlide.audio_url || "";
+    const slideAudioUrl = rawAudioUrl
+      ? `${rawAudioUrl}?v=${encodeURIComponent(selectedVideo.updated_at || "")}`
+      : "";
+
+    if (slideAudioUrl && audioRef.current) {
+      const el = audioRef.current;
+      if (loadedAudioUrlRef.current !== slideAudioUrl) {
+        el.src = slideAudioUrl;
+        el.currentTime = 0;
+        loadedAudioUrlRef.current = slideAudioUrl;
+      }
+      el.onended = advance;
+      el.play().catch((err) => {
+        if ((err as DOMException)?.name === "AbortError") return;
+        setErrorMsg(`Slide audio playback failed: ${(err as Error)?.message || "check speaker/autoplay permission"}`);
+        setSlidePlaying(false);
       });
       return () => {
-        if (audioRef.current) audioRef.current.onended = null;
+        el.onended = null;
       };
     }
 
@@ -296,7 +341,7 @@ export function VideoStudioDrawer() {
 
     const timer = window.setTimeout(advance, Math.max(4000, (curSlide.duration_sec || 6) * 1000));
     return () => window.clearTimeout(timer);
-  }, [slidePlaying, slideIdx, selectedVideo?.id, selectedVideo?.kind, slides]);
+  }, [drawerOpen, tab, expPlayerView, slidePlaying, slideIdx, selectedVideo?.id, selectedVideo?.kind, selectedVideo?.updated_at, slides]);
 
   if (!drawerOpen) return null;
 
@@ -909,9 +954,10 @@ export function VideoStudioDrawer() {
 
                       {expPlayerView === "mp4" && selectedVideo.media_url ? (
                         <video
+                          key={`exp-mp4-${selectedVideo.id}-${selectedVideo.updated_at || ""}`}
                           controls
                           playsInline
-                          src={selectedVideo.media_url}
+                          src={`${selectedVideo.media_url}?v=${encodeURIComponent(selectedVideo.updated_at || "")}`}
                           className="aspect-video w-full rounded-xl border border-slate-800 bg-black"
                         />
                       ) : activeSlide ? (

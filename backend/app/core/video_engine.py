@@ -30,6 +30,8 @@ TTS_VOICES = ["Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda"]
 OMNI_MODEL = "gemini-omni-1.2-flash"
 ALLOWED_OMNI_RESOLUTIONS = {"360p", "720p", "1080p"}
 ALLOWED_OMNI_ASPECT_RATIOS = {"16:9", "9:16"}
+SLIDE_LEAD_IN_SEC = 0.25
+SLIDE_TAIL_PAUSE_SEC = 0.65
 
 _YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 _WIN_CREATION_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
@@ -657,7 +659,7 @@ def _wav_duration_seconds(path: Path) -> float:
     with wave.open(str(path), "rb") as wf:
         rate = wf.getframerate() or 24000
         frames = wf.getnframes()
-        return max(1.0, round(frames / float(rate), 2))
+        return max(0.05, round(frames / float(rate), 3))
 
 
 def _hex_to_rgb(hex_color: str, fallback: tuple[int, int, int] = (99, 102, 241)) -> tuple[int, int, int]:
@@ -889,7 +891,7 @@ def run_explainer_render_job(video_id: int) -> None:
             work_dir = media_root / "videos" / f"_tmp_explainer_{video.id}"
             work_dir.mkdir(parents=True, exist_ok=True)
 
-            segment_paths: list[Path] = []
+            slide_inputs: list[tuple[Path, Path, float]] = []
             try:
                 for idx, slide in enumerate(slides):
                     rel_audio = str(slide.get("audio_rel_path") or "").strip()
@@ -911,7 +913,10 @@ def run_explainer_render_job(video_id: int) -> None:
                             dur = float(slide.get("duration_sec") or max(5.0, round(len(narration.split()) / 2.35, 1)))
                             _write_silent_wav(audio_path, dur)
                         slide["audio_rel_path"] = rel_audio
-                    slide["duration_sec"] = _wav_duration_seconds(audio_path)
+
+                    wav_dur = _wav_duration_seconds(audio_path)
+                    seg_dur = round(wav_dur + SLIDE_LEAD_IN_SEC + SLIDE_TAIL_PAUSE_SEC, 3)
+                    slide["duration_sec"] = seg_dur
 
                     slide_png = work_dir / f"slide_{idx:03d}.png"
                     render_slide_png(
@@ -932,18 +937,56 @@ def run_explainer_render_job(video_id: int) -> None:
                         shutil.copy2(slide_png, thumb_path)
                         video.thumbnail_rel_path = thumb_rel
 
-                    seg_mp4 = work_dir / f"seg_{idx:03d}.mp4"
-                    cmd = [
-                        ffmpeg,
-                        "-y",
-                        "-loop",
-                        "1",
-                        "-i",
-                        str(slide_png),
-                        "-i",
-                        str(audio_path),
+                    slide_inputs.append((slide_png, audio_path, seg_dur))
+
+                out_rel = f"videos/explainer_{video.id}.mp4"
+                out_mp4 = media_root / out_rel
+                out_mp4.parent.mkdir(parents=True, exist_ok=True)
+
+                ffmpeg_cmd: list[str] = [ffmpeg, "-y"]
+                filter_parts: list[str] = []
+                concat_refs: list[str] = []
+                lead_ms = int(round(SLIDE_LEAD_IN_SEC * 1000))
+                n_slides = len(slide_inputs)
+
+                for i, (slide_png, audio_path, seg_dur) in enumerate(slide_inputs):
+                    ffmpeg_cmd.extend(
+                        [
+                            "-loop",
+                            "1",
+                            "-framerate",
+                            "30",
+                            "-t",
+                            f"{seg_dur:.3f}",
+                            "-i",
+                            str(slide_png),
+                            "-i",
+                            str(audio_path),
+                        ]
+                    )
+                    filter_parts.append(f"[{2 * i}:v]scale={width}:{height},setsar=1,format=yuv420p[v{i}]")
+                    filter_parts.append(
+                        f"[{2 * i + 1}:a]aresample=44100,aformat=channel_layouts=stereo,"
+                        f"adelay={lead_ms}:all=1,apad=whole_dur={seg_dur:.3f},"
+                        f"atrim=0:{seg_dur:.3f},asetpts=PTS-STARTPTS[a{i}]"
+                    )
+                    concat_refs.append(f"[v{i}][a{i}]")
+
+                filter_parts.append("".join(concat_refs) + f"concat=n={n_slides}:v=1:a=1[vout][araw]")
+                filter_parts.append("[araw]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[aout]")
+
+                ffmpeg_cmd.extend(
+                    [
+                        "-filter_complex",
+                        ";".join(filter_parts),
+                        "-map",
+                        "[vout]",
+                        "-map",
+                        "[aout]",
                         "-c:v",
                         "libx264",
+                        "-preset",
+                        "fast",
                         "-tune",
                         "stillimage",
                         "-pix_fmt",
@@ -958,52 +1001,19 @@ def run_explainer_render_job(video_id: int) -> None:
                         "44100",
                         "-ac",
                         "2",
-                        "-shortest",
-                        str(seg_mp4),
+                        "-movflags",
+                        "+faststart",
+                        str(out_mp4),
                     ]
-                    res = subprocess.run(
-                        cmd,
-                        capture_output=True,
-                        text=True,
-                        creationflags=_WIN_CREATION_FLAGS,
-                    )
-                    if res.returncode != 0:
-                        raise RuntimeError(f"ffmpeg slide encode failed: {(res.stderr or '')[-300:]}")
-                    segment_paths.append(seg_mp4)
-
-                concat_txt = work_dir / "concat.txt"
-                concat_lines = []
-                for p in segment_paths:
-                    safe_p = str(p.resolve()).replace("'", "'\\''")
-                    concat_lines.append(f"file '{safe_p}'")
-                concat_txt.write_text("\n".join(concat_lines), encoding="utf-8")
-
-                out_rel = f"videos/explainer_{video.id}.mp4"
-                out_mp4 = media_root / out_rel
-                out_mp4.parent.mkdir(parents=True, exist_ok=True)
-                concat_cmd = [
-                    ffmpeg,
-                    "-y",
-                    "-f",
-                    "concat",
-                    "-safe",
-                    "0",
-                    "-i",
-                    str(concat_txt),
-                    "-c",
-                    "copy",
-                    "-movflags",
-                    "+faststart",
-                    str(out_mp4),
-                ]
-                res_concat = subprocess.run(
-                    concat_cmd,
+                )
+                res_encode = subprocess.run(
+                    ffmpeg_cmd,
                     capture_output=True,
                     text=True,
                     creationflags=_WIN_CREATION_FLAGS,
                 )
-                if res_concat.returncode != 0 or not out_mp4.is_file():
-                    raise RuntimeError(f"ffmpeg concat failed: {(res_concat.stderr or '')[-300:]}")
+                if res_encode.returncode != 0 or not out_mp4.is_file():
+                    raise RuntimeError(f"ffmpeg explainer encode failed: {(res_encode.stderr or '')[-400:]}")
 
                 storyboard, yt_meta, total_sec = _recompute_storyboard_timings(storyboard, yt_meta)
                 if yt_meta.get("chapters_text"):

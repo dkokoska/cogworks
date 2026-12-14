@@ -264,6 +264,28 @@ def test_explainer_draft_narrate_render_and_delete_cleanup():
         mp4_path = _TMP_MEDIA / "videos" / f"explainer_{vid['id']}.mp4"
         assert mp4_path.is_file()
 
+        # Verify exact A/V stream sync (no progressive drift / trailing silent video)
+        import re
+        import subprocess
+        from app.core.video_engine import resolve_ffmpeg_exe
+
+        ff = resolve_ffmpeg_exe()
+        assert ff
+        v_probe = subprocess.run([ff, "-i", str(mp4_path), "-map", "0:v:0", "-f", "null", "-"], capture_output=True, text=True).stderr
+        a_probe = subprocess.run([ff, "-i", str(mp4_path), "-map", "0:a:0", "-f", "null", "-"], capture_output=True, text=True).stderr
+
+        def _last_time_sec(log: str) -> float:
+            matches = re.findall(r"time=(\d+):(\d+):(\d+\.\d+)", log)
+            assert matches
+            h, m, s = matches[-1]
+            return int(h) * 3600 + int(m) * 60 + float(s)
+
+        v_dur = _last_time_sec(v_probe)
+        a_dur = _last_time_sec(a_probe)
+        expected_dur = sum(float(s["duration_sec"]) for s in r_vid["storyboard"]["slides"])
+        assert abs(v_dur - a_dur) < 0.25
+        assert abs(v_dur - expected_dur) < 0.35
+
         deleted = client.delete(f"/api/videos/{vid['id']}")
         assert deleted.status_code == 200
         assert not mp4_path.exists()
