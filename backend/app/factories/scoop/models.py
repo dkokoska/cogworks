@@ -69,6 +69,8 @@ class ScoopStory(Base):
     image_layout: Mapped[str] = mapped_column(String(16), default="banner", nullable=False)
     image_caption: Mapped[str] = mapped_column(String(240), default="", nullable=False)
     image_credit: Mapped[str] = mapped_column(String(160), default="", nullable=False)
+    col_span: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    box_height: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     page_break_before: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     word_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)

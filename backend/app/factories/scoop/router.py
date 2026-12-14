@@ -34,6 +34,7 @@ from app.factories.scoop.service import (
     clean_classroom_header,
     delete_story_image_file,
     draft_editors_letter,
+    draft_story_from_headline,
     duplicate_issue_record,
     extract_starter_pull_quote,
     generate_story_illustration,
@@ -112,7 +113,18 @@ class StoryUpdateRequest(BaseModel):
     image_layout: Optional[str] = Field(default=None, max_length=16)
     image_caption: Optional[str] = Field(default=None, max_length=240)
     image_credit: Optional[str] = Field(default=None, max_length=160)
+    col_span: Optional[int] = Field(default=None, ge=1, le=2)
+    box_height: Optional[int] = Field(default=None, ge=0, le=1400)
     page_break_before: Optional[bool] = None
+
+
+class AiDraftStoryRequest(BaseModel):
+    headline: str = Field(..., min_length=3, max_length=240)
+    target_words: int = Field(default=300, ge=60, le=1800)
+    slot: str = Field(default="feature", max_length=24)
+    kicker: str = Field(default="", max_length=80)
+    subhead: str = Field(default="", max_length=320)
+    angle_notes: str = Field(default="", max_length=1000)
 
 
 class VideoBriefingRequest(BaseModel):
@@ -268,6 +280,27 @@ def pull_from_inkwell(issue_id: int, payload: ImportInkwellRequest, db: Session 
     return serialize_issue(issue, include_stories=True)
 
 
+@router.post("/issues/{issue_id}/stories/ai-draft")
+def ai_draft_story(issue_id: int, payload: AiDraftStoryRequest, db: Session = Depends(get_db)):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    try:
+        draft, model_used = draft_story_from_headline(
+            db=db,
+            issue=issue,
+            headline=payload.headline,
+            target_words=payload.target_words,
+            slot=payload.slot,
+            kicker=payload.kicker,
+            subhead=payload.subhead,
+            angle_notes=payload.angle_notes,
+        )
+    except (AiUnavailableError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"draft": draft, "model_used": model_used}
+
+
 @router.post("/issues/{issue_id}/stories")
 def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Session = Depends(get_db)):
     issue = db.get(ScoopIssue, issue_id)
@@ -398,6 +431,11 @@ def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depen
         row.image_caption = payload.image_caption.strip()[:240]
     if payload.image_credit is not None:
         row.image_credit = payload.image_credit.strip()[:160]
+    if payload.col_span is not None:
+        row.col_span = 2 if int(payload.col_span) >= 2 else 1
+    if payload.box_height is not None:
+        bh = int(payload.box_height)
+        row.box_height = 0 if bh < 140 else min(1400, bh)
     if payload.page_break_before is not None:
         row.page_break_before = bool(payload.page_break_before)
     now = datetime.now(timezone.utc)
@@ -746,6 +784,8 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
                     image_layout=str(st.get("image_layout") or "banner")[:16],
                     image_caption=str(st.get("image_caption") or "")[:240],
                     image_credit=str(st.get("image_credit") or "")[:160],
+                    col_span=2 if int(st.get("col_span") or 1) >= 2 else 1,
+                    box_height=max(0, min(1400, int(st.get("box_height") or 0))),
                     page_break_before=bool(st.get("page_break_before", False)),
                     word_count=_count_words(body),
                 )

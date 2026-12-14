@@ -491,3 +491,84 @@ def test_scoop_standard_paper_print_controls_page_breaks_and_booklet_zine(monkey
 
         assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
         assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200
+
+
+def test_scoop_resizable_article_boxes_and_ai_write_from_headline():
+    with TestClient(app) as client:
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Layout Lab Gazette", "issue_label": "Vol. 5"},
+        ).json()
+        issue_id = issue["id"]
+
+        # 1. AI Write from Headline (mocked JSON response + plain-text fallback)
+        ai_json = json.dumps(
+            {
+                "kicker": "SCIENCE DESK",
+                "subhead": "Local students calibrate seismic sensors across three school basements.",
+                "dateline": "OAKRIDGE",
+                "pull_quote": "Low-cost accelerometers turn everyday hallways into a living earth-science observatory.",
+                "body": "Three student engineering teams mounted Raspberry Pi seismographs along concrete foundation walls.\n\nData already distinguishes bus traffic from micro-tremors across the valley.",
+            }
+        )
+        with patch("app.factories.scoop.service.generate_text", return_value=(ai_json, "gemini/gemini-4-hydrogen")):
+            drafted = client.post(
+                f"/api/factories/scoop/issues/{issue_id}/stories/ai-draft",
+                json={
+                    "headline": "Campus Seismographs Map Micro-Tremors in Real Time",
+                    "target_words": 250,
+                    "slot": "feature",
+                    "angle_notes": "Focus on student hands-on engineering",
+                },
+            )
+            assert drafted.status_code == 200
+            d = drafted.json()["draft"]
+            assert d["kicker"] == "SCIENCE DESK"
+            assert "Micro-Tremors" not in d["body"] or d["word_count"] >= 20
+            assert "Low-cost accelerometers" in d["pull_quote"]
+            assert d["word_count"] >= 20
+
+        with patch("app.factories.scoop.service.generate_text", return_value=("First fallback paragraph.\n\nSecond fallback paragraph.", "ollama/gemma4")):
+            plain = client.post(
+                f"/api/factories/scoop/issues/{issue_id}/stories/ai-draft",
+                json={"headline": "Plain Prose Fallback Test", "target_words": 150},
+            )
+            assert plain.status_code == 200
+            assert "First fallback paragraph." in plain.json()["draft"]["body"]
+
+        # 2. Add Lead + Secondary story and resize secondary box (col_span=2, box_height=380)
+        client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "lead", "headline": "Lead Anchor Story", "byline": "Maya Lin", "body": "Lead opening paragraph."},
+        )
+        with_sec = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "feature", "headline": "Wide Feature Box", "byline": "Samira Patel", "body": "Secondary feature body text."},
+        ).json()
+        sec_id = with_sec["stories"][1]["id"]
+
+        resized = client.patch(f"/api/factories/scoop/stories/{sec_id}", json={"col_span": 2, "box_height": 380})
+        assert resized.status_code == 200
+        assert resized.json()["col_span"] == 2
+        assert resized.json()["box_height"] == 380
+
+        html_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
+        assert "story-span-2" in html_out
+        assert "min-height: 380px;" in html_out
+        assert "column-span: all;" in html_out
+
+        # Duplication preserves col_span & box_height
+        dup = client.post(f"/api/factories/scoop/issues/{issue_id}/duplicate")
+        assert dup.status_code == 200
+        assert dup.json()["stories"][1]["col_span"] == 2
+        assert dup.json()["stories"][1]["box_height"] == 380
+        dup_id = dup.json()["id"]
+
+        # Reset back to Auto (1, 0)
+        reset_sz = client.patch(f"/api/factories/scoop/stories/{sec_id}", json={"col_span": 1, "box_height": 0})
+        assert reset_sz.status_code == 200
+        assert reset_sz.json()["col_span"] == 1
+        assert reset_sz.json()["box_height"] == 0
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+        assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200

@@ -113,5 +113,9 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN image_layout TEXT NOT NULL DEFAULT 'banner'")
             if "image_credit" not in scoop_story_cols:
                 conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN image_credit TEXT NOT NULL DEFAULT ''")
+            if "col_span" not in scoop_story_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN col_span INTEGER NOT NULL DEFAULT 1")
+            if "box_height" not in scoop_story_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN box_height INTEGER NOT NULL DEFAULT 0")
             if "page_break_before" not in scoop_story_cols:
                 conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN page_break_before INTEGER NOT NULL DEFAULT 0")

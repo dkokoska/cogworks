@@ -274,6 +274,8 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
         "image_layout": layout,
         "image_caption": row.image_caption,
         "image_credit": row.image_credit or "",
+        "col_span": 2 if int(getattr(row, "col_span", 1) or 1) >= 2 else 1,
+        "box_height": max(0, min(1400, int(getattr(row, "box_height", 0) or 0))),
         "page_break_before": bool(getattr(row, "page_break_before", False)),
         "word_count": row.word_count or _count_words(row.body),
         "created_at": row.created_at.isoformat() if row.created_at else None,
@@ -528,6 +530,8 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
             image_layout=src_story.image_layout if src_story.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner",
             image_caption=src_story.image_caption,
             image_credit=src_story.image_credit or "",
+            col_span=2 if int(getattr(src_story, "col_span", 1) or 1) >= 2 else 1,
+            box_height=max(0, min(1400, int(getattr(src_story, "box_height", 0) or 0))),
             page_break_before=bool(getattr(src_story, "page_break_before", False)),
             word_count=src_story.word_count or _count_words(src_story.body),
         )
@@ -642,6 +646,72 @@ def draft_editors_letter(db: Session, issue: ScoopIssue) -> tuple[str, str]:
         temperature=0.4,
     )
     return letter.strip(), model_used
+
+
+def draft_story_from_headline(
+    db: Session,
+    issue: ScoopIssue,
+    headline: str,
+    target_words: int = 300,
+    slot: str = "feature",
+    kicker: str = "",
+    subhead: str = "",
+    angle_notes: str = "",
+) -> tuple[dict[str, Any], str]:
+    """Generate a full publication-ready story draft in Scoop based on a headline and target word length."""
+    clean_headline = headline.strip()[:240]
+    if not clean_headline:
+        raise ValueError("Enter a headline before asking AI to write the story.")
+    clamped_words = max(60, min(1800, int(target_words or 300)))
+    clean_slot = slot if slot in ALLOWED_SLOTS else "feature"
+
+    system_prompt = (
+        "You are an experienced feature journalist writing clean, vivid, publication-ready copy for a local print "
+        "newspaper, magazine, or newsletter. Write concrete, readable multi-paragraph journalism and return ONLY valid JSON."
+    )
+    user_prompt = (
+        f"Publication Masthead: {issue.masthead} ({issue.format_style.title()} format)\n"
+        f"Story Slot: {clean_slot.upper()}\n"
+        f"Headline: {clean_headline}\n"
+        + (f"Existing Kicker: {kicker.strip()}\n" if kicker.strip() else "")
+        + (f"Existing Subhead: {subhead.strip()}\n" if subhead.strip() else "")
+        + (f"Angle / Notes: {angle_notes.strip()}\n" if angle_notes.strip() else "")
+        + f"Target Body Length: ~{clamped_words} words (stay reasonably close to this word count; separate paragraphs with \\n\\n).\n\n"
+        "Return JSON ONLY:\n"
+        "{\n"
+        '  "kicker": "1-3 word uppercase section label",\n'
+        '  "subhead": "1 crisp deck sentence",\n'
+        '  "dateline": "Optional short uppercase location/desk tag",\n'
+        '  "pull_quote": "1 compelling pull quote line from the article",\n'
+        '  "body": "Multi-paragraph article text separated by \\n\\n"\n'
+        "}"
+    )
+
+    raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.55)
+    try:
+        parsed = _extract_json_dict(raw)
+        body = str(parsed.get("body") or "").strip()
+        if not body:
+            body = raw.strip()
+        draft = {
+            "kicker": str(parsed.get("kicker") or kicker or "DISPATCH").strip().upper()[:80],
+            "subhead": str(parsed.get("subhead") or subhead).strip()[:320],
+            "dateline": str(parsed.get("dateline") or "").strip().upper()[:120],
+            "pull_quote": str(parsed.get("pull_quote") or extract_starter_pull_quote(body)).strip()[:320],
+            "body": body,
+            "word_count": _count_words(body),
+        }
+    except Exception:
+        body = (raw or "").strip()
+        draft = {
+            "kicker": (kicker or "DISPATCH").strip().upper()[:80],
+            "subhead": subhead.strip()[:320],
+            "dateline": "",
+            "pull_quote": extract_starter_pull_quote(body),
+            "body": body,
+            "word_count": _count_words(body),
+        }
+    return draft, model_used
 
 
 def generate_story_illustration(
@@ -803,8 +873,12 @@ def render_issue_html(
         meta = f'<div class="byline">By <strong>{html.escape(story.byline)}</strong> · {story.word_count or _count_words(story.body)} words</div>'
         fig_markup, fig_layout = img_block(story)
         cls = "story lead-story" if is_lead else f"story slot-{html.escape(story.slot)}"
+        if not is_lead and int(getattr(story, "col_span", 1) or 1) >= 2:
+            cls += " story-span-2"
         if fig_layout != "banner":
             cls += " has-float-fig"
+        box_h = max(0, min(1400, int(getattr(story, "box_height", 0) or 0)))
+        box_style = f' style="min-height: {box_h}px;"' if box_h > 0 else ""
         pb_attr = ' data-page-break="true"' if bool(getattr(story, "page_break_before", False)) else ""
         paras_raw = [p.strip() for p in re.split(r"\n\s*\n", story.body or "") if p.strip()]
         if paras_raw:
@@ -816,7 +890,7 @@ def render_issue_html(
         banner_fig = fig_markup if fig_layout == "banner" else ""
         inline_fig = fig_markup if fig_layout != "banner" else ""
         return f"""
-        <article class="{cls}"{pb_attr}>
+        <article class="{cls}"{pb_attr}{box_style}>
           <div class="story-header">
             {kicker}
             <h2>{html.escape(story.headline)}</h2>
@@ -1135,6 +1209,7 @@ def render_issue_html(
     .news-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }}
     body[data-paper="letter_landscape"] .news-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
     .mag-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }}
+    .news-grid .story-span-2, .mag-grid .story-span-2 {{ grid-column: 1 / -1; }}
     .story[data-page-break="true"] {{ break-before: page; page-break-before: always; }}
     body[data-flow="story_per_page"] .story + .story,
     body[data-flow="story_per_page"] .news-grid > .story:first-child,
@@ -1179,7 +1254,11 @@ def render_issue_html(
         page-break-inside: auto;
         margin-bottom: 16pt;
         padding-bottom: 12pt;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
       }}
+      .story-span-2 {{ column-span: all; }}
       .story-fig img {{ max-height: 2.55in; }}
       .fig-float_left img, .fig-float_right img {{ max-height: 1.9in; }}
       .news-grid {{

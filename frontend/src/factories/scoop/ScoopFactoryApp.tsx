@@ -144,7 +144,11 @@ export function ScoopFactoryApp({
   const [extByline, setExtByline] = useState("Staff Writer");
   const [extKicker, setExtKicker] = useState("DISPATCH");
   const [extSlot, setExtSlot] = useState<"lead" | "feature" | "column" | "brief">("feature");
+  const [extPullQuote, setExtPullQuote] = useState("");
   const [extBody, setExtBody] = useState("");
+  const [extTargetWords, setExtTargetWords] = useState(300);
+  const [extAngleNotes, setExtAngleNotes] = useState("");
+  const [draftingStory, setDraftingStory] = useState(false);
   const [addingExt, setAddingExt] = useState(false);
 
   // Story Editor local draft
@@ -518,6 +522,7 @@ export function ScoopFactoryApp({
         headline: extHeadline.trim(),
         subhead: extSubhead.trim(),
         byline: extByline.trim() || "Staff Writer",
+        pull_quote: extPullQuote.trim(),
         body: extBody.trim(),
       });
       replaceIssueInList(updated);
@@ -526,12 +531,40 @@ export function ScoopFactoryApp({
       setExtOpen(false);
       setExtHeadline("");
       setExtSubhead("");
+      setExtPullQuote("");
+      setExtAngleNotes("");
       setExtBody("");
       setStatusMsg("Added story to edition.");
     } catch (err) {
       setErrorMsg((err as Error).message);
     } finally {
       setAddingExt(false);
+    }
+  };
+
+  const handleAiWriteStory = async () => {
+    if (!activeIssue || !extHeadline.trim()) return;
+    setDraftingStory(true);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const res = await cogworksApi.aiDraftScoopStory(activeIssue.id, {
+        headline: extHeadline.trim(),
+        target_words: extTargetWords,
+        slot: extSlot,
+        kicker: extKicker.trim(),
+        subhead: extSubhead.trim(),
+        angle_notes: extAngleNotes.trim(),
+      });
+      setExtBody(res.draft.body);
+      if (res.draft.subhead) setExtSubhead(res.draft.subhead);
+      if (res.draft.kicker) setExtKicker(res.draft.kicker);
+      if (res.draft.pull_quote) setExtPullQuote(res.draft.pull_quote);
+      setStatusMsg(`Drafted ${res.draft.word_count}-word story from headline (${res.model_used}). Review & click Add to Edition.`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setDraftingStory(false);
     }
   };
 
@@ -668,6 +701,29 @@ export function ScoopFactoryApp({
     } catch (err) {
       setErrorMsg((err as Error).message);
       replaceIssueInList(activeIssue);
+    }
+  };
+
+  const handleResizeStory = async (storyId: number, patch: { col_span?: number; box_height?: number }) => {
+    if (!activeIssue) return;
+    const existing = activeIssue.stories.find((s) => s.id === storyId);
+    if (existing) {
+      replaceStoryInIssue({ ...existing, ...patch });
+    }
+    if (storyDraft && storyDraft.id === storyId) {
+      setStoryDraft((prev) => (prev ? { ...prev, ...patch } : prev));
+    }
+    try {
+      const updated = await cogworksApi.updateScoopStory(storyId, patch);
+      replaceStoryInIssue(updated);
+      setStatusMsg(
+        patch.box_height === 0 && (patch.col_span === undefined || patch.col_span === 1)
+          ? "Reset article box to Auto size."
+          : "Updated article box size."
+      );
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+      if (existing) replaceStoryInIssue(existing);
     }
   };
 
@@ -1504,15 +1560,88 @@ export function ScoopFactoryApp({
 
                     {extOpen && (
                       <form onSubmit={handleAddExternal} className="space-y-2.5 rounded-2xl border border-emerald-500/35 bg-slate-900 p-4 text-xs">
-                        <div className="font-bold text-emerald-300">Write External / Original Story</div>
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-emerald-300">Write External / Original Story</span>
+                          <span className="text-[11px] font-mono text-slate-400">
+                            {extBody.trim() ? extBody.trim().split(/\s+/).length : 0} words
+                          </span>
+                        </div>
                         <input
                           type="text"
                           required
+                          data-scoop-ext-headline="true"
                           value={extHeadline}
                           onChange={(e) => setExtHeadline(e.target.value)}
-                          placeholder="Headline"
+                          placeholder="Headline (required — also powers AI Write below)"
                           className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
                         />
+
+                        {!IS_STANDALONE && (
+                          <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-2.5 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
+                                <Sparkles className="h-3.5 w-3.5" />
+                                AI Write from Headline
+                              </span>
+                              <div className="flex flex-wrap items-center gap-1">
+                                {(
+                                  [
+                                    [120, "Brief 120w"],
+                                    [250, "Short 250w"],
+                                    [500, "Feature 500w"],
+                                    [900, "Long 900w"],
+                                  ] as const
+                                ).map(([words, label]) => (
+                                  <button
+                                    key={words}
+                                    type="button"
+                                    onClick={() => setExtTargetWords(words)}
+                                    className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold transition ${
+                                      extTargetWords === words
+                                        ? "bg-amber-400 text-slate-950"
+                                        : "border border-slate-700 bg-slate-950 text-slate-300 hover:border-amber-400/50"
+                                    }`}
+                                  >
+                                    {label}
+                                  </button>
+                                ))}
+                                <input
+                                  type="number"
+                                  min={60}
+                                  max={1800}
+                                  step={25}
+                                  aria-label="Target story word length"
+                                  data-scoop-ai-length="true"
+                                  value={extTargetWords}
+                                  onChange={(e) => setExtTargetWords(Math.max(60, Math.min(1800, Number(e.target.value) || 300)))}
+                                  className="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-0.5 text-right font-mono text-[11px] text-white"
+                                />
+                                <span className="text-[10px] text-slate-400">words</span>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <input
+                                type="text"
+                                data-scoop-ai-angle="true"
+                                value={extAngleNotes}
+                                onChange={(e) => setExtAngleNotes(e.target.value)}
+                                placeholder="Optional angle, key facts, or tone notes for AI..."
+                                className="min-w-[180px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-200"
+                              />
+                              <button
+                                type="button"
+                                data-scoop-ai-write="true"
+                                disabled={!extHeadline.trim() || draftingStory}
+                                onClick={handleAiWriteStory}
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+                              >
+                                {draftingStory ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                                <span>{draftingStory ? "Drafting..." : "AI Write"}</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
                         <input
                           type="text"
                           value={extSubhead}
@@ -1551,8 +1680,8 @@ export function ScoopFactoryApp({
                           required
                           value={extBody}
                           onChange={(e) => setExtBody(e.target.value)}
-                          placeholder="Paste or write story paragraphs..."
-                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                          placeholder="Paste, write, or click AI Write above to draft story paragraphs..."
+                          className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
                         />
                         <div className="flex gap-2">
                           <button
@@ -1751,7 +1880,7 @@ export function ScoopFactoryApp({
                           rows={6}
                           value={storyDraft.body}
                           onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
-                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                          className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
                         />
 
                         {/* Artwork & Photo Controls */}
@@ -1990,6 +2119,7 @@ export function ScoopFactoryApp({
                       onDropStory={handleDropStoryOnPreview}
                       onMoveStory={handleMoveStory}
                       onPromoteToLead={handlePromoteToLead}
+                      onResizeStory={handleResizeStory}
                     />
                   )}
                 </div>

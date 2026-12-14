@@ -4922,6 +4922,8 @@ export interface ScoopStory {
   image_layout: "banner" | "float_left" | "float_right";
   image_caption: string;
   image_credit: string;
+  col_span?: number;
+  box_height?: number;
   page_break_before?: boolean;
   word_count: number;
   created_at: string | null;
@@ -4991,6 +4993,18 @@ export interface ScoopAiPolishResponse {
   };
   model_used: string;
   story: ScoopStory;
+}
+
+export interface ScoopAiStoryDraftResponse {
+  draft: {
+    kicker: string;
+    subhead: string;
+    dateline: string;
+    pull_quote: string;
+    body: string;
+    word_count: number;
+  };
+  model_used: string;
 }
 
 

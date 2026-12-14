@@ -2321,6 +2321,8 @@ export const cogworksApi = {
       image_layout?: "banner" | "float_left" | "float_right";
       image_caption?: string;
       image_credit?: string;
+      col_span?: number;
+      box_height?: number;
       page_break_before?: boolean;
     }
   ): Promise<import("./types").ScoopStory> {
@@ -2369,6 +2371,23 @@ export const cogworksApi = {
   ): Promise<import("./types").ScoopAiPolishResponse> {
     if (IS_STANDALONE) throw new Error("AI Managing Editor requires the local CogWorks server.");
     return apiJson(`/api/factories/scoop/stories/${storyId}/ai-polish`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async aiDraftScoopStory(
+    issueId: number,
+    payload: {
+      headline: string;
+      target_words?: number;
+      slot?: string;
+      kicker?: string;
+      subhead?: string;
+      angle_notes?: string;
+    }
+  ): Promise<import("./types").ScoopAiStoryDraftResponse> {
+    if (IS_STANDALONE) throw new Error("AI Story Writer requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/stories/ai-draft`, {
       method: "POST",
       body: JSON.stringify(payload),
     });

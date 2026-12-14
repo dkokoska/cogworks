@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Crown, GripVertical } from "lucide-react";
+import { ArrowDown, ArrowUp, Columns2, Crown, GripVertical, Maximize2, RotateCcw } from "lucide-react";
 import type { ScoopIssue, ScoopStory } from "../../../core/types";
 
 const WHITE_INK_SAVER_PALETTE = {
@@ -59,6 +59,7 @@ function StoryBlock({
   canMoveUp,
   canMoveDown,
   onPromoteToLead,
+  onResizeStory,
   onDragStart,
   onDragOver,
   onDrop,
@@ -76,11 +77,17 @@ function StoryBlock({
   canMoveUp?: boolean;
   canMoveDown?: boolean;
   onPromoteToLead?: (storyId: number) => void;
+  onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number }) => void;
   onDragStart?: (e: React.DragEvent<HTMLElement>) => void;
   onDragOver?: (e: React.DragEvent<HTMLElement>) => void;
   onDrop?: (e: React.DragEvent<HTMLElement>) => void;
   onDragEnd?: () => void;
 }) {
+  const [resizingMode, setResizingMode] = useState<null | "height" | "width" | "corner">(null);
+  const [liveHeight, setLiveHeight] = useState<number | null>(null);
+  const [liveColSpan, setLiveColSpan] = useState<number | null>(null);
+  const articleRef = useRef<HTMLElement | null>(null);
+
   const paragraphs = splitParagraphs(story.body);
   const accent = issue.accent_color || "#b91c1c";
   const isNewspaper = issue.format_style === "newspaper";
@@ -88,6 +95,63 @@ function StoryBlock({
   const fontScale = issue.font_scale || "standard";
   const interactive = Boolean(onDrop);
   const imgLayout = story.image_layout || "banner";
+  const canSpanColumns = !isLead && issue.format_style !== "newsletter";
+  const effectiveColSpan = canSpanColumns ? (liveColSpan ?? story.col_span ?? 1) : 1;
+  const effectiveHeight = liveHeight ?? story.box_height ?? 0;
+
+  const startPointerResize = (mode: "height" | "width" | "corner") => (e: React.PointerEvent<HTMLElement>) => {
+    if (!onResizeStory || !articleRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const rect = articleRef.current.getBoundingClientRect();
+    const parentWidth = articleRef.current.parentElement?.getBoundingClientRect().width || rect.width;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startH = effectiveHeight > 0 ? effectiveHeight : Math.max(220, Math.round(rect.height));
+    let latestHeight: number | null = mode === "width" ? null : startH;
+    let latestSpan: number | null = canSpanColumns && mode !== "height" ? effectiveColSpan : null;
+
+    setResizingMode(mode);
+    if (latestHeight !== null) setLiveHeight(latestHeight);
+    if (latestSpan !== null) setLiveColSpan(latestSpan);
+
+    const onMoveEvt = (ev: PointerEvent) => {
+      if (mode === "height" || mode === "corner") {
+        const nextH = Math.max(180, Math.min(1400, Math.round(startH + (ev.clientY - startY))));
+        latestHeight = nextH;
+        setLiveHeight(nextH);
+      }
+      if (canSpanColumns && (mode === "width" || mode === "corner") && parentWidth > 0) {
+        const projectedW = rect.width + (ev.clientX - startX);
+        const curSpan = latestSpan ?? effectiveColSpan;
+        if (curSpan === 1 && projectedW > parentWidth * 0.58) {
+          latestSpan = 2;
+          setLiveColSpan(2);
+        } else if (curSpan === 2 && projectedW < parentWidth * 0.62) {
+          latestSpan = 1;
+          setLiveColSpan(1);
+        }
+      }
+    };
+
+    const onUpEvt = () => {
+      window.removeEventListener("pointermove", onMoveEvt);
+      window.removeEventListener("pointerup", onUpEvt);
+      setResizingMode(null);
+      setLiveHeight(null);
+      setLiveColSpan(null);
+
+      const patch: { col_span?: number; box_height?: number } = {};
+      if (latestHeight !== null) patch.box_height = latestHeight;
+      if (canSpanColumns && latestSpan !== null) patch.col_span = latestSpan;
+      if (Object.keys(patch).length > 0) {
+        onResizeStory(story.id, patch);
+      }
+    };
+
+    window.addEventListener("pointermove", onMoveEvt);
+    window.addEventListener("pointerup", onUpEvt);
+  };
 
   const bodySizeCls =
     fontScale === "compact"
@@ -138,27 +202,43 @@ function StoryBlock({
 
   return (
     <article
-      draggable={interactive}
-      onDragStart={onDragStart}
+      ref={articleRef}
+      draggable={interactive && !resizingMode}
+      onDragStart={resizingMode ? undefined : onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
       onDragEnd={onDragEnd}
       onClick={() => onSelect?.(story.id)}
       data-scoop-story-id={story.id}
+      data-col-span={effectiveColSpan}
+      data-box-height={effectiveHeight}
       style={{
-        borderColor: isDragOver || selected ? accent : palette.border,
-        boxShadow: isDragOver
+        borderColor: isDragOver || selected || resizingMode ? accent : palette.border,
+        boxShadow: isDragOver || resizingMode
           ? `0 0 0 2px ${accent}`
           : selected
           ? `0 0 0 2px ${accent}55`
           : undefined,
+        height: effectiveHeight > 0 ? `${effectiveHeight}px` : undefined,
+        overflowY: effectiveHeight > 0 ? "auto" : undefined,
       }}
-      className={`group relative rounded-lg border-b pb-5 transition ${
-        interactive ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
+      className={`group relative rounded-lg border-b pb-6 transition ${
+        canSpanColumns && effectiveColSpan === 2 ? "md:col-span-2" : ""
+      } ${
+        interactive && !resizingMode ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${isDragging ? "opacity-45 scale-[0.99]" : ""} ${
         isDragOver ? "border-dashed ring-2 ring-inset" : ""
       } ${selected ? "ring-1 ring-inset p-3" : "p-2 hover:opacity-95"}`}
     >
+      {resizingMode && (
+        <div
+          className="pointer-events-none absolute top-2 right-2 z-20 rounded-md px-2 py-0.5 font-sans text-[10px] font-bold text-white shadow"
+          style={{ backgroundColor: accent }}
+        >
+          {canSpanColumns ? (effectiveColSpan === 2 ? "Full Width" : "1-Col") : "Box"} ·{" "}
+          {effectiveHeight > 0 ? `${effectiveHeight}px` : "Auto"}
+        </div>
+      )}
       {interactive && (
         <div
           className={`mb-2 flex flex-wrap items-center justify-between gap-1.5 font-sans text-[10px] transition ${
@@ -175,9 +255,39 @@ function StoryBlock({
           </span>
 
           <div
-            className="flex items-center gap-1"
+            className="flex flex-wrap items-center gap-1"
             onClick={(e) => e.stopPropagation()}
           >
+            {canSpanColumns && onResizeStory && (
+              <button
+                type="button"
+                data-scoop-span-toggle={story.id}
+                onClick={() => onResizeStory(story.id, { col_span: effectiveColSpan === 2 ? 1 : 2 })}
+                className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-bold hover:brightness-110"
+                style={{
+                  borderColor: effectiveColSpan === 2 ? accent : palette.border,
+                  backgroundColor: effectiveColSpan === 2 ? `${accent}1a` : palette.card,
+                  color: effectiveColSpan === 2 ? accent : palette.ink,
+                }}
+                title={effectiveColSpan === 2 ? "Shrink back to 1 column" : "Expand across both columns"}
+              >
+                <Columns2 className="h-3 w-3" />
+                <span>{effectiveColSpan === 2 ? "Full Width" : "1-Col"}</span>
+              </button>
+            )}
+            {onResizeStory && (effectiveHeight > 0 || effectiveColSpan === 2) && (
+              <button
+                type="button"
+                data-scoop-reset-size={story.id}
+                onClick={() => onResizeStory(story.id, { col_span: 1, box_height: 0 })}
+                className="inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 font-semibold hover:brightness-110"
+                style={{ borderColor: palette.border, backgroundColor: palette.card }}
+                title="Reset article box size to Auto"
+              >
+                <RotateCcw className="h-2.5 w-2.5" />
+                <span>Auto</span>
+              </button>
+            )}
             {!isLead && issue.format_style !== "newsletter" && onPromoteToLead && (
               <button
                 type="button"
@@ -308,6 +418,69 @@ function StoryBlock({
           </p>
         ))}
       </div>
+
+      {interactive && onResizeStory && (
+        <>
+          {canSpanColumns && (
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              data-scoop-resize-right={story.id}
+              onPointerDown={startPointerResize("width")}
+              onMouseDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+              }}
+              onClick={(e) => e.stopPropagation()}
+              title="Drag horizontally to toggle 1-Column / Full Width"
+              className="absolute top-8 bottom-6 right-0 w-2.5 cursor-ew-resize opacity-0 transition group-hover:opacity-75 hover:!opacity-100 flex items-center justify-center"
+            >
+              <span className="h-8 w-1 rounded-full" style={{ backgroundColor: accent }} />
+            </div>
+          )}
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            data-scoop-resize-bottom={story.id}
+            onPointerDown={startPointerResize("height")}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+            }}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              onResizeStory(story.id, { box_height: 0 });
+            }}
+            onClick={(e) => e.stopPropagation()}
+            title="Drag vertically to resize height (double-click to reset)"
+            className="absolute inset-x-4 bottom-0 h-2.5 cursor-ns-resize opacity-0 transition group-hover:opacity-80 hover:!opacity-100 flex items-center justify-center"
+          >
+            <span className="h-1 w-12 rounded-full" style={{ backgroundColor: accent }} />
+          </div>
+          <div
+            role="button"
+            aria-label="Resize article box"
+            data-scoop-resize-corner={story.id}
+            onPointerDown={startPointerResize("corner")}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              e.preventDefault();
+            }}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              onResizeStory(story.id, { col_span: 1, box_height: 0 });
+            }}
+            onClick={(e) => e.stopPropagation()}
+            title="Drag corner to resize box (double-click to reset to Auto)"
+            className={`absolute bottom-1 right-1 z-10 rounded p-0.5 cursor-nwse-resize transition ${
+              selected ? "opacity-85" : "opacity-35 group-hover:opacity-95"
+            }`}
+            style={{ color: accent, backgroundColor: palette.card }}
+          >
+            <Maximize2 className="h-3 w-3 rotate-90" />
+          </div>
+        </>
+      )}
     </article>
   );
 }
@@ -321,6 +494,7 @@ export function IssuePreviewCanvas({
   onDropStory,
   onMoveStory,
   onPromoteToLead,
+  onResizeStory,
 }: {
   issue: ScoopIssue;
   selectedStoryId?: number | null;
@@ -330,6 +504,7 @@ export function IssuePreviewCanvas({
   onDropStory?: (draggedId: number, targetId: number, promoteToLead?: boolean) => void;
   onMoveStory?: (storyId: number, dir: -1 | 1) => void;
   onPromoteToLead?: (storyId: number) => void;
+  onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number }) => void;
 }) {
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
@@ -366,6 +541,7 @@ export function IssuePreviewCanvas({
       canMoveDown: idx < ordered.length - 1,
       onMove: onMoveStory,
       onPromoteToLead,
+      onResizeStory,
       onDragStart: onDropStory
         ? (e: React.DragEvent<HTMLElement>) => {
             e.dataTransfer.effectAllowed = "move";
