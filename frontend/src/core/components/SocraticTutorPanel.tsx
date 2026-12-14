@@ -250,6 +250,28 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about H(X), Huffman codes, KL asymmetry, Perplexity, or Hamming ECC...",
     thinkingText: "Measuring bits, divergences & syndromes...",
   },
+  comporg: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why does static CMOS use parallel PMOS and series NMOS for NAND gates?",
+      "Why does Load-Use force 1 stall cycle even with full EX→EX forwarding enabled?",
+    ],
+    emptyText:
+      "Ask about CMOS dynamic power αCV²f, NAND universality, two's complement signed overflow (c3 ⊕ c4), pipeline hazards, CPU caches, or Amdahl's Law.",
+    placeholder: "Ask about CMOS FETs, ALU overflow flags, RISC pipeline hazards, or caches...",
+    thinkingText: "Tracing datapaths, carries & bypasses...",
+  },
+  earthlife: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why does |2Ns| < 1 allow Wright–Fisher genetic drift to overpower natural selection?",
+      "Why does doubling atmospheric CO₂ add roughly +3.7 W/m² and amplify into ~3°C ECS?",
+    ],
+    emptyText:
+      "Ask about Hardy–Weinberg equilibria, Wright–Fisher drift, Hawk–Dove ESS, Yellowstone trophic cascades, Stefan–Boltzmann planetary balance, or Snowball Earth.",
+    placeholder: "Ask about PopGen drift, Hawk–Dove V/C, trophic cascades, or climate EBM...",
+    thinkingText: "Balancing alleles, food webs & planetary flux...",
+  },
   mcat: {
     chips: [
       "How do I quickly compute net charge & pI of a peptide sequence like DEKRH at pH 7.4?",

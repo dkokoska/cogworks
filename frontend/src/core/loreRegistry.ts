@@ -9,9 +9,11 @@ import { CALCULUS_CODEX_CHAPTERS } from "../factories/calculus/codexData";
 import { CELLBIO_CODEX_CHAPTERS } from "../factories/cellbio/codexData";
 import { CISSP_CODEX_CHAPTERS } from "../factories/cissp/cisspCodex";
 import { COGPSYCH_CODEX_CHAPTERS } from "../factories/cogpsych/codexData";
+import { COMPORG_CODEX_CHAPTERS } from "../factories/comporg/codexData";
 import { CULINARY_CODEX_CHAPTERS } from "../factories/culinary/codexData";
 import { CYBER_CODEX_CHAPTERS } from "../factories/cyber/codexData";
 import { DIFFEQ_CODEX_CHAPTERS } from "../factories/diffeq/codexData";
+import { EARTHLIFE_CODEX_CHAPTERS } from "../factories/earthlife/codexData";
 import { ECONOMICS_CODEX_CHAPTERS } from "../factories/economics/codexData";
 import { EM_CODEX_CHAPTERS } from "../factories/em/codexData";
 import { GAMEDESIGN_CODEX_CHAPTERS } from "../factories/gamedesign/codexData";
@@ -79,6 +81,8 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "neuro", chapters: [CODEX_INTRO_CHAPTERS.neuro, ...NEURO_CODEX_CHAPTERS] },
   { factoryId: "diffeq", chapters: [CODEX_INTRO_CHAPTERS.diffeq, ...DIFFEQ_CODEX_CHAPTERS] },
   { factoryId: "infotheory", chapters: [CODEX_INTRO_CHAPTERS.infotheory, ...INFOTHEORY_CODEX_CHAPTERS] },
+  { factoryId: "comporg", chapters: [CODEX_INTRO_CHAPTERS.comporg, ...COMPORG_CODEX_CHAPTERS] },
+  { factoryId: "earthlife", chapters: [CODEX_INTRO_CHAPTERS.earthlife, ...EARTHLIFE_CODEX_CHAPTERS] },
 ];
 
 export const ALL_PLAY_LAB_SHORTCUTS: {
@@ -689,5 +693,47 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Tune Rawls vs Nozick vs Sen contracts & score LLM/split-brain agency vs qualia",
     tab: "contract-mind-lab",
     keywords: "philosophy rawls veil of ignorance nozick sen ubuntu free will compatibilism ai qualia",
+  },
+  {
+    factoryId: "comporg",
+    title: "CMOS FETs, Universal 4-NAND XOR & Power V²",
+    subtitle: "Probe PMOS/NMOS conduction paths and quadratic αCV²f voltage scaling live",
+    tab: "gates-lab",
+    keywords: "comporg cmos nand nor xor mosfet power vdd voltage transistor logic",
+  },
+  {
+    factoryId: "comporg",
+    title: "4-Bit Ripple-Carry ALU & Overflow Flags",
+    subtitle: "Flip A/B binary bits, subtract via A+(~B)+1 & catch V = c3 ⊕ c4 overflow",
+    tab: "alu-lab",
+    keywords: "comporg alu adder subtraction twos complement overflow carry zero flags",
+  },
+  {
+    factoryId: "comporg",
+    title: "5-Stage RISC Pipeline & Bypass Forwarding",
+    subtitle: "Eliminate RAW ALU stalls, expose Load-Use bubbles & test dynamic BTB prediction",
+    tab: "pipeline-lab",
+    keywords: "comporg risc pipeline hazards forwarding load use cpi branch prediction",
+  },
+  {
+    factoryId: "earthlife",
+    title: "Population Genetics & Wright–Fisher Drift",
+    subtitle: "Contrast Sickle-Cell heterozygote equilibrium against 2Ns < 1 bottleneck drift",
+    tab: "popgen-lab",
+    keywords: "earthlife evolution popgen hardy weinberg wright fisher drift sickle cell",
+  },
+  {
+    factoryId: "earthlife",
+    title: "Hawk–Dove ESS & Yellowstone Trophic Cascade",
+    subtitle: "Solve V/C game equilibria and remove apex wolves to track willow collapse",
+    tab: "ecology-lab",
+    keywords: "earthlife ecology hawk dove ess game theory trophic cascade wolves yellowstone",
+  },
+  {
+    factoryId: "earthlife",
+    title: "Planetary Climate Energy Balance & CO₂ EBM",
+    subtitle: "Compute −18.3°C Stefan–Boltzmann equilibrium, +3.71 W/m² forcing & Snowball ice",
+    tab: "climate-lab",
+    keywords: "earthlife climate stefan boltzmann albedo greenhouse co2 snowball earth mars venus",
   },
 ];

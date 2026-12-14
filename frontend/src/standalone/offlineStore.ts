@@ -2630,4 +2630,32 @@ export const offlineStore = {
   analyzeInfoChannelOffline(): import("../core/types").InfoChannelResult {
     return { bandwidth_mhz: 20, snr_db: 15, snr_linear: 31.6, spectral_efficiency_bps_hz: 5.03, capacity_mbps: 100.5, bsc_flip_p: 0.05, bsc_entropy_bits: 0.286, bsc_capacity_bits: 0.714, bsc_curve: [], clean_data: "1011", encoded_bits: "0110011", flip_bit_pos: 3, received_bits: "0100011", syndrome_bits: "011", syndrome_pos: 3, corrected_bits: "0110011", decoded_data: "1011", recovery_success: true, intuition: "Run CogWorks backend for live Hamming (7,4) syndrome repair." };
   },
+  getComporgCurriculum(): import("../core/types").ComporgCurriculum {
+    const emb = (embedded as Record<string, any>).comporg?.curriculum;
+    if (emb) return emb as import("../core/types").ComporgCurriculum;
+    return { factory_id: "comporg", title: "Digital Logic, Silicon & Computer Architecture", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], hardware_specs: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runComporgGatesOffline(): import("../core/types").ComporgGateResult {
+    return { gate: "NAND", a: 1, b: 1, c: 0, out: 0, carry: null, truth_table: [], pull_up_topology: "Parallel PMOS", pull_down_topology: "Series NMOS", transistors: [], transistor_count: 4, nand_equiv: 1, nand_chain: null, delay_ps: 14, vdd_v: 1.0, freq_ghz: 3.0, alpha: 0.2, cap_ff: 4.0, power_dyn_uw: 2.4, voltage_ratio_vs_1v: 1.0, insight: "Run CogWorks backend for live CMOS switching power & universal gate simulator." };
+  },
+  runComporgAluOffline(): import("../core/types").ComporgAluResult {
+    return { op: "ADD", signed_mode: true, a_unsigned: 7, b_unsigned: 1, a_signed: 7, b_signed: 1, a_bin: "0111", b_bin: "0001", result_unsigned: 8, result_signed: -8, result_bin: "1000", flags: { Z: 0, N: 1, C: 0, V: 1 }, stages: [], overflow_explanation: "Run CogWorks backend for ripple-carry ALU trace.", insight: "Run CogWorks backend for live 4-bit ALU & overflow trace." };
+  },
+  runComporgPipelineOffline(): import("../core/types").ComporgPipelineResult {
+    return { program_id: "raw_alu", label: "RAW ALU->ALU", description: "", forwarding: true, branch_predictor: "dynamic", total_cycles: 8, executed_instructions: 4, stalls: 0, flushes: 0, cpi: 2.0, unpipelined_cycles: 20, speedup: 2.5, cycle_headers: [1, 2, 3, 4, 5, 6, 7, 8], grid: [], forwarding_paths: [], insight: "Run CogWorks backend for cycle-accurate 5-stage RISC pipeline simulator." };
+  },
+  getEarthlifeCurriculum(): import("../core/types").EarthlifeCurriculum {
+    const emb = (embedded as Record<string, any>).earthlife?.curriculum;
+    if (emb) return emb as import("../core/types").EarthlifeCurriculum;
+    return { factory_id: "earthlife", title: "Evolution, Ecology & Earth Systems", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], constants: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runEarthlifePopgenOffline(): import("../core/types").EarthlifePopgenResult {
+    return { p0: 0.2, w_aa: 1.0, w_ab: 1.0, w_bb: 0.8, pop_size_n: 100, generations: 60, seed: 42, regime: "Directional Selection", equilibrium_p: 1.0, two_n_s: 40, drift_dominant: false, drift_fixed_gen: null, final_p_det: 0.85, final_p_drift: 0.82, series: [], insight: "Run CogWorks backend for Wright-Fisher genetic drift simulation." };
+  },
+  runEarthlifeEcologyOffline(): import("../core/types").EarthlifeEcologyResult {
+    return { mode: "hawk_dove", resource_v: 40, injury_cost_c: 100, init_hawk: 0.15, ess_hawk: 0.4, payoff_matrix: { hh: -30, hd: 40, dh: 0, dd: 20 }, ess_series: [], apex_removed: false, trophic_series: [], final_producers: 58, final_herbivores: 38, final_apex: 18, erosion_index: 44, insight: "Run CogWorks backend for Hawk-Dove ESS & Yellowstone trophic cascade." };
+  },
+  runEarthlifeClimateOffline(): import("../core/types").EarthlifeClimateResult {
+    return { preset: "modern", label: "Modern Earth", albedo: 0.3, solar_wm2: 1361, co2_ppm: 425, ecs_c: 3.0, absorbed_wm2: 238.18, t_bare_k: 254.9, t_bare_c: -18.3, delta_f_wm2: 2.23, greenhouse_warming_c: 34.8, t_surface_c: 16.5, ice_line_lat: 72, regime: "Temperate Habitable", co2_curve: [], insight: "Run CogWorks backend for Stefan-Boltzmann planetary climate balance." };
+  },
 };

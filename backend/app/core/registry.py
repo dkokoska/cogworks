@@ -84,6 +84,15 @@ from app.factories.cogpsych.router import (
     router as cogpsych_router,
     seed_cogpsych_data,
 )
+from app.factories.comporg.playbook import render_comporg_playbook_html
+from app.factories.comporg.router import (
+    export_comporg_snapshot,
+    get_comporg_summary_metrics,
+    import_comporg_snapshot,
+    reset_comporg_progress,
+    router as comporg_router,
+    seed_comporg_data,
+)
 from app.factories.culinary.playbook import render_culinary_playbook_html
 from app.factories.culinary.router import (
     export_culinary_snapshot,
@@ -124,6 +133,15 @@ from app.factories.diffeq.router import (
     reset_diffeq_progress,
     router as diffeq_router,
     seed_diffeq_data,
+)
+from app.factories.earthlife.playbook import render_earthlife_playbook_html
+from app.factories.earthlife.router import (
+    export_earthlife_snapshot,
+    get_earthlife_summary_metrics,
+    import_earthlife_snapshot,
+    reset_earthlife_progress,
+    router as earthlife_router,
+    seed_earthlife_data,
 )
 from app.factories.distiller.playbook import build_distiller_playbook_html
 from app.factories.distiller.router import router as distiller_router
@@ -383,7 +401,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.11.0",
+    "version": "2.12.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1665,6 +1683,66 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_infotheory_playbook_html,
         router=infotheory_router,
         seed_fn=seed_infotheory_data,
+    ),
+    FactorySpec(
+        id="comporg",
+        name="Digital Logic, Silicon & Computer Architecture",
+        subtitle="MOSFET Switches, Universal NAND, 4-Bit Ripple ALU & 5-Stage RISC Pipelined CPUs",
+        domain="CS & Cyber · Architecture",
+        description=(
+            "Probe CMOS PMOS/NMOS conduction & quadratic αCV²f power, wire universal NAND XOR trees, "
+            "trigger 4-bit two's-complement overflow (V = c3 ⊕ c4), and eliminate RAW hazards in a 5-stage RISC pipeline."
+        ),
+        accent_color="#818cf8",
+        icon="circuit-board",
+        wing="lore",
+        status="active",
+        tags=["CMOS & αCV²f", "Universal NAND", "4-Bit ALU", "5-Stage Pipeline", "Caches & Amdahl"],
+        highlights=[
+            "CMOS Transistor Conduction + Truth Table + Quadratic Dynamic Power Lab",
+            "4-Bit Ripple-Carry Full-Adder Chain + Z / N / C / V Overflow Flag Bench",
+            "5-Stage RISC IF/ID/EX/MEM/WB Pipeline Gantt Simulator with Forwarding & BTB",
+            "24 spaced-repetition cards + 6 Codex chapters + Hardware Constants & Pioneers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_comporg_summary_metrics,
+        export_snapshot_fn=export_comporg_snapshot,
+        import_snapshot_fn=import_comporg_snapshot,
+        reset_progress_fn=reset_comporg_progress,
+        render_playbook_fn=render_comporg_playbook_html,
+        router=comporg_router,
+        seed_fn=seed_comporg_data,
+    ),
+    FactorySpec(
+        id="earthlife",
+        name="Evolution, Ecology & Earth Systems",
+        subtitle="Population Genetics, Wright–Fisher Drift, Hawk–Dove ESS, Trophic Cascades & Climate EBM",
+        domain="Chem & Bio · Life & Earth",
+        description=(
+            "Contrast Hardy–Weinberg balancing selection against Wright–Fisher genetic drift, solve Maynard Smith's Hawk–Dove ESS, "
+            "collapse Yellowstone trophic cascades, and compute Stefan–Boltzmann Earth radiative equilibrium & CO₂ forcing."
+        ),
+        accent_color="#84cc16",
+        icon="sprout",
+        wing="lore",
+        status="active",
+        tags=["PopGen & Drift", "Hawk–Dove ESS", "Trophic Cascade", "Climate EBM", "Deep Time"],
+        highlights=[
+            "Natural Selection Equilibrium vs Seeded Wright–Fisher Genetic Drift Simulator",
+            "Evolutionary Game Theory (Hawk–Dove ESS V/C) + Yellowstone Wolf–Elk–Willow Cascade",
+            "Stefan–Boltzmann Bare-Rock (-18.3°C), Myhre CO₂ Forcing & Snowball Earth Lab",
+            "24 spaced-repetition cards + 6 Codex chapters + Deep-Time Constants & Pioneers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_earthlife_summary_metrics,
+        export_snapshot_fn=export_earthlife_snapshot,
+        import_snapshot_fn=import_earthlife_snapshot,
+        reset_progress_fn=reset_earthlife_progress,
+        render_playbook_fn=render_earthlife_playbook_html,
+        router=earthlife_router,
+        seed_fn=seed_earthlife_data,
     ),
 ]
 

@@ -706,6 +706,20 @@ export const INFOTHEORY_TOUR_STEPS: TourStep<import("../types").InfoTheoryLabAct
   { title: "4. Self-Repair Bits With Hamming (7,4) Syndrome", body: "Click any of the 7 wire bits to inject noise and watch binary parity syndrome point straight to the damaged wire.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "channel-lab", dataBits: "1011", flipPos: 5, bscP: 0.05 } },
 ];
 
+export const COMPORG_TOUR_STEPS: TourStep<import("../types").ComporgLabAction>[] = [
+  { title: "1. Silicon to Pipelined RISC CPUs", body: "Trace computation bottom-up: complementary CMOS FETs, universal NAND logic, two's complement ALUs, and 5-stage instruction pipelines.", hint: "Open CMOS & NAND Gates Lab first.", action: { tab: "overview" } },
+  { title: "2. Probe CMOS Power V² & 4-NAND XOR", body: "Toggle input switches A/B, verify parallel PMOS vs series NMOS paths, and test why voltage Vdd scales dynamic power quadratically.", hint: "Switch to the 4-Bit Ripple ALU next.", action: { tab: "gates-lab", gate: "NAND_XOR", a: 1, b: 0, vdd: 1.4 } },
+  { title: "3. Catch 4-Bit Signed Overflow (V = c3 ⊕ c4)", body: "Add 7 + 1 inside signed 4-bit mode to watch Flag V=1 light up while Flag C=0 distinguishes signed from unsigned arithmetic.", hint: "Enter the 5-Stage Pipeline simulator next.", action: { tab: "alu-lab", a: 7, b: 1, op: "ADD", signedMode: true } },
+  { title: "4. Eliminate RAW Stalls via Bypass Forwarding", body: "Turn EX→EX forwarding OFF then ON across dependent ALU instructions, and inspect why LW still requires 1 Load-Use bubble.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "pipeline-lab", programId: "raw_alu", forwarding: true, branchPredictor: "dynamic" } },
+];
+
+export const EARTHLIFE_TOUR_STEPS: TourStep<import("../types").EarthlifeLabAction>[] = [
+  { title: "1. Living World & Planetary Dynamics", body: "Unify population genetics, evolutionary game theory, trophic food webs, and Stefan–Boltzmann radiative climate equilibrium.", hint: "Start in PopGen & Wright–Fisher Drift.", action: { tab: "overview" } },
+  { title: "2. Balance Sickle-Cell Selection vs Island Drift", body: "Run balancing heterozygote advantage at N=3000, then shrink N to 20 so 2Ns < 1 lets stochastic sampling drift swamp selection.", hint: "Open ESS & Trophic Web next.", action: { tab: "popgen-lab", p0: 0.15, wAa: 0.85, wAb: 1.0, wBb: 0.65, popSizeN: 3000 } },
+  { title: "3. Solve Hawk–Dove V/C & Yellowstone Wolves", body: "Track replicators converging on p*_Hawk = V/C, then remove apex wolves to witness herbivores collapsing riparian willows.", hint: "Probe Planetary Climate Balance next.", action: { tab: "ecology-lab", mode: "trophic_cascade", apexRemoved: true } },
+  { title: "4. Measure Bare-Rock Earth, 2× CO₂ & Snowball Ice", body: "Compute −18.3°C Stefan–Boltzmann radiation balance, +3.71 W/m² CO₂ doubling forcing, and α = 0.62 Snowball Earth freeze.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "climate-lab", preset: "doubled_co2", sensitivity: 3.0 } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

@@ -1180,6 +1180,80 @@ export const cogworksApi = {
     return apiJson("/api/factories/infotheory/labs/channel", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Digital Logic, Silicon & Computer Architecture Studio ──
+  async getComporgCurriculum(): Promise<import("./types").ComporgCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getComporgCurriculum();
+    return apiJson("/api/factories/comporg/curriculum");
+  },
+  async runComporgGatesLab(payload: {
+    gate?: string;
+    a?: number;
+    b?: number;
+    c?: number;
+    vdd_v?: number;
+    freq_ghz?: number;
+    alpha?: number;
+    cap_ff?: number;
+  }): Promise<import("./types").ComporgGateResult> {
+    if (IS_STANDALONE) return offlineStore.runComporgGatesOffline();
+    return apiJson("/api/factories/comporg/labs/gates", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runComporgAluLab(payload: {
+    a?: number;
+    b?: number;
+    op?: string;
+    signed_mode?: boolean;
+  }): Promise<import("./types").ComporgAluResult> {
+    if (IS_STANDALONE) return offlineStore.runComporgAluOffline();
+    return apiJson("/api/factories/comporg/labs/alu", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runComporgPipelineLab(payload: {
+    program_id?: string;
+    forwarding?: boolean;
+    branch_predictor?: string;
+  }): Promise<import("./types").ComporgPipelineResult> {
+    if (IS_STANDALONE) return offlineStore.runComporgPipelineOffline();
+    return apiJson("/api/factories/comporg/labs/pipeline", { method: "POST", body: JSON.stringify(payload) });
+  },
+
+  // ── Evolution, Ecology & Earth Systems Studio ──
+  async getEarthlifeCurriculum(): Promise<import("./types").EarthlifeCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getEarthlifeCurriculum();
+    return apiJson("/api/factories/earthlife/curriculum");
+  },
+  async runEarthlifePopgenLab(payload: {
+    p0?: number;
+    w_aa?: number;
+    w_ab?: number;
+    w_bb?: number;
+    pop_size_n?: number;
+    generations?: number;
+    seed?: number;
+  }): Promise<import("./types").EarthlifePopgenResult> {
+    if (IS_STANDALONE) return offlineStore.runEarthlifePopgenOffline();
+    return apiJson("/api/factories/earthlife/labs/popgen", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runEarthlifeEcologyLab(payload: {
+    mode?: string;
+    resource_v?: number;
+    injury_cost_c?: number;
+    init_hawk?: number;
+    apex_removed?: boolean;
+  }): Promise<import("./types").EarthlifeEcologyResult> {
+    if (IS_STANDALONE) return offlineStore.runEarthlifeEcologyOffline();
+    return apiJson("/api/factories/earthlife/labs/ecology", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runEarthlifeClimateLab(payload: {
+    albedo?: number;
+    solar_wm2?: number;
+    co2_ppm?: number;
+    sensitivity_c_per_doubling?: number;
+    preset?: string | null;
+  }): Promise<import("./types").EarthlifeClimateResult> {
+    if (IS_STANDALONE) return offlineStore.runEarthlifeClimateOffline();
+    return apiJson("/api/factories/earthlife/labs/climate", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Shared Quiz / SRS / Labs / Tutor ──
   async submitQuiz(questionId: string, selectedIndex: number, factoryId = "orgo") {
     if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, factoryId);

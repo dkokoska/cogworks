@@ -650,6 +650,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does healthy insulin homeostasis settle exponentially cleanly back below 140 mg/dL, whereas delayed feedback triggers damped oscillatory waves?",
   },
+  {
+    id: "comporg-systems",
+    factoryA: "comporg",
+    factoryB: "systems",
+    title: "From 5-Stage CPU Pipelines Straight to 64-Byte Cache Lines",
+    tagline: "Software performance stalls happen when L1 cache misses starve pipelined instruction throughput.",
+    sharedPattern:
+      "Even a clean 5-stage RISC CPU with EX→EX forwarding loses dozens of stall cycles whenever sequential loops suffer cache misses or mispredicted unpredictable branches.",
+    sharedFormula: "$\\text{CPU Time} = \\mathrm{IC} \\times \\mathrm{CPI} \\times T_{\\mathrm{clk}}, \\qquad S_{\\max} = \\frac{1}{(1 - p) + p/N}$",
+    inA: {
+      heading: "5-Stage RISC Pipeline & Forwarding",
+      detail: "Eliminate ALU RAW stalls via bypasses and witness Load-Use memory bubbles.",
+      tab: "pipeline-lab",
+    },
+    inB: {
+      heading: "64B Cache Lines & Data-Oriented SoA",
+      detail: "Measure sequential spatial locality against random pointer-chasing stalls.",
+      tab: "cache-lab",
+    },
+    thoughtExperiment: "Why does looping sequentially down a Struct-of-Arrays vector run 10× faster than traversing linked-list nodes scattered across the heap?",
+  },
+  {
+    id: "earthlife-economics",
+    factoryA: "earthlife",
+    factoryB: "economics",
+    title: "Evolutionary Stable Strategies (ESS) & Frequency-Dependent Nash Equilibria",
+    tagline: "Natural selection and economic markets independently enforce mixed-strategy equilibria without central planners.",
+    sharedPattern:
+      "In both Maynard Smith's Hawk–Dove animal contests and market competition, the optimal move depends on what rivals are currently choosing—locking smoothly onto p* = V/C where competing payoffs equalize.",
+    sharedFormula: "$p^*_{\\mathrm{Hawk}} = \\min\\left(1,\\, \\frac{V}{C}\\right)$",
+    inA: {
+      heading: "Hawk–Dove ESS & Replicator Curves",
+      detail: "Adjust prize value V vs injury cost C to watch Hawks & Doves converge automatically.",
+      tab: "ecology-lab",
+    },
+    inB: {
+      heading: "Prisoner's Dilemma & Equilibrium Lab",
+      detail: "Compare Nash payoffs, Tit-for-Tat reciprocity & Goodhart proxy failures.",
+      tab: "gametheory-lab",
+    },
+    thoughtExperiment: "When fighting injury cost C shrinks below territory prize V (e.g., desperate starvation), why do pure Dove populations vanish permanently?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

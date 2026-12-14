@@ -945,6 +945,36 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "channel-lab": { title: "Shannon Capacity & Hamming ECC", detail: "Computed C = B log2(1+SNR) and auto-repaired 1-bit wire flips" },
     },
   },
+  comporg: {
+    whyItMatters:
+      "Demystify silicon completely: watch complementary MOSFETs switch, build any logic function from pure NANDs, catch 4-bit ALU overflow (V = c3 ⊕ c4), and eliminate RISC pipeline stalls.",
+    powers: ["CMOS P = αCV²f", "4-Bit Ripple ALU Flags", "5-Stage Pipeline Bypass"],
+    featuredToy: { label: "Eliminate Pipeline Stalls", tab: "pipeline-lab", demoId: "comporg-pipeline", teaser: "Toggle EX→EX forwarding bypasses and watch Load-Use bubbles." },
+    rabbitHoles: [
+      { title: "Double CMOS Power via Voltage", why: "Raise Vdd 40% to see P = αCV²f jump nearly 2× quadratically.", tab: "gates-lab", demoId: "comporg-gates" },
+      { title: "Trigger 7 + 1 = −8 Signed Wrap", why: "Flip MSB carry-in vs carry-out inside the 4-bit ALU to light up Flag V=1.", tab: "alu-lab", demoId: "comporg-alu" },
+    ],
+    sandboxLabels: {
+      "gates-lab": { title: "CMOS Transistors & Universal NAND", detail: "Probed PMOS/NMOS conduction paths and quadratic αCV²f voltage power" },
+      "alu-lab": { title: "4-Bit Ripple-Carry ALU", detail: "Simulated two's complement subtraction A+(~B)+1 and Z/N/C/V status flags" },
+      "pipeline-lab": { title: "5-Stage RISC Pipeline", detail: "Contrasted EX→EX data forwarding against mandatory Load-Use & BTB flushes" },
+    },
+  },
+  earthlife: {
+    whyItMatters:
+      "Unify Darwinian evolution, Wright–Fisher drift, Hawk–Dove game theory, Yellowstone trophic cascades, and Stefan–Boltzmann planetary climate balance in one coupled biosphere lab.",
+    powers: ["Wright–Fisher 2Ns Drift", "Hawk–Dove ESS V/C", "Stefan–Boltzmann Earth EBM"],
+    featuredToy: { label: "Compare 2× CO₂ & Snowball Earth", tab: "climate-lab", demoId: "earthlife-climate", teaser: "Measure −18.3°C bare rock, +33°C natural greenhouse, and α=0.62 ice locks." },
+    rabbitHoles: [
+      { title: "Shrink Population Bottleneck N = 20", why: "Watch stochastic Wright–Fisher coins swamp weak natural selection when 2Ns < 1.", tab: "popgen-lab", demoId: "earthlife-popgen" },
+      { title: "Remove Apex Wolves in Yellowstone", why: "Trigger top-down elk overgrazing, willow collapse, and streambank erosion.", tab: "ecology-lab", demoId: "earthlife-ecology" },
+    ],
+    sandboxLabels: {
+      "popgen-lab": { title: "PopGen & Wright–Fisher Drift", detail: "Compared heterozygote balancing equilibrium against N=20 sampling drift" },
+      "ecology-lab": { title: "Hawk–Dove ESS & Trophic Web", detail: "Solved V/C evolutionary games and triggered top-down Yellowstone cascades" },
+      "climate-lab": { title: "Planetary Climate Energy EBM", detail: "Computed bare-rock Stefan–Boltzmann equilibrium, ΔF = 5.35 ln(C/C₀) & Snowball ice" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1492,6 +1522,20 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "rel5-gametheory": { spark: "Demanding 19th-century religious communes outlasted convenient secular ones ~4x longer by screening out free-riders!", why: "Hard-to-fake costly rituals work as Credibility-Enhancing Displays locking in group trust." },
   "rel6-mindtech": { spark: "Catholic Rosary chants, Yoga Pranayama & Sufi Dhikr all cluster near ~6 breaths/min (`0.1 Hz`)—the cardiac baroreflex resonance peak!", why: "Traditional rituals double as collective Kuramoto oscillators & DMN brain tuning." },
   "rel7-philosophy": { spark: "Plantinga's S5 modal logic & Rowe's evidential evil clash on Bayesian priors—while Joseph Smith's open canon and Effective Altruism's 10% pledge stress-test modern moral solidarity!", why: "Direct on-ramp into formal Philosophy (Metaphysics, Epistemology & Ethics)." },
+  // Digital Logic, Silicon & Computer Architecture
+  "co1-silicon": { spark: "Raising chip voltage from 1.0V to 1.4V nearly DOUBLES power consumption (`1.4² = 1.96×`), killing single-core GHz scaling forever!", why: "Dynamic CMOS power obeys P = αCV²f quadratically with voltage." },
+  "co2-boolean": { spark: "Four identical NAND blocks can construct an exact XOR gate—no other silicon gate type is strictly needed to build a CPU.", why: "De Morgan duality turns universal NAND completeness into repeating transistor fabrics." },
+  "co3-alu": { spark: "Inside 4-bit two's complement math, `7 + 1` flips straight into `−8` (`1000`), triggering hardware flag `V = c3 ⊕ c4 = 1`!", why: "XORing carry-into-sign against carry-out catches signed wraparound in one gate delay." },
+  "co4-sequential": { spark: "Changing D too close to a rising clock edge balances flip-flops on a knife-edge (`metastability`), corrupting downstream pipelines.", why: "Setup and hold margins dictate maximum glitch-free GHz frequencies." },
+  "co5-pipeline": { spark: "ALU-to-ALU chains forward in zero stall cycles, yet a `LW` load still stalls 1 cycle because RAM data arrives after MEM!", why: "EX→EX bypasses move results forward cleanly, never backward in time." },
+  "co6-memory-ilp": { spark: "Wait—even with 1,000,000 CPU cores, code that stays 10% serial can NEVER run more than 10× faster (`Amdahl's Law`).", why: "Serial bottlenecks & 80ns DRAM latency dominate multi-core scaling limits." },
+  // Evolution, Ecology & Earth Systems
+  "el1-selection": { spark: "The giraffe's recurrent laryngeal nerve detours 4 meters around the heart because selection edits ancestral embryos instead of starting fresh.", why: "Evolution climbs local fitness hills path-dependently without foresight." },
+  "el2-popgen": { spark: "Shrink an island population to `N = 20` (`2Ns < 1`) and random coin flips drown out weak adaptive fitness advantages cleanly!", why: "Wright–Fisher sampling variance scales inversely with 2N gene copies." },
+  "el3-game-speciation": { spark: "When fighting injury `C = 100` beats prize `V = 40`, animals converge automatically onto 40% Hawks & 60% Doves (`p* = V/C`)!", why: "Maynard Smith's ESS balances frequency-dependent payoffs dynamically." },
+  "el4-ecology": { spark: "Reintroducing just 31 gray wolves to Yellowstone stabilized riverbanks by shifting elk browse off riparian willows (`Trophic Cascade`)!", why: "Apex predators govern plant structure and geomorphology top-down." },
+  "el5-climate": { spark: "Without greenhouse IR opacity (`+33°C`), Stefan–Boltzmann physics freezes Earth's oceans solid at `−18.3°C`!", why: "Triatomic IR absorbers lift Earth's space-radiating altitude, warming surface oceans." },
+  "el6-deeptime": { spark: "Even during total Snowball Earth freezes, halted rock weathering let volcanic CO₂ build up for millions of years until Earth thawed!", why: "The Carbonate–Silicate weathering thermostat prevents permanent planetary deep-freeze." },
 };
 
 export interface FamilyDiscovery {

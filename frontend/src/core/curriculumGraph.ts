@@ -29,6 +29,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "systems", title: "Systems, Memory & C++", shortTag: "Foundations · Systems", col: 0, row: 6, accent: "#06b6d4", wing: "lore", tracks: ["systems-gamedev"], summary: "Stack vs Heap pointers, 64B CPU cache lines, AoS vs SoA & 60Hz GC hitches." },
   { id: "algorithms", title: "Algorithms & Structures", shortTag: "Foundations · Patterns", col: 0, row: 7, accent: "#06b6d4", wing: "lore", tracks: ["ai-math", "systems-gamedev"], summary: "Big-O scaling curves, Hash O(1) lookup, Binary search, Graphs & DP memoization." },
   { id: "infotheory", title: "Info Theory & Discrete Math", shortTag: "Math · Bits & ECC", col: 0, row: 8, accent: "#10b981", wing: "lore", tracks: ["ai-math", "systems-gamedev", "physics-quantum", "core-ideas"], summary: "Shannon H(X), Huffman prefix trees, KL & Perplexity, Hamming (7,4) & Birthday √N." },
+  { id: "comporg", title: "Digital Logic & Computer Arch", shortTag: "CS · Silicon & RISC", col: 0, row: 9, accent: "#818cf8", wing: "lore", tracks: ["systems-gamedev", "ai-math"], summary: "CMOS P=αCV²f, Universal 4-NAND XOR, 4-bit ALU (V=c3⊕c4), 5-Stage RISC pipeline & Amdahl." },
 
   // Col 1: Core Sciences & Bio
   {
@@ -104,6 +105,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "relativity", title: "Relativity & Particle Physics", shortTag: "Physics · Modern", col: 1, row: 10, accent: "#f472b6", wing: "lore", tracks: ["physics-quantum", "core-ideas"], summary: "Minkowski light cones, Twin Paradox, GPS +38.7 μs/d, Fe-56 & 17 SM fields." },
   { id: "physiology", title: "Human Physiology & Organs", shortTag: "Chem & Bio · Systems", col: 1, row: 11, accent: "#f43f5e", wing: "lore", tracks: ["chem-life"], summary: "PV loops, Poiseuille r⁴, Bohr O₂ shift, Nephron gradients, Insulin & IgG." },
   { id: "diffeq", title: "Differential Equations & Chaos", shortTag: "Math · Dynamics", col: 1, row: 12, accent: "#f97316", wing: "lore", tracks: ["physics-quantum", "ai-math", "chem-life", "core-ideas"], summary: "Phase portraits, Trace-Det plane, SIR herd 1−1/R₀, Feigenbaum & Lorenz chaos." },
+  { id: "earthlife", title: "Evolution, Ecology & Earth Systems", shortTag: "Bio · Living Earth", col: 1, row: 13, accent: "#84cc16", wing: "lore", tracks: ["chem-life", "physics-quantum", "core-ideas"], summary: "Wright–Fisher 2Ns drift, Hawk–Dove V/C ESS, Yellowstone cascades & Stefan–Boltzmann EBM." },
 
   // Col 2: Applied & Deep Lore
   {
@@ -481,4 +483,12 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "infotheory", to: "networking", why: "Shannon-Hartley bandwidth C & Hamming (7,4) syndromes power wireless packets" },
   { from: "infotheory", to: "cyber", why: "Birthday √N hash bounds, Fermat primes & One-Time Pad entropy anchor cryptography" },
   { from: "infotheory", to: "quantum", why: "von Neumann entropy & Shor period finding extend Shannon bits into qubits" },
+  { from: "em", to: "comporg", why: "Capacitive RC switching & Vdd voltage swings explain CMOS power αCV²f" },
+  { from: "logic", to: "comporg", why: "Boolean algebra & De Morgan duality synthesize universal NAND gate hardware" },
+  { from: "comporg", to: "systems", why: "5-stage pipelines, 64B L1 caches & Amdahl's Law anchor C++ memory speed" },
+  { from: "comporg", to: "algorithms", why: "Instruction throughput, branch prediction & cache locality turn Big-O into wall-clock ns" },
+  { from: "cellbio", to: "earthlife", why: "Mendelian alleles & photosynthetic O₂ scale up into Wright–Fisher evolution & deep time" },
+  { from: "diffeq", to: "earthlife", why: "Lotka–Volterra cascades & ice-albedo hysteresis run directly on coupled nonlinear ODEs" },
+  { from: "physics", to: "earthlife", why: "Stefan–Boltzmann radiative flux balance determines bare-rock Earth & greenhouse forcing" },
+  { from: "economics", to: "earthlife", why: "Maynard Smith's Hawk–Dove ESS applies evolutionary game payoffs directly to biology" },
 ];

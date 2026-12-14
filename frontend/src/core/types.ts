@@ -3827,6 +3827,218 @@ export interface InfoChannelResult {
   intuition: string;
 }
 
+// ── Digital Logic, Silicon & Computer Architecture (v2.12.0 Lore) ──
+
+export interface ComporgLabAction {
+  tab: "overview" | "codex" | "labs" | "gates-lab" | "alu-lab" | "pipeline-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  gate?: string;
+  a?: number;
+  b?: number;
+  vdd?: number;
+  op?: string;
+  signedMode?: boolean;
+  programId?: string;
+  forwarding?: boolean;
+  branchPredictor?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface ComporgCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: ComporgLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  hardware_specs: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface ComporgGateResult {
+  gate: string;
+  a: number;
+  b: number;
+  c: number;
+  out: number;
+  carry: number | null;
+  truth_table: { a: number; b: number; out: number; carry: number | null; active: boolean }[];
+  pull_up_topology: string;
+  pull_down_topology: string;
+  transistors: { name: string; type: string; conducting: boolean; gate_in: number }[];
+  transistor_count: number;
+  nand_equiv: number;
+  nand_chain: { u1: number; u2: number; u3: number; out: number } | null;
+  delay_ps: number;
+  vdd_v: number;
+  freq_ghz: number;
+  alpha: number;
+  cap_ff: number;
+  power_dyn_uw: number;
+  voltage_ratio_vs_1v: number;
+  insight: string;
+}
+
+export interface ComporgAluResult {
+  op: string;
+  signed_mode: boolean;
+  a_unsigned: number;
+  b_unsigned: number;
+  a_signed: number;
+  b_signed: number;
+  a_bin: string;
+  b_bin: string;
+  result_unsigned: number;
+  result_signed: number;
+  result_bin: string;
+  flags: { Z: number; N: number; C: number; V: number };
+  stages: { bit: number; a_bit: number; b_eff_bit: number; cin: number; sum_bit: number; cout: number }[];
+  overflow_explanation: string;
+  insight: string;
+}
+
+export interface ComporgPipelineResult {
+  program_id: string;
+  label: string;
+  description: string;
+  forwarding: boolean;
+  branch_predictor: string;
+  total_cycles: number;
+  executed_instructions: number;
+  stalls: number;
+  flushes: number;
+  cpi: number;
+  unpipelined_cycles: number;
+  speedup: number;
+  cycle_headers: number[];
+  grid: { id: string; asm: string; status: string; stages: string[] }[];
+  forwarding_paths: { cycle: number; from_inst: string; to_inst: string; path: string }[];
+  insight: string;
+}
+
+// ── Evolution, Ecology & Earth Systems (v2.12.0 Lore) ──
+
+export interface EarthlifeLabAction {
+  tab: "overview" | "codex" | "labs" | "popgen-lab" | "ecology-lab" | "climate-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  p0?: number;
+  wAa?: number;
+  wAb?: number;
+  wBb?: number;
+  popSizeN?: number;
+  mode?: "hawk_dove" | "trophic_cascade";
+  resourceV?: number;
+  injuryCostC?: number;
+  initHawk?: number;
+  apexRemoved?: boolean;
+  preset?: string;
+  albedo?: number;
+  solarWm2?: number;
+  co2Ppm?: number;
+  sensitivity?: number;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface EarthlifeCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: EarthlifeLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  constants: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface EarthlifePopgenResult {
+  p0: number;
+  w_aa: number;
+  w_ab: number;
+  w_bb: number;
+  pop_size_n: number;
+  generations: number;
+  seed: number;
+  regime: string;
+  equilibrium_p: number | null;
+  two_n_s: number;
+  drift_dominant: boolean;
+  drift_fixed_gen: number | null;
+  final_p_det: number;
+  final_p_drift: number;
+  series: { gen: number; p_det: number; p_drift: number; het_det: number; mean_fitness: number }[];
+  insight: string;
+}
+
+export interface EarthlifeEcologyResult {
+  mode: "hawk_dove" | "trophic_cascade";
+  resource_v: number;
+  injury_cost_c: number;
+  init_hawk: number;
+  ess_hawk: number;
+  payoff_matrix: { hh: number; hd: number; dh: number; dd: number };
+  ess_series: { gen: number; p_hawk: number; p_dove: number; w_hawk: number; w_dove: number; avg_payoff: number }[];
+  apex_removed: boolean;
+  trophic_series: { year: number; producers: number; herbivores: number; apex_predators: number }[];
+  final_producers: number;
+  final_herbivores: number;
+  final_apex: number;
+  erosion_index: number;
+  insight: string;
+}
+
+export interface EarthlifeClimateResult {
+  preset: string;
+  label: string;
+  albedo: number;
+  solar_wm2: number;
+  co2_ppm: number;
+  ecs_c: number;
+  absorbed_wm2: number;
+  t_bare_k: number;
+  t_bare_c: number;
+  delta_f_wm2: number;
+  greenhouse_warming_c: number;
+  t_surface_c: number;
+  ice_line_lat: number;
+  regime: string;
+  co2_curve: { co2_ppm: number; forcing_wm2: number; t_surface_c: number }[];
+  insight: string;
+}
+
 
 
 

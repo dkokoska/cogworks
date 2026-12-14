@@ -12,6 +12,7 @@ import {
   Calculator,
   ChartSpline,
   ChevronDown,
+  CircuitBoard,
   Clock,
   Compass,
   Cpu,
@@ -47,6 +48,7 @@ import {
   Shield,
   ShieldCheck,
   Sparkles,
+  Sprout,
   Star,
   Stethoscope,
   Target,
@@ -135,6 +137,8 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "brain-circuit") return <BrainCircuit className={className} />;
   if (icon === "spline") return <ChartSpline className={className} />;
   if (icon === "binary") return <Binary className={className} />;
+  if (icon === "circuit-board") return <CircuitBoard className={className} />;
+  if (icon === "sprout") return <Sprout className={className} />;
   return <PenTool className={className} />;
 }
 

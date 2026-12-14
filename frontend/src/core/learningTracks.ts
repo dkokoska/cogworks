@@ -508,6 +508,50 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "silicon-to-biosphere",
+    title: "Silicon Architectures to Living Earth Systems",
+    subtitle: "Master the two foundational pillars bridging doped MOSFET silicon & pipelined CPUs cleanly with evolutionary popgen, ESS games & planetary climate.",
+    accent: "#818cf8",
+    estimatedLabel: "6 stops · Hardware & Earth",
+    stops: [
+      {
+        factoryId: "logic",
+        tab: "truth-lab",
+        label: "Boolean Duality & Switching Foundations",
+        why: "Connect symbolic Boolean negation directly to De Morgan universal NAND logic.",
+      },
+      {
+        factoryId: "comporg",
+        tab: "pipeline-lab",
+        label: "CMOS Power, 4-Bit ALU & 5-Stage Pipeline",
+        why: "Probe transistor switches, ALU signed overflow flags & EX→EX hazard bypassing.",
+      },
+      {
+        factoryId: "systems",
+        tab: "cache-lab",
+        label: "L1 Cache Lines & Pointer Reality",
+        why: "See pipelined CPUs hit 64B cache walls and AoS vs SoA locality limits in C++.",
+      },
+      {
+        factoryId: "cellbio",
+        tab: "punnett-lab",
+        label: "Cellular Genetics & ATP Foundations",
+        why: "Anchor chromosomal inheritance and photosynthesis before scaling to populations.",
+      },
+      {
+        factoryId: "earthlife",
+        tab: "climate-lab",
+        label: "Wright–Fisher Drift, Hawk–Dove ESS & Climate",
+        why: "Simulate 2Ns bottlenecks, Yellowstone wolf cascades & Stefan–Boltzmann Earth.",
+      },
+      {
+        factoryId: "feynman",
+        label: "Feynman Teach-Back Studio",
+        why: "Explain Load-Use stalls, Hawk–Dove ESS, or Snowball albedo loops in plain English.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

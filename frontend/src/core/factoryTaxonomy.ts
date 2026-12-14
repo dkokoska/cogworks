@@ -92,7 +92,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "CS & Cyber",
     switcherTitle: "Lore · CS, Systems & Cyber",
     wing: "lore",
-    ids: ["algorithms", "systems", "networking", "cyber"],
+    ids: ["algorithms", "comporg", "systems", "networking", "cyber"],
   },
   {
     id: "ai-stack",
@@ -113,7 +113,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Chem & Bio",
     switcherTitle: "Lore · Chem & Bio",
     wing: "lore",
-    ids: ["genchem", "orgo", "cellbio", "biochem", "physiology"],
+    ids: ["genchem", "orgo", "cellbio", "biochem", "physiology", "earthlife"],
   },
   {
     id: "philosophy-mind",
@@ -207,4 +207,6 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   neuro: { name: "Neuroscience & Brain Circuits", accent: "#06b6d4" },
   diffeq: { name: "Differential Equations, Chaos & Complex Systems", accent: "#f97316" },
   infotheory: { name: "Information Theory & Discrete Math", accent: "#10b981" },
+  comporg: { name: "Digital Logic, Silicon & Computer Architecture", accent: "#818cf8" },
+  earthlife: { name: "Evolution, Ecology & Earth Systems", accent: "#84cc16" },
 };
