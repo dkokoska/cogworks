@@ -1861,4 +1861,25 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  lsat: {
+    id: "lsat-ch-0",
+    unitId: "lsat-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: Formal Arguments, Contrapositives & Legal Reading",
+    subtitle: "Turning Natural Prose Into Crisp Arrow Chains & Wrong-Answer Filters",
+    accent: "#e11d48",
+    readMinutes: 4,
+    hook: "How do 175+ scorers dismantle misleading five-choice questions cleanly inside 85 seconds?",
+    keyTakeaway:
+      "Translate `Only if` and `Unless` triggers mechanically, negate Necessary Assumption candidates, and separate author voice from cited critics in Comparative RC.",
+    sections: [
+      {
+        id: "lsat-0-roadmap",
+        heading: "1. Four LSAT Readiness Pillars",
+        body: "- **120–180 Simulator:** Drill 18 multi-type A–E questions with strikethrough elimination.\n- **RC Passages:** Highlight claims across Comparative & Causal passages.\n- **Logic Labs:** Build contrapositive chains and run the Negation Test interactively.\n- **Lore Remediation:** Jump directly into Logic, Rhetoric, Law & Philosophy modules.",
+        links: [{ label: "Launch LSAT Logic Labs", description: "Test Contrapositives & Necessary Assumption Negations", kind: "sandbox", action: { tab: "labs" } }],
+      },
+    ],
+  },
 };

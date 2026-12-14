@@ -125,6 +125,15 @@ from app.factories.deepdive.service import (
     get_deepdive_summary_metrics,
     seed_deepdive_data,
 )
+from app.factories.lsat.playbook import render_lsat_playbook_html
+from app.factories.lsat.router import (
+    export_lsat_snapshot,
+    get_lsat_summary_metrics,
+    import_lsat_snapshot,
+    reset_lsat_progress,
+    router as lsat_router,
+    seed_lsat_data,
+)
 from app.factories.diffeq.playbook import render_diffeq_playbook_html
 from app.factories.diffeq.router import (
     export_diffeq_snapshot,
@@ -446,7 +455,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.14.0",
+    "version": "2.15.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -693,19 +702,19 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
     FactorySpec(
         id="deepdive",
         name="Target Deep Dive Zone",
-        subtitle="4 Flagship Frontiers (Riemann, P vs NP, Protein Folding, QEC/Shor) + Custom Topic Briefs",
+        subtitle="9 Flagship Frontiers (Riemann, P vs NP, Folding, QEC, Consciousness, Life, Fusion, AI Interp & Aging)",
         domain="Frontier Research · Living Dossiers",
         description=(
-            "Lock onto frontier ideas—Riemann Hypothesis, P vs NP, Protein Folding, and Quantum QEC & Shor's Algorithm—"
-            "with bespoke live visualizers, 3-Tier Depth Ladders, Lore Bridge Portals, and Feynman teach-back bridges."
+            "Lock onto 9 flagship frontier dossiers—Riemann Hypothesis, P vs NP, Protein Folding, Quantum QEC/Shor, "
+            "Consciousness & IIT Φ, Abiogenesis, Fusion Confinement, AI Interpretability & Aging—each with bespoke visualizers, 3-Tier Depth Ladders & Lore bridges."
         ),
         accent_color="#06b6d4",
         icon="target",
         wing="missions",
         status="active",
-        tags=["4 Flagships", "P vs NP", "Protein Folding", "Quantum QEC", "Zeta Visualizer"],
+        tags=["9 Flagships", "Fusion & Interp", "Consciousness Φ", "Origin of Life", "Longevity"],
         highlights=[
-            "4 Built-In Flagships: Riemann Zeta, P vs NP 3-Coloring, HP Protein Folding & Shor QFT / QEC",
+            "9 Built-In Flagships: Riemann Zeta, P vs NP, HP Folding, Shor QEC, IIT Φ, Abiogenesis, Lawson Fusion, SAE Interp & Gompertz Aging",
             "Every dossier scales seamlessly from Intuition -> College Math -> Research Frontier",
             "Launch New Target Deep Dive matches relevant Lore factories automatically",
             "One-click 'Teach Back in Feynman' bridge & Distill Drop for papers or PDFs",
@@ -1938,6 +1947,36 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_distsys_playbook_html,
         router=distsys_router,
         seed_fn=seed_distsys_data,
+    ),
+    FactorySpec(
+        id="lsat",
+        name="LSAT Mastery Studio",
+        subtitle="120–180 Logical Reasoning Simulator, Comparative RC & Contrapositive / Negation Labs",
+        domain="Law & Reasoning · LSAC Mission",
+        description=(
+            "Drill post-2024 5-choice Logical Reasoning & Comparative Reading Comprehension on a 120–180 scale, "
+            "chain formal contrapositives, run the Necessary Assumption Negation Test, and jump directly to Logic/Law Lore foundations."
+        ),
+        accent_color="#e11d48",
+        icon="book-check",
+        wing="missions",
+        status="active",
+        tags=["120–180 Scale", "Conditional Chains", "Negation Test", "Comparative RC", "24 SM-2 Cards"],
+        highlights=[
+            "18 high-rigor A–E Logical Reasoning & Reading Comprehension drills with strikethrough elimination",
+            "Interactive Contrapositive Chain & Necessary Assumption Negation-Test logic workbench",
+            "2 highlightable Comparative Jurisprudence & Causal Evidence RC passages",
+            "24 SM-2 flashcards + 4-chapter Strategy Codex + Socratic LSAT Coach + Lore remediation",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_lsat_summary_metrics,
+        export_snapshot_fn=export_lsat_snapshot,
+        import_snapshot_fn=import_lsat_snapshot,
+        reset_progress_fn=reset_lsat_progress,
+        render_playbook_fn=render_lsat_playbook_html,
+        router=lsat_router,
+        seed_fn=seed_lsat_data,
     ),
 ]
 

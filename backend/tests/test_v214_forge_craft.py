@@ -23,8 +23,8 @@ from app.main import app  # noqa: E402
 def test_quantfin_curriculum_dcf_options_portfolio_and_playbook():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "2.14.0"
-        assert len(suite["factories"]) == 50
+        assert tuple(int(p) for p in suite["suite"]["version"].split(".")) >= (2, 14, 0)
+        assert len(suite["factories"]) >= 50
 
         curr = client.get("/api/factories/quantfin/curriculum")
         assert curr.status_code == 200

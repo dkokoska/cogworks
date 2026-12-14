@@ -27,6 +27,7 @@ import { LINALG_CODEX_CHAPTERS } from "../factories/linalg/codexData";
 import { LINGART_CODEX_CHAPTERS } from "../factories/lingart/codexData";
 import { LLM_CODEX_CHAPTERS } from "../factories/llm/codexData";
 import { LOGIC_CODEX_CHAPTERS } from "../factories/logic/codexData";
+import { LSAT_CODEX_CHAPTERS } from "../factories/lsat/lsatCodex";
 import { MATFLUID_CODEX_CHAPTERS } from "../factories/matfluid/codexData";
 import { MCAT_CODEX_CHAPTERS } from "../factories/mcat/mcatCodex";
 import { ML_CODEX_CHAPTERS } from "../factories/ml/codexData";
@@ -65,6 +66,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "gameeng", chapters: [CODEX_INTRO_CHAPTERS.gameeng, ...GAMEENG_CODEX_CHAPTERS] },
   { factoryId: "cissp", chapters: [CODEX_INTRO_CHAPTERS.cissp, ...CISSP_CODEX_CHAPTERS] },
   { factoryId: "mcat", chapters: [CODEX_INTRO_CHAPTERS.mcat, ...MCAT_CODEX_CHAPTERS] },
+  { factoryId: "lsat", chapters: [CODEX_INTRO_CHAPTERS.lsat, ...LSAT_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -850,5 +852,12 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Observe the M/M/1 ρ → 1 latency knee and flip Load Shedding ON at 98%",
     tab: "queue-lab",
     keywords: "distsys queueing littles law tail latency p99 backpressure load shedding fanout",
+  },
+  {
+    factoryId: "lsat",
+    title: "LSAT 120–180 Reasoning & Logic Labs",
+    subtitle: "Run A–E Logical Reasoning drills, Conditional Contrapositives & the Negation Test",
+    tab: "labs",
+    keywords: "lsat logical reasoning contrapositive negation test comparative reading comprehension",
   },
 ];

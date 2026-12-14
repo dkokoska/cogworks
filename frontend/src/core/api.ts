@@ -1951,4 +1951,64 @@ export const cogworksApi = {
     if (IS_STANDALONE) return offlineStore.runDistsysQueueOffline();
     return apiJson("/api/factories/distsys/labs/queue", { method: "POST", body: JSON.stringify(payload) });
   },
+  // ── LSAT Mastery Studio (lsat) ──
+  async getLsatCurriculum(): Promise<import("./types").LsatCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getLsatCurriculum();
+    return apiJson("/api/factories/lsat/curriculum");
+  },
+  async getLsatReadiness(): Promise<import("./types").LsatReadinessResponse> {
+    if (IS_STANDALONE) return offlineStore.getLsatReadinessOffline();
+    return apiJson("/api/factories/lsat/readiness");
+  },
+  async startLsatExam(mode = "full_mix", section_filter = ""): Promise<import("./types").LsatExamAttempt> {
+    if (IS_STANDALONE) return offlineStore.startLsatExamOffline(mode, section_filter);
+    return apiJson("/api/factories/lsat/exam/start", {
+      method: "POST",
+      body: JSON.stringify({ mode, section_filter }),
+    });
+  },
+  async answerLsatQuestion(
+    attemptId: number,
+    questionId: string,
+    selectedIndex: number
+  ): Promise<{
+    attempt: import("./types").LsatExamAttempt;
+    review: {
+      question_id: string;
+      is_correct: boolean;
+      correct_index: number;
+      selected_index: number;
+      trap_note: string;
+      explanation: string;
+      linked_factory: string;
+      linked_tab?: string;
+    };
+  }> {
+    if (IS_STANDALONE) return offlineStore.answerLsatQuestionOffline();
+    return apiJson(`/api/factories/lsat/exam/${attemptId}/answer`, {
+      method: "POST",
+      body: JSON.stringify({ question_id: questionId, selected_index: selectedIndex }),
+    });
+  },
+  async runLsatConditionals(preset_id = "law_brief", chosen_deduction = ""): Promise<import("./types").LsatConditionalResult> {
+    if (IS_STANDALONE) return offlineStore.runLsatConditionalsOffline();
+    return apiJson("/api/factories/lsat/labs/conditionals", {
+      method: "POST",
+      body: JSON.stringify({ preset_id, chosen_deduction }),
+    });
+  },
+  async runLsatNegation(case_id = "neg_transit", selected_index = 0): Promise<import("./types").LsatNegationResult> {
+    if (IS_STANDALONE) return offlineStore.runLsatNegationOffline();
+    return apiJson("/api/factories/lsat/labs/negation", {
+      method: "POST",
+      body: JSON.stringify({ case_id, selected_index }),
+    });
+  },
+  async checkLsatRc(passage_id: string, answers: number[]): Promise<import("./types").LsatRcCheckResult> {
+    if (IS_STANDALONE) return offlineStore.checkLsatRcOffline(passage_id);
+    return apiJson("/api/factories/lsat/rc/check", {
+      method: "POST",
+      body: JSON.stringify({ passage_id, answers }),
+    });
+  },
 };

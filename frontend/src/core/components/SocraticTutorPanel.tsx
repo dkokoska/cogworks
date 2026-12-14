@@ -338,6 +338,17 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about Raft, vnodes, Little's Law, p99 tail, or Sagas...",
     thinkingText: "Tracing quorums, rings & queues...",
   },
+  lsat: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Explain the exact difference between Necessary and Sufficient Assumptions on the LSAT",
+      "Why is 'If A then B; B therefore A' a Mistaken Reversal fallacy?",
+    ],
+    emptyText:
+      "Ask about conditional arrow triggers (Only if, Unless), De Morgan contrapositives, Necessary Assumption Negation Tests, Quantifier overlaps, or Comparative RC tone traps.",
+    placeholder: "Ask about Unless triggers, Negation Tests, Flaws, or Comparative RC...",
+    thinkingText: "Checking conditionals, gaps & traps...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {

@@ -4535,6 +4535,144 @@ export interface DistsysQueueResult {
   insight: string;
 }
 
+// ── LSAT Mastery Studio (Missions) ──
+
+export interface LsatQuestion {
+  id: string;
+  section: "lr_assumptions" | "lr_formal" | "rc";
+  question_type: string;
+  stimulus: string;
+  question: string;
+  options: string[];
+  linked_factory: string;
+  linked_tab?: string;
+}
+
+export interface LsatRcPassage {
+  id: string;
+  title: string;
+  section: string;
+  paragraphs: string[];
+  questions: { id: string; prompt: string; options: string[]; correct_index: number; explanation: string }[];
+}
+
+export interface LsatCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  sections: {
+    id: string;
+    code: string;
+    title: string;
+    target_weight: number;
+    linked_factories: string[];
+    summary: string;
+  }[];
+  questions: (LsatQuestion & { correct_index: number; trap_note: string; explanation: string })[];
+  rc_passages: LsatRcPassage[];
+  conditional_presets: {
+    id: string;
+    title: string;
+    statements: string[];
+    chain_formula: string;
+    valid_deduction: string;
+    options: { id: string; label: string }[];
+    explanation: string;
+  }[];
+  negation_cases: {
+    id: string;
+    title: string;
+    stimulus: string;
+    options: string[];
+    correct_index: number;
+    negated_correct: string;
+    explanation: string;
+  }[];
+  srs_cards: SrsCard[];
+}
+
+export interface LsatExamAttempt {
+  id: number;
+  mode: string;
+  section_filter: string;
+  status: string;
+  target_questions: number;
+  questions_answered: number;
+  correct_count: number;
+  accuracy_pct: number;
+  scaled_score: number;
+  percentile: number;
+  band: string;
+  section_scores: Record<string, number>;
+  history: {
+    question_id: string;
+    section: string;
+    question_type: string;
+    selected_index: number;
+    correct_index: number;
+    is_correct: boolean;
+  }[];
+  next_question?: LsatQuestion | null;
+  created_at?: string | null;
+  completed_at?: string | null;
+}
+
+export interface LsatReadinessResponse {
+  overall_scaled: number;
+  percentile: number;
+  band: string;
+  attempts_count: number;
+  srs_total: number;
+  srs_mastered: number;
+  sections: Record<
+    string,
+    {
+      id: string;
+      code: string;
+      title: string;
+      answered: number;
+      correct: number;
+      accuracy_pct: number;
+      scaled_score: number;
+      linked_factories: string[];
+    }
+  >;
+  lore_foundations: { factory_id: string; total_cards: number; mastered_cards: number; readiness_pct: number }[];
+  attempts: LsatExamAttempt[];
+}
+
+export interface LsatConditionalResult {
+  preset_id: string;
+  title: string;
+  statements: string[];
+  chain_formula: string;
+  valid_deduction: string;
+  chosen_deduction: string;
+  is_valid: boolean;
+  options: { id: string; label: string }[];
+  explanation: string;
+  insight: string;
+}
+
+export interface LsatNegationResult {
+  case_id: string;
+  title: string;
+  stimulus: string;
+  options: string[];
+  selected_index: number;
+  correct_index: number;
+  is_correct: boolean;
+  negated_effect: string;
+  explanation: string;
+}
+
+export interface LsatRcCheckResult {
+  passage_id: string;
+  correct_count: number;
+  total: number;
+  results: { question_id: string; selected_index: number; correct_index: number; is_correct: boolean; explanation: string }[];
+}
+
 
 
 

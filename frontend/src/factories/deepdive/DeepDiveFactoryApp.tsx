@@ -22,6 +22,11 @@ import { RichTutorText } from "../../core/components/RichTutorText";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
 import type { DeepDiveDossier, FactoryInfo } from "../../core/types";
+import { AbiogenesisEigenLab } from "./components/AbiogenesisEigenLab";
+import { AgingLongevityLab } from "./components/AgingLongevityLab";
+import { AiMechInterpLab } from "./components/AiMechInterpLab";
+import { ConsciousnessPhiWorkspaceLab } from "./components/ConsciousnessPhiWorkspaceLab";
+import { FusionLawsonLab } from "./components/FusionLawsonLab";
 import { ProteinFoldingVisualizerLab } from "./components/ProteinFoldingVisualizerLab";
 import { PvsNpVisualizerLab } from "./components/PvsNpVisualizerLab";
 import { QuantumShorQecLab } from "./components/QuantumShorQecLab";
@@ -41,12 +46,17 @@ const VISUALIZER_LAB_META: Record<string, { tabLabel: string; ctaLabel: string }
   "p-vs-np": { tabLabel: "3-Coloring & Scaling Lab", ctaLabel: "Open 3-Coloring & Verifier Lab" },
   "protein-folding": { tabLabel: "HP Folding & Energy Funnel Lab", ctaLabel: "Open Protein Folding Simulator" },
   "quantum-shor": { tabLabel: "Shor QFT & QEC Stabilizer Lab", ctaLabel: "Open Shor & QEC Syndrome Lab" },
+  consciousness: { tabLabel: "GNW Ignition & IIT Φ Lab", ctaLabel: "Open Consciousness Φ & PCI Simulator" },
+  abiogenesis: { tabLabel: "Eigen Error & Vent ΔpH Lab", ctaLabel: "Open Abiogenesis Eigen Cliff Lab" },
+  "fusion-lawson": { tabLabel: "Lawson Triple Product Lab", ctaLabel: "Open Fusion Plasma & REBCO Lab" },
+  "ai-mechinterp": { tabLabel: "Superposition & SAE Steering", ctaLabel: "Open SAE Superposition & Steering Lab" },
+  "aging-hallmarks": { tabLabel: "Gompertz & Reprogramming Lab", ctaLabel: "Open Longevity Survival Simulator" },
 };
 
 const HOT_FRONTIER_CHIPS: { topic: string; focus: string }[] = [
-  { topic: "Mechanistic Interpretability", focus: "Sparse autoencoders, circuits & superposition in transformers" },
-  { topic: "CRISPR Base Editing", focus: "Chemical deamination vs double-strand breaks" },
-  { topic: "Fusion Plasma Confinement", focus: "Lawson criterion, magnetic tokamaks & thermal transport" },
+  { topic: "Quantum Gravity & Holography", focus: "AdS/CFT duality, ER=EPR entanglement & Planck length" },
+  { topic: "CRISPR Base & Prime Editing", focus: "Chemical deamination vs double-strand breaks" },
+  { topic: "Room-Temp Hydride Superconductors", focus: "BCS electron-phonon pairing & high-pressure anvil limits" },
   { topic: "Black Hole Information Paradox", focus: "Hawking radiation, entropy & Page curve unitarity" },
 ];
 
@@ -634,6 +644,11 @@ export function DeepDiveFactoryApp({
             {activeTab === "lab" && visualizerKind === "p-vs-np" && <PvsNpVisualizerLab />}
             {activeTab === "lab" && visualizerKind === "protein-folding" && <ProteinFoldingVisualizerLab />}
             {activeTab === "lab" && visualizerKind === "quantum-shor" && <QuantumShorQecLab />}
+            {activeTab === "lab" && visualizerKind === "consciousness" && <ConsciousnessPhiWorkspaceLab />}
+            {activeTab === "lab" && visualizerKind === "abiogenesis" && <AbiogenesisEigenLab />}
+            {activeTab === "lab" && visualizerKind === "fusion-lawson" && <FusionLawsonLab />}
+            {activeTab === "lab" && visualizerKind === "ai-mechinterp" && <AiMechInterpLab />}
+            {activeTab === "lab" && visualizerKind === "aging-hallmarks" && <AgingLongevityLab />}
 
             {activeTab === "distill" && (
               <form onSubmit={handleDistillSubmit} className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">

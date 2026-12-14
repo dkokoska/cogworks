@@ -350,7 +350,7 @@ export const MAP_NODES: MapNode[] = [
     accent: "#06b6d4",
     wing: "missions",
     tracks: ["ai-math", "core-ideas", "physics-quantum", "chem-life"],
-    summary: "4 Flagships (Riemann, P vs NP, Protein Folding, QEC/Shor) & custom dossiers.",
+    summary: "9 Flagships (Riemann, P vs NP, Folding, QEC, Consciousness, Life, Fusion, AI Interp, Aging).",
   },
   {
     id: "mcat",
@@ -395,6 +395,17 @@ export const MAP_NODES: MapNode[] = [
     wing: "forge",
     tracks: ["ai-math", "systems-gamedev"],
     summary: "5-Node Raft Partitions, Consistent Hash Vnodes & Little's Law Backpressure.",
+  },
+  {
+    id: "lsat",
+    title: "LSAT Mastery Studio",
+    shortTag: "Mission · Law Exam",
+    col: 3,
+    row: 11,
+    accent: "#e11d48",
+    wing: "missions",
+    tracks: ["core-ideas"],
+    summary: "120–180 LSAT Simulator, Comparative RC, Contrapositive Chains & Negation Test.",
   },
 ];
 
@@ -564,4 +575,7 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "networking", to: "distsys", why: "Packet loss, TCP delays & partitions govern consensus timeouts and RPC budgets" },
   { from: "systems", to: "distsys", why: "Append-only WALs, lock contention & tail stalls anchor distributed storage" },
   { from: "algorithms", to: "distsys", why: "Binary-search consistent rings, quorum voting & hash skew power web scale" },
+  { from: "logic", to: "lsat", why: "Contrapositive chains, causal DAG confounders & quantifiers form 75% of LR" },
+  { from: "rhetoric", to: "lsat", why: "Warrant tracing & claim disambiguation speed up LR & Reading Comprehension" },
+  { from: "lawhist", to: "lsat", why: "Constitutional judicial review & Coase disputes frame comparative RC passages" },
 ];

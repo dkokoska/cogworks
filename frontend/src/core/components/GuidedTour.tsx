@@ -755,6 +755,13 @@ export const DISTSYS_TOUR_STEPS: TourStep<import("../types").DistsysLabAction>[]
   { title: "4. Turn Load Shedding ON at 98% Utilization", body: "Cut extreme tail amplification across k=20 parallel RPCs by failing fast with bounded queues.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "queue-lab", arrivalRps: 98, fanoutK: 20, backpressure: true } },
 ];
 
+export const LSAT_TOUR_STEPS: TourStep<{ tab: "exam" | "rc" | "labs" | "codex" | "recall" }>[] = [
+  { title: "1. 120–180 LSAT Diagnostic Arena", body: "Practice modern post-2024 5-choice Logical Reasoning & Reading Comprehension drills with strikethrough elimination and instant Lore remediation links.", hint: "Launch a 12-question Mixed Diagnostic or targeted LR drill.", action: { tab: "exam" } },
+  { title: "2. Highlight Comparative RC Passages", body: "Tag contrasting claims across Passage A vs Passage B and verify structural purpose, tone & inference questions cleanly.", hint: "Click any paragraph to toggle golden study highlights.", action: { tab: "rc" } },
+  { title: "3. Master Contrapositives & The Negation Test", body: "Verify why Mistaken Reversals fail and watch true Necessary Assumptions shatter arguments immediately when negated.", hint: "Explore all 4 legal rule chains in Logic Labs.", action: { tab: "labs" } },
+  { title: "4. Strategy Codex & 24 SM-2 Cards", body: "Lock indicator words (`Only if`, `Unless`, `Most`) permanently via spaced-repetition cards and Socratic coaching.", hint: "Review due cards right after finishing a drill.", action: { tab: "recall" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

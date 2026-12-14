@@ -32,6 +32,7 @@ export const MISSIONS_DISPLAY_ORDER: readonly string[] = [
   "deepdive",
   "mcat",
   "cissp",
+  "lsat",
 ];
 
 export const APPLIED_CRAFT_IDS: ReadonlySet<string> = new Set([
@@ -81,7 +82,7 @@ export const MISSION_CATEGORY_GROUPS: TaxonomyGroup<MissionCategoryId>[] = [
     label: "Exams & Certs",
     switcherTitle: "Missions · Exams & Certs",
     wing: "missions",
-    ids: ["mcat", "cissp"],
+    ids: ["mcat", "cissp", "lsat"],
   },
 ];
 
@@ -187,6 +188,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   agents: { name: "Agentic AI, RAG & Evals", accent: "#14b8a6" },
   cissp: { name: "CISSP Mastery Studio", accent: "#f59e0b" },
   mcat: { name: "MCAT Mastery Studio", accent: "#14b8a6" },
+  lsat: { name: "LSAT Mastery Studio", accent: "#e11d48" },
   gamedesign: { name: "Game Design, Feel & UE5 Gameplay", accent: "#f43f5e" },
   gameeng: { name: "Game Engineering & UE5 Systems", accent: "#38bdf8" },
   linalg: { name: "Visual Linear Algebra & Vectors", accent: "#3b82f6" },

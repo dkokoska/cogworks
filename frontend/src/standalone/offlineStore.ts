@@ -2728,4 +2728,27 @@ export const offlineStore = {
   runDistsysQueueOffline(): import("../core/types").DistsysQueueResult {
     return { raw_arrival_rps: 80, effective_arrival_rps: 80, service_rps: 100, shed_rps: 0, utilization_pct: 80, saturated: false, mean_wait_ms: 40, mean_response_ms: 50, queue_depth_l: 4, fanout_k: 5, tail_slow_odds_pct: 4.9, effective_p99_ms: 67.0, curve: [], insight: "Run CogWorks backend for live Little's Law & Tail Latency lab." };
   },
+  getLsatCurriculum(): import("../core/types").LsatCurriculum {
+    const emb = (embedded as Record<string, any>).lsat?.curriculum;
+    if (emb) return emb as import("../core/types").LsatCurriculum;
+    return { factory_id: "lsat", title: "LSAT Mastery Studio", subtitle: "", sections: [], questions: [], rc_passages: [], conditional_presets: [], negation_cases: [], srs_cards: [] };
+  },
+  getLsatReadinessOffline(): import("../core/types").LsatReadinessResponse {
+    return { overall_scaled: 150, percentile: 50, band: "Baseline Ready", attempts_count: 0, srs_total: 24, srs_mastered: 0, sections: {}, lore_foundations: [], attempts: [] };
+  },
+  startLsatExamOffline(mode: string, section_filter: string): import("../core/types").LsatExamAttempt {
+    return { id: 1, mode, section_filter, status: "active", target_questions: 12, questions_answered: 0, correct_count: 0, accuracy_pct: 0, scaled_score: 150, percentile: 50, band: "Baseline Ready", section_scores: {}, history: [], next_question: null };
+  },
+  answerLsatQuestionOffline() {
+    return { attempt: { id: 1, mode: "full_mix", section_filter: "", status: "completed", target_questions: 1, questions_answered: 1, correct_count: 1, accuracy_pct: 100, scaled_score: 180, percentile: 99.3, band: "T14 Top-Decile", section_scores: {}, history: [], next_question: null }, review: { question_id: "lsat-q01", is_correct: true, correct_index: 2, selected_index: 2, trap_note: "", explanation: "Run CogWorks backend for live LSAT simulator.", linked_factory: "logic" } };
+  },
+  runLsatConditionalsOffline(): import("../core/types").LsatConditionalResult {
+    return { preset_id: "law_brief", title: "Appellate Brief Certification Chain", statements: [], chain_formula: "Cert → Good → Shep", valid_deduction: "~Cert", chosen_deduction: "~Cert", is_valid: true, options: [], explanation: "Run CogWorks backend for live conditional chain lab.", insight: "Run CogWorks backend for live LSAT labs." };
+  },
+  runLsatNegationOffline(): import("../core/types").LsatNegationResult {
+    return { case_id: "neg_transit", title: "Scooter Lockers", stimulus: "", options: [], selected_index: 0, correct_index: 0, is_correct: true, negated_effect: "Run CogWorks backend for live negation test lab.", explanation: "" };
+  },
+  checkLsatRcOffline(passage_id: string): import("../core/types").LsatRcCheckResult {
+    return { passage_id, correct_count: 0, total: 3, results: [] };
+  },
 };

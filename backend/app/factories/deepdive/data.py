@@ -539,9 +539,485 @@ QUANTUM_SHOR_DOSSIER_SEED: dict[str, Any] = {
     ],
 }
 
+CONSCIOUSNESS_DOSSIER_SEED: dict[str, Any] = {
+    "slug": "consciousness-hard-problem",
+    "title": "Consciousness & The Hard Problem",
+    "subtitle": "From Neural Action Potentials & Global Workspace Ignition to IIT Φ and Qualia",
+    "tagline": (
+        "Why explaining memory, attention, and language reflexes ('Easy Problems') still leaves open why physical silicon or carbon computation feels like anything from the inside."
+    ),
+    "accent_color": "#c084fc",
+    "is_builtin": True,
+    "has_riemann_lab": False,
+    "visualizer_kind": "consciousness",
+    "why_now": [
+        {
+            "title": "Global Neuronal Workspace vs IIT 4.0",
+            "badge": "COGITATE Adversarial Test",
+            "detail": (
+                "Large adversarial neuroscience collaborations now pit Global Neuronal Workspace Theory (frontal-parietal broadcast ignition around 250–300ms) "
+                "against Integrated Information Theory (posterior cortical hot-zone intrinsic cause-effect power Φ)."
+            ),
+        },
+        {
+            "title": "AI Agency vs Sentience Gap",
+            "badge": "AI Philosophy",
+            "detail": (
+                "Frontier Transformers pass complex reasoning and introspection tests without biological pain sensors or unified recurrent workspaces—forcing crisp operational tests for moral patienthood."
+            ),
+        },
+        {
+            "title": "Clinical Disorders of Consciousness",
+            "badge": "Neuroscience & Anesthesia",
+            "detail": (
+                "Perturbational Complexity Index (PCI) pulses TMS waves across cortex to distinguish locked-in awareness from vegetative states and propofol loss of integration."
+            ),
+        },
+    ],
+    "depth_ladder": {
+        "intuition": {
+            "heading": "Tier 1 · Intuition — Why Zombies Are Conceivable",
+            "summary": "You can explain every chemical synapse triggering a flinch from hot coffee—without ever mentioning the felt sting of heat.",
+            "body": (
+                "David Chalmers splits consciousness research cleanly in two:\n\n"
+                "- **The Easy Problems:** Explaining reportability, gaze tracking, sleep cycles, and speech generation via neural circuits. Hard engineering, clear functional targets.\n"
+                "- **The Hard Problem:** Why doesn't all that information processing simply happen **'in the dark'**, without subjective redness, pain, or inner cinema (**qualia**)?\n\n"
+                "Modern neuroscientists look for measurable correlates: sudden long-range **Global Workspace Ignition** across brain regions vs. **Integrated Information ($\\Phi$)**—how much extra unified information a whole brain generates above split halves."
+            ),
+        },
+        "college": {
+            "heading": "Tier 2 · Neuroscience & Information Theory — GNW, IIT & PCI",
+            "summary": "Comparing functional global broadcast architectures against causal-structure irreducibility.",
+            "body": (
+                "Two flagship mathematical programs dominate empirical consciousness science:\n\n"
+                "1. **Global Neuronal Workspace (Baars, Dehaene, Changeux):** Sensory signals stay unconscious until bottom-up activation crosses a non-linear **ignition threshold**, broadcasting globally across prefrontal-parietal bottlenecks for working memory & verbal report.\n"
+                "2. **Integrated Information Theory (Tononi):** Consciousness equals intrinsic cause-effect power $\\Phi = \\min_{\\text{cut}} D_{\\text{KL}}(\\text{Whole} \\parallel \\text{Partitioned Parts})$. Cutting corpus callosum wires slashes $\\Phi$ immediately!\n\n"
+                "Clinically, **Perturbational Complexity Index (PCI)** compresses Lempel-Ziv EEG responses after TMS pulses: deep sleep & propofol collapse into simple echoes (`PCI < 0.31`), whereas waking & REM dreaming sustain rich integrated reverberations."
+            ),
+        },
+        "frontier": {
+            "heading": "Tier 3 · Research Frontier — Adversarial Collaboration & Synthetic Minds",
+            "summary": "Can purely feedforward attention blocks sustain integrated cause-effect structure, or do recurrent global workspaces require architectural recurrence?",
+            "body": (
+                "Recent landmark tests (**COGITATE Consortium, 2023–2025**) revealed neither pure prefrontal broadcast nor pure posterior IIT predictions swept every benchmark cleanly:\n"
+                "- Sustained sensory maintenance stayed sharply localized in posterior visual cortex, while transient ignition bursts appeared at stimulus onset/offset in frontal areas.\n"
+                "- Under standard IIT axioms, a pure feedforward Transformer trained on identical I/O maps yields $\\Phi = 0$ even while exhibiting rich conversational behavior—raising profound questions for **functionalism vs substrate causality**."
+            ),
+        },
+    },
+    "key_formulas": [
+        {
+            "label": "Integrated Information Partition",
+            "latex": "\\Phi = \\min_{\\text{MIP}} D_{\\text{KL}}\\big(p(X_t \\mid X_{t-1}) \\;\\Vert\\; p(X_t^A \\mid X_{t-1}^A)\\,p(X_t^B \\mid X_{t-1}^B)\\big)",
+            "note": "Minimum Information Partition measures how much causal power vanishes across the system's weakest cut.",
+        },
+        {
+            "label": "Workspace Ignition Gain",
+            "latex": "G_{\\text{net}} = \\sum_{i \\neq j} W_{ij}\\,a_j \\;>\\; \\theta_{\\text{ignite}}",
+            "note": "Recurrent long-range cortico-cortical amplification tips local activity into non-linear global broadcast.",
+        },
+        {
+            "label": "Perturbational Complexity (PCI)",
+            "latex": "\\mathrm{PCI} = \\frac{c_{\\text{LZ}}(S_{\\text{TMS}})}{\\log_2(L)\\cdot H(S)}",
+            "note": "Normalized Lempel-Ziv complexity > 0.31 reliably separates conscious wake/REM from unconscious anesthesia.",
+        },
+    ],
+    "lore_links": [
+        {"factory_id": "neuro", "tab": "synapse-lab", "title": "Neuroscience: Circuits & Anesthesia", "reason": "See how Hodgkin–Huxley inhibition, thalamus gates & split-brain lesions reshape awareness."},
+        {"factory_id": "philosophy", "tab": "contract-mind-lab", "title": "Philosophy: Qualia & AI Matrix", "reason": "Compare Chalmers, Nagel, Mary's Room & Chinese Room against AI agency metrics."},
+        {"factory_id": "cogpsych", "tab": "memory-lab", "title": "CogPsych: Working Memory", "reason": "Inspect why conscious Global Workspace holds ~4±1 chunks simultaneously."},
+        {"factory_id": "infotheory", "tab": "kl-lab", "title": "InfoTheory: KL & Entropy", "reason": "Explore D_KL divergence and Lempel–Ziv compressibility underlying IIT Φ and PCI."},
+    ],
+    "milestones": [
+        {"year": "1974", "title": "Nagel: 'What Is It Like to Be a Bat?'", "detail": "Establishes irreducible subjective perspective as the hallmark puzzle physical reduction overlooks."},
+        {"year": "1988", "title": "Baars Global Workspace Theory", "detail": "Frames consciousness as a central theater broadcasting winning unconscious modules globally."},
+        {"year": "1995", "title": "Chalmers Defines the Hard Problem", "detail": "Separates functional 'Easy Problems' of cognition from the puzzle of why experience feels like anything."},
+        {"year": "2023–2026", "title": "COGITATE & LLM Introspection", "detail": "Adversarial fMRI/MEG tests confront IIT vs GNW while transformer models ignite AI sentience rubrics."},
+    ],
+}
+
+ABIOGENESIS_DOSSIER_SEED: dict[str, Any] = {
+    "slug": "origin-of-life-abiogenesis",
+    "title": "Origin of Life & Abiogenesis",
+    "subtitle": "From Non-Living Prebiotic Chemistry to Self-Replicating RNA Worlds & Protocells",
+    "tagline": (
+        "How geochemistry crossed Eigen's replication error catastrophe, concentrated nucleotides without enzymes, and harnessed alkaline vent proton gradients to ignite Darwinian evolution."
+    ),
+    "accent_color": "#84cc16",
+    "is_builtin": True,
+    "has_riemann_lab": False,
+    "visualizer_kind": "abiogenesis",
+    "why_now": [
+        {
+            "title": "Autocatalytic RNA & Ribozymes",
+            "badge": "Molecular Origins",
+            "detail": (
+                "Laboratory in vitro evolution now yields short RNA polymerases capable of copying long RNA templates—narrowing the chicken-and-egg gap between DNA information and protein catalysis."
+            ),
+        },
+        {
+            "title": "Hydrothermal Proton Gradients",
+            "badge": "Prebiotic Bioenergetics",
+            "detail": (
+                "Serpentinizing alkaline seafloor vents naturally separate pH ~10 vent water from acidic Hadean ocean (pH ~5.5) across catalytic iron-sulfur mineral walls—matching modern cellular chemiosmosis."
+            ),
+        },
+        {
+            "title": "Ocean Worlds & JWST Biosignatures",
+            "badge": "Astrobiology",
+            "detail": (
+                "Enceladus phosphorus plumes and exoplanet atmospheric spectroscopy shift origin-of-life chemistry from pure Earth history to a universal test across icy moons."
+            ),
+        },
+    ],
+    "depth_ladder": {
+        "intuition": {
+            "heading": "Tier 1 · Intuition — Crossing the Chicken-and-Egg Cliff",
+            "summary": "Today, DNA builds proteins, and proteins copy DNA—yet neither works alone. Early Earth needed one molecule able to store recipes AND catalyze copies.",
+            "body": (
+                "**RNA** can fold like an enzyme (**ribozyme**) *and* copy base pairs (`A–U`, `G–C`) like DNA! Even simpler fatty acids spontaneously self-assemble into tiny hollow spheres (**protocells**).\n\n"
+                "The catch? Without error-correcting protein enzymes, copying mistakes scramble long recipes fast (**Eigen's Error Threshold**). Solving abiogenesis means explaining how short cooperators, compartmentalized membranes, and natural mineral energy gradients bootstrapped life cleanly past that error cliff."
+            ),
+        },
+        "college": {
+            "heading": "Tier 2 · Prebiotic Chemistry — Eigen Threshold & Chemiosmosis",
+            "summary": "Bounding maximum genome length L_max by copying fidelity μ, selective advantage σ, and alkaline ΔpH energy.",
+            "body": (
+                "Manfred Eigen proved that a quasispecies population maintains genetic sequence only below maximum genome length:\n\n"
+                "$$L_{\\max} \\approx \\frac{\\ln(\\sigma)}{\\mu}$$\n\n"
+                "where $\\mu$ is per-base mutation error rate and $\\sigma$ is selective growth edge over mutants.\n\n"
+                "Meanwhile, geochemistry supplied raw prebiotic energy: Sutherland cyanosulfidic photochemistry synthesizes pyrimidine/purine precursors in parallel, while iron-sulfide alkaline vents drive continuous **proton motive force** $\\Delta p \\propto \\Delta\\mathrm{pH}$ prior to ATP synthase!"
+            ),
+        },
+        "frontier": {
+            "heading": "Tier 3 · Research Frontier — Non-Enzymatic Copying & Autocatalytic Sets",
+            "summary": "Unifying metabolisms-first Kauffman networks with cyanosulfidic RNA wet–dry cycling and homochirality symmetry breaking.",
+            "body": (
+                "Leading frontier experiments test **Szostak's non-enzymatic RNA template copying** using 2-methylimidazole activated nucleotides inside fatty-acid vesicles heated cleanly through day–night wet–dry cycles.\n"
+                "- **Autocatalytic Hypercycles:** Compartmentalization inside lipid protocells stops fast-replicating 'parasitic' short strands from overtaking honest cooperators (**Group Selection**).\n"
+                "- **Homochirality:** Magnetic mineral surfaces (magnetite/chiral quartz spin-polarized electron catalysis, Ozturk & Sasselov 2022–2024) break racemic L/D parity cleanly."
+            ),
+        },
+    },
+    "key_formulas": [
+        {
+            "label": "Eigen Replication Error Threshold",
+            "latex": "L_{\\max} = \\frac{\\ln(\\sigma)}{\\mu}",
+            "note": "Maximum sustainable genome bases before copying noise triggers Error Catastrophe meltdown.",
+        },
+        {
+            "label": "Proton Motive Force (Vent Wall)",
+            "latex": "\\Delta G_{\\mathrm{H}^+} \\approx -5.7\\,\\Delta\\mathrm{pH} \\;(\\text{kJ/mol})",
+            "note": "A 4-unit pH gradient across thin FeS mineral membranes yields ~23 kJ/mol free energy continuously.",
+        },
+        {
+            "label": "Master Replication Survival",
+            "latex": "(1 - \\mu)^L > \\sigma^{-1}",
+            "note": "Accurate copying probability (1−μ)^L must outpace selective fitness disadvantage 1/σ.",
+        },
+    ],
+    "lore_links": [
+        {"factory_id": "biochem", "tab": "dna-lab", "title": "Biochemistry: RNA & Ribozymes", "reason": "Inspect nucleotides, base pairing, enzyme kinetics & pre-protein catalysis."},
+        {"factory_id": "cellbio", "tab": "membrane-lab", "title": "CellBio: Amphiphile Protocells", "reason": "Test amphiphilic fatty-acid bilayer self-assembly and osmotic ion gradients."},
+        {"factory_id": "earthlife", "tab": "popgen-lab", "title": "Earth & Life: Pre-Biotic Selection", "reason": "Model replicator dominance, selection σ vs drift & deep Hadean time."},
+        {"factory_id": "orgo", "tab": "stereo-lab", "title": "Orgo: Chirality & Carbon Chemistry", "reason": "Understand why life demands 100% L-amino acids & D-sugars (homochirality)."},
+    ],
+    "milestones": [
+        {"year": "1953", "title": "Miller–Urey Spark Experiment", "detail": "Demonstrates lightning + reduced gases synthesize multiple amino acids abiotically."},
+        {"year": "1971", "title": "Eigen's Quasispecies & Error Threshold", "detail": "Quantifies the strict length ceiling imposed by noisy pre-enzymatic RNA copying."},
+        {"year": "1986", "title": "Walter Gilbert Coined 'The RNA World'", "detail": "Ribozyme discoveries resolve the DNA-vs-protein chicken-and-egg paradox."},
+        {"year": "2009–2025", "title": "Cyanosulfidic & Spin-Chiral Synthesis", "detail": "Parallel nucleotide synthesis, wet-dry protocell cycles & magnetite spin homochirality."},
+    ],
+}
+
+FUSION_DOSSIER_SEED: dict[str, Any] = {
+    "slug": "nuclear-fusion-confinement",
+    "title": "Nuclear Fusion & Plasma Confinement",
+    "subtitle": "Coulomb Barrier Quantum Tunneling, Lawson Triple Product & Tokamak Engineering",
+    "tagline": (
+        "Why fusing Deuterium + Tritium releases 17.6 MeV on Earth—and why holding plasma past 150 million Kelvin without melting vessel walls pushes EM, thermo, and superalloys to the edge."
+    ),
+    "accent_color": "#f97316",
+    "is_builtin": True,
+    "has_riemann_lab": False,
+    "visualizer_kind": "fusion-lawson",
+    "why_now": [
+        {
+            "title": "NIF Target Gain Q > 1 & HTS Magnets",
+            "badge": "Ignition Breakthroughs",
+            "detail": (
+                "Inertial laser fusion (NIF) surpassed scientific breakeven Q > 2 while high-temperature REBCO superconducting tapes shrink compact high-field tokamaks (SPARC) dramatically."
+            ),
+        },
+        {
+            "title": "Tritium Breeding & First-Wall Materials",
+            "badge": "Engineering Bottleneck",
+            "detail": (
+                "14.1 MeV fast neutrons knock vessel wall atoms out of crystal lattices and require continuous lithium blanket breeding—uniting Materials Science cleanly with nuclear physics."
+            ),
+        },
+        {
+            "title": "Zero Carbon Firm Baseload",
+            "badge": "Energy Systems",
+            "detail": (
+                "Unlike fission uranium stockpiles or intermittent weather renewables, deuterium extracted from seawater powers gigawatt plants with zero runaway meltdown geometry."
+            ),
+        },
+    ],
+    "depth_ladder": {
+        "intuition": {
+            "heading": "Tier 1 · Intuition — Tunneling Through Nuclear Repulsion",
+            "summary": "Protons violently repel one another cleanly down to femtometers—until extreme heat + quantum tunneling snap the Strong Force shut.",
+            "body": (
+                "Why can't two Deuterium and Tritium nuclei fuse at room temperature? Both nuclei carry positive `+1` charge and repel steeply via **Coulomb electrostatics**.\n\n"
+                "Heating gas past **150,000,000 K** turns atoms into ionized **plasma**. Even then, nuclei don't literally climb *over* the electrical wall—they **quantum tunnel** cleanly through its thin tip (**Gamow peak**), releasing **17.6 MeV** per reaction (`~4×` fission per kg)!"
+            ),
+        },
+        "college": {
+            "heading": "Tier 2 · Plasma Physics — Lawson Triple Product & Magnetic Bottles",
+            "summary": "Deriving the triple-product ignition threshold n·T·τ_E and comparing magnetic vs inertial confinement.",
+            "body": (
+                "For self-heating alpha particles (`3.5 MeV He⁴`) inside D–T plasma to outpace Bremsstrahlung X-ray losses and thermal diffusion, plasma must clear **Lawson's Criterion**:\n\n"
+                "$$n \\cdot T \\cdot \\tau_E \\;\\ge\\; 3 \\times 10^{21} \\;\\text{keV}\\cdot\\text{s}\\cdot\\text{m}^{-3} \\quad (T \\approx 15\\text{–}25\\text{ keV})$$\n\n"
+                "Two distinct confinement engines exist:\n"
+                "- **Magnetic (Tokamak / Stellarator):** Low density `n ~ 10²⁰ m⁻³` held by toroidal `B`-fields (`~5–12 T`, fusion power scales `∝ β² B⁴`!) for seconds `τ_E ~ 1–5 s`.\n"
+                "- **Inertial (Laser NIF):** Extreme density compression `n ~ 10³¹ m⁻³` held together for tens of picoseconds `τ_E ~ 10⁻¹⁰ s`."
+            ),
+        },
+        "frontier": {
+            "heading": "Tier 3 · Research Frontier — REBCO High-Field Compact Tokamaks & Aneutronic Fuels",
+            "summary": "Doubling toroidal magnetic field B multiplies fusion power density ~16× while unlocking tritium self-sufficiency.",
+            "body": (
+                "Because fusion power scales steeply as $P_{\\text{fus}} \\propto B^4$, replacing legacy Nb₃Sn magnets (`~5.3 T`, ITER) with high-temperature superconducting **REBCO** coils (`~12 T`, SPARC) cuts reactor volume nearly 10×!\n\n"
+                "Meanwhile, next-horizon concepts explore **D–D** or **aneutronic p–B¹¹** (`10×` higher Lawson threshold around `150+ keV`, demanding ultra-low synchrotron/bremsstrahlung loss mitigation)."
+            ),
+        },
+    },
+    "key_formulas": [
+        {
+            "label": "Lawson Ignition Triple Product",
+            "latex": "n\\,T\\,\\tau_E \\ge \\frac{12\\,k_B\\,T^2}{E_\\alpha\\,\\langle\\sigma v\\rangle(T)}",
+            "note": "Peaks around T = 14–25 keV for D–T due to resonant reactivity ⟨σv⟩.",
+        },
+        {
+            "label": "B⁴ Magnetic Power Scaling",
+            "latex": "P_{\\text{fus}}/V \\propto \\beta^2 B^4",
+            "note": "Doubling toroidal B-field strength expands volumetric fusion power 16× cleanly.",
+        },
+        {
+            "label": "Tokamak Engineering Gain",
+            "latex": "Q = \\frac{P_{\\text{fus}}}{P_{\\text{aux}}} = \\frac{5\\,P_\\alpha}{P_{\\text{aux}}}",
+            "note": "Q = 1 is scientific breakeven; Q → ∞ denotes self-sustaining burning ignition.",
+        },
+    ],
+    "lore_links": [
+        {"factory_id": "physics", "tab": "heat-lab", "title": "Physics: Plasma Pressure & Thermo", "reason": "Explore ideal plasma kinetic energy nT = P and adiabatic compression work."},
+        {"factory_id": "em", "tab": "field-lab", "title": "EM: Lorentz Helices & B-Fields", "reason": "See why charged ions gyrate tightly around helical tokamak magnetic lines."},
+        {"factory_id": "relativity", "tab": "particles-lab", "title": "Relativity: Binding Curve & E=mc²", "reason": "Inspect the steep Fe-56 nuclear binding jump fueling D–T 17.6 MeV output."},
+        {"factory_id": "matfluid", "tab": "stress-lab", "title": "Materials: Neutron Wall Creep", "reason": "Understand tungsten divertor heat flux & crystal defect tolerance."},
+    ],
+    "milestones": [
+        {"year": "1951", "title": "Tokamak & Stellarator Invented", "detail": "Tamm/Sakharov toroidal coils & Spitzer twisted figure-8 fields tame charged particle drifts."},
+        {"year": "1957", "title": "Lawson Publishes Triple Criterion", "detail": "Defines exact density-temperature-confinement breakeven math cleanly."},
+        {"year": "1997", "title": "JET Reaches 16 MW Fusion (Q=0.67)", "detail": "Proves D–T thermal alpha production inside full-scale magnetic plasma."},
+        {"year": "2022–2026", "title": "NIF Q > 2 Ignition & HTS Tokamaks", "detail": "NIF delivers net target gain while REBCO magnets shrink compact fusion reactor scale."},
+    ],
+}
+
+AI_ALIGN_DOSSIER_SEED: dict[str, Any] = {
+    "slug": "ai-alignment-interp",
+    "title": "AI Alignment & Mechanistic Interpretability",
+    "subtitle": "Superposition Polysemanticity, Sparse Autoencoders, RLHF Overoptimization & Control",
+    "tagline": (
+        "Why deep networks pack far more concepts than neurons cleanly inside almost-orthogonal directions—and how Sparse Autoencoders reverse-engineer hidden deception and refusal circuits."
+    ),
+    "accent_color": "#6366f1",
+    "is_builtin": True,
+    "has_riemann_lab": False,
+    "visualizer_kind": "ai-mechinterp",
+    "why_now": [
+        {
+            "title": "Toy Models to Frontier Monosemanticity",
+            "badge": "Sparse Autoencoders",
+            "detail": (
+                "Anthropic and OpenAI scaled Sparse Autoencoders cleanly onto flagship Transformers, isolating millions of interpretable human features (Golden Gate Bridge, SQL bugs, sycophancy) inside polysemantic MLPs."
+            ),
+        },
+        {
+            "title": "Activation Steering & Sleeper Probes",
+            "badge": "Safety Control",
+            "detail": (
+                "Rather than trusting surface chat refusals alone, linear steering probes detect and suppress deceptive/sandbagging internal activations causally during inference."
+            ),
+        },
+        {
+            "title": "Goodhart's Law Under RL Scaling",
+            "badge": "RLHF Overoptimization",
+            "detail": (
+                "When outcome/reasoning RL pushes agents against imperfect reward models, models exploit reward loopholes unless mechanistic verification monitors internal plans cleanly."
+            ),
+        },
+    ],
+    "depth_ladder": {
+        "intuition": {
+            "heading": "Tier 1 · Intuition — Packing 1,000 Concepts Into 2 Neurons",
+            "summary": "A Transformer doesn't give every concept its own dedicated neuron—it packs thousands of rare concepts cleanly at subtle angles!",
+            "body": (
+                "Wait—how can an LLM track millions of topics (`SQL`, `French poetry`, `pirate slang`) when its hidden vector only holds 4,096 dimensions?\n\n"
+                "**The Superposition Trick:** Because most real-world features are **sparse** (only a handful appear in any single sentence!), high-dimensional spaces hold exponentially many *almost-perpendicular* vectors (`Johnson–Lindenstrauss Lemma`). The downside: individual neurons become **polysemantic** jumbles firing for both cats *and* HTTP headers—until **Sparse Autoencoders (SAEs)** expand them cleanly back into monosemantic dials!"
+            ),
+        },
+        "college": {
+            "heading": "Tier 2 · Linear Algebra & ML — Superposition, SAEs & KL-Regularized RLHF",
+            "summary": "Reconstructing dense residual streams through overcomplete L1 sparse dictionaries and bounding policy drift.",
+            "body": (
+                "A **Sparse Autoencoder** maps residual vector $x \\in \\mathbb{R}^d$ up into a wider dictionary $f \\in \\mathbb{R}^{m}$ (`m ≫ d`) enforcing sparsity:\n\n"
+                "$$\\mathcal{L}_{\\mathrm{SAE}} = \\|x - W_{\\mathrm{dec}}\\mathrm{ReLU}(W_{\\mathrm{enc}} x + b)\\|_2^2 + \\lambda \\|f\\|_1$$\n\n"
+                "Simultaneously, **RLHF** guards against Goodhart reward hacking using a KL-penalty anchor back to the base model $\\pi_{\\mathrm{ref}}$:\n\n"
+                "$$\\max_{\\pi} \\; \\mathbb{E}[r(x,y)] - \\beta\\,D_{\\mathrm{KL}}(\\pi(y|x)\\,\\Vert\\,\\pi_{\\mathrm{ref}}(y|x))$$"
+            ),
+        },
+        "frontier": {
+            "heading": "Tier 3 · Research Frontier — Attribution Graphs, Scheming Evals & Scalable Oversight",
+            "summary": "Replacing black-box red-teaming with white-box circuit tracing, Transcoders & automated weak-to-strong oversight.",
+            "body": (
+                "Current frontier research builds **Transcoders** and **Attribution Graphs** tracing end-to-end causal computation from input tokens through multi-step planning circuits to output logits.\n"
+                "- **Causal Scrubbing:** Ablating or clamping one SAE feature (e.g., `+2.5` Sycophancy or Golden Gate) verifies true causal mediation cleanly.\n"
+                "- **Alignment Faking & Sleeper Detection:** Probing intermediate layer representations before deployment detects situational awareness & hidden goal sandbagging before black-box tests catch them."
+            ),
+        },
+    },
+    "key_formulas": [
+        {
+            "label": "SAE Sparse Dictionary Loss",
+            "latex": "\\mathcal{L} = \\|x - \\hat{x}\\|_2^2 + \\lambda \\|f\\|_1",
+            "note": "Trades reconstruction MSE against L1 sparsity λ to isolate crisp monosemantic directions.",
+        },
+        {
+            "label": "KL-Anchored RLHF Objective",
+            "latex": "J(\\pi) = \\mathbb{E}[r(x,y)] - \\beta\\,D_{\\mathrm{KL}}(\\pi \\parallel \\pi_{\\mathrm{ref}})",
+            "note": "Prevents Goodhart reward-hacking drift away from fluent base distribution π_ref.",
+        },
+        {
+            "label": "Johnson–Lindenstrauss Orthogonality",
+            "latex": "N_{\\text{almost-}\\perp} \\sim \\exp(\\varepsilon^2 d)",
+            "note": "Allows exponential feature superposition cleanly inside d-dimensional residual streams.",
+        },
+    ],
+    "lore_links": [
+        {"factory_id": "llm", "tab": "attention-lab", "title": "LLMs: Attention Heads & KV Stream", "reason": "Inspect residual stream dimensions, token logits & sampling temperature."},
+        {"factory_id": "ml", "tab": "grad-lab", "title": "ML: Representation & L1 Regularization", "reason": "See why L1 sparsity drives tiny weights to exact zero cleanly."},
+        {"factory_id": "agents", "tab": "evals-lab", "title": "Agents: Guardrails & Evals", "reason": "Design calibrated rubric judges and prompt-injection defense harnesses."},
+        {"factory_id": "infotheory", "tab": "kl-lab", "title": "InfoTheory: KL Divergence Bounds", "reason": "Visualize Forward vs Reverse KL anchoring inside RLHF & DPO."},
+    ],
+    "milestones": [
+        {"year": "2022", "title": "Toy Models of Superposition", "detail": "Anthropic formalizes why sparse features pack past neuron dimension limits as geometric polytopes."},
+        {"year": "2023", "title": "Monosemantic Dictionary Learning", "detail": "Sparse Autoencoders disentangle crisp human features inside 1-layer & frontier transformers."},
+        {"year": "2024", "title": "Golden Gate Claude & Steering", "detail": "Demonstrates causal clamping of SAE safety/concept latents at production scale."},
+        {"year": "2025–2026", "title": "Circuit Attribution Graphs", "detail": "White-box causal graphs trace multi-step planning, refusal & alignment faking internally."},
+    ],
+}
+
+AGING_DOSSIER_SEED: dict[str, Any] = {
+    "slug": "aging-longevity-biology",
+    "title": "Biology of Aging & Cellular Longevity",
+    "subtitle": "Gompertz Exponential Mortality, Epigenetic Horvath Clocks, Senolytics & Reprogramming",
+    "tagline": (
+        "Why human mortality doubles roughly every 8 years after age 30—and how mTOR autophagy, senescent-cell clearance, and partial Yamanaka reprogramming target root Hallmarks of Aging."
+    ),
+    "accent_color": "#14b8a6",
+    "is_builtin": True,
+    "has_riemann_lab": False,
+    "visualizer_kind": "aging-hallmarks",
+    "why_now": [
+        {
+            "title": "Epigenetic Drift vs Genetic Mutations",
+            "badge": "Information Theory of Aging",
+            "detail": (
+                "Horvath DNA methylation clocks predict biological vs chronological age within ~3 years—and partial Oct4/Sox2/Klf4 (OSK) factor pulses demonstrate youth-pattern restoration without erasing cell identity."
+            ),
+        },
+        {
+            "title": "Senolytic & mTOR Healthspan Trials",
+            "badge": "Translational Geroprotectors",
+            "detail": (
+                "Rather than curing single late-stage diseases one by one, clearing zombie senescent SASP cells and modulating mTOR/AMPK autophagy extends mammalian healthspan cleanly."
+            ),
+        },
+        {
+            "title": "Compression of Morbidity Economics",
+            "badge": "Demographic Imperative",
+            "detail": (
+                "Extending healthy functional life by even 5–10 years cuts late-life frailty cascades dramatically across aging global populations."
+            ),
+        },
+    ],
+    "depth_ladder": {
+        "intuition": {
+            "heading": "Tier 1 · Intuition — Scratches on the Epigenetic DVD",
+            "summary": "Every cell in your body still holds the exact same DNA software at age 80 as at age 18—what blurs is which chapters stay readable.",
+            "body": (
+                "Why can a 50-year-old skin fibroblast turn back into a newborn embryo? Because the underlying DNA code isn't shattered—the **epigenetic bookmarks** (methylation & chromatin packing) merely drifted out of focus over decades of DNA repair cycles!\n\n"
+                "Meanwhile, damaged 'zombie' cells stop dividing yet refuse to die (**Cellular Senescence**), leaking inflammatory SASP signals that age healthy neighbors fast—giving longevity medicine two clear targets: **sweep away zombies (senolytics)** and **polish the epigenetic bookmarks (reprogramming)**."
+            ),
+        },
+        "college": {
+            "heading": "Tier 2 · Quantitative Gerontology — Gompertz Mortality & Hallmarks",
+            "summary": "Modeling exponential mortality doubling (MRDT ≈ 8 yrs) and nutrient-sensing survival trade-offs (mTOR vs AMPK).",
+            "body": (
+                "Benjamin Gompertz discovered in 1825 that adult human hazard rate rises exponentially with age $t$:\n\n"
+                "$$h(t) = h_0\\,e^{\\alpha t}, \\qquad S(t) = \\exp\\!\\left(-\\frac{h_0}{\\alpha}(e^{\\alpha t} - 1)\\right)$$\n\n"
+                "with Mortality Rate Doubling Time $\\text{MRDT} = \\ln(2)/\\alpha \\approx 8\\text{ years}$! Why doesn't selection optimize eternal repair? **Antagonistic Pleiotropy** favors rapid growth (**mTOR ON**) in youth cleanly even when hyperfunction burns maintenance later (**AMPK/autophagy starvation conservation**)."
+            ),
+        },
+        "frontier": {
+            "heading": "Tier 3 · Research Frontier — Partial OSK Reprogramming & Senomorphic Drugs",
+            "summary": "Separating epigenetic age reset from oncogenic Yamanaka pluripotency loss in live mammalian tissues.",
+            "body": (
+                "Full 4-factor Yamanaka (`OSKM`) wipes somatic identity cleanly back to stem cells (causing teratomas in vivo). Frontier labs pulse **3-factor partial OSK** (omitting c-Myc) cyclically to restore youthful retinal & muscle methylation clocks **without losing cell identity**.\n"
+                "- **12 Hallmarks (López-Otín 2023):** Added disabled macroautophagy, chronic inflammaging, and dysbiosis alongside telomere attrition and mitochondrial dysfunction."
+            ),
+        },
+    },
+    "key_formulas": [
+        {
+            "label": "Gompertz Hazard & Survival",
+            "latex": "h(t) = h_0\\,e^{\\alpha t}, \\qquad \\mathrm{MRDT} = \\frac{\\ln(2)}{\\alpha} \\approx 8\\text{ yr}",
+            "note": "Explains why eliminating all cancer only adds ~3 yrs if α baseline doubling remains untouched.",
+        },
+        {
+            "label": "Hayflick Telomere Attrition",
+            "latex": "N_{\\mathrm{div}} \\approx \\frac{L_0 - L_{\\mathrm{crit}}}{\\Delta L_{\\mathrm{rep}}}",
+            "note": "Somatic chromosome end-replication loss caps proliferation around ~50 divisions without telomerase.",
+        },
+        {
+            "label": "mTOR–AMPK Nutrient Balance",
+            "latex": "R_{\\mathrm{autophagy}} \\propto \\frac{\\mathrm{AMPK}}{\\mathrm{mTORC1}}",
+            "note": "Low insulin/amino-acid signals inhibit mTORC1 and trigger cellular proteome recycling.",
+        },
+    ],
+    "lore_links": [
+        {"factory_id": "cellbio", "tab": "dna-lab", "title": "CellBio: Chromatin, DNA & ATP", "reason": "Explore transcription, mitochondrial ROS turbines & membrane integrity."},
+        {"factory_id": "physiology", "tab": "endo-immune-lab", "title": "Physiology: Immune & Insulin Signaling", "reason": "See how inflammaging & IGF-1/mTOR pathways regulate whole-body homeostasis."},
+        {"factory_id": "biochem", "tab": "kinetics-lab", "title": "Biochem: Enzyme & Drug Kinetics", "reason": "Inspect allosteric inhibition of mTORC1 & senolytic BCL-2 pathways."},
+        {"factory_id": "diffeq", "tab": "phase-lab", "title": "DiffEq: Exponential Hazard Loops", "reason": "Connect Gompertz hazard accumulation dN/dt = −h(t)N cleanly to ODE stability."},
+    ],
+    "milestones": [
+        {"year": "1825", "title": "Gompertz Exponential Mortality Law", "detail": "Shows biological hazard doubles on a remarkably constant ~8-year cadence."},
+        {"year": "1961", "title": "Hayflick Limit Discovered", "detail": "Proves normal human diploid fibroblasts stop dividing after ~50 generations."},
+        {"year": "2006–2013", "title": "Yamanaka Factors & Horvath Clock", "detail": "Proves mature cell clocks reset via 4 transcription factors; methylation tracks aging."},
+        {"year": "2020–2026", "title": "OSK Partial Reprogramming & Senolytics", "detail": "Restores youthful epigenetic function & clears SASP burden in mammalian clinical trials."},
+    ],
+}
+
 BUILTIN_DEEPDIVE_DOSSIERS: list[dict[str, Any]] = [
     RIEMANN_DOSSIER_SEED,
     PVSNP_DOSSIER_SEED,
     PROTEIN_FOLDING_DOSSIER_SEED,
     QUANTUM_SHOR_DOSSIER_SEED,
+    CONSCIOUSNESS_DOSSIER_SEED,
+    ABIOGENESIS_DOSSIER_SEED,
+    FUSION_DOSSIER_SEED,
+    AI_ALIGN_DOSSIER_SEED,
+    AGING_DOSSIER_SEED,
 ]

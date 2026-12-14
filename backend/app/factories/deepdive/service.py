@@ -19,7 +19,9 @@ VALID_LORE_FACTORIES: set[str] = {
     "orgo", "genchem", "biochem", "culinary", "quantum", "cyber", "ml", "llm", "agents",
     "gamedesign", "gameeng", "linalg", "probstats", "networking", "physics", "algebra",
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
-    "music", "astro", "geopolitics",
+    "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
+    "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
+    "quantfin", "matfluid", "distsys",
 }
 
 
