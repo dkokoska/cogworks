@@ -1,0 +1,477 @@
+import React, { useMemo, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  ExternalLink,
+  Layers,
+  Loader2,
+  Plus,
+  Printer,
+  Trash2,
+} from "lucide-react";
+import { IS_STANDALONE } from "../../../core/api";
+import type { ScoopIssue, ScoopSection } from "../../../core/types";
+import { computeFlatplan } from "../flatplan";
+
+const STATUS_BADGE: Record<string, string> = {
+  ready: "border-emerald-500/40 bg-emerald-500/15 text-emerald-200",
+  review: "border-amber-500/40 bg-amber-500/15 text-amber-200",
+  draft: "border-slate-700 bg-slate-900 text-slate-300",
+};
+
+export function ScoopFlatplanView({
+  issue,
+  onOpenSectionProof,
+  onSelectStoryInProof,
+  onCreateSection,
+  onMoveSection,
+  onDeleteSection,
+  onToggleSectionRecto,
+}: {
+  issue: ScoopIssue;
+  onOpenSectionProof: (sectionScope: number | "unassigned" | "all") => void;
+  onSelectStoryInProof: (storyId: number, sectionId: number | null) => void;
+  onCreateSection: (payload: {
+    title: string;
+    kicker: string;
+    target_pages: number;
+    start_on_recto: boolean;
+  }) => Promise<void>;
+  onMoveSection: (sectionId: number, dir: -1 | 1) => Promise<void>;
+  onDeleteSection: (sectionId: number) => Promise<void>;
+  onToggleSectionRecto: (sec: ScoopSection) => Promise<void>;
+}) {
+  const flatplan = useMemo(() => computeFlatplan(issue), [issue]);
+  const [newOpen, setNewOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [kicker, setKicker] = useState("SECTION");
+  const [targetPages, setTargetPages] = useState(0);
+  const [startRecto, setStartRecto] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [busySecId, setBusySecId] = useState<number | null>(null);
+
+  const orderedSections = useMemo(
+    () => [...(issue.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id),
+    [issue.sections]
+  );
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setCreating(true);
+    try {
+      await onCreateSection({
+        title: title.trim(),
+        kicker: kicker.trim() || "SECTION",
+        target_pages: Math.max(0, Number(targetPages) || 0),
+        start_on_recto: startRecto,
+      });
+      setTitle("");
+      setKicker("SECTION");
+      setTargetPages(0);
+      setNewOpen(false);
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return (
+    <div data-scoop-flatplan="true" className="space-y-4">
+      {/* Book & Magazine Telemetry Strip */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Estimated Extent
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-xl font-black text-white">~{flatplan.estPages} pp</span>
+            <span className="text-[11px] text-slate-400">({flatplan.paddedPages} even)</span>
+          </div>
+          <div className="mt-0.5 text-[10px] text-slate-500">
+            {issue.story_count ?? issue.stories.length} stories · {(issue.total_words || 0).toLocaleString()} words
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Sections &amp; Spreads
+          </div>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="text-xl font-black text-amber-300">{orderedSections.length}</span>
+            <span className="text-[11px] text-slate-400">sections · {flatplan.spreads.length} spreads</span>
+          </div>
+          <div className="mt-0.5 text-[10px] text-slate-500">
+            Click any spread item to edit in Proof
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Editorial Readiness
+          </div>
+          <div className="mt-1.5 flex flex-wrap gap-1.5 text-[10px] font-bold">
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-emerald-200">
+              {flatplan.statusCounts.ready} Ready
+            </span>
+            <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-amber-200">
+              {flatplan.statusCounts.review} Review
+            </span>
+            <span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-300">
+              {flatplan.statusCounts.draft} Draft
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Perfect-Bound Spine
+          </div>
+          <div className="mt-1 text-xs font-bold text-cyan-200">
+            {flatplan.spineMmCream.toFixed(2)} mm <span className="font-normal text-slate-400">(60lb cream)</span>
+          </div>
+          <div className="mt-0.5 text-[11px] text-slate-300">
+            {flatplan.spineMmWhite.toFixed(2)} mm <span className="text-slate-500">(50lb white · {flatplan.spineInchesCream}&quot;)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Section Manager */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-amber-300" />
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
+              Magazine Sections ({orderedSections.length})
+            </span>
+          </div>
+          <button
+            type="button"
+            data-scoop-new-section-btn="true"
+            onClick={() => setNewOpen((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>New Section</span>
+          </button>
+        </div>
+
+        {newOpen && (
+          <form onSubmit={handleCreate} className="grid grid-cols-1 gap-2 rounded-xl border border-amber-500/35 bg-slate-950 p-3 text-xs sm:grid-cols-6">
+            <input
+              type="text"
+              required
+              data-scoop-section-title-input="true"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Section Title (e.g. Features, Science Desk)"
+              className="sm:col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+            />
+            <input
+              type="text"
+              value={kicker}
+              onChange={(e) => setKicker(e.target.value)}
+              placeholder="Kicker"
+              className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+            />
+            <label className="flex items-center gap-1.5 text-[11px] text-slate-300">
+              <span>Target pp:</span>
+              <input
+                type="number"
+                min={0}
+                max={500}
+                value={targetPages}
+                onChange={(e) => setTargetPages(Math.max(0, Number(e.target.value) || 0))}
+                className="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-right text-white"
+              />
+            </label>
+            <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={startRecto}
+                onChange={(e) => setStartRecto(e.target.checked)}
+                className="rounded border-slate-600 bg-slate-900 text-amber-400"
+              />
+              <span>Start on Recto (odd p.)</span>
+            </label>
+            <div className="flex gap-1.5">
+              <button
+                type="submit"
+                disabled={creating || !title.trim()}
+                className="flex-1 rounded-lg bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+              >
+                {creating ? "Adding..." : "Create"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setNewOpen(false)}
+                className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-slate-300"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {flatplan.sections.map((secSummary) => {
+            const rawSec = secSummary.id !== null ? orderedSections.find((s) => s.id === secSummary.id) : null;
+            const rawIdx = rawSec ? orderedSections.findIndex((s) => s.id === rawSec.id) : -1;
+            const overBudget =
+              secSummary.targetPages > 0 && secSummary.estPages > secSummary.targetPages + 1;
+            return (
+              <div
+                key={secSummary.id ?? "front-matter"}
+                className="rounded-xl border border-slate-800 bg-slate-950/85 p-3 text-xs space-y-2"
+                style={{ borderLeftWidth: 4, borderLeftColor: secSummary.accentColor }}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      {secSummary.kicker} · pp. {secSummary.startPage}–{secSummary.endPage}
+                    </div>
+                    <div className="truncate font-bold text-white">{secSummary.title}</div>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                      overBudget
+                        ? "border-rose-500/40 bg-rose-500/15 text-rose-200"
+                        : "border-slate-700 bg-slate-900 text-slate-300"
+                    }`}
+                  >
+                    ~{secSummary.estPages}
+                    {secSummary.targetPages > 0 ? ` / ${secSummary.targetPages}` : ""} pp
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span>
+                    {secSummary.storyCount} {secSummary.storyCount === 1 ? "item" : "items"} · {secSummary.wordCount.toLocaleString()}w
+                  </span>
+                  {secSummary.insertedBlankVerso && (
+                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-200">
+                      +Blank Verso
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onOpenSectionProof(secSummary.id === null ? "unassigned" : secSummary.id)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/15 px-2 py-1 text-[10px] font-bold text-amber-200 hover:bg-amber-500/25"
+                    >
+                      <BookOpen className="h-3 w-3" />
+                      <span>Open Proof</span>
+                    </button>
+                    {!IS_STANDALONE && (
+                      <a
+                        href={`/api/factories/scoop/issues/${issue.id}/export/html?section_id=${
+                          secSummary.id === null ? "unassigned" : secSummary.id
+                        }&embed_images=false`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:border-sky-400/50"
+                        title="Open print/PDF proof for just this section"
+                      >
+                        <Printer className="h-3 w-3 text-sky-400" />
+                        <span>Print</span>
+                      </a>
+                    )}
+                  </div>
+
+                  {rawSec && (
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        type="button"
+                        disabled={busySecId === rawSec.id}
+                        onClick={async () => {
+                          setBusySecId(rawSec.id);
+                          try {
+                            await onToggleSectionRecto(rawSec);
+                          } finally {
+                            setBusySecId(null);
+                          }
+                        }}
+                        title="Toggle starting this section on an odd right-hand page (recto)"
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          rawSec.start_on_recto
+                            ? "bg-cyan-500/20 text-cyan-200"
+                            : "text-slate-400 hover:bg-slate-800"
+                        }`}
+                      >
+                        Recto
+                      </button>
+                      <button
+                        type="button"
+                        disabled={rawIdx <= 0 || busySecId === rawSec.id}
+                        onClick={async () => {
+                          setBusySecId(rawSec.id);
+                          try {
+                            await onMoveSection(rawSec.id, -1);
+                          } finally {
+                            setBusySecId(null);
+                          }
+                        }}
+                        className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                      >
+                        <ArrowUp className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={rawIdx >= orderedSections.length - 1 || busySecId === rawSec.id}
+                        onClick={async () => {
+                          setBusySecId(rawSec.id);
+                          try {
+                            await onMoveSection(rawSec.id, 1);
+                          } finally {
+                            setBusySecId(null);
+                          }
+                        }}
+                        className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                      >
+                        <ArrowDown className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busySecId === rawSec.id}
+                        onClick={async () => {
+                          setBusySecId(rawSec.id);
+                          try {
+                            await onDeleteSection(rawSec.id);
+                          } finally {
+                            setBusySecId(null);
+                          }
+                        }}
+                        title="Delete section (keeps stories in Front Matter)"
+                        className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-400 disabled:opacity-30"
+                      >
+                        {busySecId === rawSec.id ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3 w-3" />
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Facing 2-Page Spread Ladder */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            Facing Spread Ladder ({flatplan.spreads.length} spreads · {flatplan.paddedPages} pp)
+          </div>
+          <span className="text-[11px] text-slate-400">
+            Odd pages = Right (Recto) · Even pages = Left (Verso)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+          {flatplan.spreads.map((spread) => (
+            <div
+              key={spread.index}
+              data-scoop-spread-index={spread.index}
+              className="rounded-xl border border-slate-800 bg-slate-950/90 p-2.5 space-y-2"
+            >
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span>{spread.label}</span>
+                {spread.leftPage?.isBlankRectoSpacer && (
+                  <span className="text-amber-300">Blank Verso</span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {[spread.leftPage, spread.rightPage].map((page, colIdx) => {
+                  if (!page) {
+                    return (
+                      <div
+                        key={`empty-${colIdx}`}
+                        className="min-h-[112px] rounded-lg border border-dashed border-slate-800/70 bg-slate-900/20 flex items-center justify-center text-[10px] text-slate-600"
+                      >
+                        {colIdx === 0 ? "Outside Spine" : "Back Wrap"}
+                      </div>
+                    );
+                  }
+                  return (
+                    <div
+                      key={page.pageNumber}
+                      data-scoop-flatplan-page={page.pageNumber}
+                      className={`min-h-[112px] rounded-lg border p-2 flex flex-col justify-between ${
+                        page.isBlankRectoSpacer
+                          ? "border-dashed border-amber-500/30 bg-amber-500/5"
+                          : "border-slate-800 bg-slate-900/70"
+                      }`}
+                      style={
+                        !page.isBlankRectoSpacer && page.accentColor
+                          ? { borderTopWidth: 3, borderTopColor: page.accentColor }
+                          : undefined
+                      }
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between gap-1 text-[10px]">
+                          <span className="font-mono font-bold text-slate-300">p. {page.pageNumber}</span>
+                          <span className="truncate text-[9px] uppercase text-slate-500">
+                            {page.sectionTitle || page.side}
+                          </span>
+                        </div>
+                        {page.isBlankRectoSpacer ? (
+                          <div className="pt-4 text-center text-[10px] italic text-amber-300/80">
+                            Intentional Blank Verso (Recto Start)
+                          </div>
+                        ) : page.items.length === 0 ? (
+                          <div className="pt-4 text-center text-[10px] text-slate-600">
+                            Padding / Open Folio
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            {page.items.slice(0, 3).map((item) => (
+                              <button
+                                key={`${page.pageNumber}-${item.storyId}`}
+                                type="button"
+                                onClick={() => onSelectStoryInProof(item.storyId, item.sectionId)}
+                                className="w-full rounded border border-slate-800 bg-slate-950/90 px-1.5 py-1 text-left hover:border-amber-400/50 transition"
+                              >
+                                <div className="flex items-center justify-between gap-1">
+                                  <span className="truncate text-[10px] font-semibold text-white">
+                                    {item.isContinuation ? `↪ ${item.headline}` : item.headline}
+                                  </span>
+                                  <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-500" />
+                                </div>
+                                <div className="mt-0.5 flex items-center justify-between text-[9px] text-slate-400">
+                                  <span>{item.wordCount}w</span>
+                                  <span
+                                    className={`rounded border px-1 py-0 text-[8px] uppercase ${
+                                      STATUS_BADGE[item.editorialStatus] || STATUS_BADGE.draft
+                                    }`}
+                                  >
+                                    {item.editorialStatus}
+                                  </span>
+                                </div>
+                              </button>
+                            ))}
+                            {page.items.length > 3 && (
+                              <div className="text-center text-[9px] text-slate-400">
+                                +{page.items.length - 3} more on p. {page.pageNumber}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

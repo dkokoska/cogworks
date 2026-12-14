@@ -25,6 +25,7 @@ from app.factories.scoop.ai_desk import (
     polish_story_with_ai,
 )
 from app.factories.scoop.constants import (
+    ALLOWED_EDITORIAL_STATUSES,
     ALLOWED_FONT_SCALES,
     ALLOWED_FORMATS,
     ALLOWED_IMAGE_FITS,
@@ -44,6 +45,7 @@ from app.factories.scoop.constants import (
     parse_sidebar_widgets,
     sanitize_sidebar_widgets,
 )
+from app.factories.scoop.documents import build_issue_outline
 from app.factories.scoop.exporters import (
     _render_inline_rich_html,
     _render_paragraphs_html,
@@ -69,7 +71,7 @@ from app.factories.scoop.media import (
     sync_issue_media_assets,
     transfer_story_image,
 )
-from app.factories.scoop.models import ScoopIssue, ScoopStory
+from app.factories.scoop.models import ScoopIssue, ScoopSection, ScoopStory
 
 _STARTER_STORY_1_BODY = (
     "Every essay in a writer's notebook holds the raw energy of an idea tested against evidence. "
@@ -170,17 +172,40 @@ def clean_classroom_header(text: str, student_name: str = "", title: str = "") -
     return candidate
 
 
-def serialize_story(row: ScoopStory) -> dict[str, Any]:
-    """Serialize a ScoopStory ORM row for API responses."""
+def serialize_section(row: ScoopSection) -> dict[str, Any]:
+    """Serialize a ScoopSection ORM row for API responses."""
+    return {
+        "id": row.id,
+        "issue_id": row.issue_id,
+        "title": row.title,
+        "kicker": row.kicker,
+        "subtitle": row.subtitle,
+        "position": row.position,
+        "accent_color": row.accent_color,
+        "target_pages": int(row.target_pages or 0),
+        "start_on_recto": bool(row.start_on_recto),
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+    }
+
+
+def serialize_story(row: ScoopStory, include_body: bool = True) -> dict[str, Any]:
+    """Serialize a ScoopStory ORM row for API responses (with optional lazy body omission)."""
     filename = Path(row.image_rel_path).name if row.image_rel_path else ""
     has_file = bool(row.image_rel_path and resolve_media_file(row.image_rel_path))
     layout = row.image_layout if row.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
     fit = getattr(row, "image_fit", "cover")
     pos = getattr(row, "image_position", "center")
     raw_img_h = max(0, min(560, int(getattr(row, "image_height", 0) or 0)))
+    ed_status = getattr(row, "editorial_status", "draft") or "draft"
+    if ed_status not in ALLOWED_EDITORIAL_STATUSES:
+        ed_status = "draft"
+    body_text = row.body if include_body else ""
+    excerpt = re.sub(r"\s+", " ", (row.body or "").strip())[:240]
     return {
         "id": row.id,
         "issue_id": row.issue_id,
+        "section_id": getattr(row, "section_id", None),
         "source_kind": row.source_kind,
         "inkwell_submission_id": row.inkwell_submission_id,
         "slot": row.slot,
@@ -191,7 +216,11 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
         "byline": row.byline,
         "dateline": row.dateline,
         "pull_quote": row.pull_quote,
-        "body": row.body,
+        "body": body_text,
+        "body_loaded": bool(include_body),
+        "excerpt": excerpt,
+        "editorial_status": ed_status,
+        "target_pages": max(0, int(getattr(row, "target_pages", 0) or 0)),
         "image_url": f"/api/factories/scoop/media/{filename}" if has_file else "",
         "image_layout": layout,
         "image_caption": row.image_caption,
@@ -208,20 +237,32 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
     }
 
 
-def serialize_issue(row: ScoopIssue, include_stories: bool = True) -> dict[str, Any]:
-    """Serialize a ScoopIssue edition with optional ordered stories and Media Tray."""
+def serialize_issue(
+    row: ScoopIssue,
+    include_stories: bool = True,
+    include_bodies: bool = True,
+    hydrate_section_id: Optional[int | str] = None,
+    include_media: bool = True,
+) -> dict[str, Any]:
+    """Serialize a ScoopIssue edition with sections, outline telemetry, and optional lazy story payloads."""
     ordered_stories = sorted(row.stories or [], key=lambda s: (s.position, s.id))
+    ordered_sections = sorted(getattr(row, "sections", None) or [], key=lambda s: (s.position, s.id))
     total_words = sum((s.word_count or _count_words(s.body)) for s in ordered_stories if s.slot != "section")
     font_scale = row.font_scale if row.font_scale in ALLOWED_FONT_SCALES else "standard"
     logo_rel = getattr(row, "logo_rel_path", "") or ""
     logo_file = Path(logo_rel).name if logo_rel else ""
     has_logo = bool(logo_rel and resolve_media_file(logo_rel))
     used_paths = {s.image_rel_path for s in ordered_stories if s.image_rel_path}
-    media_assets = [
-        serialize_media_asset(asset, used_paths=used_paths)
-        for asset in (row.media_assets or [])
-        if asset.rel_path and resolve_media_file(asset.rel_path)
-    ]
+    media_assets = (
+        [
+            serialize_media_asset(asset, used_paths=used_paths)
+            for asset in (row.media_assets or [])
+            if asset.rel_path and resolve_media_file(asset.rel_path)
+        ]
+        if include_media
+        else []
+    )
+    outline = build_issue_outline(row)
     payload: dict[str, Any] = {
         "id": row.id,
         "masthead": row.masthead,
@@ -237,6 +278,10 @@ def serialize_issue(row: ScoopIssue, include_stories: bool = True) -> dict[str, 
         "colophon": getattr(row, "colophon", "") or "",
         "sidebar_widgets": parse_sidebar_widgets(row.sidebar_widgets_json),
         "media_assets": media_assets,
+        "sections": [serialize_section(sec) for sec in ordered_sections],
+        "section_count": len(ordered_sections),
+        "est_pages": outline["est_pages"],
+        "outline": outline,
         "is_builtin": row.is_builtin,
         "story_count": len(ordered_stories),
         "total_words": total_words,
@@ -244,7 +289,19 @@ def serialize_issue(row: ScoopIssue, include_stories: bool = True) -> dict[str, 
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
     }
     if include_stories:
-        payload["stories"] = [serialize_story(s) for s in ordered_stories]
+        valid_sec_ids = {sec.id for sec in ordered_sections}
+        stories_out: list[dict[str, Any]] = []
+        for s in ordered_stories:
+            story_sec = s.section_id if getattr(s, "section_id", None) in valid_sec_ids else None
+            load_body = bool(
+                include_bodies
+                or (hydrate_section_id == "unassigned" and story_sec is None)
+                or (isinstance(hydrate_section_id, int) and story_sec == hydrate_section_id)
+            )
+            stories_out.append(serialize_story(s, include_body=load_body))
+        payload["stories"] = stories_out
+    else:
+        payload["stories"] = []
     return payload
 
 
@@ -377,9 +434,15 @@ def import_inkwell_submissions(
     slot: str = "feature",
     kicker: str = "",
     clean_headers: bool = True,
+    section_id: Optional[int] = None,
 ) -> list[ScoopStory]:
     """Import selected Inkwell essays into a Scoop issue using normalized bylines and optional header cleanup."""
     clean_slot = slot if slot in ALLOWED_SLOTS else "feature"
+    valid_section_id: Optional[int] = None
+    if section_id is not None:
+        sec_row = db.get(ScoopSection, int(section_id))
+        if sec_row and sec_row.issue_id == issue.id:
+            valid_section_id = sec_row.id
     existing_count = len(issue.stories or [])
     next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
     imported: list[ScoopStory] = []
@@ -404,6 +467,7 @@ def import_inkwell_submissions(
         )
         story = ScoopStory(
             issue_id=issue.id,
+            section_id=valid_section_id,
             source_kind="inkwell",
             inkwell_submission_id=sub.id,
             slot=assigned_slot,
@@ -457,10 +521,33 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
             except Exception:
                 clone.logo_rel_path = ""
 
+    ordered_sections = sorted(getattr(source, "sections", None) or [], key=lambda s: (s.position, s.id))
+    section_map: dict[int, int] = {}
+    for sec_idx, src_sec in enumerate(ordered_sections):
+        cloned_sec = ScoopSection(
+            issue_id=clone.id,
+            title=src_sec.title,
+            kicker=src_sec.kicker,
+            subtitle=src_sec.subtitle,
+            position=sec_idx,
+            accent_color=src_sec.accent_color,
+            target_pages=int(src_sec.target_pages or 0),
+            start_on_recto=bool(src_sec.start_on_recto),
+        )
+        db.add(cloned_sec)
+        db.flush()
+        section_map[src_sec.id] = cloned_sec.id
+
     ordered = sorted(source.stories or [], key=lambda s: (s.position, s.id))
     for idx, src_story in enumerate(ordered):
+        src_sec_id = getattr(src_story, "section_id", None)
+        cloned_sec_id = section_map.get(src_sec_id) if src_sec_id is not None else None
+        ed_status = getattr(src_story, "editorial_status", "draft") or "draft"
+        if ed_status not in ALLOWED_EDITORIAL_STATUSES:
+            ed_status = "draft"
         cloned_story = ScoopStory(
             issue_id=clone.id,
+            section_id=cloned_sec_id,
             source_kind=src_story.source_kind,
             inkwell_submission_id=src_story.inkwell_submission_id,
             slot=src_story.slot,
@@ -481,6 +568,8 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
             col_span=2 if int(getattr(src_story, "col_span", 1) or 1) >= 2 else 1,
             box_height=max(0, min(1400, int(getattr(src_story, "box_height", 0) or 0))),
             page_break_before=bool(getattr(src_story, "page_break_before", False)),
+            editorial_status=ed_status,
+            target_pages=max(0, int(getattr(src_story, "target_pages", 0) or 0)),
             word_count=src_story.word_count or _count_words(src_story.body),
         )
         db.add(cloned_story)

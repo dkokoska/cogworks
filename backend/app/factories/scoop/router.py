@@ -27,17 +27,24 @@ from app.factories.scoop.ai_desk import (
     polish_story_with_ai,
 )
 from app.factories.scoop.constants import (
+    ALLOWED_EDITORIAL_STATUSES,
     ALLOWED_FONT_SCALES,
     ALLOWED_FORMATS,
     ALLOWED_IMAGE_FITS,
     ALLOWED_IMAGE_LAYOUTS,
     ALLOWED_IMAGE_POSITIONS,
     ALLOWED_SLOTS,
+    ALLOWED_SPLIT_MODES,
     ALLOWED_THEMES,
     IMAGE_MODEL,
     _count_words,
     extract_starter_pull_quote,
     sanitize_sidebar_widgets,
+)
+from app.factories.scoop.documents import (
+    build_issue_outline,
+    extract_structured_document,
+    parse_manuscript_into_items,
 )
 from app.factories.scoop.exporters import (
     build_issue_video_source_text,
@@ -56,7 +63,7 @@ from app.factories.scoop.media import (
     sync_issue_media_assets,
     transfer_story_image,
 )
-from app.factories.scoop.models import ScoopIssue, ScoopMediaAsset, ScoopStory
+from app.factories.scoop.models import ScoopIssue, ScoopMediaAsset, ScoopSection, ScoopStory
 from app.factories.scoop.schemas import (
     AiDraftStoryRequest,
     AiPolishRequest,
@@ -69,7 +76,10 @@ from app.factories.scoop.schemas import (
     IssueCreateRequest,
     IssueUpdateRequest,
     MediaToPhotoBoxRequest,
+    ReorderSectionsRequest,
     ReorderStoriesRequest,
+    SectionCreateRequest,
+    SectionUpdateRequest,
     StoryCreateRequest,
     StoryUpdateRequest,
     TransferImageRequest,
@@ -83,6 +93,7 @@ from app.factories.scoop.service import (
     normalize_byline,
     seed_scoop_starter_issue,
     serialize_issue,
+    serialize_section,
     serialize_story,
 )
 
@@ -92,16 +103,36 @@ MAX_UPLOAD_IMAGE_BYTES = 15 * 1024 * 1024
 MAX_DOC_UPLOAD_BYTES = 15 * 1024 * 1024
 
 
+def _parse_section_scope(raw: Optional[str]) -> Optional[int | str]:
+    if raw is None or not str(raw).strip():
+        return None
+    val = str(raw).strip().lower()
+    if val == "unassigned":
+        return "unassigned"
+    try:
+        return int(val)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="section_id must be an integer ID or 'unassigned'.") from exc
+
+
 @router.get("/issues")
-def list_issues(db: Session = Depends(get_db)):
+def list_issues(summary: bool = Query(default=False), db: Session = Depends(get_db)):
     seed_scoop_starter_issue(db, force=False)
     issues = db.scalars(select(ScoopIssue).order_by(ScoopIssue.updated_at.desc(), ScoopIssue.id.desc())).all()
-    for iss in issues:
-        sync_issue_media_assets(db, iss)
+    if not summary:
+        for iss in issues:
+            sync_issue_media_assets(db, iss)
     inkwell_count = len(db.scalars(select(InkwellSubmission.id)).all())
     cfg = get_ai_config(db, include_secret=False)
     return {
-        "issues": [serialize_issue(i, include_stories=True) for i in issues],
+        "issues": [
+            serialize_issue(
+                i,
+                include_stories=not summary,
+                include_media=not summary,
+            )
+            for i in issues
+        ],
         "inkwell_count": inkwell_count,
         "capabilities": {
             "has_gemini_key": bool(cfg.get("has_gemini_key")),
@@ -134,12 +165,124 @@ def create_issue(payload: IssueCreateRequest, db: Session = Depends(get_db)):
 
 
 @router.get("/issues/{issue_id}")
-def get_issue(issue_id: int, db: Session = Depends(get_db)):
+def get_issue(
+    issue_id: int,
+    summary_bodies: bool = Query(default=False),
+    hydrate_section_id: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
     row = db.get(ScoopIssue, issue_id)
     if not row:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
     sync_issue_media_assets(db, row)
-    return serialize_issue(row, include_stories=True)
+    scope = _parse_section_scope(hydrate_section_id)
+    return serialize_issue(
+        row,
+        include_stories=True,
+        include_bodies=not summary_bodies,
+        hydrate_section_id=scope,
+    )
+
+
+@router.get("/issues/{issue_id}/outline")
+def get_issue_outline(issue_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    return build_issue_outline(row)
+
+
+@router.post("/issues/{issue_id}/sections")
+def create_issue_section(issue_id: int, payload: SectionCreateRequest, db: Session = Depends(get_db)):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    next_pos = max((s.position for s in (getattr(issue, "sections", None) or [])), default=-1) + 1
+    row = ScoopSection(
+        issue_id=issue.id,
+        title=payload.title.strip()[:180],
+        kicker=(payload.kicker or "SECTION").strip().upper()[:80],
+        subtitle=(payload.subtitle or "").strip()[:320],
+        position=next_pos,
+        accent_color=(payload.accent_color or "").strip()[:24],
+        target_pages=max(0, min(500, int(payload.target_pages or 0))),
+        start_on_recto=bool(payload.start_on_recto),
+    )
+    db.add(row)
+    issue.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    db.refresh(issue)
+    return {"issue": serialize_issue(issue, include_stories=True), "section": serialize_section(row)}
+
+
+@router.patch("/sections/{section_id}")
+def update_issue_section(section_id: int, payload: SectionUpdateRequest, db: Session = Depends(get_db)):
+    row = db.get(ScoopSection, section_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Section not found.")
+    if payload.title is not None and payload.title.strip():
+        row.title = payload.title.strip()[:180]
+    if payload.kicker is not None:
+        row.kicker = payload.kicker.strip().upper()[:80]
+    if payload.subtitle is not None:
+        row.subtitle = payload.subtitle.strip()[:320]
+    if payload.accent_color is not None:
+        row.accent_color = payload.accent_color.strip()[:24]
+    if payload.target_pages is not None:
+        row.target_pages = max(0, min(500, int(payload.target_pages)))
+    if payload.start_on_recto is not None:
+        row.start_on_recto = bool(payload.start_on_recto)
+    now = datetime.now(timezone.utc)
+    row.updated_at = now
+    if row.issue:
+        row.issue.updated_at = now
+    db.commit()
+    db.refresh(row)
+    issue = db.get(ScoopIssue, row.issue_id)
+    db.refresh(issue)
+    return {"issue": serialize_issue(issue, include_stories=True), "section": serialize_section(row)}
+
+
+@router.delete("/sections/{section_id}")
+def delete_issue_section(section_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopSection, section_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Section not found.")
+    issue_id = row.issue_id
+    for st in db.scalars(select(ScoopStory).where(ScoopStory.section_id == row.id)).all():
+        st.section_id = None
+    db.delete(row)
+    issue = db.get(ScoopIssue, issue_id)
+    if issue:
+        issue.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    if issue:
+        db.refresh(issue)
+        return serialize_issue(issue, include_stories=True)
+    return {"ok": True, "deleted_section_id": section_id}
+
+
+@router.post("/issues/{issue_id}/sections/reorder")
+def reorder_issue_sections(issue_id: int, payload: ReorderSectionsRequest, db: Session = Depends(get_db)):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    secs = list(getattr(issue, "sections", None) or [])
+    by_id = {s.id: s for s in secs}
+    pos = 0
+    for sid in payload.section_ids:
+        if sid in by_id:
+            by_id[sid].position = pos
+            pos += 1
+    for s in secs:
+        if s.id not in payload.section_ids:
+            s.position = pos
+            pos += 1
+    issue.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(issue)
+    return serialize_issue(issue, include_stories=True)
 
 
 @router.patch("/issues/{issue_id}")
@@ -381,6 +524,7 @@ def pull_from_inkwell(issue_id: int, payload: ImportInkwellRequest, db: Session 
         slot=payload.slot,
         kicker=payload.kicker,
         clean_headers=payload.clean_headers,
+        section_id=payload.section_id,
     )
     if not imported:
         raise HTTPException(status_code=404, detail="No valid Inkwell essays matched the requested IDs.")
@@ -414,6 +558,13 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
     issue = db.get(ScoopIssue, issue_id)
     if not issue:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    valid_section_id: Optional[int] = None
+    if payload.section_id is not None:
+        sec_row = db.get(ScoopSection, int(payload.section_id))
+        if not sec_row or sec_row.issue_id != issue.id:
+            raise HTTPException(status_code=400, detail="Target section does not belong to this edition.")
+        valid_section_id = sec_row.id
+    ed_status = payload.editorial_status if payload.editorial_status in ALLOWED_EDITORIAL_STATUSES else "draft"
     next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
     slot = payload.slot if payload.slot in ALLOWED_SLOTS else ("lead" if next_pos == 0 else "feature")
     body_clean = payload.body.strip()
@@ -423,6 +574,7 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
     default_kicker = "SECTION" if slot == "section" else ("PHOTO" if slot == "photo" else "FEATURE")
     row = ScoopStory(
         issue_id=issue.id,
+        section_id=valid_section_id,
         source_kind="external",
         slot=slot,
         position=next_pos,
@@ -434,6 +586,8 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
         pull_quote="" if slot in {"photo", "section"} else (payload.pull_quote or extract_starter_pull_quote(body_clean)).strip()[:320],
         body=body_clean,
         col_span=2 if slot == "section" else 1,
+        editorial_status=ed_status,
+        target_pages=max(0, min(200, int(payload.target_pages or 0))),
         word_count=0 if slot in {"photo", "section"} else _count_words(body_clean),
     )
     db.add(row)
@@ -441,6 +595,163 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
     db.commit()
     db.refresh(issue)
     return serialize_issue(issue, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/documents/import-bulk")
+async def import_bulk_documents(
+    issue_id: int,
+    files: list[UploadFile] = File(...),
+    split_mode: str = Form(default="auto"),
+    create_sections_from_files: bool = Form(default=False),
+    section_id: Optional[int] = Form(default=None),
+    byline: str = Form(default="Staff Writer"),
+    clean_headers: bool = Form(default=True),
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+
+    clean_split = split_mode if split_mode in ALLOWED_SPLIT_MODES else "auto"
+    base_section_id: Optional[int] = None
+    if section_id is not None:
+        sec_row = db.get(ScoopSection, int(section_id))
+        if not sec_row or sec_row.issue_id != issue.id:
+            raise HTTPException(status_code=400, detail="Target section does not belong to this edition.")
+        base_section_id = sec_row.id
+
+    next_story_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
+    next_sec_pos = max((s.position for s in (getattr(issue, "sections", None) or [])), default=-1) + 1
+    imported_stories = 0
+    created_sections = 0
+    skipped_files: list[str] = []
+
+    for f in files[:60]:
+        fname = f.filename or "Document.txt"
+        raw = await f.read()
+        if not raw or len(raw) > MAX_DOC_UPLOAD_BYTES:
+            skipped_files.append(fname)
+            continue
+        try:
+            text, detected_title, detected_author = extract_structured_document(db, fname, raw)
+        except Exception:
+            skipped_files.append(fname)
+            continue
+        if not text.strip():
+            skipped_files.append(fname)
+            continue
+
+        resolved_byline = (
+            normalize_byline(detected_author)
+            if detected_author and byline.strip() in {"", "Staff Writer", "Guest Contributor"}
+            else normalize_byline(byline or "Staff Writer")
+        )
+        parsed = parse_manuscript_into_items(text, fname, split_mode=clean_split)
+
+        file_section_id = base_section_id
+        if create_sections_from_files and file_section_id is None and not parsed["sections"]:
+            stem_title = (detected_title or Path(fname).stem.replace("_", " ").replace("-", " ").title())[:180]
+            file_sec = ScoopSection(
+                issue_id=issue.id,
+                title=stem_title or "Document Section",
+                kicker="DOCUMENT",
+                position=next_sec_pos,
+                start_on_recto=True,
+            )
+            db.add(file_sec)
+            db.flush()
+            next_sec_pos += 1
+            created_sections += 1
+            file_section_id = file_sec.id
+
+        for st_item in parsed["unassigned_stories"]:
+            body = (
+                clean_classroom_header(st_item["body"], student_name=detected_author, title=st_item["headline"])
+                if clean_headers
+                else st_item["body"]
+            ).strip()
+            if not body:
+                continue
+            slot = "lead" if next_story_pos == 0 else "feature"
+            db.add(
+                ScoopStory(
+                    issue_id=issue.id,
+                    section_id=file_section_id,
+                    source_kind="external",
+                    slot=slot,
+                    position=next_story_pos,
+                    kicker=(st_item.get("kicker") or "DISPATCH").upper()[:80],
+                    headline=st_item["headline"][:240],
+                    byline=resolved_byline,
+                    pull_quote=extract_starter_pull_quote(body),
+                    body=body,
+                    editorial_status="draft",
+                    word_count=_count_words(body),
+                )
+            )
+            next_story_pos += 1
+            imported_stories += 1
+
+        for sec_item in parsed["sections"]:
+            new_sec = ScoopSection(
+                issue_id=issue.id,
+                title=sec_item["title"][:180],
+                kicker=(sec_item.get("kicker") or "SECTION").upper()[:80],
+                position=next_sec_pos,
+                start_on_recto=True,
+            )
+            db.add(new_sec)
+            db.flush()
+            next_sec_pos += 1
+            created_sections += 1
+            for st_item in sec_item["stories"]:
+                body = (
+                    clean_classroom_header(st_item["body"], student_name=detected_author, title=st_item["headline"])
+                    if clean_headers
+                    else st_item["body"]
+                ).strip()
+                if not body:
+                    continue
+                slot = "lead" if next_story_pos == 0 else "feature"
+                db.add(
+                    ScoopStory(
+                        issue_id=issue.id,
+                        section_id=new_sec.id,
+                        source_kind="external",
+                        slot=slot,
+                        position=next_story_pos,
+                        kicker=(st_item.get("kicker") or new_sec.title[:40]).upper()[:80],
+                        headline=st_item["headline"][:240],
+                        byline=resolved_byline,
+                        pull_quote=extract_starter_pull_quote(body),
+                        body=body,
+                        editorial_status="draft",
+                        word_count=_count_words(body),
+                    )
+                )
+                next_story_pos += 1
+                imported_stories += 1
+
+    if imported_stories == 0:
+        raise HTTPException(status_code=400, detail="No readable stories were extracted from the uploaded documents.")
+
+    issue.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(issue)
+    return {
+        "issue": serialize_issue(issue, include_stories=True),
+        "imported_stories": imported_stories,
+        "created_sections": created_sections,
+        "skipped_files": skipped_files,
+    }
+
+
+@router.get("/stories/{story_id}")
+def get_story(story_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopStory, story_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Story not found.")
+    return serialize_story(row, include_body=True)
 
 
 @router.post("/issues/{issue_id}/stories/insert-photo")
@@ -628,6 +939,163 @@ async def upload_external_text_story(
     return serialize_issue(issue, include_stories=True)
 
 
+@router.post("/issues/{issue_id}/documents/import-bulk")
+async def import_bulk_documents(
+    issue_id: int,
+    files: list[UploadFile] = File(...),
+    split_mode: str = Form(default="auto"),
+    create_sections_from_files: bool = Form(default=False),
+    section_id: Optional[int] = Form(default=None),
+    byline: str = Form(default="Staff Writer"),
+    clean_headers: bool = Form(default=True),
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+
+    clean_split = split_mode if split_mode in ALLOWED_SPLIT_MODES else "auto"
+    base_section_id: Optional[int] = None
+    if section_id is not None:
+        sec_row = db.get(ScoopSection, int(section_id))
+        if not sec_row or sec_row.issue_id != issue.id:
+            raise HTTPException(status_code=400, detail="Target section does not belong to this edition.")
+        base_section_id = sec_row.id
+
+    next_story_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
+    next_sec_pos = max((s.position for s in (getattr(issue, "sections", None) or [])), default=-1) + 1
+    imported_stories = 0
+    created_sections = 0
+    skipped_files: list[str] = []
+
+    for f in files[:60]:
+        fname = f.filename or "Document.txt"
+        raw = await f.read()
+        if not raw or len(raw) > MAX_DOC_UPLOAD_BYTES:
+            skipped_files.append(fname)
+            continue
+        try:
+            text, detected_title, detected_author = extract_structured_document(db, fname, raw)
+        except Exception:
+            skipped_files.append(fname)
+            continue
+        if not text.strip():
+            skipped_files.append(fname)
+            continue
+
+        resolved_byline = (
+            normalize_byline(detected_author)
+            if detected_author and byline.strip() in {"", "Staff Writer", "Guest Contributor"}
+            else normalize_byline(byline or "Staff Writer")
+        )
+        parsed = parse_manuscript_into_items(text, fname, split_mode=clean_split)
+
+        file_section_id = base_section_id
+        if create_sections_from_files and file_section_id is None and not parsed["sections"]:
+            stem_title = (detected_title or Path(fname).stem.replace("_", " ").replace("-", " ").title())[:180]
+            file_sec = ScoopSection(
+                issue_id=issue.id,
+                title=stem_title or "Document Section",
+                kicker="DOCUMENT",
+                position=next_sec_pos,
+                start_on_recto=True,
+            )
+            db.add(file_sec)
+            db.flush()
+            next_sec_pos += 1
+            created_sections += 1
+            file_section_id = file_sec.id
+
+        for st_item in parsed["unassigned_stories"]:
+            body = (
+                clean_classroom_header(st_item["body"], student_name=detected_author, title=st_item["headline"])
+                if clean_headers
+                else st_item["body"]
+            ).strip()
+            if not body:
+                continue
+            slot = "lead" if next_story_pos == 0 else "feature"
+            db.add(
+                ScoopStory(
+                    issue_id=issue.id,
+                    section_id=file_section_id,
+                    source_kind="external",
+                    slot=slot,
+                    position=next_story_pos,
+                    kicker=(st_item.get("kicker") or "DISPATCH").upper()[:80],
+                    headline=st_item["headline"][:240],
+                    byline=resolved_byline,
+                    pull_quote=extract_starter_pull_quote(body),
+                    body=body,
+                    editorial_status="draft",
+                    word_count=_count_words(body),
+                )
+            )
+            next_story_pos += 1
+            imported_stories += 1
+
+        for sec_item in parsed["sections"]:
+            new_sec = ScoopSection(
+                issue_id=issue.id,
+                title=sec_item["title"][:180],
+                kicker=(sec_item.get("kicker") or "SECTION").upper()[:80],
+                position=next_sec_pos,
+                start_on_recto=True,
+            )
+            db.add(new_sec)
+            db.flush()
+            next_sec_pos += 1
+            created_sections += 1
+            for st_item in sec_item["stories"]:
+                body = (
+                    clean_classroom_header(st_item["body"], student_name=detected_author, title=st_item["headline"])
+                    if clean_headers
+                    else st_item["body"]
+                ).strip()
+                if not body:
+                    continue
+                slot = "lead" if next_story_pos == 0 else "feature"
+                db.add(
+                    ScoopStory(
+                        issue_id=issue.id,
+                        section_id=new_sec.id,
+                        source_kind="external",
+                        slot=slot,
+                        position=next_story_pos,
+                        kicker=(st_item.get("kicker") or new_sec.title[:40]).upper()[:80],
+                        headline=st_item["headline"][:240],
+                        byline=resolved_byline,
+                        pull_quote=extract_starter_pull_quote(body),
+                        body=body,
+                        editorial_status="draft",
+                        word_count=_count_words(body),
+                    )
+                )
+                next_story_pos += 1
+                imported_stories += 1
+
+    if imported_stories == 0:
+        raise HTTPException(status_code=400, detail="No readable stories were extracted from the uploaded documents.")
+
+    issue.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(issue)
+    return {
+        "issue": serialize_issue(issue, include_stories=True),
+        "imported_stories": imported_stories,
+        "created_sections": created_sections,
+        "skipped_files": skipped_files,
+    }
+
+
+@router.get("/stories/{story_id}")
+def get_story(story_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopStory, story_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Story not found.")
+    return serialize_story(row, include_body=True)
+
+
 @router.patch("/stories/{story_id}")
 def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depends(get_db)):
     row = db.get(ScoopStory, story_id)
@@ -678,6 +1146,19 @@ def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depen
         row.box_height = 0 if bh < 140 else min(1400, bh)
     if payload.page_break_before is not None:
         row.page_break_before = bool(payload.page_break_before)
+    if payload.clear_section:
+        row.section_id = None
+    elif payload.section_id is not None:
+        sec_row = db.get(ScoopSection, int(payload.section_id))
+        if not sec_row or sec_row.issue_id != row.issue_id:
+            raise HTTPException(status_code=400, detail="Target section does not belong to this edition.")
+        row.section_id = sec_row.id
+    if payload.editorial_status is not None:
+        if payload.editorial_status not in ALLOWED_EDITORIAL_STATUSES:
+            raise HTTPException(status_code=400, detail="editorial_status must be draft, review, or ready.")
+        row.editorial_status = payload.editorial_status
+    if payload.target_pages is not None:
+        row.target_pages = max(0, min(200, int(payload.target_pages)))
     now = datetime.now(timezone.utc)
     row.updated_at = now
     if row.issue:
@@ -706,6 +1187,163 @@ def reorder_issue_stories(issue_id: int, payload: ReorderStoriesRequest, db: Ses
     db.commit()
     db.refresh(issue)
     return serialize_issue(issue, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/documents/import-bulk")
+async def import_bulk_documents(
+    issue_id: int,
+    files: list[UploadFile] = File(...),
+    split_mode: str = Form(default="auto"),
+    create_sections_from_files: bool = Form(default=False),
+    section_id: Optional[int] = Form(default=None),
+    byline: str = Form(default="Staff Writer"),
+    clean_headers: bool = Form(default=True),
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+
+    clean_split = split_mode if split_mode in ALLOWED_SPLIT_MODES else "auto"
+    base_section_id: Optional[int] = None
+    if section_id is not None:
+        sec_row = db.get(ScoopSection, int(section_id))
+        if not sec_row or sec_row.issue_id != issue.id:
+            raise HTTPException(status_code=400, detail="Target section does not belong to this edition.")
+        base_section_id = sec_row.id
+
+    next_story_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
+    next_sec_pos = max((s.position for s in (getattr(issue, "sections", None) or [])), default=-1) + 1
+    imported_stories = 0
+    created_sections = 0
+    skipped_files: list[str] = []
+
+    for f in files[:60]:
+        fname = f.filename or "Document.txt"
+        raw = await f.read()
+        if not raw or len(raw) > MAX_DOC_UPLOAD_BYTES:
+            skipped_files.append(fname)
+            continue
+        try:
+            text, detected_title, detected_author = extract_structured_document(db, fname, raw)
+        except Exception:
+            skipped_files.append(fname)
+            continue
+        if not text.strip():
+            skipped_files.append(fname)
+            continue
+
+        resolved_byline = (
+            normalize_byline(detected_author)
+            if detected_author and byline.strip() in {"", "Staff Writer", "Guest Contributor"}
+            else normalize_byline(byline or "Staff Writer")
+        )
+        parsed = parse_manuscript_into_items(text, fname, split_mode=clean_split)
+
+        file_section_id = base_section_id
+        if create_sections_from_files and file_section_id is None and not parsed["sections"]:
+            stem_title = (detected_title or Path(fname).stem.replace("_", " ").replace("-", " ").title())[:180]
+            file_sec = ScoopSection(
+                issue_id=issue.id,
+                title=stem_title or "Document Section",
+                kicker="DOCUMENT",
+                position=next_sec_pos,
+                start_on_recto=True,
+            )
+            db.add(file_sec)
+            db.flush()
+            next_sec_pos += 1
+            created_sections += 1
+            file_section_id = file_sec.id
+
+        for st_item in parsed["unassigned_stories"]:
+            body = (
+                clean_classroom_header(st_item["body"], student_name=detected_author, title=st_item["headline"])
+                if clean_headers
+                else st_item["body"]
+            ).strip()
+            if not body:
+                continue
+            slot = "lead" if next_story_pos == 0 else "feature"
+            db.add(
+                ScoopStory(
+                    issue_id=issue.id,
+                    section_id=file_section_id,
+                    source_kind="external",
+                    slot=slot,
+                    position=next_story_pos,
+                    kicker=(st_item.get("kicker") or "DISPATCH").upper()[:80],
+                    headline=st_item["headline"][:240],
+                    byline=resolved_byline,
+                    pull_quote=extract_starter_pull_quote(body),
+                    body=body,
+                    editorial_status="draft",
+                    word_count=_count_words(body),
+                )
+            )
+            next_story_pos += 1
+            imported_stories += 1
+
+        for sec_item in parsed["sections"]:
+            new_sec = ScoopSection(
+                issue_id=issue.id,
+                title=sec_item["title"][:180],
+                kicker=(sec_item.get("kicker") or "SECTION").upper()[:80],
+                position=next_sec_pos,
+                start_on_recto=True,
+            )
+            db.add(new_sec)
+            db.flush()
+            next_sec_pos += 1
+            created_sections += 1
+            for st_item in sec_item["stories"]:
+                body = (
+                    clean_classroom_header(st_item["body"], student_name=detected_author, title=st_item["headline"])
+                    if clean_headers
+                    else st_item["body"]
+                ).strip()
+                if not body:
+                    continue
+                slot = "lead" if next_story_pos == 0 else "feature"
+                db.add(
+                    ScoopStory(
+                        issue_id=issue.id,
+                        section_id=new_sec.id,
+                        source_kind="external",
+                        slot=slot,
+                        position=next_story_pos,
+                        kicker=(st_item.get("kicker") or new_sec.title[:40]).upper()[:80],
+                        headline=st_item["headline"][:240],
+                        byline=resolved_byline,
+                        pull_quote=extract_starter_pull_quote(body),
+                        body=body,
+                        editorial_status="draft",
+                        word_count=_count_words(body),
+                    )
+                )
+                next_story_pos += 1
+                imported_stories += 1
+
+    if imported_stories == 0:
+        raise HTTPException(status_code=400, detail="No readable stories were extracted from the uploaded documents.")
+
+    issue.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(issue)
+    return {
+        "issue": serialize_issue(issue, include_stories=True),
+        "imported_stories": imported_stories,
+        "created_sections": created_sections,
+        "skipped_files": skipped_files,
+    }
+
+
+@router.get("/stories/{story_id}")
+def get_story(story_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopStory, story_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Story not found.")
+    return serialize_story(row, include_body=True)
 
 
 @router.delete("/stories/{story_id}")
@@ -955,11 +1593,15 @@ def export_issue_html(
     ink: str = Query(default="white"),
     margins: str = Query(default="standard"),
     flow: str = Query(default="continuous"),
+    section_id: Optional[str] = Query(default=None),
+    embed_images: Optional[bool] = Query(default=None),
     db: Session = Depends(get_db),
 ):
     row = db.get(ScoopIssue, issue_id)
     if not row:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    scope = _parse_section_scope(section_id)
+    resolved_embed = True if download else (True if embed_images is None else bool(embed_images))
     html_str = render_issue_html(
         row,
         standalone=True,
@@ -967,6 +1609,8 @@ def export_issue_html(
         ink=ink,
         margins=margins,
         flow=flow,
+        embed_images=resolved_embed,
+        section_id=scope,
     )
     headers = {"Cache-Control": "no-store"}
     if download:
@@ -1108,14 +1752,37 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
         )
         db.add(issue)
         db.flush()
+        sec_map: dict[int, int] = {}
+        for sec_idx, sec_item in enumerate(item.get("sections") or []):
+            sec_row = ScoopSection(
+                issue_id=issue.id,
+                title=str(sec_item.get("title") or "Section")[:180],
+                kicker=str(sec_item.get("kicker") or "SECTION")[:80],
+                subtitle=str(sec_item.get("subtitle") or "")[:320],
+                position=int(sec_item.get("position") if sec_item.get("position") is not None else sec_idx),
+                accent_color=str(sec_item.get("accent_color") or "")[:24],
+                target_pages=max(0, int(sec_item.get("target_pages") or 0)),
+                start_on_recto=bool(sec_item.get("start_on_recto", False)),
+            )
+            db.add(sec_row)
+            db.flush()
+            if sec_item.get("id") is not None:
+                sec_map[int(sec_item["id"])] = sec_row.id
+
         for idx, st in enumerate(item.get("stories") or []):
             body = str(st.get("body") or "").strip()
             slot = str(st.get("slot") or "feature")[:24]
             if not body and slot not in {"photo", "section"}:
                 continue
+            orig_sec_id = st.get("section_id")
+            mapped_sec_id = sec_map.get(int(orig_sec_id)) if orig_sec_id is not None and int(orig_sec_id) in sec_map else None
+            ed_status = str(st.get("editorial_status") or "draft")
+            if ed_status not in ALLOWED_EDITORIAL_STATUSES:
+                ed_status = "draft"
             db.add(
                 ScoopStory(
                     issue_id=issue.id,
+                    section_id=mapped_sec_id,
                     source_kind=str(st.get("source_kind") or "external")[:24],
                     inkwell_submission_id=st.get("inkwell_submission_id"),
                     slot=str(st.get("slot") or "feature")[:24],
@@ -1136,6 +1803,8 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
                     col_span=2 if int(st.get("col_span") or 1) >= 2 else 1,
                     box_height=max(0, min(1400, int(st.get("box_height") or 0))),
                     page_break_before=bool(st.get("page_break_before", False)),
+                    editorial_status=ed_status,
+                    target_pages=max(0, min(200, int(st.get("target_pages") or 0))),
                     word_count=_count_words(body),
                 )
             )

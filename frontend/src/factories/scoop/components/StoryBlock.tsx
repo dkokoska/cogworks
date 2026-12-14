@@ -563,7 +563,13 @@ export function StoryBlock({
               >
                 {(imgLayout === "float_left" || imgLayout === "float_right") && renderFigure()}
                 <RichArticleBody
-                  body={story.body}
+                  body={
+                    story.body_loaded === false
+                      ? story.excerpt
+                        ? `${story.excerpt}… (Click to load full story)`
+                        : "Click story to load full text…"
+                      : story.body
+                  }
                   dateline={story.dateline}
                   accent={accent}
                   palette={palette}

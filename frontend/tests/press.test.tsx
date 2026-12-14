@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ScoopIssue, ScoopStory } from "../src/core/types";
+import { computeFlatplan } from "../src/factories/scoop/flatplan";
 import { computeScoopPreflight } from "../src/factories/scoop/preflight";
 import { applyMarkdownFormat, RichArticleBody } from "../src/factories/scoop/utils/richText";
 
@@ -224,5 +225,89 @@ describe("RichArticleBody", () => {
     );
     assert.ok(!html.includes("<script>"));
     assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
+  });
+});
+
+describe("computeFlatplan and long-issue preflight", () => {
+  it("computes facing spreads, recto blank versos, spine widths, and status tallies", () => {
+    const issue = makeIssue({
+      editors_letter: "",
+      sections: [
+        {
+          id: 1,
+          issue_id: 1,
+          title: "Part One",
+          kicker: "PART I",
+          subtitle: "",
+          position: 0,
+          accent_color: "#0f766e",
+          target_pages: 1,
+          start_on_recto: false,
+        },
+        {
+          id: 2,
+          issue_id: 1,
+          title: "Part Two",
+          kicker: "PART II",
+          subtitle: "",
+          position: 1,
+          accent_color: "#1d4ed8",
+          target_pages: 4,
+          start_on_recto: true,
+        },
+      ],
+      stories: [
+        makeStory({ id: 1, section_id: 1, word_count: 450, image_url: "", editorial_status: "ready" }),
+        makeStory({ id: 2, section_id: 2, word_count: 900, image_url: "", editorial_status: "review" }),
+      ],
+    });
+    const fp = computeFlatplan(issue);
+    assert.equal(fp.statusCounts.ready, 1);
+    assert.equal(fp.statusCounts.review, 1);
+    const sec2 = fp.sections.find((s) => s.id === 2);
+    assert.ok(sec2);
+    assert.equal(sec2.insertedBlankVerso, true);
+    assert.equal(sec2.startPage % 2, 1);
+    assert.equal(fp.spreads[0].leftPage, null);
+    assert.equal(fp.spreads[0].rightPage?.pageNumber, 1);
+    assert.equal(fp.spreads[fp.spreads.length - 1].rightPage, null);
+    assert.ok(fp.spineMmCream > fp.spineMmWhite && fp.spineMmWhite > 0);
+  });
+
+  it("caps repetitive warnings on 25+ story issues and flags section page-budget overflow", () => {
+    const stories: ScoopStory[] = Array.from({ length: 24 }, (_, idx) =>
+      makeStory({
+        id: idx + 1,
+        section_id: 10,
+        slot: idx === 0 ? "lead" : "feature",
+        byline: "Staff Writer",
+        pull_quote: "",
+        word_count: 900,
+        image_url: "",
+        editorial_status: "draft",
+      })
+    );
+    const issue = makeIssue({
+      total_words: 24 * 900,
+      sections: [
+        {
+          id: 10,
+          issue_id: 1,
+          title: "Oversized Section",
+          kicker: "FEATURES",
+          subtitle: "",
+          position: 0,
+          accent_color: "#b91c1c",
+          target_pages: 4,
+          start_on_recto: false,
+        },
+      ],
+      stories,
+    });
+    const pre = computeScoopPreflight(issue);
+    assert.ok(pre.warnings.some((w) => w.id === "longform-capped-warnings"));
+    assert.ok(pre.warnings.some((w) => w.id === "sec-budget-10"));
+    assert.ok(pre.warnings.some((w) => w.id === "draft-remaining"));
+    assert.ok(pre.warnings.length <= 15);
   });
 });

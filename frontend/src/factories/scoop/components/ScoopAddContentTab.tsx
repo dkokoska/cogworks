@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import {
   BookOpen,
   Camera,
+  Files,
   ImagePlus,
   Layers,
   Loader2,
@@ -27,6 +28,21 @@ export function ScoopAddContentTab({
   setSectionPanelOpen,
   uploadingTextStory,
   onUploadTextFile,
+  // Bulk document / manuscript import
+  bulkPanelOpen,
+  setBulkPanelOpen,
+  bulkFiles,
+  setBulkFiles,
+  bulkSplitMode,
+  setBulkSplitMode,
+  bulkCreateSections,
+  setBulkCreateSections,
+  bulkTargetSectionId,
+  setBulkTargetSectionId,
+  bulkByline,
+  setBulkByline,
+  importingBulkDocs,
+  onImportBulkDocs,
   // Write story form
   extHeadline,
   setExtHeadline,
@@ -97,6 +113,20 @@ export function ScoopAddContentTab({
   setSectionPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
   uploadingTextStory: boolean;
   onUploadTextFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  bulkPanelOpen: boolean;
+  setBulkPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  bulkFiles: File[];
+  setBulkFiles: (files: File[]) => void;
+  bulkSplitMode: "auto" | "single" | "h1" | "h2";
+  setBulkSplitMode: (m: "auto" | "single" | "h1" | "h2") => void;
+  bulkCreateSections: boolean;
+  setBulkCreateSections: (v: boolean) => void;
+  bulkTargetSectionId: number | "";
+  setBulkTargetSectionId: (v: number | "") => void;
+  bulkByline: string;
+  setBulkByline: (v: string) => void;
+  importingBulkDocs: boolean;
+  onImportBulkDocs: (e: React.FormEvent) => void;
   extHeadline: string;
   setExtHeadline: (v: string) => void;
   extSubhead: string;
@@ -152,12 +182,29 @@ export function ScoopAddContentTab({
   onInsertMediaPhotoBox: (assetId: number, colSpan?: number) => void;
 }) {
   const txtInputRef = useRef<HTMLInputElement | null>(null);
+  const bulkInputRef = useRef<HTMLInputElement | null>(null);
   const insertPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   return (
     <>
       {/* Add Story / Picture Action Strip */}
       <div className="flex flex-wrap gap-2">
+        {!IS_STANDALONE && (
+          <button
+            type="button"
+            data-scoop-bulk-docs="true"
+            onClick={() => {
+              setBulkPanelOpen((v) => !v);
+              setExtOpen(false);
+              setPhotoPanelOpen(false);
+              setSectionPanelOpen(false);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+          >
+            <Files className="h-3.5 w-3.5" />
+            <span>Bulk Docs / Manuscript</span>
+          </button>
+        )}
         {!IS_STANDALONE && (
           <button
             type="button"
@@ -180,6 +227,22 @@ export function ScoopAddContentTab({
           <PenTool className="h-3.5 w-3.5" />
           Write Story
         </button>
+        {!IS_STANDALONE && (
+          <button
+            type="button"
+            data-scoop-bulk-docs="true"
+            onClick={() => {
+              setBulkPanelOpen((v) => !v);
+              setExtOpen(false);
+              setPhotoPanelOpen(false);
+              setSectionPanelOpen(false);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+          >
+            <Files className="h-3.5 w-3.5" />
+            <span>Bulk Docs / Manuscript</span>
+          </button>
+        )}
         {!IS_STANDALONE && (
           <button
             type="button"
@@ -209,6 +272,22 @@ export function ScoopAddContentTab({
           Section Divider
         </button>
         {!IS_STANDALONE && (
+          <button
+            type="button"
+            data-scoop-bulk-docs="true"
+            onClick={() => {
+              setBulkPanelOpen((v) => !v);
+              setExtOpen(false);
+              setPhotoPanelOpen(false);
+              setSectionPanelOpen(false);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+          >
+            <Files className="h-3.5 w-3.5" />
+            <span>Bulk Docs / Manuscript</span>
+          </button>
+        )}
+        {!IS_STANDALONE && (
           <>
             <input
               ref={txtInputRef}
@@ -234,6 +313,109 @@ export function ScoopAddContentTab({
         )}
       </div>
 
+      {bulkPanelOpen && !IS_STANDALONE && (
+        <form
+          data-scoop-bulk-panel="true"
+          onSubmit={onImportBulkDocs}
+          className="space-y-3 rounded-2xl border border-cyan-500/35 bg-slate-900 p-4 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-bold text-cyan-300">
+              <Files className="h-3.5 w-3.5" />
+              Assemble Magazine from Documents / Manuscripts
+            </span>
+            <span className="text-[11px] text-slate-400">
+              Up to 60 .md, .txt, .docx, or .pdf files at once
+            </span>
+          </div>
+          <input
+            ref={bulkInputRef}
+            type="file"
+            multiple
+            accept=".txt,.md,.docx,.pdf,.csv"
+            data-scoop-bulk-files-input="true"
+            onChange={(e) => setBulkFiles(Array.from(e.target.files || []))}
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 file:mr-2.5 file:rounded-lg file:border-0 file:bg-cyan-500/20 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-cyan-200"
+          />
+          {bulkFiles.length > 0 && (
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-[11px] text-cyan-200">
+              {bulkFiles.length} {bulkFiles.length === 1 ? "file" : "files"} staged:{" "}
+              {bulkFiles.slice(0, 4).map((f) => f.name).join(", ")}
+              {bulkFiles.length > 4 ? ` +${bulkFiles.length - 4} more` : ""}
+            </div>
+          )}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label className="space-y-1">
+              <span className="text-[10px] font-bold uppercase text-slate-400">Chapter Splitting</span>
+              <select
+                value={bulkSplitMode}
+                onChange={(e) => setBulkSplitMode(e.target.value as "auto" | "single" | "h1" | "h2")}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+              >
+                <option value="auto">Auto-Split Parts &amp; Chapters</option>
+                <option value="h2"># Sections → ## Stories</option>
+                <option value="h1">Split on # / Heading 1</option>
+                <option value="single">1 File = 1 Story</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-[10px] font-bold uppercase text-slate-400">Target Section</span>
+              <select
+                value={bulkTargetSectionId}
+                onChange={(e) => setBulkTargetSectionId(e.target.value ? Number(e.target.value) : "")}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+              >
+                <option value="">Auto / Front Matter</option>
+                {(activeIssue.sections || []).map((sec) => (
+                  <option key={sec.id} value={sec.id}>
+                    {sec.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-[10px] font-bold uppercase text-slate-400">Default Byline</span>
+              <input
+                type="text"
+                value={bulkByline}
+                onChange={(e) => setBulkByline(e.target.value)}
+                placeholder="Staff Writer"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+              />
+            </label>
+          </div>
+          {bulkTargetSectionId === "" && (
+            <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-slate-300">
+              <input
+                type="checkbox"
+                checked={bulkCreateSections}
+                onChange={(e) => setBulkCreateSections(e.target.checked)}
+                className="rounded border-slate-600 bg-slate-950 text-cyan-400"
+              />
+              <span>Create a separate Section for each uploaded file</span>
+            </label>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              data-scoop-bulk-submit="true"
+              disabled={bulkFiles.length === 0 || importingBulkDocs}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-400 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-cyan-300 disabled:opacity-45"
+            >
+              {importingBulkDocs ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+              <span>{importingBulkDocs ? "Importing Manuscript..." : "Assemble into Issue"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBulkPanelOpen(false)}
+              className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+            >
+              Close
+            </button>
+          </div>
+        </form>
+      )}
+
       {extOpen && (
         <form onSubmit={onAddExternal} className="space-y-2.5 rounded-2xl border border-emerald-500/35 bg-slate-900 p-4 text-xs">
           <div className="flex items-center justify-between">
@@ -253,6 +435,22 @@ export function ScoopAddContentTab({
           />
 
           {!IS_STANDALONE && (
+          <button
+            type="button"
+            data-scoop-bulk-docs="true"
+            onClick={() => {
+              setBulkPanelOpen((v) => !v);
+              setExtOpen(false);
+              setPhotoPanelOpen(false);
+              setSectionPanelOpen(false);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+          >
+            <Files className="h-3.5 w-3.5" />
+            <span>Bulk Docs / Manuscript</span>
+          </button>
+        )}
+        {!IS_STANDALONE && (
             <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-2.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
@@ -683,11 +881,12 @@ export function ScoopAddContentTab({
         </form>
       )}
 
-      {!extOpen && !photoPanelOpen && !sectionPanelOpen && (
+      {!extOpen && !photoPanelOpen && !sectionPanelOpen && !bulkPanelOpen && (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-4 text-center text-xs text-slate-400">
           Choose <strong className="text-slate-200">Pull from Inkwell</strong>,{" "}
           <strong className="text-emerald-300">Write Story</strong>,{" "}
-          <strong className="text-sky-300">Insert Picture</strong>, or{" "}
+          <strong className="text-sky-300">Insert Picture</strong>,{" "}
+          <strong className="text-cyan-300">Bulk Docs</strong>, or{" "}
           <strong className="text-amber-300">Section Divider</strong> above.
         </div>
       )}

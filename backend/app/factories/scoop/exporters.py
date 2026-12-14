@@ -5,7 +5,8 @@ from __future__ import annotations
 import html
 import json
 import re
-from typing import Optional
+from pathlib import Path
+from typing import Any, Optional
 
 from app.factories.scoop.constants import (
     ALLOWED_FONT_SCALES,
@@ -119,6 +120,14 @@ def render_rich_body_html(
     return "".join(out)
 
 
+def _resolve_img_src(rel_path: str, embed_images: bool) -> str:
+    if not rel_path:
+        return ""
+    if embed_images:
+        return _image_to_data_uri(rel_path)
+    return f"/api/factories/scoop/media/{Path(rel_path).name}"
+
+
 def _render_paragraphs_html(body: str) -> str:
     return render_rich_body_html(body)
 
@@ -130,12 +139,15 @@ def render_issue_html(
     ink: str = "white",
     margins: str = "standard",
     flow: str = "continuous",
+    embed_images: Optional[bool] = None,
+    section_id: Optional[int | str] = None,
 ) -> str:
-    """Render a Scoop issue into standalone Print/PDF-ready HTML with paper, ink, margin & pagination controls."""
+    """Render a Scoop issue into standalone Print/PDF-ready HTML with paper, ink, margin, section & media controls."""
     paper = paper if paper in ALLOWED_PRINT_PAPERS else "letter"
     ink = ink if ink in ALLOWED_PRINT_INKS else "white"
     margins = margins if margins in ALLOWED_PRINT_MARGINS else "standard"
     flow = flow if flow in ALLOWED_PRINT_FLOWS else "continuous"
+    use_embed = standalone if embed_images is None else bool(embed_images)
 
     theme_palette = {
         "newsprint": {"bg": "#f4efe4", "card": "#ebe4d5", "ink": "#1c1917", "muted": "#57534e", "rule": "#c5bba4"},
@@ -153,7 +165,21 @@ def render_issue_html(
     page_size_css = {"letter": "letter", "a4": "A4", "letter_landscape": "letter landscape"}[paper]
     margin_val = {"narrow": "0.4in", "standard": "0.6in", "wide": "0.85in"}[margins]
 
-    ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
+    sections_ordered = sorted(getattr(issue, "sections", None) or [], key=lambda s: (s.position, s.id))
+    section_by_id = {sec.id: sec for sec in sections_ordered}
+    all_ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
+
+    scoped_section_title = ""
+    if section_id == "unassigned":
+        ordered = [s for s in all_ordered if getattr(s, "section_id", None) not in section_by_id]
+        scoped_section_title = "Front Matter & Features"
+    elif isinstance(section_id, int):
+        ordered = [s for s in all_ordered if getattr(s, "section_id", None) == section_id]
+        sec_obj = section_by_id.get(section_id)
+        scoped_section_title = sec_obj.title if sec_obj else f"Section {section_id}"
+    else:
+        ordered = all_ordered
+
     lead = next(
         (s for s in ordered if s.slot == "lead"),
         next((s for s in ordered if s.slot not in {"photo", "section"}), ordered[0] if ordered else None),
@@ -162,7 +188,7 @@ def render_issue_html(
     widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
     colophon_text = (getattr(issue, "colophon", "") or "").strip() or DEFAULT_COLOPHON
     logo_rel = getattr(issue, "logo_rel_path", "") or ""
-    logo_src = _image_to_data_uri(logo_rel) if (standalone and logo_rel) else (f"/api/factories/scoop/media/{Path(logo_rel).name}" if logo_rel else "")
+    logo_src = _resolve_img_src(logo_rel, use_embed)
     logo_html = (
         f'<div class="masthead-logo-wrap"><img src="{logo_src}" alt="{html.escape(issue.masthead)} logo" class="masthead-logo" /></div>'
         if logo_src
@@ -172,7 +198,7 @@ def render_issue_html(
     def img_block(story: ScoopStory) -> tuple[str, str]:
         if not story.image_rel_path:
             return "", "banner"
-        src = _image_to_data_uri(story.image_rel_path) if standalone else f"/api/factories/scoop/media/{Path(story.image_rel_path).name}"
+        src = _resolve_img_src(story.image_rel_path, use_embed)
         if not src:
             return "", "banner"
         layout = story.image_layout if story.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
@@ -286,6 +312,26 @@ def render_issue_html(
                 )
         widgets_html = f'<section class="widgets-grid">{"".join(cards)}</section>'
 
+    def _render_others_with_sections(story_list: list[ScoopStory]) -> str:
+        if not section_by_id or section_id is not None:
+            return "".join(story_html(s, False) for s in story_list)
+        chunks: list[str] = []
+        last_sec_id: Optional[int] = getattr(lead, "section_id", None) if lead else None
+        for st in story_list:
+            st_sec_id = st.section_id if getattr(st, "section_id", None) in section_by_id else None
+            if st_sec_id is not None and st_sec_id != last_sec_id:
+                sec_obj = section_by_id[st_sec_id]
+                pb = ' data-page-break="true"' if sec_obj.start_on_recto else ""
+                sub_sec = f'<div class="section-sub">{html.escape(sec_obj.subtitle)}</div>' if sec_obj.subtitle else ""
+                chunks.append(
+                    f'<section class="section-divider story-span-2"{pb}>'
+                    f'<div class="kicker">{html.escape(sec_obj.kicker or "SECTION")}</div>'
+                    f'<h2>{html.escape(sec_obj.title)}</h2>{sub_sec}</section>'
+                )
+            last_sec_id = st_sec_id
+            chunks.append(story_html(st, False))
+        return "".join(chunks)
+
     if issue.format_style == "newsletter":
         toc_items = "".join(
             f"<li><strong>{html.escape(s.headline)}</strong> — <span>{html.escape(s.byline)}</span></li>"
@@ -297,12 +343,12 @@ def render_issue_html(
         wrap_cls = f"edition edition-newsletter scale-{font_scale}"
     elif issue.format_style == "magazine":
         lead_markup = story_html(lead, True) if lead else ""
-        grid_markup = f'<div class="mag-grid">{"".join(story_html(s, False) for s in others)}</div>' if others else ""
+        grid_markup = f'<div class="mag-grid">{_render_others_with_sections(others)}</div>' if others else ""
         body_sections = letter_html + widgets_html + lead_markup + grid_markup
         wrap_cls = f"edition edition-magazine scale-{font_scale}"
     else:
         lead_markup = story_html(lead, True) if lead else ""
-        grid_markup = f'<div class="news-grid">{"".join(story_html(s, False) for s in others)}</div>' if others else ""
+        grid_markup = f'<div class="news-grid">{_render_others_with_sections(others)}</div>' if others else ""
         body_sections = letter_html + widgets_html + lead_markup + grid_markup
         wrap_cls = f"edition edition-newspaper scale-{font_scale}"
 
@@ -335,12 +381,13 @@ def render_issue_html(
 
     booklet_href = f"/api/factories/scoop/issues/{issue.id}/export/booklet"
 
+    title_suffix = f"{issue.issue_label} · {scoped_section_title}" if scoped_section_title else issue.issue_label
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{html.escape(issue.masthead)} — {html.escape(issue.issue_label)}</title>
+  <title>{html.escape(issue.masthead)} — {html.escape(title_suffix)}</title>
   <style>
     :root {{
       --stock-bg: {theme_palette["bg"]};
@@ -711,6 +758,7 @@ def render_issue_html(
       <div class="tagline">{html.escape(issue.tagline)}</div>
       <div class="folio">
         <span>{html.escape(issue.issue_label)}</span>
+        {f'<span>Section: {html.escape(scoped_section_title)}</span>' if scoped_section_title else ''}
         <span>{html.escape(issue.publish_date)}</span>
         <span>{len([s for s in ordered if s.slot != 'section'])} {('Entry' if len([s for s in ordered if s.slot != 'section']) == 1 else 'Entries')}</span>
       </div>

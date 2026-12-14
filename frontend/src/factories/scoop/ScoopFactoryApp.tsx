@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   FileText,
+  LayoutGrid,
   Loader2,
   Maximize2,
   MessageSquare,
@@ -20,6 +23,7 @@ import type {
   ScoopInkwellAssignment,
   ScoopInkwellCandidate,
   ScoopIssue,
+  ScoopSection,
   ScoopSidebarWidget,
   ScoopStory,
 } from "../../core/types";
@@ -27,9 +31,11 @@ import { SCOOP_FOCUS_STORAGE_KEY } from "../inkwell/components/SendToScoopButton
 import { IssuePreviewCanvas } from "./components/IssuePreviewCanvas";
 import { ScoopAddContentTab } from "./components/ScoopAddContentTab";
 import { ScoopControlStrip } from "./components/ScoopControlStrip";
+import { ScoopFlatplanView } from "./components/ScoopFlatplanView";
 import { ScoopInkwellModal, ScoopInkwellPoolView } from "./components/ScoopInkwellPicker";
 import { ScoopMastheadTab, type MastheadDraftState } from "./components/ScoopMastheadTab";
 import { ScoopStoryEditorPanel, type StoryUndoEntry } from "./components/ScoopStoryEditorPanel";
+import { computeFlatplan } from "./flatplan";
 import { computeScoopPreflight, type PreflightFixAction } from "./preflight";
 import { applyMarkdownFormat, type RichFormatKind } from "./utils/richText";
 
@@ -91,6 +97,8 @@ export function ScoopFactoryApp({
   const [focusPreview, setFocusPreview] = useState(false);
   const [sheetMode, setSheetMode] = useState(false);
   const [inkSaverPreview, setInkSaverPreview] = useState(false);
+  const [previewViewMode, setPreviewViewMode] = useState<"proof" | "flatplan">("proof");
+  const [activeSectionScope, setActiveSectionScope] = useState<"all" | "unassigned" | number>("all");
   const [deskTab, setDeskTab] = useState<"stories" | "add" | "masthead">("stories");
 
   // New Issue inline modal
@@ -175,6 +183,13 @@ export function ScoopFactoryApp({
   const [sectionTitle, setSectionTitle] = useState("");
   const [sectionSubhead, setSectionSubhead] = useState("");
   const [addingSection, setAddingSection] = useState(false);
+  const [bulkPanelOpen, setBulkPanelOpen] = useState(false);
+  const [bulkFiles, setBulkFiles] = useState<File[]>([]);
+  const [bulkSplitMode, setBulkSplitMode] = useState<"auto" | "single" | "h1" | "h2">("auto");
+  const [bulkCreateSections, setBulkCreateSections] = useState(false);
+  const [bulkTargetSectionId, setBulkTargetSectionId] = useState<number | "">("");
+  const [bulkByline, setBulkByline] = useState("Staff Writer");
+  const [importingBulkDocs, setImportingBulkDocs] = useState(false);
   const [uploadingMediaTray, setUploadingMediaTray] = useState(false);
   const [applyingMediaId, setApplyingMediaId] = useState<number | null>(null);
   const [polishingMode, setPolishingMode] = useState<"headline_pack" | "copy_edit" | null>(null);
@@ -194,6 +209,7 @@ export function ScoopFactoryApp({
   const mastheadDraftRef = useRef(mastheadDraft);
   const prevSyncedIssueIdRef = useRef<number | null>(null);
   const lastSelfSavedIssueIdRef = useRef<number | null>(null);
+  const hydratingStoryIdRef = useRef<number | null>(null);
   const [lastSavedMode, setLastSavedMode] = useState<"manual" | "auto">("manual");
 
   storyDraftRef.current = storyDraft;
@@ -227,12 +243,26 @@ export function ScoopFactoryApp({
   }, []);
 
   const refreshActiveIssue = useCallback(
-    async (issueId: number) => {
+    async (
+      issueId: number,
+      scope: "all" | "unassigned" | number = "all",
+      storyCountHint?: number
+    ) => {
       try {
-        const fresh = await cogworksApi.getScoopIssue(issueId);
+        const useLazy = (storyCountHint ?? 0) > 25;
+        const fresh = await cogworksApi.getScoopIssue(
+          issueId,
+          useLazy
+            ? {
+                summaryBodies: true,
+                hydrateSectionId: scope === "all" ? null : scope,
+              }
+            : undefined
+        );
         replaceIssueInList(fresh);
+        return fresh;
       } catch {
-        // non-fatal media tray sync fallback
+        return null;
       }
     },
     [replaceIssueInList]
@@ -242,25 +272,35 @@ export function ScoopFactoryApp({
     setLoading(true);
     const focusTarget = consumeScoopFocusTarget();
     try {
-      const res = await cogworksApi.listScoopIssues();
+      const res = await cogworksApi.listScoopIssues(true);
       const loaded = res.issues || [];
       setIssues(loaded);
       setHasGeminiKey(Boolean(res.capabilities?.has_gemini_key));
       setInkwellCount(res.inkwell_count || 0);
       const targetIssueId = focusTarget?.issueId ?? preferIssueId;
+      const chosenIssue =
+        (targetIssueId && loaded.find((i) => i.id === targetIssueId)) || loaded[0] || null;
+
       setSelectedIssueId((prev) => {
         if (targetIssueId && loaded.some((i) => i.id === targetIssueId)) return targetIssueId;
         if (prev && loaded.some((i) => i.id === prev)) return prev;
         return loaded[0]?.id ?? null;
       });
-      if (focusTarget?.issueId && loaded.some((i) => i.id === focusTarget.issueId)) {
-        const matchedIssue = loaded.find((i) => i.id === focusTarget.issueId);
-        if (focusTarget.storyId && matchedIssue?.stories.some((s) => s.id === focusTarget.storyId)) {
-          setSelectedStoryId(focusTarget.storyId);
+
+      if (chosenIssue) {
+        const fresh = await cogworksApi.getScoopIssue(
+          chosenIssue.id,
+          chosenIssue.story_count > 25 ? { summaryBodies: true } : undefined
+        );
+        setIssues((prev) => prev.map((i) => (i.id === fresh.id ? fresh : i)));
+        if (focusTarget?.issueId && fresh.id === focusTarget.issueId) {
+          if (focusTarget.storyId && fresh.stories.some((s) => s.id === focusTarget.storyId)) {
+            setSelectedStoryId(focusTarget.storyId);
+          }
+          setActiveTab("newsroom");
+          setDeskTab("stories");
+          setStatusMsg(`Loaded essay sent from Inkwell into "${fresh.masthead || "Scoop"}".`);
         }
-        setActiveTab("newsroom");
-        setDeskTab("stories");
-        setStatusMsg(`Loaded essay sent from Inkwell into "${matchedIssue?.masthead || "Scoop"}".`);
       }
     } catch (err) {
       setErrorMsg((err as Error).message);
@@ -314,9 +354,29 @@ export function ScoopFactoryApp({
     } else if (isSelfSave) {
       lastSelfSavedStoryIdRef.current = null;
       prevSyncedStoryUpdatedRef.current = activeStory.updated_at || null;
-    } else if (prevSyncedStoryUpdatedRef.current !== (activeStory.updated_at || null)) {
+    } else if (
+      prevSyncedStoryUpdatedRef.current !== (activeStory.updated_at || null) ||
+      (activeStory.body_loaded !== false && storyDraft?.body_loaded === false)
+    ) {
       prevSyncedStoryUpdatedRef.current = activeStory.updated_at || null;
       setStoryDraft({ ...activeStory });
+    }
+
+    if (!IS_STANDALONE && activeStory.body_loaded === false && hydratingStoryIdRef.current !== activeStory.id) {
+      hydratingStoryIdRef.current = activeStory.id;
+      void cogworksApi
+        .getScoopStory(activeStory.id)
+        .then((hydrated) => {
+          replaceStoryInIssue(hydrated);
+        })
+        .catch(() => {
+          // ignore transient fetch errors
+        })
+        .finally(() => {
+          if (hydratingStoryIdRef.current === activeStory.id) {
+            hydratingStoryIdRef.current = null;
+          }
+        });
     }
 
     if (activeIssue?.stories) {
@@ -341,6 +401,8 @@ export function ScoopFactoryApp({
     if (issueChanged) {
       prevSyncedIssueIdRef.current = activeIssue.id;
       lastSelfSavedIssueIdRef.current = null;
+      setActiveSectionScope("all");
+      setBulkTargetSectionId("");
       setMastheadDraft({
         masthead: activeIssue.masthead,
         tagline: activeIssue.tagline,
@@ -351,6 +413,13 @@ export function ScoopFactoryApp({
       });
       setWidgetsDraft(activeIssue.sidebar_widgets || []);
       setConfirmDeleteIssue(false);
+      if (
+        !IS_STANDALONE &&
+        activeIssue.story_count > 0 &&
+        activeIssue.stories.length === 0
+      ) {
+        void refreshActiveIssue(activeIssue.id, "all", activeIssue.story_count);
+      }
     } else if (isSelfSave) {
       lastSelfSavedIssueIdRef.current = null;
       setWidgetsDraft(activeIssue.sidebar_widgets || []);
@@ -369,8 +438,12 @@ export function ScoopFactoryApp({
 
   const storyDirty = useMemo(() => {
     if (!storyDraft || !activeStory || storyDraft.id !== activeStory.id) return false;
+    if (storyDraft.body_loaded === false) return false;
     return (
       storyDraft.slot !== activeStory.slot ||
+      (storyDraft.section_id ?? null) !== (activeStory.section_id ?? null) ||
+      (storyDraft.editorial_status || "draft") !== (activeStory.editorial_status || "draft") ||
+      (storyDraft.target_pages || 0) !== (activeStory.target_pages || 0) ||
       storyDraft.kicker !== activeStory.kicker ||
       storyDraft.headline !== activeStory.headline ||
       storyDraft.subhead !== activeStory.subhead ||
@@ -407,6 +480,8 @@ export function ScoopFactoryApp({
         const words =
           storyDraft.slot === "photo" || storyDraft.slot === "section"
             ? 0
+            : storyDraft.body_loaded === false
+            ? s.word_count || 0
             : (storyDraft.body || "").trim().split(/\s+/).filter(Boolean).length;
         return { ...storyDraft, word_count: words };
       }
@@ -426,19 +501,62 @@ export function ScoopFactoryApp({
       colophon: mastheadDraft.colophon,
       sidebar_widgets: widgetsDraft,
       stories: liveStories,
-      total_words: totalWords,
+      total_words: totalWords || activeIssue.total_words || 0,
     };
   }, [activeIssue, storyDraft, mastheadDraft, widgetsDraft]);
 
+  const flatplanSummary = useMemo(() => computeFlatplan(previewIssue), [previewIssue]);
+
+  const orderedSections = useMemo(
+    () => [...(previewIssue?.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id),
+    [previewIssue?.sections]
+  );
+
+  const scopedPreviewIssue = useMemo(() => {
+    if (!previewIssue || activeSectionScope === "all") return previewIssue;
+    const validSecIds = new Set((previewIssue.sections || []).map((s) => s.id));
+    const filtered = (previewIssue.stories || []).filter((st) => {
+      const sid = st.section_id !== undefined && st.section_id !== null && validSecIds.has(st.section_id) ? st.section_id : null;
+      return activeSectionScope === "unassigned" ? sid === null : sid === activeSectionScope;
+    });
+    return {
+      ...previewIssue,
+      stories: filtered,
+    };
+  }, [previewIssue, activeSectionScope]);
+
   const preflightCheck = useMemo(() => computeScoopPreflight(previewIssue), [previewIssue]);
+
+  const handleSelectSectionScope = useCallback(
+    (scope: "all" | "unassigned" | number) => {
+      setActiveSectionScope(scope);
+      if (activeIssue && !IS_STANDALONE && activeIssue.story_count > 25 && scope !== "all") {
+        const needsHydration = activeIssue.stories.some((st) => {
+          const matches = scope === "unassigned" ? !st.section_id : st.section_id === scope;
+          return matches && st.body_loaded === false;
+        });
+        if (needsHydration) {
+          void refreshActiveIssue(activeIssue.id, scope, activeIssue.story_count);
+        }
+      }
+    },
+    [activeIssue, refreshActiveIssue]
+  );
 
   const handlePreflightFix = (action?: PreflightFixAction) => {
     if (!action) return;
     if (action.type === "select_story") {
+      const target = activeIssue?.stories.find((s) => s.id === action.storyId);
+      if (target && activeSectionScope !== "all") {
+        setActiveSectionScope(target.section_id ?? "unassigned");
+      }
+      setPreviewViewMode("proof");
       setSelectedStoryId(action.storyId);
       setDeskTab("stories");
     } else if (action.type === "open_masthead") {
       setDeskTab("masthead");
+    } else if (action.type === "open_flatplan") {
+      setPreviewViewMode("flatplan");
     }
     setPreflightOpen(false);
   };
@@ -664,6 +782,100 @@ export function ScoopFactoryApp({
     }
   };
 
+  const handleImportBulkDocs = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeIssue || bulkFiles.length === 0) return;
+    setImportingBulkDocs(true);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const res = await cogworksApi.importScoopBulkDocuments(activeIssue.id, bulkFiles, {
+        splitMode: bulkSplitMode,
+        createSectionsFromFiles: bulkCreateSections,
+        sectionId: bulkTargetSectionId === "" ? null : bulkTargetSectionId,
+        byline: bulkByline.trim() || "Staff Writer",
+        cleanHeaders: inkCleanHeaders,
+      });
+      replaceIssueInList(res.issue);
+      const lastStory = res.issue.stories[res.issue.stories.length - 1];
+      if (lastStory) setSelectedStoryId(lastStory.id);
+      setBulkFiles([]);
+      setBulkPanelOpen(false);
+      if (res.created_sections > 0 || (res.issue.sections?.length || 0) > 1) {
+        setPreviewViewMode("flatplan");
+      }
+      setDeskTab("stories");
+      const skipNote = res.skipped_files.length > 0 ? ` (${res.skipped_files.length} skipped)` : "";
+      setStatusMsg(
+        `Assembled ${res.imported_stories} stories across ${res.created_sections} new sections${skipNote}.`
+      );
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setImportingBulkDocs(false);
+    }
+  };
+
+  const handleCreateSection = async (payload: {
+    title: string;
+    kicker: string;
+    target_pages: number;
+    start_on_recto: boolean;
+  }) => {
+    if (!activeIssue) return;
+    setErrorMsg("");
+    try {
+      const res = await cogworksApi.createScoopSection(activeIssue.id, payload);
+      replaceIssueInList(res.issue);
+      setStatusMsg(`Added section "${res.section.title}".`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleMoveSection = async (sectionId: number, dir: -1 | 1) => {
+    if (!activeIssue) return;
+    const secs = [...(activeIssue.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id);
+    const idx = secs.findIndex((s) => s.id === sectionId);
+    const swapIdx = idx + dir;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= secs.length) return;
+    [secs[idx], secs[swapIdx]] = [secs[swapIdx], secs[idx]];
+    try {
+      const updated = await cogworksApi.reorderScoopSections(
+        activeIssue.id,
+        secs.map((s) => s.id)
+      );
+      replaceIssueInList(updated);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleDeleteSection = async (sectionId: number) => {
+    if (!activeIssue) return;
+    try {
+      const updated = await cogworksApi.deleteScoopSection(sectionId);
+      replaceIssueInList(updated);
+      if (activeSectionScope === sectionId) {
+        setActiveSectionScope("all");
+      }
+      setStatusMsg("Removed section (stories moved to Front Matter).");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleToggleSectionRecto = async (sec: ScoopSection) => {
+    try {
+      const res = await cogworksApi.updateScoopSection(sec.id, {
+        start_on_recto: !sec.start_on_recto,
+      });
+      replaceIssueInList(res.issue);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
   const handleSaveStory = useCallback(async (silent = false) => {
     const draft = storyDraftRef.current;
     if (!draft) return;
@@ -671,7 +883,7 @@ export function ScoopFactoryApp({
     setErrorMsg("");
     try {
       lastSelfSavedStoryIdRef.current = draft.id;
-      const updated = await cogworksApi.updateScoopStory(draft.id, {
+      const patchPayload: Parameters<typeof cogworksApi.updateScoopStory>[1] = {
         slot: draft.slot,
         kicker: draft.kicker,
         headline: draft.headline,
@@ -679,7 +891,6 @@ export function ScoopFactoryApp({
         byline: draft.byline,
         dateline: draft.dateline,
         pull_quote: draft.pull_quote,
-        body: draft.body,
         image_layout: draft.image_layout || "banner",
         image_caption: draft.image_caption,
         image_credit: draft.image_credit || "",
@@ -687,7 +898,18 @@ export function ScoopFactoryApp({
         image_position: draft.image_position || "center",
         image_height: draft.image_height || 0,
         page_break_before: Boolean(draft.page_break_before),
-      });
+        editorial_status: draft.editorial_status || "draft",
+        target_pages: draft.target_pages || 0,
+      };
+      if (draft.section_id === null || draft.section_id === undefined) {
+        patchPayload.clear_section = true;
+      } else {
+        patchPayload.section_id = draft.section_id;
+      }
+      if (draft.body_loaded !== false) {
+        patchPayload.body = draft.body;
+      }
+      const updated = await cogworksApi.updateScoopStory(draft.id, patchPayload);
       replaceStoryInIssue(updated);
       setLastSavedMode(silent ? "auto" : "manual");
       if (!silent) setStatusMsg("Saved story edits.");
@@ -706,7 +928,7 @@ export function ScoopFactoryApp({
   }, [storyDirty, handleSaveStory]);
 
   useEffect(() => {
-    if (IS_STANDALONE || !storyDirty || savingStory || !storyDraft) return;
+    if (IS_STANDALONE || !storyDirty || savingStory || !storyDraft || storyDraft.body_loaded === false) return;
     const timer = window.setTimeout(() => {
       void handleSaveStory(true);
     }, 900);
@@ -1518,6 +1740,20 @@ export function ScoopFactoryApp({
                         setSectionPanelOpen={setSectionPanelOpen}
                         uploadingTextStory={uploadingTextStory}
                         onUploadTextFile={handleUploadTextFile}
+                        bulkPanelOpen={bulkPanelOpen}
+                        setBulkPanelOpen={setBulkPanelOpen}
+                        bulkFiles={bulkFiles}
+                        setBulkFiles={setBulkFiles}
+                        bulkSplitMode={bulkSplitMode}
+                        setBulkSplitMode={setBulkSplitMode}
+                        bulkCreateSections={bulkCreateSections}
+                        setBulkCreateSections={setBulkCreateSections}
+                        bulkTargetSectionId={bulkTargetSectionId}
+                        setBulkTargetSectionId={setBulkTargetSectionId}
+                        bulkByline={bulkByline}
+                        setBulkByline={setBulkByline}
+                        importingBulkDocs={importingBulkDocs}
+                        onImportBulkDocs={handleImportBulkDocs}
                         extHeadline={extHeadline}
                         setExtHeadline={setExtHeadline}
                         extSubhead={extSubhead}
@@ -1622,45 +1858,79 @@ export function ScoopFactoryApp({
                   </div>
                 )}
 
-                {/* Right: Live Publication Canvas */}
+                {/* Right: Live Publication Canvas / Flatplan Ladder */}
                 <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : "lg:col-span-7"}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Live Edition Preview
-                      </span>
-                      <span className="ml-2 hidden sm:inline text-[11px] text-slate-500">
-                        Drag stories directly on the page to reorder, or drop onto Lead to promote
-                      </span>
-                    </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        data-scoop-sheet-mode="true"
-                        onClick={() => setSheetMode((v) => !v)}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition ${
-                          sheetMode
-                            ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
-                            : "border-slate-700 bg-slate-900 text-slate-200 hover:border-sky-400/50"
-                        }`}
+                      <div
+                        data-scoop-view-mode="true"
+                        className="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-0.5 text-xs"
                       >
-                        <FileText className="h-3.5 w-3.5 text-sky-400" />
-                        <span>{sheetMode ? "Sheet View: ON" : "Letter Sheet View"}</span>
-                      </button>
-                      {sheetMode && (
                         <button
                           type="button"
-                          data-scoop-ink-saver="true"
-                          onClick={() => setInkSaverPreview((v) => !v)}
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${
-                            inkSaverPreview
-                              ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-100"
-                              : "border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400/50"
+                          data-scoop-mode-btn="proof"
+                          onClick={() => setPreviewViewMode("proof")}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-bold transition ${
+                            previewViewMode === "proof"
+                              ? "bg-amber-400 text-slate-950"
+                              : "text-slate-300 hover:text-white"
                           }`}
                         >
-                          <Printer className="h-3.5 w-3.5 text-emerald-400" />
-                          <span>{inkSaverPreview ? "White Paper: ON" : "White Paper Ink-Saver"}</span>
+                          <FileText className="h-3.5 w-3.5" />
+                          <span>Page Proof</span>
                         </button>
+                        <button
+                          type="button"
+                          data-scoop-mode-btn="flatplan"
+                          onClick={() => setPreviewViewMode("flatplan")}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-bold transition ${
+                            previewViewMode === "flatplan"
+                              ? "bg-amber-400 text-slate-950"
+                              : "text-slate-300 hover:text-white"
+                          }`}
+                        >
+                          <LayoutGrid className="h-3.5 w-3.5" />
+                          <span>Flatplan ({flatplanSummary.estPages} pp)</span>
+                        </button>
+                      </div>
+                      {previewViewMode === "proof" && (
+                        <span className="hidden sm:inline text-[11px] text-slate-500">
+                          Drag stories on page to reorder
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {previewViewMode === "proof" && (
+                        <>
+                          <button
+                            type="button"
+                            data-scoop-sheet-mode="true"
+                            onClick={() => setSheetMode((v) => !v)}
+                            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition ${
+                              sheetMode
+                                ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
+                                : "border-slate-700 bg-slate-900 text-slate-200 hover:border-sky-400/50"
+                            }`}
+                          >
+                            <FileText className="h-3.5 w-3.5 text-sky-400" />
+                            <span>{sheetMode ? "Sheet View: ON" : "Letter Sheet View"}</span>
+                          </button>
+                          {sheetMode && (
+                            <button
+                              type="button"
+                              data-scoop-ink-saver="true"
+                              onClick={() => setInkSaverPreview((v) => !v)}
+                              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${
+                                inkSaverPreview
+                                  ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-100"
+                                  : "border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400/50"
+                              }`}
+                            >
+                              <Printer className="h-3.5 w-3.5 text-emerald-400" />
+                              <span>{inkSaverPreview ? "White Paper: ON" : "White Paper Ink-Saver"}</span>
+                            </button>
+                          )}
+                        </>
                       )}
                       <button
                         type="button"
@@ -1672,9 +1942,126 @@ export function ScoopFactoryApp({
                       </button>
                     </div>
                   </div>
-                  {previewIssue && (
-                    <IssuePreviewCanvas
+
+                  {/* Section Scope Navigation Strip for long magazines */}
+                  {previewIssue &&
+                    previewViewMode === "proof" &&
+                    (orderedSections.length > 0 || (previewIssue.story_count ?? previewIssue.stories.length) > 8) && (
+                      <div
+                        data-scoop-section-scope-strip="true"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/75 px-3 py-2 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectSectionScope("all")}
+                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                              activeSectionScope === "all"
+                                ? "bg-amber-400 text-slate-950"
+                                : "border border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
+                            }`}
+                          >
+                            All ({previewIssue.story_count ?? previewIssue.stories.length})
+                          </button>
+                          {flatplanSummary.sections.map((sec) => {
+                            const scopeVal: "unassigned" | number = sec.id === null ? "unassigned" : sec.id;
+                            const isActive = activeSectionScope === scopeVal;
+                            return (
+                              <button
+                                key={sec.id ?? "unassigned"}
+                                type="button"
+                                onClick={() => handleSelectSectionScope(scopeVal)}
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                                  isActive
+                                    ? "bg-amber-500/25 text-amber-100 border border-amber-400/60"
+                                    : "border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600"
+                                }`}
+                              >
+                                <span
+                                  className="h-2 w-2 rounded-full"
+                                  style={{ backgroundColor: sec.accentColor }}
+                                />
+                                <span>{sec.title}</span>
+                                <span className="text-[10px] text-slate-400">
+                                  pp.{sec.startPage}–{sec.endPage}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {orderedSections.length > 0 && (
+                            <>
+                              <button
+                                type="button"
+                                title="Previous Section"
+                                onClick={() => {
+                                  const scopes: Array<"unassigned" | number> = flatplanSummary.sections.map((s) =>
+                                    s.id === null ? "unassigned" : s.id
+                                  );
+                                  if (scopes.length === 0) return;
+                                  const idx = activeSectionScope === "all" ? 0 : scopes.indexOf(activeSectionScope);
+                                  handleSelectSectionScope(scopes[Math.max(0, idx - 1)]);
+                                }}
+                                className="rounded-lg border border-slate-700 bg-slate-950 p-1 text-slate-300 hover:border-amber-400/50"
+                              >
+                                <ChevronLeft className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Next Section"
+                                onClick={() => {
+                                  const scopes: Array<"unassigned" | number> = flatplanSummary.sections.map((s) =>
+                                    s.id === null ? "unassigned" : s.id
+                                  );
+                                  if (scopes.length === 0) return;
+                                  const idx = activeSectionScope === "all" ? -1 : scopes.indexOf(activeSectionScope);
+                                  handleSelectSectionScope(scopes[Math.min(scopes.length - 1, idx + 1)]);
+                                }}
+                                className="rounded-lg border border-slate-700 bg-slate-950 p-1 text-slate-300 hover:border-amber-400/50"
+                              >
+                                <ChevronRight className="h-3.5 w-3.5" />
+                              </button>
+                            </>
+                          )}
+                          {!IS_STANDALONE && activeSectionScope !== "all" && (
+                            <a
+                              href={`/api/factories/scoop/issues/${previewIssue.id}/export/html?section_id=${activeSectionScope}&embed_images=false`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-500/25"
+                            >
+                              <Printer className="h-3 w-3" />
+                              <span>Print Section</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                  {previewIssue && previewViewMode === "flatplan" && (
+                    <ScoopFlatplanView
                       issue={previewIssue}
+                      onOpenSectionProof={(scope) => {
+                        handleSelectSectionScope(scope);
+                        setPreviewViewMode("proof");
+                      }}
+                      onSelectStoryInProof={(storyId, sectionId) => {
+                        handleSelectSectionScope(sectionId === null ? "unassigned" : sectionId);
+                        setSelectedStoryId(storyId);
+                        setDeskTab("stories");
+                        setPreviewViewMode("proof");
+                      }}
+                      onCreateSection={handleCreateSection}
+                      onMoveSection={handleMoveSection}
+                      onDeleteSection={handleDeleteSection}
+                      onToggleSectionRecto={handleToggleSectionRecto}
+                    />
+                  )}
+
+                  {scopedPreviewIssue && previewViewMode === "proof" && (
+                    <IssuePreviewCanvas
+                      issue={scopedPreviewIssue}
                       selectedStoryId={activeStory?.id}
                       sheetMode={sheetMode}
                       inkSaverPreview={sheetMode && inkSaverPreview}

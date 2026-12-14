@@ -33,14 +33,18 @@ class IssueUpdateRequest(BaseModel):
 
 
 class ImportInkwellRequest(BaseModel):
-    submission_ids: list[int] = Field(..., min_length=1, max_length=30)
+    submission_ids: list[int] = Field(..., min_length=1, max_length=200)
     slot: str = Field(default="feature", max_length=24)
     kicker: str = Field(default="", max_length=80)
     clean_headers: bool = True
+    section_id: Optional[int] = None
 
 
 class StoryCreateRequest(BaseModel):
     slot: str = Field(default="feature", max_length=24)
+    section_id: Optional[int] = None
+    editorial_status: str = Field(default="draft", max_length=24)
+    target_pages: int = Field(default=0, ge=0, le=200)
     kicker: str = Field(default="FEATURE", max_length=80)
     headline: str = Field(..., min_length=1, max_length=240)
     subhead: str = Field(default="", max_length=320)
@@ -85,6 +89,32 @@ class StoryUpdateRequest(BaseModel):
     col_span: Optional[int] = Field(default=None, ge=1, le=2)
     box_height: Optional[int] = Field(default=None, ge=0, le=1400)
     page_break_before: Optional[bool] = None
+    section_id: Optional[int] = None
+    clear_section: Optional[bool] = None
+    editorial_status: Optional[str] = Field(default=None, max_length=24)
+    target_pages: Optional[int] = Field(default=None, ge=0, le=200)
+
+
+class SectionCreateRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=180)
+    kicker: str = Field(default="SECTION", max_length=80)
+    subtitle: str = Field(default="", max_length=320)
+    accent_color: str = Field(default="", max_length=24)
+    target_pages: int = Field(default=0, ge=0, le=500)
+    start_on_recto: bool = False
+
+
+class SectionUpdateRequest(BaseModel):
+    title: Optional[str] = Field(default=None, max_length=180)
+    kicker: Optional[str] = Field(default=None, max_length=80)
+    subtitle: Optional[str] = Field(default=None, max_length=320)
+    accent_color: Optional[str] = Field(default=None, max_length=24)
+    target_pages: Optional[int] = Field(default=None, ge=0, le=500)
+    start_on_recto: Optional[bool] = None
+
+
+class ReorderSectionsRequest(BaseModel):
+    section_ids: list[int] = Field(..., min_length=1)
 
 
 class AiDraftStoryRequest(BaseModel):

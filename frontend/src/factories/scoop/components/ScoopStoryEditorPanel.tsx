@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowRightLeft,
@@ -16,12 +16,13 @@ import {
   Plus,
   Quote,
   RotateCcw,
+  Search,
   Sparkles,
   Trash2,
   Wand2,
 } from "lucide-react";
 import { IS_STANDALONE } from "../../../core/api";
-import type { ScoopIssue, ScoopStory } from "../../../core/types";
+import type { ScoopEditorialStatus, ScoopIssue, ScoopStory } from "../../../core/types";
 import type { RichFormatKind } from "../utils/richText";
 
 export interface StoryUndoEntry {
@@ -110,7 +111,43 @@ export function ScoopStoryEditorPanel({
   onUndoStoryAi: () => void;
 }) {
   const [lineupDragId, setLineupDragId] = useState<number | null>(null);
+  const [lineupSectionFilter, setLineupSectionFilter] = useState<string>("all");
+  const [lineupSearch, setLineupSearch] = useState("");
   const imgInputRef = useRef<HTMLInputElement | null>(null);
+
+  const sectionsOrdered = useMemo(
+    () => [...(activeIssue.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id),
+    [activeIssue.sections]
+  );
+  const sectionTitleMap = useMemo(
+    () => new Map(sectionsOrdered.map((s) => [s.id, s.title])),
+    [sectionsOrdered]
+  );
+
+  const visibleLineupStories = useMemo(() => {
+    const q = lineupSearch.trim().toLowerCase();
+    return activeIssue.stories.filter((st) => {
+      if (lineupSectionFilter === "unassigned") {
+        if (st.section_id && sectionTitleMap.has(st.section_id)) return false;
+      } else if (lineupSectionFilter !== "all") {
+        if (st.section_id !== Number(lineupSectionFilter)) return false;
+      }
+      if (q) {
+        return (
+          st.headline.toLowerCase().includes(q) ||
+          (st.byline || "").toLowerCase().includes(q) ||
+          (st.kicker || "").toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [activeIssue.stories, lineupSectionFilter, lineupSearch, sectionTitleMap]);
+
+  const showLineupControls = sectionsOrdered.length > 0 || activeIssue.stories.length > 6;
+  const globalOrderIdx = useMemo(
+    () => new Map(activeIssue.stories.map((s, i) => [s.id, i])),
+    [activeIssue.stories]
+  );
 
   return (
     <>
@@ -132,8 +169,42 @@ export function ScoopStoryEditorPanel({
             </button>
           </div>
         </div>
-        {activeIssue.stories.map((st, idx) => {
+        {showLineupControls && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {sectionsOrdered.length > 0 && (
+              <select
+                aria-label="Filter story lineup by section"
+                value={lineupSectionFilter}
+                onChange={(e) => setLineupSectionFilter(e.target.value)}
+                className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200"
+              >
+                <option value="all">All Sections ({activeIssue.stories.length})</option>
+                <option value="unassigned">Front Matter</option>
+                {sectionsOrdered.map((sec) => (
+                  <option key={sec.id} value={String(sec.id)}>
+                    {sec.title}
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="relative min-w-[140px] flex-1">
+              <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500" />
+              <input
+                type="text"
+                value={lineupSearch}
+                onChange={(e) => setLineupSearch(e.target.value)}
+                placeholder="Filter lineup..."
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 pl-6 pr-2 py-1 text-[11px] text-white placeholder:text-slate-500"
+              />
+            </div>
+          </div>
+        )}
+        <div className={activeIssue.stories.length > 6 ? "space-y-2 max-h-72 overflow-y-auto pr-1" : "space-y-2"}>
+        {visibleLineupStories.map((st) => {
+          const idx = globalOrderIdx.get(st.id) ?? 0;
           const selected = activeStory?.id === st.id;
+          const secTitle = st.section_id ? sectionTitleMap.get(st.section_id) : undefined;
+          const edStatus = st.editorial_status || "draft";
           return (
             <div
               key={st.id}
@@ -169,6 +240,20 @@ export function ScoopStoryEditorPanel({
                 <div className="truncate text-xs font-bold text-white">{st.headline}</div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
                   <span className="uppercase text-amber-300">{st.slot}</span>
+                  {secTitle && (
+                    <span className="rounded bg-slate-800 px-1 text-slate-200">{secTitle}</span>
+                  )}
+                  <span
+                    className={`rounded px-1 uppercase ${
+                      edStatus === "ready"
+                        ? "bg-emerald-500/20 text-emerald-200"
+                        : edStatus === "review"
+                        ? "bg-amber-500/20 text-amber-200"
+                        : "bg-slate-800/80 text-slate-400"
+                    }`}
+                  >
+                    {edStatus}
+                  </span>
                   {st.image_url && (
                     <span className="rounded bg-sky-500/20 px-1 text-sky-200">IMG</span>
                   )}
@@ -206,6 +291,7 @@ export function ScoopStoryEditorPanel({
             </div>
           );
         })}
+        </div>
       </div>
 
       {/* Selected Story Editor */}
@@ -272,6 +358,58 @@ export function ScoopStoryEditorPanel({
               placeholder="Dateline"
               className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
             />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            <select
+              aria-label="Story Section"
+              value={storyDraft.section_id ?? ""}
+              onChange={(e) =>
+                setStoryDraft({
+                  ...storyDraft,
+                  section_id: e.target.value ? Number(e.target.value) : null,
+                })
+              }
+              className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+            >
+              <option value="">Front Matter</option>
+              {sectionsOrdered.map((sec) => (
+                <option key={sec.id} value={sec.id}>
+                  {sec.title}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Editorial Status"
+              value={storyDraft.editorial_status || "draft"}
+              onChange={(e) =>
+                setStoryDraft({
+                  ...storyDraft,
+                  editorial_status: e.target.value as ScoopEditorialStatus,
+                })
+              }
+              className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+            >
+              <option value="draft">Status: Draft</option>
+              <option value="review">Status: Review</option>
+              <option value="ready">Status: Ready</option>
+            </select>
+            <label className="flex items-center justify-between gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-300">
+              <span>Target pp</span>
+              <input
+                type="number"
+                min={0}
+                max={200}
+                value={storyDraft.target_pages || 0}
+                onChange={(e) =>
+                  setStoryDraft({
+                    ...storyDraft,
+                    target_pages: Math.max(0, Math.min(200, Number(e.target.value) || 0)),
+                  })
+                }
+                className="w-12 bg-transparent text-right font-mono text-white focus:outline-none"
+              />
+            </label>
           </div>
 
           <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-slate-300">
@@ -363,9 +501,15 @@ export function ScoopStoryEditorPanel({
               <textarea
                 ref={bodyTextareaRef}
                 rows={6}
-                value={storyDraft.body}
+                readOnly={storyDraft.body_loaded === false}
+                value={storyDraft.body_loaded === false ? "" : storyDraft.body}
+                placeholder={
+                  storyDraft.body_loaded === false
+                    ? "Loading full story text..."
+                    : "Write or format story paragraphs..."
+                }
                 onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
-                className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 disabled:opacity-60"
               />
             </>
           )}

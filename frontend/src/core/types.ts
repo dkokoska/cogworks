@@ -4904,9 +4904,75 @@ export interface ScoopSidebarWidget {
   items: string[];
 }
 
+export type ScoopEditorialStatus = "draft" | "review" | "ready";
+
+export interface ScoopSection {
+  id: number;
+  issue_id: number;
+  title: string;
+  kicker: string;
+  subtitle: string;
+  position: number;
+  accent_color: string;
+  target_pages: number;
+  start_on_recto: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface ScoopOutlineStory {
+  id: number;
+  section_id: number | null;
+  slot: string;
+  position: number;
+  kicker: string;
+  headline: string;
+  byline: string;
+  editorial_status: ScoopEditorialStatus;
+  word_count: number;
+  target_pages: number;
+  est_pages: number;
+  start_page: number;
+  end_page: number;
+  has_image: boolean;
+  page_break_before: boolean;
+}
+
+export interface ScoopOutlineSection {
+  id: number | null;
+  title: string;
+  kicker: string;
+  subtitle: string;
+  position: number;
+  accent_color: string;
+  target_pages: number;
+  start_on_recto: boolean;
+  inserted_blank_verso: boolean;
+  start_page: number;
+  end_page: number;
+  est_pages: number;
+  word_count: number;
+  story_count: number;
+  status_counts: Record<ScoopEditorialStatus, number>;
+  stories: ScoopOutlineStory[];
+}
+
+export interface ScoopIssueOutline {
+  issue_id: number;
+  est_pages: number;
+  padded_pages: number;
+  spine_mm_60lb_cream: number;
+  spine_mm_50lb_white: number;
+  section_count: number;
+  story_count: number;
+  status_counts: Record<ScoopEditorialStatus, number>;
+  sections: ScoopOutlineSection[];
+}
+
 export interface ScoopStory {
   id: number;
   issue_id: number;
+  section_id?: number | null;
   source_kind: "inkwell" | "external";
   inkwell_submission_id: number | null;
   slot: "lead" | "feature" | "column" | "brief" | "photo" | "section";
@@ -4918,6 +4984,10 @@ export interface ScoopStory {
   dateline: string;
   pull_quote: string;
   body: string;
+  body_loaded?: boolean;
+  excerpt?: string;
+  editorial_status?: ScoopEditorialStatus;
+  target_pages?: number;
   image_url: string;
   image_layout: "banner" | "float_left" | "float_right" | "bottom";
   image_caption: string;
@@ -4959,6 +5029,10 @@ export interface ScoopIssue {
   colophon?: string;
   sidebar_widgets: ScoopSidebarWidget[];
   media_assets?: ScoopMediaAsset[];
+  sections?: ScoopSection[];
+  section_count?: number;
+  est_pages?: number;
+  outline?: ScoopIssueOutline;
   is_builtin: boolean;
   story_count: number;
   total_words: number;

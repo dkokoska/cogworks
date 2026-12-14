@@ -21,6 +21,8 @@ ALLOWED_PRINT_PAPERS = {"letter", "a4", "letter_landscape"}
 ALLOWED_PRINT_INKS = {"white", "tinted", "bw"}
 ALLOWED_PRINT_MARGINS = {"narrow", "standard", "wide"}
 ALLOWED_PRINT_FLOWS = {"continuous", "story_per_page"}
+ALLOWED_EDITORIAL_STATUSES = {"draft", "review", "ready"}
+ALLOWED_SPLIT_MODES = {"auto", "single", "h1", "h2"}
 
 
 def _count_words(text: str) -> int:

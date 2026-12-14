@@ -3058,6 +3058,61 @@ export const offlineStore = {
     }
     throw new Error("Story not found.");
   },
+  getScoopStoryOffline(storyId: number): import("../core/types").ScoopStory {
+    const issues = this.listScoopIssuesOffline().issues;
+    for (const iss of issues) {
+      const found = iss.stories.find((s) => s.id === storyId);
+      if (found) return found;
+    }
+    throw new Error("Story not found.");
+  },
+  createScoopSectionOffline(
+    issueId: number,
+    payload: { title: string; kicker?: string; subtitle?: string; accent_color?: string; target_pages?: number; start_on_recto?: boolean }
+  ): { issue: import("../core/types").ScoopIssue; section: import("../core/types").ScoopSection } {
+    const issues = this.listScoopIssuesOffline().issues;
+    const idx = issues.findIndex((i) => i.id === issueId);
+    if (idx < 0) throw new Error("Issue not found.");
+    const existing = issues[idx].sections || [];
+    const now = new Date().toISOString();
+    const sec: import("../core/types").ScoopSection = {
+      id: Date.now(),
+      issue_id: issueId,
+      title: payload.title,
+      kicker: payload.kicker || "SECTION",
+      subtitle: payload.subtitle || "",
+      position: existing.length,
+      accent_color: payload.accent_color || "",
+      target_pages: payload.target_pages || 0,
+      start_on_recto: Boolean(payload.start_on_recto),
+      created_at: now,
+      updated_at: now,
+    };
+    issues[idx].sections = [...existing, sec];
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+    return { issue: issues[idx], section: sec };
+  },
+  deleteScoopSectionOffline(sectionId: number): import("../core/types").ScoopIssue {
+    const issues = this.listScoopIssuesOffline().issues;
+    for (const iss of issues) {
+      if ((iss.sections || []).some((s) => s.id === sectionId)) {
+        iss.sections = (iss.sections || []).filter((s) => s.id !== sectionId);
+        iss.stories = iss.stories.map((st) => (st.section_id === sectionId ? { ...st, section_id: null } : st));
+        window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+        return iss;
+      }
+    }
+    throw new Error("Section not found.");
+  },
+  reorderScoopSectionsOffline(issueId: number, sectionIds: number[]): import("../core/types").ScoopIssue {
+    const issues = this.listScoopIssuesOffline().issues;
+    const idx = issues.findIndex((i) => i.id === issueId);
+    if (idx < 0) throw new Error("Issue not found.");
+    const byId = new Map((issues[idx].sections || []).map((s) => [s.id, s]));
+    issues[idx].sections = sectionIds.map((id, pos) => ({ ...byId.get(id)!, position: pos })).filter(Boolean);
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+    return issues[idx];
+  },
   reorderScoopStoriesOffline(issueId: number, storyIds: number[]): import("../core/types").ScoopIssue {
     const issues = this.listScoopIssuesOffline().issues;
     const idx = issues.findIndex((i) => i.id === issueId);

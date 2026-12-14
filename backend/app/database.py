@@ -129,3 +129,9 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN image_position TEXT NOT NULL DEFAULT 'center'")
             if "image_height" not in scoop_story_cols:
                 conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN image_height INTEGER NOT NULL DEFAULT 0")
+            if "section_id" not in scoop_story_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN section_id INTEGER")
+            if "editorial_status" not in scoop_story_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN editorial_status TEXT NOT NULL DEFAULT 'draft'")
+            if "target_pages" not in scoop_story_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN target_pages INTEGER NOT NULL DEFAULT 0")

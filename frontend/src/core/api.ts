@@ -2192,9 +2192,9 @@ export const cogworksApi = {
   },
 
   // ── Scoop Publishing Studio ──
-  async listScoopIssues(): Promise<import("./types").ScoopIssuesResponse> {
+  async listScoopIssues(summary = false): Promise<import("./types").ScoopIssuesResponse> {
     if (IS_STANDALONE) return offlineStore.listScoopIssuesOffline();
-    return apiJson("/api/factories/scoop/issues");
+    return apiJson(summary ? "/api/factories/scoop/issues?summary=true" : "/api/factories/scoop/issues");
   },
   async createScoopIssue(payload: {
     masthead?: string;
@@ -2209,9 +2209,67 @@ export const cogworksApi = {
     if (IS_STANDALONE) return offlineStore.createScoopIssueOffline(payload);
     return apiJson("/api/factories/scoop/issues", { method: "POST", body: JSON.stringify(payload) });
   },
-  async getScoopIssue(issueId: number): Promise<import("./types").ScoopIssue> {
+  async getScoopIssue(
+    issueId: number,
+    opts?: { summaryBodies?: boolean; hydrateSectionId?: number | "unassigned" | null }
+  ): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) return offlineStore.getScoopIssueOffline(issueId);
-    return apiJson(`/api/factories/scoop/issues/${issueId}`);
+    const qs = new URLSearchParams();
+    if (opts?.summaryBodies) qs.set("summary_bodies", "true");
+    if (opts?.hydrateSectionId !== undefined && opts?.hydrateSectionId !== null) {
+      qs.set("hydrate_section_id", String(opts.hydrateSectionId));
+    }
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiJson(`/api/factories/scoop/issues/${issueId}${suffix}`);
+  },
+  async getScoopStory(storyId: number): Promise<import("./types").ScoopStory> {
+    if (IS_STANDALONE) return offlineStore.getScoopStoryOffline(storyId);
+    return apiJson(`/api/factories/scoop/stories/${storyId}`);
+  },
+  async createScoopSection(
+    issueId: number,
+    payload: {
+      title: string;
+      kicker?: string;
+      subtitle?: string;
+      accent_color?: string;
+      target_pages?: number;
+      start_on_recto?: boolean;
+    }
+  ): Promise<{ issue: import("./types").ScoopIssue; section: import("./types").ScoopSection }> {
+    if (IS_STANDALONE) return offlineStore.createScoopSectionOffline(issueId, payload);
+    return apiJson(`/api/factories/scoop/issues/${issueId}/sections`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async updateScoopSection(
+    sectionId: number,
+    payload: {
+      title?: string;
+      kicker?: string;
+      subtitle?: string;
+      accent_color?: string;
+      target_pages?: number;
+      start_on_recto?: boolean;
+    }
+  ): Promise<{ issue: import("./types").ScoopIssue; section: import("./types").ScoopSection }> {
+    if (IS_STANDALONE) throw new Error("Section editing requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/sections/${sectionId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+  async deleteScoopSection(sectionId: number): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.deleteScoopSectionOffline(sectionId);
+    return apiJson(`/api/factories/scoop/sections/${sectionId}`, { method: "DELETE" });
+  },
+  async reorderScoopSections(issueId: number, sectionIds: number[]): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.reorderScoopSectionsOffline(issueId, sectionIds);
+    return apiJson(`/api/factories/scoop/issues/${issueId}/sections/reorder`, {
+      method: "POST",
+      body: JSON.stringify({ section_ids: sectionIds }),
+    });
   },
   async updateScoopIssue(
     issueId: number,
@@ -2307,7 +2365,7 @@ export const cogworksApi = {
   },
   async importScoopFromInkwell(
     issueId: number,
-    payload: { submission_ids: number[]; slot?: string; kicker?: string; clean_headers?: boolean }
+    payload: { submission_ids: number[]; slot?: string; kicker?: string; clean_headers?: boolean; section_id?: number | null }
   ): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) throw new Error("Inkwell SQLite import requires the local CogWorks server.");
     return apiJson(`/api/factories/scoop/issues/${issueId}/stories/from-inkwell`, {
@@ -2315,10 +2373,55 @@ export const cogworksApi = {
       body: JSON.stringify(payload),
     });
   },
+  async importScoopBulkDocuments(
+    issueId: number,
+    files: File[],
+    opts?: {
+      splitMode?: "auto" | "single" | "h1" | "h2";
+      createSectionsFromFiles?: boolean;
+      sectionId?: number | null;
+      byline?: string;
+      cleanHeaders?: boolean;
+    }
+  ): Promise<{ issue: import("./types").ScoopIssue; imported_stories: number; created_sections: number; skipped_files: string[] }> {
+    if (IS_STANDALONE) throw new Error("Bulk document import requires the local CogWorks server.");
+    const fd = new FormData();
+    files.forEach((f) => fd.append("files", f));
+    fd.append("split_mode", opts?.splitMode ?? "auto");
+    fd.append("create_sections_from_files", opts?.createSectionsFromFiles ? "true" : "false");
+    if (opts?.sectionId !== undefined && opts?.sectionId !== null) {
+      fd.append("section_id", String(opts.sectionId));
+    }
+    fd.append("byline", opts?.byline ?? "Staff Writer");
+    fd.append("clean_headers", opts?.cleanHeaders === false ? "false" : "true");
+    const resp = await fetch(`/api/factories/scoop/issues/${issueId}/documents/import-bulk`, {
+      method: "POST",
+      body: fd,
+    });
+    if (!resp.ok) {
+      let detail = `Bulk import failed (HTTP ${resp.status})`;
+      try {
+        const j = await resp.json();
+        if (j?.detail) detail = String(j.detail);
+      } catch {
+        // ignore
+      }
+      throw new Error(detail);
+    }
+    return (await resp.json()) as {
+      issue: import("./types").ScoopIssue;
+      imported_stories: number;
+      created_sections: number;
+      skipped_files: string[];
+    };
+  },
   async createScoopStory(
     issueId: number,
     payload: {
       slot?: string;
+      section_id?: number | null;
+      editorial_status?: import("./types").ScoopEditorialStatus;
+      target_pages?: number;
       kicker?: string;
       headline: string;
       subhead?: string;
@@ -2382,6 +2485,10 @@ export const cogworksApi = {
       col_span?: number;
       box_height?: number;
       page_break_before?: boolean;
+      section_id?: number | null;
+      clear_section?: boolean;
+      editorial_status?: import("./types").ScoopEditorialStatus;
+      target_pages?: number;
     }
   ): Promise<import("./types").ScoopStory> {
     if (IS_STANDALONE) return offlineStore.updateScoopStoryOffline(storyId, payload);

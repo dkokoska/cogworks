@@ -95,7 +95,7 @@ export function ScoopControlStrip({
           >
             {issues.map((iss) => (
               <option key={iss.id} value={iss.id}>
-                {iss.masthead} — {iss.issue_label} ({iss.stories.length})
+                {iss.masthead} — {iss.issue_label} ({iss.story_count ?? iss.stories.length})
               </option>
             ))}
           </select>
@@ -289,7 +289,11 @@ export function ScoopControlStrip({
             {!IS_STANDALONE && (
               <>
                 <a
-                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/html`}
+                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/html${
+                    (activeIssue.story_count ?? activeIssue.stories.length) > 16 || preflightCheck.estPages > 16
+                      ? "?embed_images=false"
+                      : ""
+                  }`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
@@ -328,7 +332,7 @@ export function ScoopControlStrip({
                 <button
                   type="button"
                   data-scoop-video-briefing="true"
-                  disabled={creatingVideo || activeIssue.stories.length === 0}
+                  disabled={creatingVideo || (activeIssue.story_count ?? activeIssue.stories.length) === 0}
                   onClick={onCreateVideoBriefing}
                   className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-45"
                   title="Generate a narrated Video Briefing slide deck + MP4 in Video Studio"
