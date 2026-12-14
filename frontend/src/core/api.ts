@@ -2204,6 +2204,7 @@ export const cogworksApi = {
     format_style?: "newspaper" | "magazine" | "newsletter";
     paper_theme?: "newsprint" | "cream" | "dark";
     accent_color?: string;
+    font_scale?: "compact" | "standard" | "large";
   }): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) return offlineStore.createScoopIssueOffline(payload);
     return apiJson("/api/factories/scoop/issues", { method: "POST", body: JSON.stringify(payload) });
@@ -2222,11 +2223,17 @@ export const cogworksApi = {
       format_style?: "newspaper" | "magazine" | "newsletter";
       paper_theme?: "newsprint" | "cream" | "dark";
       accent_color?: string;
+      font_scale?: "compact" | "standard" | "large";
       editors_letter?: string;
+      sidebar_widgets?: import("./types").ScoopSidebarWidget[];
     }
   ): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) return offlineStore.updateScoopIssueOffline(issueId, payload);
     return apiJson(`/api/factories/scoop/issues/${issueId}`, { method: "PATCH", body: JSON.stringify(payload) });
+  },
+  async duplicateScoopIssue(issueId: number): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.duplicateScoopIssueOffline(issueId);
+    return apiJson(`/api/factories/scoop/issues/${issueId}/duplicate`, { method: "POST" });
   },
   async deleteScoopIssue(issueId: number): Promise<{ ok: boolean; deleted_id: number }> {
     if (IS_STANDALONE) return offlineStore.deleteScoopIssueOffline(issueId);
@@ -2245,7 +2252,7 @@ export const cogworksApi = {
   },
   async importScoopFromInkwell(
     issueId: number,
-    payload: { submission_ids: number[]; slot?: string; kicker?: string }
+    payload: { submission_ids: number[]; slot?: string; kicker?: string; clean_headers?: boolean }
   ): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) throw new Error("Inkwell SQLite import requires the local CogWorks server.");
     return apiJson(`/api/factories/scoop/issues/${issueId}/stories/from-inkwell`, {
@@ -2272,15 +2279,32 @@ export const cogworksApi = {
       body: JSON.stringify(payload),
     });
   },
-  async uploadScoopTextStory(issueId: number, file: File, byline = "Guest Contributor"): Promise<import("./types").ScoopIssue> {
-    if (IS_STANDALONE) throw new Error("Text file import requires the local CogWorks server.");
+  async uploadScoopTextStory(
+    issueId: number,
+    file: File,
+    byline = "Guest Contributor",
+    cleanHeaders = true
+  ): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Document/Photo import requires the local CogWorks server.");
     const fd = new FormData();
     fd.append("file", file);
-    const resp = await fetch(`/api/factories/scoop/issues/${issueId}/stories/upload-text?byline=${encodeURIComponent(byline)}`, {
-      method: "POST",
-      body: fd,
-    });
-    if (!resp.ok) throw new Error(`Upload failed (HTTP ${resp.status})`);
+    const resp = await fetch(
+      `/api/factories/scoop/issues/${issueId}/stories/upload-text?byline=${encodeURIComponent(byline)}&clean_headers=${cleanHeaders ? "true" : "false"}`,
+      {
+        method: "POST",
+        body: fd,
+      }
+    );
+    if (!resp.ok) {
+      let detail = `Upload failed (HTTP ${resp.status})`;
+      try {
+        const errJson = (await resp.json()) as { detail?: string };
+        if (errJson?.detail) detail = errJson.detail;
+      } catch {
+        // ignore parse errors
+      }
+      throw new Error(detail);
+    }
     return (await resp.json()) as import("./types").ScoopIssue;
   },
   async updateScoopStory(
@@ -2294,7 +2318,9 @@ export const cogworksApi = {
       dateline?: string;
       pull_quote?: string;
       body?: string;
+      image_layout?: "banner" | "float_left" | "float_right";
       image_caption?: string;
+      image_credit?: string;
     }
   ): Promise<import("./types").ScoopStory> {
     if (IS_STANDALONE) return offlineStore.updateScoopStoryOffline(storyId, payload);
@@ -2353,5 +2379,19 @@ export const cogworksApi = {
   async exportScoopMarkdown(issueId: number): Promise<{ filename: string; markdown: string }> {
     if (IS_STANDALONE) return offlineStore.exportScoopMarkdownOffline(issueId);
     return apiJson(`/api/factories/scoop/issues/${issueId}/export/markdown`);
+  },
+  async exportScoopEmailHtml(issueId: number): Promise<{ filename: string; html: string }> {
+    if (IS_STANDALONE) return offlineStore.exportScoopEmailHtmlOffline(issueId);
+    return apiJson(`/api/factories/scoop/issues/${issueId}/export/email-html`);
+  },
+  async createScoopVideoBriefing(
+    issueId: number,
+    payload: { voice?: string; target_slides?: number } = {}
+  ): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) throw new Error("Video Briefing generation requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/video-briefing`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 };

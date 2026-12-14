@@ -99,3 +99,17 @@ def init_db() -> None:
                 "UPDATE deepdive_dossiers SET visualizer_kind = 'riemann' "
                 "WHERE (has_riemann_lab = 1 OR slug = 'riemann-hypothesis') AND visualizer_kind = ''"
             )
+
+        scoop_issue_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(scoop_issues)").fetchall()}
+        if scoop_issue_cols:
+            if "font_scale" not in scoop_issue_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN font_scale TEXT NOT NULL DEFAULT 'standard'")
+            if "sidebar_widgets_json" not in scoop_issue_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN sidebar_widgets_json TEXT NOT NULL DEFAULT '[]'")
+
+        scoop_story_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(scoop_stories)").fetchall()}
+        if scoop_story_cols:
+            if "image_layout" not in scoop_story_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN image_layout TEXT NOT NULL DEFAULT 'banner'")
+            if "image_credit" not in scoop_story_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN image_credit TEXT NOT NULL DEFAULT ''")

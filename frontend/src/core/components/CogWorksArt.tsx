@@ -62,6 +62,32 @@ export function ForgeWingEmblem({ className = "h-5 w-5" }: { className?: string 
 
 export const WieldWingEmblem = ForgeWingEmblem;
 
+export function PressWingEmblem({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cogworks-press-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fb7185" />
+          <stop offset="100%" stopColor="#fbbf24" />
+        </linearGradient>
+      </defs>
+      <rect
+        x="3.5"
+        y="4.5"
+        width="17"
+        height="15"
+        rx="2.5"
+        stroke="url(#cogworks-press-grad)"
+        strokeWidth="1.8"
+        fill="#f43f5e"
+        fillOpacity="0.14"
+      />
+      <path d="M7 8.5H17M7 12H13M7 15.5H12" stroke="url(#cogworks-press-grad)" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M16.5 11.5L18.5 13.5L15 17H13.5V15.5L16.5 11.5Z" fill="#fda4af" />
+    </svg>
+  );
+}
+
 export function MissionsWingEmblem({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">

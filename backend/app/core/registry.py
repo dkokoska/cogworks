@@ -472,8 +472,8 @@ from app.factories.systems.router import (
 SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
-    "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.18.0",
+    "tagline": "Forge (Tools & Craft), Press (Writing & Publishing), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
+    "version": "2.19.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -668,7 +668,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#8b5cf6",
         icon="pen",
-        wing="forge",
+        wing="press",
         status="active",
         tags=["6-Trait Rubric", "AI Usage Odds", "Dual-Judge", "Batch & Exports", "Cohort Insights"],
         highlights=[
@@ -2037,7 +2037,7 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#f59e0b",
         icon="newspaper",
-        wing="forge",
+        wing="press",
         status="active",
         tags=["Broadsheet", "Magazine", "Newsletter", "Inkwell Bridge", "Print & HTML"],
         highlights=[

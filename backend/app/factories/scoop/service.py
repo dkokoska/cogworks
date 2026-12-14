@@ -25,7 +25,10 @@ from app.factories.scoop.models import ScoopIssue, ScoopStory
 IMAGE_MODEL = "gemini-nano-banana-2.1"
 ALLOWED_FORMATS = {"newspaper", "magazine", "newsletter"}
 ALLOWED_THEMES = {"newsprint", "cream", "dark"}
+ALLOWED_FONT_SCALES = {"compact", "standard", "large"}
 ALLOWED_SLOTS = {"lead", "feature", "column", "brief"}
+ALLOWED_IMAGE_LAYOUTS = {"banner", "float_left", "float_right"}
+ALLOWED_WIDGET_KINDS = {"facts", "quote", "announcement"}
 
 _STARTER_STORY_1_BODY = (
     "Every essay in a writer's notebook holds the raw energy of an idea tested against evidence. "
@@ -42,6 +45,129 @@ _STARTER_STORY_2_BODY = (
 
 def _count_words(text: str) -> int:
     return len(re.findall(r"\S+", text or ""))
+
+
+_PLACEHOLDER_BYLINE_RE = re.compile(r"^(?:n/?a|none|unknown|null|untitled|anonymous|-+)$", re.IGNORECASE)
+_HEADER_LINE_RE = re.compile(
+    r"^(?:"
+    r"(?:name|student(?:\s*name)?|author|teacher|instructor|professor|class|course|subject|period|block|date|due\s*date|assignment)\s*:"
+    r"|(?:period|per\.?|block)\s+[a-z0-9-]+"
+    r"|(?:mrs\.|mr\.|ms\.|dr\.)\s+[a-z][a-z'’.-]*(?:\s+[a-z][a-z'’.-]*)?"
+    r"|(?:english(?:\s+comp(?:osition)?)?|ela|ap\s+(?:lang|lit)|language\s+arts|composition)\b.*"
+    r"|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}"
+    r"|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}(?:,\s*\d{2,4})?"
+    r")$",
+    re.IGNORECASE,
+)
+
+
+def normalize_byline(raw: str) -> str:
+    """Normalize blank or placeholder author names (e.g. N/A) into Staff Writer."""
+    cleaned = re.sub(r"\s+", " ", (raw or "").strip())
+    if not cleaned or _PLACEHOLDER_BYLINE_RE.match(cleaned):
+        return "Staff Writer"
+    return cleaned[:160]
+
+
+def clean_classroom_header(text: str, student_name: str = "", title: str = "") -> str:
+    """Strip raw student/OCR classroom header boilerplate while protecting real essay prose."""
+    original = (text or "").strip()
+    if not original:
+        return ""
+
+    norm_student = re.sub(r"[^a-z0-9]+", " ", (student_name or "").lower()).strip()
+    norm_title = re.sub(r"[^a-z0-9]+", " ", (title or "").lower()).strip()
+
+    lines = original.splitlines()
+    start_idx = 0
+    checked_non_empty = 0
+    while start_idx < len(lines) and checked_non_empty < 6:
+        line = lines[start_idx].strip()
+        if not line:
+            start_idx += 1
+            continue
+        norm_line = re.sub(r"[^a-z0-9]+", " ", line.lower()).strip()
+        is_meta = False
+        if len(line) <= 90 and _HEADER_LINE_RE.match(line):
+            is_meta = True
+        elif norm_student and norm_student not in {"staff writer", "n a"} and norm_line == norm_student:
+            is_meta = True
+        elif norm_title and len(norm_title) >= 4 and norm_line == norm_title:
+            is_meta = True
+        elif len(line) <= 72 and re.search(r"\b(?:period|per\.?)\s*\d+\b", line, re.IGNORECASE):
+            is_meta = True
+        elif len(line) <= 72 and re.match(r"^(?:name|student)\s*:\s*", line, re.IGNORECASE):
+            is_meta = True
+        if not is_meta:
+            break
+        checked_non_empty += 1
+        start_idx += 1
+
+    candidate = "\n".join(lines[start_idx:]).strip() if start_idx > 0 else original
+
+    # Handle flattened single-line headers pasted at the start of paragraph 1
+    inline_patterns = [
+        r"^(?:name|student(?:\s*name)?)\s*:\s*[^\n]{1,60}?\b(?:period|per\.?|block)\s*[a-z0-9-]+\b(?:\s*(?:date|teacher)\s*:\s*\S+)?\s*",
+        r"^(?:mrs\.|mr\.|ms\.|dr\.)\s+[a-z][a-z'’.-]*\s+(?:english(?:\s+comp(?:osition)?)?|ela)\b[\s:—-]*",
+    ]
+    if student_name and norm_student not in {"staff writer", "n a"}:
+        esc_name = re.escape(student_name.strip())
+        inline_patterns.insert(
+            0,
+            rf"^(?:name\s*:\s*)?{esc_name}\s+(?:(?:mrs\.|mr\.|ms\.|dr\.)\s+\S+\s+)?(?:(?:english(?:\s+comp(?:osition)?)?|ela)\s+)?(?:(?:period|per\.?|block)\s*[a-z0-9-]+\s*)?",
+        )
+
+    for pat in inline_patterns:
+        updated = re.sub(pat, "", candidate, count=1, flags=re.IGNORECASE).lstrip(" \t:-—")
+        if updated != candidate:
+            candidate = updated
+            break
+
+    if title and len(title.strip()) >= 6:
+        esc_title = re.escape(title.strip())
+        candidate_no_title = re.sub(rf"^{esc_title}\s*[:—-]?\s+", "", candidate, count=1, flags=re.IGNORECASE).strip()
+        if candidate_no_title and len(candidate_no_title) >= 40:
+            candidate = candidate_no_title
+
+    if not candidate or len(candidate) < 40 or (len(original) - len(candidate)) > len(original) * 0.4:
+        return original
+    return candidate
+
+
+def sanitize_sidebar_widgets(raw: Any) -> list[dict[str, Any]]:
+    """Validate and normalize up to 6 sidebar widgets for an edition."""
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, Any]] = []
+    for item in raw[:6]:
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("kind") or "facts").strip().lower()
+        if kind not in ALLOWED_WIDGET_KINDS:
+            kind = "facts"
+        title = str(item.get("title") or "").strip()[:100]
+        raw_items = item.get("items") or []
+        if isinstance(raw_items, str):
+            raw_items = [ln for ln in raw_items.splitlines()]
+        items = [str(x).strip()[:240] for x in raw_items if str(x).strip()][:8]
+        if not title and not items:
+            continue
+        out.append(
+            {
+                "id": str(item.get("id") or uuid.uuid4().hex[:8])[:32],
+                "kind": kind,
+                "title": title or ("Fast Facts" if kind == "facts" else "Quote of the Issue" if kind == "quote" else "Announcements"),
+                "items": items,
+            }
+        )
+    return out
+
+
+def parse_sidebar_widgets(raw_json: str) -> list[dict[str, Any]]:
+    try:
+        return sanitize_sidebar_widgets(json.loads(raw_json or "[]"))
+    except Exception:
+        return []
 
 
 def _sanitize_error(err: Any, api_key: str = "") -> str:
@@ -125,6 +251,7 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
     """Serialize a ScoopStory ORM row for API responses."""
     filename = Path(row.image_rel_path).name if row.image_rel_path else ""
     has_file = bool(row.image_rel_path and resolve_media_file(row.image_rel_path))
+    layout = row.image_layout if row.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
     return {
         "id": row.id,
         "issue_id": row.issue_id,
@@ -140,7 +267,9 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
         "pull_quote": row.pull_quote,
         "body": row.body,
         "image_url": f"/api/factories/scoop/media/{filename}" if has_file else "",
+        "image_layout": layout,
         "image_caption": row.image_caption,
+        "image_credit": row.image_credit or "",
         "word_count": row.word_count or _count_words(row.body),
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
@@ -151,6 +280,7 @@ def serialize_issue(row: ScoopIssue, include_stories: bool = True) -> dict[str, 
     """Serialize a ScoopIssue edition with optional ordered stories."""
     ordered_stories = sorted(row.stories or [], key=lambda s: (s.position, s.id))
     total_words = sum((s.word_count or _count_words(s.body)) for s in ordered_stories)
+    font_scale = row.font_scale if row.font_scale in ALLOWED_FONT_SCALES else "standard"
     payload: dict[str, Any] = {
         "id": row.id,
         "masthead": row.masthead,
@@ -160,7 +290,9 @@ def serialize_issue(row: ScoopIssue, include_stories: bool = True) -> dict[str, 
         "format_style": row.format_style,
         "paper_theme": row.paper_theme,
         "accent_color": row.accent_color,
+        "font_scale": font_scale,
         "editors_letter": row.editors_letter,
+        "sidebar_widgets": parse_sidebar_widgets(row.sidebar_widgets_json),
         "is_builtin": row.is_builtin,
         "story_count": len(ordered_stories),
         "total_words": total_words,
@@ -277,7 +409,7 @@ def list_inkwell_candidates(
             {
                 "id": s.id,
                 "title": s.title or "Untitled Essay",
-                "student_name": (s.student_name or "").strip() or "Staff Writer",
+                "student_name": normalize_byline(s.student_name or ""),
                 "class_period": s.class_period or "",
                 "assignment_id": s.assignment_id,
                 "assignment_name": s.assignment_name or "",
@@ -300,8 +432,9 @@ def import_inkwell_submissions(
     submission_ids: list[int],
     slot: str = "feature",
     kicker: str = "",
+    clean_headers: bool = True,
 ) -> list[ScoopStory]:
-    """Import selected Inkwell essays into a Scoop issue using full student_name bylines."""
+    """Import selected Inkwell essays into a Scoop issue using normalized bylines and optional header cleanup."""
     clean_slot = slot if slot in ALLOWED_SLOTS else "feature"
     existing_count = len(issue.stories or [])
     next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
@@ -312,8 +445,15 @@ def import_inkwell_submissions(
         if not sub or not (sub.essay_text or "").strip():
             continue
         assigned_slot = "lead" if (existing_count == 0 and idx == 0) else clean_slot
-        byline = (sub.student_name or "").strip() or "Staff Writer"
+        byline = normalize_byline(sub.student_name or "")
         dateline = (sub.class_period or sub.assignment_name or sub.grade_level or "").strip()[:120]
+        headline = (sub.title or "Untitled Essay").strip()[:240]
+        raw_body = (sub.essay_text or "").strip()
+        cleaned_body = (
+            clean_classroom_header(raw_body, student_name=sub.student_name or "", title=headline)
+            if clean_headers
+            else raw_body
+        )
         story_kicker = (
             kicker.strip()[:80]
             or (sub.assignment_name.strip().upper()[:40] if sub.assignment_name else "ESSAY")
@@ -325,13 +465,13 @@ def import_inkwell_submissions(
             slot=assigned_slot,
             position=next_pos,
             kicker=story_kicker,
-            headline=(sub.title or "Untitled Essay").strip()[:240],
+            headline=headline,
             subhead=(sub.summary or "").strip()[:320],
-            byline=byline[:160],
+            byline=byline,
             dateline=dateline,
-            pull_quote=extract_starter_pull_quote(sub.essay_text),
-            body=sub.essay_text.strip(),
-            word_count=sub.word_count or _count_words(sub.essay_text),
+            pull_quote=extract_starter_pull_quote(cleaned_body),
+            body=cleaned_body,
+            word_count=_count_words(cleaned_body),
         )
         db.add(story)
         imported.append(story)
@@ -343,6 +483,61 @@ def import_inkwell_submissions(
         for s in imported:
             db.refresh(s)
     return imported
+
+
+def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
+    """Clone an edition and all its stories/artwork independently so either copy can be edited or deleted safely."""
+    base_label = (source.issue_label or "Vol. 1").strip()
+    copy_label = base_label if base_label.endswith("(Copy)") else f"{base_label} (Copy)"
+    clone = ScoopIssue(
+        masthead=source.masthead,
+        tagline=source.tagline,
+        issue_label=copy_label[:80],
+        publish_date=source.publish_date,
+        format_style=source.format_style,
+        paper_theme=source.paper_theme,
+        accent_color=source.accent_color,
+        font_scale=source.font_scale if source.font_scale in ALLOWED_FONT_SCALES else "standard",
+        editors_letter=source.editors_letter,
+        sidebar_widgets_json=source.sidebar_widgets_json or "[]",
+        is_builtin=False,
+    )
+    db.add(clone)
+    db.flush()
+
+    ordered = sorted(source.stories or [], key=lambda s: (s.position, s.id))
+    for idx, src_story in enumerate(ordered):
+        cloned_story = ScoopStory(
+            issue_id=clone.id,
+            source_kind=src_story.source_kind,
+            inkwell_submission_id=src_story.inkwell_submission_id,
+            slot=src_story.slot,
+            position=idx,
+            kicker=src_story.kicker,
+            headline=src_story.headline,
+            subhead=src_story.subhead,
+            byline=src_story.byline,
+            dateline=src_story.dateline,
+            pull_quote=src_story.pull_quote,
+            body=src_story.body,
+            image_layout=src_story.image_layout if src_story.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner",
+            image_caption=src_story.image_caption,
+            image_credit=src_story.image_credit or "",
+            word_count=src_story.word_count or _count_words(src_story.body),
+        )
+        db.add(cloned_story)
+        db.flush()
+        if src_story.image_rel_path:
+            img_path = resolve_media_file(src_story.image_rel_path)
+            if img_path and img_path.is_file():
+                try:
+                    cloned_story.image_rel_path = save_story_image_bytes(cloned_story.id, img_path.read_bytes())
+                except Exception:
+                    cloned_story.image_rel_path = ""
+
+    db.commit()
+    db.refresh(clone)
+    return clone
 
 
 def polish_story_with_ai(
@@ -542,7 +737,7 @@ def _render_paragraphs_html(body: str) -> str:
 
 
 def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
-    """Render a Scoop issue into standalone Print/PDF-ready HTML across all 3 formats & paper stocks."""
+    """Render a Scoop issue into standalone Print/PDF-ready HTML across formats, stocks, typography & image layouts."""
     theme_palette = {
         "newsprint": {"bg": "#f4efe4", "card": "#ebe4d5", "ink": "#1c1917", "muted": "#57534e", "rule": "#c5bba4"},
         "cream": {"bg": "#faf7f0", "card": "#f2ede2", "ink": "#1e293b", "muted": "#64748b", "rule": "#dfd8c8"},
@@ -553,18 +748,30 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
     if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
         accent = "#b91c1c"
 
+    font_scale = issue.font_scale if issue.font_scale in ALLOWED_FONT_SCALES else "standard"
+    body_px = {"compact": "13px", "standard": "15px", "large": "17.5px"}[font_scale]
+    line_h = {"compact": "1.5", "standard": "1.62", "large": "1.74"}[font_scale]
+
     ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
     lead = next((s for s in ordered if s.slot == "lead"), ordered[0] if ordered else None)
     others = [s for s in ordered if lead is None or s.id != lead.id]
+    widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
 
-    def img_block(story: ScoopStory) -> str:
+    def img_block(story: ScoopStory) -> tuple[str, str]:
         if not story.image_rel_path:
-            return ""
+            return "", "banner"
         src = _image_to_data_uri(story.image_rel_path) if standalone else f"/api/factories/scoop/media/{Path(story.image_rel_path).name}"
         if not src:
-            return ""
-        cap = f"<figcaption>{html.escape(story.image_caption)}</figcaption>" if story.image_caption else ""
-        return f'<figure class="story-fig"><img src="{src}" alt="{html.escape(story.headline)}" />{cap}</figure>'
+            return "", "banner"
+        layout = story.image_layout if story.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
+        cap_parts: list[str] = []
+        if story.image_caption:
+            cap_parts.append(html.escape(story.image_caption))
+        if story.image_credit:
+            cap_parts.append(f'<span class="img-credit">Credit: {html.escape(story.image_credit)}</span>')
+        cap = f"<figcaption>{' · '.join(cap_parts)}</figcaption>" if cap_parts else ""
+        fig_cls = f"story-fig fig-{layout}"
+        return f'<figure class="{fig_cls}"><img src="{src}" alt="{html.escape(story.headline)}" />{cap}</figure>', layout
 
     def story_html(story: ScoopStory, is_lead: bool = False) -> str:
         kicker = f'<div class="kicker">{html.escape(story.kicker)}</div>' if story.kicker else ""
@@ -572,7 +779,10 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
         dateline = f'<span class="dateline">{html.escape(story.dateline)}</span> — ' if story.dateline else ""
         pq = f'<blockquote class="pull-quote">{html.escape(story.pull_quote)}</blockquote>' if story.pull_quote else ""
         meta = f'<div class="byline">By <strong>{html.escape(story.byline)}</strong> · {story.word_count or _count_words(story.body)} words</div>'
+        fig_markup, fig_layout = img_block(story)
         cls = "story lead-story" if is_lead else f"story slot-{html.escape(story.slot)}"
+        if fig_layout != "banner":
+            cls += " has-float-fig"
         paras_raw = [p.strip() for p in re.split(r"\n\s*\n", story.body or "") if p.strip()]
         if paras_raw:
             first = f"<p>{dateline}{html.escape(paras_raw[0]).replace(chr(10), '<br/>')}</p>"
@@ -580,15 +790,17 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
             body_markup = first + rest
         else:
             body_markup = ""
+        banner_fig = fig_markup if fig_layout == "banner" else ""
+        inline_fig = fig_markup if fig_layout != "banner" else ""
         return f"""
         <article class="{cls}">
           {kicker}
           <h2>{html.escape(story.headline)}</h2>
           {subhead}
           {meta}
-          {img_block(story)}
+          {banner_fig}
           {pq}
-          <div class="story-body">{body_markup}</div>
+          <div class="story-body">{inline_fig}{body_markup}</div>
         </article>
         """
 
@@ -601,21 +813,44 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
         </section>
         """
 
+    widgets_html = ""
+    if widgets:
+        cards: list[str] = []
+        for w in widgets:
+            kind = w["kind"]
+            if kind == "quote":
+                quote_line = w["items"][0] if w["items"] else w["title"]
+                attr = f'<div class="widget-attr">— {html.escape(w["items"][1])}</div>' if len(w["items"]) > 1 else ""
+                cards.append(
+                    f'<aside class="widget-card widget-quote"><div class="kicker">{html.escape(w["title"])}</div>'
+                    f'<blockquote>&ldquo;{html.escape(quote_line)}&rdquo;</blockquote>{attr}</aside>'
+                )
+            else:
+                lis = "".join(f"<li>{html.escape(it)}</li>" for it in w["items"])
+                cards.append(
+                    f'<aside class="widget-card widget-{html.escape(kind)}"><div class="kicker">{html.escape(w["title"])}</div>'
+                    f'<ul>{lis}</ul></aside>'
+                )
+        widgets_html = f'<section class="widgets-grid">{"".join(cards)}</section>'
+
     if issue.format_style == "newsletter":
         toc_items = "".join(f"<li><strong>{html.escape(s.headline)}</strong> — <span>{html.escape(s.byline)}</span></li>" for s in ordered)
         toc_html = f'<section class="toc"><h3>In This Issue</h3><ol>{toc_items}</ol></section>' if ordered else ""
-        body_sections = toc_html + letter_html + "".join(story_html(s, i == 0) for i, s in enumerate(ordered))
-        wrap_cls = "edition edition-newsletter"
+        body_sections = toc_html + letter_html + widgets_html + "".join(story_html(s, i == 0) for i, s in enumerate(ordered))
+        wrap_cls = f"edition edition-newsletter scale-{font_scale}"
     elif issue.format_style == "magazine":
         lead_markup = story_html(lead, True) if lead else ""
         grid_markup = f'<div class="mag-grid">{"".join(story_html(s, False) for s in others)}</div>' if others else ""
-        body_sections = letter_html + lead_markup + grid_markup
-        wrap_cls = "edition edition-magazine"
+        body_sections = letter_html + widgets_html + lead_markup + grid_markup
+        wrap_cls = f"edition edition-magazine scale-{font_scale}"
     else:
         lead_markup = story_html(lead, True) if lead else ""
         grid_markup = f'<div class="news-grid">{"".join(story_html(s, False) for s in others)}</div>' if others else ""
-        body_sections = letter_html + lead_markup + grid_markup
-        wrap_cls = "edition edition-newspaper"
+        body_sections = letter_html + widgets_html + lead_markup + grid_markup
+        wrap_cls = f"edition edition-newspaper scale-{font_scale}"
+
+    print_masthead = issue.masthead.replace('"', "'")
+    print_label = issue.issue_label.replace('"', "'")
 
     return f"""<!doctype html>
 <html lang="en">
@@ -631,6 +866,8 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       --muted: {theme_palette["muted"]};
       --rule: {theme_palette["rule"]};
       --accent: {accent};
+      --body-size: {body_px};
+      --body-lh: {line_h};
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -638,7 +875,8 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       background: var(--bg);
       color: var(--ink);
       font-family: Georgia, "Times New Roman", serif;
-      line-height: 1.62;
+      font-size: var(--body-size);
+      line-height: var(--body-lh);
     }}
     .toolbar {{
       position: sticky;
@@ -703,6 +941,22 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       margin-bottom: 22px;
       border-radius: 6px;
     }}
+    .widgets-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }}
+    .widget-card {{
+      background: var(--card);
+      border-top: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 12px 14px;
+      break-inside: avoid;
+    }}
+    .widget-card ul {{ margin: 6px 0 0; padding-left: 18px; font-size: 0.92em; }}
+    .widget-card blockquote {{ margin: 6px 0 0; font-style: italic; font-size: 1.02em; }}
+    .widget-attr {{ font-family: system-ui, sans-serif; font-size: 11px; color: var(--muted); margin-top: 4px; }}
     .kicker {{
       font-family: system-ui, sans-serif;
       font-size: 11px;
@@ -713,6 +967,7 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       margin-bottom: 4px;
     }}
     .story {{ margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }}
+    .story-body {{ display: flow-root; }}
     .lead-story h2 {{ font-size: clamp(1.7rem, 3vw, 2.45rem); line-height: 1.12; margin: 4px 0 8px; }}
     .story h2 {{ font-size: 1.4rem; line-height: 1.2; margin: 4px 0 8px; }}
     .subhead {{ font-size: 1.05rem; color: var(--muted); margin: 0 0 10px; font-style: italic; }}
@@ -727,14 +982,19 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       margin: 14px 0;
       padding: 10px 16px;
       border-left: 3px solid var(--accent);
-      font-size: 1.12rem;
+      font-size: 1.12em;
       font-style: italic;
       background: var(--card);
+      break-inside: avoid;
     }}
-    .story-fig {{ margin: 14px 0; }}
+    .story-fig {{ margin: 14px 0; break-inside: avoid; }}
     .story-fig img {{ width: 100%; max-height: 420px; object-fit: cover; border-radius: 6px; display: block; }}
+    .fig-float_left {{ float: left; width: 44%; margin: 4px 18px 10px 0; }}
+    .fig-float_right {{ float: right; width: 44%; margin: 4px 0 10px 18px; }}
+    .fig-float_left img, .fig-float_right img {{ max-height: 280px; }}
     .story-fig figcaption {{ font-family: system-ui, sans-serif; font-size: 11px; color: var(--muted); margin-top: 5px; }}
-    .edition-newspaper .lead-story .story-body {{ column-count: 2; column-gap: 26px; column-rule: 1px solid var(--rule); }}
+    .img-credit {{ font-style: italic; opacity: 0.9; }}
+    .edition-newspaper .lead-story:not(.has-float-fig) .story-body {{ column-count: 2; column-gap: 26px; column-rule: 1px solid var(--rule); }}
     .edition-magazine .lead-story .story-body p:first-of-type::first-letter {{
       float: left;
       font-size: 3.4rem;
@@ -754,6 +1014,29 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
     }}
     @media (max-width: 720px) {{
       .edition-newspaper .lead-story .story-body {{ column-count: 1; }}
+      .fig-float_left, .fig-float_right {{ float: none; width: 100%; margin: 14px 0; }}
+    }}
+    @page {{
+      size: letter;
+      margin: 0.65in 0.6in 0.72in;
+      @top-left {{
+        content: "{html.escape(print_masthead)}";
+        font-family: system-ui, sans-serif;
+        font-size: 9pt;
+        color: #64748b;
+      }}
+      @top-right {{
+        content: "{html.escape(print_label)}";
+        font-family: system-ui, sans-serif;
+        font-size: 9pt;
+        color: #64748b;
+      }}
+      @bottom-center {{
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: system-ui, sans-serif;
+        font-size: 9pt;
+        color: #64748b;
+      }}
     }}
     @media print {{
       .toolbar {{ display: none; }}
@@ -764,7 +1047,7 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
 </head>
 <body>
   <div class="toolbar">
-    <span><strong>Scoop Publishing</strong> · {html.escape(issue.format_style.title())} · {html.escape(issue.paper_theme.title())} Stock</span>
+    <span><strong>Scoop Publishing</strong> · {html.escape(issue.format_style.title())} · {html.escape(issue.paper_theme.title())} Stock · {html.escape(font_scale.title())} Type</span>
     <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
   </div>
   <main class="{wrap_cls}">
@@ -786,9 +1069,134 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
 </html>"""
 
 
+def render_issue_email_html(issue: ScoopIssue) -> str:
+    """Export an inline-styled, table-safe HTML newsletter ready to paste into Gmail, Outlook, or Substack."""
+    accent = issue.accent_color or "#b91c1c"
+    if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
+        accent = "#b91c1c"
+
+    is_dark = issue.paper_theme == "dark"
+    outer_bg = "#0b1120" if is_dark else "#f1f5f9"
+    card_bg = "#111a2e" if is_dark else "#ffffff"
+    box_bg = "#17233c" if is_dark else "#f8fafc"
+    ink = "#e2e8f0" if is_dark else "#1e293b"
+    muted = "#94a3b8" if is_dark else "#64748b"
+    rule = "#26334d" if is_dark else "#e2e8f0"
+
+    ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
+    widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
+
+    parts: list[str] = [
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{outer_bg};padding:24px 12px;font-family:Georgia,Times,serif;color:{ink};">',
+        '<tr><td align="center">',
+        f'<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:{card_bg};border:1px solid {rule};border-radius:8px;overflow:hidden;">',
+        f'<tr><td style="padding:28px 28px 18px;border-bottom:3px solid {accent};text-align:center;">',
+        f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:{accent};">{html.escape(issue.issue_label)} · {html.escape(issue.publish_date)}</div>',
+        f'<h1 style="margin:8px 0 6px;font-size:30px;line-height:1.15;color:{ink};">{html.escape(issue.masthead)}</h1>',
+        f'<p style="margin:0;font-size:14px;font-style:italic;color:{muted};">{html.escape(issue.tagline)}</p>',
+        '</td></tr>',
+    ]
+
+    if (issue.editors_letter or "").strip():
+        letter_ps = "".join(
+            f'<p style="margin:6px 0 0;font-size:14px;line-height:1.6;color:{ink};">{html.escape(p)}</p>'
+            for p in re.split(r"\n\s*\n", issue.editors_letter.strip())
+            if p.strip()
+        )
+        parts.append(
+            f'<tr><td style="padding:18px 28px 0;">'
+            f'<div style="background:{box_bg};border-left:4px solid {accent};padding:14px 16px;border-radius:4px;">'
+            f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:{accent};margin-bottom:4px;">From the Editor</div>'
+            f'{letter_ps}'
+            f'</div></td></tr>'
+        )
+
+    if widgets:
+        widget_blocks: list[str] = []
+        for w in widgets:
+            lis = "".join(
+                f'<li style="margin:3px 0;font-size:13px;line-height:1.5;color:{ink};">{html.escape(it)}</li>'
+                for it in w["items"]
+            )
+            widget_blocks.append(
+                f'<div style="background:{box_bg};border-top:3px solid {accent};padding:12px 14px;border-radius:4px;margin-bottom:10px;">'
+                f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:{accent};">{html.escape(w["title"])}</div>'
+                f'<ul style="margin:6px 0 0;padding-left:18px;">{lis}</ul></div>'
+            )
+        parts.append(f'<tr><td style="padding:16px 28px 0;">{"".join(widget_blocks)}</td></tr>')
+
+    for st in ordered:
+        paras_html = "".join(
+            f'<p style="margin:10px 0 0;font-size:15px;line-height:1.65;color:{ink};">{html.escape(p)}</p>'
+            for p in re.split(r"\n\s*\n", (st.body or "").strip())
+            if p.strip()
+        )
+        pq_html = (
+            f'<div style="margin:12px 0;padding:10px 14px;background:{box_bg};border-left:3px solid {accent};font-style:italic;font-size:15px;color:{ink};">&ldquo;{html.escape(st.pull_quote)}&rdquo;</div>'
+            if st.pull_quote
+            else ""
+        )
+        sub_html = (
+            f'<p style="margin:6px 0 0;font-size:14px;font-style:italic;color:{muted};">{html.escape(st.subhead)}</p>'
+            if st.subhead
+            else ""
+        )
+        img_note = (
+            f'<div style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:{muted};">[Illustration: {html.escape(st.image_caption or st.headline)}'
+            + (f" · Credit: {html.escape(st.image_credit)}" if st.image_credit else "")
+            + "]</div>"
+            if st.image_rel_path
+            else ""
+        )
+        parts.append(
+            f'<tr><td style="padding:22px 28px;border-bottom:1px solid {rule};">'
+            f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:{accent};">{html.escape(st.kicker or st.slot.upper())}</div>'
+            f'<h2 style="margin:6px 0 0;font-size:22px;line-height:1.22;color:{ink};">{html.escape(st.headline)}</h2>'
+            f'{sub_html}'
+            f'<div style="margin:6px 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:{muted};">By <strong>{html.escape(st.byline)}</strong> · {st.word_count or _count_words(st.body)} words</div>'
+            f'{img_note}'
+            f'{pq_html}'
+            f'{paras_html}'
+            f'</td></tr>'
+        )
+
+    parts.extend(
+        [
+            f'<tr><td style="padding:18px 28px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:{muted};">Typeset with Scoop Publishing Studio · CogWorks</td></tr>',
+            "</table>",
+            "</td></tr></table>",
+        ]
+    )
+    return "\n".join(parts)
+
+
+def build_issue_video_source_text(issue: ScoopIssue) -> str:
+    """Build a crisp broadcast-ready source brief for Video Studio narrated edition briefings."""
+    ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
+    parts = [
+        f"Publication Masthead: {issue.masthead} ({issue.issue_label}, {issue.publish_date}).",
+        f"Tagline: {issue.tagline}",
+    ]
+    if (issue.editors_letter or "").strip():
+        parts.append(f"Editor's Note: {issue.editors_letter.strip()}")
+    for w in parse_sidebar_widgets(issue.sidebar_widgets_json):
+        if w["items"]:
+            parts.append(f"{w['title']}: " + "; ".join(w["items"][:4]))
+    for idx, st in enumerate(ordered[:6], 1):
+        excerpt = re.sub(r"\s+", " ", (st.body or "").strip())[:520]
+        parts.append(
+            f"Story {idx} [{st.slot.upper()}]: {st.headline} by {st.byline}. "
+            + (f"Subhead: {st.subhead}. " if st.subhead else "")
+            + (f"Key quote: {st.pull_quote}. " if st.pull_quote else "")
+            + f"Summary excerpt: {excerpt}"
+        )
+    return "\n\n".join(parts)[:11500]
+
+
 def render_issue_markdown(issue: ScoopIssue) -> str:
     """Export a Scoop edition as clean Newsletter Markdown."""
     ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
+    widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
     lines = [
         f"# {issue.masthead}",
         f"*{issue.tagline}* — **{issue.issue_label}** ({issue.publish_date})",
@@ -796,6 +1204,12 @@ def render_issue_markdown(issue: ScoopIssue) -> str:
     ]
     if (issue.editors_letter or "").strip():
         lines.extend(["## From the Editor", "", issue.editors_letter.strip(), ""])
+    if widgets:
+        for w in widgets:
+            lines.append(f"### {w['title']}")
+            for item in w["items"]:
+                lines.append(f"- {item}")
+            lines.append("")
     if ordered:
         lines.append("## In This Issue")
         for idx, s in enumerate(ordered, 1):

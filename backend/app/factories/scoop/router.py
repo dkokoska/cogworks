@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import uuid
 from datetime import datetime, timezone
@@ -15,25 +16,35 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.ai_engine import AiUnavailableError, get_ai_config
-from app.core.video_engine import resolve_media_file
+from app.core.models import StudioVideo
+from app.core.video_engine import generate_explainer_storyboard, resolve_media_file
 from app.database import get_db
 from app.factories.inkwell.models import InkwellSubmission
+from app.factories.inkwell.service import extract_essay_from_upload
 from app.factories.scoop.models import ScoopIssue, ScoopStory
 from app.factories.scoop.service import (
+    ALLOWED_FONT_SCALES,
     ALLOWED_FORMATS,
+    ALLOWED_IMAGE_LAYOUTS,
     ALLOWED_SLOTS,
     ALLOWED_THEMES,
     IMAGE_MODEL,
     _count_words,
+    build_issue_video_source_text,
+    clean_classroom_header,
     delete_story_image_file,
     draft_editors_letter,
+    duplicate_issue_record,
     extract_starter_pull_quote,
     generate_story_illustration,
     import_inkwell_submissions,
     list_inkwell_candidates,
+    normalize_byline,
     polish_story_with_ai,
+    render_issue_email_html,
     render_issue_html,
     render_issue_markdown,
+    sanitize_sidebar_widgets,
     save_story_image_bytes,
     seed_scoop_starter_issue,
     serialize_issue,
@@ -43,7 +54,7 @@ from app.factories.scoop.service import (
 router = APIRouter(prefix="/api/factories/scoop", tags=["scoop"])
 
 MAX_UPLOAD_IMAGE_BYTES = 15 * 1024 * 1024
-MAX_TEXT_UPLOAD_BYTES = 2 * 1024 * 1024
+MAX_DOC_UPLOAD_BYTES = 15 * 1024 * 1024
 
 
 class IssueCreateRequest(BaseModel):
@@ -54,6 +65,7 @@ class IssueCreateRequest(BaseModel):
     format_style: str = Field(default="newspaper", max_length=24)
     paper_theme: str = Field(default="newsprint", max_length=24)
     accent_color: str = Field(default="#b91c1c", max_length=24)
+    font_scale: str = Field(default="standard", max_length=16)
 
 
 class IssueUpdateRequest(BaseModel):
@@ -64,13 +76,16 @@ class IssueUpdateRequest(BaseModel):
     format_style: Optional[str] = Field(default=None, max_length=24)
     paper_theme: Optional[str] = Field(default=None, max_length=24)
     accent_color: Optional[str] = Field(default=None, max_length=24)
+    font_scale: Optional[str] = Field(default=None, max_length=16)
     editors_letter: Optional[str] = Field(default=None, max_length=8000)
+    sidebar_widgets: Optional[list[dict[str, Any]]] = None
 
 
 class ImportInkwellRequest(BaseModel):
     submission_ids: list[int] = Field(..., min_length=1, max_length=30)
     slot: str = Field(default="feature", max_length=24)
     kicker: str = Field(default="", max_length=80)
+    clean_headers: bool = True
 
 
 class StoryCreateRequest(BaseModel):
@@ -93,7 +108,14 @@ class StoryUpdateRequest(BaseModel):
     dateline: Optional[str] = Field(default=None, max_length=120)
     pull_quote: Optional[str] = Field(default=None, max_length=320)
     body: Optional[str] = Field(default=None, max_length=50000)
+    image_layout: Optional[str] = Field(default=None, max_length=16)
     image_caption: Optional[str] = Field(default=None, max_length=240)
+    image_credit: Optional[str] = Field(default=None, max_length=160)
+
+
+class VideoBriefingRequest(BaseModel):
+    voice: str = Field(default="Kore", max_length=40)
+    target_slides: int = Field(default=5, ge=3, le=8)
 
 
 class ReorderStoriesRequest(BaseModel):
@@ -131,6 +153,7 @@ def list_issues(db: Session = Depends(get_db)):
 def create_issue(payload: IssueCreateRequest, db: Session = Depends(get_db)):
     fmt = payload.format_style if payload.format_style in ALLOWED_FORMATS else "newspaper"
     theme = payload.paper_theme if payload.paper_theme in ALLOWED_THEMES else "newsprint"
+    font_scale = payload.font_scale if payload.font_scale in ALLOWED_FONT_SCALES else "standard"
     pub_date = payload.publish_date.strip() or datetime.now(timezone.utc).strftime("%B %d, %Y")
     row = ScoopIssue(
         masthead=payload.masthead.strip()[:180],
@@ -140,6 +163,7 @@ def create_issue(payload: IssueCreateRequest, db: Session = Depends(get_db)):
         format_style=fmt,
         paper_theme=theme,
         accent_color=payload.accent_color.strip()[:24] or "#b91c1c",
+        font_scale=font_scale,
         is_builtin=False,
     )
     db.add(row)
@@ -179,12 +203,27 @@ def update_issue(issue_id: int, payload: IssueUpdateRequest, db: Session = Depen
         row.paper_theme = payload.paper_theme
     if payload.accent_color is not None and payload.accent_color.strip():
         row.accent_color = payload.accent_color.strip()[:24]
+    if payload.font_scale is not None:
+        if payload.font_scale not in ALLOWED_FONT_SCALES:
+            raise HTTPException(status_code=400, detail="font_scale must be compact, standard, or large.")
+        row.font_scale = payload.font_scale
     if payload.editors_letter is not None:
         row.editors_letter = payload.editors_letter.strip()
+    if payload.sidebar_widgets is not None:
+        row.sidebar_widgets_json = json.dumps(sanitize_sidebar_widgets(payload.sidebar_widgets))
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(row)
     return serialize_issue(row, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/duplicate")
+def duplicate_issue(issue_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    cloned = duplicate_issue_record(db, row)
+    return serialize_issue(cloned, include_stories=True)
 
 
 @router.delete("/issues/{issue_id}")
@@ -219,6 +258,7 @@ def pull_from_inkwell(issue_id: int, payload: ImportInkwellRequest, db: Session 
         submission_ids=payload.submission_ids,
         slot=payload.slot,
         kicker=payload.kicker,
+        clean_headers=payload.clean_headers,
     )
     if not imported:
         raise HTTPException(status_code=404, detail="No valid Inkwell essays matched the requested IDs.")
@@ -242,7 +282,7 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
         kicker=(payload.kicker or "FEATURE").strip().upper()[:80],
         headline=payload.headline.strip()[:240],
         subhead=payload.subhead.strip()[:320],
-        byline=(payload.byline or "Staff Writer").strip()[:160],
+        byline=normalize_byline(payload.byline or "Staff Writer"),
         dateline=payload.dateline.strip()[:120],
         pull_quote=(payload.pull_quote or extract_starter_pull_quote(body_clean)).strip()[:320],
         body=body_clean,
@@ -260,26 +300,47 @@ async def upload_external_text_story(
     issue_id: int,
     file: UploadFile = File(...),
     byline: str = Query(default="Guest Contributor"),
+    clean_headers: bool = Query(default=True),
     db: Session = Depends(get_db),
 ):
     issue = db.get(ScoopIssue, issue_id)
     if not issue:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
     raw = await file.read()
-    if not raw or len(raw) > MAX_TEXT_UPLOAD_BYTES:
-        raise HTTPException(status_code=400, detail="Text/Markdown file must be non-empty and under 2 MB.")
-    text = raw.decode("utf-8", errors="replace").strip()
+    if not raw or len(raw) > MAX_DOC_UPLOAD_BYTES:
+        raise HTTPException(status_code=400, detail="Uploaded file must be non-empty and under 15 MB.")
+
+    filename = file.filename or "Imported Story.txt"
+    try:
+        extracted = extract_essay_from_upload(db, filename, raw)
+    except (ValueError, AiUnavailableError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    text = str(extracted.get("text") or "").strip()
     if not text:
         raise HTTPException(status_code=400, detail="Uploaded file contains no readable text.")
 
+    detected_title = str(extracted.get("detected_title") or "").strip()
+    detected_student = str(extracted.get("detected_student") or "").strip()
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    fallback_title = Path(file.filename or "Imported Story").stem.replace("_", " ").replace("-", " ").title()
+    fallback_title = Path(filename).stem.replace("_", " ").replace("-", " ").title()
     if lines and lines[0].startswith("#"):
-        headline = lines[0].lstrip("#").strip()[:240] or fallback_title
-        body = "\n\n".join(lines[1:]).strip() or text
+        headline = lines[0].lstrip("#").strip()[:240] or detected_title or fallback_title
+        body_raw = "\n\n".join(lines[1:]).strip() or text
     else:
-        headline = fallback_title[:240]
-        body = text
+        headline = (detected_title or fallback_title)[:240]
+        body_raw = text
+
+    body = (
+        clean_classroom_header(body_raw, student_name=detected_student, title=headline)
+        if clean_headers
+        else body_raw
+    )
+    resolved_byline = (
+        normalize_byline(detected_student)
+        if detected_student and (byline.strip() in {"", "Guest Contributor", "Staff Writer"})
+        else normalize_byline(byline or "Guest Contributor")
+    )
 
     next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
     row = ScoopStory(
@@ -290,7 +351,7 @@ async def upload_external_text_story(
         kicker="DISPATCH",
         headline=headline,
         subhead="",
-        byline=byline.strip()[:160] or "Guest Contributor",
+        byline=resolved_byline,
         dateline="",
         pull_quote=extract_starter_pull_quote(body),
         body=body,
@@ -327,8 +388,14 @@ def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depen
     if payload.body is not None and payload.body.strip():
         row.body = payload.body.strip()
         row.word_count = _count_words(row.body)
+    if payload.image_layout is not None:
+        if payload.image_layout not in ALLOWED_IMAGE_LAYOUTS:
+            raise HTTPException(status_code=400, detail="image_layout must be banner, float_left, or float_right.")
+        row.image_layout = payload.image_layout
     if payload.image_caption is not None:
         row.image_caption = payload.image_caption.strip()[:240]
+    if payload.image_credit is not None:
+        row.image_credit = payload.image_credit.strip()[:160]
     now = datetime.now(timezone.utc)
     row.updated_at = now
     if row.issue:
@@ -523,6 +590,66 @@ def export_issue_markdown(issue_id: int, db: Session = Depends(get_db)):
     }
 
 
+@router.get("/issues/{issue_id}/export/email-html")
+def export_issue_email_html(issue_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", row.masthead).strip("_") or f"scoop_issue_{row.id}"
+    return {
+        "filename": f"{slug}_email.html",
+        "html": render_issue_email_html(row),
+    }
+
+
+@router.post("/issues/{issue_id}/video-briefing")
+def create_issue_video_briefing(
+    issue_id: int,
+    payload: VideoBriefingRequest = VideoBriefingRequest(),
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    if not (row.stories or []):
+        raise HTTPException(status_code=400, detail="Add at least one story before generating a Video Briefing.")
+
+    from app.core.video_router import _serialize_video  # lazy import avoids registry circular dependency
+
+    title = f"{row.masthead} — {row.issue_label} Briefing"[:240]
+    source_text = build_issue_video_source_text(row)
+    storyboard, yt_meta, total_sec, model_used = generate_explainer_storyboard(
+        db=db,
+        factory_name="Scoop Publishing Studio",
+        title=title,
+        source_text=source_text,
+        target_slides=payload.target_slides,
+        voice=payload.voice,
+        style="warm, crisp NPR-style magazine editor & broadcast host",
+        resolution="720p",
+    )
+    now = datetime.now(timezone.utc)
+    video = StudioVideo(
+        factory_id="scoop",
+        context_key=f"issue-{row.id}",
+        context_title=f"{row.masthead} · {row.issue_label}"[:200],
+        kind="explainer",
+        title=title,
+        description=str(yt_meta.get("description") or "").strip(),
+        duration_seconds=total_sec,
+        status="draft",
+        model_used=model_used,
+        storyboard_json=json.dumps(storyboard),
+        youtube_meta_json=json.dumps(yt_meta),
+        created_at=now,
+        updated_at=now,
+    )
+    db.add(video)
+    db.commit()
+    db.refresh(video)
+    return _serialize_video(video)
+
+
 # ── CogWorks Suite Lifecycle Hooks ──
 
 def seed_scoop_data(db: Session, force: bool = False) -> None:
@@ -557,7 +684,9 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
             format_style=str(item.get("format_style") or "newspaper")[:24],
             paper_theme=str(item.get("paper_theme") or "newsprint")[:24],
             accent_color=str(item.get("accent_color") or "#b91c1c")[:24],
+            font_scale=str(item.get("font_scale") or "standard")[:16],
             editors_letter=str(item.get("editors_letter") or ""),
+            sidebar_widgets_json=json.dumps(sanitize_sidebar_widgets(item.get("sidebar_widgets") or [])),
             is_builtin=bool(item.get("is_builtin", False)),
         )
         db.add(issue)
@@ -576,11 +705,13 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
                     kicker=str(st.get("kicker") or "FEATURE")[:80],
                     headline=str(st.get("headline") or "Untitled Story")[:240],
                     subhead=str(st.get("subhead") or "")[:320],
-                    byline=str(st.get("byline") or "Staff Writer")[:160],
+                    byline=normalize_byline(str(st.get("byline") or "Staff Writer")),
                     dateline=str(st.get("dateline") or "")[:120],
                     pull_quote=str(st.get("pull_quote") or "")[:320],
                     body=body,
+                    image_layout=str(st.get("image_layout") or "banner")[:16],
                     image_caption=str(st.get("image_caption") or "")[:240],
+                    image_credit=str(st.get("image_credit") or "")[:160],
                     word_count=_count_words(body),
                 )
             )

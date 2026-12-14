@@ -302,12 +302,18 @@ export const offlineStore = {
     const state = loadState();
     const loreSummary = computeSummary(state);
     const factories: FactoryInfo[] = embedded.factories.map((f): FactoryInfo => {
-      const wing = (f as FactoryInfo).wing || (f.id === "inkwell" ? "forge" : f.id === "cissp" || f.id === "mcat" || f.id === "deepdive" ? "missions" : "lore");
+      const wing =
+        (f as FactoryInfo).wing ||
+        (f.id === "inkwell" || f.id === "scoop"
+          ? "press"
+          : f.id === "cissp" || f.id === "mcat" || f.id === "deepdive" || f.id === "lsat"
+          ? "missions"
+          : "lore");
       if (f.status !== "active") {
         const emptyMetrics: Record<string, string | number> = {};
         return { ...f, wing, metrics: emptyMetrics };
       }
-      if (wing === "forge" && f.id === "inkwell") {
+      if ((wing === "press" || wing === "forge") && f.id === "inkwell") {
         const aiFlagged = state.inkwell_submissions.filter(
           (x) => x.ai_risk_level === "High" || x.ai_risk_level === "Elevated"
         ).length;
@@ -2891,7 +2897,9 @@ export const offlineStore = {
           format_style: "newspaper",
           paper_theme: "newsprint",
           accent_color: "#b91c1c",
+          font_scale: "standard",
           editors_letter: "Run the local CogWorks server to pull essays straight from Inkwell and export print-ready HTML/PDF editions.",
+          sidebar_widgets: [],
           is_builtin: true,
           story_count: 1,
           total_words: 32,
@@ -2911,7 +2919,9 @@ export const offlineStore = {
               pull_quote: "Great writing deserves a format readers want to linger in.",
               body: "This standalone preview lets you test Broadsheet Newspaper, Editorial Magazine, and Newsletter layouts offline.",
               image_url: "",
+              image_layout: "banner",
               image_caption: "",
+              image_credit: "",
               word_count: 18,
               created_at: now,
               updated_at: now,
@@ -2937,7 +2947,9 @@ export const offlineStore = {
       format_style: payload.format_style || "newspaper",
       paper_theme: payload.paper_theme || "newsprint",
       accent_color: payload.accent_color || "#b91c1c",
+      font_scale: payload.font_scale || "standard",
       editors_letter: "",
+      sidebar_widgets: [],
       is_builtin: false,
       story_count: 0,
       total_words: 0,
@@ -2960,6 +2972,24 @@ export const offlineStore = {
     issues[idx] = { ...issues[idx], ...patch, updated_at: new Date().toISOString() };
     window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
     return issues[idx];
+  },
+  duplicateScoopIssueOffline(issueId: number): import("../core/types").ScoopIssue {
+    const issues = this.listScoopIssuesOffline().issues;
+    const src = issues.find((i) => i.id === issueId);
+    if (!src) throw new Error("Issue not found.");
+    const now = new Date().toISOString();
+    const cloneId = Date.now();
+    const cloned: import("../core/types").ScoopIssue = {
+      ...src,
+      id: cloneId,
+      issue_label: `${src.issue_label} (Copy)`,
+      is_builtin: false,
+      stories: (src.stories || []).map((st, idx) => ({ ...st, id: cloneId + idx + 1, issue_id: cloneId })),
+      created_at: now,
+      updated_at: now,
+    };
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify([cloned, ...issues]));
+    return cloned;
   },
   deleteScoopIssueOffline(issueId: number): { ok: boolean; deleted_id: number } {
     const issues = this.listScoopIssuesOffline().issues.filter((i) => i.id !== issueId);
@@ -2986,7 +3016,9 @@ export const offlineStore = {
       pull_quote: payload.pull_quote || "",
       body: payload.body,
       image_url: "",
+      image_layout: "banner",
       image_caption: "",
+      image_credit: "",
       word_count: (payload.body || "").split(/\s+/).filter(Boolean).length,
       created_at: now,
       updated_at: now,
@@ -3031,5 +3063,10 @@ export const offlineStore = {
     const iss = this.getScoopIssueOffline(issueId);
     const md = `# ${iss.masthead}\n*${iss.tagline}*\n\n` + iss.stories.map((s) => `## ${s.headline}\n*By ${s.byline}*\n\n${s.body}`).join("\n\n---\n\n");
     return { filename: "scoop_issue.md", markdown: md };
+  },
+  exportScoopEmailHtmlOffline(issueId: number): { filename: string; html: string } {
+    const iss = this.getScoopIssueOffline(issueId);
+    const body = iss.stories.map((s) => `<h2>${s.headline}</h2><p><em>By ${s.byline}</em></p><p>${s.body}</p>`).join("<hr/>");
+    return { filename: "scoop_email.html", html: `<div style="max-width:600px;margin:0 auto;font-family:Georgia,serif;"><h1>${iss.masthead}</h1>${body}</div>` };
   },
 };

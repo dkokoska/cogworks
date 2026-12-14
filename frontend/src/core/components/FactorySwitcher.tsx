@@ -21,7 +21,14 @@ import {
 import { IS_STANDALONE } from "../api";
 import { type ShowMePace, type SimSpeed, useLearningMode } from "../LearningModeContext";
 import { COGWORKS_THEMES, type CogWorksTheme, ThemeSwitcherPill, useTheme } from "../ThemeContext";
-import { FORGE_CATEGORY_GROUPS, getFactoryWing, hasCodexAndLabs, LORE_DOMAIN_GROUPS, MISSION_CATEGORY_GROUPS } from "../factoryTaxonomy";
+import {
+  FORGE_CATEGORY_GROUPS,
+  getFactoryWing,
+  hasCodexAndLabs,
+  LORE_DOMAIN_GROUPS,
+  MISSION_CATEGORY_GROUPS,
+  PRESS_CATEGORY_GROUPS,
+} from "../factoryTaxonomy";
 import { useNavigation } from "../navigation";
 import { useVideoStudio } from "../VideoStudioContext";
 import type { FactoryInfo } from "../types";
@@ -29,7 +36,12 @@ import { useServerControl } from "./ServerControlModal";
 
 type OpenMenu = "switcher" | "study" | "tools" | null;
 
-const DOMAIN_GROUPS = [...FORGE_CATEGORY_GROUPS, ...MISSION_CATEGORY_GROUPS, ...LORE_DOMAIN_GROUPS].map((g) => ({
+const DOMAIN_GROUPS = [
+  ...FORGE_CATEGORY_GROUPS,
+  ...PRESS_CATEGORY_GROUPS,
+  ...MISSION_CATEGORY_GROUPS,
+  ...LORE_DOMAIN_GROUPS,
+].map((g) => ({
   title: g.switcherTitle,
   wing: g.wing,
   ids: g.ids,
@@ -135,6 +147,8 @@ export function FactorySwitcher({
                     className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                       wing === "forge"
                         ? "border-purple-500/35 bg-purple-500/15 text-purple-300"
+                        : wing === "press"
+                        ? "border-rose-500/35 bg-rose-500/15 text-rose-300"
                         : wing === "missions"
                         ? "border-amber-500/35 bg-amber-500/15 text-amber-300"
                         : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
@@ -146,6 +160,8 @@ export function FactorySwitcher({
                         : "Portable Studio"
                       : wing === "forge"
                       ? "Forge"
+                      : wing === "press"
+                      ? "Press"
                       : wing === "missions"
                       ? "Mission"
                       : "Lore"}
@@ -167,6 +183,8 @@ export function FactorySwitcher({
                         className={`px-2 text-[10px] font-bold uppercase tracking-wider ${
                           grp.wing === "forge"
                             ? "text-purple-300"
+                            : grp.wing === "press"
+                            ? "text-rose-300"
                             : grp.wing === "missions"
                             ? "text-amber-300"
                             : "text-emerald-300"

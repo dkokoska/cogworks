@@ -68,7 +68,13 @@ import {
   Zap,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
-import { CogWorksBrandEmblem, ForgeWingEmblem, LoreWingEmblem, MissionsWingEmblem } from "../components/CogWorksArt";
+import {
+  CogWorksBrandEmblem,
+  ForgeWingEmblem,
+  LoreWingEmblem,
+  MissionsWingEmblem,
+  PressWingEmblem,
+} from "../components/CogWorksArt";
 import { useServerControl } from "../components/ServerControlModal";
 import {
   getActiveTrackId,
@@ -105,6 +111,7 @@ import {
   LORE_DOMAIN_GROUPS,
   MISSION_CATEGORY_GROUPS,
   MISSIONS_DISPLAY_ORDER,
+  PRESS_DISPLAY_ORDER,
 } from "../factoryTaxonomy";
 import type { DeepDiveDossier, FactoryInfo, SuiteInfoResponse } from "../types";
 
@@ -162,7 +169,7 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
 
 type WingFilter = HubWingFilter;
 type LoreDomainFilter = HubDomainFilter;
-type ForgeCategoryFilter = "all" | "tools" | "write-teach" | "craft";
+type ForgeCategoryFilter = "all" | "tools" | "craft";
 type MissionCategoryFilter = "all" | "deep-dives" | "exams";
 
 const PINNED_FORGE_KEY = "cogworks_pinned_forge_v1";
@@ -340,6 +347,15 @@ export function SuiteHomePage({
     });
   }, [filteredFactories, pinnedForgeIds]);
 
+  const pressStudios = useMemo(() => {
+    const list = filteredFactories.filter((f) => getWing(f) === "press");
+    return [...list].sort((a, b) => {
+      const aOrd = PRESS_DISPLAY_ORDER.indexOf(a.id);
+      const bOrd = PRESS_DISPLAY_ORDER.indexOf(b.id);
+      return (aOrd === -1 ? 99 : aOrd) - (bOrd === -1 ? 99 : bOrd);
+    });
+  }, [filteredFactories]);
+
   const missionStudios = useMemo(() => {
     const list = filteredFactories.filter((f) => getWing(f) === "missions");
     return [...list].sort((a, b) => {
@@ -362,6 +378,7 @@ export function SuiteHomePage({
 
   const allLore = factories.filter((f) => getWing(f) === "lore");
   const allForge = factories.filter((f) => getWing(f) === "forge");
+  const allPress = factories.filter((f) => getWing(f) === "press");
   const allMissions = factories.filter((f) => getWing(f) === "missions");
 
   const handleExportSnapshot = async () => {
@@ -423,6 +440,7 @@ export function SuiteHomePage({
     const active = factory.status === "active";
     const wing = getWing(factory);
     const isForge = wing === "forge";
+    const isPress = wing === "press";
     const isMission = wing === "missions";
     const isAppliedCraft = APPLIED_CRAFT_IDS.has(factory.id);
     const loreCuriosity = LORE_FACTORY_CURIOSITY[factory.id];
@@ -432,12 +450,15 @@ export function SuiteHomePage({
       <div
         key={factory.id}
         data-forge-card={isForge ? factory.id : undefined}
+        data-press-card={isPress ? factory.id : undefined}
         data-mission-card={isMission ? factory.id : undefined}
         className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
           !active
             ? "border-slate-800/80 bg-slate-900/45 opacity-85"
             : isMission
             ? "border-amber-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 shadow-lg"
+            : isPress
+            ? "border-rose-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/20 shadow-lg"
             : isForge
             ? "border-purple-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-purple-950/20 shadow-lg"
             : "border-emerald-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/20 shadow-lg"
@@ -488,6 +509,8 @@ export function SuiteHomePage({
                     ? "border border-slate-700 bg-slate-800 text-slate-400"
                     : isMission
                     ? "border border-amber-500/40 bg-amber-500/15 text-amber-300"
+                    : isPress
+                    ? "border border-rose-500/40 bg-rose-500/15 text-rose-300"
                     : isForge
                     ? "border border-purple-500/40 bg-purple-500/15 text-purple-300"
                     : "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
@@ -501,6 +524,8 @@ export function SuiteHomePage({
                     : factory.id === "cissp"
                     ? "Mission · Cert"
                     : "Mission · Frontier"
+                  : isPress
+                  ? "Press · Studio"
                   : isForge
                   ? isAppliedCraft
                     ? "Forge · Craft"
@@ -571,7 +596,7 @@ export function SuiteHomePage({
                   <div className="text-sm font-bold text-purple-300">{factory.metrics.questions_answered ?? 0}</div>
                 </div>
               </div>
-            ) : isForge && factory.id === "inkwell" && factory.metrics ? (
+            ) : (isPress || isForge) && factory.id === "inkwell" && factory.metrics ? (
               <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Graded</div>
@@ -595,7 +620,7 @@ export function SuiteHomePage({
                   </div>
                 </div>
               </div>
-            ) : isForge && factory.id === "scoop" && factory.metrics ? (
+            ) : (isPress || isForge) && factory.id === "scoop" && factory.metrics ? (
               <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Issues</div>
@@ -645,12 +670,14 @@ export function SuiteHomePage({
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold ${
                   isMission
                     ? "bg-amber-400 text-slate-950 hover:bg-amber-300"
+                    : isPress
+                    ? "bg-rose-500 text-white hover:bg-rose-400"
                     : isForge
                     ? "bg-purple-500 text-white hover:bg-purple-400"
                     : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
                 }`}
               >
-                {isMission ? "Open Mission" : isForge ? "Open Studio" : "Explore Lore"}
+                {isMission ? "Open Mission" : isPress || isForge ? "Open Studio" : "Explore Lore"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
               {loreCuriosity && (
@@ -758,6 +785,17 @@ export function SuiteHomePage({
                 >
                   <ForgeWingEmblem className="h-3.5 w-3.5 shrink-0" />
                   <span>Forge · {allForge.length}</span>
+                </button>
+                <button
+                  onClick={() => setWingFilter((cur) => (cur === "press" ? "all" : "press"))}
+                  className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
+                    wingFilter === "press"
+                      ? "border-rose-400/60 bg-rose-500/15 text-rose-200"
+                      : "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-rose-500/40"
+                  }`}
+                >
+                  <PressWingEmblem className="h-3.5 w-3.5 shrink-0" />
+                  <span>Press · {allPress.length}</span>
                 </button>
                 <button
                   onClick={() => setWingFilter((cur) => (cur === "lore" ? "all" : "lore"))}
@@ -1024,7 +1062,7 @@ export function SuiteHomePage({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter Forge, Lore & Missions..."
+                placeholder="Filter Forge, Press, Lore & Missions..."
                 className="h-9 w-full rounded-xl border border-slate-800 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
               />
             </div>
@@ -1037,6 +1075,14 @@ export function SuiteHomePage({
                 }`}
               >
                 Forge · Do ({allForge.length})
+              </button>
+              <button
+                onClick={() => setWingFilter("press")}
+                className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
+                  wingFilter === "press" ? "bg-rose-500/25 text-rose-200" : "text-slate-400 hover:text-white"
+                }`}
+              >
+                Press · Publish ({allPress.length})
               </button>
               <button
                 onClick={() => setWingFilter("lore")}
@@ -1113,7 +1159,27 @@ export function SuiteHomePage({
             </section>
           )}
 
-          {/* Wing 2: Missions · Frontier Deep Dives, Exams & Certs */}
+          {/* Wing 2: Press · Writing & Publishing */}
+          {(wingFilter === "press" || wingFilter === "all") && allPress.length > 0 && pressStudios.length > 0 && (
+            <section className="space-y-3" data-wing-section="press">
+              <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/15">
+                    <PressWingEmblem className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-base font-bold leading-none text-white">Press · Writing &amp; Publishing</h2>
+                </div>
+                <span className="text-xs text-slate-400">
+                  Grade &amp; coach writing in Inkwell · Typeset &amp; publish editions in Scoop
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {pressStudios.map(renderCard)}
+              </div>
+            </section>
+          )}
+
+          {/* Wing 3: Missions · Frontier Deep Dives, Exams & Certs */}
           {(wingFilter === "missions" || wingFilter === "all") && allMissions.length > 0 && (
             <section className="space-y-5">
               <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
@@ -1273,7 +1339,7 @@ export function SuiteHomePage({
 
           {filteredFactories.length === 0 && filteredDossiers.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-800 py-14 text-center text-sm text-slate-500">
-              No Forge, Lore, or Mission studios match &ldquo;{query}&rdquo;.
+              No Forge, Press, Lore, or Mission studios match &ldquo;{query}&rdquo;.
             </div>
           )}
         </div>

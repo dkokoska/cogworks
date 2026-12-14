@@ -9,6 +9,7 @@ import os
 import shutil
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -37,6 +38,22 @@ def _make_png_bytes(color=(30, 144, 255)) -> bytes:
     return buf.getvalue()
 
 
+def _make_docx_bytes(paragraphs: list[str]) -> bytes:
+    """Create a minimal valid .docx archive in memory without external dependencies."""
+    from xml.sax.saxutils import escape
+
+    body_xml = "".join(f"<w:p><w:r><w:t>{escape(p)}</w:t></w:r></w:p>" for p in paragraphs)
+    doc_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        f"<w:body>{body_xml}</w:body></w:document>"
+    )
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("word/document.xml", doc_xml)
+    return buf.getvalue()
+
+
 class _FakeResp:
     def __init__(self, status_code: int = 200, json_data=None):
         self.status_code = status_code
@@ -51,10 +68,12 @@ class _FakeResp:
 def test_scoop_suite_registration_and_starter_issue():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "2.18.0"
+        assert suite["suite"]["version"] == "2.19.0"
         assert len(suite["factories"]) == 53
         scoop_spec = next(f for f in suite["factories"] if f["id"] == "scoop")
-        assert scoop_spec["wing"] == "forge"
+        inkwell_spec = next(f for f in suite["factories"] if f["id"] == "inkwell")
+        assert scoop_spec["wing"] == "press"
+        assert inkwell_spec["wing"] == "press"
         assert scoop_spec["icon"] == "newspaper"
 
         res = client.get("/api/factories/scoop/issues")
@@ -232,3 +251,155 @@ def test_scoop_inkwell_import_external_art_ai_polish_and_exports(monkeypatch, tm
         deleted = client.delete(f"/api/factories/scoop/issues/{issue_id}")
         assert deleted.status_code == 200
         assert not (media_dir / "scoop" / img_filename).exists()
+
+
+def test_scoop_v219_cleanup_docx_duplicate_widgets_email_and_video_briefing(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_v219"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_bytes = _make_png_bytes((40, 180, 120))
+    docx_bytes = _make_docx_bytes(
+        [
+            "Name: Elena Brooks",
+            "Period 2",
+            "Solar Microgrids Keep Campus Labs Running During Storms.",
+            "Engineers paired battery banks with smart switchgear to maintain zero downtime.",
+        ]
+    )
+
+    with TestClient(app) as client:
+        with database.SessionLocal() as db:
+            dirty_sub = InkwellSubmission(
+                title="Why Middle Schools Need Later Start Times",
+                student_name="N/A",
+                class_period="Period 2",
+                grade_level="Middle School (6-8)",
+                rubric_id="expository",
+                rubric_name="Expository Essay",
+                essay_text=(
+                    "Name: Jordan Vega\n"
+                    "Period 2\n"
+                    "Mrs. Kokoska\n"
+                    "Why Middle Schools Need Later Start Times\n\n"
+                    "Adolescent circadian rhythms shift later during middle school years, making 7:30 a.m. bells counterproductive. "
+                    "Districts that moved first bell past 8:30 a.m. observed stronger attendance and fewer drowsy morning commutes."
+                ),
+                word_count=38,
+                overall_score=91.0,
+                earned_points=91.0,
+                max_points=100.0,
+                letter_grade="A-",
+                summary="Circadian science favors later morning school start times.",
+            )
+            db.add(dirty_sub)
+            db.commit()
+            sub_id = dirty_sub.id
+
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Press Herald", "issue_label": "Vol. 3", "font_scale": "large"},
+        ).json()
+        issue_id = issue["id"]
+        assert issue["font_scale"] == "large"
+
+        # 1. Inkwell auto-clean strips Name/Period/Teacher/Duplicate-title and normalizes N/A -> Staff Writer
+        cleaned_import = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/from-inkwell",
+            json={"submission_ids": [sub_id], "clean_headers": True},
+        )
+        assert cleaned_import.status_code == 200
+        st_clean = cleaned_import.json()["stories"][0]
+        assert st_clean["byline"] == "Staff Writer"
+        assert not st_clean["body"].startswith("Name: Jordan Vega")
+        assert st_clean["body"].startswith("Adolescent circadian rhythms")
+
+        # Opt-out keeps original header intact
+        raw_import = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/from-inkwell",
+            json={"submission_ids": [sub_id], "clean_headers": False},
+        )
+        assert raw_import.status_code == 200
+        assert raw_import.json()["stories"][-1]["body"].startswith("Name: Jordan Vega")
+
+        # 2. Rich .docx external story upload + float image layout + photo credit
+        up_docx = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/upload-text?clean_headers=true",
+            files={
+                "file": (
+                    "microgrid_dispatch.docx",
+                    docx_bytes,
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                )
+            },
+        )
+        assert up_docx.status_code == 200
+        st_docx = up_docx.json()["stories"][-1]
+        assert st_docx["byline"] == "Elena Brooks"
+        assert "Solar Microgrids Keep Campus Labs Running" in st_docx["body"]
+
+        img_res = client.post(
+            f"/api/factories/scoop/stories/{st_clean['id']}/image?caption=School+Campus",
+            files={"file": ("campus.png", png_bytes, "image/png")},
+        )
+        assert img_res.status_code == 200
+        patched_story = client.patch(
+            f"/api/factories/scoop/stories/{st_clean['id']}",
+            json={"image_layout": "float_left", "image_credit": "Elena Brooks Photo"},
+        )
+        assert patched_story.status_code == 200
+        assert patched_story.json()["image_layout"] == "float_left"
+        assert patched_story.json()["image_credit"] == "Elena Brooks Photo"
+
+        # 3. Sidebar widgets, font_scale, @page print CSS & email-safe HTML export
+        updated_iss = client.patch(
+            f"/api/factories/scoop/issues/{issue_id}",
+            json={
+                "font_scale": "compact",
+                "sidebar_widgets": [
+                    {"id": "w1", "kind": "facts", "title": "Fast Facts", "items": ["52 graded essays", "2 student dispatches"]},
+                    {"id": "w2", "kind": "quote", "title": "Quote of the Issue", "items": ["Curiosity scales when shared.", "Editorial Desk"]},
+                ],
+            },
+        )
+        assert updated_iss.status_code == 200
+        assert len(updated_iss.json()["sidebar_widgets"]) == 2
+
+        html_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
+        assert "fig-float_left" in html_out
+        assert "Elena Brooks Photo" in html_out
+        assert "Fast Facts" in html_out
+        assert "@page" in html_out
+        assert "scale-compact" in html_out
+
+        email_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/email-html")
+        assert email_out.status_code == 200
+        assert 'role="presentation"' in email_out.json()["html"]
+        assert "Press Herald" in email_out.json()["html"]
+
+        # 4. Duplicate issue clones stories & image independently
+        dup = client.post(f"/api/factories/scoop/issues/{issue_id}/duplicate")
+        assert dup.status_code == 200
+        dup_id = dup.json()["id"]
+        assert dup_id != issue_id
+        assert "(Copy)" in dup.json()["issue_label"]
+        assert len(dup.json()["stories"]) == len(updated_iss.json()["stories"])
+        dup_img_url = dup.json()["stories"][0]["image_url"]
+        assert dup_img_url and dup_img_url != img_res.json()["image_url"]
+
+        # Deleting source issue leaves duplicated issue's artwork intact
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+        assert client.get(dup_img_url).status_code == 200
+
+        # 5. Scoop -> Video Studio Narrated Briefing bridge
+        brief_resp = client.post(
+            f"/api/factories/scoop/issues/{dup_id}/video-briefing",
+            json={"voice": "Kore", "target_slides": 4},
+        )
+        assert brief_resp.status_code == 200
+        video = brief_resp.json()
+        assert video["factory_id"] == "scoop"
+        assert video["kind"] == "explainer"
+        assert "Press Herald" in video["title"]
+        assert len(video["storyboard"]["slides"]) >= 3
+
+        assert client.delete(f"/api/videos/{video['id']}").status_code == 200
+        assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200

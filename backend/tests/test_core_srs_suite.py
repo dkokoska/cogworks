@@ -54,7 +54,6 @@ def test_suite_all_active_lore_forge_and_missions_factories():
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "lore"
         for fid in (
-            "inkwell",
             "distiller",
             "decision",
             "mathlab",
@@ -66,10 +65,12 @@ def test_suite_all_active_lore_forge_and_missions_factories():
             "quantfin",
             "matfluid",
             "distsys",
-            "scoop",
         ):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "forge"
+        for fid in ("inkwell", "scoop"):
+            assert by_id[fid]["status"] == "active"
+            assert by_id[fid]["wing"] == "press"
         assert "assignments" in by_id["inkwell"]["metrics"]
         assert "ai_flagged" in by_id["inkwell"]["metrics"]
         assert "briefs" in by_id["distiller"]["metrics"]

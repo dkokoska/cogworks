@@ -13,7 +13,7 @@ export interface FactoryInfo {
   description: string;
   accent_color: string;
   icon: string;
-  wing?: "lore" | "forge" | "missions";
+  wing?: "lore" | "forge" | "press" | "missions";
   status: "active" | "roadmap";
   tags: string[];
   highlights: string[];
@@ -4897,6 +4897,13 @@ export interface VideoListResponse {
   capabilities: VideoCapabilities;
 }
 
+export interface ScoopSidebarWidget {
+  id: string;
+  kind: "facts" | "quote" | "announcement";
+  title: string;
+  items: string[];
+}
+
 export interface ScoopStory {
   id: number;
   issue_id: number;
@@ -4912,7 +4919,9 @@ export interface ScoopStory {
   pull_quote: string;
   body: string;
   image_url: string;
+  image_layout: "banner" | "float_left" | "float_right";
   image_caption: string;
+  image_credit: string;
   word_count: number;
   created_at: string | null;
   updated_at: string | null;
@@ -4927,7 +4936,9 @@ export interface ScoopIssue {
   format_style: "newspaper" | "magazine" | "newsletter";
   paper_theme: "newsprint" | "cream" | "dark";
   accent_color: string;
+  font_scale: "compact" | "standard" | "large";
   editors_letter: string;
+  sidebar_widgets: ScoopSidebarWidget[];
   is_builtin: boolean;
   story_count: number;
   total_words: number;

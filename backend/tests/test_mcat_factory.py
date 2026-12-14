@@ -24,13 +24,15 @@ from app.main import app  # noqa: E402
 def test_suite_v290_three_wings_and_mcat_curriculum():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "2.18.0"
-        by_wing: dict[str, list[str]] = {"forge": [], "lore": [], "missions": []}
+        assert suite["suite"]["version"] == "2.19.0"
+        by_wing: dict[str, list[str]] = {"forge": [], "press": [], "lore": [], "missions": []}
         for f in suite["factories"]:
             by_wing.setdefault(f["wing"], []).append(f["id"])
 
         assert len(suite["factories"]) == 53
-        assert len(by_wing["forge"]) == 13
+        assert len(by_wing["forge"]) == 11
+        assert len(by_wing["press"]) == 2
+        assert set(by_wing["press"]) == {"inkwell", "scoop"}
         assert len(by_wing["lore"]) == 36
         assert len(by_wing["missions"]) == 4
         assert set(by_wing["missions"]) == {"deepdive", "cissp", "mcat", "lsat"}

@@ -75,7 +75,56 @@ function StoryBlock({
   const accent = issue.accent_color || "#b91c1c";
   const isNewspaper = issue.format_style === "newspaper";
   const isMagazine = issue.format_style === "magazine";
+  const fontScale = issue.font_scale || "standard";
   const interactive = Boolean(onDrop);
+  const imgLayout = story.image_layout || "banner";
+
+  const bodySizeCls =
+    fontScale === "compact"
+      ? "text-[12.5px] leading-snug"
+      : fontScale === "large"
+      ? "text-[15.5px] leading-relaxed"
+      : "text-[13.5px] leading-relaxed";
+
+  const headlineCls =
+    fontScale === "compact"
+      ? isLead
+        ? "text-2xl leading-tight"
+        : "text-base leading-snug"
+      : fontScale === "large"
+      ? isLead
+        ? "text-3xl sm:text-4xl leading-tight"
+        : "text-xl sm:text-2xl leading-snug"
+      : isLead
+      ? "text-2xl sm:text-3xl leading-tight"
+      : "text-lg sm:text-xl leading-snug";
+
+  const renderFigure = () => {
+    if (!story.image_url) return null;
+    const floatCls =
+      imgLayout === "float_left"
+        ? "my-2 md:float-left md:w-[44%] md:mr-4 md:mb-2"
+        : imgLayout === "float_right"
+        ? "my-2 md:float-right md:w-[44%] md:ml-4 md:mb-2"
+        : "mt-3";
+    const imgHeightCls = imgLayout === "banner" ? "max-h-72" : "max-h-52";
+    return (
+      <figure className={floatCls}>
+        <img
+          src={story.image_url}
+          alt={story.headline}
+          className={`${imgHeightCls} w-full rounded object-cover`}
+        />
+        {(story.image_caption || story.image_credit) && (
+          <figcaption className="mt-1 font-sans text-[10px]" style={{ color: palette.muted }}>
+            {story.image_caption}
+            {story.image_caption && story.image_credit ? " · " : ""}
+            {story.image_credit ? <span className="italic">Credit: {story.image_credit}</span> : null}
+          </figcaption>
+        )}
+      </figure>
+    );
+  };
 
   return (
     <article
@@ -185,9 +234,7 @@ function StoryBlock({
       )}
 
       <h2
-        className={`mt-1 font-serif font-bold tracking-tight ${
-          isLead ? "text-2xl sm:text-3xl leading-tight" : "text-lg sm:text-xl leading-snug"
-        }`}
+        className={`mt-1 font-serif font-bold tracking-tight ${headlineCls}`}
         style={{ color: palette.ink }}
       >
         {story.headline}
@@ -203,20 +250,7 @@ function StoryBlock({
         By <strong style={{ color: palette.ink }}>{story.byline}</strong> · {story.word_count} words
       </div>
 
-      {story.image_url && (
-        <figure className="mt-3">
-          <img
-            src={story.image_url}
-            alt={story.headline}
-            className="max-h-72 w-full rounded object-cover"
-          />
-          {story.image_caption && (
-            <figcaption className="mt-1 font-sans text-[10px]" style={{ color: palette.muted }}>
-              {story.image_caption}
-            </figcaption>
-          )}
-        </figure>
-      )}
+      {imgLayout === "banner" && renderFigure()}
 
       {story.pull_quote && (
         <blockquote
@@ -232,11 +266,12 @@ function StoryBlock({
       )}
 
       <div
-        className={`mt-3 space-y-2.5 font-serif text-[13.5px] leading-relaxed ${
-          isLead && isNewspaper ? "md:columns-2 md:gap-6" : ""
+        className={`mt-3 flow-root space-y-2.5 font-serif ${bodySizeCls} ${
+          isLead && isNewspaper && imgLayout === "banner" ? "md:columns-2 md:gap-6" : ""
         }`}
         style={{ color: palette.ink }}
       >
+        {imgLayout !== "banner" && renderFigure()}
         {paragraphs.map((p, idx) => (
           <p
             key={idx}
@@ -414,6 +449,42 @@ export function IssuePreviewCanvas({
                 <p key={i}>{p}</p>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* Editorial Sidebar / Callout Widgets */}
+        {(issue.sidebar_widgets?.length || 0) > 0 && (
+          <section
+            data-scoop-widgets="true"
+            className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {issue.sidebar_widgets.map((w) => (
+              <aside
+                key={w.id}
+                className="rounded-lg px-3.5 py-2.5"
+                style={{ backgroundColor: palette.card, borderTop: `3px solid ${accent}` }}
+              >
+                <div className="font-sans text-[10px] font-extrabold uppercase tracking-wider" style={{ color: accent }}>
+                  {w.title}
+                </div>
+                {w.kind === "quote" ? (
+                  <div className="mt-1.5 font-serif text-xs italic" style={{ color: palette.ink }}>
+                    &ldquo;{w.items[0] || ""}&rdquo;
+                    {w.items[1] && (
+                      <div className="mt-1 not-italic font-sans text-[10px]" style={{ color: palette.muted }}>
+                        — {w.items[1]}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <ul className="mt-1.5 list-disc space-y-1 pl-4 font-sans text-[11px]" style={{ color: palette.ink }}>
+                    {w.items.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </aside>
+            ))}
           </section>
         )}
 

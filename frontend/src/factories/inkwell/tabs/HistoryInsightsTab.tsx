@@ -19,6 +19,7 @@ import type {
 } from "../../../core/types";
 import AiUsageOddsCard from "../components/AiUsageOddsCard";
 import DualJudgeCard from "../components/DualJudgeCard";
+import { SendToScoopButton } from "../components/SendToScoopButton";
 import {
   downloadCanvasGradebookCsv,
   formatStudentFeedbackText,
@@ -557,6 +558,7 @@ export function HistoryInsightsTab({
                     <RotateCcw className="h-3.5 w-3.5" />
                     Revise Draft
                   </button>
+                  <SendToScoopButton submissionId={selected.id} />
                   <button
                     onClick={async () => {
                       await cogworksApi.deleteInkwellSubmission(selected.id);

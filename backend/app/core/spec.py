@@ -19,7 +19,7 @@ class FactorySpec:
     description: str
     accent_color: str
     icon: str
-    wing: str = "lore"  # lore | forge | missions
+    wing: str = "lore"  # lore | forge | press | missions
     status: str = "active"  # active | roadmap
     tags: list[str] = field(default_factory=list)
     highlights: list[str] = field(default_factory=list)

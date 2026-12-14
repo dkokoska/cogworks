@@ -1,8 +1,9 @@
 import type { HubDomainFilter } from "./navigation";
 
-export type FactoryWing = "forge" | "lore" | "missions";
+export type FactoryWing = "forge" | "press" | "lore" | "missions";
 export type LoreDomainId = Exclude<HubDomainFilter, "all">;
-export type ForgeCategoryId = "tools" | "write-teach" | "craft";
+export type ForgeCategoryId = "tools" | "craft";
+export type PressCategoryId = "editorial";
 export type MissionCategoryId = "deep-dives" | "exams";
 
 export interface TaxonomyGroup<TId extends string> {
@@ -18,8 +19,6 @@ export const FORGE_DISPLAY_ORDER: readonly string[] = [
   "mathlab",
   "decision",
   "feynman",
-  "inkwell",
-  "scoop",
   "gamedesign",
   "gameeng",
   "culinary",
@@ -27,6 +26,11 @@ export const FORGE_DISPLAY_ORDER: readonly string[] = [
   "quantfin",
   "matfluid",
   "distsys",
+];
+
+export const PRESS_DISPLAY_ORDER: readonly string[] = [
+  "inkwell",
+  "scoop",
 ];
 
 export const MISSIONS_DISPLAY_ORDER: readonly string[] = [
@@ -49,17 +53,10 @@ export const APPLIED_CRAFT_IDS: ReadonlySet<string> = new Set([
 export const FORGE_CATEGORY_GROUPS: TaxonomyGroup<ForgeCategoryId>[] = [
   {
     id: "tools",
-    label: "Tools & Solvers",
-    switcherTitle: "Forge · Tools & Solvers",
+    label: "Tools & Study",
+    switcherTitle: "Forge · Tools & Study",
     wing: "forge",
-    ids: ["distiller", "mathlab", "decision"],
-  },
-  {
-    id: "write-teach",
-    label: "Write & Teach",
-    switcherTitle: "Forge · Write & Teach",
-    wing: "forge",
-    ids: ["feynman", "inkwell", "scoop"],
+    ids: ["distiller", "mathlab", "decision", "feynman"],
   },
   {
     id: "craft",
@@ -67,6 +64,16 @@ export const FORGE_CATEGORY_GROUPS: TaxonomyGroup<ForgeCategoryId>[] = [
     switcherTitle: "Forge · Applied Craft",
     wing: "forge",
     ids: ["gamedesign", "gameeng", "culinary", "rhetoric", "quantfin", "matfluid", "distsys"],
+  },
+];
+
+export const PRESS_CATEGORY_GROUPS: TaxonomyGroup<PressCategoryId>[] = [
+  {
+    id: "editorial",
+    label: "Writing & Publishing",
+    switcherTitle: "Press · Writing & Publishing",
+    wing: "press",
+    ids: ["inkwell", "scoop"],
   },
 ];
 
@@ -140,6 +147,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
 ];
 
 const FORGE_ID_SET = new Set<string>(FORGE_DISPLAY_ORDER);
+const PRESS_ID_SET = new Set<string>(PRESS_DISPLAY_ORDER);
 const MISSIONS_ID_SET = new Set<string>(MISSIONS_DISPLAY_ORDER);
 
 const FACTORY_TO_LORE_DOMAIN = new Map<string, LoreDomainId>(
@@ -156,6 +164,7 @@ const FACTORY_TO_MISSION_CAT = new Map<string, MissionCategoryId>(
 
 export function getFactoryWing(id: string, explicitWing?: FactoryWing): FactoryWing {
   if (explicitWing) return explicitWing;
+  if (PRESS_ID_SET.has(id)) return "press";
   if (MISSIONS_ID_SET.has(id)) return "missions";
   if (FORGE_ID_SET.has(id)) return "forge";
   return "lore";
@@ -224,4 +233,6 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   quantfin: { name: "Quantitative Finance & Accounting Mechanics", accent: "#10b981" },
   matfluid: { name: "Materials Science & Fluid/Aero Mechanics", accent: "#38bdf8" },
   distsys: { name: "Systems Design & Distributed Architecture", accent: "#a855f7" },
+  inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
+  scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
 };

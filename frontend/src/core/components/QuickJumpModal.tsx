@@ -26,6 +26,8 @@ const STUDIO_SHORTCUTS: { factoryId: string; title: string; subtitle: string; ta
   { factoryId: "inkwell", title: "Essay Draft & Batch Grader", subtitle: "Upload or paste essays, multi-page image OCR & rubric scoring", tab: "grade", keywords: "inkwell essay ocr grade writing" },
   { factoryId: "inkwell", title: "Rubrics & Assignment Manager", subtitle: "Create or customize analytic rubrics and assignments", tab: "rubrics", keywords: "inkwell rubric criteria assignment" },
   { factoryId: "inkwell", title: "Writing Analytics & AI Usage Odds", subtitle: "Inspect stylometrics, feedback patterns & revision growth", tab: "insights", keywords: "inkwell ai detection analytics stylometrics" },
+  { factoryId: "scoop", title: "Scoop Newsroom & Layout", subtitle: "Compose newspapers, magazines & newsletters from Inkwell essays or external stories", tab: "newsroom", keywords: "scoop newspaper magazine newsletter publish print pdf email" },
+  { factoryId: "scoop", title: "Scoop Inkwell Essay Pool", subtitle: "Pull graded student essays directly into your Scoop edition", tab: "inkwell", keywords: "scoop inkwell essays pool pull import" },
   { factoryId: "cissp", title: "Adaptive CAT Practice Exam", subtitle: "Domain-weighted IRT adaptive exam simulation", tab: "cat", keywords: "cissp cat exam test isc2" },
   { factoryId: "cissp", title: "Security Manager Lens Arena", subtitle: "Think like a Risk Advisor across real-world security dilemmas", tab: "dilemmas", keywords: "cissp manager lens scenarios dilemmas" },
   { factoryId: "cissp", title: "Interactive Security Model Labs", subtitle: "Bell-LaPadula, Biba, BIA/ALE, BCP/DRP & RMF workshops", tab: "labs", keywords: "cissp labs biba bell lapadula rmf ale" },

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { getFactoryWing } from "./factoryTaxonomy";
 import type { FactoryInfo } from "./types";
 
-export type HubWingFilter = "forge" | "lore" | "missions" | "all";
+export type HubWingFilter = "forge" | "press" | "lore" | "missions" | "all";
 export type HubDomainFilter =
   | "all"
   | "math"
@@ -22,7 +22,7 @@ export interface RecentVisit {
   factoryId: string;
   factoryName: string;
   accentColor: string;
-  wing: "lore" | "forge" | "missions";
+  wing: "lore" | "forge" | "press" | "missions";
   tab?: string;
   tabLabel?: string;
   visitedAt: string;
@@ -30,7 +30,7 @@ export interface RecentVisit {
 
 const HUB_FILTER_STORAGE_KEY = "cogworks_hub_filter_v1";
 const RECENT_VISITS_STORAGE_KEY = "cogworks_recent_visits_v1";
-const VALID_WINGS: HubWingFilter[] = ["forge", "lore", "missions", "all"];
+const VALID_WINGS: HubWingFilter[] = ["forge", "press", "lore", "missions", "all"];
 const VALID_DOMAINS: HubDomainFilter[] = [
   "all",
   "math",

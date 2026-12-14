@@ -25,6 +25,7 @@ import { cogworksApi, IS_STANDALONE } from "../../../core/api";
 import type { InkwellAssignment, InkwellCurriculum, InkwellRubric, InkwellSubmission } from "../../../core/types";
 import AiUsageOddsCard from "../components/AiUsageOddsCard";
 import DualJudgeCard from "../components/DualJudgeCard";
+import { SendToScoopButton } from "../components/SendToScoopButton";
 import {
   downloadCanvasGradebookCsv,
   formatStudentFeedbackText,
@@ -1151,6 +1152,7 @@ export function GraderTab({
                     <Download className="h-3.5 w-3.5" />
                     Canvas CSV
                   </button>
+                  <SendToScoopButton submissionId={result.id} />
                 </div>
               </div>
 
