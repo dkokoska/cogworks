@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   FileText,
+  GripVertical,
   ImagePlus,
   Loader2,
   Maximize2,
@@ -16,6 +17,7 @@ import {
   PenTool,
   Plus,
   Printer,
+  RotateCcw,
   Search,
   Sparkles,
   Trash2,
@@ -118,6 +120,21 @@ export function ScoopFactoryApp({
   const [uploadingImg, setUploadingImg] = useState(false);
   const [polishingMode, setPolishingMode] = useState<"headline_pack" | "copy_edit" | null>(null);
   const [mdCopied, setMdCopied] = useState(false);
+
+  // Per-story & Editor's Letter undo stacks + lineup drag state
+  const [storyUndoMap, setStoryUndoMap] = useState<
+    Record<
+      number,
+      {
+        label: string;
+        snapshot: Pick<ScoopStory, "kicker" | "headline" | "subhead" | "pull_quote" | "body">;
+      }[]
+    >
+  >({});
+  const [letterUndoMap, setLetterUndoMap] = useState<Record<number, string[]>>({});
+  const [undoingStory, setUndoingStory] = useState(false);
+  const [undoingLetter, setUndoingLetter] = useState(false);
+  const [lineupDragId, setLineupDragId] = useState<number | null>(null);
 
   const imgInputRef = useRef<HTMLInputElement | null>(null);
   const txtInputRef = useRef<HTMLInputElement | null>(null);
@@ -344,6 +361,64 @@ export function ScoopFactoryApp({
     }
   };
 
+  const handlePromoteToLead = async (storyId: number) => {
+    if (!activeIssue) return;
+    const ordered = [...activeIssue.stories].sort((a, b) => a.position - b.position || a.id - b.id);
+    const target = ordered.find((s) => s.id === storyId);
+    if (!target) return;
+    const currentLead = ordered.find((s) => s.slot === "lead");
+    setErrorMsg("");
+    try {
+      if (currentLead && currentLead.id !== storyId) {
+        await cogworksApi.updateScoopStory(currentLead.id, { slot: "feature" });
+      }
+      if (target.slot !== "lead") {
+        await cogworksApi.updateScoopStory(storyId, { slot: "lead" });
+      }
+      const nextOrder = [storyId, ...ordered.filter((s) => s.id !== storyId).map((s) => s.id)];
+      const updated = await cogworksApi.reorderScoopStories(activeIssue.id, nextOrder);
+      replaceIssueInList(updated);
+      setSelectedStoryId(storyId);
+      setStatusMsg(`Promoted "${target.headline}" to Lead Story.`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleDropStoryOnPreview = async (draggedId: number, targetId: number, promoteToLead = false) => {
+    if (!activeIssue || draggedId === targetId) return;
+    if (promoteToLead) {
+      await handlePromoteToLead(draggedId);
+      return;
+    }
+    const ordered = [...activeIssue.stories].sort((a, b) => a.position - b.position || a.id - b.id);
+    const fromIdx = ordered.findIndex((s) => s.id === draggedId);
+    const toIdx = ordered.findIndex((s) => s.id === targetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+
+    const next = [...ordered];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+
+    // Optimistic preview update
+    replaceIssueInList({
+      ...activeIssue,
+      stories: next.map((s, idx) => ({ ...s, position: idx })),
+    });
+    try {
+      const updated = await cogworksApi.reorderScoopStories(
+        activeIssue.id,
+        next.map((s) => s.id)
+      );
+      replaceIssueInList(updated);
+      setSelectedStoryId(draggedId);
+      setStatusMsg("Reordered story in edition.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+      replaceIssueInList(activeIssue);
+    }
+  };
+
   const handleDeleteStory = async (storyId: number) => {
     if (!activeIssue) return;
     try {
@@ -410,11 +485,23 @@ export function ScoopFactoryApp({
 
   const handleAiPolish = async (mode: "headline_pack" | "copy_edit") => {
     if (!activeStory) return;
+    const prevSnapshot = {
+      kicker: activeStory.kicker,
+      headline: activeStory.headline,
+      subhead: activeStory.subhead,
+      pull_quote: activeStory.pull_quote,
+      body: activeStory.body,
+    };
+    const label = mode === "headline_pack" ? "Headline Polish" : "Copy-Edit";
     setPolishingMode(mode);
     setErrorMsg("");
     setStatusMsg("");
     try {
       const res = await cogworksApi.aiPolishScoopStory(activeStory.id, { mode, apply: true });
+      setStoryUndoMap((prev) => ({
+        ...prev,
+        [activeStory.id]: [...(prev[activeStory.id] || []).slice(-4), { label, snapshot: prevSnapshot }],
+      }));
       replaceStoryInIssue(res.story);
       setStatusMsg(`${res.suggestion.editor_note} (${res.model_used})`);
     } catch (err) {
@@ -424,18 +511,65 @@ export function ScoopFactoryApp({
     }
   };
 
+  const handleUndoStoryAi = async () => {
+    if (!activeStory) return;
+    const stack = storyUndoMap[activeStory.id] || [];
+    if (stack.length === 0) return;
+    const latest = stack[stack.length - 1];
+    setUndoingStory(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.updateScoopStory(activeStory.id, latest.snapshot);
+      setStoryUndoMap((prev) => ({
+        ...prev,
+        [activeStory.id]: (prev[activeStory.id] || []).slice(0, -1),
+      }));
+      replaceStoryInIssue(updated);
+      setStoryDraft(updated);
+      setStatusMsg(`Reverted last ${latest.label}.`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setUndoingStory(false);
+    }
+  };
+
   const handleDraftLetter = async () => {
     if (!activeIssue) return;
+    const prevLetter = activeIssue.editors_letter || "";
     setDraftingLetter(true);
     setErrorMsg("");
     try {
       const res = await cogworksApi.aiDraftScoopEditorsLetter(activeIssue.id);
+      setLetterUndoMap((prev) => ({
+        ...prev,
+        [activeIssue.id]: [...(prev[activeIssue.id] || []).slice(-4), prevLetter],
+      }));
       replaceIssueInList(res.issue);
       setStatusMsg(`Drafted Editor's Letter (${res.model_used}).`);
     } catch (err) {
       setErrorMsg((err as Error).message);
     } finally {
       setDraftingLetter(false);
+    }
+  };
+
+  const handleUndoEditorsLetter = async () => {
+    if (!activeIssue) return;
+    const stack = letterUndoMap[activeIssue.id] || [];
+    if (stack.length === 0) return;
+    const prevLetter = stack[stack.length - 1];
+    setUndoingLetter(true);
+    setErrorMsg("");
+    try {
+      await handleIssuePatch({ editors_letter: prevLetter });
+      setLetterUndoMap((prev) => ({
+        ...prev,
+        [activeIssue.id]: (prev[activeIssue.id] || []).slice(0, -1),
+      }));
+      setStatusMsg("Reverted previous Editor's Letter.");
+    } finally {
+      setUndoingLetter(false);
     }
   };
 
@@ -734,15 +868,28 @@ export function ScoopFactoryApp({
                             placeholder="Optional From the Editor note..."
                           />
                           {!IS_STANDALONE && (
-                            <button
-                              type="button"
-                              disabled={draftingLetter}
-                              onClick={handleDraftLetter}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
-                            >
-                              {draftingLetter ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                              <span>Draft Editor&apos;s Letter with AI</span>
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                disabled={draftingLetter}
+                                onClick={handleDraftLetter}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+                              >
+                                {draftingLetter ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                                <span>Draft Editor&apos;s Letter with AI</span>
+                              </button>
+                              {(letterUndoMap[activeIssue.id]?.length || 0) > 0 && (
+                                <button
+                                  type="button"
+                                  disabled={undoingLetter}
+                                  onClick={handleUndoEditorsLetter}
+                                  className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/50"
+                                >
+                                  <RotateCcw className="h-3.5 w-3.5 text-amber-300" />
+                                  <span>Undo ({letterUndoMap[activeIssue.id].length})</span>
+                                </button>
+                              )}
+                            </div>
                           )}
                         </div>
                       )}
@@ -862,20 +1009,39 @@ export function ScoopFactoryApp({
 
                     {/* Story Lineup */}
                     <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Issue Lineup ({activeIssue.stories.length})
+                      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        <span>Issue Lineup ({activeIssue.stories.length})</span>
+                        <span className="text-[10px] font-normal normal-case text-slate-500">Drag rows or use arrows</span>
                       </div>
                       {activeIssue.stories.map((st, idx) => {
                         const selected = activeStory?.id === st.id;
                         return (
                           <div
                             key={st.id}
-                            className={`flex items-center gap-2 rounded-xl border p-2 transition ${
+                            draggable
+                            onDragStart={(e) => {
+                              e.dataTransfer.effectAllowed = "move";
+                              e.dataTransfer.setData("text/plain", String(st.id));
+                              setLineupDragId(st.id);
+                            }}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              e.dataTransfer.dropEffect = "move";
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const srcId = Number(e.dataTransfer.getData("text/plain")) || lineupDragId;
+                              setLineupDragId(null);
+                              if (srcId && srcId !== st.id) handleDropStoryOnPreview(srcId, st.id, false);
+                            }}
+                            onDragEnd={() => setLineupDragId(null)}
+                            className={`flex cursor-grab items-center gap-2 rounded-xl border p-2 transition active:cursor-grabbing ${
                               selected
                                 ? "border-amber-500/60 bg-amber-500/10"
                                 : "border-slate-800 bg-slate-950/70 hover:border-slate-700"
-                            }`}
+                            } ${lineupDragId === st.id ? "opacity-50" : ""}`}
                           >
+                            <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                             <button
                               type="button"
                               onClick={() => setSelectedStoryId(st.id)}
@@ -1070,36 +1236,67 @@ export function ScoopFactoryApp({
 
                         {/* AI Managing Editor */}
                         {!IS_STANDALONE && (
-                          <div className="space-y-2 border-t border-slate-800 pt-3">
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                              AI Managing Editor
+                          <div className="space-y-2.5 border-t border-slate-800 pt-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                                AI Managing Editor
+                              </div>
+                              {(storyUndoMap[storyDraft.id]?.length || 0) > 0 && (
+                                <button
+                                  type="button"
+                                  data-scoop-undo-ai="true"
+                                  disabled={undoingStory}
+                                  onClick={handleUndoStoryAi}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/15"
+                                >
+                                  <RotateCcw className="h-3 w-3" />
+                                  <span>
+                                    Undo {storyUndoMap[storyDraft.id][storyUndoMap[storyDraft.id].length - 1].label} (
+                                    {storyUndoMap[storyDraft.id].length})
+                                  </span>
+                                </button>
+                              )}
                             </div>
-                            <div className="flex flex-wrap gap-2">
+
+                            <div className="grid grid-cols-1 gap-2">
                               <button
                                 type="button"
+                                data-scoop-ai-polish="headline_pack"
                                 disabled={polishingMode !== null}
                                 onClick={() => handleAiPolish("headline_pack")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/25"
+                                className="flex flex-col items-start rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left transition hover:bg-amber-500/20 disabled:opacity-50"
                               >
-                                {polishingMode === "headline_pack" ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <Sparkles className="h-3.5 w-3.5" />
-                                )}
-                                <span>Polish Headline &amp; Pull Quote</span>
+                                <div className="flex items-center gap-1.5 font-semibold text-amber-200">
+                                  {polishingMode === "headline_pack" ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Sparkles className="h-3.5 w-3.5" />
+                                  )}
+                                  <span>Polish Headline &amp; Pull Quote</span>
+                                </div>
+                                <span className="mt-0.5 text-[11px] font-normal text-slate-300">
+                                  Rewrites kicker, headline, subhead &amp; pull quote for print impact. Leaves the author&apos;s essay body untouched.
+                                </span>
                               </button>
+
                               <button
                                 type="button"
+                                data-scoop-ai-polish="copy_edit"
                                 disabled={polishingMode !== null}
                                 onClick={() => handleAiPolish("copy_edit")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                                className="flex flex-col items-start rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-left transition hover:bg-cyan-500/20 disabled:opacity-50"
                               >
-                                {polishingMode === "copy_edit" ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <FileText className="h-3.5 w-3.5" />
-                                )}
-                                <span>Copy-Edit Prose</span>
+                                <div className="flex items-center gap-1.5 font-semibold text-cyan-200">
+                                  {polishingMode === "copy_edit" ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <FileText className="h-3.5 w-3.5" />
+                                  )}
+                                  <span>Copy-Edit Prose</span>
+                                </div>
+                                <span className="mt-0.5 text-[11px] font-normal text-slate-300">
+                                  Tightens grammar, pacing &amp; sentence clarity while preserving the author&apos;s voice, plus refreshes headline &amp; pull quote.
+                                </span>
                               </button>
                             </div>
                           </div>
@@ -1111,10 +1308,15 @@ export function ScoopFactoryApp({
 
                 {/* Right: Live Publication Canvas */}
                 <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : "lg:col-span-7"}`}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Live Edition Preview
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                        Live Edition Preview
+                      </span>
+                      <span className="ml-2 hidden sm:inline text-[11px] text-slate-500">
+                        Drag stories directly on the page to reorder, or drop onto Lead to promote
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setFocusPreview((v) => !v)}
@@ -1128,6 +1330,9 @@ export function ScoopFactoryApp({
                     issue={activeIssue}
                     selectedStoryId={activeStory?.id}
                     onSelectStory={(sid) => setSelectedStoryId(sid)}
+                    onDropStory={handleDropStoryOnPreview}
+                    onMoveStory={handleMoveStory}
+                    onPromoteToLead={handlePromoteToLead}
                   />
                 </div>
               </div>

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Crown, GripVertical } from "lucide-react";
 import type { ScoopIssue, ScoopStory } from "../../../core/types";
 
 const PAPER_STYLES: Record<
@@ -39,32 +41,139 @@ function StoryBlock({
   issue,
   isLead,
   selected,
+  isDragging,
+  isDragOver,
   palette,
   onSelect,
+  onMove,
+  canMoveUp,
+  canMoveDown,
+  onPromoteToLead,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  onDragEnd,
 }: {
   story: ScoopStory;
   issue: ScoopIssue;
   isLead: boolean;
   selected: boolean;
+  isDragging: boolean;
+  isDragOver: boolean;
   palette: { bg: string; card: string; ink: string; muted: string; border: string };
   onSelect?: (storyId: number) => void;
+  onMove?: (storyId: number, dir: -1 | 1) => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
+  onPromoteToLead?: (storyId: number) => void;
+  onDragStart?: (e: React.DragEvent<HTMLElement>) => void;
+  onDragOver?: (e: React.DragEvent<HTMLElement>) => void;
+  onDrop?: (e: React.DragEvent<HTMLElement>) => void;
+  onDragEnd?: () => void;
 }) {
   const paragraphs = splitParagraphs(story.body);
   const accent = issue.accent_color || "#b91c1c";
   const isNewspaper = issue.format_style === "newspaper";
   const isMagazine = issue.format_style === "magazine";
+  const interactive = Boolean(onDrop);
 
   return (
     <article
+      draggable={interactive}
+      onDragStart={onDragStart}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
       onClick={() => onSelect?.(story.id)}
+      data-scoop-story-id={story.id}
       style={{
-        borderColor: selected ? accent : palette.border,
-        boxShadow: selected ? `0 0 0 2px ${accent}55` : undefined,
+        borderColor: isDragOver || selected ? accent : palette.border,
+        boxShadow: isDragOver
+          ? `0 0 0 2px ${accent}`
+          : selected
+          ? `0 0 0 2px ${accent}55`
+          : undefined,
       }}
-      className={`cursor-pointer rounded-lg border-b pb-5 transition ${
-        selected ? "ring-1 ring-inset p-3" : "p-2 hover:opacity-95"
-      }`}
+      className={`group relative rounded-lg border-b pb-5 transition ${
+        interactive ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
+      } ${isDragging ? "opacity-45 scale-[0.99]" : ""} ${
+        isDragOver ? "border-dashed ring-2 ring-inset" : ""
+      } ${selected ? "ring-1 ring-inset p-3" : "p-2 hover:opacity-95"}`}
     >
+      {interactive && (
+        <div
+          className={`mb-2 flex flex-wrap items-center justify-between gap-1.5 font-sans text-[10px] transition ${
+            selected ? "opacity-95" : "opacity-60 group-hover:opacity-100"
+          }`}
+          style={{ color: palette.muted }}
+        >
+          <span
+            className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-semibold"
+            style={{ borderColor: palette.border, backgroundColor: palette.card }}
+          >
+            <GripVertical className="h-3 w-3" />
+            <span>{isLead && !isNewspaper ? "Cover Story" : isLead ? "Lead Story" : "Drag to move"}</span>
+          </span>
+
+          <div
+            className="flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {!isLead && issue.format_style !== "newsletter" && onPromoteToLead && (
+              <button
+                type="button"
+                data-scoop-make-lead={story.id}
+                onClick={() => onPromoteToLead(story.id)}
+                className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-bold hover:brightness-110"
+                style={{
+                  borderColor: `${accent}66`,
+                  backgroundColor: `${accent}1a`,
+                  color: accent,
+                }}
+                title="Promote to Lead Story"
+              >
+                <Crown className="h-3 w-3" />
+                <span>Make Lead</span>
+              </button>
+            )}
+            {onMove && (
+              <>
+                <button
+                  type="button"
+                  disabled={!canMoveUp}
+                  onClick={() => onMove(story.id, -1)}
+                  title="Move earlier in issue"
+                  className="rounded border p-0.5 disabled:opacity-30"
+                  style={{ borderColor: palette.border, backgroundColor: palette.card }}
+                >
+                  <ArrowUp className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!canMoveDown}
+                  onClick={() => onMove(story.id, 1)}
+                  title="Move later in issue"
+                  className="rounded border p-0.5 disabled:opacity-30"
+                  style={{ borderColor: palette.border, backgroundColor: palette.card }}
+                >
+                  <ArrowDown className="h-3 w-3" />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isDragOver && (
+        <div
+          className="mb-2 rounded px-2 py-1 text-center font-sans text-[10px] font-bold uppercase tracking-wider text-white"
+          style={{ backgroundColor: accent }}
+        >
+          {isLead && issue.format_style !== "newsletter"
+            ? "Drop here to make Lead Story"
+            : "Drop here to place story"}
+        </div>
+      )}
       {story.kicker && (
         <div
           className="font-sans text-[10px] font-extrabold uppercase tracking-[0.12em]"
@@ -154,16 +263,68 @@ export function IssuePreviewCanvas({
   issue,
   selectedStoryId,
   onSelectStory,
+  onDropStory,
+  onMoveStory,
+  onPromoteToLead,
 }: {
   issue: ScoopIssue;
   selectedStoryId?: number | null;
   onSelectStory?: (storyId: number) => void;
+  onDropStory?: (draggedId: number, targetId: number, promoteToLead?: boolean) => void;
+  onMoveStory?: (storyId: number, dir: -1 | 1) => void;
+  onPromoteToLead?: (storyId: number) => void;
 }) {
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  const [dragOverId, setDragOverId] = useState<number | null>(null);
+
   const palette = PAPER_STYLES[issue.paper_theme] || PAPER_STYLES.newsprint;
   const accent = issue.accent_color || "#b91c1c";
   const ordered = [...(issue.stories || [])].sort((a, b) => a.position - b.position || a.id - b.id);
+  const orderIndexMap = new Map(ordered.map((s, idx) => [s.id, idx]));
   const lead = ordered.find((s) => s.slot === "lead") || ordered[0] || null;
   const others = lead ? ordered.filter((s) => s.id !== lead.id) : ordered;
+
+  const dragPropsFor = (story: ScoopStory, isLeadBlock: boolean) => {
+    const idx = orderIndexMap.get(story.id) ?? 0;
+    return {
+      isDragging: draggingId === story.id,
+      isDragOver: dragOverId === story.id && draggingId !== null && draggingId !== story.id,
+      canMoveUp: idx > 0,
+      canMoveDown: idx < ordered.length - 1,
+      onMove: onMoveStory,
+      onPromoteToLead,
+      onDragStart: onDropStory
+        ? (e: React.DragEvent<HTMLElement>) => {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(story.id));
+            setDraggingId(story.id);
+          }
+        : undefined,
+      onDragOver: onDropStory
+        ? (e: React.DragEvent<HTMLElement>) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            if (dragOverId !== story.id) setDragOverId(story.id);
+          }
+        : undefined,
+      onDrop: onDropStory
+        ? (e: React.DragEvent<HTMLElement>) => {
+            e.preventDefault();
+            const raw = e.dataTransfer.getData("text/plain");
+            const srcId = Number(raw) || draggingId;
+            setDraggingId(null);
+            setDragOverId(null);
+            if (srcId && srcId !== story.id) {
+              onDropStory(srcId, story.id, isLeadBlock && issue.format_style !== "newsletter");
+            }
+          }
+        : undefined,
+      onDragEnd: () => {
+        setDraggingId(null);
+        setDragOverId(null);
+      },
+    };
+  };
 
   return (
     <div
@@ -275,6 +436,7 @@ export function IssuePreviewCanvas({
                 selected={selectedStoryId === s.id}
                 palette={palette}
                 onSelect={onSelectStory}
+                {...dragPropsFor(s, idx === 0)}
               />
             ))}
           </div>
@@ -288,6 +450,7 @@ export function IssuePreviewCanvas({
                 selected={selectedStoryId === lead.id}
                 palette={palette}
                 onSelect={onSelectStory}
+                {...dragPropsFor(lead, true)}
               />
             )}
             {others.length > 0 && (
@@ -301,6 +464,7 @@ export function IssuePreviewCanvas({
                     selected={selectedStoryId === s.id}
                     palette={palette}
                     onSelect={onSelectStory}
+                    {...dragPropsFor(s, false)}
                   />
                 ))}
               </div>
