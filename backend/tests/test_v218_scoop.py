@@ -127,9 +127,9 @@ def test_scoop_inkwell_import_external_art_ai_polish_and_exports(monkeypatch, tm
             db.add(sub)
             row = db.get(AppSetting, "gemini_api_key")
             if row:
-                row.value = "AIzaTestKeyForScoopOnly1234567"
+                row.value = "test-dummy-scoop-gemini-key-only"
             else:
-                db.add(AppSetting(key="gemini_api_key", value="AIzaTestKeyForScoopOnly1234567"))
+                db.add(AppSetting(key="gemini_api_key", value="test-dummy-scoop-gemini-key-only"))
             db.commit()
             sub_id = sub.id
 
@@ -1006,9 +1006,9 @@ def test_scoop_all_formats_with_mixed_photo_section_and_logo_generation(monkeypa
         with database.SessionLocal() as db:
             row = db.get(AppSetting, "gemini_api_key")
             if row:
-                row.value = "AIzaTestKeyForScoopOnly1234567"
+                row.value = "test-dummy-scoop-gemini-key-only"
             else:
-                db.add(AppSetting(key="gemini_api_key", value="AIzaTestKeyForScoopOnly1234567"))
+                db.add(AppSetting(key="gemini_api_key", value="test-dummy-scoop-gemini-key-only"))
             db.commit()
 
         issue = client.post(

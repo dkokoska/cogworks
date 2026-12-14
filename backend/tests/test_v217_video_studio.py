@@ -103,9 +103,9 @@ def test_youtube_pin_study_promote_codex_and_mint_srs():
         with database.SessionLocal() as db:
             row = db.get(AppSetting, "gemini_api_key")
             if row:
-                row.value = "AIzaTestKeyForUnitTestsOnly123456"
+                row.value = "test-dummy-gemini-key-offline-only"
             else:
-                db.add(AppSetting(key="gemini_api_key", value="AIzaTestKeyForUnitTestsOnly123456"))
+                db.add(AppSetting(key="gemini_api_key", value="test-dummy-gemini-key-offline-only"))
             db.commit()
 
         def fake_get(url, **_kwargs):
@@ -194,9 +194,9 @@ def test_explainer_draft_narrate_render_and_delete_cleanup(monkeypatch, tmp_path
         with database.SessionLocal() as db:
             row = db.get(AppSetting, "gemini_api_key")
             if row:
-                row.value = "AIzaTestKeyForUnitTestsOnly123456"
+                row.value = "test-dummy-gemini-key-offline-only"
             else:
-                db.add(AppSetting(key="gemini_api_key", value="AIzaTestKeyForUnitTestsOnly123456"))
+                db.add(AppSetting(key="gemini_api_key", value="test-dummy-gemini-key-offline-only"))
             db.commit()
 
         with patch("app.core.video_engine.generate_text", side_effect=RuntimeError("use deterministic fallback")):
@@ -308,9 +308,9 @@ def test_omni_clip_guardrails_and_sync_generation(monkeypatch, tmp_path):
         with database.SessionLocal() as db:
             row = db.get(AppSetting, "gemini_api_key")
             if row:
-                row.value = "AIzaTestKeyForUnitTestsOnly123456"
+                row.value = "test-dummy-gemini-key-offline-only"
             else:
-                db.add(AppSetting(key="gemini_api_key", value="AIzaTestKeyForUnitTestsOnly123456"))
+                db.add(AppSetting(key="gemini_api_key", value="test-dummy-gemini-key-offline-only"))
             db.commit()
 
         fake_mp4_bytes = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + (b"\x01" * 256)
