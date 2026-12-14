@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -48,8 +47,6 @@ from app.factories.scoop.exporters import (
     render_issue_markdown,
 )
 from app.factories.scoop.media import (
-    copy_story_image_file,
-    delete_story_image_file,
     detach_story_image_to_photo_box,
     ensure_issue_media_asset,
     safe_delete_scoop_image_file,

@@ -28,6 +28,11 @@ _BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
 _ITALIC_RE = re.compile(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)")
 
 
+def _safe_accent(raw: Optional[str]) -> str:
+    accent = (raw or "").strip() or "#b91c1c"
+    return accent if re.match(r"^#[0-9a-fA-F]{6}$", accent) else "#b91c1c"
+
+
 def _render_inline_rich_html(text: str) -> str:
     """Escape HTML first, then convert lightweight **bold**, *italic*, and newlines safely."""
     escaped = html.escape(text or "")
@@ -138,9 +143,7 @@ def render_issue_html(
         "dark": {"bg": "#0b1120", "card": "#111a2e", "ink": "#e2e8f0", "muted": "#94a3b8", "rule": "#26334d"},
     }.get(issue.paper_theme, {"bg": "#f4efe4", "card": "#ebe4d5", "ink": "#1c1917", "muted": "#57534e", "rule": "#c5bba4"})
 
-    accent = issue.accent_color or "#b91c1c"
-    if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
-        accent = "#b91c1c"
+    accent = _safe_accent(issue.accent_color)
 
     font_scale = issue.font_scale if issue.font_scale in ALLOWED_FONT_SCALES else "standard"
     body_px = {"compact": "13px", "standard": "15px", "large": "17.5px"}[font_scale]
@@ -772,9 +775,7 @@ def render_issue_booklet_html(
         "dark": {"bg": "#0b1120", "card": "#111a2e", "ink": "#e2e8f0", "muted": "#94a3b8", "rule": "#26334d"},
     }.get(issue.paper_theme, {"bg": "#f4efe4", "card": "#ebe4d5", "ink": "#1c1917", "muted": "#57534e", "rule": "#c5bba4"})
 
-    accent = issue.accent_color or "#b91c1c"
-    if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
-        accent = "#b91c1c"
+    accent = _safe_accent(issue.accent_color)
 
     ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
     widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
@@ -1381,9 +1382,7 @@ def render_issue_booklet_html(
 
 def render_issue_email_html(issue: ScoopIssue) -> str:
     """Export an inline-styled, table-safe HTML newsletter ready to paste into Gmail, Outlook, or Substack."""
-    accent = issue.accent_color or "#b91c1c"
-    if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
-        accent = "#b91c1c"
+    accent = _safe_accent(issue.accent_color)
 
     is_dark = issue.paper_theme == "dark"
     outer_bg = "#0b1120" if is_dark else "#f1f5f9"

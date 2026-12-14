@@ -63,7 +63,7 @@ export function InkwellFactoryApp({
     essay_text: string;
   } | null>(null);
   const [atlasSection, setAtlasSection] = useState<"moves" | "transitions" | "fallacies" | "glossary">("moves");
-  const [tutorTopic, setTutorTopic] = useState("Writing & Rhetoric");
+  const tutorTopic = "Writing & Rhetoric";
   const [pendingPrompt, setPendingPrompt] = useState("");
 
   const refreshInkwellData = useCallback(async () => {

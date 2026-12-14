@@ -342,15 +342,13 @@ export function ScoopAddContentTab({
             />
             <select
               value={extSlot}
-              onChange={(e) => setExtSlot(e.target.value as any)}
+              onChange={(e) => setExtSlot(e.target.value as "lead" | "feature" | "column" | "brief")}
               className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
             >
               <option value="lead">Lead</option>
               <option value="feature">Feature</option>
               <option value="column">Column</option>
               <option value="brief">Brief</option>
-              <option value="photo">Photo Box</option>
-              <option value="section">Section Divider</option>
             </select>
           </div>
           <textarea
