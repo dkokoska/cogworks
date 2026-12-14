@@ -4909,7 +4909,7 @@ export interface ScoopStory {
   issue_id: number;
   source_kind: "inkwell" | "external";
   inkwell_submission_id: number | null;
-  slot: "lead" | "feature" | "column" | "brief" | "photo";
+  slot: "lead" | "feature" | "column" | "brief" | "photo" | "section";
   position: number;
   kicker: string;
   headline: string;
@@ -4933,6 +4933,17 @@ export interface ScoopStory {
   updated_at: string | null;
 }
 
+export interface ScoopMediaAsset {
+  id: number;
+  issue_id: number;
+  url: string;
+  label: string;
+  credit: string;
+  source_kind: string;
+  in_use: boolean;
+  created_at: string | null;
+}
+
 export interface ScoopIssue {
   id: number;
   masthead: string;
@@ -4944,7 +4955,10 @@ export interface ScoopIssue {
   accent_color: string;
   font_scale: "compact" | "standard" | "large";
   editors_letter: string;
+  logo_url?: string;
+  colophon?: string;
   sidebar_widgets: ScoopSidebarWidget[];
+  media_assets?: ScoopMediaAsset[];
   is_builtin: boolean;
   story_count: number;
   total_words: number;

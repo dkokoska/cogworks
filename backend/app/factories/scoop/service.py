@@ -20,13 +20,14 @@ from sqlalchemy.orm import Session
 from app.core.ai_engine import AiUnavailableError, generate_text, get_ai_config
 from app.core.video_engine import get_media_root, resolve_media_file
 from app.factories.inkwell.models import InkwellAssignment, InkwellSubmission
-from app.factories.scoop.models import ScoopIssue, ScoopStory
+from app.factories.scoop.models import ScoopIssue, ScoopMediaAsset, ScoopStory
 
 IMAGE_MODEL = "gemini-nano-banana-2.1"
+DEFAULT_COLOPHON = "Typeset with Scoop Publishing Studio · CogWorks"
 ALLOWED_FORMATS = {"newspaper", "magazine", "newsletter"}
 ALLOWED_THEMES = {"newsprint", "cream", "dark"}
 ALLOWED_FONT_SCALES = {"compact", "standard", "large"}
-ALLOWED_SLOTS = {"lead", "feature", "column", "brief", "photo"}
+ALLOWED_SLOTS = {"lead", "feature", "column", "brief", "photo", "section"}
 ALLOWED_IMAGE_LAYOUTS = {"banner", "float_left", "float_right", "bottom"}
 ALLOWED_IMAGE_FITS = {"cover", "contain"}
 ALLOWED_IMAGE_POSITIONS = {"top", "center", "bottom"}
@@ -252,6 +253,131 @@ def copy_story_image_file(target_story_id: int, src_rel_path: str) -> str:
     return f"scoop/{filename}"
 
 
+def save_issue_logo_bytes(issue_id: int, raw_bytes: bytes) -> str:
+    """Save a publication masthead crest/logo as PNG (preserving transparency)."""
+    scoop_dir = get_scoop_media_dir()
+    with Image.open(io.BytesIO(raw_bytes)) as opened:
+        img = ImageOps.exif_transpose(opened)
+        if max(img.size) > 640:
+            img.thumbnail((640, 640), Image.Resampling.LANCZOS)
+        if img.mode not in {"RGB", "RGBA"}:
+            img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+        filename = f"logo_{issue_id}_{uuid.uuid4().hex[:8]}.png"
+        out_path = scoop_dir / filename
+        img.save(str(out_path), format="PNG", optimize=True)
+    return f"scoop/{filename}"
+
+
+def save_media_asset_bytes(issue_id: int, raw_bytes: bytes) -> str:
+    """Save a batch-uploaded Media Tray photo normalized to JPEG."""
+    scoop_dir = get_scoop_media_dir()
+    with Image.open(io.BytesIO(raw_bytes)) as opened:
+        img = ImageOps.exif_transpose(opened)
+        if max(img.size) > 1600:
+            img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+        if img.mode in {"RGBA", "LA", "P"}:
+            rgba = img.convert("RGBA")
+            bg = Image.new("RGB", rgba.size, (255, 255, 255))
+            bg.paste(rgba, mask=rgba.split()[3])
+            img = bg
+        elif img.mode != "RGB":
+            img = img.convert("RGB")
+        filename = f"asset_{issue_id}_{uuid.uuid4().hex[:8]}.jpg"
+        out_path = scoop_dir / filename
+        img.save(str(out_path), format="JPEG", quality=86, optimize=True)
+    return f"scoop/{filename}"
+
+
+def safe_delete_scoop_image_file(db: Session, rel_path: str) -> None:
+    """Delete a Scoop image file only when no story, logo, or Media Tray row references it."""
+    if not rel_path:
+        return
+    story_ref = db.scalars(select(ScoopStory.id).where(ScoopStory.image_rel_path == rel_path).limit(1)).first()
+    if story_ref is not None:
+        return
+    logo_ref = db.scalars(select(ScoopIssue.id).where(ScoopIssue.logo_rel_path == rel_path).limit(1)).first()
+    if logo_ref is not None:
+        return
+    asset_ref = db.scalars(select(ScoopMediaAsset.id).where(ScoopMediaAsset.rel_path == rel_path).limit(1)).first()
+    if asset_ref is not None:
+        return
+    delete_story_image_file(rel_path)
+
+
+def ensure_issue_media_asset(
+    db: Session,
+    issue_id: int,
+    rel_path: str,
+    label: str = "",
+    credit: str = "",
+    source_kind: str = "upload",
+) -> Optional[ScoopMediaAsset]:
+    """Ensure a valid image rel_path is registered in the edition's reusable Media Tray."""
+    if not rel_path:
+        return None
+    resolved = resolve_media_file(rel_path)
+    if not resolved or not resolved.is_file():
+        return None
+    existing = db.scalars(
+        select(ScoopMediaAsset)
+        .where(ScoopMediaAsset.issue_id == issue_id, ScoopMediaAsset.rel_path == rel_path)
+        .limit(1)
+    ).first()
+    if existing:
+        if label and not existing.label:
+            existing.label = label.strip()[:180]
+        if credit and not existing.credit:
+            existing.credit = credit.strip()[:160]
+        return existing
+    asset = ScoopMediaAsset(
+        issue_id=issue_id,
+        rel_path=rel_path,
+        label=(label or Path(rel_path).stem).strip()[:180],
+        credit=(credit or "").strip()[:160],
+        source_kind=(source_kind or "upload")[:24],
+    )
+    db.add(asset)
+    return asset
+
+
+def sync_issue_media_assets(db: Session, issue: ScoopIssue) -> None:
+    """Backfill Media Tray rows for any existing stories carrying images on disk."""
+    added = False
+    existing_paths = {a.rel_path for a in (issue.media_assets or [])}
+    for st in issue.stories or []:
+        if st.image_rel_path and st.image_rel_path not in existing_paths:
+            created = ensure_issue_media_asset(
+                db,
+                issue.id,
+                st.image_rel_path,
+                label=st.image_caption or st.headline,
+                credit=st.image_credit,
+                source_kind="story",
+            )
+            if created is not None:
+                existing_paths.add(st.image_rel_path)
+                added = True
+    if added:
+        db.commit()
+        db.refresh(issue)
+
+
+def serialize_media_asset(asset: ScoopMediaAsset, used_paths: Optional[set[str]] = None) -> dict[str, Any]:
+    """Serialize a ScoopMediaAsset for API responses."""
+    filename = Path(asset.rel_path).name if asset.rel_path else ""
+    has_file = bool(asset.rel_path and resolve_media_file(asset.rel_path))
+    return {
+        "id": asset.id,
+        "issue_id": asset.issue_id,
+        "url": f"/api/factories/scoop/media/{filename}" if has_file else "",
+        "label": asset.label or "",
+        "credit": asset.credit or "",
+        "source_kind": asset.source_kind or "upload",
+        "in_use": bool(asset.rel_path in (used_paths or set())),
+        "created_at": asset.created_at.isoformat() if asset.created_at else None,
+    }
+
+
 def transfer_story_image(
     db: Session,
     src: ScoopStory,
@@ -471,10 +597,19 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
 
 
 def serialize_issue(row: ScoopIssue, include_stories: bool = True) -> dict[str, Any]:
-    """Serialize a ScoopIssue edition with optional ordered stories."""
+    """Serialize a ScoopIssue edition with optional ordered stories and Media Tray."""
     ordered_stories = sorted(row.stories or [], key=lambda s: (s.position, s.id))
-    total_words = sum((s.word_count or _count_words(s.body)) for s in ordered_stories)
+    total_words = sum((s.word_count or _count_words(s.body)) for s in ordered_stories if s.slot != "section")
     font_scale = row.font_scale if row.font_scale in ALLOWED_FONT_SCALES else "standard"
+    logo_rel = getattr(row, "logo_rel_path", "") or ""
+    logo_file = Path(logo_rel).name if logo_rel else ""
+    has_logo = bool(logo_rel and resolve_media_file(logo_rel))
+    used_paths = {s.image_rel_path for s in ordered_stories if s.image_rel_path}
+    media_assets = [
+        serialize_media_asset(asset, used_paths=used_paths)
+        for asset in (row.media_assets or [])
+        if asset.rel_path and resolve_media_file(asset.rel_path)
+    ]
     payload: dict[str, Any] = {
         "id": row.id,
         "masthead": row.masthead,
@@ -486,7 +621,10 @@ def serialize_issue(row: ScoopIssue, include_stories: bool = True) -> dict[str, 
         "accent_color": row.accent_color,
         "font_scale": font_scale,
         "editors_letter": row.editors_letter,
+        "logo_url": f"/api/factories/scoop/media/{logo_file}" if has_logo else "",
+        "colophon": getattr(row, "colophon", "") or "",
         "sidebar_widgets": parse_sidebar_widgets(row.sidebar_widgets_json),
+        "media_assets": media_assets,
         "is_builtin": row.is_builtin,
         "story_count": len(ordered_stories),
         "total_words": total_words,
@@ -694,10 +832,18 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
         font_scale=source.font_scale if source.font_scale in ALLOWED_FONT_SCALES else "standard",
         editors_letter=source.editors_letter,
         sidebar_widgets_json=source.sidebar_widgets_json or "[]",
+        colophon=getattr(source, "colophon", "") or "",
         is_builtin=False,
     )
     db.add(clone)
     db.flush()
+    if getattr(source, "logo_rel_path", ""):
+        logo_src = resolve_media_file(source.logo_rel_path)
+        if logo_src and logo_src.is_file():
+            try:
+                clone.logo_rel_path = save_issue_logo_bytes(clone.id, logo_src.read_bytes())
+            except Exception:
+                clone.logo_rel_path = ""
 
     ordered = sorted(source.stories or [], key=lambda s: (s.position, s.id))
     for idx, src_story in enumerate(ordered):
@@ -732,6 +878,14 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
             if img_path and img_path.is_file():
                 try:
                     cloned_story.image_rel_path = save_story_image_bytes(cloned_story.id, img_path.read_bytes())
+                    ensure_issue_media_asset(
+                        db,
+                        clone.id,
+                        cloned_story.image_rel_path,
+                        label=cloned_story.image_caption or cloned_story.headline,
+                        credit=cloned_story.image_credit,
+                        source_kind="story",
+                    )
                 except Exception:
                     cloned_story.image_rel_path = ""
 
@@ -904,34 +1058,18 @@ def draft_story_from_headline(
     return draft, model_used
 
 
-def generate_story_illustration(
+def _call_gemini_image_api(
     db: Session,
-    story: ScoopStory,
-    custom_prompt: str = "",
-    style_hint: str = "",
-) -> str:
-    """Generate an on-demand editorial illustration with Gemini Nano Banana 2.1 and cache as JPEG."""
+    full_prompt: str,
+    aspect_ratio: str = "16:9",
+    mime_type: str = "image/jpeg",
+    empty_msg: str = "Configure a Gemini API key in AI Settings to generate editorial artwork.",
+) -> bytes:
+    """Shared Gemini Nano Banana 2.1 image generation call returning raw decoded image bytes."""
     cfg = get_ai_config(db, include_secret=True)
     api_key = (cfg.get("gemini_api_key") or "").strip()
     if not api_key:
-        raise AiUnavailableError("Configure a Gemini API key in AI Settings to generate editorial artwork.")
-
-    issue_fmt = story.issue.format_style if story.issue else "newspaper"
-    default_style = {
-        "newspaper": "classic New Yorker & broadsheet editorial pen-and-ink woodcut print with subtle warm halftone shading",
-        "magazine": "rich modern magazine editorial illustration, painterly depth, atmospheric composition",
-        "newsletter": "crisp minimalist vector-inspired editorial spot illustration with clean geometric lighting",
-    }.get(issue_fmt, "rich editorial print illustration")
-
-    chosen_style = style_hint.strip() or default_style
-    subject = (
-        custom_prompt.strip()
-        or f"Editorial illustration capturing the central theme of: '{story.headline}'. {story.subhead or story.body[:280]}"
-    )
-    full_prompt = (
-        f"{subject}\n\n"
-        f"Art direction: {chosen_style}. Strictly no text, no letters, no newspaper words, no watermarks inside the artwork."
-    )
+        raise AiUnavailableError(empty_msg)
 
     try:
         resp = requests.post(
@@ -946,8 +1084,8 @@ def generate_story_illustration(
                 "input": [{"type": "text", "text": full_prompt}],
                 "response_format": {
                     "type": "image",
-                    "mime_type": "image/jpeg",
-                    "aspect_ratio": "16:9",
+                    "mime_type": mime_type,
+                    "aspect_ratio": aspect_ratio,
                     "image_size": "1K",
                 },
             },
@@ -977,29 +1115,170 @@ def generate_story_illustration(
     if not b64:
         raise AiUnavailableError("Gemini Nano Banana returned no image data.")
 
+    return base64.b64decode(b64)
+
+
+def generate_story_illustration(
+    db: Session,
+    story: ScoopStory,
+    custom_prompt: str = "",
+    style_hint: str = "",
+) -> str:
+    """Generate an on-demand editorial illustration with Gemini Nano Banana 2.1 and cache as JPEG."""
+    issue_fmt = story.issue.format_style if story.issue else "newspaper"
+    default_style = {
+        "newspaper": "classic New Yorker & broadsheet editorial pen-and-ink woodcut print with subtle warm halftone shading",
+        "magazine": "rich modern magazine editorial illustration, painterly depth, atmospheric composition",
+        "newsletter": "crisp minimalist vector-inspired editorial spot illustration with clean geometric lighting",
+    }.get(issue_fmt, "rich editorial print illustration")
+
+    chosen_style = style_hint.strip() or default_style
+    subject = (
+        custom_prompt.strip()
+        or f"Editorial illustration capturing the central theme of: '{story.headline}'. {story.subhead or story.body[:280]}"
+    )
+    full_prompt = (
+        f"{subject}\n\n"
+        f"Art direction: {chosen_style}. Strictly no text, no letters, no newspaper words, no watermarks inside the artwork."
+    )
+
+    raw_bytes = _call_gemini_image_api(db, full_prompt, aspect_ratio="16:9", mime_type="image/jpeg")
     old_rel = story.image_rel_path
-    rel_path = save_story_image_bytes(story.id, base64.b64decode(b64))
-    delete_story_image_file(old_rel)
+    rel_path = save_story_image_bytes(story.id, raw_bytes)
+    safe_delete_scoop_image_file(db, old_rel)
+    return rel_path
+
+
+def generate_issue_logo(
+    db: Session,
+    issue: ScoopIssue,
+    custom_prompt: str = "",
+) -> str:
+    """Generate an editorial publication crest/emblem for a Scoop masthead."""
+    subject = custom_prompt.strip() or f"minimalist publication emblem and editorial crest inspired by '{issue.masthead}'"
+    full_prompt = (
+        f"{subject}\n\n"
+        "Clean timeless newspaper/magazine colophon seal or crest mark on an ivory background, crisp vector engraving feel. "
+        "Strictly no text, no letters, no words, no numbers inside the emblem."
+    )
+    raw_bytes = _call_gemini_image_api(
+        db,
+        full_prompt,
+        aspect_ratio="1:1",
+        mime_type="image/png",
+        empty_msg="Configure a Gemini API key in AI Settings to generate a publication logo.",
+    )
+    old_rel = getattr(issue, "logo_rel_path", "") or ""
+    rel_path = save_issue_logo_bytes(issue.id, raw_bytes)
+    safe_delete_scoop_image_file(db, old_rel)
     return rel_path
 
 
 def _image_to_data_uri(rel_path: str) -> str:
-    """Encode a cached local JPEG image as an inline data URI for standalone HTML export."""
+    """Encode a cached local image as an inline data URI for standalone HTML export."""
     path = resolve_media_file(rel_path)
     if not path:
         return ""
     try:
         raw = path.read_bytes()
-        return f"data:image/jpeg;base64,{base64.b64encode(raw).decode('ascii')}"
+        mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+        return f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
     except OSError:
         return ""
 
 
-def _render_paragraphs_html(body: str) -> str:
-    paras = [p.strip() for p in re.split(r"\n\s*\n", body or "") if p.strip()]
-    if not paras:
+_BOLD_RE = re.compile(r"\*\*(.+?)\*\*")
+_ITALIC_RE = re.compile(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)")
+
+
+def _render_inline_rich_html(text: str) -> str:
+    """Escape HTML first, then convert lightweight **bold**, *italic*, and newlines safely."""
+    escaped = html.escape(text or "")
+    escaped = _BOLD_RE.sub(r"<strong>\1</strong>", escaped)
+    escaped = _ITALIC_RE.sub(r"<em>\1</em>", escaped)
+    return escaped.replace("\n", "<br/>")
+
+
+def render_rich_body_html(
+    body: str,
+    dateline_prefix: str = "",
+    email_palette: Optional[dict[str, str]] = None,
+) -> str:
+    """Render plain text + lightweight Markdown (## heading, - bullets, > quote, --- rule, **bold**, *italic*)."""
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", body or "") if b.strip()]
+    if not blocks:
         return ""
-    return "".join(f"<p>{html.escape(p).replace(chr(10), '<br/>')}</p>" for p in paras)
+
+    out: list[str] = []
+    dateline_used = False
+    for blk in blocks:
+        lines = [ln.rstrip() for ln in blk.splitlines() if ln.strip()]
+        if not lines:
+            continue
+        if len(lines) == 1 and lines[0].strip() in {"---", "***", "___"}:
+            if email_palette:
+                out.append(f'<hr style="border:0;border-top:1px solid {email_palette["rule"]};margin:14px 0;" />')
+            else:
+                out.append('<hr class="body-rule" />')
+            continue
+
+        if len(lines) == 1 and re.match(r"^#{2,3}\s+", lines[0].strip()):
+            heading_txt = re.sub(r"^#{2,3}\s+", "", lines[0].strip())
+            if email_palette:
+                out.append(
+                    f'<h3 style="margin:14px 0 4px;font-size:17px;line-height:1.25;color:{email_palette["ink"]};">'
+                    f"{_render_inline_rich_html(heading_txt)}</h3>"
+                )
+            else:
+                out.append(f'<h3 class="body-subhead">{_render_inline_rich_html(heading_txt)}</h3>')
+            continue
+
+        if all(re.match(r"^[-*]\s+", ln.strip()) for ln in lines):
+            items_html = "".join(
+                f'<li style="margin:3px 0;">{_render_inline_rich_html(re.sub(r"^[-*]\s+", "", ln.strip()))}</li>'
+                if email_palette
+                else f"<li>{_render_inline_rich_html(re.sub(r'^[-*]\s+', '', ln.strip()))}</li>"
+                for ln in lines
+            )
+            if email_palette:
+                out.append(
+                    f'<ul style="margin:10px 0 0;padding-left:20px;font-size:15px;line-height:1.65;color:{email_palette["ink"]};">'
+                    f"{items_html}</ul>"
+                )
+            else:
+                out.append(f'<ul class="body-list">{items_html}</ul>')
+            continue
+
+        if all(ln.strip().startswith(">") for ln in lines):
+            quote_txt = "\n".join(re.sub(r"^>\s?", "", ln.strip()) for ln in lines)
+            if email_palette:
+                out.append(
+                    f'<blockquote style="margin:12px 0;padding:8px 14px;border-left:3px solid {email_palette["accent"]};'
+                    f'background:{email_palette["box_bg"]};font-style:italic;font-size:15px;color:{email_palette["ink"]};">'
+                    f"{_render_inline_rich_html(quote_txt)}</blockquote>"
+                )
+            else:
+                out.append(f'<blockquote class="inline-quote">{_render_inline_rich_html(quote_txt)}</blockquote>')
+            continue
+
+        prefix = ""
+        if dateline_prefix and not dateline_used:
+            prefix = dateline_prefix
+            dateline_used = True
+
+        if email_palette:
+            out.append(
+                f'<p style="margin:10px 0 0;font-size:15px;line-height:1.65;color:{email_palette["ink"]};">'
+                f"{prefix}{_render_inline_rich_html(blk)}</p>"
+            )
+        else:
+            out.append(f"<p>{prefix}{_render_inline_rich_html(blk)}</p>")
+
+    return "".join(out)
+
+
+def _render_paragraphs_html(body: str) -> str:
+    return render_rich_body_html(body)
 
 
 def render_issue_html(
@@ -1037,10 +1316,18 @@ def render_issue_html(
     ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
     lead = next(
         (s for s in ordered if s.slot == "lead"),
-        next((s for s in ordered if s.slot != "photo"), ordered[0] if ordered else None),
+        next((s for s in ordered if s.slot not in {"photo", "section"}), ordered[0] if ordered else None),
     )
     others = [s for s in ordered if lead is None or s.id != lead.id]
     widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
+    colophon_text = (getattr(issue, "colophon", "") or "").strip() or DEFAULT_COLOPHON
+    logo_rel = getattr(issue, "logo_rel_path", "") or ""
+    logo_src = _image_to_data_uri(logo_rel) if (standalone and logo_rel) else (f"/api/factories/scoop/media/{Path(logo_rel).name}" if logo_rel else "")
+    logo_html = (
+        f'<div class="masthead-logo-wrap"><img src="{logo_src}" alt="{html.escape(issue.masthead)} logo" class="masthead-logo" /></div>'
+        if logo_src
+        else ""
+    )
 
     def img_block(story: ScoopStory) -> tuple[str, str]:
         if not story.image_rel_path:
@@ -1083,6 +1370,16 @@ def render_issue_html(
         box_style = f' style="min-height: {box_h}px;"' if box_h > 0 else ""
         pb_attr = ' data-page-break="true"' if bool(getattr(story, "page_break_before", False)) else ""
 
+        if story.slot == "section":
+            sub_sec = f'<div class="section-sub">{html.escape(story.subhead)}</div>' if story.subhead else ""
+            return f"""
+        <section class="section-divider story-span-2"{pb_attr}>
+          {kicker}
+          <h2>{html.escape(story.headline)}</h2>
+          {sub_sec}
+        </section>
+        """
+
         if story.slot == "photo":
             show_title = bool(
                 (story.headline or "").strip()
@@ -1101,13 +1398,7 @@ def render_issue_html(
         dateline = f'<span class="dateline">{html.escape(story.dateline)}</span> — ' if story.dateline else ""
         pq = f'<blockquote class="pull-quote">{html.escape(story.pull_quote)}</blockquote>' if story.pull_quote else ""
         meta = f'<div class="byline">By <strong>{html.escape(story.byline)}</strong> · {story.word_count or _count_words(story.body)} words</div>'
-        paras_raw = [p.strip() for p in re.split(r"\n\s*\n", story.body or "") if p.strip()]
-        if paras_raw:
-            first = f"<p>{dateline}{html.escape(paras_raw[0]).replace(chr(10), '<br/>')}</p>"
-            rest = "".join(f"<p>{html.escape(p).replace(chr(10), '<br/>')}</p>" for p in paras_raw[1:])
-            body_markup = first + rest
-        else:
-            body_markup = ""
+        body_markup = render_rich_body_html(story.body or "", dateline_prefix=dateline)
         banner_fig = fig_markup if fig_layout == "banner" else ""
         inline_fig = fig_markup if fig_layout in {"float_left", "float_right"} else ""
         bottom_fig = fig_markup if fig_layout == "bottom" else ""
@@ -1156,7 +1447,11 @@ def render_issue_html(
         widgets_html = f'<section class="widgets-grid">{"".join(cards)}</section>'
 
     if issue.format_style == "newsletter":
-        toc_items = "".join(f"<li><strong>{html.escape(s.headline)}</strong> — <span>{html.escape(s.byline)}</span></li>" for s in ordered)
+        toc_items = "".join(
+            f"<li><strong>{html.escape(s.headline)}</strong> — <span>{html.escape(s.byline)}</span></li>"
+            for s in ordered
+            if s.slot not in {"section", "photo"}
+        )
         toc_html = f'<section class="toc"><h3>In This Issue</h3><ol>{toc_items}</ol></section>' if ordered else ""
         body_sections = toc_html + letter_html + widgets_html + "".join(story_html(s, i == 0) for i, s in enumerate(ordered))
         wrap_cls = f"edition edition-newsletter scale-{font_scale}"
@@ -1334,6 +1629,8 @@ def render_issue_html(
       break-after: avoid;
     }}
     .edition-magazine .masthead {{ border-bottom: 3px solid var(--accent); text-align: left; }}
+    .masthead-logo-wrap {{ margin-bottom: 8px; }}
+    .masthead-logo {{ max-height: 64px; max-width: 180px; object-fit: contain; display: inline-block; }}
     .masthead h1 {{
       margin: 0;
       font-size: clamp(2rem, 4.2vw, 3.2rem);
@@ -1392,6 +1689,24 @@ def render_issue_html(
     .story-header {{ break-inside: avoid; break-after: avoid; page-break-after: avoid; }}
     .story-body {{ display: flow-root; }}
     .story-body p {{ margin: 0 0 0.72em; orphans: 3; widows: 3; }}
+    .story-body .body-subhead {{ font-family: system-ui, sans-serif; font-size: 1.04em; font-weight: 800; margin: 14px 0 5px; color: var(--ink); break-after: avoid; }}
+    .story-body .body-list {{ margin: 0 0 0.8em; padding-left: 20px; }}
+    .story-body .body-list li {{ margin: 3px 0; }}
+    .story-body .inline-quote {{ margin: 10px 0; padding: 7px 12px; border-left: 3px solid var(--accent); background: var(--card); font-style: italic; break-inside: avoid; }}
+    .story-body .body-rule {{ border: 0; border-top: 1px solid var(--rule); margin: 14px 0; }}
+    .section-divider {{
+      grid-column: 1 / -1;
+      column-span: all;
+      border-top: 3px double var(--accent);
+      border-bottom: 1px solid var(--rule);
+      padding: 10px 4px;
+      margin: 14px 0 10px;
+      text-align: center;
+      break-after: avoid;
+      page-break-after: avoid;
+    }}
+    .section-divider h2 {{ margin: 2px 0 0; font-size: 1.25rem; letter-spacing: 0.04em; text-transform: uppercase; }}
+    .section-divider .section-sub {{ font-style: italic; color: var(--muted); font-size: 0.9rem; margin-top: 3px; }}
     .lead-story h2 {{ font-size: clamp(1.65rem, 2.8vw, 2.35rem); line-height: 1.12; margin: 4px 0 7px; }}
     .story h2 {{ font-size: 1.35rem; line-height: 1.18; margin: 4px 0 7px; break-after: avoid; }}
     .subhead {{ font-size: 1.02rem; color: var(--muted); margin: 0 0 8px; font-style: italic; }}
@@ -1551,17 +1866,18 @@ def render_issue_html(
   </div>
   <main class="{wrap_cls}">
     <header class="masthead">
+      {logo_html}
       <h1>{html.escape(issue.masthead)}</h1>
       <div class="tagline">{html.escape(issue.tagline)}</div>
       <div class="folio">
         <span>{html.escape(issue.issue_label)}</span>
         <span>{html.escape(issue.publish_date)}</span>
-        <span>{len(ordered)} {('Story' if len(ordered) == 1 else 'Stories')}</span>
+        <span>{len([s for s in ordered if s.slot != 'section'])} {('Entry' if len([s for s in ordered if s.slot != 'section']) == 1 else 'Entries')}</span>
       </div>
     </header>
     {body_sections}
     <footer class="colophon">
-      Typeset with Scoop Publishing Studio · CogWorks
+      {html.escape(colophon_text)}
     </footer>
   </main>
   <script>
@@ -1651,16 +1967,20 @@ def render_issue_booklet_html(
             }
         )
 
+    booklet_colophon = (getattr(issue, "colophon", "") or "").strip() or DEFAULT_COLOPHON
+    booklet_logo_src = _image_to_data_uri(issue.logo_rel_path) if getattr(issue, "logo_rel_path", "") else ""
     booklet_payload = {
         "masthead": issue.masthead,
         "tagline": issue.tagline,
         "issue_label": issue.issue_label,
         "publish_date": issue.publish_date,
+        "logo_src": booklet_logo_src,
+        "colophon": booklet_colophon,
         "editors_letter": [p.strip() for p in re.split(r"\n\s*\n", issue.editors_letter or "") if p.strip()],
         "widgets": widgets,
         "stories": stories_payload,
     }
-    safe_json = json.dumps(booklet_payload).replace("</", "<\\/")
+    safe_json = json.dumps(booklet_payload, ensure_ascii=False).replace("</", "<\\/")
 
     standard_href = f"/api/factories/scoop/issues/{issue.id}/export/html"
     initial_page_size = "A4 landscape" if paper == "a4" else "letter landscape"
@@ -2004,11 +2324,42 @@ def render_issue_booklet_html(
           .replace(/"/g, "&quot;");
       }}
 
+      function richInline(str) {{
+        return esc(str)
+          .replace(/\\*\\*(.+?)\\*\\*/g, "<strong>$1</strong>")
+          .replace(/(^|[^\\*])\\*([^\\*]+?)\\*(?!\\*)/g, "$1<em>$2</em>")
+          .replace(/\\n/g, "<br/>");
+      }}
+
+      function renderBookletBlock(blk, datelineHtml) {{
+        var lines = String(blk || "").split(/\\r?\\n/).filter(function(l) {{ return l.trim().length > 0; }});
+        if (!lines.length) return "";
+        if (lines.length === 1 && /^(---|\\*\\*\\*|___)$/.test(lines[0].trim())) {{
+          return '<hr style="border:0;border-top:1px solid var(--rule);margin:8px 0;" />';
+        }}
+        if (lines.length === 1 && /^#{{2,3}}\\s+/.test(lines[0].trim())) {{
+          return '<h3 style="margin:8px 0 3px;font-size:10.5pt;font-family:system-ui,sans-serif;font-weight:800;">' +
+            richInline(lines[0].trim().replace(/^#{{2,3}}\\s+/, "")) + '</h3>';
+        }}
+        if (lines.every(function(l) {{ return /^[-*]\\s+/.test(l.trim()); }})) {{
+          return '<ul style="margin:4px 0 6pt;padding-left:16px;">' +
+            lines.map(function(l) {{ return '<li>' + richInline(l.trim().replace(/^[-*]\\s+/, "")) + '</li>'; }}).join("") + '</ul>';
+        }}
+        if (lines.every(function(l) {{ return l.trim().indexOf(">") === 0; }})) {{
+          var qt = lines.map(function(l) {{ return l.trim().replace(/^>\\s?/, ""); }}).join("\\n");
+          return '<blockquote class="b-pq">' + richInline(qt) + '</blockquote>';
+        }}
+        return '<p class="b-p">' + (datelineHtml || '') + richInline(blk) + '</p>';
+      }}
+
       function buildTokens() {{
         var tokens = [];
+        var coverLogo = data.logo_src
+          ? '<div style="margin-bottom:6px;"><img src="' + data.logo_src + '" alt="Logo" style="max-height:42px;max-width:120px;object-fit:contain;" /></div>'
+          : '';
         tokens.push({{
           type: "masthead",
-          html: '<div class="cover-masthead"><h1>' + esc(data.masthead) + '</h1>' +
+          html: '<div class="cover-masthead">' + coverLogo + '<h1>' + esc(data.masthead) + '</h1>' +
                 (data.tagline ? '<div class="cover-tagline">' + esc(data.tagline) + '</div>' : '') +
                 '<div class="cover-meta"><span>' + esc(data.issue_label) + '</span><span>' + esc(data.publish_date) + '</span></div></div>'
         }});
@@ -2025,6 +2376,15 @@ def render_issue_booklet_html(
         }});
 
         (data.stories || []).forEach(function(st) {{
+          if (st.slot === "section") {{
+            var secHtml = '<div style="border-top:2px double var(--accent);border-bottom:1px solid var(--rule);padding:6px 4px;margin:8px 0;text-align:center;">' +
+              (st.kicker ? '<div class="b-kicker">' + esc(st.kicker) + '</div>' : '') +
+              '<div style="font-weight:800;font-size:11pt;text-transform:uppercase;letter-spacing:0.06em;">' + esc(st.headline) + '</div>' +
+              (st.subhead ? '<div style="font-style:italic;font-size:8.5pt;color:var(--muted);">' + esc(st.subhead) + '</div>' : '') +
+              '</div>';
+            tokens.push({{ type: "box", html: secHtml }});
+            return;
+          }}
           var isPhoto = st.slot === "photo";
           var head = '<div class="b-kicker">' + esc(st.kicker) + '</div>' +
             (isPhoto ? (st.headline && st.headline !== st.image_caption ? '<h2 class="b-h2">' + esc(st.headline) + '</h2>' : '') : (
@@ -2042,11 +2402,11 @@ def render_issue_booklet_html(
           var pq = st.pull_quote ? '<blockquote class="b-pq">&ldquo;' + esc(st.pull_quote) + '&rdquo;</blockquote>' : '';
           var paras = st.paragraphs || [];
           var firstP = paras.length
-            ? '<p class="b-p">' + (st.dateline ? '<strong>' + esc(st.dateline) + ' — </strong>' : '') + esc(paras[0]) + '</p>'
+            ? renderBookletBlock(paras[0], st.dateline ? '<strong>' + esc(st.dateline) + ' — </strong>' : '')
             : '';
           tokens.push({{ type: "story-start", story: st, html: head + fig + pq + firstP }});
           for (var i = 1; i < paras.length; i++) {{
-            tokens.push({{ type: "story-para", story: st, html: '<p class="b-p">' + esc(paras[i]) + '</p>' }});
+            tokens.push({{ type: "story-para", story: st, html: renderBookletBlock(paras[i], '') }});
           }}
           tokens.push({{ type: "story-end", html: '<hr style="border:0;border-top:1px solid var(--rule);margin:8px 0 10px;" />' }});
         }});
@@ -2092,7 +2452,7 @@ def render_issue_booklet_html(
       }}
 
       function makeBackCoverHtml() {{
-        var toc = (data.stories || []).map(function(s) {{
+        var toc = (data.stories || []).filter(function(s) {{ return s.slot !== "section" && s.slot !== "photo"; }}).map(function(s) {{
           return '<li><strong>' + esc(s.headline) + '</strong> — ' + esc(s.byline) + '</li>';
         }}).join("");
         return '<div class="back-cover">' +
@@ -2100,7 +2460,7 @@ def render_issue_booklet_html(
           '<div style="border-top:1px solid var(--rule);padding-top:12px;">' +
             '<div style="font-weight:700;font-size:12pt;">' + esc(data.masthead) + '</div>' +
             '<div style="color:var(--muted);font-size:8.5pt;margin-top:3px;">' + esc(data.issue_label) + ' · ' + esc(data.publish_date) + '</div>' +
-            '<div style="color:var(--muted);font-size:7.5pt;margin-top:8px;font-family:system-ui,sans-serif;">Typeset with Scoop Publishing Studio · CogWorks</div>' +
+            '<div style="color:var(--muted);font-size:7.5pt;margin-top:8px;font-family:system-ui,sans-serif;">' + esc(data.colophon || "Typeset with Scoop Publishing Studio · CogWorks") + '</div>' +
           '</div>' +
         '</div>';
       }}
@@ -2199,11 +2559,20 @@ def render_issue_email_html(issue: ScoopIssue) -> str:
     ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
     widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
 
+    colophon_text = (getattr(issue, "colophon", "") or "").strip() or DEFAULT_COLOPHON
+    email_logo = _image_to_data_uri(issue.logo_rel_path) if getattr(issue, "logo_rel_path", "") else ""
+    email_logo_html = (
+        f'<div style="margin-bottom:8px;"><img src="{email_logo}" alt="{html.escape(issue.masthead)}" style="max-height:52px;max-width:160px;" /></div>'
+        if email_logo
+        else ""
+    )
+
     parts: list[str] = [
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{outer_bg};padding:24px 12px;font-family:Georgia,Times,serif;color:{ink};">',
         '<tr><td align="center">',
         f'<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:{card_bg};border:1px solid {rule};border-radius:8px;overflow:hidden;">',
         f'<tr><td style="padding:28px 28px 18px;border-bottom:3px solid {accent};text-align:center;">',
+        email_logo_html,
         f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:{accent};">{html.escape(issue.issue_label)} · {html.escape(issue.publish_date)}</div>',
         f'<h1 style="margin:8px 0 6px;font-size:30px;line-height:1.15;color:{ink};">{html.escape(issue.masthead)}</h1>',
         f'<p style="margin:0;font-size:14px;font-style:italic;color:{muted};">{html.escape(issue.tagline)}</p>',
@@ -2238,12 +2607,41 @@ def render_issue_email_html(issue: ScoopIssue) -> str:
             )
         parts.append(f'<tr><td style="padding:16px 28px 0;">{"".join(widget_blocks)}</td></tr>')
 
+    email_pal = {"ink": ink, "muted": muted, "rule": rule, "box_bg": box_bg, "accent": accent}
     for st in ordered:
-        paras_html = "".join(
-            f'<p style="margin:10px 0 0;font-size:15px;line-height:1.65;color:{ink};">{html.escape(p)}</p>'
-            for p in re.split(r"\n\s*\n", (st.body or "").strip())
-            if p.strip()
+        if st.slot == "section":
+            sub_sec = (
+                f'<div style="font-size:13px;font-style:italic;color:{muted};margin-top:4px;">{html.escape(st.subhead)}</div>'
+                if st.subhead
+                else ""
+            )
+            parts.append(
+                f'<tr><td style="padding:16px 28px;border-top:3px double {accent};border-bottom:1px solid {rule};text-align:center;background:{box_bg};">'
+                + (f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:{accent};">{html.escape(st.kicker)}</div>' if st.kicker else "")
+                + f'<h2 style="margin:2px 0 0;font-size:18px;letter-spacing:0.8px;text-transform:uppercase;color:{ink};">{html.escape(st.headline)}</h2>'
+                + sub_sec
+                + '</td></tr>'
+            )
+            continue
+
+        img_note = (
+            f'<div style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:{muted};">[Illustration: {html.escape(st.image_caption or st.headline)}'
+            + (f" · Credit: {html.escape(st.image_credit)}" if st.image_credit else "")
+            + "]</div>"
+            if st.image_rel_path
+            else ""
         )
+        if st.slot == "photo":
+            parts.append(
+                f'<tr><td style="padding:20px 28px;border-bottom:1px solid {rule};">'
+                f'<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:{accent};">{html.escape(st.kicker or "PHOTO")}</div>'
+                f'<h3 style="margin:4px 0 6px;font-size:17px;color:{ink};">{html.escape(st.headline)}</h3>'
+                f'{img_note}'
+                f'</td></tr>'
+            )
+            continue
+
+        paras_html = render_rich_body_html(st.body or "", email_palette=email_pal)
         pq_html = (
             f'<div style="margin:12px 0;padding:10px 14px;background:{box_bg};border-left:3px solid {accent};font-style:italic;font-size:15px;color:{ink};">&ldquo;{html.escape(st.pull_quote)}&rdquo;</div>'
             if st.pull_quote
@@ -2252,13 +2650,6 @@ def render_issue_email_html(issue: ScoopIssue) -> str:
         sub_html = (
             f'<p style="margin:6px 0 0;font-size:14px;font-style:italic;color:{muted};">{html.escape(st.subhead)}</p>'
             if st.subhead
-            else ""
-        )
-        img_note = (
-            f'<div style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:{muted};">[Illustration: {html.escape(st.image_caption or st.headline)}'
-            + (f" · Credit: {html.escape(st.image_credit)}" if st.image_credit else "")
-            + "]</div>"
-            if st.image_rel_path
             else ""
         )
         parts.append(
@@ -2275,7 +2666,7 @@ def render_issue_email_html(issue: ScoopIssue) -> str:
 
     parts.extend(
         [
-            f'<tr><td style="padding:18px 28px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:{muted};">Typeset with Scoop Publishing Studio · CogWorks</td></tr>',
+            f'<tr><td style="padding:18px 28px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:{muted};">{html.escape(colophon_text)}</td></tr>',
             "</table>",
             "</td></tr></table>",
         ]
@@ -2331,6 +2722,18 @@ def render_issue_markdown(issue: ScoopIssue) -> str:
 
     for s in ordered:
         lines.append("---")
+        if s.slot == "section":
+            lines.append(f"## [{s.kicker}] {s.headline}" if s.kicker else f"## {s.headline}")
+            if s.subhead:
+                lines.append(f"*{s.subhead}*")
+            lines.append("")
+            continue
+        if s.slot == "photo":
+            lines.append(f"**{s.kicker or 'PHOTO'}**: {s.headline}")
+            if s.image_caption:
+                lines.append(f"*{s.image_caption}*")
+            lines.append("")
+            continue
         if s.kicker:
             lines.append(f"**{s.kicker}**")
         lines.append(f"## {s.headline}")
@@ -2341,4 +2744,6 @@ def render_issue_markdown(issue: ScoopIssue) -> str:
         if s.pull_quote:
             lines.extend([f"> {s.pull_quote}", ""])
         lines.extend([s.body.strip(), ""])
+    colophon_text = (getattr(issue, "colophon", "") or "").strip() or DEFAULT_COLOPHON
+    lines.extend(["---", f"*{colophon_text}*", ""])
     return "\n".join(lines).strip() + "\n"

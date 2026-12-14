@@ -2225,11 +2225,66 @@ export const cogworksApi = {
       accent_color?: string;
       font_scale?: "compact" | "standard" | "large";
       editors_letter?: string;
+      colophon?: string;
       sidebar_widgets?: import("./types").ScoopSidebarWidget[];
     }
   ): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) return offlineStore.updateScoopIssueOffline(issueId, payload);
     return apiJson(`/api/factories/scoop/issues/${issueId}`, { method: "PATCH", body: JSON.stringify(payload) });
+  },
+  async uploadScoopIssueLogo(issueId: number, file: File): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Masthead logo upload requires the local CogWorks server.");
+    const fd = new FormData();
+    fd.append("file", file);
+    const resp = await fetch(`/api/factories/scoop/issues/${issueId}/logo`, { method: "POST", body: fd });
+    if (!resp.ok) throw new Error(`Logo upload failed (HTTP ${resp.status})`);
+    return (await resp.json()) as import("./types").ScoopIssue;
+  },
+  async generateScoopIssueLogo(issueId: number, customPrompt = ""): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Gemini crest generation requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/generate-logo`, {
+      method: "POST",
+      body: JSON.stringify({ custom_prompt: customPrompt }),
+    });
+  },
+  async deleteScoopIssueLogo(issueId: number): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Deleting logo requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/logo`, { method: "DELETE" });
+  },
+  async uploadScoopIssueMedia(
+    issueId: number,
+    files: File[],
+    credit = ""
+  ): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Media Tray upload requires the local CogWorks server.");
+    const fd = new FormData();
+    files.forEach((f) => fd.append("files", f));
+    fd.append("credit", credit);
+    const resp = await fetch(`/api/factories/scoop/issues/${issueId}/media`, { method: "POST", body: fd });
+    if (!resp.ok) throw new Error(`Media upload failed (HTTP ${resp.status})`);
+    return (await resp.json()) as import("./types").ScoopIssue;
+  },
+  async deleteScoopIssueMedia(issueId: number, assetId: number): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Deleting tray media requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/media/${assetId}`, { method: "DELETE" });
+  },
+  async applyScoopMediaToStory(storyId: number, assetId: number): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Applying tray media requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/stories/${storyId}/apply-media`, {
+      method: "POST",
+      body: JSON.stringify({ asset_id: assetId }),
+    });
+  },
+  async insertScoopMediaAsPhotoBox(
+    issueId: number,
+    assetId: number,
+    colSpan = 1
+  ): Promise<{ issue: import("./types").ScoopIssue; story: import("./types").ScoopStory }> {
+    if (IS_STANDALONE) throw new Error("Inserting Photo Box requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/media/${assetId}/to-photo-box`, {
+      method: "POST",
+      body: JSON.stringify({ col_span: colSpan }),
+    });
   },
   async duplicateScoopIssue(issueId: number): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) return offlineStore.duplicateScoopIssueOffline(issueId);

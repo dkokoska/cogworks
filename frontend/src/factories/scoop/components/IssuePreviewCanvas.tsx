@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Camera, Columns2, Crown, GripVertical, Maximize2, RotateCcw } from "lucide-react";
 import type { ScoopIssue, ScoopStory } from "../../../core/types";
+import { RichArticleBody } from "../utils/richText";
 
 const WHITE_INK_SAVER_PALETTE = {
   bg: "#ffffff",
@@ -101,16 +102,16 @@ function StoryBlock({
   const articleRef = useRef<HTMLElement | null>(null);
 
   const isPhotoBox = story.slot === "photo";
-  const paragraphs = splitParagraphs(story.body);
+  const isSectionDivider = story.slot === "section";
   const accent = issue.accent_color || "#b91c1c";
   const isNewspaper = issue.format_style === "newspaper";
   const isMagazine = issue.format_style === "magazine";
   const fontScale = issue.font_scale || "standard";
   const interactive = Boolean(onDrop);
   const imgLayout = story.image_layout || "banner";
-  const canSpanColumns = !isLead && issue.format_style !== "newsletter";
-  const effectiveColSpan = canSpanColumns ? (liveColSpan ?? story.col_span ?? 1) : 1;
-  const effectiveHeight = liveHeight ?? story.box_height ?? 0;
+  const canSpanColumns = !isLead && !isSectionDivider && issue.format_style !== "newsletter";
+  const effectiveColSpan = isSectionDivider ? 2 : canSpanColumns ? (liveColSpan ?? story.col_span ?? 1) : 1;
+  const effectiveHeight = isSectionDivider ? 0 : (liveHeight ?? story.box_height ?? 0);
 
   useEffect(() => {
     const el = articleRef.current;
@@ -321,8 +322,8 @@ function StoryBlock({
         height: effectiveHeight > 0 ? `${effectiveHeight}px` : undefined,
         overflowY: effectiveHeight > 0 ? "auto" : undefined,
       }}
-      className={`group relative rounded-lg border-b pb-6 transition ${
-        canSpanColumns && effectiveColSpan === 2 ? "md:col-span-2" : ""
+      className={`group relative rounded-lg ${isSectionDivider ? "border-t-2 border-b pb-3 pt-3" : "border-b pb-6"} transition ${
+        isSectionDivider || (canSpanColumns && effectiveColSpan === 2) ? "md:col-span-2" : ""
       } ${
         interactive && !resizingMode ? "cursor-grab active:cursor-grabbing" : "cursor-pointer"
       } ${isDragging ? "opacity-45 scale-[0.99]" : ""} ${
@@ -350,7 +351,17 @@ function StoryBlock({
             style={{ borderColor: palette.border, backgroundColor: palette.card }}
           >
             <GripVertical className="h-3 w-3" />
-            <span>{isPhotoBox ? "Photo Box" : isLead && !isNewspaper ? "Cover Story" : isLead ? "Lead Story" : "Drag to move"}</span>
+            <span>
+              {isSectionDivider
+                ? "Section Divider"
+                : isPhotoBox
+                ? "Photo Box"
+                : isLead && !isNewspaper
+                ? "Cover Story"
+                : isLead
+                ? "Lead Story"
+                : "Drag to move"}
+            </span>
           </span>
 
           <div
@@ -374,7 +385,7 @@ function StoryBlock({
                 <span>{effectiveColSpan === 2 ? "Full Width" : "1-Col"}</span>
               </button>
             )}
-            {onResizeStory && (effectiveHeight > 0 || effectiveColSpan === 2) && (
+            {onResizeStory && !isSectionDivider && (effectiveHeight > 0 || effectiveColSpan === 2) && (
               <button
                 type="button"
                 data-scoop-reset-size={story.id}
@@ -387,7 +398,7 @@ function StoryBlock({
                 <span>Auto</span>
               </button>
             )}
-            {!isLead && !isPhotoBox && issue.format_style !== "newsletter" && onPromoteToLead && (
+            {!isLead && !isPhotoBox && !isSectionDivider && issue.format_style !== "newsletter" && onPromoteToLead && (
               <button
                 type="button"
                 data-scoop-make-lead={story.id}
@@ -454,99 +465,119 @@ function StoryBlock({
             : "Drop here to place story"}
         </div>
       )}
-      {story.kicker && (
+      {isSectionDivider ? (
         <div
-          className="font-sans text-[10px] font-extrabold uppercase tracking-[0.12em]"
-          style={{ color: accent }}
+          data-scoop-section-divider={story.id}
+          className="text-center py-2 border-y"
+          style={{ borderColor: accent }}
         >
-          {story.kicker}
-          {story.source_kind === "inkwell" ? " · INKWELL" : ""}
-        </div>
-      )}
-
-      {isPhotoBox ? (
-        <>
-          {story.headline && story.headline.trim() !== (story.image_caption || "").trim() && (
-            <h3 className="mt-1 font-serif text-base font-bold leading-snug" style={{ color: palette.ink }}>
-              {story.headline}
-            </h3>
-          )}
-          {story.image_url ? (
-            renderFigure()
-          ) : (
+          {story.kicker && (
             <div
-              className="mt-2 rounded-lg border border-dashed p-6 text-center font-sans text-xs"
-              style={{ borderColor: palette.border, color: palette.muted }}
+              className="font-sans text-[10px] font-extrabold uppercase tracking-[0.18em]"
+              style={{ color: accent }}
             >
-              No photo attached yet — upload a photo or drag an image onto this box.
+              {story.kicker}
             </div>
           )}
-        </>
-      ) : (
-        <>
           <h2
-            className={`mt-1 font-serif font-bold tracking-tight ${headlineCls}`}
+            className="mt-0.5 font-serif text-xl font-black uppercase tracking-wider"
             style={{ color: palette.ink }}
           >
             {story.headline}
           </h2>
-
           {story.subhead && (
-            <p className="mt-1.5 font-serif text-sm italic leading-snug" style={{ color: palette.muted }}>
+            <p className="mt-0.5 font-serif text-xs italic" style={{ color: palette.muted }}>
               {story.subhead}
             </p>
           )}
-
-          <div className="mt-2 font-sans text-[11px]" style={{ color: palette.muted }}>
-            By <strong style={{ color: palette.ink }}>{story.byline}</strong> · {story.word_count} words
-          </div>
-
-          {imgLayout === "banner" && renderFigure()}
-
-          {story.pull_quote && (
-            <blockquote
-              className="my-3 rounded-r px-3.5 py-2.5 font-serif text-sm italic"
-              style={{
-                backgroundColor: palette.card,
-                borderLeft: `3px solid ${accent}`,
-                color: palette.ink,
-              }}
+        </div>
+      ) : (
+        <>
+          {story.kicker && (
+            <div
+              className="font-sans text-[10px] font-extrabold uppercase tracking-[0.12em]"
+              style={{ color: accent }}
             >
-              &ldquo;{story.pull_quote}&rdquo;
-            </blockquote>
+              {story.kicker}
+              {story.source_kind === "inkwell" ? " · INKWELL" : ""}
+            </div>
           )}
 
-          <div
-            className={`mt-3 flow-root space-y-2.5 font-serif ${bodySizeCls} ${
-              isLead && isNewspaper && (imgLayout === "banner" || imgLayout === "bottom") ? "md:columns-2 md:gap-6" : ""
-            }`}
-            style={{ color: palette.ink }}
-          >
-            {(imgLayout === "float_left" || imgLayout === "float_right") && renderFigure()}
-            {paragraphs.map((p, idx) => (
-              <p
-                key={idx}
-                className={
-                  isLead && isMagazine && idx === 0
-                    ? "first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.85]"
-                    : undefined
-                }
+          {isPhotoBox ? (
+            <>
+              {story.headline && story.headline.trim() !== (story.image_caption || "").trim() && (
+                <h3 className="mt-1 font-serif text-base font-bold leading-snug" style={{ color: palette.ink }}>
+                  {story.headline}
+                </h3>
+              )}
+              {story.image_url ? (
+                renderFigure()
+              ) : (
+                <div
+                  className="mt-2 rounded-lg border border-dashed p-6 text-center font-sans text-xs"
+                  style={{ borderColor: palette.border, color: palette.muted }}
+                >
+                  No photo attached yet — upload a photo or drag an image onto this box.
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <h2
+                className={`mt-1 font-serif font-bold tracking-tight ${headlineCls}`}
+                style={{ color: palette.ink }}
               >
-                {idx === 0 && story.dateline ? (
-                  <span className="font-sans text-[11px] font-bold uppercase tracking-wider">
-                    {story.dateline} —{" "}
-                  </span>
-                ) : null}
-                {p}
-              </p>
-            ))}
-          </div>
+                {story.headline}
+              </h2>
 
-          {imgLayout === "bottom" && renderFigure()}
+              {story.subhead && (
+                <p className="mt-1.5 font-serif text-sm italic leading-snug" style={{ color: palette.muted }}>
+                  {story.subhead}
+                </p>
+              )}
+
+              <div className="mt-2 font-sans text-[11px]" style={{ color: palette.muted }}>
+                By <strong style={{ color: palette.ink }}>{story.byline}</strong> · {story.word_count} words
+              </div>
+
+              {imgLayout === "banner" && renderFigure()}
+
+              {story.pull_quote && (
+                <blockquote
+                  className="my-3 rounded-r px-3.5 py-2.5 font-serif text-sm italic"
+                  style={{
+                    backgroundColor: palette.card,
+                    borderLeft: `3px solid ${accent}`,
+                    color: palette.ink,
+                  }}
+                >
+                  &ldquo;{story.pull_quote}&rdquo;
+                </blockquote>
+              )}
+
+              <div
+                className={`mt-3 flow-root space-y-2.5 font-serif ${bodySizeCls} ${
+                  isLead && isNewspaper && (imgLayout === "banner" || imgLayout === "bottom") ? "md:columns-2 md:gap-6" : ""
+                }`}
+                style={{ color: palette.ink }}
+              >
+                {(imgLayout === "float_left" || imgLayout === "float_right") && renderFigure()}
+                <RichArticleBody
+                  body={story.body}
+                  dateline={story.dateline}
+                  accent={accent}
+                  palette={palette}
+                  dropCap={isLead && isMagazine}
+                />
+              </div>
+
+              {imgLayout === "bottom" && renderFigure()}
+            </>
+          )}
         </>
       )}
 
-      {interactive && onResizeStory && (
+      {interactive && onResizeStory && !isSectionDivider && (
         <>
           {canSpanColumns && (
             <div
@@ -681,7 +712,7 @@ export function IssuePreviewCanvas({
   const accent = issue.accent_color || "#b91c1c";
   const ordered = [...(issue.stories || [])].sort((a, b) => a.position - b.position || a.id - b.id);
   const orderIndexMap = new Map(ordered.map((s, idx) => [s.id, idx]));
-  const lead = ordered.find((s) => s.slot === "lead") || ordered.find((s) => s.slot !== "photo") || ordered[0] || null;
+  const lead = ordered.find((s) => s.slot === "lead") || ordered.find((s) => s.slot !== "photo" && s.slot !== "section") || ordered[0] || null;
   const others = lead ? ordered.filter((s) => s.id !== lead.id) : ordered;
 
   const dragPropsFor = (story: ScoopStory, isLeadBlock: boolean) => {
@@ -803,6 +834,16 @@ export function IssuePreviewCanvas({
           }`}
           style={{ borderColor: issue.format_style === "magazine" ? accent : palette.ink }}
         >
+          {issue.logo_url && (
+            <div className={`mb-2 ${issue.format_style === "magazine" ? "" : "flex justify-center"}`}>
+              <img
+                src={issue.logo_url}
+                alt={`${issue.masthead} emblem`}
+                data-scoop-masthead-logo="true"
+                className="max-h-14 max-w-[160px] object-contain"
+              />
+            </div>
+          )}
           <div className="font-sans text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: accent }}>
             {issue.format_style === "newspaper"
               ? "Broadsheet Edition"
@@ -825,13 +866,14 @@ export function IssuePreviewCanvas({
             <span>{issue.issue_label}</span>
             <span>{issue.publish_date}</span>
             <span>
-              {ordered.length} {ordered.length === 1 ? "Story" : "Stories"} · {issue.total_words} words
+              {ordered.filter((s) => s.slot !== "section").length}{" "}
+              {ordered.filter((s) => s.slot !== "section").length === 1 ? "Entry" : "Entries"} · {issue.total_words} words
             </span>
           </div>
         </header>
 
         {/* Newsletter Table of Contents */}
-        {issue.format_style === "newsletter" && ordered.length > 0 && (
+        {issue.format_style === "newsletter" && ordered.some((s) => s.slot !== "section" && s.slot !== "photo") && (
           <section
             className="mb-5 rounded-lg px-4 py-3"
             style={{ backgroundColor: palette.card, borderLeft: `4px solid ${accent}` }}
@@ -840,7 +882,9 @@ export function IssuePreviewCanvas({
               In This Issue
             </div>
             <ol className="mt-1.5 list-decimal space-y-1 pl-4 font-sans text-xs">
-              {ordered.map((s) => (
+              {ordered
+                .filter((s) => s.slot !== "section" && s.slot !== "photo")
+                .map((s) => (
                 <li key={s.id}>
                   <button
                     type="button"
@@ -966,10 +1010,11 @@ export function IssuePreviewCanvas({
         )}
 
         <footer
+          data-scoop-colophon="true"
           className="mt-6 border-t pt-3 text-center font-sans text-[10px] uppercase tracking-widest"
           style={{ borderColor: palette.border, color: palette.muted }}
         >
-          Typeset with Scoop Publishing Studio · CogWorks
+          {(issue.colophon || "").trim() || "Typeset with Scoop Publishing Studio · CogWorks"}
         </footer>
       </div>
     </div>

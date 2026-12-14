@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowRightLeft,
   ArrowUp,
+  Bold,
   BookOpen,
   BookOpenCheck,
   Camera,
@@ -15,17 +16,24 @@ import {
   FileText,
   Film,
   GripVertical,
+  Heading2,
   ImagePlus,
+  Images,
+  Italic,
+  Layers,
   LayoutGrid,
+  List,
   Loader2,
   Mail,
   Maximize2,
   MessageSquare,
   Minimize2,
+  Minus,
   Newspaper,
   PenTool,
   Plus,
   Printer,
+  Quote,
   RotateCcw,
   Save,
   Search,
@@ -49,6 +57,7 @@ import type {
   ScoopStory,
 } from "../../core/types";
 import { IssuePreviewCanvas } from "./components/IssuePreviewCanvas";
+import { applyMarkdownFormat, type RichFormatKind } from "./utils/richText";
 
 type ScoopTab = "newsroom" | "inkwell" | "coach";
 const VALID_TABS: ScoopTab[] = ["newsroom", "inkwell", "coach"];
@@ -112,9 +121,13 @@ export function ScoopFactoryApp({
     issue_label: "",
     publish_date: "",
     editors_letter: "",
+    colophon: "",
   });
   const [savingMasthead, setSavingMasthead] = useState(false);
   const [draftingLetter, setDraftingLetter] = useState(false);
+  const [logoPrompt, setLogoPrompt] = useState("");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [generatingLogo, setGeneratingLogo] = useState(false);
 
   const [widgetsOpen, setWidgetsOpen] = useState(false);
   const [widgetsDraft, setWidgetsDraft] = useState<ScoopSidebarWidget[]>([]);
@@ -172,6 +185,13 @@ export function ScoopFactoryApp({
   const [photoTargetStoryId, setPhotoTargetStoryId] = useState<number | "">("");
   const [photoSourceStoryId, setPhotoSourceStoryId] = useState<number | "">("");
   const [transferringPhoto, setTransferringPhoto] = useState(false);
+  const [sectionPanelOpen, setSectionPanelOpen] = useState(false);
+  const [sectionKicker, setSectionKicker] = useState("SECTION");
+  const [sectionTitle, setSectionTitle] = useState("");
+  const [sectionSubhead, setSectionSubhead] = useState("");
+  const [addingSection, setAddingSection] = useState(false);
+  const [uploadingMediaTray, setUploadingMediaTray] = useState(false);
+  const [applyingMediaId, setApplyingMediaId] = useState<number | null>(null);
   const [polishingMode, setPolishingMode] = useState<"headline_pack" | "copy_edit" | null>(null);
   const [mdCopied, setMdCopied] = useState(false);
 
@@ -192,6 +212,9 @@ export function ScoopFactoryApp({
 
   const imgInputRef = useRef<HTMLInputElement | null>(null);
   const insertPhotoInputRef = useRef<HTMLInputElement | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const mediaTrayInputRef = useRef<HTMLInputElement | null>(null);
+  const bodyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const txtInputRef = useRef<HTMLInputElement | null>(null);
   const storyDraftRef = useRef<ScoopStory | null>(null);
   const prevSyncedStoryIdRef = useRef<number | null>(null);
@@ -312,6 +335,7 @@ export function ScoopFactoryApp({
         issue_label: activeIssue.issue_label,
         publish_date: activeIssue.publish_date,
         editors_letter: activeIssue.editors_letter,
+        colophon: activeIssue.colophon || "",
       });
       setWidgetsDraft(activeIssue.sidebar_widgets || []);
       setConfirmDeleteIssue(false);
@@ -325,6 +349,7 @@ export function ScoopFactoryApp({
         issue_label: activeIssue.issue_label,
         publish_date: activeIssue.publish_date,
         editors_letter: activeIssue.editors_letter,
+        colophon: activeIssue.colophon || "",
       });
       setWidgetsDraft(activeIssue.sidebar_widgets || []);
     }
@@ -358,7 +383,8 @@ export function ScoopFactoryApp({
       mastheadDraft.tagline !== activeIssue.tagline ||
       mastheadDraft.issue_label !== activeIssue.issue_label ||
       mastheadDraft.publish_date !== activeIssue.publish_date ||
-      mastheadDraft.editors_letter !== activeIssue.editors_letter
+      mastheadDraft.editors_letter !== activeIssue.editors_letter ||
+      mastheadDraft.colophon !== (activeIssue.colophon || "")
     );
   }, [mastheadDraft, activeIssue]);
 
@@ -366,12 +392,18 @@ export function ScoopFactoryApp({
     if (!activeIssue) return null;
     const liveStories = (activeIssue.stories || []).map((s) => {
       if (storyDraft && s.id === storyDraft.id) {
-        const words = (storyDraft.body || "").trim().split(/\s+/).filter(Boolean).length;
+        const words =
+          storyDraft.slot === "photo" || storyDraft.slot === "section"
+            ? 0
+            : (storyDraft.body || "").trim().split(/\s+/).filter(Boolean).length;
         return { ...storyDraft, word_count: words };
       }
       return s;
     });
-    const totalWords = liveStories.reduce((acc, s) => acc + (s.word_count || 0), 0);
+    const totalWords = liveStories.reduce(
+      (acc, s) => acc + (s.slot === "section" ? 0 : s.word_count || 0),
+      0
+    );
     return {
       ...activeIssue,
       masthead: mastheadDraft.masthead || activeIssue.masthead,
@@ -379,6 +411,7 @@ export function ScoopFactoryApp({
       issue_label: mastheadDraft.issue_label,
       publish_date: mastheadDraft.publish_date,
       editors_letter: mastheadDraft.editors_letter,
+      colophon: mastheadDraft.colophon,
       sidebar_widgets: widgetsDraft,
       stories: liveStories,
       total_words: totalWords,
@@ -1024,6 +1057,162 @@ export function ScoopFactoryApp({
     }
   };
 
+  const handleFormatBody = (kind: RichFormatKind) => {
+    if (!storyDraft) return;
+    const { nextValue, selStart, selEnd } = applyMarkdownFormat(
+      bodyTextareaRef.current,
+      storyDraft.body || "",
+      kind
+    );
+    setStoryDraft({ ...storyDraft, body: nextValue });
+    window.requestAnimationFrame(() => {
+      const el = bodyTextareaRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(selStart, selEnd);
+      }
+    });
+  };
+
+  const handleUploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeIssue) return;
+    setUploadingLogo(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.uploadScoopIssueLogo(activeIssue.id, file);
+      replaceIssueInList(updated);
+      setStatusMsg("Uploaded publication masthead logo.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setUploadingLogo(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleGenerateLogo = async () => {
+    if (!activeIssue) return;
+    setGeneratingLogo(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.generateScoopIssueLogo(activeIssue.id, logoPrompt.trim());
+      replaceIssueInList(updated);
+      setLogoPrompt("");
+      setStatusMsg("Generated publication masthead crest.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setGeneratingLogo(false);
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    if (!activeIssue) return;
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.deleteScoopIssueLogo(activeIssue.id);
+      replaceIssueInList(updated);
+      setStatusMsg("Removed publication logo.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleInsertSectionDivider = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeIssue || !sectionTitle.trim()) return;
+    setAddingSection(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.createScoopStory(activeIssue.id, {
+        slot: "section",
+        kicker: sectionKicker.trim() || "SECTION",
+        headline: sectionTitle.trim(),
+        subhead: sectionSubhead.trim(),
+        byline: "",
+        body: "",
+      });
+      replaceIssueInList(updated);
+      const added = updated.stories[updated.stories.length - 1];
+      if (added) setSelectedStoryId(added.id);
+      setSectionTitle("");
+      setSectionSubhead("");
+      setSectionPanelOpen(false);
+      setDeskTab("stories");
+      setStatusMsg("Inserted Section Divider into edition.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setAddingSection(false);
+    }
+  };
+
+  const handleUploadMediaTray = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0 || !activeIssue) return;
+    setUploadingMediaTray(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.uploadScoopIssueMedia(activeIssue.id, Array.from(fileList));
+      replaceIssueInList(updated);
+      setStatusMsg(`Added ${fileList.length} image${fileList.length === 1 ? "" : "s"} to Edition Media Tray.`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setUploadingMediaTray(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleDeleteMediaAsset = async (assetId: number) => {
+    if (!activeIssue) return;
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.deleteScoopIssueMedia(activeIssue.id, assetId);
+      replaceIssueInList(updated);
+      setStatusMsg("Removed image from Edition Media Tray.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleApplyMediaToStory = async (assetId: number, storyId?: number) => {
+    const tgtId = storyId ?? activeStory?.id;
+    if (!tgtId) return;
+    setApplyingMediaId(assetId);
+    setErrorMsg("");
+    try {
+      await flushStoryDraft();
+      const updated = await cogworksApi.applyScoopMediaToStory(tgtId, assetId);
+      replaceIssueInList(updated);
+      setSelectedStoryId(tgtId);
+      setDeskTab("stories");
+      setStatusMsg("Applied photo from Edition Media Tray.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setApplyingMediaId(null);
+    }
+  };
+
+  const handleInsertMediaPhotoBox = async (assetId: number, colSpan = 1) => {
+    if (!activeIssue) return;
+    setApplyingMediaId(assetId);
+    setErrorMsg("");
+    try {
+      const res = await cogworksApi.insertScoopMediaAsPhotoBox(activeIssue.id, assetId, colSpan);
+      replaceIssueInList(res.issue);
+      setSelectedStoryId(res.story.id);
+      setDeskTab("stories");
+      setStatusMsg("Inserted Photo Box from Edition Media Tray.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setApplyingMediaId(null);
+    }
+  };
+
   const handleAiPolish = async (mode: "headline_pack" | "copy_edit") => {
     if (!activeStory) return;
     await flushStoryDraft();
@@ -1662,6 +1851,75 @@ export function ScoopFactoryApp({
                               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
                               placeholder="Optional From the Editor note..."
                             />
+                            <input
+                              type="text"
+                              data-scoop-colophon-input="true"
+                              value={mastheadDraft.colophon}
+                              onChange={(e) => setMastheadDraft({ ...mastheadDraft, colophon: e.target.value })}
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                              placeholder="Footer / Colophon (e.g. Oakridge Student Press · Weekly Edition)"
+                            />
+                            {!IS_STANDALONE && (
+                              <div
+                                data-scoop-logo-controls="true"
+                                className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5"
+                              >
+                                <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
+                                  <span>Publication Logo / Crest</span>
+                                  {activeIssue.logo_url && (
+                                    <button
+                                      type="button"
+                                      onClick={handleRemoveLogo}
+                                      className="text-[10px] font-semibold text-rose-300 hover:text-rose-200"
+                                    >
+                                      Remove Logo
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  ref={logoInputRef}
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={handleUploadLogo}
+                                  className="hidden"
+                                />
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {activeIssue.logo_url && (
+                                    <img
+                                      src={activeIssue.logo_url}
+                                      alt="Publication logo"
+                                      className="h-10 w-10 rounded border border-slate-700 bg-white/95 object-contain p-0.5"
+                                    />
+                                  )}
+                                  <button
+                                    type="button"
+                                    disabled={uploadingLogo}
+                                    onClick={() => logoInputRef.current?.click()}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:border-cyan-400/50"
+                                  >
+                                    <ImagePlus className="h-3 w-3 text-cyan-400" />
+                                    <span>{uploadingLogo ? "Uploading..." : "Upload Logo"}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={generatingLogo || !hasGeminiKey}
+                                    onClick={handleGenerateLogo}
+                                    title={hasGeminiKey ? "Generate publication emblem with Gemini" : "Configure Gemini API key"}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-purple-500/40 bg-purple-500/15 px-2.5 py-1 text-[11px] font-semibold text-purple-200 hover:bg-purple-500/25 disabled:opacity-45"
+                                  >
+                                    {generatingLogo ? <Loader2 className="h-3 w-3 animate-spin" /> : <Wand2 className="h-3 w-3" />}
+                                    <span>Gemini Crest</span>
+                                  </button>
+                                </div>
+                                <input
+                                  type="text"
+                                  value={logoPrompt}
+                                  onChange={(e) => setLogoPrompt(e.target.value)}
+                                  placeholder="Optional crest motif prompt (e.g. classic owl & quill engraving)..."
+                                  className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-[11px] text-slate-200"
+                                />
+                              </div>
+                            )}
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <button
                                 type="button"
@@ -1809,6 +2067,7 @@ export function ScoopFactoryApp({
                             onClick={() => {
                               setExtOpen((v) => !v);
                               setPhotoPanelOpen(false);
+                              setSectionPanelOpen(false);
                             }}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
                           >
@@ -1822,6 +2081,7 @@ export function ScoopFactoryApp({
                               onClick={() => {
                                 setPhotoPanelOpen((v) => !v);
                                 setExtOpen(false);
+                                setSectionPanelOpen(false);
                               }}
                               className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
                             >
@@ -1829,6 +2089,19 @@ export function ScoopFactoryApp({
                               Insert Picture
                             </button>
                           )}
+                          <button
+                            type="button"
+                            data-scoop-add-section="true"
+                            onClick={() => {
+                              setSectionPanelOpen((v) => !v);
+                              setExtOpen(false);
+                              setPhotoPanelOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+                          >
+                            <Layers className="h-3.5 w-3.5" />
+                            Section Divider
+                          </button>
                       {!IS_STANDALONE && (
                         <>
                           <input
@@ -1971,6 +2244,7 @@ export function ScoopFactoryApp({
                             <option value="column">Column</option>
                             <option value="brief">Brief</option>
                             <option value="photo">Photo Box</option>
+                            <option value="section">Section Divider</option>
                           </select>
                         </div>
                         <textarea
@@ -2231,13 +2505,169 @@ export function ScoopFactoryApp({
                       </div>
                     )}
 
-                        {!extOpen && !photoPanelOpen && (
-                          <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-5 text-center text-xs text-slate-400 space-y-2">
-                            <p>
-                              Choose an option above to <strong className="text-slate-200">Pull from Inkwell</strong>,{" "}
-                              <strong className="text-emerald-300">Write Story</strong> (with AI drafting),{" "}
-                              <strong className="text-sky-300">Insert Picture</strong>, or upload a PDF / DOCX / photo.
-                            </p>
+                        {sectionPanelOpen && (
+                          <form
+                            data-scoop-section-panel="true"
+                            onSubmit={handleInsertSectionDivider}
+                            className="space-y-2.5 rounded-2xl border border-amber-500/35 bg-slate-900 p-4 text-xs"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="inline-flex items-center gap-1.5 font-bold text-amber-300">
+                                <Layers className="h-3.5 w-3.5" />
+                                Insert Editorial Section Divider
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {["FRONT PAGE", "ARTS & CULTURE", "SCIENCE DESK", "OPINION", "SPORTS", "BACK PAGE"].map((preset) => (
+                                <button
+                                  key={preset}
+                                  type="button"
+                                  onClick={() => setSectionTitle(preset)}
+                                  className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-amber-400/60 hover:text-amber-200"
+                                >
+                                  {preset}
+                                </button>
+                              ))}
+                            </div>
+                            <div className="grid grid-cols-3 gap-2">
+                              <input
+                                type="text"
+                                value={sectionKicker}
+                                onChange={(e) => setSectionKicker(e.target.value)}
+                                placeholder="Section Label"
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                              />
+                              <input
+                                type="text"
+                                required
+                                value={sectionTitle}
+                                onChange={(e) => setSectionTitle(e.target.value)}
+                                placeholder="Section Title (e.g. ARTS & CULTURE)"
+                                className="col-span-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              value={sectionSubhead}
+                              onChange={(e) => setSectionSubhead(e.target.value)}
+                              placeholder="Optional section subtitle..."
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                type="submit"
+                                disabled={addingSection || !sectionTitle.trim()}
+                                className="rounded-xl bg-amber-400 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+                              >
+                                {addingSection ? "Adding..." : "Insert Divider"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setSectionPanelOpen(false)}
+                                className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        {!extOpen && !photoPanelOpen && !sectionPanelOpen && (
+                          <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-4 text-center text-xs text-slate-400">
+                            Choose <strong className="text-slate-200">Pull from Inkwell</strong>,{" "}
+                            <strong className="text-emerald-300">Write Story</strong>,{" "}
+                            <strong className="text-sky-300">Insert Picture</strong>, or{" "}
+                            <strong className="text-amber-300">Section Divider</strong> above.
+                          </div>
+                        )}
+
+                        {/* Edition Media Tray */}
+                        {!IS_STANDALONE && (
+                          <div
+                            data-scoop-media-tray="true"
+                            className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 text-xs"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-sky-300 text-[11px]">
+                                <Images className="h-3.5 w-3.5" />
+                                Edition Media Tray ({activeIssue.media_assets?.length || 0})
+                              </span>
+                              <input
+                                ref={mediaTrayInputRef}
+                                type="file"
+                                multiple
+                                accept="image/*"
+                                onChange={handleUploadMediaTray}
+                                className="hidden"
+                              />
+                              <button
+                                type="button"
+                                disabled={uploadingMediaTray}
+                                onClick={() => mediaTrayInputRef.current?.click()}
+                                className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25 disabled:opacity-45"
+                              >
+                                {uploadingMediaTray ? <Loader2 className="h-3 w-3 animate-spin" /> : <ImagePlus className="h-3 w-3" />}
+                                <span>{uploadingMediaTray ? "Uploading..." : "Batch Upload"}</span>
+                              </button>
+                            </div>
+                            {!activeIssue.media_assets || activeIssue.media_assets.length === 0 ? (
+                              <div className="rounded-xl border border-dashed border-slate-800 p-3 text-center text-[11px] text-slate-500">
+                                Uploaded &amp; AI-generated photos stay saved here so you can reuse or swap them anytime.
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                                {activeIssue.media_assets.map((asset) => (
+                                  <div
+                                    key={asset.id}
+                                    className="space-y-1.5 rounded-xl border border-slate-800 bg-slate-950 p-2"
+                                  >
+                                    <div className="relative">
+                                      <img
+                                        src={asset.url}
+                                        alt={asset.label || "Edition media"}
+                                        className="h-20 w-full rounded object-cover"
+                                      />
+                                      {asset.in_use && (
+                                        <span className="absolute top-1 left-1 rounded bg-emerald-600/90 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                          In Use
+                                        </span>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteMediaAsset(asset.id)}
+                                        title="Permanently remove from Media Tray"
+                                        className="absolute top-1 right-1 rounded bg-slate-950/80 p-1 text-slate-300 hover:text-rose-400"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    </div>
+                                    <div className="truncate text-[10px] font-semibold text-slate-200">
+                                      {asset.label || "Edition Photo"}
+                                    </div>
+                                    <div className="flex gap-1">
+                                      {activeStory && activeStory.slot !== "section" && (
+                                        <button
+                                          type="button"
+                                          disabled={applyingMediaId === asset.id}
+                                          onClick={() => handleApplyMediaToStory(asset.id, activeStory.id)}
+                                          className="flex-1 rounded bg-sky-500/20 px-1.5 py-1 text-[10px] font-bold text-sky-200 hover:bg-sky-500/30 disabled:opacity-45"
+                                        >
+                                          Use on Story
+                                        </button>
+                                      )}
+                                      <button
+                                        type="button"
+                                        disabled={applyingMediaId === asset.id}
+                                        onClick={() => handleInsertMediaPhotoBox(asset.id, 1)}
+                                        className="rounded border border-slate-700 px-1.5 py-1 text-[10px] font-semibold text-slate-300 hover:border-sky-400/50 disabled:opacity-45"
+                                      >
+                                        + Box
+                                      </button>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         )}
                       </>
@@ -2398,6 +2828,7 @@ export function ScoopFactoryApp({
                             <option value="column">Column</option>
                             <option value="brief">Brief</option>
                             <option value="photo">Photo Box</option>
+                            <option value="section">Section Divider</option>
                           </select>
                           <input
                             type="text"
@@ -2423,10 +2854,25 @@ export function ScoopFactoryApp({
                           type="text"
                           value={storyDraft.headline}
                           onChange={(e) => setStoryDraft({ ...storyDraft, headline: e.target.value })}
-                          placeholder={storyDraft.slot === "photo" ? "Optional photo title" : "Headline"}
+                          placeholder={
+                            storyDraft.slot === "section"
+                              ? "Section Title (e.g. ARTS & CULTURE)"
+                              : storyDraft.slot === "photo"
+                              ? "Optional photo title"
+                              : "Headline"
+                          }
                           className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-semibold text-white"
                         />
-                        {storyDraft.slot !== "photo" && (
+                        {storyDraft.slot === "section" && (
+                          <input
+                            type="text"
+                            value={storyDraft.subhead}
+                            onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
+                            placeholder="Optional section subtitle..."
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                          />
+                        )}
+                        {storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
                           <>
                             <input
                               type="text"
@@ -2451,7 +2897,36 @@ export function ScoopFactoryApp({
                                 className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
                               />
                             </div>
+                            {/* Mini Rich Formatting Toolbar */}
+                            <div
+                              data-scoop-format-toolbar="true"
+                              className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/90 px-2 py-1"
+                            >
+                              {(
+                                [
+                                  ["bold", "Bold", Bold],
+                                  ["italic", "Italic", Italic],
+                                  ["heading", "H2", Heading2],
+                                  ["bullets", "List", List],
+                                  ["quote", "Quote", Quote],
+                                  ["rule", "Rule", Minus],
+                                ] as const
+                              ).map(([fmtId, label, Icon]) => (
+                                <button
+                                  key={fmtId}
+                                  type="button"
+                                  data-scoop-format-btn={fmtId}
+                                  onClick={() => handleFormatBody(fmtId)}
+                                  title={`Insert ${label}`}
+                                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
+                                >
+                                  <Icon className="h-3 w-3 text-amber-300" />
+                                  <span>{label}</span>
+                                </button>
+                              ))}
+                            </div>
                             <textarea
+                              ref={bodyTextareaRef}
                               rows={6}
                               value={storyDraft.body}
                               onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
@@ -2461,7 +2936,7 @@ export function ScoopFactoryApp({
                         )}
 
                         {/* Artwork & Photo Controls */}
-                        {!IS_STANDALONE && (
+                        {!IS_STANDALONE && storyDraft.slot !== "section" && (
                           <div className="space-y-2 border-t border-slate-800 pt-3">
                             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                               Photos &amp; Editorial Artwork
@@ -2782,11 +3257,48 @@ export function ScoopFactoryApp({
                                   </div>
                                 </div>
                               )}
+                            {(activeIssue.media_assets?.length || 0) > 0 && activeStory && (
+                              <div
+                                data-scoop-story-media-tray="true"
+                                className="mt-2 space-y-1.5 rounded-xl border border-slate-800 bg-slate-950/75 p-2"
+                              >
+                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                  <span className="inline-flex items-center gap-1">
+                                    <Images className="h-3 w-3 text-sky-400" />
+                                    Edition Media Tray (click to apply)
+                                  </span>
+                                  <span>{activeIssue.media_assets?.length || 0} saved</span>
+                                </div>
+                                <div className="flex gap-2 overflow-x-auto pb-1">
+                                  {(activeIssue.media_assets || []).map((asset) => (
+                                    <button
+                                      key={asset.id}
+                                      type="button"
+                                      disabled={applyingMediaId === asset.id}
+                                      onClick={() => handleApplyMediaToStory(asset.id, activeStory.id)}
+                                      title={`Apply "${asset.label || "photo"}" to this story`}
+                                      className="group/thumb relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-700 hover:border-sky-400"
+                                    >
+                                      <img
+                                        src={asset.url}
+                                        alt={asset.label || "Tray photo"}
+                                        className="h-full w-full object-cover"
+                                      />
+                                      {asset.in_use && (
+                                        <span className="absolute bottom-0.5 right-0.5 rounded bg-emerald-600/90 px-1 text-[8px] font-bold text-white">
+                                          Used
+                                        </span>
+                                      )}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         )}
 
                         {/* AI Managing Editor */}
-                        {!IS_STANDALONE && storyDraft.slot !== "photo" && (
+                        {!IS_STANDALONE && storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
                           <div className="space-y-2.5 border-t border-slate-800 pt-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">

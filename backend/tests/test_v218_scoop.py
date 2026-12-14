@@ -760,3 +760,158 @@ def test_scoop_photo_framing_fit_position_height_and_exports(monkeypatch, tmp_pa
 
         assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
         assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200
+
+
+def test_scoop_phase2_rich_text_logo_colophon_sections_and_media_tray(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_phase2"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_crest = _make_png_bytes((15, 70, 140))
+    png_photo_1 = _make_png_bytes((200, 90, 40))
+    png_photo_2 = _make_png_bytes((40, 170, 90))
+
+    with TestClient(app) as client:
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Oakridge Tribune", "issue_label": "Vol. 8"},
+        ).json()
+        issue_id = issue["id"]
+
+        # 1. Custom Logo Upload + Editable Colophon Footer
+        logo_up = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/logo",
+            files={"file": ("crest.png", png_crest, "image/png")},
+        )
+        assert logo_up.status_code == 200
+        logo_url = logo_up.json()["logo_url"]
+        assert logo_url.endswith(".png")
+        assert client.get(logo_url).status_code == 200
+
+        patched_issue = client.patch(
+            f"/api/factories/scoop/issues/{issue_id}",
+            json={"colophon": "Oakridge Student Press · Printed Weekly"},
+        )
+        assert patched_issue.status_code == 200
+        assert patched_issue.json()["colophon"] == "Oakridge Student Press · Printed Weekly"
+
+        # 2. Rich Markdown Story + Safe HTML Escaping
+        rich_body = (
+            "## Key Findings\n\n"
+            "This lead includes **bold highlights**, *italic emphasis*, and <script>alert(1)</script>.\n\n"
+            "- First verified point\n"
+            "- Second **bold** point\n\n"
+            "> Community reporting turns curiosity into shared memory.\n\n"
+            "---"
+        )
+        created_rich = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "lead",
+                "headline": "Campus Newsroom Upgrade",
+                "byline": "Elena Brooks",
+                "body": rich_body,
+            },
+        ).json()
+        st1_id = created_rich["stories"][0]["id"]
+
+        # 3. Section Divider
+        created_sec = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "section",
+                "kicker": "DESK",
+                "headline": "ARTS & CULTURE",
+                "subhead": "Spring gallery openings and student reviews",
+                "byline": "",
+                "body": "",
+            },
+        )
+        assert created_sec.status_code == 200
+        sec_story = created_sec.json()["stories"][1]
+        assert sec_story["slot"] == "section"
+        assert sec_story["word_count"] == 0
+
+        # 4. Edition Media Tray: batch upload, apply-media, delete from story preserves tray, to-photo-box, permanent delete
+        tray_up = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/media",
+            data={"credit": "Press Pool"},
+            files=[
+                ("files", ("campus_1.png", png_photo_1, "image/png")),
+                ("files", ("campus_2.png", png_photo_2, "image/png")),
+            ],
+        )
+        assert tray_up.status_code == 200
+        assets = tray_up.json()["media_assets"]
+        assert len(assets) == 2
+        a1, a2 = assets[0], assets[1]
+
+        applied = client.post(
+            f"/api/factories/scoop/stories/{st1_id}/apply-media",
+            json={"asset_id": a1["id"]},
+        )
+        assert applied.status_code == 200
+        applied_story = next(s for s in applied.json()["stories"] if s["id"] == st1_id)
+        assert applied_story["image_url"] == a1["url"]
+
+        # Removing image from story keeps it alive in Media Tray
+        removed_from_story = client.delete(f"/api/factories/scoop/stories/{st1_id}/image")
+        assert removed_from_story.status_code == 200
+        assert removed_from_story.json()["image_url"] == ""
+        assert client.get(a1["url"]).status_code == 200
+        issue_after_remove = client.get(f"/api/factories/scoop/issues/{issue_id}").json()
+        assert any(a["id"] == a1["id"] and not a["in_use"] for a in issue_after_remove["media_assets"])
+
+        # Convert tray asset into standalone Photo Box
+        to_box = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/media/{a2['id']}/to-photo-box",
+            json={"col_span": 2},
+        )
+        assert to_box.status_code == 200
+        assert to_box.json()["story"]["slot"] == "photo"
+        assert to_box.json()["story"]["col_span"] == 2
+
+        # Permanently delete unreferenced asset a1 from tray -> file removed
+        del_a1 = client.delete(f"/api/factories/scoop/issues/{issue_id}/media/{a1['id']}")
+        assert del_a1.status_code == 200
+        assert client.get(a1["url"]).status_code == 404
+
+        # 5. Check HTML, Booklet, Email & Markdown exports
+        html_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
+        assert "data:image/png;base64," in html_out
+        assert "Oakridge Student Press · Printed Weekly" in html_out
+        assert "section-divider" in html_out
+        assert "ARTS &amp; CULTURE" in html_out
+        assert "<h3 class=\"body-subhead\">Key Findings</h3>" in html_out
+        assert "<strong>bold highlights</strong>" in html_out
+        assert "<em>italic emphasis</em>" in html_out
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html_out
+        assert "<script>alert(1)</script>" not in html_out
+        assert '<ul class="body-list">' in html_out
+        assert '<blockquote class="inline-quote">' in html_out
+
+        booklet_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/booklet").text
+        assert "Oakridge Student Press · Printed Weekly" in booklet_out
+        assert "data:image/png;base64," in booklet_out
+
+        email_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/email-html").json()["html"]
+        assert "Oakridge Student Press · Printed Weekly" in email_out
+        assert "ARTS &amp; CULTURE" in email_out
+        assert "<strong>bold highlights</strong>" in email_out
+
+        md_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/markdown").json()["markdown"]
+        assert "Oakridge Student Press · Printed Weekly" in md_out
+        assert "## [DESK] ARTS & CULTURE" in md_out
+
+        # Duplication clones colophon & logo independently, and DELETE logo cleans up
+        dup = client.post(f"/api/factories/scoop/issues/{issue_id}/duplicate")
+        assert dup.status_code == 200
+        dup_id = dup.json()["id"]
+        assert dup.json()["colophon"] == "Oakridge Student Press · Printed Weekly"
+        assert dup.json()["logo_url"] and dup.json()["logo_url"] != logo_url
+
+        del_logo = client.delete(f"/api/factories/scoop/issues/{issue_id}/logo")
+        assert del_logo.status_code == 200
+        assert del_logo.json()["logo_url"] == ""
+        assert client.get(dup.json()["logo_url"]).status_code == 200
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+        assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200

@@ -31,6 +31,8 @@ class ScoopIssue(Base):
     font_scale: Mapped[str] = mapped_column(String(16), default="standard", nullable=False)
     editors_letter: Mapped[str] = mapped_column(Text, default="", nullable=False)
     sidebar_widgets_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    logo_rel_path: Mapped[str] = mapped_column(String(320), default="", nullable=False)
+    colophon: Mapped[str] = mapped_column(String(240), default="", nullable=False)
     is_builtin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, index=True)
@@ -39,6 +41,11 @@ class ScoopIssue(Base):
         back_populates="issue",
         cascade="all, delete-orphan",
         order_by="ScoopStory.position.asc(), ScoopStory.id.asc()",
+    )
+    media_assets: Mapped[list["ScoopMediaAsset"]] = relationship(
+        back_populates="issue",
+        cascade="all, delete-orphan",
+        order_by="ScoopMediaAsset.created_at.desc(), ScoopMediaAsset.id.desc()",
     )
 
 
@@ -80,3 +87,24 @@ class ScoopStory(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, index=True)
 
     issue: Mapped[ScoopIssue] = relationship(back_populates="stories")
+
+
+class ScoopMediaAsset(Base):
+    """Reusable image stored in an edition's persistent Media Tray."""
+
+    __tablename__ = "scoop_media_assets"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    issue_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("scoop_issues.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    rel_path: Mapped[str] = mapped_column(String(320), nullable=False)
+    label: Mapped[str] = mapped_column(String(180), default="", nullable=False)
+    credit: Mapped[str] = mapped_column(String(160), default="", nullable=False)
+    source_kind: Mapped[str] = mapped_column(String(24), default="upload", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
+
+    issue: Mapped[ScoopIssue] = relationship(back_populates="media_assets")

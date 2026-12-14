@@ -106,6 +106,10 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN font_scale TEXT NOT NULL DEFAULT 'standard'")
             if "sidebar_widgets_json" not in scoop_issue_cols:
                 conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN sidebar_widgets_json TEXT NOT NULL DEFAULT '[]'")
+            if "logo_rel_path" not in scoop_issue_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN logo_rel_path TEXT NOT NULL DEFAULT ''")
+            if "colophon" not in scoop_issue_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN colophon TEXT NOT NULL DEFAULT ''")
 
         scoop_story_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(scoop_stories)").fetchall()}
         if scoop_story_cols:

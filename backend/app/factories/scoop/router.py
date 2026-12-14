@@ -21,7 +21,7 @@ from app.core.video_engine import generate_explainer_storyboard, resolve_media_f
 from app.database import get_db
 from app.factories.inkwell.models import InkwellSubmission
 from app.factories.inkwell.service import extract_essay_from_upload
-from app.factories.scoop.models import ScoopIssue, ScoopStory
+from app.factories.scoop.models import ScoopIssue, ScoopMediaAsset, ScoopStory
 from app.factories.scoop.service import (
     ALLOWED_FONT_SCALES,
     ALLOWED_FORMATS,
@@ -40,7 +40,9 @@ from app.factories.scoop.service import (
     draft_editors_letter,
     draft_story_from_headline,
     duplicate_issue_record,
+    ensure_issue_media_asset,
     extract_starter_pull_quote,
+    generate_issue_logo,
     generate_story_illustration,
     import_inkwell_submissions,
     list_inkwell_candidates,
@@ -50,11 +52,15 @@ from app.factories.scoop.service import (
     render_issue_email_html,
     render_issue_html,
     render_issue_markdown,
+    safe_delete_scoop_image_file,
     sanitize_sidebar_widgets,
+    save_issue_logo_bytes,
+    save_media_asset_bytes,
     save_story_image_bytes,
     seed_scoop_starter_issue,
     serialize_issue,
     serialize_story,
+    sync_issue_media_assets,
     transfer_story_image,
 )
 
@@ -85,6 +91,7 @@ class IssueUpdateRequest(BaseModel):
     accent_color: Optional[str] = Field(default=None, max_length=24)
     font_scale: Optional[str] = Field(default=None, max_length=16)
     editors_letter: Optional[str] = Field(default=None, max_length=8000)
+    colophon: Optional[str] = Field(default=None, max_length=240)
     sidebar_widgets: Optional[list[dict[str, Any]]] = None
 
 
@@ -167,6 +174,18 @@ class GenerateArtRequest(BaseModel):
     caption: str = Field(default="", max_length=240)
 
 
+class GenerateLogoRequest(BaseModel):
+    custom_prompt: str = Field(default="", max_length=600)
+
+
+class ApplyMediaRequest(BaseModel):
+    asset_id: int
+
+
+class MediaToPhotoBoxRequest(BaseModel):
+    col_span: int = Field(default=1, ge=1, le=2)
+
+
 class AiPolishRequest(BaseModel):
     mode: str = Field(default="headline_pack", max_length=32)
     apply: bool = False
@@ -176,6 +195,8 @@ class AiPolishRequest(BaseModel):
 def list_issues(db: Session = Depends(get_db)):
     seed_scoop_starter_issue(db, force=False)
     issues = db.scalars(select(ScoopIssue).order_by(ScoopIssue.updated_at.desc(), ScoopIssue.id.desc())).all()
+    for iss in issues:
+        sync_issue_media_assets(db, iss)
     inkwell_count = len(db.scalars(select(InkwellSubmission.id)).all())
     cfg = get_ai_config(db, include_secret=False)
     return {
@@ -216,6 +237,7 @@ def get_issue(issue_id: int, db: Session = Depends(get_db)):
     row = db.get(ScoopIssue, issue_id)
     if not row:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    sync_issue_media_assets(db, row)
     return serialize_issue(row, include_stories=True)
 
 
@@ -248,6 +270,8 @@ def update_issue(issue_id: int, payload: IssueUpdateRequest, db: Session = Depen
         row.font_scale = payload.font_scale
     if payload.editors_letter is not None:
         row.editors_letter = payload.editors_letter.strip()
+    if payload.colophon is not None:
+        row.colophon = payload.colophon.strip()[:240]
     if payload.sidebar_widgets is not None:
         row.sidebar_widgets_json = json.dumps(sanitize_sidebar_widgets(payload.sidebar_widgets))
     row.updated_at = datetime.now(timezone.utc)
@@ -270,11 +294,169 @@ def delete_issue(issue_id: int, db: Session = Depends(get_db)):
     row = db.get(ScoopIssue, issue_id)
     if not row:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
-    for st in row.stories or []:
-        delete_story_image_file(st.image_rel_path)
+    candidate_paths = (
+        [st.image_rel_path for st in (row.stories or []) if st.image_rel_path]
+        + [a.rel_path for a in (row.media_assets or []) if a.rel_path]
+        + ([row.logo_rel_path] if getattr(row, "logo_rel_path", "") else [])
+    )
     db.delete(row)
     db.commit()
+    for rel in candidate_paths:
+        safe_delete_scoop_image_file(db, rel)
     return {"ok": True, "deleted_id": issue_id}
+
+
+@router.post("/issues/{issue_id}/logo")
+async def upload_issue_logo(
+    issue_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    raw = await file.read()
+    if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
+        raise HTTPException(status_code=400, detail="Logo image must be non-empty and under 15 MB.")
+    old_logo = row.logo_rel_path
+    try:
+        row.logo_rel_path = save_issue_logo_bytes(row.id, raw)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid logo image: {exc}") from exc
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    if old_logo and old_logo != row.logo_rel_path:
+        safe_delete_scoop_image_file(db, old_logo)
+    db.refresh(row)
+    return serialize_issue(row, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/generate-logo")
+def create_issue_logo(
+    issue_id: int,
+    payload: GenerateLogoRequest = GenerateLogoRequest(),
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    try:
+        rel_path = generate_issue_logo(db, row, custom_prompt=payload.custom_prompt)
+    except AiUnavailableError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    row.logo_rel_path = rel_path
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return serialize_issue(row, include_stories=True)
+
+
+@router.delete("/issues/{issue_id}/logo")
+def remove_issue_logo(issue_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    old_logo = row.logo_rel_path
+    row.logo_rel_path = ""
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    safe_delete_scoop_image_file(db, old_logo)
+    db.refresh(row)
+    return serialize_issue(row, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/media")
+async def upload_issue_media_tray(
+    issue_id: int,
+    files: list[UploadFile] = File(...),
+    credit: str = Form(default=""),
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    added = 0
+    for f in files[:20]:
+        raw = await f.read()
+        if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
+            continue
+        try:
+            rel_path = save_media_asset_bytes(row.id, raw)
+        except Exception:
+            continue
+        label = Path(f.filename or "Photo").stem.strip()[:180]
+        ensure_issue_media_asset(
+            db,
+            row.id,
+            rel_path,
+            label=label,
+            credit=credit.strip()[:160],
+            source_kind="upload",
+        )
+        added += 1
+    if added == 0:
+        raise HTTPException(status_code=400, detail="No valid image files under 15 MB were uploaded.")
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return serialize_issue(row, include_stories=True)
+
+
+@router.delete("/issues/{issue_id}/media/{asset_id}")
+def delete_issue_media_asset(issue_id: int, asset_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopIssue, issue_id)
+    asset = db.get(ScoopMediaAsset, asset_id)
+    if not row or not asset or asset.issue_id != issue_id:
+        raise HTTPException(status_code=404, detail="Media asset not found.")
+    rel = asset.rel_path
+    db.delete(asset)
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    safe_delete_scoop_image_file(db, rel)
+    db.refresh(row)
+    return serialize_issue(row, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/media/{asset_id}/to-photo-box")
+def insert_media_asset_as_photo_box(
+    issue_id: int,
+    asset_id: int,
+    payload: MediaToPhotoBoxRequest = MediaToPhotoBoxRequest(),
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    asset = db.get(ScoopMediaAsset, asset_id)
+    if not issue or not asset or asset.issue_id != issue_id:
+        raise HTTPException(status_code=404, detail="Media asset not found.")
+    if not resolve_media_file(asset.rel_path):
+        raise HTTPException(status_code=404, detail="Media file is missing on disk.")
+    next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
+    new_box = ScoopStory(
+        issue_id=issue.id,
+        source_kind="external",
+        slot="photo",
+        position=next_pos,
+        kicker="PHOTO",
+        headline=(asset.label or "Photo Box")[:240],
+        subhead="",
+        byline="",
+        dateline="",
+        pull_quote="",
+        body="",
+        image_rel_path=asset.rel_path,
+        image_layout="banner",
+        image_caption=(asset.label or "")[:240],
+        image_credit=(asset.credit or "")[:160],
+        col_span=2 if int(payload.col_span) >= 2 else 1,
+        word_count=0,
+    )
+    db.add(new_box)
+    now = datetime.now(timezone.utc)
+    issue.updated_at = now
+    db.commit()
+    db.refresh(new_box)
+    db.refresh(issue)
+    return {"issue": serialize_issue(issue, include_stories=True), "story": serialize_story(new_box)}
 
 
 @router.get("/inkwell/candidates")
@@ -334,22 +516,24 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
     next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
     slot = payload.slot if payload.slot in ALLOWED_SLOTS else ("lead" if next_pos == 0 else "feature")
     body_clean = payload.body.strip()
-    if slot != "photo" and not body_clean:
+    if slot not in {"photo", "section"} and not body_clean:
         raise HTTPException(status_code=422, detail="Story body is required.")
-    byline_val = "" if (slot == "photo" and not (payload.byline or "").strip()) else normalize_byline(payload.byline or "Staff Writer")
+    byline_val = "" if (slot in {"photo", "section"} and not (payload.byline or "").strip()) else normalize_byline(payload.byline or "Staff Writer")
+    default_kicker = "SECTION" if slot == "section" else ("PHOTO" if slot == "photo" else "FEATURE")
     row = ScoopStory(
         issue_id=issue.id,
         source_kind="external",
         slot=slot,
         position=next_pos,
-        kicker=(payload.kicker or ("PHOTO" if slot == "photo" else "FEATURE")).strip().upper()[:80],
+        kicker=(payload.kicker or default_kicker).strip().upper()[:80],
         headline=payload.headline.strip()[:240],
         subhead=payload.subhead.strip()[:320],
         byline=byline_val,
         dateline=payload.dateline.strip()[:120],
-        pull_quote="" if slot == "photo" else (payload.pull_quote or extract_starter_pull_quote(body_clean)).strip()[:320],
+        pull_quote="" if slot in {"photo", "section"} else (payload.pull_quote or extract_starter_pull_quote(body_clean)).strip()[:320],
         body=body_clean,
-        word_count=_count_words(body_clean),
+        col_span=2 if slot == "section" else 1,
+        word_count=0 if slot in {"photo", "section"} else _count_words(body_clean),
     )
     db.add(row)
     issue.updated_at = datetime.now(timezone.utc)
@@ -402,6 +586,14 @@ async def insert_photo_box(
     except Exception as exc:
         db.rollback()
         raise HTTPException(status_code=400, detail=f"Invalid image upload: {exc}") from exc
+    ensure_issue_media_asset(
+        db,
+        issue.id,
+        row.image_rel_path,
+        label=cap_clean or stem,
+        credit=credit.strip()[:160],
+        source_kind="upload",
+    )
     now = datetime.now(timezone.utc)
     row.updated_at = now
     issue.updated_at = now
@@ -449,6 +641,14 @@ def insert_photo_art_box(issue_id: int, payload: InsertPhotoArtRequest, db: Sess
         db.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     row.image_rel_path = rel_path
+    ensure_issue_media_asset(
+        db,
+        issue.id,
+        rel_path,
+        label=cap_clean or prompt_clean or "Editorial Illustration",
+        credit=payload.credit.strip()[:160],
+        source_kind="ai",
+    )
     now = datetime.now(timezone.utc)
     row.updated_at = now
     issue.updated_at = now
@@ -612,12 +812,13 @@ def delete_story(story_id: int, db: Session = Depends(get_db)):
     row = db.get(ScoopStory, story_id)
     if not row:
         raise HTTPException(status_code=404, detail="Story not found.")
-    delete_story_image_file(row.image_rel_path)
+    old_rel = row.image_rel_path
     issue = row.issue
     db.delete(row)
     if issue:
         issue.updated_at = datetime.now(timezone.utc)
     db.commit()
+    safe_delete_scoop_image_file(db, old_rel)
     return {"ok": True, "deleted_id": story_id}
 
 
@@ -634,16 +835,25 @@ async def upload_story_image(
     raw = await file.read()
     if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
         raise HTTPException(status_code=400, detail="Image must be non-empty and under 15 MB.")
+    old_rel = row.image_rel_path
     try:
-        old_rel = row.image_rel_path
         row.image_rel_path = save_story_image_bytes(row.id, raw)
-        delete_story_image_file(old_rel)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid image upload: {exc}") from exc
     if caption.strip():
         row.image_caption = caption.strip()[:240]
+    ensure_issue_media_asset(
+        db,
+        row.issue_id,
+        row.image_rel_path,
+        label=row.image_caption or Path(file.filename or row.headline).stem,
+        credit=row.image_credit,
+        source_kind="upload",
+    )
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
+    if old_rel and old_rel != row.image_rel_path:
+        safe_delete_scoop_image_file(db, old_rel)
     db.refresh(row)
     return serialize_story(row)
 
@@ -667,6 +877,14 @@ def create_story_art(story_id: int, payload: GenerateArtRequest = GenerateArtReq
         row.image_caption = payload.caption.strip()[:240]
     elif not row.image_caption:
         row.image_caption = f"Editorial illustration for “{row.headline[:120]}”"
+    ensure_issue_media_asset(
+        db,
+        row.issue_id,
+        rel_path,
+        label=row.image_caption or row.headline,
+        credit=row.image_credit,
+        source_kind="ai",
+    )
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(row)
@@ -678,14 +896,57 @@ def remove_story_image(story_id: int, db: Session = Depends(get_db)):
     row = db.get(ScoopStory, story_id)
     if not row:
         raise HTTPException(status_code=404, detail="Story not found.")
-    delete_story_image_file(row.image_rel_path)
+    if row.image_rel_path:
+        ensure_issue_media_asset(
+            db,
+            row.issue_id,
+            row.image_rel_path,
+            label=row.image_caption or row.headline,
+            credit=row.image_credit,
+            source_kind="story",
+        )
     row.image_rel_path = ""
     row.image_caption = ""
     row.image_credit = ""
+    row.image_fit = "cover"
+    row.image_position = "center"
+    row.image_height = 0
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(row)
     return serialize_story(row)
+
+
+@router.post("/stories/{story_id}/apply-media")
+def apply_media_asset_to_story(
+    story_id: int,
+    payload: ApplyMediaRequest,
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopStory, story_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Story not found.")
+    asset = db.get(ScoopMediaAsset, payload.asset_id)
+    if not asset or asset.issue_id != row.issue_id:
+        raise HTTPException(status_code=404, detail="Media asset not found in this edition.")
+    if not resolve_media_file(asset.rel_path):
+        raise HTTPException(status_code=404, detail="Media file is missing on disk.")
+    old_rel = row.image_rel_path
+    row.image_rel_path = asset.rel_path
+    if not row.image_caption and asset.label:
+        row.image_caption = asset.label[:240]
+    if not row.image_credit and asset.credit:
+        row.image_credit = asset.credit[:160]
+    now = datetime.now(timezone.utc)
+    row.updated_at = now
+    if row.issue:
+        row.issue.updated_at = now
+    db.commit()
+    if old_rel and old_rel != row.image_rel_path:
+        safe_delete_scoop_image_file(db, old_rel)
+    issue = db.get(ScoopIssue, row.issue_id)
+    db.refresh(issue)
+    return serialize_issue(issue, include_stories=True)
 
 
 @router.post("/stories/{story_id}/transfer-image")
@@ -736,7 +997,8 @@ def serve_scoop_media(filename: str):
     path = resolve_media_file(f"scoop/{filename}")
     if not path:
         raise HTTPException(status_code=404, detail="Media file not found.")
-    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    media_type = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "no-store"})
 
 
 @router.post("/stories/{story_id}/ai-polish")
@@ -939,6 +1201,7 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
             accent_color=str(item.get("accent_color") or "#b91c1c")[:24],
             font_scale=str(item.get("font_scale") or "standard")[:16],
             editors_letter=str(item.get("editors_letter") or ""),
+            colophon=str(item.get("colophon") or "")[:240],
             sidebar_widgets_json=json.dumps(sanitize_sidebar_widgets(item.get("sidebar_widgets") or [])),
             is_builtin=bool(item.get("is_builtin", False)),
         )
@@ -946,7 +1209,8 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
         db.flush()
         for idx, st in enumerate(item.get("stories") or []):
             body = str(st.get("body") or "").strip()
-            if not body:
+            slot = str(st.get("slot") or "feature")[:24]
+            if not body and slot not in {"photo", "section"}:
                 continue
             db.add(
                 ScoopStory(
