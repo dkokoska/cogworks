@@ -349,6 +349,17 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about Unless triggers, Negation Tests, Flaws, or Comparative RC...",
     thinkingText: "Checking conditionals, gaps & traps...",
   },
+  finlit: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why can a stock at 6× Forward P/E turn out to be a dangerous Value Trap?",
+      "How do open-market Form 4 cluster buys differ from Rule 10b5-1 insider sales?",
+    ],
+    emptyText:
+      "Ask about PEG & ROIC vs WACC, EV/EBITDA, multi-factor Quality/Momentum screens, OHLCV support/resistance, Form 4 filings, or stop-based position sizing.",
+    placeholder: "Ask about ROIC, Value Traps, Form 4 filings, S/R levels, or sizing...",
+    thinkingText: "Auditing multiples, tape & risk sizing...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {

@@ -2751,4 +2751,18 @@ export const offlineStore = {
   checkLsatRcOffline(passage_id: string): import("../core/types").LsatRcCheckResult {
     return { passage_id, correct_count: 0, total: 3, results: [] };
   },
+  getFinlitCurriculum(): import("../core/types").FinlitCurriculum {
+    const emb = (embedded as Record<string, any>).finlit?.curriculum;
+    if (emb) return emb as import("../core/types").FinlitCurriculum;
+    return { factory_id: "finlit", title: "Financial Literacy, Markets & Equity Analysis", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], ratios: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runFinlitScreenerOffline(): import("../core/types").FinlitScreenerResult {
+    return { preset: "quality_compounder", fwd_pe: 24, rev_growth_pct: 16, fcf_margin_pct: 26, roic_pct: 28, debt_ebitda: 0.6, rel_strength_pct: 18, peg_ratio: 1.5, value_score: 69.4, quality_score: 96.5, momentum_score: 74.9, balance_score: 86.7, composite_score: 83.4, verdict: "Quality Compounder", warnings: [], factor_bars: [], insight: "Run CogWorks backend for live multi-factor equity screener." };
+  },
+  runFinlitTechnicalsOffline(): import("../core/types").FinlitTechnicalsResult {
+    return { regime: "breakout_accumulation", rsi_14: 58, price_vs_ma200_pct: 8, vol_ratio: 1.8, form4_cluster_buys: 3, is_10b5_1_sale: false, sbc_pct_rev: 4, support_lvl: 97.5, resistance_lvl: 102, technical_score: 82.8, insider_signal: "Bullish Form 4 Cluster", setup_verdict: "Accumulation Breakout", candles: [], insight: "Run CogWorks backend for live OHLCV & Form 4 lab." };
+  },
+  runFinlitSizingOffline(): import("../core/types").FinlitSizingResult {
+    return { mode: "sizing", account_usd: 100000, risk_pct: 1, risk_dollars: 1000, entry_price: 100, stop_price: 92, stop_distance_pct: 8, max_shares: 125, position_value: 12500, position_pct: 12.5, tranches: 3, tranche_plan: [], expectancy_r: 0.536, expectancy_dollars: 536, drawdown_curve: [], years: 30, fee_pct: 0.85, fee_drag_dollars: 225000, final_low_fee_usd: 1680000, final_selected_fee_usd: 1455000, final_real_usd: 860000, wealth_curve: [], insight: "Run CogWorks backend for live sizing & fee drag simulator." };
+  },
 };

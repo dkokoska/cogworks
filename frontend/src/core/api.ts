@@ -2011,4 +2011,51 @@ export const cogworksApi = {
       body: JSON.stringify({ passage_id, answers }),
     });
   },
+  // ── Financial Literacy, Markets & Equity Analysis (finlit) ──
+  async getFinlitCurriculum(): Promise<import("./types").FinlitCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getFinlitCurriculum();
+    return apiJson("/api/factories/finlit/curriculum");
+  },
+  async runFinlitScreener(payload: {
+    preset?: string;
+    fwd_pe?: number;
+    rev_growth_pct?: number;
+    fcf_margin_pct?: number;
+    roic_pct?: number;
+    debt_ebitda?: number;
+    rel_strength_pct?: number;
+  }): Promise<import("./types").FinlitScreenerResult> {
+    if (IS_STANDALONE) return offlineStore.runFinlitScreenerOffline();
+    return apiJson("/api/factories/finlit/labs/screener", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runFinlitTechnicals(payload: {
+    regime?: string;
+    rsi_14?: number;
+    price_vs_ma200_pct?: number;
+    vol_ratio?: number;
+    form4_cluster_buys?: number;
+    is_10b5_1_sale?: boolean;
+    sbc_pct_rev?: number;
+  }): Promise<import("./types").FinlitTechnicalsResult> {
+    if (IS_STANDALONE) return offlineStore.runFinlitTechnicalsOffline();
+    return apiJson("/api/factories/finlit/labs/technicals", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runFinlitSizing(payload: {
+    mode?: string;
+    account_usd?: number;
+    risk_pct?: number;
+    entry_price?: number;
+    stop_price?: number;
+    tranches?: number;
+    win_rate_pct?: number;
+    reward_risk_r?: number;
+    monthly_contrib?: number;
+    years?: number;
+    annual_ret_pct?: number;
+    fee_pct?: number;
+    inflation_pct?: number;
+  }): Promise<import("./types").FinlitSizingResult> {
+    if (IS_STANDALONE) return offlineStore.runFinlitSizingOffline();
+    return apiJson("/api/factories/finlit/labs/sizing", { method: "POST", body: JSON.stringify(payload) });
+  },
 };

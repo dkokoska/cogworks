@@ -605,6 +605,12 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
     estimatedLabel: "4 stops · Applied Craft Spine",
     stops: [
       {
+        factoryId: "finlit",
+        tab: "screener-lab",
+        label: "Financial Literacy, ROIC Screens & Sizing",
+        why: "Screen Quality Compounders vs Value Traps, read Form 4 filings & size downside risk strictly.",
+      },
+      {
         factoryId: "quantfin",
         tab: "dcf-lab",
         label: "3-Statement DCF, Black–Scholes & Markowitz",

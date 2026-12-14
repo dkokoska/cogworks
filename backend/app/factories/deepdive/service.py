@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys",
+    "quantfin", "matfluid", "distsys", "finlit",
 }
 
 

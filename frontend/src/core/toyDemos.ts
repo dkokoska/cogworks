@@ -1771,6 +1771,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#a855f7",
     beats: [{ id: "ds-d3", badge: "Step 1 · Fail-Fast Backpressure", headline: "Push traffic λ = 98/s against μ = 100/s and flip Load Shedding ON to drop latency straight out of M/M/1 blowout!", bubble: "Check k=20 microservice fan-out amplifying single slow p99 calls.", takeaway: "Bounded queues plus fast HTTP 503 shedding rescue healthy fleet goodput.", durationMs: 3600, action: { tab: "queue-lab", arrivalRps: 98, fanoutK: 20, backpressure: true } }],
   },
+  "finlit-screener": {
+    id: "finlit-screener",
+    factoryId: "finlit",
+    tab: "screener-lab",
+    title: "Spot a 6.5× P/E Value Trap vs Quality Compounder",
+    accent: "#22c55e",
+    beats: [{ id: "fl-d1", badge: "Step 1 · Multi-Factor Quality Screen", headline: "Select the Value Trap preset (6.5× P/E, −9% Rev, 4.5% ROIC, 4.8× Debt) vs Quality Compounder (28% ROIC, 0.6× Debt)!", bubble: "Low headline P/E without ROIC > WACC destroys shareholder capital silently.", takeaway: "Screen Value, Quality, Balance Sheet & Momentum together.", durationMs: 3600, action: { tab: "screener-lab", preset: "value_trap" } }],
+  },
+  "finlit-technicals": {
+    id: "finlit-technicals",
+    factoryId: "finlit",
+    tab: "technicals-lab",
+    title: "Accumulation Breakouts & SEC Form 4 Cluster Buys",
+    accent: "#22c55e",
+    beats: [{ id: "fl-d2", badge: "Step 1 · Price + Volume + Filings", headline: "Confirm resistance breakouts with 1.8× institutional volume & 3 open-market Form 4 cash buys vs dead-cat traps!", bubble: "Toggle 10b5-1 scheduled sales vs discretionary open-market cluster buys.", takeaway: "Align tape structure with cash-flow insider conviction.", durationMs: 3600, action: { tab: "technicals-lab", regime: "breakout_accumulation" } }],
+  },
+  "finlit-sizing": {
+    id: "finlit-sizing",
+    factoryId: "finlit",
+    tab: "sizing-lab",
+    title: "Defeat −50% Drawdowns & 30-Yr Fee Drag",
+    accent: "#22c55e",
+    beats: [{ id: "fl-d3", badge: "Step 1 · Position Sizing & Wealth Math", headline: "Compute strict 1% stop-based share count & 3-tranche plan, then flip to 30-Yr Compounding to expose 1% active fee drag!", bubble: "A −50% drop demands +100% just to reach zero again—size risk BEFORE entry.", takeaway: "Protect downside strictly while letting low-cost compounding work for decades.", durationMs: 3600, action: { tab: "sizing-lab", mode: "compounding" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

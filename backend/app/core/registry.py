@@ -169,6 +169,15 @@ from app.factories.distsys.router import (
 )
 from app.factories.feynman.playbook import build_feynman_playbook_html
 from app.factories.feynman.router import router as feynman_router
+from app.factories.finlit.playbook import render_finlit_playbook_html
+from app.factories.finlit.router import (
+    export_finlit_snapshot,
+    get_finlit_summary_metrics,
+    import_finlit_snapshot,
+    reset_finlit_progress,
+    router as finlit_router,
+    seed_finlit_data,
+)
 from app.factories.feynman.service import (
     export_feynman_snapshot,
     get_feynman_summary_metrics,
@@ -455,7 +464,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.15.0",
+    "version": "2.16.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1977,6 +1986,36 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_lsat_playbook_html,
         router=lsat_router,
         seed_fn=seed_lsat_data,
+    ),
+    FactorySpec(
+        id="finlit",
+        name="Financial Literacy, Markets & Equity Analysis",
+        subtitle="Multi-Factor Quality/Value Screening, OHLCV & SEC Form 4 Filings, Risk Sizing & Fee Drag",
+        domain="Society & Arts · Markets & Literacy",
+        description=(
+            "Build practical market fluency from first principles: separate durable ROIC Compounders from Value Traps, "
+            "confirm breakouts with volume & open-market Form 4 cluster buys vs 10b5-1 noise, and tame -50% drawdowns with position sizing."
+        ),
+        accent_color="#22c55e",
+        icon="wallet",
+        wing="lore",
+        status="active",
+        tags=["Multi-Factor", "Value Traps", "OHLCV & S/R", "SEC Form 4", "Position Sizing"],
+        highlights=[
+            "Multi-Factor Value, Quality (ROIC+FCF), Momentum & Leverage Screener with Value-Trap Alerts",
+            "OHLCV Breakout/Capitulation Tape + SEC Form 4 Cluster Buy vs 10b5-1 & SBC Dilution Lab",
+            "Stop-Based Position Sizing, Multi-Tranche Scaling, Drawdown Asymmetry & 30-Yr Fee Drag Simulator",
+            "24 spaced-repetition cards + 6 Codex chapters + Investing Pioneers & Paradoxes Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_finlit_summary_metrics,
+        export_snapshot_fn=export_finlit_snapshot,
+        import_snapshot_fn=import_finlit_snapshot,
+        reset_progress_fn=reset_finlit_progress,
+        render_playbook_fn=render_finlit_playbook_html,
+        router=finlit_router,
+        seed_fn=seed_finlit_data,
     ),
 ]
 

@@ -59,6 +59,7 @@ import {
   Target,
   TrendingUp,
   Upload,
+  Wallet,
   Waypoints,
   Wind,
   X,
@@ -151,6 +152,7 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "wind") return <Wind className={className} />;
   if (icon === "server-cog") return <ServerCog className={className} />;
   if (icon === "book-check") return <BookCheck className={className} />;
+  if (icon === "wallet") return <Wallet className={className} />;
   return <PenTool className={className} />;
 }
 

@@ -4673,6 +4673,112 @@ export interface LsatRcCheckResult {
   results: { question_id: string; selected_index: number; correct_index: number; is_correct: boolean; explanation: string }[];
 }
 
+// ── Financial Literacy, Markets & Equity Analysis (Lore) ──
+
+export interface FinlitLabAction {
+  tab?: "overview" | "codex" | "labs" | "screener-lab" | "technicals-lab" | "sizing-lab" | "drills" | "atlas";
+  preset?: "quality_compounder" | "deep_value" | "value_trap" | "hypergrowth_bubble" | "custom";
+  regime?: "breakout_accumulation" | "capitulation_reversal" | "dead_cat_trap" | "range_bound";
+  mode?: "sizing" | "compounding";
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface FinlitCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: FinlitLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; explanation: string }[];
+  ratios: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface FinlitScreenerResult {
+  preset: string;
+  fwd_pe: number;
+  rev_growth_pct: number;
+  fcf_margin_pct: number;
+  roic_pct: number;
+  debt_ebitda: number;
+  rel_strength_pct: number;
+  peg_ratio: number;
+  value_score: number;
+  quality_score: number;
+  momentum_score: number;
+  balance_score: number;
+  composite_score: number;
+  verdict: string;
+  warnings: string[];
+  factor_bars: { factor: string; score: number }[];
+  insight: string;
+}
+
+export interface FinlitTechnicalsResult {
+  regime: string;
+  rsi_14: number;
+  price_vs_ma200_pct: number;
+  vol_ratio: number;
+  form4_cluster_buys: number;
+  is_10b5_1_sale: boolean;
+  sbc_pct_rev: number;
+  support_lvl: number;
+  resistance_lvl: number;
+  technical_score: number;
+  insider_signal: string;
+  setup_verdict: string;
+  candles: { bar: number; open: number; high: number; low: number; close: number; vol: number }[];
+  insight: string;
+}
+
+export interface FinlitSizingResult {
+  mode: string;
+  account_usd: number;
+  risk_pct: number;
+  risk_dollars: number;
+  entry_price: number;
+  stop_price: number;
+  stop_distance_pct: number;
+  max_shares: number;
+  position_value: number;
+  position_pct: number;
+  tranches: number;
+  tranche_plan: { step: string; target_price: number; shares: number; dollars: number }[];
+  expectancy_r: number;
+  expectancy_dollars: number;
+  drawdown_curve: { loss_pct: number; recovery_needed_pct: number }[];
+  years: number;
+  fee_pct: number;
+  fee_drag_dollars: number;
+  final_low_fee_usd: number;
+  final_selected_fee_usd: number;
+  final_real_usd: number;
+  wealth_curve: { year: number; low_fee_usd: number; selected_fee_usd: number; real_usd: number }[];
+  insight: string;
+}
+
 
 
 

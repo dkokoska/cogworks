@@ -1882,4 +1882,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  finlit: {
+    id: "finlit-ch-0",
+    unitId: "fl-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: Practical Market Literacy, Multiples, Filings & Risk Math",
+    subtitle: "Connecting Personal Wealth, Equity Analysis, Tape Reading & Disciplined Position Sizing",
+    accent: "#22c55e",
+    readMinutes: 4,
+    hook: "What separates cheap shrinking Value Traps from enduring Compounders—and why does a single −50% loss force you to earn +100% just to break even?",
+    keyTakeaway:
+      "Evaluate companies across **ROIC Quality + Valuation**, verify breakouts via **Volume & SEC Form 4 Cluster Buys**, and size every trade off strict **Dollar Stop-Loss Caps**.",
+    featuredDemoId: "finlit-screener",
+    featuredDemoLabel: "Test Quality vs Value Trap Screener",
+    labId: "fllab-1-screener",
+    labTitle: "Lab 1: Multi-Factor Equity Screener",
+    prerequisites: [
+      { title: "Economics & Game Theory", role: "recommended", factoryId: "economics", why: "Incentives, supply/demand, opportunity cost & macro regimes frame equity returns." },
+      { title: "Probability & Statistics", role: "helpful", factoryId: "probstats", why: "Expectancy distributions & base rates keep trade sizing objective." },
+      { title: "Unlocks Quantitative Finance", role: "helpful", factoryId: "quantfin", why: "Practical literacy prepares you directly for 3-Statement DCF & Black–Scholes modeling." },
+    ],
+    sections: [
+      {
+        id: "fl-0-roadmap",
+        heading: "1. Three Equity & Wealth Play Labs",
+        body: "- **Equity Screener:** Compare Quality Compounders vs Value Traps across 4 factors.\n- **Technicals & Filings:** Read OHLCV breakouts & Form 4 cluster buys vs 10b5-1 noise.\n- **Sizing & Wealth:** Calculate stop-based share counts, staged tranches & 30-yr fee drag.",
+        links: [{ label: "Open Multi-Factor Equity Screener", description: "Compare Quality Compounder vs Value Trap scores", kind: "sandbox", action: { tab: "screener-lab" } }],
+      },
+    ],
+  },
 };

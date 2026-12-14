@@ -743,6 +743,30 @@ const UNIVERSAL_DEEP_WORDS: Omit<ConceptEntry, "id">[] = [
     explanation: "Steady-state identity `L = λ · W` linking average in-flight queue concurrency `L`, arrival rate `λ`, and mean response latency `W`.",
     aliases: ["littles law", "backpressure", "load shedding"],
   },
+  {
+    term: "ROIC",
+    category: "Equity Analysis",
+    explanation: "Return on Invested Capital (`NOPAT / Invested Capital`); durable competitive moats earn ROIC consistently above WACC (~10%).",
+    aliases: ["return on invested capital", "moat quality"],
+  },
+  {
+    term: "Value Trap",
+    category: "Equity Analysis",
+    explanation: "Deceptively cheap headline P/E stock suffering contracting sales, low ROIC, weak Free Cash Flow, or heavy debt leverage.",
+    aliases: ["value traps"],
+  },
+  {
+    term: "Form 4 Cluster Buy",
+    category: "SEC Filings",
+    explanation: "Multiple executives/directors purchasing shares simultaneously on the open market with personal cash—sharply distinct from scheduled 10b5-1 sales.",
+    aliases: ["form 4", "10b5-1", "cluster buys"],
+  },
+  {
+    term: "Drawdown Asymmetry",
+    category: "Risk Sizing",
+    explanation: "Recovery gain `Loss / (1 − Loss)` rises hyperbolically (`−50%` requires `+100%`), proving why stop-based position sizing preserves compounding.",
+    aliases: ["expectancy", "r-multiple", "position sizing"],
+  },
 ];
 
 function cleanFormulaFromCard(val?: string): string | undefined {

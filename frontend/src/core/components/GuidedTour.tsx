@@ -762,6 +762,13 @@ export const LSAT_TOUR_STEPS: TourStep<{ tab: "exam" | "rc" | "labs" | "codex" |
   { title: "4. Strategy Codex & 24 SM-2 Cards", body: "Lock indicator words (`Only if`, `Unless`, `Most`) permanently via spaced-repetition cards and Socratic coaching.", hint: "Review due cards right after finishing a drill.", action: { tab: "recall" } },
 ];
 
+export const FINLIT_TOUR_STEPS: TourStep<import("../types").FinlitLabAction>[] = [
+  { title: "1. Markets, Valuation & Risk Literacy", body: "Connect compounding fees, multi-factor quality screens, OHLCV tape, SEC Form 4 filings & strict position sizing cleanly.", hint: "Start in the Equity Screener Lab.", action: { tab: "overview" } },
+  { title: "2. Expose Shrinking 6.5× P/E Value Traps", body: "Contrast 28% ROIC compounders against high-leverage Value Traps across 4 factor pillars.", hint: "Inspect Price Action & SEC Form 4s next.", action: { tab: "screener-lab", preset: "value_trap" } },
+  { title: "3. Read S/R Breakouts & Insider Cluster Buys", body: "Pair 1.8× volume breakouts above resistance with discretionary Form 4 cash buys vs 10b5-1 autopilot noise.", hint: "Size trades & 30-Yr Compounding next.", action: { tab: "technicals-lab", regime: "breakout_accumulation" } },
+  { title: "4. Lock 1% Stop Sizing & Crush Fee Drag", body: "Plan multi-tranche entries off stop risk and compare 0.05% index compounding against 0.85% fee erosion.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "sizing-lab", mode: "sizing" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

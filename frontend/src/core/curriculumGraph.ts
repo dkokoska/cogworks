@@ -273,6 +273,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["core-ideas", "ai-math", "physics-quantum"],
     summary: "IPA F1/F2 vowels, Grimm's Law, Syntax parse trees, 1-point perspective & Gothic thrust.",
   },
+  {
+    id: "finlit",
+    title: "Financial Literacy & Equity Analysis",
+    shortTag: "Society · Markets",
+    col: 2,
+    row: 15,
+    accent: "#22c55e",
+    wing: "lore",
+    tracks: ["core-ideas", "ai-math"],
+    summary: "ROIC & Value Traps, Multi-Factor Screens, OHLCV & Form 4 Filings, Risk Sizing & Fee Drag.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -578,4 +589,9 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "logic", to: "lsat", why: "Contrapositive chains, causal DAG confounders & quantifiers form 75% of LR" },
   { from: "rhetoric", to: "lsat", why: "Warrant tracing & claim disambiguation speed up LR & Reading Comprehension" },
   { from: "lawhist", to: "lsat", why: "Constitutional judicial review & Coase disputes frame comparative RC passages" },
+  { from: "economics", to: "finlit", why: "Incentives, macro rate regimes & opportunity cost ground personal wealth & equity analysis" },
+  { from: "probstats", to: "finlit", why: "Expectancy distributions & base rates keep trade sizing and drawdown control objective" },
+  { from: "cogpsych", to: "finlit", why: "Loss aversion, anchoring & disposition biases sabotage emotional trade discipline" },
+  { from: "finlit", to: "quantfin", why: "Practical screening, multiples & filings bridge straight into 3-Statement DCF & Black–Scholes" },
+  { from: "finlit", to: "decision", why: "Multi-factor scorecards and position risk limits reinforce Bayesian expected-value rigor" },
 ];

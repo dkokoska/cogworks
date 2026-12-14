@@ -17,6 +17,7 @@ import { DIFFEQ_CODEX_CHAPTERS } from "../factories/diffeq/codexData";
 import { EARTHLIFE_CODEX_CHAPTERS } from "../factories/earthlife/codexData";
 import { ECONOMICS_CODEX_CHAPTERS } from "../factories/economics/codexData";
 import { EM_CODEX_CHAPTERS } from "../factories/em/codexData";
+import { FINLIT_CODEX_CHAPTERS } from "../factories/finlit/codexData";
 import { GAMEDESIGN_CODEX_CHAPTERS } from "../factories/gamedesign/codexData";
 import { GAMEENG_CODEX_CHAPTERS } from "../factories/gameeng/codexData";
 import { GENCHEM_CODEX_CHAPTERS } from "../factories/genchem/codexData";
@@ -67,6 +68,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "cissp", chapters: [CODEX_INTRO_CHAPTERS.cissp, ...CISSP_CODEX_CHAPTERS] },
   { factoryId: "mcat", chapters: [CODEX_INTRO_CHAPTERS.mcat, ...MCAT_CODEX_CHAPTERS] },
   { factoryId: "lsat", chapters: [CODEX_INTRO_CHAPTERS.lsat, ...LSAT_CODEX_CHAPTERS] },
+  { factoryId: "finlit", chapters: [CODEX_INTRO_CHAPTERS.finlit, ...FINLIT_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -859,5 +861,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Run A–E Logical Reasoning drills, Conditional Contrapositives & the Negation Test",
     tab: "labs",
     keywords: "lsat logical reasoning contrapositive negation test comparative reading comprehension",
+  },
+  {
+    factoryId: "finlit",
+    title: "Multi-Factor Equity Screener & Value Traps",
+    subtitle: "Score Value, ROIC/FCF Quality, Leverage & Momentum to spot durable compounders",
+    tab: "screener-lab",
+    keywords: "finlit equity screening value trap roic peg fcf quality multiples",
+  },
+  {
+    factoryId: "finlit",
+    title: "OHLCV S/R Tape & SEC Form 4 Filings",
+    subtitle: "Confirm breakouts on volume & decode Form 4 cluster buys vs 10b5-1 sales",
+    tab: "technicals-lab",
+    keywords: "finlit technicals ohlcv support resistance rsi form 4 10b5-1 sbc filings",
+  },
+  {
+    factoryId: "finlit",
+    title: "Stop-Based Sizing, Tranches & 30-Yr Fee Drag",
+    subtitle: "Prevent −50% drawdown recovery traps and compare 0.05% vs 1.0% fee compounding",
+    tab: "sizing-lab",
+    keywords: "finlit position sizing tranches drawdown expectancy fee drag compounding",
   },
 ];

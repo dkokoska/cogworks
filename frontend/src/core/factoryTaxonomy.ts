@@ -134,7 +134,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Society & Arts",
     switcherTitle: "Lore · Society & Arts",
     wing: "lore",
-    ids: ["economics", "geopolitics", "lawhist", "music", "lingart"],
+    ids: ["economics", "finlit", "geopolitics", "lawhist", "music", "lingart"],
   },
 ];
 
@@ -203,6 +203,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   cellbio: { name: "Cell Biology & Genetics", accent: "#22c55e" },
   algorithms: { name: "Algorithms & Data Structures", accent: "#06b6d4" },
   economics: { name: "Economics & Game Theory", accent: "#eab308" },
+  finlit: { name: "Financial Literacy, Markets & Equity Analysis", accent: "#22c55e" },
   rhetoric: { name: "Writing, Rhetoric & Argument Lab", accent: "#ec4899" },
   cogpsych: { name: "Cognitive Psych, Memory & Decision Science", accent: "#8b5cf6" },
   logic: { name: "Formal Logic, Causal Reasoning & Critical Thinking", accent: "#10b981" },

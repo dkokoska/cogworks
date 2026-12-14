@@ -797,6 +797,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why do adding virtual nodes slash shard imbalance variance without increasing the fraction of keys displaced during cluster expansion?",
   },
+  {
+    id: "finlit-quantfin",
+    factoryA: "finlit",
+    factoryB: "quantfin",
+    title: "Shorthand Multiples (P/E, PEG, ROIC) vs Full 3-Statement DCF",
+    tagline: "Every equity multiple is a compressed algebraic shortcut inside the full Discounted Cash Flow perpetuity.",
+    sharedPattern:
+      "Multi-factor screens filter 500 stocks quickly via Forward P/E, PEG & ROIC > WACC—while 3-Statement DCF expands those exact inputs into explicit 5-year Revenue, CapEx, WACC & Terminal Growth cash bridges.",
+    sharedFormula: "$\\frac{P}{FCF_1} = \\frac{1}{r - g}, \\qquad \\text{Value Creation} \\iff \\mathrm{ROIC} > \\mathrm{WACC}$",
+    inA: {
+      heading: "Multi-Factor Equity Screener",
+      detail: "Audit P/E, PEG, ROIC, FCF Margin & Debt/EBITDA to separate Compounders from Value Traps.",
+      tab: "screener-lab",
+    },
+    inB: {
+      heading: "3-Statement DCF Waterfall",
+      detail: "Expand margins, CapEx & WACC shocks into exact Enterprise Value and Implied Share Price.",
+      tab: "dcf-lab",
+    },
+    thoughtExperiment: "When a high-multiple 35× P/E firm compounds at 25% with 30% ROIC and low CapEx, when does its 10-year DCF beat an 8× P/E capital-heavy Value Trap?",
+  },
+  {
+    id: "finlit-cogpsych",
+    factoryA: "finlit",
+    factoryB: "cogpsych",
+    title: "Loss Aversion vs. Stop-Based Position Sizing",
+    tagline: "Human minds feel −$1,000 losses ~2× harder than +$1,000 gains—provoking panic exits & disposition traps.",
+    sharedPattern:
+      "Prospect Theory proves unbudgeted drawdowns hijack System 1 panic or stubborn bagholding (refusing to sell losers while rushing to lock small gains). Pre-calculating Shares = (Account × Risk%) ÷ (Entry − Stop) locks loss pain objectively before entry.",
+    sharedFormula: "$\\text{Shares} = \\frac{A \\cdot r_{\\max}}{E - S}, \\qquad \\text{Recovery Gain} = \\frac{d}{1 - d}$",
+    inA: {
+      heading: "Sizing & Multi-Tranche Pad",
+      detail: "Compute strict 1% risk share sizing, staged tranches & closed-trade Expectancy R.",
+      tab: "sizing-lab",
+    },
+    inB: {
+      heading: "Dual-Process Bias & Anchoring Lab",
+      detail: "Simulate Prospect Theory asymmetric loss pain and framing reversals firsthand.",
+      tab: "bias-lab",
+    },
+    thoughtExperiment: "Why does splitting a planned equity allocation into 3 pre-defined tranches lower behavioral panic compared to going 100% all-in right before earnings?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

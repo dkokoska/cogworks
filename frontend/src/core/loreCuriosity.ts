@@ -1050,6 +1050,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "queue-lab": { title: "Queueing & Tail Latency Bench", detail: "Tested M/M/1 ρ → 1 knee blowup, k-fanout p99 & fail-fast load shedding" },
     },
   },
+  finlit: {
+    whyItMatters:
+      "Turn stock-market noise into repeatable mental models: spot shrinking Value Traps via ROIC, read OHLCV volume & SEC Form 4 cluster buys cleanly, and protect capital from −50% drawdown math.",
+    powers: ["Multi-Factor Quality Screens", "OHLCV & SEC Form 4 Tape", "Stop Sizing & Fee Drag"],
+    featuredToy: { label: "Catch a 6.5× P/E Value Trap", tab: "screener-lab", demoId: "finlit-screener", teaser: "Contrast Quality Compounders against shrinking high-debt Value Traps." },
+    rabbitHoles: [
+      { title: "Confirm Breakouts & Form 4 Cluster Buys", why: "Separate high-volume institutional breakouts from thin dead-cat traps & 10b5-1 sales.", tab: "technicals-lab", demoId: "finlit-technicals" },
+      { title: "Measure 1% Risk Sizing & 30-Yr Fee Drag", why: "Size share counts strictly off stop-loss budget & quantify 1% active fee compounding drag.", tab: "sizing-lab", demoId: "finlit-sizing" },
+    ],
+    sandboxLabels: {
+      "screener-lab": { title: "Multi-Factor Equity Screener", detail: "Evaluated Value, ROIC/FCF Quality, Momentum & Leverage red flags" },
+      "technicals-lab": { title: "OHLCV Tape & SEC Filings Lab", detail: "Checked S/R breakouts, volume ratios, Form 4 buys & SBC dilution" },
+      "sizing-lab": { title: "Position Sizing & Fee Drag", detail: "Computed stop-based tranches, drawdown asymmetry & 30-year compounding drag" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1646,6 +1661,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "ds4-sharding-ring": { spark: "Adding just 1 node to a 4-node cache using `hash % N` invalidates 80% of cached keys instantaneously—stamping the database!", why: "Consistent Hashing rings with 32+ virtual nodes move only ~20% cleanly with tiny skew." },
   "ds5-queues-tail": { spark: "Running servers at 95% utilization multiplies M/M/1 latency 10× higher than 50%—and parallel fan-out across 40 RPCs ruins 33% of requests!", why: "1/(1 − ρ) blows up past 85%; fail-fast HTTP 503 load shedding preserves healthy goodput." },
   "ds6-observability": { spark: "A 'Four Nines' (99.99%) availability SLA permits merely 4.32 MINUTES of total downtime across an entire 30-day month!", why: "Transactional Outboxes, compensating Sagas & Circuit Breakers automate resilience fast." },
+  // Financial Literacy, Markets & Equity Analysis
+  "fl1-wealth": { spark: "A 'tiny' 1.0% annual fee gap vs a 0.04% index ETF steals nearly ONE-QUARTER of your ending wealth over 30 years!", why: "Recurring fees drain directly out of exponential compounding every year." },
+  "fl2-multiples": { spark: "A 6× P/E stock shrinking −9% yearly with 4% ROIC and 4.8× debt is far riskier than a 24× P/E 28% ROIC compounder!", why: "Low multiples without ROIC > WACC and clean FCF are classic Value Traps." },
+  "fl3-factors": { spark: "When real 10-year Treasury yields jump +2%, distant speculative growth stocks compress far harder than self-funding FCF machines.", why: "Higher discount rates compress long-duration terminal expectations steeply." },
+  "fl4-technicals": { spark: "Old broken floor support turns immediately into stubborn ceiling resistance where trapped underwater buyers rush to exit!", why: "Volume > 1.5× above a rising 200-DMA separates real accumulation from dead-cat bounces." },
+  "fl5-filings": { spark: "CEOs sell stock all the time via scheduled 10b5-1 plans—but when 3 insiders spend personal cash together in Form 4 open-market buys, pay attention!", why: "Checking Form 4 cash clusters and Diluted Shares YoY vs SBC cuts through PR noise." },
+  "fl6-sizing": { spark: "Lose −50% once cleanly and you must earn +100% on remaining cash just to reach zero gain—while a 40% win-rate 3R system wins steadily!", why: "Position Sizing (Account × Risk%) ÷ (Entry − Stop) prevents ruin from single surprises." },
 };
 
 export interface FamilyDiscovery {
