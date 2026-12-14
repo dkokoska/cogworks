@@ -64,6 +64,7 @@ import {
   Wallet,
   Waypoints,
   Wind,
+  Workflow,
   X,
   Zap,
 } from "lucide-react";
@@ -164,6 +165,7 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "server-cog") return <ServerCog className={className} />;
   if (icon === "book-check") return <BookCheck className={className} />;
   if (icon === "wallet") return <Wallet className={className} />;
+  if (icon === "workflow") return <Workflow className={className} />;
   return <PenTool className={className} />;
 }
 

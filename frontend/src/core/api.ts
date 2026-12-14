@@ -2059,6 +2059,60 @@ export const cogworksApi = {
     return apiJson("/api/factories/finlit/labs/sizing", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Systems Thinking & Mental Models (systhink) ──
+  async getSysthinkCurriculum(): Promise<import("./types").SysthinkCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getSysthinkCurriculum();
+    return apiJson("/api/factories/systhink/curriculum");
+  },
+  async runSysthinkStocks(payload: {
+    preset?: string;
+    inflow_rate?: number;
+    outflow_rate?: number;
+    delay_steps?: number;
+    feedback_gain?: number;
+    shock_step?: number;
+    steps?: number;
+  }): Promise<import("./types").SysthinkStocksResult> {
+    if (IS_STANDALONE) return offlineStore.runSysthinkStocksOffline();
+    return apiJson("/api/factories/systhink/labs/stocks", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runSysthinkArchetypes(payload: {
+    archetype?: string;
+    short_term_fix?: number;
+    fundamental_invest?: number;
+    shared_extractors?: number;
+    carrying_capacity?: number;
+    steps?: number;
+  }): Promise<import("./types").SysthinkArchetypeResult> {
+    if (IS_STANDALONE) return offlineStore.runSysthinkArchetypesOffline();
+    return apiJson("/api/factories/systhink/labs/archetypes", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runSysthinkLeverage(payload: {
+    scenario?: string;
+    intervention_level?: number;
+    effort_budget?: number;
+  }): Promise<import("./types").SysthinkLeverageResult> {
+    if (IS_STANDALONE) return offlineStore.runSysthinkLeverageOffline();
+    return apiJson("/api/factories/systhink/labs/leverage", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runSysthinkRipples(payload: {
+    scenario?: string;
+    custom_action?: string;
+    custom_domain?: string;
+    horizon_months?: number;
+    use_ai?: boolean;
+  }): Promise<import("./types").SysthinkRippleResult> {
+    if (IS_STANDALONE) return offlineStore.runSysthinkRipplesOffline(payload);
+    return apiJson("/api/factories/systhink/labs/ripples", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkSysthinkQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkSysthinkQuizOffline();
+    return apiJson("/api/factories/systhink/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Video Studio ──
   async listVideos(params?: {
     factory_id?: string;

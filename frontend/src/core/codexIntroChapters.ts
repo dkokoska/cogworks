@@ -1912,4 +1912,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  systhink: {
+    id: "systhink-ch-0",
+    unitId: "st-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: Seeing Feedback Loops, Delays & Second-Order Ripples",
+    subtitle: "From Bathtub Flows and Canonical Archetypes to Meadows' 12 Leverage Points",
+    accent: "#14b8a6",
+    readMinutes: 4,
+    hook: "Why do smart fixes—adding highway lanes, rewarding bugs closed, or overtime crunches—so often boomerang into worse versions of the exact problem they tried to cure?",
+    keyTakeaway:
+      "Every complex system runs on **stocks, flows, delays, and R/B loops**. Spot the structural archetype first, climb up **Meadows' Leverage Ladder (#6 Info, #5 Rules, #3 Goals)**, and map **2nd/3rd-order ripples** before committing.",
+    featuredDemoId: "systhink-stocks",
+    featuredDemoLabel: "Trigger Delay Bullwhip",
+    labId: "stlab-1-stocks",
+    labTitle: "Lab 1: Bathtub Delays & Bullwhip",
+    prerequisites: [
+      { title: "Formal Logic & Causal Reasoning", role: "helpful", factoryId: "logic", why: "Causal DAGs and contrapositives sharpen loop and evidence clarity." },
+      { title: "Economics & Game Theory", role: "helpful", factoryId: "economics", why: "Incentives and commons payoffs drive strategic feedback traps." },
+      { title: "Weaves into Decision & Argument Forge", role: "helpful", factoryId: "decision", why: "1-click handoffs turn mapped 2nd/3rd-order ripples into Steelman & Bayesian Pre-Mortems." },
+    ],
+    sections: [
+      {
+        id: "st-0-roadmap",
+        heading: "1. Four Systems Thinking Play Labs",
+        body: "- **Stocks & Delays:** Expose how perception lag creates violent bullwhip overshoots.\n- **Loops & Archetypes:** Diagnose 4 canonical traps or wire your own R/B loop builder.\n- **12 Leverage Points:** Climb Donella Meadows' hierarchy from parameters (#12) to goals (#3).\n- **Ripple Mapper:** Trace 1st/2nd/3rd-order cascades + Chesterton's Fence & weave to Decision Forge.",
+        links: [{ label: "Open Stocks & Bullwhip Simulator", description: "Compare 0-lag vs 6-step delayed feedback response", kind: "sandbox", action: { tab: "stocks-lab" } }],
+      },
+    ],
+  },
 };

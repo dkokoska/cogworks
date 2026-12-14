@@ -1065,6 +1065,23 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "sizing-lab": { title: "Position Sizing & Fee Drag", detail: "Computed stop-based tranches, drawdown asymmetry & 30-year compounding drag" },
     },
   },
+  systhink: {
+    whyItMatters:
+      "Stop treating dynamic feedback traps like static snapshots: expose bullwhip delays, diagnose Shifting the Burden & Cobra Effects, find high-ROI Meadows leverage points, and trace 2nd/3rd-order ripples.",
+    powers: ["Stocks & Bullwhip Delays", "R/B Loop Builder", "Meadows 12 Levers", "2nd/3rd-Order Ripples"],
+    featuredToy: { label: "Trigger a 6-Step Bullwhip Spike", tab: "stocks-lab", demoId: "systhink-stocks", teaser: "Compare instant reporting vs delayed feedback overshoot." },
+    rabbitHoles: [
+      { title: "Break Shifting the Burden & Build Loops", why: "Diagnose quick-fix capability erosion & auto-detect R/B polarities on custom loops.", tab: "archetype-lab", demoId: "systhink-archetypes" },
+      { title: "Climb From #12 Quotas to #6 Info & #3 Goals", why: "Compare brittle parameter tweaks against structural feedback redesign.", tab: "leverage-lab", demoId: "systhink-leverage" },
+      { title: "Map 2nd/3rd-Order Ripples & Weave Forward", why: "Run Chesterton's Fence audits and send cases straight into Decision Forge.", tab: "ripples-lab", demoId: "systhink-ripples" },
+    ],
+    sandboxLabels: {
+      "stocks-lab": { title: "Stocks & Bullwhip Delays Lab", detail: "Tested bathtub accumulation inertia and delay-induced feedback oscillation" },
+      "archetype-lab": { title: "Causal Loops & Archetypes Lab", detail: "Simulated structural traps and built custom R/B causal cycles" },
+      "leverage-lab": { title: "Meadows' 12 Leverage Points", detail: "Evaluated impact, durability & resistance across all 12 intervention tiers" },
+      "ripples-lab": { title: "2nd/3rd-Order Ripple Mapper", detail: "Mapped adaptive cascades, Chesterton checks & Decision Forge handoffs" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

@@ -468,6 +468,15 @@ from app.factories.systems.router import (
     router as systems_router,
     seed_systems_data,
 )
+from app.factories.systhink.playbook import render_systhink_playbook_html
+from app.factories.systhink.router import (
+    export_systhink_snapshot,
+    get_systhink_summary_metrics,
+    import_systhink_snapshot,
+    reset_systhink_progress,
+    router as systhink_router,
+    seed_systhink_data,
+)
 
 SUITE_META: dict[str, str] = {
     "id": "cogworks",
@@ -2055,6 +2064,36 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_scoop_playbook_html,
         router=scoop_router,
         seed_fn=seed_scoop_data,
+    ),
+    FactorySpec(
+        id="systhink",
+        name="Systems Thinking & Mental Models",
+        subtitle="Stocks & Delays, Causal Loop Builder, 12 Leverage Points & 2nd/3rd-Order Ripples",
+        domain="Core Ideas · Systems & Strategy",
+        description=(
+            "Master complex feedback loops from first principles: expose delay-driven bullwhip oscillations, "
+            "diagnose Shifting the Burden & Commons traps or build custom R/B loops, climb Meadows' 12 Leverage Points, and trace 2nd/3rd-order ripples."
+        ),
+        accent_color="#14b8a6",
+        icon="workflow",
+        wing="lore",
+        status="active",
+        tags=["Stocks & Delays", "Causal Loops", "Meadows 12 Levers", "2nd/3rd-Order", "Weaving Lattice"],
+        highlights=[
+            "Stocks, Flows & Delay Bullwhip Simulator across Supply Chains, Tech Debt, Sleep & Fisheries",
+            "Causal Loop & Archetype Lab + interactive Custom R/B Loop Builder",
+            "Donella Meadows' 12 Leverage Points Arena contrasting #12 parameters vs #6 info & #3 goals",
+            "Second/Third-Order Ripple Mapper with Chesterton's Fence audit & 1-click Decision Forge / Feynman handoffs",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_systhink_summary_metrics,
+        export_snapshot_fn=export_systhink_snapshot,
+        import_snapshot_fn=import_systhink_snapshot,
+        reset_progress_fn=reset_systhink_progress,
+        render_playbook_fn=render_systhink_playbook_html,
+        router=systhink_router,
+        seed_fn=seed_systhink_data,
     ),
 ]
 

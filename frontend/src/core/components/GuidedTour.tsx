@@ -769,6 +769,13 @@ export const FINLIT_TOUR_STEPS: TourStep<import("../types").FinlitLabAction>[] =
   { title: "4. Lock 1% Stop Sizing & Crush Fee Drag", body: "Plan multi-tranche entries off stop risk and compare 0.05% index compounding against 0.85% fee erosion.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "sizing-lab", mode: "sizing" } },
 ];
 
+export const SYSTHINK_TOUR_STEPS: TourStep<import("../types").SysthinkLabAction>[] = [
+  { title: "1. Systems Thinking & Mental Models", body: "Move beyond linear cause-and-effect: see stocks, delays, R/B loops, archetypes & 2nd/3rd-order cascades.", hint: "Start in the Stocks & Bullwhip Delay Lab.", action: { tab: "overview" } },
+  { title: "2. Trigger Delay-Driven Bullwhip Swings", body: "Compare Delay = 0 vs Delay = 5 steps after a sudden shock to see how perception lag creates +30% overshoot.", hint: "Explore System Archetypes & Loop Builder next.", action: { tab: "stocks-lab", preset: "supply_bullwhip" } },
+  { title: "3. Diagnose Traps & Climb Meadows' 12 Levers", body: "Test Shifting the Burden, wire custom R/B loops, and compare #12 parameter quotas vs #6 info flows & #3 goals.", hint: "Trace 2nd/3rd-order ripples next.", action: { tab: "leverage-lab", scenario: "product_team", level: 6 } },
+  { title: "4. Map Ripples & Weave to Decision Forge", body: "Audit Chesterton's Fence hazards and hand cases straight into Decision Forge Pre-Mortems or Feynman teach-backs.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "ripples-lab", scenario: "cobra_bounty" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

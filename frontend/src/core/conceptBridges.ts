@@ -839,6 +839,69 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does splitting a planned equity allocation into 3 pre-defined tranches lower behavioral panic compared to going 100% all-in right before earnings?",
   },
+  {
+    id: "systhink-decision",
+    factoryA: "systhink",
+    factoryB: "decision",
+    title: "2nd/3rd-Order Feedback Loops vs. Pre-Mortem Decision Stress-Tests",
+    tagline: "Map how the world adapts around a policy first—then stress-test Steelman bets and Bayesian EV.",
+    sharedPattern:
+      "First-order pros & cons ignore delayed balancing pushback and perverse incentives. Tracing 2nd/3rd-order ripples in Systems Thinking uncovers exact Pre-Mortem failure modes before committing.",
+    sharedFormula: "$dS/dt = \\text{In} - \\text{Out}, \\qquad \\mathrm{EV}_{\\text{net}} = \\sum p_i U(O_i)$",
+    inA: {
+      heading: "2nd/3rd-Order Ripple Mapper",
+      detail: "Trace actor adaptation, Chesterton's Fence hazards & counter-guardrails across 6–60 months.",
+      tab: "ripples-lab",
+    },
+    inB: {
+      heading: "Steelman, Pre-Mortem & Bayesian EV Forge",
+      detail: "Audit biases, quantify tail failures, and check Two-Way vs One-Way Door reversibility.",
+      tab: "forge",
+    },
+    thoughtExperiment: "When widening a highway fails via induced demand in Year 2, what Meadows #5 rule or Bayesian Pre-Mortem could catch it beforehand?",
+  },
+  {
+    id: "systhink-logic",
+    factoryA: "systhink",
+    factoryB: "logic",
+    title: "Directed Acyclic Graphs (DAGs) vs. Closed Causal Feedback Loops",
+    tagline: "DAGs expose static observational bias; feedback loops govern how causes circle back over time.",
+    sharedPattern:
+      "Formal Causal DAGs cleanly separate Forks, Chains & Colliders at a snapshot in time—while Causal Loop Diagrams trace closed cycles (even minus = Reinforcing R, odd minus = Balancing B) with delays.",
+    sharedFormula: "$\\prod \\text{signs}(\\text{cycle}) = +1 \\Rightarrow R, \\quad -1 \\Rightarrow B$",
+    inA: {
+      heading: "Loops, Archetypes & Custom CLD Builder",
+      detail: "Wire closed causal cycles and detect R/B polarity plus delayed Shifting the Burden traps.",
+      tab: "archetype-lab",
+    },
+    inB: {
+      heading: "Causal DAG Collider & Simpson Lab",
+      detail: "Control for true confounders cleanly without introducing selection-bias colliders.",
+      tab: "causal-lab",
+    },
+    thoughtExperiment: "When a symptom keeps returning two quarters after every fix, is an unblocked collider fooling you or a Shifting-the-Burden side loop?",
+  },
+  {
+    id: "systhink-economics",
+    factoryA: "systhink",
+    factoryB: "economics",
+    title: "Goodhart's Law, Commons Exhaustion & Meadows #5 Incentive Rules",
+    tagline: "When proxy metrics carry high stakes, self-interested actors bend the loop faster than quotas hold.",
+    sharedPattern:
+      "Economics models Nash equilibrium payoffs in Prisoner's Dilemmas & Commons; Systems Thinking shows how delayed perception and #12 KPI pressure amplify Cobra Effects until #5 Rules / #6 Info shift.",
+    sharedFormula: "$\\text{Commons Payoff} = +1_{\\text{private}} - \\frac{1}{N}_{\\text{shared}}$",
+    inA: {
+      heading: "12 Leverage Points & Cobra Effect",
+      detail: "Compare brittle #12 metric mandates against #6 live transparency & #5 incentive redesign.",
+      tab: "leverage-lab",
+    },
+    inB: {
+      heading: "Iterated Prisoner's Dilemma & Market Shocks",
+      detail: "Simulate Tit-for-Tat vs Always Defect and Goodhart incentive breakdowns.",
+      tab: "gametheory-lab",
+    },
+    thoughtExperiment: "Why do moral appeals fail in an unmanaged fishery or Slack channel, while visible #6 quotas and reciprocal rules stabilize it?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

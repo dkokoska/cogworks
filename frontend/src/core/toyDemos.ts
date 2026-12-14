@@ -1795,6 +1795,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#22c55e",
     beats: [{ id: "fl-d3", badge: "Step 1 · Position Sizing & Wealth Math", headline: "Compute strict 1% stop-based share count & 3-tranche plan, then flip to 30-Yr Compounding to expose 1% active fee drag!", bubble: "A −50% drop demands +100% just to reach zero again—size risk BEFORE entry.", takeaway: "Protect downside strictly while letting low-cost compounding work for decades.", durationMs: 3600, action: { tab: "sizing-lab", mode: "compounding" } }],
   },
+  "systhink-stocks": {
+    id: "systhink-stocks",
+    factoryId: "systhink",
+    tab: "stocks-lab",
+    title: "Trigger a Delay-Driven Bullwhip Spike",
+    accent: "#14b8a6",
+    beats: [{ id: "st-d1", badge: "Step 1 · Delayed Feedback Physics", headline: "Compare Delay = 0 against Delay = 5 steps after a sudden demand surge to watch stale gauges trigger +30% overshoot!", bubble: "Increasing gain without cutting reporting delay amplifies swings wildly.", takeaway: "Shorten perception lag first before pushing controller aggressiveness.", durationMs: 3600, action: { tab: "stocks-lab", preset: "supply_bullwhip" } }],
+  },
+  "systhink-archetypes": {
+    id: "systhink-archetypes",
+    factoryId: "systhink",
+    tab: "archetype-lab",
+    title: "Expose Shifting the Burden & Build Loops",
+    accent: "#f59e0b",
+    beats: [{ id: "st-d2", badge: "Step 1 · Structural Traps", headline: "Run Shifting the Burden (85% patch vs 10% root invest) or switch to Custom Causal Loop Builder to test R/B cycle polarity!", bubble: "Even negative links amplify (R); odd negative links seek equilibrium (B).", takeaway: "Beware quick symptomatic fixes that quietly atrophy root capability.", durationMs: 3600, action: { tab: "archetype-lab", archetype: "shifting_burden" } }],
+  },
+  "systhink-leverage": {
+    id: "systhink-leverage",
+    factoryId: "systhink",
+    tab: "leverage-lab",
+    title: "Climb Meadows' 12 Leverage Ladder",
+    accent: "#8b5cf6",
+    beats: [{ id: "st-d3", badge: "Step 1 · From #12 Quotas to #6 Info", headline: "Click Level #12 (Constants) vs Level #6 (Live Info Flows) & Level #3 (Goals) to see why parameter tweaks bounce back!", bubble: "Restoring missing real-time feedback often yields 4× durability with low friction.", takeaway: "Change visibility, rules, and core goals before tweaking KPI constants.", durationMs: 3600, action: { tab: "leverage-lab", scenario: "product_team", level: 6 } }],
+  },
+  "systhink-ripples": {
+    id: "systhink-ripples",
+    factoryId: "systhink",
+    tab: "ripples-lab",
+    title: "Trace 2nd/3rd-Order Ripples & Weave",
+    accent: "#f43f5e",
+    beats: [{ id: "st-d4", badge: "Step 1 · Second-Order Cascade", headline: "Audit the Cobra Bounty or enter your own rule, run Chesterton's Fence check, and hand off to Decision Forge!", bubble: "Every bold rule triggers adaptive 2nd-order gaming and 3rd-order equilibria.", takeaway: "Pair every move with an opposing guardrail and Pre-Mortem test.", durationMs: 3600, action: { tab: "ripples-lab", scenario: "cobra_bounty" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

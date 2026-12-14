@@ -46,6 +46,7 @@ import { RELIGION_CODEX_CHAPTERS } from "../factories/religion/codexData";
 import { RELATIVITY_CODEX_CHAPTERS } from "../factories/relativity/codexData";
 import { RHETORIC_CODEX_CHAPTERS } from "../factories/rhetoric/codexData";
 import { SYSTEMS_CODEX_CHAPTERS } from "../factories/systems/codexData";
+import { SYSTHINK_CODEX_CHAPTERS } from "../factories/systhink/codexData";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
 export { FACTORY_META_MAP };
@@ -69,6 +70,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "mcat", chapters: [CODEX_INTRO_CHAPTERS.mcat, ...MCAT_CODEX_CHAPTERS] },
   { factoryId: "lsat", chapters: [CODEX_INTRO_CHAPTERS.lsat, ...LSAT_CODEX_CHAPTERS] },
   { factoryId: "finlit", chapters: [CODEX_INTRO_CHAPTERS.finlit, ...FINLIT_CODEX_CHAPTERS] },
+  { factoryId: "systhink", chapters: [CODEX_INTRO_CHAPTERS.systhink, ...SYSTHINK_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -882,5 +884,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Prevent −50% drawdown recovery traps and compare 0.05% vs 1.0% fee compounding",
     tab: "sizing-lab",
     keywords: "finlit position sizing tranches drawdown expectancy fee drag compounding",
+  },
+  {
+    factoryId: "systhink",
+    title: "Stocks, Flows & Delay Bullwhip Simulator",
+    subtitle: "Expose how perception lags turn calm corrections into inventory & burnout swings",
+    tab: "stocks-lab",
+    keywords: "systhink systems thinking stocks flows delay bullwhip oscillation feedback",
+  },
+  {
+    factoryId: "systhink",
+    title: "System Archetypes & Custom Causal Loop Builder",
+    subtitle: "Simulate Shifting the Burden, Commons & Cobra Effects or build R/B cycles",
+    tab: "archetype-lab",
+    keywords: "systhink archetypes shifting burden limits growth commons cobra causal loop cld",
+  },
+  {
+    factoryId: "systhink",
+    title: "Donella Meadows' 12 Leverage Points Ladder",
+    subtitle: "Compare low-leverage #12 quotas against #6 information flows & #3 system goals",
+    tab: "leverage-lab",
+    keywords: "systhink meadows leverage points parameters information flows rules goals paradigm",
+  },
+  {
+    factoryId: "systhink",
+    title: "Second/Third-Order Ripple Mapper & Guardrails",
+    subtitle: "Trace actor adaptation, Chesterton's Fence & weave straight into Decision Forge",
+    tab: "ripples-lab",
+    keywords: "systhink second order third order ripples chesterton fence goodhart decision forge",
   },
 ];

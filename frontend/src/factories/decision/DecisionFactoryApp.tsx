@@ -10,12 +10,14 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Workflow,
 } from "lucide-react";
 import { cogworksApi } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { RichTutorText } from "../../core/components/RichTutorText";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
+import { consumePendingDecisionDraft, handoffToSysthinkRipples } from "../../core/thinkingHandoffs";
 import type { DecisionCase, FactoryInfo } from "../../core/types";
 import { DecisionEvMatrixLab } from "./components/DecisionEvMatrixLab";
 
@@ -89,6 +91,15 @@ export function DecisionFactoryApp({
   }, [activeId]);
 
   useEffect(() => {
+    const pendingDraft = consumePendingDecisionDraft();
+    if (pendingDraft) {
+      setNewOpen(true);
+      setTitle(pendingDraft.title);
+      if (pendingDraft.case_type) setCaseType(pendingDraft.case_type);
+      setProposed(pendingDraft.proposed_action);
+      setContextText(pendingDraft.context_text);
+      setActiveTab("forge");
+    }
     loadCases();
   }, []);
 
@@ -274,6 +285,25 @@ export function DecisionFactoryApp({
                       <h2 className="mt-2 text-xl font-bold text-white">{activeCase.title}</h2>
                       <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{activeCase.context_text}</p>
                     </div>
+                    <button
+                      type="button"
+                      data-decision-map-ripples="true"
+                      onClick={() =>
+                        handoffToSysthinkRipples(
+                          {
+                            action: activeCase.proposed_action || activeCase.title,
+                            domain: activeCase.case_type || "general",
+                            source_label: activeCase.title,
+                          },
+                          launchFactory
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/45 bg-teal-500/15 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:bg-teal-500/25 shrink-0"
+                    >
+                      <Workflow className="h-3.5 w-3.5" />
+                      <span>Map 2nd/3rd-Order Ripples</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                   {activeCase.verdict && (
                     <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2.5 text-xs text-emerald-100">

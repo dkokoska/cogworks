@@ -4779,6 +4779,123 @@ export interface FinlitSizingResult {
   insight: string;
 }
 
+// ── Systems Thinking & Mental Models (Lore) ──
+
+export interface SysthinkLabAction {
+  tab?: "overview" | "codex" | "labs" | "stocks-lab" | "archetype-lab" | "leverage-lab" | "ripples-lab" | "drills" | "atlas";
+  preset?: "supply_bullwhip" | "tech_debt" | "sleep_burnout" | "fishery_commons";
+  archetype?: "shifting_burden" | "limits_growth" | "tragedy_commons" | "cobra_effect";
+  mode?: "presets" | "builder";
+  scenario?: string;
+  level?: number;
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface SysthinkCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: SysthinkLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; explanation: string }[];
+  laws: { name: string; formula: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface SysthinkStocksResult {
+  preset: string;
+  title: string;
+  unit_label: string;
+  shock_label: string;
+  target_stock: number;
+  delay_steps: number;
+  feedback_gain: number;
+  points: { step: number; stock: number; inflow: number; outflow: number; perceived_stock: number }[];
+  peak_stock: number;
+  min_stock: number;
+  overshoot_pct: number;
+  oscillation_index: number;
+  stability_verdict: string;
+  diagnosis: string;
+  key_takeaway: string;
+}
+
+export interface SysthinkArchetypeResult {
+  archetype: string;
+  title: string;
+  subtitle: string;
+  trap_triggered: boolean;
+  series_labels: { primary: string; capacity: string; side_effect: string };
+  series: { step: number; primary: number; capacity: number; side_effect: number }[];
+  nodes: { id: string; label: string; x: number; y: number }[];
+  edges: { from_id: string; to_id: string; polarity: "+" | "-"; delay?: boolean; loop?: "R" | "B" }[];
+  loops: { code: string; name: string; kind: "R" | "B"; summary: string }[];
+  diagnosis: string;
+  escape_lever: string;
+  related_studios: string[];
+}
+
+export interface SysthinkLeverageResult {
+  scenario: string;
+  scenario_title: string;
+  intervention_level: number;
+  level_name: string;
+  tier: string;
+  concrete_move: string;
+  impact_score: number;
+  durability_score: number;
+  resistance_risk: number;
+  before_metrics: Record<string, string>;
+  after_metrics: Record<string, string>;
+  why_it_works: string;
+  all_levels: {
+    level: number;
+    name: string;
+    tier: string;
+    impact: number;
+    durability: number;
+    move_preview: string;
+  }[];
+}
+
+export interface SysthinkRippleResult {
+  scenario: string;
+  action: string;
+  domain: string;
+  horizon_months: number;
+  first_order: string[];
+  second_order: string[];
+  third_order: string[];
+  dominant_loop: string;
+  hidden_risk: string;
+  chesterton_check: string;
+  guardrail: string;
+  ai_enriched: boolean;
+  related_studios: string[];
+}
+
 export interface VideoBookmark {
   id: string;
   seconds: number;

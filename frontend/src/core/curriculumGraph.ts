@@ -284,6 +284,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["core-ideas", "ai-math"],
     summary: "ROIC & Value Traps, Multi-Factor Screens, OHLCV & Form 4 Filings, Risk Sizing & Fee Drag.",
   },
+  {
+    id: "systhink",
+    title: "Systems Thinking & Mental Models",
+    shortTag: "Mind · Systems Loops",
+    col: 2,
+    row: 16,
+    accent: "#14b8a6",
+    wing: "lore",
+    tracks: ["core-ideas", "ai-math"],
+    summary: "Stocks & Delays, Causal Loop Builder, Meadows' 12 Leverage Points & 2nd/3rd-Order Ripples.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -594,4 +605,11 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "cogpsych", to: "finlit", why: "Loss aversion, anchoring & disposition biases sabotage emotional trade discipline" },
   { from: "finlit", to: "quantfin", why: "Practical screening, multiples & filings bridge straight into 3-Statement DCF & Black–Scholes" },
   { from: "finlit", to: "decision", why: "Multi-factor scorecards and position risk limits reinforce Bayesian expected-value rigor" },
+  { from: "diffeq", to: "systhink", why: "ODE rates & phase feedback generalize into stocks, delays & reinforcing/balancing loops" },
+  { from: "logic", to: "systhink", why: "Causal DAGs and contrapositive clarity pair cleanly with closed feedback loops" },
+  { from: "economics", to: "systhink", why: "Goodhart incentives & commons games sit at the heart of systemic archetypes" },
+  { from: "cogpsych", to: "systhink", why: "Cognitive biases and bounded perception amplify delayed policy overshoot" },
+  { from: "systhink", to: "geopolitics", why: "Escalation spirals & maritime bottlenecks follow delay and feedback loop dynamics" },
+  { from: "systhink", to: "decision", why: "2nd/3rd-order ripples & Meadows leverage points feed straight into Pre-Mortem decision tests" },
+  { from: "systhink", to: "feynman", why: "Teach-back clarity verifies you truly understand feedback loops without jargon" },
 ];

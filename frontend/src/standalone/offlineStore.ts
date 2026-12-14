@@ -2771,6 +2771,26 @@ export const offlineStore = {
   runFinlitSizingOffline(): import("../core/types").FinlitSizingResult {
     return { mode: "sizing", account_usd: 100000, risk_pct: 1, risk_dollars: 1000, entry_price: 100, stop_price: 92, stop_distance_pct: 8, max_shares: 125, position_value: 12500, position_pct: 12.5, tranches: 3, tranche_plan: [], expectancy_r: 0.536, expectancy_dollars: 536, drawdown_curve: [], years: 30, fee_pct: 0.85, fee_drag_dollars: 225000, final_low_fee_usd: 1680000, final_selected_fee_usd: 1455000, final_real_usd: 860000, wealth_curve: [], insight: "Run CogWorks backend for live sizing & fee drag simulator." };
   },
+  getSysthinkCurriculum(): import("../core/types").SysthinkCurriculum {
+    const emb = (embedded as Record<string, any>).systhink?.curriculum;
+    if (emb) return emb as import("../core/types").SysthinkCurriculum;
+    return { factory_id: "systhink", title: "Systems Thinking & Mental Models", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], laws: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runSysthinkStocksOffline(): import("../core/types").SysthinkStocksResult {
+    return { preset: "supply_bullwhip", title: "Retail Supply Chain Bullwhip", unit_label: "Units", shock_label: "+35% order surge", target_stock: 100, delay_steps: 4, feedback_gain: 0.45, points: [], peak_stock: 132, min_stock: 74, overshoot_pct: 32, oscillation_index: 2.8, stability_verdict: "Unstable Bullwhip Oscillation", diagnosis: "Run CogWorks backend for live Stocks & Delay simulation.", key_takeaway: "Shortening reporting lag stabilizes feedback." };
+  },
+  runSysthinkArchetypesOffline(): import("../core/types").SysthinkArchetypeResult {
+    return { archetype: "shifting_burden", title: "Shifting the Burden", subtitle: "Quick fixes weaken root capability.", trap_triggered: true, series_labels: { primary: "Symptom", capacity: "Root", side_effect: "Dependency" }, series: [], nodes: [], edges: [], loops: [], diagnosis: "Run CogWorks backend for live Archetype simulation.", escape_lever: "Invest in root capacity alongside temporary relief.", related_studios: ["decision", "cogpsych"] };
+  },
+  runSysthinkLeverageOffline(): import("../core/types").SysthinkLeverageResult {
+    return { scenario: "product_team", scenario_title: "Software Velocity & On-Call Burnout", intervention_level: 12, level_name: "Constants, Parameters & Numbers", tier: "Shallow", concrete_move: "Tweak sprint point quotas.", impact_score: 22, durability_score: 18, resistance_risk: 78, before_metrics: {}, after_metrics: {}, why_it_works: "Run CogWorks backend for live Meadows 12-Leverage simulation.", all_levels: [] };
+  },
+  runSysthinkRipplesOffline(payload?: { custom_action?: string }): import("../core/types").SysthinkRippleResult {
+    return { scenario: "custom", action: payload?.custom_action || "Sample policy", domain: "general", horizon_months: 24, first_order: ["Immediate headline response."], second_order: ["Actor adaptation and incentive shifts."], third_order: ["Long-horizon equilibrium shift."], dominant_loop: "Adaptive Balancing Equilibrium", hidden_risk: "Run CogWorks backend for live ripple analysis.", chesterton_check: "Verify what failure mode the legacy state prevented.", guardrail: "Pair output target with quality guardrail.", ai_enriched: false, related_studios: ["decision", "logic"] };
+  },
+  checkSysthinkQuizOffline(): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    return { correct: true, correct_index: 0, explanation: "Offline preview mode.", score: 1 };
+  },
   listVideosOffline(params?: { factory_id?: string; context_key?: string; kind?: string; q?: string }): import("../core/types").VideoListResponse {
     const key = "cogworks_offline_videos_v1";
     let items: import("../core/types").StudioVideoItem[] = [];

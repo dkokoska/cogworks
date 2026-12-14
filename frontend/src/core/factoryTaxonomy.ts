@@ -135,7 +135,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Philosophy & Mind",
     switcherTitle: "Lore · Philosophy & Mind",
     wing: "lore",
-    ids: ["logic", "neuro", "cogpsych", "philosophy", "religion"],
+    ids: ["systhink", "logic", "neuro", "cogpsych", "philosophy", "religion"],
   },
   {
     id: "society-arts",
@@ -214,6 +214,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   algorithms: { name: "Algorithms & Data Structures", accent: "#06b6d4" },
   economics: { name: "Economics & Game Theory", accent: "#eab308" },
   finlit: { name: "Financial Literacy, Markets & Equity Analysis", accent: "#22c55e" },
+  systhink: { name: "Systems Thinking & Mental Models", accent: "#14b8a6" },
   rhetoric: { name: "Writing, Rhetoric & Argument Lab", accent: "#ec4899" },
   cogpsych: { name: "Cognitive Psych, Memory & Decision Science", accent: "#8b5cf6" },
   logic: { name: "Formal Logic, Causal Reasoning & Critical Thinking", accent: "#10b981" },
