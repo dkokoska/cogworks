@@ -1,0 +1,709 @@
+import React, { useRef } from "react";
+import {
+  BookOpen,
+  Camera,
+  ImagePlus,
+  Layers,
+  Loader2,
+  PenTool,
+  Sparkles,
+  Upload,
+  Wand2,
+} from "lucide-react";
+import { IS_STANDALONE } from "../../../core/api";
+import type { ScoopIssue, ScoopStory } from "../../../core/types";
+import { ScoopMediaTray } from "./ScoopMediaTray";
+
+export function ScoopAddContentTab({
+  activeIssue,
+  activeStory,
+  hasGeminiKey,
+  onOpenInkwellModal,
+  extOpen,
+  setExtOpen,
+  photoPanelOpen,
+  setPhotoPanelOpen,
+  sectionPanelOpen,
+  setSectionPanelOpen,
+  uploadingTextStory,
+  onUploadTextFile,
+  // Write story form
+  extHeadline,
+  setExtHeadline,
+  extSubhead,
+  setExtSubhead,
+  extByline,
+  setExtByline,
+  extKicker,
+  setExtKicker,
+  extSlot,
+  setExtSlot,
+  extBody,
+  setExtBody,
+  extTargetWords,
+  setExtTargetWords,
+  extAngleNotes,
+  setExtAngleNotes,
+  draftingStory,
+  addingExt,
+  onAiWriteStory,
+  onAddExternal,
+  // Photo box form
+  photoTab,
+  setPhotoTab,
+  photoFile,
+  setPhotoFile,
+  photoCaption,
+  setPhotoCaption,
+  photoCredit,
+  setPhotoCredit,
+  photoKicker,
+  setPhotoKicker,
+  photoColSpan,
+  setPhotoColSpan,
+  photoAiPrompt,
+  setPhotoAiPrompt,
+  insertingPhoto,
+  transferringPhoto,
+  onInsertPhotoUpload,
+  onInsertPhotoArt,
+  onDetachPhoto,
+  // Section divider form
+  sectionKicker,
+  setSectionKicker,
+  sectionTitle,
+  setSectionTitle,
+  sectionSubhead,
+  setSectionSubhead,
+  addingSection,
+  onInsertSectionDivider,
+  // Media tray props
+  uploadingMediaTray,
+  applyingMediaId,
+  onUploadMediaTray,
+  onDeleteMediaAsset,
+  onApplyMediaToStory,
+  onInsertMediaPhotoBox,
+}: {
+  activeIssue: ScoopIssue;
+  activeStory: ScoopStory | null;
+  hasGeminiKey: boolean;
+  onOpenInkwellModal: () => void;
+  extOpen: boolean;
+  setExtOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  photoPanelOpen: boolean;
+  setPhotoPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  sectionPanelOpen: boolean;
+  setSectionPanelOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  uploadingTextStory: boolean;
+  onUploadTextFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  extHeadline: string;
+  setExtHeadline: (v: string) => void;
+  extSubhead: string;
+  setExtSubhead: (v: string) => void;
+  extByline: string;
+  setExtByline: (v: string) => void;
+  extKicker: string;
+  setExtKicker: (v: string) => void;
+  extSlot: "lead" | "feature" | "column" | "brief";
+  setExtSlot: (v: "lead" | "feature" | "column" | "brief") => void;
+  extBody: string;
+  setExtBody: (v: string) => void;
+  extTargetWords: number;
+  setExtTargetWords: (v: number) => void;
+  extAngleNotes: string;
+  setExtAngleNotes: (v: string) => void;
+  draftingStory: boolean;
+  addingExt: boolean;
+  onAiWriteStory: () => void;
+  onAddExternal: (e: React.FormEvent) => void;
+  photoTab: "upload" | "ai" | "from_edition";
+  setPhotoTab: (v: "upload" | "ai" | "from_edition") => void;
+  photoFile: File | null;
+  setPhotoFile: (f: File | null) => void;
+  photoCaption: string;
+  setPhotoCaption: (v: string) => void;
+  photoCredit: string;
+  setPhotoCredit: (v: string) => void;
+  photoKicker: string;
+  setPhotoKicker: (v: string) => void;
+  photoColSpan: 1 | 2;
+  setPhotoColSpan: React.Dispatch<React.SetStateAction<1 | 2>>;
+  photoAiPrompt: string;
+  setPhotoAiPrompt: (v: string) => void;
+  insertingPhoto: boolean;
+  transferringPhoto: boolean;
+  onInsertPhotoUpload: (e: React.FormEvent, resetInput?: () => void) => void;
+  onInsertPhotoArt: () => void;
+  onDetachPhoto: (srcId: number, keepOriginal?: boolean) => void;
+  sectionKicker: string;
+  setSectionKicker: (v: string) => void;
+  sectionTitle: string;
+  setSectionTitle: (v: string) => void;
+  sectionSubhead: string;
+  setSectionSubhead: (v: string) => void;
+  addingSection: boolean;
+  onInsertSectionDivider: (e: React.FormEvent) => void;
+  uploadingMediaTray: boolean;
+  applyingMediaId: number | null;
+  onUploadMediaTray: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onDeleteMediaAsset: (assetId: number) => void;
+  onApplyMediaToStory: (assetId: number, storyId?: number) => void;
+  onInsertMediaPhotoBox: (assetId: number, colSpan?: number) => void;
+}) {
+  const txtInputRef = useRef<HTMLInputElement | null>(null);
+  const insertPhotoInputRef = useRef<HTMLInputElement | null>(null);
+
+  return (
+    <>
+      {/* Add Story / Picture Action Strip */}
+      <div className="flex flex-wrap gap-2">
+        {!IS_STANDALONE && (
+          <button
+            type="button"
+            onClick={onOpenInkwellModal}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/25"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            Pull from Inkwell
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setExtOpen((v) => !v);
+            setPhotoPanelOpen(false);
+            setSectionPanelOpen(false);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+        >
+          <PenTool className="h-3.5 w-3.5" />
+          Write Story
+        </button>
+        {!IS_STANDALONE && (
+          <button
+            type="button"
+            data-scoop-insert-picture="true"
+            onClick={() => {
+              setPhotoPanelOpen((v) => !v);
+              setExtOpen(false);
+              setSectionPanelOpen(false);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+          >
+            <Camera className="h-3.5 w-3.5" />
+            Insert Picture
+          </button>
+        )}
+        <button
+          type="button"
+          data-scoop-add-section="true"
+          onClick={() => {
+            setSectionPanelOpen((v) => !v);
+            setExtOpen(false);
+            setPhotoPanelOpen(false);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+        >
+          <Layers className="h-3.5 w-3.5" />
+          Section Divider
+        </button>
+        {!IS_STANDALONE && (
+          <>
+            <input
+              ref={txtInputRef}
+              type="file"
+              accept=".txt,.md,.docx,.pdf,image/png,image/jpeg,image/webp,image/gif,image/bmp,image/tiff,.jfif"
+              onChange={onUploadTextFile}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingTextStory}
+              onClick={() => txtInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 disabled:opacity-50"
+            >
+              {uploadingTextStory ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-400" />
+              ) : (
+                <Upload className="h-3.5 w-3.5 text-cyan-400" />
+              )}
+              <span>{uploadingTextStory ? "Extracting..." : "Upload Doc / PDF / Photo"}</span>
+            </button>
+          </>
+        )}
+      </div>
+
+      {extOpen && (
+        <form onSubmit={onAddExternal} className="space-y-2.5 rounded-2xl border border-emerald-500/35 bg-slate-900 p-4 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-emerald-300">Write External / Original Story</span>
+            <span className="text-[11px] font-mono text-slate-400">
+              {extBody.trim() ? extBody.trim().split(/\s+/).length : 0} words
+            </span>
+          </div>
+          <input
+            type="text"
+            required
+            data-scoop-ext-headline="true"
+            value={extHeadline}
+            onChange={(e) => setExtHeadline(e.target.value)}
+            placeholder="Headline (required — also powers AI Write below)"
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+          />
+
+          {!IS_STANDALONE && (
+            <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-2.5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  AI Write from Headline
+                </span>
+                <div className="flex flex-wrap items-center gap-1">
+                  {(
+                    [
+                      [120, "Brief 120w"],
+                      [250, "Short 250w"],
+                      [500, "Feature 500w"],
+                      [900, "Long 900w"],
+                    ] as const
+                  ).map(([words, label]) => (
+                    <button
+                      key={words}
+                      type="button"
+                      onClick={() => setExtTargetWords(words)}
+                      className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold transition ${
+                        extTargetWords === words
+                          ? "bg-amber-400 text-slate-950"
+                          : "border border-slate-700 bg-slate-950 text-slate-300 hover:border-amber-400/50"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={60}
+                    max={1800}
+                    step={1}
+                    aria-label="Target story word length"
+                    data-scoop-ai-length="true"
+                    value={extTargetWords}
+                    onChange={(e) => setExtTargetWords(Math.max(60, Math.min(1800, Number(e.target.value) || 300)))}
+                    className="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-0.5 text-right font-mono text-[11px] text-white"
+                  />
+                  <span className="text-[10px] text-slate-400">words</span>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  data-scoop-ai-angle="true"
+                  value={extAngleNotes}
+                  onChange={(e) => setExtAngleNotes(e.target.value)}
+                  placeholder="Optional angle, key facts, or tone notes for AI..."
+                  className="min-w-[180px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-200"
+                />
+                <button
+                  type="button"
+                  data-scoop-ai-write="true"
+                  disabled={!extHeadline.trim() || draftingStory}
+                  onClick={onAiWriteStory}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+                >
+                  {draftingStory ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  <span>{draftingStory ? "Drafting..." : "AI Write"}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <input
+            type="text"
+            value={extSubhead}
+            onChange={(e) => setExtSubhead(e.target.value)}
+            placeholder="Subhead / Dek (optional)"
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+          />
+          <div className="grid grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={extByline}
+              onChange={(e) => setExtByline(e.target.value)}
+              placeholder="Byline"
+              className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+            />
+            <input
+              type="text"
+              value={extKicker}
+              onChange={(e) => setExtKicker(e.target.value)}
+              placeholder="Kicker"
+              className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+            />
+            <select
+              value={extSlot}
+              onChange={(e) => setExtSlot(e.target.value as any)}
+              className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+            >
+              <option value="lead">Lead</option>
+              <option value="feature">Feature</option>
+              <option value="column">Column</option>
+              <option value="brief">Brief</option>
+              <option value="photo">Photo Box</option>
+              <option value="section">Section Divider</option>
+            </select>
+          </div>
+          <textarea
+            rows={5}
+            required
+            value={extBody}
+            onChange={(e) => setExtBody(e.target.value)}
+            placeholder="Paste, write, or click AI Write above to draft story paragraphs..."
+            className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+          />
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={addingExt}
+              className="rounded-xl bg-emerald-500 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-emerald-400"
+            >
+              {addingExt ? "Adding..." : "Add to Edition"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setExtOpen(false)}
+              className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {photoPanelOpen && !IS_STANDALONE && (
+        <div
+          data-scoop-photo-panel="true"
+          className="space-y-3 rounded-2xl border border-sky-500/35 bg-slate-900 p-4 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-bold text-sky-300">
+              <Camera className="h-3.5 w-3.5" />
+              Insert Standalone Picture Box
+            </span>
+            <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-[11px]">
+              {(
+                [
+                  ["upload", "Upload File"],
+                  ["ai", "Gemini Art"],
+                  ["from_edition", "From Edition"],
+                ] as const
+              ).map(([tid, label]) => (
+                <button
+                  key={tid}
+                  type="button"
+                  data-scoop-photo-tab={tid}
+                  onClick={() => setPhotoTab(tid)}
+                  className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                    photoTab === tid ? "bg-sky-500/25 text-sky-100" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {photoTab === "upload" && (
+            <form
+              onSubmit={(e) =>
+                onInsertPhotoUpload(e, () => {
+                  if (insertPhotoInputRef.current) insertPhotoInputRef.current.value = "";
+                })
+              }
+              className="space-y-2"
+            >
+              <input
+                ref={insertPhotoInputRef}
+                type="file"
+                accept="image/*"
+                data-scoop-insert-photo-file="true"
+                onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 file:mr-2.5 file:rounded-lg file:border-0 file:bg-sky-500/20 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-sky-200"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={photoKicker}
+                  onChange={(e) => setPhotoKicker(e.target.value)}
+                  placeholder="Kicker (e.g. PHOTO)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setPhotoColSpan((v) => (v === 2 ? 1 : 2))}
+                  className={`rounded-xl border px-2.5 py-1.5 font-semibold ${
+                    photoColSpan === 2
+                      ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
+                      : "border-slate-700 bg-slate-950 text-slate-300"
+                  }`}
+                >
+                  {photoColSpan === 2 ? "Width: Full Width (2-Col)" : "Width: 1-Column"}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={photoCaption}
+                  onChange={(e) => setPhotoCaption(e.target.value)}
+                  placeholder="Caption (optional)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
+                <input
+                  type="text"
+                  value={photoCredit}
+                  onChange={(e) => setPhotoCredit(e.target.value)}
+                  placeholder="Credit (optional)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  data-scoop-insert-photo-submit="true"
+                  disabled={!photoFile || insertingPhoto}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-sky-400 disabled:opacity-45"
+                >
+                  {insertingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
+                  <span>{insertingPhoto ? "Uploading..." : "Insert Photo Box"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhotoPanelOpen(false)}
+                  className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                >
+                  Close
+                </button>
+              </div>
+            </form>
+          )}
+
+          {photoTab === "ai" && (
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={photoAiPrompt}
+                onChange={(e) => setPhotoAiPrompt(e.target.value)}
+                placeholder="Describe editorial photo / illustration scene..."
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={photoKicker}
+                  onChange={(e) => setPhotoKicker(e.target.value)}
+                  placeholder="Kicker (e.g. PHOTO)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setPhotoColSpan((v) => (v === 2 ? 1 : 2))}
+                  className={`rounded-xl border px-2.5 py-1.5 font-semibold ${
+                    photoColSpan === 2
+                      ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
+                      : "border-slate-700 bg-slate-950 text-slate-300"
+                  }`}
+                >
+                  {photoColSpan === 2 ? "Width: Full Width (2-Col)" : "Width: 1-Column"}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={photoCaption}
+                  onChange={(e) => setPhotoCaption(e.target.value)}
+                  placeholder="Caption (optional)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
+                <input
+                  type="text"
+                  value={photoCredit}
+                  onChange={(e) => setPhotoCredit(e.target.value)}
+                  placeholder="Credit (optional)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                />
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={!hasGeminiKey || !(photoAiPrompt.trim() || photoCaption.trim()) || insertingPhoto}
+                  onClick={onInsertPhotoArt}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 font-bold text-white hover:bg-purple-400 disabled:opacity-45"
+                >
+                  {insertingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+                  <span>{insertingPhoto ? "Generating..." : "Generate & Insert"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhotoPanelOpen(false)}
+                  className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
+
+          {photoTab === "from_edition" && (
+            <div className="space-y-2">
+              <p className="text-[11px] text-slate-400">
+                Turn any article image into its own movable Photo Box, or drag photos directly between boxes in the preview.
+              </p>
+              {activeIssue.stories.filter((s) => Boolean(s.image_url)).length === 0 ? (
+                <div className="rounded-xl border border-dashed border-slate-700 p-4 text-center text-[11px] text-slate-400">
+                  No stories in this edition currently have a picture attached.
+                </div>
+              ) : (
+                <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  {activeIssue.stories
+                    .filter((s) => Boolean(s.image_url))
+                    .map((st) => (
+                      <div
+                        key={st.id}
+                        className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-950 p-2"
+                      >
+                        <img
+                          src={st.image_url}
+                          alt={st.headline}
+                          className="h-11 w-14 shrink-0 rounded object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate font-semibold text-white">{st.headline}</div>
+                          <div className="truncate text-[10px] text-slate-400">
+                            {st.slot.toUpperCase()} · {st.image_caption || "No caption"}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 flex-col gap-1">
+                          <button
+                            type="button"
+                            disabled={transferringPhoto}
+                            onClick={() => onDetachPhoto(st.id, false)}
+                            className="rounded-lg bg-sky-500/20 px-2 py-1 text-[10px] font-bold text-sky-200 hover:bg-sky-500/30 disabled:opacity-45"
+                          >
+                            Move to Box
+                          </button>
+                          <button
+                            type="button"
+                            disabled={transferringPhoto}
+                            onClick={() => onDetachPhoto(st.id, true)}
+                            className="rounded-lg border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:border-sky-400/50 disabled:opacity-45"
+                          >
+                            Copy to Box
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              )}
+              <div className="flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPhotoPanelOpen(false)}
+                  className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {sectionPanelOpen && (
+        <form
+          data-scoop-section-panel="true"
+          onSubmit={onInsertSectionDivider}
+          className="space-y-2.5 rounded-2xl border border-amber-500/35 bg-slate-900 p-4 text-xs"
+        >
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 font-bold text-amber-300">
+              <Layers className="h-3.5 w-3.5" />
+              Insert Editorial Section Divider
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {["FRONT PAGE", "ARTS & CULTURE", "SCIENCE DESK", "OPINION", "SPORTS", "BACK PAGE"].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setSectionTitle(preset)}
+                className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-amber-400/60 hover:text-amber-200"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <input
+              type="text"
+              value={sectionKicker}
+              onChange={(e) => setSectionKicker(e.target.value)}
+              placeholder="Section Label"
+              className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+            />
+            <input
+              type="text"
+              required
+              value={sectionTitle}
+              onChange={(e) => setSectionTitle(e.target.value)}
+              placeholder="Section Title (e.g. ARTS & CULTURE)"
+              className="col-span-2 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+            />
+          </div>
+          <input
+            type="text"
+            value={sectionSubhead}
+            onChange={(e) => setSectionSubhead(e.target.value)}
+            placeholder="Optional section subtitle..."
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+          />
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={addingSection || !sectionTitle.trim()}
+              className="rounded-xl bg-amber-400 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+            >
+              {addingSection ? "Adding..." : "Insert Divider"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSectionPanelOpen(false)}
+              className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
+      {!extOpen && !photoPanelOpen && !sectionPanelOpen && (
+        <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-4 text-center text-xs text-slate-400">
+          Choose <strong className="text-slate-200">Pull from Inkwell</strong>,{" "}
+          <strong className="text-emerald-300">Write Story</strong>,{" "}
+          <strong className="text-sky-300">Insert Picture</strong>, or{" "}
+          <strong className="text-amber-300">Section Divider</strong> above.
+        </div>
+      )}
+
+      <ScoopMediaTray
+        activeIssue={activeIssue}
+        activeStory={activeStory}
+        uploadingMediaTray={uploadingMediaTray}
+        applyingMediaId={applyingMediaId}
+        onUploadMediaTray={onUploadMediaTray}
+        onDeleteMediaAsset={onDeleteMediaAsset}
+        onApplyMediaToStory={onApplyMediaToStory}
+        onInsertMediaPhotoBox={onInsertMediaPhotoBox}
+      />
+    </>
+  );
+}

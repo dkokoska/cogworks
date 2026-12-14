@@ -11,7 +11,6 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
-from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -21,8 +20,14 @@ from app.core.video_engine import generate_explainer_storyboard, resolve_media_f
 from app.database import get_db
 from app.factories.inkwell.models import InkwellSubmission
 from app.factories.inkwell.service import extract_essay_from_upload
-from app.factories.scoop.models import ScoopIssue, ScoopMediaAsset, ScoopStory
-from app.factories.scoop.service import (
+from app.factories.scoop.ai_desk import (
+    draft_editors_letter,
+    draft_story_from_headline,
+    generate_issue_logo,
+    generate_story_illustration,
+    polish_story_with_ai,
+)
+from app.factories.scoop.constants import (
     ALLOWED_FONT_SCALES,
     ALLOWED_FORMATS,
     ALLOWED_IMAGE_FITS,
@@ -32,163 +37,62 @@ from app.factories.scoop.service import (
     ALLOWED_THEMES,
     IMAGE_MODEL,
     _count_words,
-    build_issue_video_source_text,
-    clean_classroom_header,
-    copy_story_image_file,
-    delete_story_image_file,
-    detach_story_image_to_photo_box,
-    draft_editors_letter,
-    draft_story_from_headline,
-    duplicate_issue_record,
-    ensure_issue_media_asset,
     extract_starter_pull_quote,
-    generate_issue_logo,
-    generate_story_illustration,
-    import_inkwell_submissions,
-    list_inkwell_candidates,
-    normalize_byline,
-    polish_story_with_ai,
+    sanitize_sidebar_widgets,
+)
+from app.factories.scoop.exporters import (
+    build_issue_video_source_text,
     render_issue_booklet_html,
     render_issue_email_html,
     render_issue_html,
     render_issue_markdown,
+)
+from app.factories.scoop.media import (
+    copy_story_image_file,
+    delete_story_image_file,
+    detach_story_image_to_photo_box,
+    ensure_issue_media_asset,
     safe_delete_scoop_image_file,
-    sanitize_sidebar_widgets,
     save_issue_logo_bytes,
     save_media_asset_bytes,
     save_story_image_bytes,
+    sync_issue_media_assets,
+    transfer_story_image,
+)
+from app.factories.scoop.models import ScoopIssue, ScoopMediaAsset, ScoopStory
+from app.factories.scoop.schemas import (
+    AiDraftStoryRequest,
+    AiPolishRequest,
+    ApplyMediaRequest,
+    DetachImageRequest,
+    GenerateArtRequest,
+    GenerateLogoRequest,
+    ImportInkwellRequest,
+    InsertPhotoArtRequest,
+    IssueCreateRequest,
+    IssueUpdateRequest,
+    MediaToPhotoBoxRequest,
+    ReorderStoriesRequest,
+    StoryCreateRequest,
+    StoryUpdateRequest,
+    TransferImageRequest,
+    VideoBriefingRequest,
+)
+from app.factories.scoop.service import (
+    clean_classroom_header,
+    duplicate_issue_record,
+    import_inkwell_submissions,
+    list_inkwell_candidates,
+    normalize_byline,
     seed_scoop_starter_issue,
     serialize_issue,
     serialize_story,
-    sync_issue_media_assets,
-    transfer_story_image,
 )
 
 router = APIRouter(prefix="/api/factories/scoop", tags=["scoop"])
 
 MAX_UPLOAD_IMAGE_BYTES = 15 * 1024 * 1024
 MAX_DOC_UPLOAD_BYTES = 15 * 1024 * 1024
-
-
-class IssueCreateRequest(BaseModel):
-    masthead: str = Field(default="The Inkwell Gazette", min_length=1, max_length=180)
-    tagline: str = Field(default="Essays, Dispatches & Ideas Worth Reading", max_length=240)
-    issue_label: str = Field(default="Vol. 1 · New Edition", max_length=80)
-    publish_date: str = Field(default="", max_length=64)
-    format_style: str = Field(default="newspaper", max_length=24)
-    paper_theme: str = Field(default="newsprint", max_length=24)
-    accent_color: str = Field(default="#b91c1c", max_length=24)
-    font_scale: str = Field(default="standard", max_length=16)
-
-
-class IssueUpdateRequest(BaseModel):
-    masthead: Optional[str] = Field(default=None, max_length=180)
-    tagline: Optional[str] = Field(default=None, max_length=240)
-    issue_label: Optional[str] = Field(default=None, max_length=80)
-    publish_date: Optional[str] = Field(default=None, max_length=64)
-    format_style: Optional[str] = Field(default=None, max_length=24)
-    paper_theme: Optional[str] = Field(default=None, max_length=24)
-    accent_color: Optional[str] = Field(default=None, max_length=24)
-    font_scale: Optional[str] = Field(default=None, max_length=16)
-    editors_letter: Optional[str] = Field(default=None, max_length=8000)
-    colophon: Optional[str] = Field(default=None, max_length=240)
-    sidebar_widgets: Optional[list[dict[str, Any]]] = None
-
-
-class ImportInkwellRequest(BaseModel):
-    submission_ids: list[int] = Field(..., min_length=1, max_length=30)
-    slot: str = Field(default="feature", max_length=24)
-    kicker: str = Field(default="", max_length=80)
-    clean_headers: bool = True
-
-
-class StoryCreateRequest(BaseModel):
-    slot: str = Field(default="feature", max_length=24)
-    kicker: str = Field(default="FEATURE", max_length=80)
-    headline: str = Field(..., min_length=1, max_length=240)
-    subhead: str = Field(default="", max_length=320)
-    byline: str = Field(default="Staff Writer", max_length=160)
-    dateline: str = Field(default="", max_length=120)
-    pull_quote: str = Field(default="", max_length=320)
-    body: str = Field(default="", max_length=50000)
-
-
-class TransferImageRequest(BaseModel):
-    target_story_id: int
-    mode: str = Field(default="move", pattern="^(move|copy|swap)$")
-
-
-class DetachImageRequest(BaseModel):
-    keep_original: bool = False
-
-
-class InsertPhotoArtRequest(BaseModel):
-    kicker: str = Field(default="PHOTO", max_length=80)
-    caption: str = Field(default="", max_length=240)
-    credit: str = Field(default="", max_length=160)
-    custom_prompt: str = Field(default="", max_length=600)
-    col_span: int = Field(default=1, ge=1, le=2)
-
-
-class StoryUpdateRequest(BaseModel):
-    slot: Optional[str] = Field(default=None, max_length=24)
-    kicker: Optional[str] = Field(default=None, max_length=80)
-    headline: Optional[str] = Field(default=None, max_length=240)
-    subhead: Optional[str] = Field(default=None, max_length=320)
-    byline: Optional[str] = Field(default=None, max_length=160)
-    dateline: Optional[str] = Field(default=None, max_length=120)
-    pull_quote: Optional[str] = Field(default=None, max_length=320)
-    body: Optional[str] = Field(default=None, max_length=50000)
-    image_layout: Optional[str] = Field(default=None, max_length=16)
-    image_caption: Optional[str] = Field(default=None, max_length=240)
-    image_credit: Optional[str] = Field(default=None, max_length=160)
-    image_fit: Optional[str] = Field(default=None, max_length=16)
-    image_position: Optional[str] = Field(default=None, max_length=16)
-    image_height: Optional[int] = Field(default=None, ge=0, le=560)
-    col_span: Optional[int] = Field(default=None, ge=1, le=2)
-    box_height: Optional[int] = Field(default=None, ge=0, le=1400)
-    page_break_before: Optional[bool] = None
-
-
-class AiDraftStoryRequest(BaseModel):
-    headline: str = Field(..., min_length=3, max_length=240)
-    target_words: int = Field(default=300, ge=60, le=1800)
-    slot: str = Field(default="feature", max_length=24)
-    kicker: str = Field(default="", max_length=80)
-    subhead: str = Field(default="", max_length=320)
-    angle_notes: str = Field(default="", max_length=1000)
-
-
-class VideoBriefingRequest(BaseModel):
-    voice: str = Field(default="Kore", max_length=40)
-    target_slides: int = Field(default=5, ge=3, le=8)
-
-
-class ReorderStoriesRequest(BaseModel):
-    story_ids: list[int] = Field(..., min_length=1)
-
-
-class GenerateArtRequest(BaseModel):
-    custom_prompt: str = Field(default="", max_length=2000)
-    style_hint: str = Field(default="", max_length=300)
-    caption: str = Field(default="", max_length=240)
-
-
-class GenerateLogoRequest(BaseModel):
-    custom_prompt: str = Field(default="", max_length=600)
-
-
-class ApplyMediaRequest(BaseModel):
-    asset_id: int
-
-
-class MediaToPhotoBoxRequest(BaseModel):
-    col_span: int = Field(default=1, ge=1, le=2)
-
-
-class AiPolishRequest(BaseModel):
-    mode: str = Field(default="headline_pack", max_length=32)
-    apply: bool = False
 
 
 @router.get("/issues")

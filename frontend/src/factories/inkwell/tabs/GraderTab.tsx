@@ -1059,12 +1059,15 @@ export function GraderTab({
                       </div>
                       <div className="flex items-center gap-2">
                         {item.status === "done" && item.submission ? (
-                          <button
-                            onClick={() => applyResult(item.submission!)}
-                            className="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300"
-                          >
-                            {item.submission.letter_grade} ({item.submission.overall_score}%) · View
-                          </button>
+                          <>
+                            <button
+                              onClick={() => applyResult(item.submission!)}
+                              className="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-300"
+                            >
+                              {item.submission.letter_grade} ({item.submission.overall_score}%) · View
+                            </button>
+                            <SendToScoopButton submissionId={item.submission.id} compact />
+                          </>
                         ) : (
                           <span
                             className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
