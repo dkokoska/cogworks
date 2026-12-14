@@ -5,11 +5,20 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](backend/requirements.txt)
 [![React 18 + Vite](https://img.shields.io/badge/React-18-61DAFB.svg)](frontend/package.json)
 
-**CogWorks (`v2.16.0`)** is a local-first interactive knowledge, craft, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Fifty-two active workspaces — organized across **12 Forge** workspaces (applied tools, writing/teaching coaches & craft studios), **36 Lore** university disciplines (mathematics, CS/architecture, AI, physics, chemistry, biology, philosophy, religion, law/history, linguistics & financial literacy), and **4 Missions** (Target Deep Dives, **MCAT Mastery Studio**, **CISSP Mastery Studio**, and **LSAT Mastery Studio**) — run keyless out of the box with zero cloud accounts, zero telemetry, **1,150 SM-2 spaced-repetition cards**, **9 switchable dark themes**, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
+**CogWorks (`v3.0.0`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Fifty-three active workspaces — organized across **11 Forge** studios (*build, test & apply*), **2 Press** studios (*write, grade & publish* — **Inkwell Writing Studio** + **Scoop Publishing Studio**), **36 Lore** university disciplines (*explore & master core ideas*), and **4 Missions** (*deep-dive frontiers & exams* — **Target Deep Dive Zone**, **MCAT**, **CISSP**, and **LSAT**) — run keyless out of the box with zero cloud accounts, zero telemetry, **Unified Video Studio**, **9 switchable dark themes** inside a unified **Preferences** menu, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
 
 ---
 
-## Missions · Deep Dives, Exams & Certs (`4 Studios` + 9 Live Frontier Dossiers)
+## Press · Writing & Publishing (`2 Studios`)
+
+| Studio | Focus | Works Out of the Box (Keyless) | AI & Multimodal Enhancements |
+|---|---|---|---|
+| **Inkwell Writing Studio** (`inkwell`) | Write & Grade | 12 built-in K–12 / college rubrics, batch queues, stylometric **AI Usage Odds**, local `.docx`/`.txt`/`.md` parsing, score overrides, Canvas CSV/feedback exports & 1-click **Send to Scoop** | Multimodal PDF/photo OCR essay extraction, AI rubric grading, Dual-Judge calibration & targeted remediation plans |
+| **Scoop Publishing Studio** (`scoop`) | Typeset & Publish | 3-tab Editorial Desk (**Stories**, **Add Content**, **Masthead**), 1-click Inkwell essay pull + classroom header cleanup, **Write Story** & `.txt`/`.md`/`.docx` import, **Insert Picture** & **Section Dividers**, Edition Media Tray, drag-and-drop & resizable preview boxes, Rich Markdown toolbar, Pre-Flight readiness check, Letter Sheet Proof, **2-up Booklet / Zine** duplex print, Email-Safe HTML & Markdown exports | **AI Write from Headline**, **AI Managing Editor** (Headline Polish / Copy-Edit with Undo), **Draft Editor's Letter**, Gemini Nano Banana editorial artwork & masthead crests, and 1-click **Video Briefing** export |
+
+---
+
+## Missions · Deep Dives & Exams (`4 Studios` + 9 Live Frontier Dossiers)
 
 | Mission | Focus | Works Out of the Box (Keyless) | Lore Hooks & AI Enhancements |
 |---|---|---|---|
@@ -20,19 +29,18 @@
 
 ---
 
-## Forge · Tools, Write/Teach & Applied Craft (`12 Studios`)
+## Forge · Tools & Applied Craft (`11 Studios`)
 
 | Studio | Group | Works Out of the Box (Keyless) | Optional AI Enhancements |
 |---|---|---|---|
-| **Source Distiller Studio** (`distiller`) | Tools & Solvers | Multi-file `.txt` / `.md` / `.docx` & image ingestion, Formula Lab extraction, one-click SM-2 card minting & Codex/Deep Dive handoffs | Local Ollama / Gemini PDF & multi-photo OCR + claim distillation |
-| **Formula & Graph Workbench** (`mathlab`) | Tools & Solvers | Live SymPy 1D curves/derivatives/extrema & 2D contour heatmaps + $-\nabla f$ vector fields, rule-by-rule symbolic derivation, variable evaluator & saved worksheets | Local Ollama step narration ("Explain Locally") |
-| **Decision & Argument Forge** (`decision`) | Tools & Solvers | Structured decision cases, Steelman opposing views, Bias Radar, Pre-Mortems & Bayesian Expected-Value matrix | AI red-teaming & assumption stress-testing |
-| **Feynman Teach-Back Studio** (`feynman`) | Write & Teach | Teach-back staging across 4 audience personas (*Curious 12-Year-Old*, *Skeptical Engineer*, *Socratic Peer*, *Executive*), offline clarity heuristics & Lore jumps | AI jargon & hand-waving audit + Sparring Coach |
-| **Inkwell Writing Studio** (`inkwell`) | Write & Teach | 12 built-in K–12 / college traits & rubrics, statistical AI Usage Odds stylometrics, local `.docx`/`.txt`/`.md` parsing, score overrides & Canvas/feedback exports | Multimodal PDF/photo essay extraction, AI rubric grading, Dual-Judge calibration & lesson plans |
+| **Source Distiller Studio** (`distiller`) | Tools & Study | Multi-file `.txt` / `.md` / `.docx` & image ingestion, Formula Lab extraction, one-click SM-2 card minting & Codex/Deep Dive handoffs | Local Ollama / Gemini PDF & multi-photo OCR + claim distillation |
+| **Formula & Graph Workbench** (`mathlab`) | Tools & Study | Live SymPy 1D curves/derivatives/extrema & 2D contour heatmaps + $-\nabla f$ vector fields, rule-by-rule symbolic derivation, variable evaluator & saved worksheets | Local Ollama step narration ("Explain Locally") |
+| **Decision & Argument Forge** (`decision`) | Tools & Study | Structured decision cases, Steelman opposing views, Bias Radar, Pre-Mortems & Bayesian Expected-Value matrix | AI red-teaming & assumption stress-testing |
+| **Feynman Teach-Back Studio** (`feynman`) | Tools & Study | Teach-back staging across 4 audience personas (*Curious 12-Year-Old*, *Skeptical Engineer*, *Socratic Peer*, *Executive*), offline clarity heuristics & Lore jumps | AI jargon & hand-waving audit + Sparring Coach |
 | **Game Design, Feel & UE5 Gameplay** (`gamedesign`) | Applied Craft | Playable 60fps Canvas platformer & combat dummy (Coyote Time, Jump Buffer, Hitstop, UE5 `CharacterMovement`), GAS stacking & Loot Pity RNG | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & AI Game Director Coach |
 | **Game Engineering & UE5 Systems** (`gameeng`) | Applied Craft | Paintable BFS vs Dijkstra vs A\* NavMesh race, Stealth Guard FOV raycasts, PCG Caves/BSP/Perlin biomes & 60-tick netcode rollback simulator | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & AI Engine Architect Coach |
 | **Kitchen & Flavor Chemistry** (`culinary`) | Applied Craft | Maillard vs caramelization pan heat-moisture-pH simulator, creamy mayo vs broken sauce emulsions & RDKit capsaicin/menthol/vanillin Flavor Explorer | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & Culinary Coach |
-| **Writing, Rhetoric & Argument Lab** (`rhetoric`) | Applied Craft | 4-part Argument Assembler (Toulmin + Steelmanning), 3-pass Zinsser clarity cuts (>65% bloat trim) & Sentence Burstiness waveforms feeding Inkwell | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & Rhetoric Coach |
+| **Writing, Rhetoric & Argument Lab** (`rhetoric`) | Applied Craft | 4-part Argument Assembler (Toulmin + Steelmanning), 3-pass Zinsser clarity cuts (>65% bloat trim) & Sentence Burstiness waveforms feeding Inkwell & Scoop | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & Rhetoric Coach |
 | **Quantitative Finance & Accounting Mechanics** (`quantfin`) | Applied Craft | Live 3-Statement DCF Waterfall (NOPAT → UFCF → EV/Equity Bridge), Black–Scholes Option Payoff & Greeks ($\Delta, \Gamma, \nu, \Theta$) & Markowitz Efficient Frontier | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & Quant Coach |
 | **Materials Science & Fluid/Aero Mechanics** (`matfluid`) | Applied Craft | Stress–Strain tensile curve across Steel, Titanium, CFRP & Borosilicate Glass, Airfoil Lift/Drag Polar & Stall ($\alpha > 14.5^\circ$) & Carnot/Brayton/Otto P–V engine cycles | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & Mechanics Coach |
 | **Systems Design & Distributed Architecture** (`distsys`) | Applied Craft | 5-Node Raft Consensus & CAP split-brain simulator, Consistent Hash Ring + virtual node CV% balancer & Little's Law M/M/1 queueing tail backpressure bench | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & Architect Coach |
@@ -54,48 +62,56 @@ Every Lore factory shares a consistent structure: **Ch. 0–6+ Codex** chapters 
 | **Society & Arts** (`6`) | `economics` · `finlit` · `geopolitics` · `lawhist` · `music` · `lingart` | Supply/demand ceilings, Tit-for-Tat equilibria & inflation compounding, Multi-Factor ROIC & Value-Trap screener / OHLCV S/R & SEC Form 4 cluster buys / position sizing & 30-yr fee drag, maritime chokepoint networks & imperial overstretch curves, Condorcet/Arrow voting paradoxes / Constitutional veto checks / Coase bargaining & 100-yr institutions, WebAudio 8-partial harmonic synth / Just vs 12-TET ratios / Euclidean polyrhythms, Acoustic IPA F1/F2 vowel trapezoid & Grimm's Law / hierarchical syntax parse trees / Gothic arch statics & 1-point perspective |
 
 ### Suite Platform Layer
-- **Cross-Cutting Study Tools:** Code-split `Ctrl+K` **Quick Jump**, interactive **Learning Path Map** (prerequisite DAG across all 52 workspaces + multi-stop **Guided Tracks** including *MCAT Pre-Med Path* & *Applied Engineering & Valuation Craft*), **Concept Bridges Studio**, **Daily Spark** streaks, **Save/Restore Socratic Tutor Discussions**, clickable math links into **Formula Lab**, and **9 Dock-inspired Dark Themes**.
+- **Compact Hub & Preferences:** Streamlined top header with **Preferences** (9 dark themes, **AI Settings**, **Server Control**, and **Data & Backups**), single-line `RECENT:` launcher, and one-row Search + Wing tabs (`Forge` *build & apply*, `Press` *write & publish*, `Lore` *learn & master*, `Missions` *deep dives & exams*).
+- **Unified Video Studio & Pop-Out PiP:** Pin YouTube study videos with timestamped bookmarks & SM-2 card minting, render **Narrated Chapter Explainers** (Gemini TTS + ffmpeg 1080p MP4 with live playback & chapter scrubbing), generate **Omni Visual Clips**, and pop out videos into an in-app Picture-in-Picture player.
+- **Cross-Cutting Study Tools:** Code-split `Ctrl+K` **Quick Jump**, interactive **Learning Path Map** (prerequisite DAG across all 53 workspaces + multi-stop **Guided Tracks**), **Concept Bridges Studio**, **Daily Spark** streaks, **Save/Restore Socratic Tutor Discussions**, and clickable math links into **Formula Lab**.
 - **Bidirectional Mission ↔ Lore Hooks:** MCAT, CISSP, and LSAT drills deep-link directly to exact Lore Play Labs & Codex chapters; Lore chapters show clickable `⚡ MCAT`, `⚡ CISSP`, and `⚡ LSAT` badges; and MCAT's Recall tab pools linked Lore SM-2 cards in one shared SQLite schedule.
-- **Portable Offline Exports (`build-shareables.ps1`):** One-click standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files) and printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import.
+- **Portable Offline Exports (`build-shareables.ps1`):** Standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files) and printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import.
 
 ---
 
 ## Screenshots Showcase
 
-### 1. CogWorks Hub (`v2.16.0`) — 52 Workspaces Across Forge, Lore & Missions
-![CogWorks Hub showing v2.16.0 across 52 workspaces: 12 Forge, 36 Lore, and 4 Missions](docs/screenshots/01-hub.png)
+### 1. CogWorks Hub (`v3.0.0`) — 53 Workspaces Across Forge, Press, Lore & Missions
+![CogWorks Hub showing compact top area, unified Preferences menu, Recent strip, and 53 workspaces across Forge, Press, Lore, and Missions](docs/screenshots/01-hub.png)
 
-### 2. Missions Wing — 9 Frontier Deep Dives, MCAT, CISSP & LSAT Mastery
+### 2. Scoop Publishing Studio (`Press`) — Editorial Desk & Live Broadsheet Proof
+![Scoop Publishing Studio showing Issue Lineup, 3-tab Editorial Desk, export bar, and live CogWorks Dispatch broadsheet preview](docs/screenshots/20-press-scoop.png)
+
+### 3. Unified Video Studio — YouTube Study, Narrated Explainers & Visual Clips
+![Unified Video Studio drawer showing Narrated Explainer player, interactive slides, Render MP4, Thumbnail PNG, and YouTube Upload Prep Kit](docs/screenshots/21-video-studio.png)
+
+### 4. Missions Wing — 9 Frontier Deep Dives, MCAT, CISSP & LSAT Mastery
 ![Missions Wing showing Target Deep Dive Zone, MCAT Mastery Studio, CISSP Mastery Studio, and LSAT Mastery Studio](docs/screenshots/11-missions-hub.png)
 
-### 3. Financial Literacy & Equity Analysis — Multi-Factor Screener & Value-Trap Radar
+### 5. Financial Literacy & Equity Analysis — Multi-Factor Screener & Value-Trap Radar
 ![Financial Literacy Equity Screener scoring Value, Quality ROIC/FCF, Balance Sheet, and Momentum](docs/screenshots/16-finlit-screener.png)
 
-### 4. Quantitative Finance Studio — 3-Statement DCF Valuation Waterfall
+### 6. Quantitative Finance Studio — 3-Statement DCF Valuation Waterfall
 ![Quantitative Finance Studio showing 5-year UFCF waterfall, Enterprise Value, and WACC rate shocks](docs/screenshots/17-quantfin-dcf.png)
 
-### 5. Target Deep Dive Zone — Lawson Fusion Ignition & Plasma Confinement
+### 7. Target Deep Dive Zone — Lawson Fusion Ignition & Plasma Confinement
 ![Target Deep Dive Zone interactive Lawson Triple Product and REBCO B^4 confinement lab](docs/screenshots/18-deepdive-fusion.png)
 
-### 6. LSAT Mastery Studio — Contrapositive Chain & Negation-Test Arena
+### 8. LSAT Mastery Studio — Contrapositive Chain & Negation-Test Arena
 ![LSAT Mastery Studio showing interactive Contrapositive Chains and Necessary Assumption Negation Test](docs/screenshots/19-lsat-studio.png)
 
-### 7. MCAT Mastery Studio — Peptide Charge / pI Titration Curve & 20 Amino Acids
+### 9. MCAT Mastery Studio — Peptide Charge / pI Titration Curve & 20 Amino Acids
 ![MCAT Mastery Studio showing interactive Peptide Titration Curve, Henderson-Hasselbalch buffer, and 20 Amino Acids Cheat Grid](docs/screenshots/12-mcat-studio.png)
 
-### 8. Relativity, Spacetime & Particle Physics — Minkowski Light Cones & Twin Paradox
+### 10. Relativity, Spacetime & Particle Physics — Minkowski Light Cones & Twin Paradox
 ![Relativity Studio showing interactive Minkowski spacetime diagram, simultaneity x-prime slice, and Twin Paradox turnaround](docs/screenshots/13-relativity-minkowski.png)
 
-### 9. Global Philosophy — Reflective Equilibrium & Intuition Clash Matrix
+### 11. Global Philosophy — Reflective Equilibrium & Intuition Clash Matrix
 ![Global Philosophy Studio showing Trolley, Transplant, and Moral Framework Reflective Equilibrium Engine](docs/screenshots/14-philosophy-intuitions.png)
 
-### 10. Comparative Religion & World Traditions — 16-Worldview Matrix & Ethical Dilemmas
+### 12. Comparative Religion & World Traditions — 16-Worldview Matrix & Ethical Dilemmas
 ![Comparative Religion Studio showing 16 worldviews, axial comparison axes, and dilemma analysis](docs/screenshots/15-religion-matrix.png)
 
-### 11. Organic Chemistry — Curved-Arrow Mechanisms & Energy Profiles
+### 13. Organic Chemistry — Curved-Arrow Mechanisms & Energy Profiles
 ![Organic Chemistry Reaction Lab showing SN2 Walden Inversion curved-arrow electron flow and energy barrier](docs/screenshots/05-orgo-workbench.png)
 
-### 12. Formula & Graph Workbench — 2D Gradient Contours & SymPy Rules
+### 14. Formula & Graph Workbench — 2D Gradient Contours & SymPy Rules
 ![Formula and Graph Workbench showing 2D contour heatmap with gradient vectors and step-by-step SymPy derivation](docs/screenshots/09-mathlab-workbench.png)
 
 ---
@@ -105,6 +121,7 @@ Every Lore factory shares a consistent structure: **Ch. 0–6+ Codex** chapters 
 ### Prerequisites
 - **Python 3.11+**
 - **Node.js 20+** and **npm**
+- **ffmpeg** *(optional — required only for rendering Video Studio narrated explainer MP4s)*
 
 ### Windows (PowerShell)
 ```powershell
@@ -154,7 +171,7 @@ cd ../backend
 uvicorn app.main:app --host 0.0.0.0 --port 8050
 ```
 
-Then open **http://127.0.0.1:8050/** in your browser. `cogworks.db` initializes automatically on first launch with all 52 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
+Then open **http://127.0.0.1:8050/** in your browser. `cogworks.db` initializes automatically on first launch with all 53 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
 
 ---
 
@@ -164,8 +181,8 @@ Every factory works offline without keys. In **AI Settings**, you can configure 
 
 | Setting | Default | Used For |
 |---|---|---|
-| `provider_mode` / `ollama_url` | `hybrid` · `http://127.0.0.1:11434` | Local LLM routing (default `gemma4:e4b`) for Socratic tutoring, rubric grading, Formula Lab explanations, Distiller OCR, and Codex deep dives |
-| `gemini_api_key` / `gemini_model` | Optional · `gemini-4-hydrogen` | Optional cloud reasoning & multimodal image/PDF essay/note extraction |
+| `provider_mode` / `ollama_url` | `hybrid` · `http://127.0.0.1:11434` | Local LLM routing (default `gemma4:e4b`) for Socratic tutoring, rubric grading, Formula Lab explanations, Distiller OCR, Scoop copy-editing & Codex deep dives |
+| `gemini_api_key` / `gemini_model` | Optional · `gemini-4-hydrogen` | Optional cloud reasoning, multimodal essay/PDF extraction, Gemini TTS explainer narration, Gemini Nano Banana Scoop illustrations & Omni visual clips |
 
 ---
 
@@ -177,33 +194,36 @@ cogworks/
 │   ├── app/
 │   │   ├── main.py              # FastAPI entrypoint, lifespan SQLite init & WAL checkpoint, SPA serving
 │   │   ├── database.py          # SQLite WAL engine, migrations & checkpoint helper
-│   │   ├── core/                # Registry, SM-2 SRS engine, SymPy math solver, Ollama/Gemini router, server control
-│   │   └── factories/           # 52 isolated Forge, Lore & Missions factory packages
+│   │   ├── core/                # Registry, SM-2 SRS, SymPy math solver, Ollama/Gemini router, Video Studio & server control
+│   │   └── factories/           # 53 isolated Forge, Press, Lore & Missions factory packages
 │   ├── scripts/                 # build_shareables.py (Playbooks + standalone seed generator)
-│   ├── tests/                   # 80 pytest unit & FastAPI integration tests
+│   ├── tests/                   # 95 pytest unit & FastAPI integration tests
 │   └── requirements.txt
 ├── frontend/
 │   ├── public/                  # Multi-size favicon.ico, PNGs & apple-touch-icon
+│   ├── scripts/                 # Zero-dependency Node + esbuild test runner
 │   ├── src/
-│   │   ├── core/                # ThemeContext, Hub, Learning Path Map, Mission Links, Quick Jump, Codex & Atlas shells
-│   │   ├── factories/           # 52 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
+│   │   ├── core/                # ThemeContext, Hub, Learning Path Map, Video Studio, Mission Links, Quick Jump, Codex & Atlas
+│   │   ├── factories/           # 53 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
 │   │   └── standalone/          # Offline portable single-file engine
+│   ├── tests/                   # Frontend unit tests (Pre-Flight + Scoop Rich Text)
 │   └── package.json
 ├── docs/screenshots/            # README UI screenshots
-├── .github/workflows/ci.yml     # GitHub Actions CI (pytest + TypeScript/Vite build)
+├── .github/workflows/ci.yml     # GitHub Actions CI (pytest + npm test + TypeScript/Vite build)
 ├── .githooks/pre-push           # Secret & local-data guard
 ├── manage.ps1 / start.ps1       # Windows launcher, tray script & rebuild helper
 └── start.sh                     # macOS/Linux launcher
 ```
 
-Run the backend test suite and frontend build locally:
+Run the backend test suite, frontend unit tests, and production build locally:
 ```bash
-# Backend tests (80 tests)
+# Backend tests (95 tests)
 cd backend
 pytest -v
 
-# Frontend typecheck & production build
+# Frontend unit tests (10 tests) + typecheck & production build
 cd ../frontend
+npm test
 npm run build
 ```
 
