@@ -18,7 +18,6 @@ import {
   Clock,
   Compass,
   Cpu,
-  Database,
   Dna,
   Download,
   Feather,
@@ -52,6 +51,7 @@ import {
   Search,
   Server,
   ServerCog,
+  Settings,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -83,7 +83,7 @@ import {
   isTrackStopExplored,
   setActiveTrackId,
 } from "../learningTracks";
-import { ThemeSwitcherPill } from "../ThemeContext";
+import { COGWORKS_THEMES, useTheme, type CogWorksThemeId } from "../ThemeContext";
 import {
   clearDiscoveries,
   getDiscoveries,
@@ -201,6 +201,7 @@ export function SuiteHomePage({
   onOpenAiSettings: () => void;
 }) {
   const { openServerControl } = useServerControl();
+  const { themeId, theme, setThemeId } = useTheme();
   const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, sparkStreak, recentVisits } = useNavigation();
   const { openVideoStudio, totalCount } = useVideoStudio();
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
@@ -216,7 +217,7 @@ export function SuiteHomePage({
   const [discoveries, setDiscoveries] = useState<FamilyDiscovery[]>(() => getDiscoveries());
   const [statusMsg, setStatusMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [dataMenuOpen, setDataMenuOpen] = useState(false);
+  const [prefsMenuOpen, setPrefsMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -226,14 +227,14 @@ export function SuiteHomePage({
     const onDocClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && !target.closest("[data-hub-menu]")) {
-        setDataMenuOpen(false);
+        setPrefsMenuOpen(false);
         setConfirmReset(false);
         setOpenCardMenuId(null);
       }
     };
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setDataMenuOpen(false);
+        setPrefsMenuOpen(false);
         setConfirmReset(false);
         setOpenCardMenuId(null);
       }
@@ -429,7 +430,7 @@ export function SuiteHomePage({
       setDiscoveries([]);
       await loadInfo();
       setStatusMsg("Reset family exploration log & sandbox state.");
-      setDataMenuOpen(false);
+      setPrefsMenuOpen(false);
       setConfirmReset(false);
     } finally {
       setBusy(false);
@@ -763,18 +764,18 @@ export function SuiteHomePage({
 
   return (
     <div ref={pageRef} className="min-h-screen bg-[#090d16] text-slate-100">
-      <div className="mx-auto max-w-[1680px] px-4 py-6 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-          <div className="flex items-center gap-3.5">
-            <CogWorksBrandEmblem className="h-12 w-12" />
-            <div className="space-y-1.5">
+      <div className="mx-auto max-w-[1680px] px-4 py-4 sm:px-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div className="flex items-center gap-3">
+            <CogWorksBrandEmblem className="h-11 w-11" />
+            <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
                 <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
                   v{info?.suite.version || "2.9.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   onClick={() => setWingFilter((cur) => (cur === "forge" ? "all" : "forge"))}
                   className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
@@ -823,11 +824,10 @@ export function SuiteHomePage({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <ThemeSwitcherPill />
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               onClick={openCurriculumMap}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 px-3.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
               title="Open interactive prerequisite & AI University learning path map"
             >
               <GitFork className="h-4 w-4 text-cyan-400" />
@@ -837,7 +837,7 @@ export function SuiteHomePage({
             <button
               onClick={() => openConceptBridges()}
               data-hub-concept-bridges="true"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-purple-500/35 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 px-3.5 text-xs font-semibold text-purple-200 transition hover:border-purple-400/60 hover:text-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-purple-500/35 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-purple-200 transition hover:border-purple-400/60 hover:text-white"
               title="Explore Concept Bridges across any two CogWorks factories"
             >
               <Waypoints className="h-4 w-4 text-purple-300" />
@@ -854,7 +854,7 @@ export function SuiteHomePage({
                   libraryMode: true,
                 })
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
               title="Browse YouTube pins, narrated chapter explainers & generated visual clips across all studios"
             >
               <Film className="h-4 w-4 text-cyan-400" />
@@ -868,7 +868,7 @@ export function SuiteHomePage({
 
             <button
               onClick={openDailySpark}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/35 bg-gradient-to-r from-amber-500/10 to-purple-500/10 px-3.5 text-xs font-semibold text-amber-200 transition hover:border-amber-400/60 hover:text-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/35 bg-gradient-to-r from-amber-500/10 to-purple-500/10 px-2.5 sm:px-3 text-xs font-semibold text-amber-200 transition hover:border-amber-400/60 hover:text-white"
               title="Open Daily Spark quote & 10-second Quick Cog challenge"
             >
               <Sparkles className="h-4 w-4 text-amber-400" />
@@ -883,7 +883,7 @@ export function SuiteHomePage({
 
             <button
               onClick={openQuickJump}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
               title="Search across all apps, toys & Codex chapters (Ctrl+K)"
             >
               <Search className="h-4 w-4 text-sky-400" />
@@ -893,88 +893,147 @@ export function SuiteHomePage({
               </kbd>
             </button>
 
-            <button
-              onClick={onOpenAiSettings}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-            >
-              <Cpu className="h-4 w-4 text-indigo-400" />
-              AI Settings
-            </button>
-
-            {!IS_STANDALONE && (
-              <button
-                onClick={openServerControl}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 text-xs font-medium text-slate-200 hover:border-emerald-500/45 hover:bg-slate-800"
-              >
-                <Server className="h-4 w-4 text-emerald-400" />
-                Server
-              </button>
-            )}
-
             <div className="relative" data-hub-menu>
               <button
+                type="button"
+                data-hub-preferences="true"
                 onClick={() => {
-                  setDataMenuOpen((v) => !v);
+                  setPrefsMenuOpen((v) => !v);
                   setConfirmReset(false);
                 }}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-medium transition ${
-                  dataMenuOpen
+                title={`Preferences · Theme: ${theme.name}`}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-medium transition ${
+                  prefsMenuOpen
                     ? "border-indigo-400 bg-slate-800 text-white"
                     : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
                 }`}
               >
-                <Database className="h-4 w-4 text-cyan-400" />
-                <span>Data &amp; Backups</span>
+                <Settings className="h-4 w-4 text-indigo-300" />
+                <span>Preferences</span>
+                <span className={`h-2.5 w-2.5 rounded-full border border-white/25 ${theme.swatchCls}`} />
                 <ChevronDown className="h-3.5 w-3.5 opacity-75" />
               </button>
 
-              {dataMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 shadow-2xl z-50 space-y-0.5 text-xs">
-                  {!IS_STANDALONE && (
-                    <a
-                      href="/api/suite/portable?app_id=suite"
-                      onClick={() => setDataMenuOpen(false)}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-indigo-200 hover:bg-slate-800"
+              {prefsMenuOpen && (
+                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-700 bg-[#0c1220] p-2.5 shadow-2xl z-50 space-y-2.5 text-xs">
+                  {/* Theme Section */}
+                  <div data-theme-switcher="true" data-active-theme={themeId} className="space-y-1.5 px-1">
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <span>Dark Theme</span>
+                      <span className="font-normal normal-case text-slate-300">{theme.name}</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(Object.keys(COGWORKS_THEMES) as CogWorksThemeId[]).map((id) => {
+                        const t = COGWORKS_THEMES[id];
+                        const activeTheme = themeId === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => setThemeId(id)}
+                            title={t.name}
+                            className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-[11px] transition ${
+                              activeTheme
+                                ? "border-indigo-400/70 bg-indigo-500/15 font-semibold text-white"
+                                : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:text-white"
+                            }`}
+                          >
+                            <span className={`h-2.5 w-2.5 shrink-0 rounded-full border border-white/20 ${t.swatchCls}`} />
+                            <span className="truncate">{t.name.split(" ")[0]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="border-t border-slate-800" />
+
+                  {/* System & AI */}
+                  <div className="space-y-0.5">
+                    <div className="px-2 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      System &amp; AI
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrefsMenuOpen(false);
+                        onOpenAiSettings();
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
                     >
-                      <Download className="h-3.5 w-3.5 text-indigo-400" />
-                      <span>Export Suite HTML</span>
-                    </a>
-                  )}
-                  <button
-                    onClick={() => {
-                      setDataMenuOpen(false);
-                      handleExportSnapshot();
-                    }}
-                    disabled={busy}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-slate-200 hover:bg-slate-800"
-                  >
-                    <Download className="h-3.5 w-3.5 text-cyan-400" />
-                    <span>Save JSON Snapshot</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setDataMenuOpen(false);
-                      fileRef.current?.click();
-                    }}
-                    disabled={busy}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-slate-200 hover:bg-slate-800"
-                  >
-                    <Upload className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Restore JSON Snapshot</span>
-                  </button>
-                  <div className="my-1 border-t border-slate-800" />
-                  <button
-                    onClick={handleReset}
-                    disabled={busy}
-                    className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition ${
-                      confirmReset
-                        ? "bg-rose-500/25 font-bold text-rose-100"
-                        : "text-rose-300 hover:bg-rose-500/15"
-                    }`}
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    <span>{confirmReset ? "Click Again to Confirm Reset" : "Reset Progress"}</span>
-                  </button>
+                      <Cpu className="h-3.5 w-3.5 text-indigo-400" />
+                      <span>AI Settings</span>
+                    </button>
+                    {!IS_STANDALONE && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPrefsMenuOpen(false);
+                          openServerControl();
+                        }}
+                        className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
+                      >
+                        <Server className="h-3.5 w-3.5 text-emerald-400" />
+                        <span>Server Control</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="border-t border-slate-800" />
+
+                  {/* Data & Backups */}
+                  <div className="space-y-0.5">
+                    <div className="px-2 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      Data &amp; Backups
+                    </div>
+                    {!IS_STANDALONE && (
+                      <a
+                        href="/api/suite/portable?app_id=suite"
+                        onClick={() => setPrefsMenuOpen(false)}
+                        className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-indigo-200 hover:bg-slate-800"
+                      >
+                        <Download className="h-3.5 w-3.5 text-indigo-400" />
+                        <span>Export Suite HTML</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrefsMenuOpen(false);
+                        handleExportSnapshot();
+                      }}
+                      disabled={busy}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
+                    >
+                      <Download className="h-3.5 w-3.5 text-cyan-400" />
+                      <span>Save JSON Snapshot</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrefsMenuOpen(false);
+                        fileRef.current?.click();
+                      }}
+                      disabled={busy}
+                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
+                    >
+                      <Upload className="h-3.5 w-3.5 text-emerald-400" />
+                      <span>Restore JSON Snapshot</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      disabled={busy}
+                      className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left transition ${
+                        confirmReset
+                          ? "bg-rose-500/25 font-bold text-rose-100"
+                          : "text-rose-300 hover:bg-rose-500/15"
+                      }`}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>{confirmReset ? "Click Again to Confirm Reset" : "Reset Progress"}</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -982,28 +1041,26 @@ export function SuiteHomePage({
           </div>
         </div>
 
-        {/* Continue Where You Left Off + Pinned Guided Track */}
+        {/* Recent Visits + Pinned Guided Track (compact 1-line strip) */}
         {(recentVisits.length > 0 || activeTrack) && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/60 px-4 py-3">
+          <div className="mb-4 flex items-center gap-2.5 overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 py-2">
             {recentVisits.length > 0 && (
-              <div className="min-w-0 space-y-2">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
                   <Clock className="h-3.5 w-3.5 text-sky-400" />
-                  <span>Continue Where You Left Off</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {recentVisits.map((v) => (
-                    <button
-                      key={v.factoryId}
-                      onClick={() => onLaunchFactory(v.factoryId, false, v.tab)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-1.5 text-left text-xs transition hover:border-sky-500/50 hover:bg-slate-900"
-                    >
-                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: v.accentColor }} />
-                      <span className="font-semibold text-white">{v.factoryName}</span>
-                      {v.tabLabel && <span className="text-[11px] text-slate-400">· {v.tabLabel}</span>}
-                    </button>
-                  ))}
-                </div>
+                  <span>Recent:</span>
+                </span>
+                {recentVisits.map((v) => (
+                  <button
+                    key={v.factoryId}
+                    onClick={() => onLaunchFactory(v.factoryId, false, v.tab)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 text-left text-xs transition hover:border-sky-500/50 hover:bg-slate-900"
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: v.accentColor }} />
+                    <span className="font-semibold text-white">{v.factoryName}</span>
+                    {v.tabLabel && <span className="text-[11px] text-slate-400">· {v.tabLabel}</span>}
+                  </button>
+                ))}
               </div>
             )}
 
@@ -1020,19 +1077,17 @@ export function SuiteHomePage({
               return (
                 <div
                   data-hub-active-track={activeTrack.id}
-                  className="flex flex-wrap items-center gap-2.5 rounded-xl border border-indigo-500/35 bg-slate-950/85 px-3 py-2 text-xs"
+                  className="ml-auto flex shrink-0 items-center gap-2 rounded-lg border border-indigo-500/35 bg-slate-950/85 px-2.5 py-1 text-xs"
                 >
                   <Route className="h-3.5 w-3.5 shrink-0" style={{ color: activeTrack.accent }} />
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-bold text-white">{activeTrack.title}</span>
-                    <span className="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                      {exploredCount}/{activeTrack.stops.length} explored
-                    </span>
-                  </div>
+                  <span className="font-bold text-white whitespace-nowrap">{activeTrack.title}</span>
+                  <span className="rounded-full border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    {exploredCount}/{activeTrack.stops.length}
+                  </span>
                   <button
                     type="button"
                     onClick={() => onLaunchFactory(nextStop.factoryId, false, nextStop.tab)}
-                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-950 transition hover:brightness-110"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold text-slate-950 transition hover:brightness-110 whitespace-nowrap"
                     style={{ backgroundColor: activeTrack.accent }}
                   >
                     <span>Next: {nextFactoryName.split("&")[0].trim()}</span>
@@ -1043,7 +1098,7 @@ export function SuiteHomePage({
                     onClick={() => setActiveTrackId(null)}
                     aria-label="Unpin Guided Track"
                     title="Unpin Guided Track"
-                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                    className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1054,61 +1109,70 @@ export function SuiteHomePage({
         )}
 
         {/* Search + Wing Filter Bar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 flex-1">
-            <div className="relative min-w-[220px] flex-1 max-w-sm">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter Forge, Press, Lore & Missions..."
-                className="h-9 w-full rounded-xl border border-slate-800 bg-slate-900 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
+        <div className="mb-5 flex flex-wrap lg:flex-nowrap items-center gap-2">
+          <div className="relative w-44 sm:w-52 shrink-0">
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter studios..."
+              className="h-9 w-full rounded-xl border border-slate-800 bg-slate-900 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
 
-            <div className="inline-flex h-9 items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
-              <button
-                onClick={() => setWingFilter("forge")}
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
-                  wingFilter === "forge" ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Forge · Do ({allForge.length})
-              </button>
-              <button
-                onClick={() => setWingFilter("press")}
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
-                  wingFilter === "press" ? "bg-rose-500/25 text-rose-200" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Press · Publish ({allPress.length})
-              </button>
-              <button
-                onClick={() => setWingFilter("lore")}
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
-                  wingFilter === "lore" ? "bg-emerald-500/25 text-emerald-200" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Lore · Learn ({allLore.length})
-              </button>
-              <button
-                onClick={() => setWingFilter("missions")}
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
-                  wingFilter === "missions" ? "bg-amber-500/25 text-amber-200" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                Missions · Focus ({allMissions.length})
-              </button>
-              <button
-                onClick={() => setWingFilter("all")}
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-3 font-semibold transition ${
-                  wingFilter === "all" ? "bg-indigo-500/25 text-white" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                All ({factories.length})
-              </button>
-            </div>
+          <div
+            data-hub-wing-tabs="true"
+            className="inline-flex h-9 items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs"
+          >
+            <button
+              onClick={() => setWingFilter("forge")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "forge" ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <span>Forge</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">build &amp; apply</span>
+              <span className="ml-1 text-[11px] opacity-75">({allForge.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("press")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "press" ? "bg-rose-500/25 text-rose-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <span>Press</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">write &amp; publish</span>
+              <span className="ml-1 text-[11px] opacity-75">({allPress.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("lore")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "lore" ? "bg-emerald-500/25 text-emerald-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <span>Lore</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">learn &amp; master</span>
+              <span className="ml-1 text-[11px] opacity-75">({allLore.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("missions")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "missions" ? "bg-amber-500/25 text-amber-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <span>Missions</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">deep dives &amp; exams</span>
+              <span className="ml-1 text-[11px] opacity-75">({allMissions.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("all")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "all" ? "bg-indigo-500/25 text-white" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              All ({factories.length})
+            </button>
           </div>
         </div>
 
@@ -1127,7 +1191,8 @@ export function SuiteHomePage({
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-purple-500/35 bg-purple-500/15">
                     <ForgeWingEmblem className="h-4 w-4" />
                   </div>
-                  <h2 className="text-base font-bold leading-none text-white">Forge · Tools &amp; Craft</h2>
+                  <h2 className="text-base font-bold leading-none text-white">Forge</h2>
+                  <span className="text-xs italic text-slate-400">build, test &amp; apply</span>
                 </div>
 
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
@@ -1167,10 +1232,11 @@ export function SuiteHomePage({
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/15">
                     <PressWingEmblem className="h-4 w-4" />
                   </div>
-                  <h2 className="text-base font-bold leading-none text-white">Press · Writing &amp; Publishing</h2>
+                  <h2 className="text-base font-bold leading-none text-white">Press</h2>
+                  <span className="text-xs italic text-slate-400">write, grade &amp; publish</span>
                 </div>
-                <span className="text-xs text-slate-400">
-                  Grade &amp; coach writing in Inkwell · Typeset &amp; publish editions in Scoop
+                <span className="hidden md:inline text-xs text-slate-500">
+                  Inkwell essays &amp; Scoop editions
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -1187,7 +1253,8 @@ export function SuiteHomePage({
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-500/35 bg-amber-500/15">
                     <MissionsWingEmblem className="h-4 w-4" />
                   </div>
-                  <h2 className="text-base font-bold leading-none text-white">Missions · Deep Dives &amp; Exams</h2>
+                  <h2 className="text-base font-bold leading-none text-white">Missions</h2>
+                  <span className="text-xs italic text-slate-400">deep-dive frontiers &amp; exams</span>
                 </div>
 
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
@@ -1305,7 +1372,8 @@ export function SuiteHomePage({
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/35 bg-emerald-500/15">
                     <LoreWingEmblem className="h-4 w-4" />
                   </div>
-                  <h2 className="text-base font-bold leading-none text-white">Lore · Knowledge Factories</h2>
+                  <h2 className="text-base font-bold leading-none text-white">Lore</h2>
+                  <span className="text-xs italic text-slate-400">explore &amp; master core ideas</span>
                 </div>
 
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
