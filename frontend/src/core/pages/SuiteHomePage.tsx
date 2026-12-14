@@ -1067,72 +1067,101 @@ export function SuiteHomePage({
           </div>
         </div>
 
-        {/* Recent Visits + Pinned Guided Track (compact 1-line strip) */}
-        {(recentVisits.length > 0 || activeTrack) && (
-          <div className="mb-4 flex items-center gap-2.5 overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 py-2">
-            {recentVisits.length > 0 && (
-              <div className="flex shrink-0 items-center gap-1.5">
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
-                  <Clock className="h-3.5 w-3.5 text-sky-400" />
-                  <span>Recent:</span>
-                </span>
-                {recentVisits.map((v) => (
-                  <button
-                    key={v.factoryId}
-                    onClick={() => onLaunchFactory(v.factoryId, false, v.tab)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 text-left text-xs transition hover:border-sky-500/50 hover:bg-slate-900"
-                  >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: v.accentColor }} />
-                    <span className="font-semibold text-white">{v.factoryName}</span>
-                    {v.tabLabel && <span className="text-[11px] text-slate-400">· {v.tabLabel}</span>}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {activeTrack && (() => {
-              const exploredCount = activeTrack.stops.filter((s) =>
-                isTrackStopExplored(activeTrack.id, s.factoryId, discoveries, completedStopKeys)
-              ).length;
-              const nextStop =
-                activeTrack.stops.find(
-                  (s) => !isTrackStopExplored(activeTrack.id, s.factoryId, discoveries, completedStopKeys)
-                ) || activeTrack.stops[0];
-              const nextFactoryName = factories.find((f) => f.id === nextStop.factoryId)?.name || nextStop.factoryId;
-
-              return (
-                <div
-                  data-hub-active-track={activeTrack.id}
-                  className="ml-auto flex shrink-0 items-center gap-2 rounded-lg border border-indigo-500/35 bg-slate-950/85 px-2.5 py-1 text-xs"
-                >
-                  <Route className="h-3.5 w-3.5 shrink-0" style={{ color: activeTrack.accent }} />
-                  <span className="font-bold text-white whitespace-nowrap">{activeTrack.title}</span>
-                  <span className="rounded-full border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-                    {exploredCount}/{activeTrack.stops.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onLaunchFactory(nextStop.factoryId, false, nextStop.tab)}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold text-slate-950 transition hover:brightness-110 whitespace-nowrap"
-                    style={{ backgroundColor: activeTrack.accent }}
-                  >
-                    <span>Next: {nextFactoryName.split("&")[0].trim()}</span>
-                    <ArrowRight className="h-3 w-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTrackId(null)}
-                    aria-label="Unpin Guided Track"
-                    title="Unpin Guided Track"
-                    className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              );
-            })()}
+        {/* Recent Visits Strip */}
+        {recentVisits.length > 0 && (
+          <div className="mb-3 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 py-1.5">
+            <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <Clock className="h-3.5 w-3.5 text-sky-400" />
+              <span>Recent:</span>
+            </span>
+            {recentVisits.map((v) => (
+              <button
+                key={v.factoryId}
+                onClick={() => onLaunchFactory(v.factoryId, false, v.tab)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 text-left text-xs transition hover:border-sky-500/50 hover:bg-slate-900"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: v.accentColor }} />
+                <span className="font-semibold text-white">{v.factoryName}</span>
+                {v.tabLabel && <span className="text-[11px] text-slate-400">· {v.tabLabel}</span>}
+              </button>
+            ))}
           </div>
         )}
+
+        {/* Dedicated Slim Pinned Guided Track Ribbon */}
+        {activeTrack && (() => {
+          const exploredCount = activeTrack.stops.filter((s) =>
+            isTrackStopExplored(activeTrack.id, s.factoryId, discoveries, completedStopKeys)
+          ).length;
+          const nextStop =
+            activeTrack.stops.find(
+              (s) => !isTrackStopExplored(activeTrack.id, s.factoryId, discoveries, completedStopKeys)
+            ) || activeTrack.stops[0];
+          const nextFactoryName = factories.find((f) => f.id === nextStop.factoryId)?.name || nextStop.factoryId;
+          const pct = activeTrack.stops.length > 0 ? Math.round((exploredCount / activeTrack.stops.length) * 100) : 0;
+
+          return (
+            <div
+              data-hub-active-track={activeTrack.id}
+              className="mb-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs"
+              style={{
+                borderColor: `${activeTrack.accent}48`,
+                backgroundColor: `${activeTrack.accent}12`,
+              }}
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <Route className="h-3.5 w-3.5 shrink-0" style={{ color: activeTrack.accent }} />
+                <span
+                  className="hidden md:inline shrink-0 text-[10px] font-bold uppercase tracking-wider"
+                  style={{ color: activeTrack.accent }}
+                >
+                  Active Track
+                </span>
+                <span className="truncate font-bold text-white">{activeTrack.title}</span>
+                <div className="hidden sm:flex shrink-0 items-center gap-1.5">
+                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-800/90">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{ width: `${pct}%`, backgroundColor: activeTrack.accent }}
+                    />
+                  </div>
+                  <span className="rounded-full border border-slate-700/80 bg-slate-950/90 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    {exploredCount}/{activeTrack.stops.length}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={openCurriculumMap}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-950/80 px-2 py-0.5 text-[11px] font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white whitespace-nowrap"
+                >
+                  <GitFork className="h-3 w-3" />
+                  <span className="hidden sm:inline">View Track</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onLaunchFactory(nextStop.factoryId, false, nextStop.tab)}
+                  className="inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-bold text-slate-950 transition hover:brightness-110 whitespace-nowrap"
+                  style={{ backgroundColor: activeTrack.accent }}
+                >
+                  <span>Next: {nextFactoryName.split("&")[0].trim()}</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTrackId(null)}
+                  aria-label="Unpin Guided Track"
+                  title="Unpin Guided Track"
+                  className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          );
+        })()}
 
         {statusMsg && (
           <div className="mb-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-200">
