@@ -1,0 +1,228 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { ScoopIssue, ScoopStory } from "../src/core/types";
+import { computeScoopPreflight } from "../src/factories/scoop/preflight";
+import { applyMarkdownFormat, RichArticleBody } from "../src/factories/scoop/utils/richText";
+
+function makeStory(overrides: Partial<ScoopStory> = {}): ScoopStory {
+  return {
+    id: 1,
+    issue_id: 1,
+    source_kind: "external",
+    inkwell_submission_id: null,
+    slot: "feature",
+    position: 0,
+    kicker: "SCIENCE",
+    headline: "Community Microgrids Scale Up",
+    subhead: "Neighborhood solar batteries cut summer outages.",
+    byline: "Elena Brooks",
+    dateline: "OAKRIDGE",
+    pull_quote: "Shared storage kept every clinic online during August peak load.",
+    body: "Paragraph one with solid reporting.\n\nParagraph two with details.",
+    image_url: "/api/factories/scoop/media/sample.jpg",
+    image_layout: "banner",
+    image_caption: "Microgrid control room",
+    image_credit: "Press Pool",
+    image_fit: "cover",
+    image_position: "center",
+    image_height: 0,
+    col_span: 1,
+    box_height: 0,
+    page_break_before: false,
+    word_count: 150,
+    ...overrides,
+  };
+}
+
+function makeIssue(overrides: Partial<ScoopIssue> = {}): ScoopIssue {
+  return {
+    id: 1,
+    masthead: "The CogWorks Dispatch",
+    tagline: "Student Voices & Local Reporting",
+    issue_label: "Vol. 1",
+    publish_date: "Dec 14, 2026",
+    format_style: "newspaper",
+    paper_theme: "newsprint",
+    accent_color: "#b91c1c",
+    font_scale: "standard",
+    editors_letter: "Welcome to our winter edition.",
+    logo_url: "",
+    colophon: "Typeset with Scoop",
+    sidebar_widgets: [],
+    media_assets: [],
+    is_builtin: false,
+    story_count: 1,
+    total_words: 450,
+    stories: [makeStory({ slot: "lead" })],
+    ...overrides,
+  };
+}
+
+describe("computeScoopPreflight", () => {
+  it("returns 1 page and zero warnings when issue is null", () => {
+    const res = computeScoopPreflight(null);
+    assert.equal(res.estPages, 1);
+    assert.deepEqual(res.warnings, []);
+  });
+
+  it("flags an empty edition", () => {
+    const res = computeScoopPreflight(makeIssue({ stories: [], total_words: 0 }));
+    assert.ok(res.warnings.some((w) => w.id === "empty"));
+  });
+
+  it("ignores photo boxes and section dividers, even when section divider is first", () => {
+    const issue = makeIssue({
+      stories: [
+        makeStory({
+          id: 10,
+          slot: "section",
+          position: 0,
+          headline: "SCIENCE DESK",
+          byline: "",
+          pull_quote: "",
+          image_url: "",
+          word_count: 0,
+        }),
+        makeStory({
+          id: 11,
+          slot: "photo",
+          position: 1,
+          headline: "Campus Photo",
+          byline: "",
+          pull_quote: "",
+          image_url: "/api/factories/scoop/media/photo.jpg",
+          word_count: 0,
+        }),
+        makeStory({
+          id: 12,
+          slot: "lead",
+          position: 2,
+          byline: "Maya Patel",
+          pull_quote: "Key quote from reporting.",
+          image_url: "/api/factories/scoop/media/lead.jpg",
+        }),
+      ],
+    });
+    const res = computeScoopPreflight(issue);
+    assert.equal(res.warnings.length, 0);
+  });
+
+  it("flags missing lead art, placeholder bylines, missing pull quote, and blank editor letter", () => {
+    const issue = makeIssue({
+      editors_letter: "   ",
+      stories: [
+        makeStory({ id: 20, slot: "lead", byline: "Staff Writer", pull_quote: "", image_url: "" }),
+        makeStory({ id: 21, slot: "feature", byline: "N/A", pull_quote: "Good quote", image_url: "" }),
+        makeStory({ id: 22, slot: "brief", byline: "", pull_quote: "Another quote", image_url: "" }),
+      ],
+    });
+    const res = computeScoopPreflight(issue);
+    const ids = new Set(res.warnings.map((w) => w.id));
+    assert.ok(ids.has("lead-art"));
+    assert.ok(ids.has("byline-20"));
+    assert.ok(ids.has("byline-21"));
+    assert.ok(ids.has("byline-22"));
+    assert.ok(ids.has("pq-20"));
+    assert.ok(ids.has("letter"));
+
+    const leadArtWarn = res.warnings.find((w) => w.id === "lead-art");
+    assert.deepEqual(leadArtWarn?.action, { type: "select_story", storyId: 20 });
+    const letterWarn = res.warnings.find((w) => w.id === "letter");
+    assert.deepEqual(letterWarn?.action, { type: "open_masthead" });
+  });
+
+  it("scales estimated pages by font_scale", () => {
+    const base = makeIssue({ total_words: 1500, editors_letter: "" });
+    const compact = computeScoopPreflight({ ...base, font_scale: "compact" }).estPages;
+    const standard = computeScoopPreflight({ ...base, font_scale: "standard" }).estPages;
+    const large = computeScoopPreflight({ ...base, font_scale: "large" }).estPages;
+    assert.ok(compact <= standard && standard <= large);
+    assert.ok(compact < large);
+  });
+});
+
+describe("applyMarkdownFormat", () => {
+  it("wraps selected text with bold and italic markers", () => {
+    const ta = { selectionStart: 6, selectionEnd: 11 } as HTMLTextAreaElement;
+    const bold = applyMarkdownFormat(ta, "Hello world today", "bold");
+    assert.equal(bold.nextValue, "Hello **world** today");
+    assert.equal(bold.selStart, 8);
+    assert.equal(bold.selEnd, 13);
+
+    const italic = applyMarkdownFormat(ta, "Hello world today", "italic");
+    assert.equal(italic.nextValue, "Hello *world* today");
+    assert.equal(italic.selStart, 7);
+    assert.equal(italic.selEnd, 12);
+  });
+
+  it("inserts default placeholders and paragraph breaks for block formats when textarea is null", () => {
+    const heading = applyMarkdownFormat(null, "Intro", "heading");
+    assert.equal(heading.nextValue, "Intro\n\n## Section Subheading");
+
+    const bullets = applyMarkdownFormat(null, "Intro", "bullets");
+    assert.equal(bullets.nextValue, "Intro\n\n- First key point\n- Second key point");
+
+    const quote = applyMarkdownFormat(null, "Intro", "quote");
+    assert.equal(quote.nextValue, "Intro\n\n> Notable quote or callout line");
+
+    const rule = applyMarkdownFormat(null, "Intro", "rule");
+    assert.equal(rule.nextValue, "Intro\n\n---\n\n");
+  });
+
+  it("formats selected multi-line text into bullet points and blockquotes cleanly", () => {
+    const text = "alpha\nbeta";
+    const ta = { selectionStart: 0, selectionEnd: text.length } as HTMLTextAreaElement;
+    assert.equal(applyMarkdownFormat(ta, text, "bullets").nextValue, "- alpha\n- beta");
+    assert.equal(applyMarkdownFormat(ta, text, "quote").nextValue, "> alpha\n> beta");
+  });
+});
+
+describe("RichArticleBody", () => {
+  const palette = {
+    bg: "#f4efe4",
+    card: "#ebe4d5",
+    ink: "#1c1917",
+    muted: "#57534e",
+    border: "#c5bba4",
+  };
+
+  it("renders headings, lists, blockquotes, rules, inline emphasis, dropCap & dateline on first paragraph only", () => {
+    const body = [
+      "## Section Lead",
+      "---",
+      "Opening sentence with **bold** and *italic*.",
+      "Closing paragraph without dateline.",
+      "- Item **one**\n- Item two",
+      "> Shared quote\n> Second line",
+    ].join("\n\n");
+
+    const html = renderToStaticMarkup(
+      <RichArticleBody body={body} dateline="COGWORKS" accent="#b91c1c" palette={palette} dropCap />
+    );
+
+    assert.ok(html.includes("<h3"));
+    assert.ok(html.includes("Section Lead</h3>"));
+    assert.ok(html.includes("<hr"));
+    assert.ok(html.includes("<strong>bold</strong>"));
+    assert.ok(html.includes("<em>italic</em>"));
+    assert.ok(html.includes("<ul"));
+    assert.ok(html.includes("<li>Item <strong>one</strong></li>"));
+    assert.ok(html.includes("<blockquote"));
+    assert.ok(html.includes("COGWORKS — "));
+    assert.equal(html.match(/COGWORKS — /g)?.length, 1);
+    assert.equal(html.match(/first-letter:float-left/g)?.length, 1);
+  });
+
+  it("escapes raw HTML/script payloads rather than emitting executable tags", () => {
+    const html = renderToStaticMarkup(
+      <RichArticleBody
+        body={"Unsafe **<script>alert(1)</script>** probe"}
+        accent="#b91c1c"
+        palette={palette}
+      />
+    );
+    assert.ok(!html.includes("<script>"));
+    assert.ok(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
+  });
+});

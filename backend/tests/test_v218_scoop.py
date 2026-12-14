@@ -915,3 +915,326 @@ def test_scoop_phase2_rich_text_logo_colophon_sections_and_media_tray(monkeypatc
 
         assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
         assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200
+
+
+def test_scoop_media_tray_refcount_delete_story_and_transfer_edge_cases(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_refcount"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_bytes = _make_png_bytes((220, 120, 40))
+
+    with TestClient(app) as client:
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Refcount Gazettes", "issue_label": "Vol. 9"},
+        ).json()
+        issue_id = issue["id"]
+
+        st1 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "lead", "headline": "First Dispatch", "body": "Lead prose."},
+        ).json()["stories"][-1]
+        st2 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "feature", "headline": "Second Dispatch", "body": "Feature prose."},
+        ).json()["stories"][-1]
+        st3 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "column", "headline": "Third Dispatch", "body": "Column prose."},
+        ).json()["stories"][-1]
+
+        # 1. Upload PNG to st1 -> asset tracked with in_use=True
+        up = client.post(
+            f"/api/factories/scoop/stories/{st1['id']}/image?caption=Ref+Photo",
+            files={"file": ("ref.png", png_bytes, "image/png")},
+        )
+        assert up.status_code == 200
+        asset_url = up.json()["image_url"]
+        assert client.get(asset_url).status_code == 200
+
+        iss1 = client.get(f"/api/factories/scoop/issues/{issue_id}").json()
+        asset = next(a for a in iss1["media_assets"] if a["url"] == asset_url)
+        assert asset["in_use"] is True
+
+        # 2. Delete st1 -> asset remains in Media Tray with in_use=False & file preserved
+        assert client.delete(f"/api/factories/scoop/stories/{st1['id']}").status_code == 200
+        iss2 = client.get(f"/api/factories/scoop/issues/{issue_id}").json()
+        asset2 = next(a for a in iss2["media_assets"] if a["id"] == asset["id"])
+        assert asset2["in_use"] is False
+        assert client.get(asset_url).status_code == 200
+
+        # 3. Apply tray asset to st2 -> in_use flips back to True
+        applied = client.post(
+            f"/api/factories/scoop/stories/{st2['id']}/apply-media",
+            json={"asset_id": asset["id"]},
+        )
+        assert applied.status_code == 200
+        assert any(a["id"] == asset["id"] and a["in_use"] is True for a in applied.json()["media_assets"])
+
+        # 4. Delete asset from Media Tray while st2 still uses it -> image file remains live
+        del_tray = client.delete(f"/api/factories/scoop/issues/{issue_id}/media/{asset['id']}")
+        assert del_tray.status_code == 200
+        assert not any(a["id"] == asset["id"] for a in del_tray.json()["media_assets"])
+        assert client.get(asset_url).status_code == 200
+
+        # 5. Transfer (move) photo from st2 to st3 -> st2 cleared, st3 holds it
+        moved = client.post(
+            f"/api/factories/scoop/stories/{st2['id']}/transfer-image",
+            json={"target_story_id": st3["id"], "mode": "move"},
+        )
+        assert moved.status_code == 200
+        stories_map = {s["id"]: s for s in moved.json()["stories"]}
+        assert stories_map[st2["id"]]["image_url"] == ""
+        assert stories_map[st3["id"]]["image_url"] == asset_url
+        assert client.get(asset_url).status_code == 200
+
+        # 6. Delete st3 -> zero references left, file removed from disk (404)
+        assert client.delete(f"/api/factories/scoop/stories/{st3['id']}").status_code == 200
+        assert client.get(asset_url).status_code == 404
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+
+
+def test_scoop_all_formats_with_mixed_photo_section_and_logo_generation(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_layouts"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_crest_gen = _make_png_bytes((20, 40, 120))
+    png_crest_up = _make_png_bytes((160, 60, 30))
+    png_story = _make_png_bytes((40, 140, 80))
+    png_box = _make_png_bytes((120, 40, 140))
+
+    with TestClient(app) as client:
+        with database.SessionLocal() as db:
+            row = db.get(AppSetting, "gemini_api_key")
+            if row:
+                row.value = "AIzaTestKeyForScoopOnly1234567"
+            else:
+                db.add(AppSetting(key="gemini_api_key", value="AIzaTestKeyForScoopOnly1234567"))
+            db.commit()
+
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Spectrum Press", "issue_label": "Vol. 10"},
+        ).json()
+        issue_id = issue["id"]
+
+        # Section divider at position 0
+        sec = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "section",
+                "kicker": "SECTION",
+                "headline": "FRONT SECTION",
+                "subhead": "Science & Campus Reporting",
+                "byline": "",
+                "body": "",
+            },
+        )
+        assert sec.status_code == 200
+
+        # Lead story with rich markdown + image
+        rich_body = (
+            "## Heading\n\n"
+            "Paragraph with **bold** and *italic* words.\n\n"
+            "- bullet one\n\n"
+            "> quote callout\n\n"
+            "---"
+        )
+        lead_res = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "lead",
+                "headline": "Quantum Lab Opens",
+                "byline": "Maya Patel",
+                "pull_quote": "Precision measurement invites clearer questions.",
+                "body": rich_body,
+            },
+        ).json()
+        lead_id = lead_res["stories"][-1]["id"]
+        assert (
+            client.post(
+                f"/api/factories/scoop/stories/{lead_id}/image?caption=Lab+Optics",
+                files={"file": ("lead.png", png_story, "image/png")},
+            ).status_code
+            == 200
+        )
+
+        # Standalone Photo Box (col_span=2)
+        pbox = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/insert-photo",
+            data={"kicker": "PHOTO", "caption": "Wide Horizon", "credit": "Photo Desk", "col_span": "2"},
+            files={"file": ("box.png", png_box, "image/png")},
+        )
+        assert pbox.status_code == 200
+
+        # Brief with page_break_before=True
+        brief = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "brief", "headline": "Campus Brief", "byline": "Sam Lee", "body": "Short update."},
+        ).json()["stories"][-1]
+        assert (
+            client.patch(
+                f"/api/factories/scoop/stories/{brief['id']}",
+                json={"page_break_before": True},
+            ).status_code
+            == 200
+        )
+
+        # AI generate-logo then replace with manual upload -> old generated logo removed
+        b64_gen = base64.b64encode(png_crest_gen).decode("ascii")
+        with patch(
+            "app.factories.scoop.service.requests.post",
+            return_value=_FakeResp(200, {"output_image": {"data": b64_gen}}),
+        ):
+            gen_logo = client.post(
+                f"/api/factories/scoop/issues/{issue_id}/generate-logo",
+                json={"custom_prompt": "Minimalist owl seal"},
+            )
+        assert gen_logo.status_code == 200
+        gen_logo_url = gen_logo.json()["logo_url"]
+        assert gen_logo_url.endswith(".png")
+        assert client.get(gen_logo_url).status_code == 200
+
+        up_logo = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/logo",
+            files={"file": ("crest2.png", png_crest_up, "image/png")},
+        )
+        assert up_logo.status_code == 200
+        up_logo_url = up_logo.json()["logo_url"]
+        assert up_logo_url != gen_logo_url
+        assert client.get(up_logo_url).status_code == 200
+        assert client.get(gen_logo_url).status_code == 404
+
+        for fmt in ("newspaper", "magazine", "newsletter"):
+            assert (
+                client.patch(
+                    f"/api/factories/scoop/issues/{issue_id}",
+                    json={"format_style": fmt},
+                ).status_code
+                == 200
+            )
+            html_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
+            assert "data:image/png;base64," in html_out
+            assert "FRONT SECTION" in html_out
+            assert "section-divider" in html_out
+            assert "page-break-before" in html_out
+            assert "<strong>bold</strong>" in html_out
+            assert "<em>italic</em>" in html_out
+
+            booklet_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/booklet").text
+            assert "FRONT SECTION" in booklet_out
+            assert "·" in booklet_out
+            assert "\\u00b7" not in booklet_out
+            assert "data:image/png;base64," in booklet_out
+
+            email_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/email-html").json()["html"]
+            assert "FRONT SECTION" in email_out
+            assert "<strong>bold</strong>" in email_out
+
+            md_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/markdown").json()["markdown"]
+            assert "## [SECTION] FRONT SECTION" in md_out
+            assert "**PHOTO**: Wide Horizon" in md_out
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+
+
+def test_scoop_modular_refactor_imports_and_validation_guardrails(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_guardrails"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+
+    from app.factories.scoop import ai_desk, constants, exporters, media, schemas, service
+
+    # Facade compatibility & submodule exports
+    assert service.IMAGE_MODEL == constants.IMAGE_MODEL
+    assert service.render_issue_html is exporters.render_issue_html
+    assert service.generate_story_illustration is ai_desk.generate_story_illustration
+    assert service.transfer_story_image is media.transfer_story_image
+    assert schemas.IssueCreateRequest is not None
+
+    # Byline & header cleanup unit edge cases
+    assert service.normalize_byline("") == "Staff Writer"
+    assert service.normalize_byline("N/A") == "Staff Writer"
+    assert service.normalize_byline("n/a") == "Staff Writer"
+    assert service.normalize_byline("Anonymous") == "Staff Writer"
+    assert service.normalize_byline("  Elena   Brooks  ") == "Elena Brooks"
+
+    raw_essay = (
+        "Name: Jordan Vega\n"
+        "Period 4\n"
+        "10/14/2026\n\n"
+        "Solar microgrids help neighborhoods keep critical clinics powered through heatwaves."
+    )
+    cleaned = service.clean_classroom_header(raw_essay, student_name="Jordan Vega")
+    assert cleaned.startswith("Solar microgrids")
+
+    # Protects short essays against over-stripping (>40% safety threshold)
+    tiny_essay = "Name: Sam\nShort body."
+    assert service.clean_classroom_header(tiny_essay, student_name="Sam") == tiny_essay
+
+    with TestClient(app) as client:
+        iss1 = client.post("/api/factories/scoop/issues", json={"masthead": "Issue Alpha"}).json()
+        iss2 = client.post("/api/factories/scoop/issues", json={"masthead": "Issue Beta"}).json()
+
+        st1 = client.post(
+            f"/api/factories/scoop/issues/{iss1['id']}/stories",
+            json={"slot": "feature", "headline": "Alpha One", "body": "Body"},
+        ).json()["stories"][-1]
+        st2 = client.post(
+            f"/api/factories/scoop/issues/{iss2['id']}/stories",
+            json={"slot": "feature", "headline": "Beta One", "body": "Body"},
+        ).json()["stories"][-1]
+
+        assert (
+            client.post(
+                f"/api/factories/scoop/stories/{st1['id']}/image",
+                files={"file": ("one.png", _make_png_bytes((50, 80, 110)), "image/png")},
+            ).status_code
+            == 200
+        )
+
+        # Tray asset uploaded to iss1
+        tray_res = client.post(
+            f"/api/factories/scoop/issues/{iss1['id']}/media",
+            files=[("files", ("tray.png", _make_png_bytes((90, 90, 90)), "image/png"))],
+        ).json()
+        iss1_asset_id = tray_res["media_assets"][-1]["id"]
+
+        # Guardrail HTTP assertions
+        assert client.get("/api/factories/scoop/issues/999999").status_code == 404
+        assert client.get("/api/factories/scoop/media/nonexistent_999.png").status_code == 404
+        assert (
+            client.post(
+                f"/api/factories/scoop/stories/{st1['id']}/transfer-image",
+                json={"target_story_id": st1["id"], "mode": "move"},
+            ).status_code
+            == 400
+        )
+        assert (
+            client.post(
+                f"/api/factories/scoop/stories/{st1['id']}/transfer-image",
+                json={"target_story_id": st2["id"], "mode": "move"},
+            ).status_code
+            == 400
+        )
+        assert (
+            client.patch(
+                f"/api/factories/scoop/stories/{st1['id']}",
+                json={"image_fit": "stretch"},
+            ).status_code
+            == 400
+        )
+        assert (
+            client.patch(
+                f"/api/factories/scoop/stories/{st1['id']}",
+                json={"image_position": "diagonal"},
+            ).status_code
+            == 400
+        )
+        assert (
+            client.delete(
+                f"/api/factories/scoop/issues/{iss2['id']}/media/{iss1_asset_id}"
+            ).status_code
+            == 404
+        )
+
+        assert client.delete(f"/api/factories/scoop/issues/{iss1['id']}").status_code == 200
+        assert client.delete(f"/api/factories/scoop/issues/{iss2['id']}").status_code == 200
