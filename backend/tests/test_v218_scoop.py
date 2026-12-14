@@ -685,3 +685,78 @@ def test_scoop_insert_photo_box_and_transfer_detach_images(monkeypatch, tmp_path
         assert client.get(det_box["image_url"]).status_code == 200
 
         assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+
+
+def test_scoop_photo_framing_fit_position_height_and_exports(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_framing"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_bytes = _make_png_bytes((40, 120, 200))
+
+    with TestClient(app) as client:
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Framing Press", "issue_label": "Vol. 7"},
+        ).json()
+        issue_id = issue["id"]
+
+        client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "lead", "headline": "Portrait Framing Test", "byline": "Elena Brooks", "body": "Lead opening body."},
+        )
+        with_two = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "feature", "headline": "Second Story", "byline": "Samira Patel", "body": "Feature body."},
+        ).json()
+        st1_id = with_two["stories"][0]["id"]
+        st2_id = with_two["stories"][1]["id"]
+
+        client.post(
+            f"/api/factories/scoop/stories/{st1_id}/image?caption=Framed+Portrait",
+            files={"file": ("portrait.png", png_bytes, "image/png")},
+        )
+
+        # Invalid image_fit or image_position rejected cleanly
+        assert client.patch(f"/api/factories/scoop/stories/{st1_id}", json={"image_fit": "stretch"}).status_code == 400
+        assert client.patch(f"/api/factories/scoop/stories/{st1_id}", json={"image_position": "diagonal"}).status_code == 400
+
+        # Valid framing values persist
+        patched = client.patch(
+            f"/api/factories/scoop/stories/{st1_id}",
+            json={"image_fit": "contain", "image_position": "top", "image_height": 320},
+        )
+        assert patched.status_code == 200
+        p = patched.json()
+        assert p["image_fit"] == "contain"
+        assert p["image_position"] == "top"
+        assert p["image_height"] == 320
+
+        # HTML & Booklet exports carry object-fit, object-position, and height
+        html_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
+        assert "object-fit: contain" in html_out
+        assert "object-position: 50% 0%" in html_out
+        assert "height: 320px" in html_out
+
+        booklet_out = client.get(f"/api/factories/scoop/issues/{issue_id}/export/booklet").text
+        assert '"image_fit": "contain"' in booklet_out
+        assert '"image_position": "top"' in booklet_out
+
+        # Duplication & Copy preserve framing metadata
+        dup = client.post(f"/api/factories/scoop/issues/{issue_id}/duplicate")
+        assert dup.status_code == 200
+        dup_id = dup.json()["id"]
+        assert dup.json()["stories"][0]["image_fit"] == "contain"
+        assert dup.json()["stories"][0]["image_position"] == "top"
+        assert dup.json()["stories"][0]["image_height"] == 320
+
+        copied = client.post(
+            f"/api/factories/scoop/stories/{st1_id}/transfer-image",
+            json={"target_story_id": st2_id, "mode": "copy"},
+        )
+        assert copied.status_code == 200
+        st2_copied = next(s for s in copied.json()["stories"] if s["id"] == st2_id)
+        assert st2_copied["image_fit"] == "contain"
+        assert st2_copied["image_position"] == "top"
+        assert st2_copied["image_height"] == 320
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+        assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200

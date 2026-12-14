@@ -95,6 +95,7 @@ export function ScoopFactoryApp({
   const [focusPreview, setFocusPreview] = useState(false);
   const [sheetMode, setSheetMode] = useState(false);
   const [inkSaverPreview, setInkSaverPreview] = useState(false);
+  const [deskTab, setDeskTab] = useState<"stories" | "add" | "masthead">("stories");
 
   // New Issue inline modal
   const [newIssueOpen, setNewIssueOpen] = useState(false);
@@ -192,6 +193,17 @@ export function ScoopFactoryApp({
   const imgInputRef = useRef<HTMLInputElement | null>(null);
   const insertPhotoInputRef = useRef<HTMLInputElement | null>(null);
   const txtInputRef = useRef<HTMLInputElement | null>(null);
+  const storyDraftRef = useRef<ScoopStory | null>(null);
+  const prevSyncedStoryIdRef = useRef<number | null>(null);
+  const prevSyncedStoryUpdatedRef = useRef<string | null>(null);
+  const lastSelfSavedStoryIdRef = useRef<number | null>(null);
+  const mastheadDraftRef = useRef(mastheadDraft);
+  const prevSyncedIssueIdRef = useRef<number | null>(null);
+  const lastSelfSavedIssueIdRef = useRef<number | null>(null);
+  const [lastSavedMode, setLastSavedMode] = useState<"manual" | "auto">("manual");
+
+  storyDraftRef.current = storyDraft;
+  mastheadDraftRef.current = mastheadDraft;
 
   const activeIssue = useMemo(
     () => issues.find((i) => i.id === selectedIssueId) || issues[0] || null,
@@ -246,9 +258,33 @@ export function ScoopFactoryApp({
   }, [activeTab, inkModalOpen, loadInkwellCandidates]);
 
   useEffect(() => {
-    setStoryDraft(activeStory ? { ...activeStory } : null);
-    setArtPrompt("");
-    if (activeIssue?.stories && activeStory) {
+    if (!activeStory) {
+      prevSyncedStoryIdRef.current = null;
+      prevSyncedStoryUpdatedRef.current = null;
+      setStoryDraft(null);
+      setArtPrompt("");
+      setPhotoTargetStoryId("");
+      setPhotoSourceStoryId("");
+      return;
+    }
+
+    const storyChanged = prevSyncedStoryIdRef.current !== activeStory.id;
+    const isSelfSave = lastSelfSavedStoryIdRef.current === activeStory.id;
+    if (storyChanged) {
+      prevSyncedStoryIdRef.current = activeStory.id;
+      prevSyncedStoryUpdatedRef.current = activeStory.updated_at || null;
+      lastSelfSavedStoryIdRef.current = null;
+      setStoryDraft({ ...activeStory });
+      setArtPrompt("");
+    } else if (isSelfSave) {
+      lastSelfSavedStoryIdRef.current = null;
+      prevSyncedStoryUpdatedRef.current = activeStory.updated_at || null;
+    } else if (prevSyncedStoryUpdatedRef.current !== (activeStory.updated_at || null)) {
+      prevSyncedStoryUpdatedRef.current = activeStory.updated_at || null;
+      setStoryDraft({ ...activeStory });
+    }
+
+    if (activeIssue?.stories) {
       const others = activeIssue.stories.filter((s) => s.id !== activeStory.id);
       setPhotoTargetStoryId((prev) =>
         prev && others.some((s) => s.id === Number(prev)) ? prev : others[0]?.id ?? ""
@@ -261,19 +297,37 @@ export function ScoopFactoryApp({
       setPhotoTargetStoryId("");
       setPhotoSourceStoryId("");
     }
-  }, [activeStory?.id, activeStory?.updated_at, activeStory?.image_url, activeIssue?.stories]);
+  }, [activeStory, activeIssue?.stories]);
 
   useEffect(() => {
     if (!activeIssue) return;
-    setMastheadDraft({
-      masthead: activeIssue.masthead,
-      tagline: activeIssue.tagline,
-      issue_label: activeIssue.issue_label,
-      publish_date: activeIssue.publish_date,
-      editors_letter: activeIssue.editors_letter,
-    });
-    setWidgetsDraft(activeIssue.sidebar_widgets || []);
-    setConfirmDeleteIssue(false);
+    const issueChanged = prevSyncedIssueIdRef.current !== activeIssue.id;
+    const isSelfSave = lastSelfSavedIssueIdRef.current === activeIssue.id;
+    if (issueChanged) {
+      prevSyncedIssueIdRef.current = activeIssue.id;
+      lastSelfSavedIssueIdRef.current = null;
+      setMastheadDraft({
+        masthead: activeIssue.masthead,
+        tagline: activeIssue.tagline,
+        issue_label: activeIssue.issue_label,
+        publish_date: activeIssue.publish_date,
+        editors_letter: activeIssue.editors_letter,
+      });
+      setWidgetsDraft(activeIssue.sidebar_widgets || []);
+      setConfirmDeleteIssue(false);
+    } else if (isSelfSave) {
+      lastSelfSavedIssueIdRef.current = null;
+      setWidgetsDraft(activeIssue.sidebar_widgets || []);
+    } else {
+      setMastheadDraft({
+        masthead: activeIssue.masthead,
+        tagline: activeIssue.tagline,
+        issue_label: activeIssue.issue_label,
+        publish_date: activeIssue.publish_date,
+        editors_letter: activeIssue.editors_letter,
+      });
+      setWidgetsDraft(activeIssue.sidebar_widgets || []);
+    }
   }, [activeIssue?.id, activeIssue?.updated_at]);
 
   const storyDirty = useMemo(() => {
@@ -290,6 +344,9 @@ export function ScoopFactoryApp({
       (storyDraft.image_layout || "banner") !== (activeStory.image_layout || "banner") ||
       storyDraft.image_caption !== activeStory.image_caption ||
       (storyDraft.image_credit || "") !== (activeStory.image_credit || "") ||
+      (storyDraft.image_fit || "cover") !== (activeStory.image_fit || "cover") ||
+      (storyDraft.image_position || "center") !== (activeStory.image_position || "center") ||
+      (storyDraft.image_height || 0) !== (activeStory.image_height || 0) ||
       Boolean(storyDraft.page_break_before) !== Boolean(activeStory.page_break_before)
     );
   }, [storyDraft, activeStory]);
@@ -413,16 +470,22 @@ export function ScoopFactoryApp({
     }
   };
 
-  const handleSaveMasthead = async () => {
-    if (!activeIssue || !mastheadDirty) return;
+  const handleSaveMasthead = useCallback(async (silent = false) => {
+    if (!activeIssue) return;
     setSavingMasthead(true);
+    setErrorMsg("");
     try {
-      await handleIssuePatch(mastheadDraft);
-      setStatusMsg("Saved masthead & Editor's Letter.");
+      lastSelfSavedIssueIdRef.current = activeIssue.id;
+      const updated = await cogworksApi.updateScoopIssue(activeIssue.id, mastheadDraftRef.current);
+      replaceIssueInList(updated);
+      if (!silent) setStatusMsg("Saved masthead & Editor's Letter.");
+    } catch (err) {
+      lastSelfSavedIssueIdRef.current = null;
+      setErrorMsg((err as Error).message);
     } finally {
       setSavingMasthead(false);
     }
-  };
+  }, [activeIssue?.id]);
 
   const handleDuplicateIssue = async () => {
     if (!activeIssue) return;
@@ -557,6 +620,7 @@ export function ScoopFactoryApp({
       const added = updated.stories[updated.stories.length - 1];
       if (added) setSelectedStoryId(added.id);
       setExtOpen(false);
+      setDeskTab("stories");
       setExtHeadline("");
       setExtSubhead("");
       setExtPullQuote("");
@@ -606,6 +670,7 @@ export function ScoopFactoryApp({
       replaceIssueInList(updated);
       const added = updated.stories[updated.stories.length - 1];
       if (added) setSelectedStoryId(added.id);
+      setDeskTab("stories");
       setStatusMsg(`Imported "${file.name}" into edition.`);
     } catch (err) {
       setErrorMsg((err as Error).message);
@@ -615,40 +680,69 @@ export function ScoopFactoryApp({
     }
   };
 
-  const handleSaveStory = useCallback(async () => {
-    if (!storyDraft) return;
+  const handleSaveStory = useCallback(async (silent = false) => {
+    const draft = storyDraftRef.current;
+    if (!draft) return;
     setSavingStory(true);
     setErrorMsg("");
     try {
-      const updated = await cogworksApi.updateScoopStory(storyDraft.id, {
-        slot: storyDraft.slot,
-        kicker: storyDraft.kicker,
-        headline: storyDraft.headline,
-        subhead: storyDraft.subhead,
-        byline: storyDraft.byline,
-        dateline: storyDraft.dateline,
-        pull_quote: storyDraft.pull_quote,
-        body: storyDraft.body,
-        image_layout: storyDraft.image_layout || "banner",
-        image_caption: storyDraft.image_caption,
-        image_credit: storyDraft.image_credit || "",
-        page_break_before: Boolean(storyDraft.page_break_before),
+      lastSelfSavedStoryIdRef.current = draft.id;
+      const updated = await cogworksApi.updateScoopStory(draft.id, {
+        slot: draft.slot,
+        kicker: draft.kicker,
+        headline: draft.headline,
+        subhead: draft.subhead,
+        byline: draft.byline,
+        dateline: draft.dateline,
+        pull_quote: draft.pull_quote,
+        body: draft.body,
+        image_layout: draft.image_layout || "banner",
+        image_caption: draft.image_caption,
+        image_credit: draft.image_credit || "",
+        image_fit: draft.image_fit || "cover",
+        image_position: draft.image_position || "center",
+        image_height: draft.image_height || 0,
+        page_break_before: Boolean(draft.page_break_before),
       });
       replaceStoryInIssue(updated);
-      setStatusMsg("Saved story edits.");
+      setLastSavedMode(silent ? "auto" : "manual");
+      if (!silent) setStatusMsg("Saved story edits.");
     } catch (err) {
+      lastSelfSavedStoryIdRef.current = null;
       setErrorMsg((err as Error).message);
     } finally {
       setSavingStory(false);
     }
-  }, [storyDraft]);
+  }, []);
+
+  const flushStoryDraft = useCallback(async () => {
+    if (storyDirty && storyDraftRef.current) {
+      await handleSaveStory(true);
+    }
+  }, [storyDirty, handleSaveStory]);
+
+  useEffect(() => {
+    if (IS_STANDALONE || !storyDirty || savingStory || !storyDraft) return;
+    const timer = window.setTimeout(() => {
+      void handleSaveStory(true);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [storyDirty, savingStory, storyDraft, handleSaveStory]);
+
+  useEffect(() => {
+    if (IS_STANDALONE || !mastheadDirty || savingMasthead || !activeIssue) return;
+    const timer = window.setTimeout(() => {
+      void handleSaveMasthead(true);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [mastheadDirty, savingMasthead, mastheadDraft, activeIssue, handleSaveMasthead]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && activeTab === "newsroom") {
         if (storyDirty && storyDraft) {
           e.preventDefault();
-          void handleSaveStory();
+          void handleSaveStory(false);
         }
       }
     };
@@ -779,6 +873,7 @@ export function ScoopFactoryApp({
     setUploadingImg(true);
     setErrorMsg("");
     try {
+      await flushStoryDraft();
       const updated = await cogworksApi.uploadScoopStoryImage(activeStory.id, file);
       replaceStoryInIssue(updated);
       setStatusMsg("Story artwork uploaded.");
@@ -796,6 +891,7 @@ export function ScoopFactoryApp({
     setErrorMsg("");
     setStatusMsg("");
     try {
+      await flushStoryDraft();
       const updated = await cogworksApi.generateScoopStoryArt(activeStory.id, {
         custom_prompt: artPrompt.trim(),
       });
@@ -812,6 +908,7 @@ export function ScoopFactoryApp({
   const handleRemoveImage = async () => {
     if (!activeStory) return;
     try {
+      await flushStoryDraft();
       const updated = await cogworksApi.deleteScoopStoryImage(activeStory.id);
       replaceStoryInIssue(updated);
     } catch (err) {
@@ -833,6 +930,7 @@ export function ScoopFactoryApp({
       });
       replaceIssueInList(res.issue);
       setSelectedStoryId(res.story.id);
+      setDeskTab("stories");
       setPhotoFile(null);
       setPhotoCaption("");
       setPhotoCredit("");
@@ -862,6 +960,7 @@ export function ScoopFactoryApp({
       });
       replaceIssueInList(res.issue);
       setSelectedStoryId(res.story.id);
+      setDeskTab("stories");
       setPhotoAiPrompt("");
       setPhotoCaption("");
       setPhotoCredit("");
@@ -883,9 +982,11 @@ export function ScoopFactoryApp({
     setTransferringPhoto(true);
     setErrorMsg("");
     try {
+      await flushStoryDraft();
       const updated = await cogworksApi.transferScoopStoryImage(srcId, targetId, mode);
       replaceIssueInList(updated);
       setSelectedStoryId(targetId);
+      setDeskTab("stories");
       setStatusMsg(
         mode === "copy"
           ? "Copied photo to selected story."
@@ -905,9 +1006,11 @@ export function ScoopFactoryApp({
     setTransferringPhoto(true);
     setErrorMsg("");
     try {
+      await flushStoryDraft();
       const res = await cogworksApi.detachScoopStoryImage(srcId, keepOriginal);
       replaceIssueInList(res.issue);
       setSelectedStoryId(res.story.id);
+      setDeskTab("stories");
       setPhotoPanelOpen(false);
       setStatusMsg(
         keepOriginal
@@ -923,12 +1026,14 @@ export function ScoopFactoryApp({
 
   const handleAiPolish = async (mode: "headline_pack" | "copy_edit") => {
     if (!activeStory) return;
+    await flushStoryDraft();
+    const cur = storyDraftRef.current || activeStory;
     const prevSnapshot = {
-      kicker: activeStory.kicker,
-      headline: activeStory.headline,
-      subhead: activeStory.subhead,
-      pull_quote: activeStory.pull_quote,
-      body: activeStory.body,
+      kicker: cur.kicker,
+      headline: cur.headline,
+      subhead: cur.subhead,
+      pull_quote: cur.pull_quote,
+      body: cur.body,
     };
     const label = mode === "headline_pack" ? "Headline Polish" : "Copy-Edit";
     setPolishingMode(mode);
@@ -1451,228 +1556,279 @@ export function ScoopFactoryApp({
                 {/* Left: Editorial Desk */}
                 {!focusPreview && (
                   <div className="space-y-4 lg:col-span-5">
-                    {/* Masthead & Editor's Letter */}
-                    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+                    {/* 3-Tab Editorial Desk Switcher */}
+                    <div
+                      data-scoop-desk-tabs="true"
+                      className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-800 bg-slate-900/90 p-1 text-[11px] font-bold"
+                    >
                       <button
                         type="button"
-                        onClick={() => setMastheadOpen((v) => !v)}
-                        className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-amber-300"
+                        data-scoop-desk-tab="stories"
+                        onClick={() => setDeskTab("stories")}
+                        className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                          deskTab === "stories"
+                            ? "bg-amber-400 text-slate-950 shadow-sm"
+                            : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                        }`}
                       >
-                        <span className="flex items-center gap-2">
-                          <span>Masthead &amp; Editor&apos;s Letter</span>
-                          {mastheadDirty && (
-                            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold normal-case text-amber-200">
-                              Unsaved
-                            </span>
-                          )}
-                        </span>
-                        <span className="text-[11px] text-slate-400">{mastheadOpen ? "Hide" : "Edit"}</span>
+                        <FileText className="h-3.5 w-3.5" />
+                        <span>Stories ({activeIssue.stories.length})</span>
                       </button>
-                      {mastheadOpen && (
-                        <div className="space-y-2.5 text-xs">
-                          <input
-                            type="text"
-                            value={mastheadDraft.masthead}
-                            onChange={(e) => setMastheadDraft({ ...mastheadDraft, masthead: e.target.value })}
-                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-                            placeholder="Masthead Title"
-                          />
-                          <div className="grid grid-cols-2 gap-2">
-                            <input
-                              type="text"
-                              value={mastheadDraft.issue_label}
-                              onChange={(e) => setMastheadDraft({ ...mastheadDraft, issue_label: e.target.value })}
-                              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-                              placeholder="Vol / Issue"
-                            />
-                            <input
-                              type="text"
-                              value={mastheadDraft.publish_date}
-                              onChange={(e) => setMastheadDraft({ ...mastheadDraft, publish_date: e.target.value })}
-                              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-                              placeholder="Publish Date"
-                            />
-                          </div>
-                          <input
-                            type="text"
-                            value={mastheadDraft.tagline}
-                            onChange={(e) => setMastheadDraft({ ...mastheadDraft, tagline: e.target.value })}
-                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-                            placeholder="Tagline"
-                          />
-                          <textarea
-                            rows={3}
-                            value={mastheadDraft.editors_letter}
-                            onChange={(e) => setMastheadDraft({ ...mastheadDraft, editors_letter: e.target.value })}
-                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
-                            placeholder="Optional From the Editor note..."
-                          />
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              disabled={!mastheadDirty || savingMasthead}
-                              onClick={handleSaveMasthead}
-                              className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+                      <button
+                        type="button"
+                        data-scoop-desk-tab="add"
+                        onClick={() => setDeskTab("add")}
+                        className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                          deskTab === "add"
+                            ? "bg-emerald-400 text-slate-950 shadow-sm"
+                            : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                        }`}
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add Content</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-scoop-desk-tab="masthead"
+                        onClick={() => setDeskTab("masthead")}
+                        className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                          deskTab === "masthead"
+                            ? "bg-cyan-400 text-slate-950 shadow-sm"
+                            : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                        }`}
+                      >
+                        <Newspaper className="h-3.5 w-3.5" />
+                        <span>Masthead</span>
+                        {mastheadDirty && (
+                          <span className="h-2 w-2 rounded-full bg-amber-400" title="Auto-saving..." />
+                        )}
+                      </button>
+                    </div>
+
+                    {deskTab === "masthead" && (
+                      <>
+                        {/* Masthead & Editor's Letter */}
+                        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+                          <div className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-amber-300">
+                            <span>Masthead &amp; Editor&apos;s Letter</span>
+                            <span
+                              data-scoop-masthead-save-state="true"
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold normal-case ${
+                                savingMasthead
+                                  ? "bg-amber-500/20 text-amber-200"
+                                  : mastheadDirty
+                                  ? "bg-amber-500/20 text-amber-200"
+                                  : "bg-emerald-500/15 text-emerald-300"
+                              }`}
                             >
-                              <Save className="h-3.5 w-3.5" />
-                              <span>{savingMasthead ? "Saving..." : "Save Masthead"}</span>
-                            </button>
-                            {!IS_STANDALONE && (
-                              <div className="flex flex-wrap items-center gap-2">
-                                <button
-                                  type="button"
-                                  disabled={draftingLetter}
-                                  onClick={handleDraftLetter}
-                                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
-                                >
-                                  {draftingLetter ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                                  <span>Draft Letter with AI</span>
-                                </button>
-                                {(letterUndoMap[activeIssue.id]?.length || 0) > 0 && (
+                              {savingMasthead ? "Saving..." : mastheadDirty ? "Auto-saving..." : "Saved"}
+                            </span>
+                          </div>
+                          <div className="space-y-2.5 text-xs">
+                            <input
+                              type="text"
+                              value={mastheadDraft.masthead}
+                              onChange={(e) => setMastheadDraft({ ...mastheadDraft, masthead: e.target.value })}
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              placeholder="Masthead Title"
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                value={mastheadDraft.issue_label}
+                                onChange={(e) => setMastheadDraft({ ...mastheadDraft, issue_label: e.target.value })}
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                                placeholder="Vol / Issue"
+                              />
+                              <input
+                                type="text"
+                                value={mastheadDraft.publish_date}
+                                onChange={(e) => setMastheadDraft({ ...mastheadDraft, publish_date: e.target.value })}
+                                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                                placeholder="Publish Date"
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              value={mastheadDraft.tagline}
+                              onChange={(e) => setMastheadDraft({ ...mastheadDraft, tagline: e.target.value })}
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              placeholder="Tagline"
+                            />
+                            <textarea
+                              rows={4}
+                              value={mastheadDraft.editors_letter}
+                              onChange={(e) => setMastheadDraft({ ...mastheadDraft, editors_letter: e.target.value })}
+                              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                              placeholder="Optional From the Editor note..."
+                            />
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <button
+                                type="button"
+                                disabled={!mastheadDirty || savingMasthead}
+                                onClick={() => handleSaveMasthead(false)}
+                                className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+                              >
+                                <Save className="h-3.5 w-3.5" />
+                                <span>{savingMasthead ? "Saving..." : "Save Masthead"}</span>
+                              </button>
+                              {!IS_STANDALONE && (
+                                <div className="flex flex-wrap items-center gap-2">
                                   <button
                                     type="button"
-                                    disabled={undoingLetter}
-                                    onClick={handleUndoEditorsLetter}
-                                    className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/50"
+                                    disabled={draftingLetter}
+                                    onClick={handleDraftLetter}
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
                                   >
-                                    <RotateCcw className="h-3.5 w-3.5 text-amber-300" />
-                                    <span>Undo ({letterUndoMap[activeIssue.id].length})</span>
+                                    {draftingLetter ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                                    <span>Draft Letter with AI</span>
                                   </button>
-                                )}
+                                  {(letterUndoMap[activeIssue.id]?.length || 0) > 0 && (
+                                    <button
+                                      type="button"
+                                      disabled={undoingLetter}
+                                      onClick={handleUndoEditorsLetter}
+                                      className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/50"
+                                    >
+                                      <RotateCcw className="h-3.5 w-3.5 text-amber-300" />
+                                      <span>Undo ({letterUndoMap[activeIssue.id].length})</span>
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Editorial Sidebar Callout Widgets */}
+                        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+                          <div className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-cyan-300">
+                            <span className="flex items-center gap-1.5">
+                              <LayoutGrid className="h-3.5 w-3.5" />
+                              <span>Sidebar Callout Boxes ({widgetsDraft.length})</span>
+                            </span>
+                          </div>
+                          <div className="space-y-3 text-xs">
+                            <div className="flex flex-wrap gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleAddWidget("facts")}
+                                className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 font-semibold text-cyan-200 hover:bg-cyan-500/20"
+                              >
+                                + Fast Facts
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleAddWidget("quote")}
+                                className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-200 hover:bg-amber-500/20"
+                              >
+                                + Quote Box
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleAddWidget("announcement")}
+                                className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-2.5 py-1 font-semibold text-purple-200 hover:bg-purple-500/20"
+                              >
+                                + Announcement
+                              </button>
+                            </div>
+
+                            {widgetsDraft.map((w, idx) => (
+                              <div key={w.id} className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/75 p-2.5">
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="text"
+                                    value={w.title}
+                                    onChange={(e) => {
+                                      const next = [...widgetsDraft];
+                                      next[idx] = { ...w, title: e.target.value };
+                                      setWidgetsDraft(next);
+                                    }}
+                                    className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-white font-semibold"
+                                    placeholder="Box Title"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = widgetsDraft.filter((_, i) => i !== idx);
+                                      setWidgetsDraft(next);
+                                      void handleSaveWidgets(next);
+                                    }}
+                                    className="rounded p-1 text-slate-400 hover:text-rose-400"
+                                    title="Delete callout box"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                                <textarea
+                                  rows={2}
+                                  value={w.items.join("\n")}
+                                  onChange={(e) => {
+                                    const next = [...widgetsDraft];
+                                    next[idx] = { ...w, items: e.target.value.split("\n") };
+                                    setWidgetsDraft(next);
+                                  }}
+                                  placeholder={w.kind === "quote" ? "Line 1: Quote\nLine 2: Attribution" : "One item per line..."}
+                                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-200"
+                                />
                               </div>
+                            ))}
+
+                            {widgetsDraft.length > 0 && (
+                              <button
+                                type="button"
+                                disabled={savingWidgets}
+                                onClick={() => handleSaveWidgets(widgetsDraft)}
+                                className="inline-flex items-center gap-1 rounded-xl bg-cyan-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-cyan-400"
+                              >
+                                <Save className="h-3.5 w-3.5" />
+                                <span>{savingWidgets ? "Saving..." : "Save Sidebar Boxes"}</span>
+                              </button>
                             )}
                           </div>
                         </div>
-                      )}
-                    </div>
+                      </>
+                    )}
 
-                    {/* Editorial Sidebar Callout Widgets */}
-                    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
-                      <button
-                        type="button"
-                        data-scoop-widgets-toggle="true"
-                        onClick={() => setWidgetsOpen((v) => !v)}
-                        className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-cyan-300"
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <LayoutGrid className="h-3.5 w-3.5" />
-                          <span>Sidebar Callout Boxes ({widgetsDraft.length})</span>
-                        </span>
-                        <span className="text-[11px] text-slate-400">{widgetsOpen ? "Hide" : "Add / Edit"}</span>
-                      </button>
-                      {widgetsOpen && (
-                        <div className="space-y-3 text-xs">
-                          <div className="flex flex-wrap gap-1.5">
+                    {deskTab === "add" && (
+                      <>
+                        {/* Add Story / Picture Action Strip */}
+                        <div className="flex flex-wrap gap-2">
+                          {!IS_STANDALONE && (
                             <button
                               type="button"
-                              onClick={() => handleAddWidget("facts")}
-                              className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 font-semibold text-cyan-200 hover:bg-cyan-500/20"
+                              onClick={() => setInkModalOpen(true)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/25"
                             >
-                              + Fast Facts
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleAddWidget("quote")}
-                              className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-200 hover:bg-amber-500/20"
-                            >
-                              + Quote Box
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleAddWidget("announcement")}
-                              className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-2.5 py-1 font-semibold text-purple-200 hover:bg-purple-500/20"
-                            >
-                              + Announcement
-                            </button>
-                          </div>
-
-                          {widgetsDraft.map((w, idx) => (
-                            <div key={w.id} className="space-y-2 rounded-xl border border-slate-800 bg-slate-950/75 p-2.5">
-                              <div className="flex items-center gap-2">
-                                <input
-                                  type="text"
-                                  value={w.title}
-                                  onChange={(e) => {
-                                    const next = [...widgetsDraft];
-                                    next[idx] = { ...w, title: e.target.value };
-                                    setWidgetsDraft(next);
-                                  }}
-                                  className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-white font-semibold"
-                                  placeholder="Box Title"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const next = widgetsDraft.filter((_, i) => i !== idx);
-                                    setWidgetsDraft(next);
-                                    void handleSaveWidgets(next);
-                                  }}
-                                  className="rounded p-1 text-slate-400 hover:text-rose-400"
-                                  title="Delete callout box"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                              <textarea
-                                rows={2}
-                                value={w.items.join("\n")}
-                                onChange={(e) => {
-                                  const next = [...widgetsDraft];
-                                  next[idx] = { ...w, items: e.target.value.split("\n") };
-                                  setWidgetsDraft(next);
-                                }}
-                                placeholder={w.kind === "quote" ? "Line 1: Quote\nLine 2: Attribution" : "One item per line..."}
-                                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-200"
-                              />
-                            </div>
-                          ))}
-
-                          {widgetsDraft.length > 0 && (
-                            <button
-                              type="button"
-                              disabled={savingWidgets}
-                              onClick={() => handleSaveWidgets(widgetsDraft)}
-                              className="inline-flex items-center gap-1 rounded-xl bg-cyan-500 px-3 py-1.5 font-bold text-slate-950 hover:bg-cyan-400"
-                            >
-                              <Save className="h-3.5 w-3.5" />
-                              <span>{savingWidgets ? "Saving..." : "Save Sidebar Boxes"}</span>
+                              <BookOpen className="h-3.5 w-3.5" />
+                              Pull from Inkwell
                             </button>
                           )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Add Story Strip */}
-                    <div className="flex flex-wrap gap-2">
-                      {!IS_STANDALONE && (
-                        <button
-                          type="button"
-                          onClick={() => setInkModalOpen(true)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/25"
-                        >
-                          <BookOpen className="h-3.5 w-3.5" />
-                          Pull from Inkwell
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setExtOpen((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
-                      >
-                        <PenTool className="h-3.5 w-3.5" />
-                        Write Story
-                      </button>
-                      {!IS_STANDALONE && (
-                        <button
-                          type="button"
-                          data-scoop-insert-picture="true"
-                          onClick={() => setPhotoPanelOpen((v) => !v)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
-                        >
-                          <Camera className="h-3.5 w-3.5" />
-                          Insert Picture
-                        </button>
-                      )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setExtOpen((v) => !v);
+                              setPhotoPanelOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                          >
+                            <PenTool className="h-3.5 w-3.5" />
+                            Write Story
+                          </button>
+                          {!IS_STANDALONE && (
+                            <button
+                              type="button"
+                              data-scoop-insert-picture="true"
+                              onClick={() => {
+                                setPhotoPanelOpen((v) => !v);
+                                setExtOpen(false);
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+                            >
+                              <Camera className="h-3.5 w-3.5" />
+                              Insert Picture
+                            </button>
+                          )}
                       {!IS_STANDALONE && (
                         <>
                           <input
@@ -2061,17 +2217,56 @@ export function ScoopFactoryApp({
                                   ))}
                               </div>
                             )}
+                            <div className="flex justify-end pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setPhotoPanelOpen(false)}
+                                className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                              >
+                                Close
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
                     )}
 
-                    {/* Story Lineup */}
-                    <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        <span>Issue Lineup ({activeIssue.stories.length})</span>
-                        <span className="text-[10px] font-normal normal-case text-slate-500">Drag rows or use arrows</span>
-                      </div>
+                        {!extOpen && !photoPanelOpen && (
+                          <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-5 text-center text-xs text-slate-400 space-y-2">
+                            <p>
+                              Choose an option above to <strong className="text-slate-200">Pull from Inkwell</strong>,{" "}
+                              <strong className="text-emerald-300">Write Story</strong> (with AI drafting),{" "}
+                              <strong className="text-sky-300">Insert Picture</strong>, or upload a PDF / DOCX / photo.
+                            </p>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {deskTab === "stories" && (
+                      <>
+                        {/* Story Lineup */}
+                        <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                            <span>Issue Lineup ({activeIssue.stories.length})</span>
+                            <div className="flex items-center gap-2">
+                              <span className="hidden sm:inline text-[10px] font-normal normal-case text-slate-500">
+                                Drag or arrows
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setDeskTab("add");
+                                  setExtOpen(true);
+                                  setPhotoPanelOpen(false);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold normal-case text-emerald-200 hover:bg-emerald-500/25"
+                              >
+                                <Plus className="h-3 w-3" />
+                                Add
+                              </button>
+                            </div>
+                          </div>
                       {activeIssue.stories.map((st, idx) => {
                         const selected = activeStory?.id === st.id;
                         return (
@@ -2156,22 +2351,32 @@ export function ScoopFactoryApp({
                             <span className="font-bold uppercase tracking-wider text-amber-300">
                               Story Editor
                             </span>
-                            {storyDirty && (
-                              <span
-                                data-scoop-unsaved="true"
-                                className="rounded-full border border-amber-400/50 bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-200"
-                              >
-                                Unsaved (live previewing)
-                              </span>
-                            )}
+                            <span
+                              data-scoop-save-state="true"
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                                savingStory
+                                  ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
+                                  : storyDirty
+                                  ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
+                                  : "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                              }`}
+                            >
+                              {savingStory
+                                ? "Saving..."
+                                : storyDirty
+                                ? "Auto-saving..."
+                                : lastSavedMode === "auto"
+                                ? "Auto-saved"
+                                : "Saved"}
+                            </span>
                           </div>
                           <button
                             type="button"
                             disabled={savingStory || !storyDirty}
-                            onClick={handleSaveStory}
+                            onClick={() => handleSaveStory(false)}
                             className="rounded-xl bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
                           >
-                            {savingStory ? "Saving..." : storyDirty ? "Save Changes" : "Saved"}
+                            {savingStory ? "Saving..." : storyDirty ? "Save Now" : "Saved"}
                           </button>
                         </div>
 
@@ -2337,6 +2542,99 @@ export function ScoopFactoryApp({
                                         {label}
                                       </button>
                                     ))}
+                                  </div>
+                                </div>
+                                {/* Photo Framing & Focal Point */}
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-[11px] font-semibold text-slate-400">Framing &amp; Crop</span>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-[11px]">
+                                      {(
+                                        [
+                                          ["cover", "Fill"],
+                                          ["contain", "Fit"],
+                                        ] as const
+                                      ).map(([fitId, label]) => (
+                                        <button
+                                          key={fitId}
+                                          type="button"
+                                          data-scoop-fit-btn={fitId}
+                                          onClick={() => setStoryDraft({ ...storyDraft, image_fit: fitId })}
+                                          className={`rounded-lg px-2 py-0.5 font-semibold transition ${
+                                            (storyDraft.image_fit || "cover") === fitId
+                                              ? "bg-sky-500/25 text-sky-100"
+                                              : "text-slate-400 hover:text-white"
+                                          }`}
+                                        >
+                                          {label}
+                                        </button>
+                                      ))}
+                                    </div>
+                                    <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-[11px]">
+                                      {(
+                                        [
+                                          ["top", "Top"],
+                                          ["center", "Center"],
+                                          ["bottom", "Bottom"],
+                                        ] as const
+                                      ).map(([posId, label]) => (
+                                        <button
+                                          key={posId}
+                                          type="button"
+                                          data-scoop-pos-btn={posId}
+                                          disabled={(storyDraft.image_fit || "cover") === "contain"}
+                                          onClick={() => setStoryDraft({ ...storyDraft, image_position: posId })}
+                                          className={`rounded-lg px-2 py-0.5 font-semibold transition disabled:opacity-35 ${
+                                            (storyDraft.image_position || "center") === posId
+                                              ? "bg-amber-500/25 text-amber-100"
+                                              : "text-slate-400 hover:text-white"
+                                          }`}
+                                        >
+                                          {label}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                                {/* Photo Height Control */}
+                                <div
+                                  data-scoop-img-height-row="true"
+                                  className="flex flex-wrap items-center justify-between gap-2"
+                                >
+                                  <span className="text-[11px] font-semibold text-slate-400">Photo Height</span>
+                                  <div className="flex flex-1 items-center justify-end gap-2">
+                                    <input
+                                      type="range"
+                                      data-scoop-img-height="true"
+                                      min={120}
+                                      max={520}
+                                      step={10}
+                                      aria-label="Photo height in pixels"
+                                      value={
+                                        storyDraft.image_height && storyDraft.image_height >= 120
+                                          ? storyDraft.image_height
+                                          : 260
+                                      }
+                                      onChange={(e) =>
+                                        setStoryDraft({ ...storyDraft, image_height: Number(e.target.value) })
+                                      }
+                                      className="w-32 accent-sky-400"
+                                    />
+                                    <span className="w-12 text-right font-mono text-[11px] text-slate-300">
+                                      {storyDraft.image_height && storyDraft.image_height >= 120
+                                        ? `${storyDraft.image_height}px`
+                                        : "Auto"}
+                                    </span>
+                                    {storyDraft.image_height && storyDraft.image_height >= 120 ? (
+                                      <button
+                                        type="button"
+                                        data-scoop-img-height-reset="true"
+                                        onClick={() => setStoryDraft({ ...storyDraft, image_height: 0 })}
+                                        className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-sky-400/50"
+                                      >
+                                        Auto
+                                      </button>
+                                    ) : null}
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -2556,6 +2854,8 @@ export function ScoopFactoryApp({
                         )}
                       </div>
                     )}
+                      </>
+                    )}
                   </div>
                 )}
 
@@ -2615,7 +2915,10 @@ export function ScoopFactoryApp({
                       selectedStoryId={activeStory?.id}
                       sheetMode={sheetMode}
                       inkSaverPreview={sheetMode && inkSaverPreview}
-                      onSelectStory={(sid) => setSelectedStoryId(sid)}
+                      onSelectStory={(sid) => {
+                        setSelectedStoryId(sid);
+                        setDeskTab("stories");
+                      }}
                       onDropStory={handleDropStoryOnPreview}
                       onMoveStory={handleMoveStory}
                       onPromoteToLead={handlePromoteToLead}

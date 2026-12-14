@@ -28,6 +28,8 @@ ALLOWED_THEMES = {"newsprint", "cream", "dark"}
 ALLOWED_FONT_SCALES = {"compact", "standard", "large"}
 ALLOWED_SLOTS = {"lead", "feature", "column", "brief", "photo"}
 ALLOWED_IMAGE_LAYOUTS = {"banner", "float_left", "float_right", "bottom"}
+ALLOWED_IMAGE_FITS = {"cover", "contain"}
+ALLOWED_IMAGE_POSITIONS = {"top", "center", "bottom"}
 ALLOWED_WIDGET_KINDS = {"facts", "quote", "announcement"}
 ALLOWED_PRINT_PAPERS = {"letter", "a4", "letter_landscape"}
 ALLOWED_PRINT_INKS = {"white", "tinted", "bw"}
@@ -271,22 +273,38 @@ def transfer_story_image(
     src_layout = src.image_layout if src.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
     src_caption = src.image_caption or ""
     src_credit = src.image_credit or ""
+    src_fit = getattr(src, "image_fit", "cover")
+    src_fit = src_fit if src_fit in ALLOWED_IMAGE_FITS else "cover"
+    src_pos = getattr(src, "image_position", "center")
+    src_pos = src_pos if src_pos in ALLOWED_IMAGE_POSITIONS else "center"
+    src_img_h = max(0, min(560, int(getattr(src, "image_height", 0) or 0)))
 
     if mode == "swap":
         tgt_rel = target.image_rel_path or ""
         tgt_layout = target.image_layout if target.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
         tgt_caption = target.image_caption or ""
         tgt_credit = target.image_credit or ""
+        tgt_fit = getattr(target, "image_fit", "cover")
+        tgt_fit = tgt_fit if tgt_fit in ALLOWED_IMAGE_FITS else "cover"
+        tgt_pos = getattr(target, "image_position", "center")
+        tgt_pos = tgt_pos if tgt_pos in ALLOWED_IMAGE_POSITIONS else "center"
+        tgt_img_h = max(0, min(560, int(getattr(target, "image_height", 0) or 0)))
 
         target.image_rel_path = src.image_rel_path
         target.image_layout = src_layout
         target.image_caption = src_caption
         target.image_credit = src_credit
+        target.image_fit = src_fit
+        target.image_position = src_pos
+        target.image_height = src_img_h
 
         src.image_rel_path = tgt_rel
         src.image_layout = tgt_layout
         src.image_caption = tgt_caption
         src.image_credit = tgt_credit
+        src.image_fit = tgt_fit
+        src.image_position = tgt_pos
+        src.image_height = tgt_img_h
     elif mode == "copy":
         new_rel = copy_story_image_file(target.id, src.image_rel_path)
         old_target_rel = target.image_rel_path
@@ -294,6 +312,9 @@ def transfer_story_image(
         target.image_layout = src_layout
         target.image_caption = src_caption
         target.image_credit = src_credit
+        target.image_fit = src_fit
+        target.image_position = src_pos
+        target.image_height = src_img_h
         if old_target_rel and old_target_rel != src.image_rel_path:
             delete_story_image_file(old_target_rel)
     else:  # move
@@ -302,10 +323,16 @@ def transfer_story_image(
         target.image_layout = src_layout
         target.image_caption = src_caption
         target.image_credit = src_credit
+        target.image_fit = src_fit
+        target.image_position = src_pos
+        target.image_height = src_img_h
 
         src.image_rel_path = ""
         src.image_caption = ""
         src.image_credit = ""
+        src.image_fit = "cover"
+        src.image_position = "center"
+        src.image_height = 0
         if old_target_rel and old_target_rel != target.image_rel_path:
             delete_story_image_file(old_target_rel)
 
@@ -341,6 +368,10 @@ def detach_story_image_to_photo_box(
         if st.position > src.position:
             st.position += 1
 
+    src_fit = getattr(src, "image_fit", "cover")
+    src_pos = getattr(src, "image_position", "center")
+    src_img_h = max(0, min(560, int(getattr(src, "image_height", 0) or 0)))
+
     new_box = ScoopStory(
         issue_id=src.issue_id,
         source_kind="external",
@@ -356,6 +387,9 @@ def detach_story_image_to_photo_box(
         image_layout="banner",
         image_caption=src.image_caption or "",
         image_credit=src.image_credit or "",
+        image_fit=src_fit if src_fit in ALLOWED_IMAGE_FITS else "cover",
+        image_position=src_pos if src_pos in ALLOWED_IMAGE_POSITIONS else "center",
+        image_height=src_img_h,
         col_span=1,
         box_height=0,
         word_count=0,
@@ -370,6 +404,9 @@ def detach_story_image_to_photo_box(
         src.image_rel_path = ""
         src.image_caption = ""
         src.image_credit = ""
+        src.image_fit = "cover"
+        src.image_position = "center"
+        src.image_height = 0
 
     now = datetime.now(timezone.utc)
     src.updated_at = now
@@ -400,6 +437,9 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
     filename = Path(row.image_rel_path).name if row.image_rel_path else ""
     has_file = bool(row.image_rel_path and resolve_media_file(row.image_rel_path))
     layout = row.image_layout if row.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
+    fit = getattr(row, "image_fit", "cover")
+    pos = getattr(row, "image_position", "center")
+    raw_img_h = max(0, min(560, int(getattr(row, "image_height", 0) or 0)))
     return {
         "id": row.id,
         "issue_id": row.issue_id,
@@ -418,6 +458,9 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
         "image_layout": layout,
         "image_caption": row.image_caption,
         "image_credit": row.image_credit or "",
+        "image_fit": fit if fit in ALLOWED_IMAGE_FITS else "cover",
+        "image_position": pos if pos in ALLOWED_IMAGE_POSITIONS else "center",
+        "image_height": 0 if raw_img_h < 120 else raw_img_h,
         "col_span": 2 if int(getattr(row, "col_span", 1) or 1) >= 2 else 1,
         "box_height": max(0, min(1400, int(getattr(row, "box_height", 0) or 0))),
         "page_break_before": bool(getattr(row, "page_break_before", False)),
@@ -674,6 +717,9 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
             image_layout=src_story.image_layout if src_story.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner",
             image_caption=src_story.image_caption,
             image_credit=src_story.image_credit or "",
+            image_fit=getattr(src_story, "image_fit", "cover") if getattr(src_story, "image_fit", "cover") in ALLOWED_IMAGE_FITS else "cover",
+            image_position=getattr(src_story, "image_position", "center") if getattr(src_story, "image_position", "center") in ALLOWED_IMAGE_POSITIONS else "center",
+            image_height=max(0, min(560, int(getattr(src_story, "image_height", 0) or 0))),
             col_span=2 if int(getattr(src_story, "col_span", 1) or 1) >= 2 else 1,
             box_height=max(0, min(1400, int(getattr(src_story, "box_height", 0) or 0))),
             page_break_before=bool(getattr(src_story, "page_break_before", False)),
@@ -1003,6 +1049,19 @@ def render_issue_html(
         if not src:
             return "", "banner"
         layout = story.image_layout if story.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
+        fit = getattr(story, "image_fit", "cover")
+        fit = fit if fit in ALLOWED_IMAGE_FITS else "cover"
+        pos = getattr(story, "image_position", "center")
+        pos = pos if pos in ALLOWED_IMAGE_POSITIONS else "center"
+        pos_css = {"top": "50% 0%", "center": "50% 50%", "bottom": "50% 100%"}[pos]
+        img_h = max(0, min(560, int(getattr(story, "image_height", 0) or 0)))
+        style_parts = [f"object-fit: {fit}", f"object-position: {pos_css}"]
+        if img_h >= 120:
+            style_parts.append(f"height: {img_h}px")
+            style_parts.append("max-height: none")
+        if fit == "contain":
+            style_parts.append("background: var(--card)")
+        img_style = "; ".join(style_parts) + ";"
         cap_parts: list[str] = []
         if story.image_caption:
             cap_parts.append(html.escape(story.image_caption))
@@ -1010,7 +1069,7 @@ def render_issue_html(
             cap_parts.append(f'<span class="img-credit">Credit: {html.escape(story.image_credit)}</span>')
         cap = f"<figcaption>{' · '.join(cap_parts)}</figcaption>" if cap_parts else ""
         fig_cls = f"story-fig fig-{layout}"
-        return f'<figure class="{fig_cls}"><img src="{src}" alt="{html.escape(story.headline)}" />{cap}</figure>', layout
+        return f'<figure class="{fig_cls}"><img src="{src}" alt="{html.escape(story.headline)}" style="{img_style}" />{cap}</figure>', layout
 
     def story_html(story: ScoopStory, is_lead: bool = False) -> str:
         kicker = f'<div class="kicker">{html.escape(story.kicker)}</div>' if story.kicker else ""
@@ -1425,8 +1484,8 @@ def render_issue_html(
         overflow: visible !important;
       }}
       .story-span-2 {{ column-span: all; }}
-      .story-fig img {{ max-height: 2.55in; }}
-      .fig-float_left img, .fig-float_right img {{ max-height: 1.9in; }}
+      .story-fig img {{ max-height: 2.55in !important; height: auto !important; }}
+      .fig-float_left img, .fig-float_right img {{ max-height: 1.9in !important; }}
       .news-grid {{
         display: block;
         column-count: 2;
@@ -1585,6 +1644,8 @@ def render_issue_booklet_html(
                 "image_src": img_src,
                 "image_caption": st.image_caption,
                 "image_credit": st.image_credit or "",
+                "image_fit": getattr(st, "image_fit", "cover") if getattr(st, "image_fit", "cover") in ALLOWED_IMAGE_FITS else "cover",
+                "image_position": getattr(st, "image_position", "center") if getattr(st, "image_position", "center") in ALLOWED_IMAGE_POSITIONS else "center",
                 "word_count": st.word_count or _count_words(st.body),
                 "paragraphs": paras,
             }
@@ -1971,8 +2032,10 @@ def render_issue_booklet_html(
               (st.subhead ? '<div class="b-sub">' + esc(st.subhead) + '</div>' : '') +
               '<div class="b-byline">By <strong>' + esc(st.byline) + '</strong> · ' + (st.word_count || 0) + ' words</div>'
             ));
+          var imgPosCss = st.image_position === "top" ? "50% 0%" : (st.image_position === "bottom" ? "50% 100%" : "50% 50%");
+          var imgFitCss = st.image_fit === "contain" ? "contain" : "cover";
           var fig = st.image_src
-            ? '<figure class="b-fig"><img src="' + st.image_src + '" alt="' + esc(st.headline) + '" />' +
+            ? '<figure class="b-fig"><img src="' + st.image_src + '" alt="' + esc(st.headline) + '" style="object-fit:' + imgFitCss + ';object-position:' + imgPosCss + ';" />' +
               ((st.image_caption || st.image_credit) ? '<figcaption>' + esc(st.image_caption) + (st.image_caption && st.image_credit ? ' · ' : '') + (st.image_credit ? 'Credit: ' + esc(st.image_credit) : '') + '</figcaption>' : '') +
               '</figure>'
             : '';

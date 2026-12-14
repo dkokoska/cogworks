@@ -25,7 +25,9 @@ from app.factories.scoop.models import ScoopIssue, ScoopStory
 from app.factories.scoop.service import (
     ALLOWED_FONT_SCALES,
     ALLOWED_FORMATS,
+    ALLOWED_IMAGE_FITS,
     ALLOWED_IMAGE_LAYOUTS,
+    ALLOWED_IMAGE_POSITIONS,
     ALLOWED_SLOTS,
     ALLOWED_THEMES,
     IMAGE_MODEL,
@@ -133,6 +135,9 @@ class StoryUpdateRequest(BaseModel):
     image_layout: Optional[str] = Field(default=None, max_length=16)
     image_caption: Optional[str] = Field(default=None, max_length=240)
     image_credit: Optional[str] = Field(default=None, max_length=160)
+    image_fit: Optional[str] = Field(default=None, max_length=16)
+    image_position: Optional[str] = Field(default=None, max_length=16)
+    image_height: Optional[int] = Field(default=None, ge=0, le=560)
     col_span: Optional[int] = Field(default=None, ge=1, le=2)
     box_height: Optional[int] = Field(default=None, ge=0, le=1400)
     page_break_before: Optional[bool] = None
@@ -554,6 +559,17 @@ def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depen
         row.image_caption = payload.image_caption.strip()[:240]
     if payload.image_credit is not None:
         row.image_credit = payload.image_credit.strip()[:160]
+    if payload.image_fit is not None:
+        if payload.image_fit not in ALLOWED_IMAGE_FITS:
+            raise HTTPException(status_code=400, detail="image_fit must be cover or contain.")
+        row.image_fit = payload.image_fit
+    if payload.image_position is not None:
+        if payload.image_position not in ALLOWED_IMAGE_POSITIONS:
+            raise HTTPException(status_code=400, detail="image_position must be top, center, or bottom.")
+        row.image_position = payload.image_position
+    if payload.image_height is not None:
+        ih = int(payload.image_height)
+        row.image_height = 0 if ih < 120 else min(560, ih)
     if payload.col_span is not None:
         row.col_span = 2 if int(payload.col_span) >= 2 else 1
     if payload.box_height is not None:
@@ -949,6 +965,9 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
                     image_layout=str(st.get("image_layout") or "banner")[:16],
                     image_caption=str(st.get("image_caption") or "")[:240],
                     image_credit=str(st.get("image_credit") or "")[:160],
+                    image_fit=str(st.get("image_fit") or "cover") if str(st.get("image_fit") or "cover") in ALLOWED_IMAGE_FITS else "cover",
+                    image_position=str(st.get("image_position") or "center") if str(st.get("image_position") or "center") in ALLOWED_IMAGE_POSITIONS else "center",
+                    image_height=max(0, min(560, int(st.get("image_height") or 0))),
                     col_span=2 if int(st.get("col_span") or 1) >= 2 else 1,
                     box_height=max(0, min(1400, int(st.get("box_height") or 0))),
                     page_break_before=bool(st.get("page_break_before", False)),

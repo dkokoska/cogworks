@@ -96,6 +96,8 @@ function StoryBlock({
   const [resizingMode, setResizingMode] = useState<null | "height" | "width" | "corner">(null);
   const [liveHeight, setLiveHeight] = useState<number | null>(null);
   const [liveColSpan, setLiveColSpan] = useState<number | null>(null);
+  const [photoHovered, setPhotoHovered] = useState(false);
+  const [isOverflowing, setIsOverflowing] = useState(false);
   const articleRef = useRef<HTMLElement | null>(null);
 
   const isPhotoBox = story.slot === "photo";
@@ -109,6 +111,20 @@ function StoryBlock({
   const canSpanColumns = !isLead && issue.format_style !== "newsletter";
   const effectiveColSpan = canSpanColumns ? (liveColSpan ?? story.col_span ?? 1) : 1;
   const effectiveHeight = liveHeight ?? story.box_height ?? 0;
+
+  useEffect(() => {
+    const el = articleRef.current;
+    if (!el || effectiveHeight <= 0) {
+      setIsOverflowing(false);
+      return;
+    }
+    const measure = () => setIsOverflowing(el.scrollHeight > el.clientHeight + 6);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [effectiveHeight, effectiveColSpan, story.body, story.headline, story.image_url, story.image_height]);
 
   const startPointerResize = (mode: "height" | "width" | "corner") => (e: React.PointerEvent<HTMLElement>) => {
     if (!onResizeStory || !articleRef.current) return;
@@ -196,18 +212,39 @@ function StoryBlock({
         : imgLayout === "bottom"
         ? "mt-3"
         : "mt-3";
+    const imgFit = story.image_fit === "contain" ? "contain" : "cover";
+    const imgPosCls =
+      story.image_position === "top"
+        ? "object-top"
+        : story.image_position === "bottom"
+        ? "object-bottom"
+        : "object-center";
+    const customImgH = story.image_height && story.image_height >= 120 ? story.image_height : 0;
     const imgHeightCls =
-      isPhotoBox
+      customImgH > 0
+        ? ""
+        : isPhotoBox
         ? effectiveHeight > 0
           ? ""
           : "max-h-96"
         : imgLayout === "banner" || imgLayout === "bottom"
         ? "max-h-72"
         : "max-h-52";
+    const imgInlineStyle: React.CSSProperties = {};
+    if (customImgH > 0) {
+      imgInlineStyle.height = `${customImgH}px`;
+    } else if (isPhotoBox && effectiveHeight > 0) {
+      imgInlineStyle.maxHeight = `${Math.max(160, effectiveHeight - 84)}px`;
+    }
+    if (imgFit === "contain") {
+      imgInlineStyle.backgroundColor = palette.card;
+    }
     const photoDragEnabled = Boolean(interactive && hasPhotoTransfer && !resizingMode);
     return (
       <figure
         draggable={photoDragEnabled}
+        onMouseEnter={() => setPhotoHovered(true)}
+        onMouseLeave={() => setPhotoHovered(false)}
         onDragStart={
           photoDragEnabled
             ? (e) => {
@@ -227,12 +264,14 @@ function StoryBlock({
             : undefined
         }
         title={photoDragEnabled ? "Drag photo onto another story to move or swap it" : undefined}
-        className={`relative group/fig ${floatCls} ${photoDragEnabled ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative ${floatCls} ${photoDragEnabled ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         {photoDragEnabled && (
           <span
             data-scoop-photo-drag-hint={story.id}
-            className="pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded bg-slate-950/80 px-2 py-0.5 font-sans text-[10px] font-semibold text-white opacity-0 shadow transition group-hover/fig:opacity-100"
+            className={`pointer-events-none absolute top-2 left-2 z-10 inline-flex items-center gap-1 rounded bg-slate-950/85 px-2 py-0.5 font-sans text-[10px] font-semibold text-white shadow transition ${
+              photoHovered ? "opacity-100" : "opacity-0"
+            }`}
           >
             <Camera className="h-3 w-3 text-sky-300" />
             Drag photo to another story
@@ -241,8 +280,12 @@ function StoryBlock({
         <img
           src={story.image_url}
           alt={story.headline}
-          style={isPhotoBox && effectiveHeight > 0 ? { maxHeight: `${Math.max(160, effectiveHeight - 84)}px` } : undefined}
-          className={`${imgHeightCls} w-full rounded object-cover`}
+          data-scoop-img-fit={imgFit}
+          data-scoop-img-pos={story.image_position || "center"}
+          style={Object.keys(imgInlineStyle).length > 0 ? imgInlineStyle : undefined}
+          className={`${imgHeightCls} w-full rounded ${
+            imgFit === "contain" ? "object-contain" : "object-cover"
+          } ${imgPosCls}`}
         />
         {(story.image_caption || story.image_credit) && (
           <figcaption className="mt-1 font-sans text-[10px]" style={{ color: palette.muted }}>
@@ -563,6 +606,28 @@ function StoryBlock({
           >
             <Maximize2 className="h-3 w-3 rotate-90" />
           </div>
+          {effectiveHeight > 0 && isOverflowing && (
+            <div
+              data-scoop-overflow-badge={story.id}
+              onClick={(e) => e.stopPropagation()}
+              className="sticky bottom-1 z-20 mt-2 flex items-center justify-between gap-2 rounded-md border px-2.5 py-1 font-sans text-[10px] font-semibold shadow-sm"
+              style={{
+                borderColor: "#f59e0b80",
+                backgroundColor: palette.card,
+                color: palette.ink,
+              }}
+            >
+              <span>Text overflows box height · expands cleanly on Print/PDF</span>
+              <button
+                type="button"
+                onClick={() => onResizeStory(story.id, { box_height: 0 })}
+                className="shrink-0 rounded px-1.5 py-0.5 font-bold text-white"
+                style={{ backgroundColor: accent }}
+              >
+                Fit All
+              </button>
+            </div>
+          )}
         </>
       )}
     </article>

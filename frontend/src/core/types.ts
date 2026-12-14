@@ -4922,6 +4922,9 @@ export interface ScoopStory {
   image_layout: "banner" | "float_left" | "float_right" | "bottom";
   image_caption: string;
   image_credit: string;
+  image_fit?: "cover" | "contain";
+  image_position?: "top" | "center" | "bottom";
+  image_height?: number;
   col_span?: number;
   box_height?: number;
   page_break_before?: boolean;
