@@ -148,3 +148,35 @@ class CodexNote(Base):
     callout_body: Mapped[str] = mapped_column(Text, default="", nullable=False)
     model_used: Mapped[str] = mapped_column(String(120), default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class StudioVideo(Base):
+    """Persistent YouTube pins, narrated chapter explainers, and Gemini Omni clips."""
+
+    __tablename__ = "studio_videos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    factory_id: Mapped[str] = mapped_column(String(64), index=True, default="global", nullable=False)
+    context_key: Mapped[str] = mapped_column(String(120), index=True, default="general", nullable=False)
+    context_title: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    kind: Mapped[str] = mapped_column(String(24), index=True, default="youtube", nullable=False)
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    source_url: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    youtube_id: Mapped[str] = mapped_column(String(32), index=True, default="", nullable=False)
+    channel_name: Mapped[str] = mapped_column(String(160), default="", nullable=False)
+    thumbnail_url: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    start_seconds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duration_seconds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="ready", nullable=False)
+    error_message: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    model_used: Mapped[str] = mapped_column(String(120), default="", nullable=False)
+    media_rel_path: Mapped[str] = mapped_column(String(320), default="", nullable=False)
+    thumbnail_rel_path: Mapped[str] = mapped_column(String(320), default="", nullable=False)
+    bookmarks_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)
+    study_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    storyboard_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    youtube_meta_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    clip_config_json: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, index=True)

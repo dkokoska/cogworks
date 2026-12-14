@@ -2058,4 +2058,136 @@ export const cogworksApi = {
     if (IS_STANDALONE) return offlineStore.runFinlitSizingOffline();
     return apiJson("/api/factories/finlit/labs/sizing", { method: "POST", body: JSON.stringify(payload) });
   },
+
+  // ── Video Studio ──
+  async listVideos(params?: {
+    factory_id?: string;
+    context_key?: string;
+    kind?: string;
+    q?: string;
+  }): Promise<import("./types").VideoListResponse> {
+    if (IS_STANDALONE) return offlineStore.listVideosOffline(params);
+    const qs = new URLSearchParams();
+    if (params?.factory_id) qs.set("factory_id", params.factory_id);
+    if (params?.context_key) qs.set("context_key", params.context_key);
+    if (params?.kind) qs.set("kind", params.kind);
+    if (params?.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiJson(`/api/videos${suffix}`);
+  },
+  async getVideo(videoId: number): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) return offlineStore.getVideoOffline(videoId);
+    return apiJson(`/api/videos/${videoId}`);
+  },
+  async addYoutubeVideo(payload: {
+    url: string;
+    factory_id?: string;
+    context_key?: string;
+    context_title?: string;
+    title?: string;
+    notes?: string;
+    start_seconds?: number;
+  }): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) return offlineStore.addYoutubeVideoOffline(payload);
+    return apiJson("/api/videos/youtube", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async updateVideo(
+    videoId: number,
+    payload: {
+      title?: string;
+      description?: string;
+      start_seconds?: number;
+      bookmarks?: import("./types").VideoBookmark[];
+      storyboard?: Partial<import("./types").ExplainerStoryboard>;
+      youtube_meta?: Partial<import("./types").YouTubeUploadMeta>;
+    }
+  ): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) return offlineStore.updateVideoOffline(videoId, payload);
+    return apiJson(`/api/videos/${videoId}`, { method: "PATCH", body: JSON.stringify(payload) });
+  },
+  async deleteVideo(videoId: number): Promise<{ ok: boolean; deleted_id: number }> {
+    if (IS_STANDALONE) return offlineStore.deleteVideoOffline(videoId);
+    return apiJson(`/api/videos/${videoId}`, { method: "DELETE" });
+  },
+  async addVideoBookmark(
+    videoId: number,
+    payload: { seconds: number; label: string; note?: string }
+  ): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) return offlineStore.addVideoBookmarkOffline(videoId, payload);
+    return apiJson(`/api/videos/${videoId}/bookmarks`, { method: "POST", body: JSON.stringify(payload) });
+  },
+  async deleteVideoBookmark(videoId: number, bookmarkId: string): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) return offlineStore.deleteVideoBookmarkOffline(videoId, bookmarkId);
+    return apiJson(`/api/videos/${videoId}/bookmarks/${encodeURIComponent(bookmarkId)}`, { method: "DELETE" });
+  },
+  async studyYoutubeVideo(
+    videoId: number,
+    payload: { focus_prompt?: string; force_refresh?: boolean } = {}
+  ): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) throw new Error("Gemini YouTube Study requires the local CogWorks server.");
+    return apiJson(`/api/videos/${videoId}/study`, { method: "POST", body: JSON.stringify(payload) });
+  },
+  async promoteVideoToCodex(
+    videoId: number,
+    payload: {
+      chapter_id?: string;
+      heading?: string;
+      body?: string;
+      callout_kind?: string;
+      callout_title?: string;
+      callout_body?: string;
+    } = {}
+  ): Promise<{ video_id: number; note: import("./types").CodexNoteItem }> {
+    if (IS_STANDALONE) throw new Error("Promoting video notes to Codex requires the local CogWorks server.");
+    return apiJson(`/api/videos/${videoId}/promote-codex`, { method: "POST", body: JSON.stringify(payload) });
+  },
+  async mintVideoSrsCards(
+    videoId: number,
+    payload: {
+      unit_id?: string;
+      cards?: import("./types").VideoStudyFlashcard[];
+    } = {}
+  ): Promise<{ created_count: number; cards: any[] }> {
+    if (IS_STANDALONE) throw new Error("Minting SM-2 cards requires the local CogWorks server.");
+    return apiJson(`/api/videos/${videoId}/mint-srs`, { method: "POST", body: JSON.stringify(payload) });
+  },
+  async draftExplainerVideo(payload: {
+    factory_id?: string;
+    context_key?: string;
+    context_title?: string;
+    title: string;
+    source_text: string;
+    target_slides?: number;
+    voice?: string;
+    style?: string;
+    resolution?: string;
+  }): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) throw new Error("Explainer drafting requires the local CogWorks server.");
+    return apiJson("/api/videos/explainer/draft", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async narrateExplainerVideo(videoId: number): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) throw new Error("Gemini TTS narration requires the local CogWorks server.");
+    return apiJson(`/api/videos/${videoId}/explainer/narrate`, { method: "POST" });
+  },
+  async renderExplainerVideo(videoId: number, sync = false): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) throw new Error("MP4 rendering requires the local CogWorks server.");
+    return apiJson(`/api/videos/${videoId}/explainer/render`, {
+      method: "POST",
+      body: JSON.stringify({ sync }),
+    });
+  },
+  async generateOmniClip(payload: {
+    factory_id?: string;
+    context_key?: string;
+    context_title?: string;
+    title: string;
+    prompt: string;
+    duration_sec?: number;
+    resolution?: string;
+    aspect_ratio?: string;
+    confirm: boolean;
+  }): Promise<import("./types").StudioVideoItem> {
+    if (IS_STANDALONE) throw new Error("Gemini Omni video generation requires the local CogWorks server.");
+    return apiJson("/api/videos/omni/generate", { method: "POST", body: JSON.stringify(payload) });
+  },
 };

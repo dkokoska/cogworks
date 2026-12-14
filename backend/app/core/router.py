@@ -27,7 +27,7 @@ from app.core.ai_engine import (
     update_ai_config,
 )
 from app.core.math_solver import MAX_FORMULA_LEN, analyze_formula
-from app.core.models import CodexNote, DrillAttempt, LabProgress, SavedTutorDiscussion, SrsCard, TutorMessage
+from app.core.models import CodexNote, DrillAttempt, LabProgress, SavedTutorDiscussion, SrsCard, StudioVideo, TutorMessage
 from app.core.portable_export import (
     build_live_portable_seed,
     inject_live_seed_into_html,
@@ -155,6 +155,7 @@ class ConceptBridgeRequest(BaseModel):
 
 class SnapshotRestoreRequest(BaseModel):
     factories: dict[str, dict[str, Any]]
+    videos: Optional[list[dict[str, Any]]] = None
 
 
 @router.get("/suite/info")
@@ -219,10 +220,38 @@ def export_suite_snapshot(
         for spec in targets
         if spec.export_snapshot_fn
     }
+    video_rows = db.scalars(select(StudioVideo).order_by(StudioVideo.id.asc())).all()
+    if factory_id:
+        video_rows = [v for v in video_rows if v.factory_id == factory_id]
+    videos_data = [
+        {
+            "factory_id": v.factory_id,
+            "context_key": v.context_key,
+            "context_title": v.context_title,
+            "kind": v.kind,
+            "title": v.title,
+            "description": v.description,
+            "source_url": v.source_url,
+            "youtube_id": v.youtube_id,
+            "channel_name": v.channel_name,
+            "thumbnail_url": v.thumbnail_url,
+            "start_seconds": v.start_seconds,
+            "duration_seconds": v.duration_seconds,
+            "status": "draft" if v.kind == "explainer" and v.media_rel_path else v.status,
+            "model_used": v.model_used,
+            "bookmarks_json": v.bookmarks_json,
+            "study_json": v.study_json,
+            "storyboard_json": v.storyboard_json,
+            "youtube_meta_json": v.youtube_meta_json,
+            "clip_config_json": v.clip_config_json,
+        }
+        for v in video_rows
+    ]
     return {
         "suite": SUITE_META,
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "factories": factories_data,
+        "videos": videos_data,
     }
 
 
@@ -234,7 +263,50 @@ def import_suite_snapshot(payload: SnapshotRestoreRequest, db: Session = Depends
         if spec and spec.import_snapshot_fn:
             spec.import_snapshot_fn(db, fdata)
             restored.append(fid)
-    return {"status": "ok", "restored_factories": restored}
+    restored_videos = 0
+    if payload.videos:
+        existing_keys = {
+            (v.factory_id, v.context_key, v.kind, v.youtube_id, v.title)
+            for v in db.scalars(select(StudioVideo)).all()
+        }
+        for item in payload.videos:
+            key = (
+                str(item.get("factory_id") or "global"),
+                str(item.get("context_key") or "general"),
+                str(item.get("kind") or "youtube"),
+                str(item.get("youtube_id") or ""),
+                str(item.get("title") or ""),
+            )
+            if not key[4] or key in existing_keys:
+                continue
+            db.add(
+                StudioVideo(
+                    factory_id=key[0][:64],
+                    context_key=key[1][:120],
+                    context_title=str(item.get("context_title") or "")[:200],
+                    kind=key[2][:24],
+                    title=key[4][:240],
+                    description=str(item.get("description") or ""),
+                    source_url=str(item.get("source_url") or ""),
+                    youtube_id=key[3][:32],
+                    channel_name=str(item.get("channel_name") or "")[:160],
+                    thumbnail_url=str(item.get("thumbnail_url") or ""),
+                    start_seconds=int(item.get("start_seconds") or 0),
+                    duration_seconds=int(item.get("duration_seconds") or 0),
+                    status=str(item.get("status") or "ready")[:24],
+                    model_used=str(item.get("model_used") or "")[:120],
+                    bookmarks_json=str(item.get("bookmarks_json") or "[]"),
+                    study_json=str(item.get("study_json") or "{}"),
+                    storyboard_json=str(item.get("storyboard_json") or "{}"),
+                    youtube_meta_json=str(item.get("youtube_meta_json") or "{}"),
+                    clip_config_json=str(item.get("clip_config_json") or "{}"),
+                )
+            )
+            existing_keys.add(key)
+            restored_videos += 1
+        if restored_videos:
+            db.commit()
+    return {"status": "ok", "restored_factories": restored, "restored_videos": restored_videos}
 
 
 @router.post("/suite/progress/reset")

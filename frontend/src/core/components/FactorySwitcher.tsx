@@ -6,6 +6,7 @@ import {
   Cpu,
   Download,
   FileText,
+  Film,
   GitFork,
   Home,
   Lightbulb,
@@ -22,6 +23,7 @@ import { type ShowMePace, type SimSpeed, useLearningMode } from "../LearningMode
 import { COGWORKS_THEMES, type CogWorksTheme, ThemeSwitcherPill, useTheme } from "../ThemeContext";
 import { FORGE_CATEGORY_GROUPS, getFactoryWing, hasCodexAndLabs, LORE_DOMAIN_GROUPS, MISSION_CATEGORY_GROUPS } from "../factoryTaxonomy";
 import { useNavigation } from "../navigation";
+import { useVideoStudio } from "../VideoStudioContext";
 import type { FactoryInfo } from "../types";
 import { useServerControl } from "./ServerControlModal";
 
@@ -50,6 +52,8 @@ export function FactorySwitcher({
   const { themeId, theme, setThemeId } = useTheme();
   const { openServerControl } = useServerControl();
   const { backInfo, factories, launchFactory, openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, sparkStreak } = useNavigation();
+  const { openVideoStudio, countsByFactory } = useVideoStudio();
+  const factoryVideoCount = countsByFactory[factory.id] || 0;
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
 
@@ -326,6 +330,32 @@ export function FactorySwitcher({
           )}
 
           <ThemeSwitcherPill compact className="hidden xl:inline-flex" />
+
+          <button
+            type="button"
+            data-studio-videos-pill="true"
+            onClick={() =>
+              openVideoStudio({
+                factoryId: factory.id,
+                factoryName: factory.name,
+                factoryAccent: factory.accent_color,
+                contextKey: "general",
+                contextTitle: factory.name,
+                sourceText: `${factory.name}: ${factory.subtitle}`,
+                libraryMode: false,
+              })
+            }
+            title="Open Videos, YouTube Study, Narrated Explainers & Omni Clips for this studio"
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/20"
+          >
+            <Film className="h-3.5 w-3.5 text-cyan-400" />
+            <span>Videos</span>
+            {factoryVideoCount > 0 && (
+              <span className="rounded-full bg-cyan-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-cyan-100">
+                {factoryVideoCount}
+              </span>
+            )}
+          </button>
 
           <div className="relative">
             <button

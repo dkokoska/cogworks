@@ -21,3 +21,8 @@ frontend/tsconfig.tsbuildinfo
 exports/
 .DS_Store
 Thumbs.db
+backend/media/
+*.mp4
+*.webm
+*.wav
+*.mp3

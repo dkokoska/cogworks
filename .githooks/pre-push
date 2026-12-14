@@ -2,7 +2,7 @@
 set -eu
 
 # 1. Block forbidden database, spreadsheet, certificate, key, env, or local export artifacts
-bad_files="$(git ls-files | grep -E '\.(db|db-wal|db-shm|db-journal|sqlite|sqlite3|xlsx|pem|key|crt)$|(^|/)\.env(\.|$)|adbkey|(^|/)\.run/|(^|/)exports/' || true)"
+bad_files="$(git ls-files | grep -E '\.(db|db-wal|db-shm|db-journal|sqlite|sqlite3|xlsx|pem|key|crt|mp4|webm|wav|mp3)$|(^|/)\.env(\.|$)|adbkey|(^|/)\.run/|(^|/)exports/|(^|/)backend/media/' || true)"
 if [ -n "$bad_files" ]; then
   echo "[pre-push] BLOCKED: Forbidden local data or credential file(s) tracked in git:" >&2
   echo "$bad_files" >&2

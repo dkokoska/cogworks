@@ -4779,6 +4779,125 @@ export interface FinlitSizingResult {
   insight: string;
 }
 
+export interface VideoBookmark {
+  id: string;
+  seconds: number;
+  timestamp: string;
+  label: string;
+  note?: string;
+}
+
+export interface VideoOutlineItem {
+  timestamp: string;
+  seconds: number;
+  title: string;
+  takeaway: string;
+}
+
+export interface VideoStudyFlashcard {
+  front: string;
+  back: string;
+  hint?: string;
+  topic?: string;
+}
+
+export interface VideoStudyResult {
+  summary: string;
+  outline: VideoOutlineItem[];
+  key_concepts: string[];
+  codex_draft: {
+    heading: string;
+    body: string;
+    callout_kind: "analogy" | "rule" | "myth";
+    callout_title: string;
+    callout_body: string;
+  };
+  flashcards: VideoStudyFlashcard[];
+  model_used?: string;
+  generated_at?: string;
+}
+
+export interface ExplainerSlide {
+  id: string;
+  title: string;
+  bullets: string[];
+  equation?: string;
+  callout?: string;
+  visual_cue?: string;
+  narration: string;
+  duration_sec: number;
+  start_sec?: number;
+  audio_rel_path?: string;
+  audio_url?: string;
+}
+
+export interface ExplainerStoryboard {
+  voice: string;
+  style: string;
+  resolution: "720p" | "1080p" | string;
+  slides: ExplainerSlide[];
+}
+
+export interface YouTubeUploadMeta {
+  title: string;
+  description: string;
+  tags: string[];
+  category?: string;
+  chapters_text?: string;
+}
+
+export interface OmniClipConfig {
+  model: string;
+  prompt: string;
+  duration_sec: number;
+  resolution: string;
+  aspect_ratio: string;
+}
+
+export interface StudioVideoItem {
+  id: number;
+  factory_id: string;
+  factory_name: string;
+  context_key: string;
+  context_title: string;
+  kind: "youtube" | "explainer" | "omni_clip";
+  title: string;
+  description: string;
+  source_url: string;
+  youtube_id: string;
+  channel_name: string;
+  thumbnail_url: string;
+  start_seconds: number;
+  duration_seconds: number;
+  status: "ready" | "draft" | "generating" | "rendering" | "failed";
+  error_message: string;
+  model_used: string;
+  media_url: string;
+  bookmarks: VideoBookmark[];
+  study: Partial<VideoStudyResult>;
+  storyboard: Partial<ExplainerStoryboard>;
+  youtube_meta: Partial<YouTubeUploadMeta>;
+  clip_config: Partial<OmniClipConfig>;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface VideoCapabilities {
+  has_gemini_key: boolean;
+  has_ffmpeg: boolean;
+  tts_model: string;
+  tts_voices: string[];
+  omni_model: string;
+}
+
+export interface VideoListResponse {
+  videos: StudioVideoItem[];
+  counts_by_factory: Record<string, number>;
+  total: number;
+  capabilities: VideoCapabilities;
+}
+
+
 
 
 

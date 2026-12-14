@@ -6,7 +6,10 @@ import { SelectionExplainLayer } from "./core/components/ConceptPopover";
 import { CurriculumMapModal } from "./core/components/CurriculumMapModal";
 import { DailySparkModal, loadSparkStreak } from "./core/components/DailySparkBanner";
 import { ServerControlProvider } from "./core/components/ServerControlModal";
+import { VideoPipPlayer } from "./core/components/VideoPipPlayer";
+import { VideoStudioDrawer } from "./core/components/VideoStudioDrawer";
 import { LearningModeProvider } from "./core/LearningModeContext";
+import { VideoStudioProvider } from "./core/VideoStudioContext";
 import { ThemeProvider } from "./core/ThemeContext";
 import { buildHubHash, markInternalNavigation, NavigationProvider, readHubFilter } from "./core/navigation";
 import { SuiteHomePage } from "./core/pages/SuiteHomePage";
@@ -247,6 +250,7 @@ export function App() {
         sparkStreak={sparkStreak}
       >
         <LearningModeProvider>
+          <VideoStudioProvider>
           {ActiveFactoryApp && fid ? (
             <Suspense
               fallback={
@@ -303,6 +307,9 @@ export function App() {
             }}
           />
           <SelectionExplainLayer />
+          <VideoStudioDrawer />
+          <VideoPipPlayer />
+          </VideoStudioProvider>
         </LearningModeProvider>
       </NavigationProvider>
       </ServerControlProvider>

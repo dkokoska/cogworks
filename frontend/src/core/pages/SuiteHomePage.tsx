@@ -24,6 +24,7 @@ import {
   Feather,
   FileSearch,
   FileText,
+  Film,
   Flame,
   FlaskConical,
   Gamepad2,
@@ -91,6 +92,7 @@ import {
   useNavigation,
   writeHubFilter,
 } from "../navigation";
+import { useVideoStudio } from "../VideoStudioContext";
 import {
   APPLIED_CRAFT_IDS,
   FORGE_CATEGORY_GROUPS,
@@ -191,6 +193,7 @@ export function SuiteHomePage({
 }) {
   const { openServerControl } = useServerControl();
   const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, sparkStreak, recentVisits } = useNavigation();
+  const { openVideoStudio, totalCount } = useVideoStudio();
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
   const [query, setQuery] = useState("");
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
@@ -784,6 +787,28 @@ export function SuiteHomePage({
             >
               <Waypoints className="h-4 w-4 text-purple-300" />
               <span>Concept Bridges</span>
+            </button>
+
+            <button
+              type="button"
+              data-hub-video-library="true"
+              onClick={() =>
+                openVideoStudio({
+                  factoryId: "global",
+                  factoryName: "CogWorks",
+                  libraryMode: true,
+                })
+              }
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3.5 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
+              title="Browse YouTube pins, narrated chapter explainers & generated visual clips across all studios"
+            >
+              <Film className="h-4 w-4 text-cyan-400" />
+              <span>Video Library</span>
+              {totalCount > 0 && (
+                <span className="rounded-md border border-cyan-500/40 bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-cyan-100">
+                  {totalCount}
+                </span>
+              )}
             </button>
 
             <button

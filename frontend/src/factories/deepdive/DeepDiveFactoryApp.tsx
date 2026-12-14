@@ -5,6 +5,7 @@ import {
   BookOpen,
   Compass,
   FilePlus2,
+  Film,
   FlaskConical,
   Layers,
   Loader2,
@@ -21,6 +22,7 @@ import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { RichTutorText } from "../../core/components/RichTutorText";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
+import { useVideoStudio } from "../../core/VideoStudioContext";
 import type { DeepDiveDossier, FactoryInfo } from "../../core/types";
 import { AbiogenesisEigenLab } from "./components/AbiogenesisEigenLab";
 import { AgingLongevityLab } from "./components/AgingLongevityLab";
@@ -79,6 +81,7 @@ export function DeepDiveFactoryApp({
   onOpenAiSettings: () => void;
 }) {
   const { launchFactory } = useNavigation();
+  const { openVideoStudio } = useVideoStudio();
   const normalizedInitialTab = initialTab === "riemann-lab" ? "lab" : initialTab;
   const [activeTab, setActiveTab] = useFactoryTab<DeepDiveTab>({
     factoryId: "deepdive",
@@ -440,6 +443,27 @@ export function DeepDiveFactoryApp({
                         <MessageSquareQuote className="h-3.5 w-3.5" />
                         Teach Back in Feynman
                         <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        data-deepdive-videos-btn="true"
+                        onClick={() =>
+                          openVideoStudio({
+                            factoryId: "deepdive",
+                            factoryName: factory.name,
+                            factoryAccent: activeDossier.accent_color || factory.accent_color,
+                            contextKey: activeDossier.slug,
+                            contextTitle: activeDossier.title,
+                            sourceText: `${activeDossier.title}: ${activeDossier.subtitle}\n\n${activeDossier.tagline || ""}\n\n${(activeDossier.why_now || [])
+                              .map((w) => `${w.title}: ${w.detail}`)
+                              .join("\n")}`.slice(0, 3500),
+                            libraryMode: false,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25"
+                      >
+                        <Film className="h-3.5 w-3.5" />
+                        Videos
                       </button>
                     </div>
                   </div>

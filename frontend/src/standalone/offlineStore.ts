@@ -2765,4 +2765,109 @@ export const offlineStore = {
   runFinlitSizingOffline(): import("../core/types").FinlitSizingResult {
     return { mode: "sizing", account_usd: 100000, risk_pct: 1, risk_dollars: 1000, entry_price: 100, stop_price: 92, stop_distance_pct: 8, max_shares: 125, position_value: 12500, position_pct: 12.5, tranches: 3, tranche_plan: [], expectancy_r: 0.536, expectancy_dollars: 536, drawdown_curve: [], years: 30, fee_pct: 0.85, fee_drag_dollars: 225000, final_low_fee_usd: 1680000, final_selected_fee_usd: 1455000, final_real_usd: 860000, wealth_curve: [], insight: "Run CogWorks backend for live sizing & fee drag simulator." };
   },
+  listVideosOffline(params?: { factory_id?: string; context_key?: string; kind?: string; q?: string }): import("../core/types").VideoListResponse {
+    const key = "cogworks_offline_videos_v1";
+    let items: import("../core/types").StudioVideoItem[] = [];
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw) items = JSON.parse(raw) || [];
+    } catch {
+      items = [];
+    }
+    const counts: Record<string, number> = {};
+    for (const v of items) counts[v.factory_id] = (counts[v.factory_id] || 0) + 1;
+    let filtered = items;
+    if (params?.factory_id && params.factory_id !== "all") filtered = filtered.filter((v) => v.factory_id === params.factory_id);
+    if (params?.context_key && params.context_key !== "all") filtered = filtered.filter((v) => v.context_key === params.context_key);
+    if (params?.kind && params.kind !== "all") filtered = filtered.filter((v) => v.kind === params.kind);
+    if (params?.q) {
+      const q = params.q.toLowerCase();
+      filtered = filtered.filter((v) => v.title.toLowerCase().includes(q) || v.description.toLowerCase().includes(q));
+    }
+    return {
+      videos: filtered,
+      counts_by_factory: counts,
+      total: items.length,
+      capabilities: {
+        has_gemini_key: false,
+        has_ffmpeg: false,
+        tts_model: "gemini-3.8-flash-tts",
+        tts_voices: ["Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda"],
+        omni_model: "gemini-omni-1.2-flash",
+      },
+    };
+  },
+  getVideoOffline(videoId: number): import("../core/types").StudioVideoItem {
+    const found = this.listVideosOffline().videos.find((v) => v.id === videoId);
+    if (!found) throw new Error("Video not found in offline cache.");
+    return found;
+  },
+  addYoutubeVideoOffline(payload: { url: string; factory_id?: string; context_key?: string; context_title?: string; title?: string; notes?: string; start_seconds?: number }): import("../core/types").StudioVideoItem {
+    const m = payload.url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|^)([A-Za-z0-9_-]{11})/);
+    if (!m) throw new Error("Invalid YouTube URL or ID.");
+    const ytId = m[1];
+    const items = this.listVideosOffline().videos;
+    const now = new Date().toISOString();
+    const item: import("../core/types").StudioVideoItem = {
+      id: Date.now(),
+      factory_id: payload.factory_id || "global",
+      factory_name: payload.factory_id || "Media Library",
+      context_key: payload.context_key || "general",
+      context_title: payload.context_title || "",
+      kind: "youtube",
+      title: (payload.title || "").trim() || `YouTube Video (${ytId})`,
+      description: payload.notes || "",
+      source_url: `https://www.youtube.com/watch?v=${ytId}`,
+      youtube_id: ytId,
+      channel_name: "",
+      thumbnail_url: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+      start_seconds: payload.start_seconds || 0,
+      duration_seconds: 0,
+      status: "ready",
+      error_message: "",
+      model_used: "",
+      media_url: "",
+      bookmarks: [],
+      study: {},
+      storyboard: {},
+      youtube_meta: {},
+      clip_config: {},
+      created_at: now,
+      updated_at: now,
+    };
+    window.localStorage.setItem("cogworks_offline_videos_v1", JSON.stringify([item, ...items]));
+    return item;
+  },
+  updateVideoOffline(videoId: number, patch: any): import("../core/types").StudioVideoItem {
+    const items = this.listVideosOffline().videos;
+    const idx = items.findIndex((v) => v.id === videoId);
+    if (idx < 0) throw new Error("Video not found.");
+    items[idx] = { ...items[idx], ...patch, updated_at: new Date().toISOString() };
+    window.localStorage.setItem("cogworks_offline_videos_v1", JSON.stringify(items));
+    return items[idx];
+  },
+  deleteVideoOffline(videoId: number): { ok: boolean; deleted_id: number } {
+    const items = this.listVideosOffline().videos.filter((v) => v.id !== videoId);
+    window.localStorage.setItem("cogworks_offline_videos_v1", JSON.stringify(items));
+    return { ok: true, deleted_id: videoId };
+  },
+  addVideoBookmarkOffline(videoId: number, payload: { seconds: number; label: string; note?: string }): import("../core/types").StudioVideoItem {
+    const items = this.listVideosOffline().videos;
+    const idx = items.findIndex((v) => v.id === videoId);
+    if (idx < 0) throw new Error("Video not found.");
+    const mins = Math.floor(payload.seconds / 60);
+    const secs = payload.seconds % 60;
+    const bm = { id: String(Date.now()), seconds: payload.seconds, timestamp: `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`, label: payload.label, note: payload.note || "" };
+    items[idx].bookmarks = [...items[idx].bookmarks, bm].sort((a, b) => a.seconds - b.seconds);
+    window.localStorage.setItem("cogworks_offline_videos_v1", JSON.stringify(items));
+    return items[idx];
+  },
+  deleteVideoBookmarkOffline(videoId: number, bookmarkId: string): import("../core/types").StudioVideoItem {
+    const items = this.listVideosOffline().videos;
+    const idx = items.findIndex((v) => v.id === videoId);
+    if (idx < 0) throw new Error("Video not found.");
+    items[idx].bookmarks = items[idx].bookmarks.filter((b) => b.id !== bookmarkId);
+    window.localStorage.setItem("cogworks_offline_videos_v1", JSON.stringify(items));
+    return items[idx];
+  },
 };

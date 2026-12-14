@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Compass,
   FileText,
+  Film,
   FlaskConical,
   GraduationCap,
   Layers,
@@ -30,6 +31,7 @@ import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import { getDiscoveries, recordDiscovery } from "../loreCuriosity";
 import { getChapterMissionTags } from "../missionLinks";
 import { useNavigation } from "../navigation";
+import { useVideoStudio } from "../VideoStudioContext";
 import type { CodexNoteItem } from "../types";
 import { ConceptText } from "./ConceptPopover";
 import { RichTutorText } from "./RichTutorText";
@@ -146,6 +148,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   onAskTutor: (topic: string, prompt: string, contextText: string) => void;
 }) {
   const { launchFactory } = useNavigation();
+  const { openVideoStudio } = useVideoStudio();
 
   const allChapters = useMemo(() => {
     const intro = CODEX_INTRO_CHAPTERS[factoryId];
@@ -424,6 +427,25 @@ export function LoreCodexTab<TAction = Record<string, any>>({
     return () => {
       cancelled = true;
     };
+  }, [factoryId, activeChapter?.id]);
+
+  useEffect(() => {
+    const onNotesRefresh = (e: Event) => {
+      const detail = (e as CustomEvent<{ factoryId?: string; chapterId?: string }>).detail;
+      if (
+        !detail ||
+        (detail.factoryId === factoryId && (!detail.chapterId || detail.chapterId === activeChapter?.id))
+      ) {
+        if (activeChapter?.id) {
+          cogworksApi
+            .listCodexNotes(factoryId, activeChapter.id)
+            .then((items) => setNotes(items || []))
+            .catch(() => {});
+        }
+      }
+    };
+    window.addEventListener("cogworks:codex-notes-refresh", onNotesRefresh);
+    return () => window.removeEventListener("cogworks:codex-notes-refresh", onNotesRefresh);
   }, [factoryId, activeChapter?.id]);
 
   const handleGenerateDeepDive = async () => {
@@ -739,6 +761,28 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                 Teach Back
               </button>
             )}
+            <button
+              type="button"
+              data-codex-videos-btn="true"
+              onClick={() =>
+                openVideoStudio({
+                  factoryId,
+                  factoryName,
+                  factoryAccent,
+                  contextKey: activeChapter.id,
+                  contextTitle: activeChapter.title,
+                  sourceText: `${activeChapter.title}: ${activeChapter.hook}\n\n${activeChapter.keyTakeaway}\n\n${activeChapter.sections
+                    .slice(0, 3)
+                    .map((s) => `${s.heading}: ${s.body}`)
+                    .join("\n\n")}`.slice(0, 3500),
+                  libraryMode: false,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
+            >
+              <Film className="h-3.5 w-3.5" />
+              Videos
+            </button>
             {speechSupported && (
               <div className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-1">
                 <button

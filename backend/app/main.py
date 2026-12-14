@@ -15,6 +15,7 @@ from app.core.ai_engine import ensure_default_settings
 from app.core.registry import ACTIVE_FACTORIES, SUITE_META
 from app.core.router import router as core_router
 from app.core.server_control import get_health_payload
+from app.core.video_router import router as video_router
 
 
 @asynccontextmanager
@@ -52,6 +53,7 @@ app.add_middleware(
 )
 
 app.include_router(core_router)
+app.include_router(video_router)
 for spec in ACTIVE_FACTORIES:
     if spec.router is not None:
         app.include_router(spec.router)
