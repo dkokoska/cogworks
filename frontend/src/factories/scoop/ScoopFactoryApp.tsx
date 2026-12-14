@@ -1609,7 +1609,7 @@ export function ScoopFactoryApp({
                                   type="number"
                                   min={60}
                                   max={1800}
-                                  step={25}
+                                  step={1}
                                   aria-label="Target story word length"
                                   data-scoop-ai-length="true"
                                   value={extTargetWords}
