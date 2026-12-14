@@ -608,6 +608,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why can blocking negative feedback—whether disabling adrenal cortisol feedback or capping prices—drive runaway systemic oscillation?",
   },
+  {
+    id: "infotheory-llm",
+    factoryA: "infotheory",
+    factoryB: "llm",
+    title: "Cross-Entropy Loss, Perplexity & BPE Token Compression",
+    tagline: "Large Language Models are literally Shannon compression & KL-minimization engines over next tokens.",
+    sharedPattern:
+      "Every next-token softmax training step minimizes Cross-Entropy H(P, Q) = H(P) + D_KL(P || Q): squeezing average Perplexity 2^H down toward the irreducible natural-language entropy H(P).",
+    sharedFormula: "$H(P, Q) = H(P) + D_{\\mathrm{KL}}(P \\parallel Q), \\qquad \\text{PPL} = 2^{H(P, Q)}$",
+    inA: {
+      heading: "KL Asymmetry & Perplexity Lab",
+      detail: "Compare Forward KL mode-covering explosions against calibrated token forecasts.",
+      tab: "kl-lab",
+    },
+    inB: {
+      heading: "BPE Subword & Sampling Entropy Lab",
+      detail: "Trace greedy Huffman-like pair merges & temperature entropy shifts over logits.",
+      tab: "bpe-lab",
+    },
+    thoughtExperiment: "Why does assigning near-zero model probability (0.01%) to a genuine rare token devastate Forward KL loss far more than hedging slightly uniformly?",
+  },
+  {
+    id: "diffeq-physiology",
+    factoryA: "diffeq",
+    factoryB: "physiology",
+    title: "Coupled ODE Oscillators, Hysteresis & Physiological Loops",
+    tagline: "Organ homeostasis, cardiac pacing, and epidemic waves run on identical stability equations.",
+    sharedPattern:
+      "From Frank-Starling preload balance and glucose-insulin decay τ to Hodgkin-Huxley limit cycles (Hopf bifurcations) and SIR outbreak curves, linear eigenvalues determine damping speed while nonlinearity generates self-sustained rhythms.",
+    sharedFormula: "$\\tau = \\mathrm{Tr}(A), \\quad \\Delta = \\det(A), \\quad R_{\\text{eff}} = R_0 S(t)$",
+    inA: {
+      heading: "Trace-Determinant & SIR Lab",
+      detail: "Flip damped oscillations to saddles and push SIR vaccination past 1 − 1/R₀.",
+      tab: "coupled-lab",
+    },
+    inB: {
+      heading: "Glucose-Insulin & Hemodynamic Loops",
+      detail: "Simulate coupled beta-cell feedback failure and arterial pressure steady states.",
+      tab: "endo-immune-lab",
+    },
+    thoughtExperiment: "Why does healthy insulin homeostasis settle exponentially cleanly back below 140 mg/dL, whereas delayed feedback triggers damped oscillatory waves?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

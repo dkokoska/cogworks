@@ -4,11 +4,13 @@ import {
   Atom,
   BarChart3,
   Beaker,
+  Binary,
   Bot,
   Boxes,
   Brain,
   BrainCircuit,
   Calculator,
+  ChartSpline,
   ChevronDown,
   Clock,
   Compass,
@@ -131,6 +133,8 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "stethoscope") return <Stethoscope className={className} />;
   if (icon === "heart-pulse") return <HeartPulse className={className} />;
   if (icon === "brain-circuit") return <BrainCircuit className={className} />;
+  if (icon === "spline") return <ChartSpline className={className} />;
+  if (icon === "binary") return <Binary className={className} />;
   return <PenTool className={className} />;
 }
 

@@ -2602,4 +2602,32 @@ export const offlineStore = {
   analyzeNeuroCircuitsOffline(): import("../core/types").NeuroCircuitsResult {
     return { ganglion_firing_hz: 80, receptive_verdict: "Maximal On-Center Excitation", mach_profile: [], circuit: { id: "hippocampus_memory", title: "Hippocampal Consolidation", nodes: [], normal_function: "", lesion_target: "", lesion_syndrome: "" }, lesion_active: false, sleep_stage: "rem", sleep_profile: { label: "REM", freq_hz: 18, amp_uv: 24, role: "" }, eeg_waveform: [], intuition: "Run CogWorks backend for live retinal & circuit simulation." };
   },
+  getDiffEqCurriculum(): import("../core/types").DiffEqCurriculum {
+    const emb = (embedded as Record<string, any>).diffeq?.curriculum;
+    if (emb) return emb as import("../core/types").DiffEqCurriculum;
+    return { factory_id: "diffeq", title: "Differential Equations, Chaos & Complex Systems", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], ode_systems: [], paradoxes: [], thinkers: [], library: [] };
+  },
+  analyzeDiffEqPhaseOffline(): import("../core/types").DiffEqPhaseResult {
+    return { mass_m: 1, damping_c: 0.4, stiffness_k: 2, trace: -0.4, det: 2, discriminant: -7.84, eig1_str: "-0.200 + 1.400i", eig2_str: "-0.200 - 1.400i", classification: "Stable Spiral (Underdamped)", vector_field: [], trajectory: [], intuition: "Run CogWorks backend for interactive RK4 phase portrait." };
+  },
+  analyzeDiffEqCoupledOffline(payload: { mode?: string }): import("../core/types").DiffEqCoupledResult {
+    return { mode: payload.mode === "lotka" ? "lotka" : "sir", r0: 3.0, r_eff: 3.0, herd_immunity_pct: 66.7, intuition: "Run CogWorks backend for SIR / Lotka-Volterra ODE simulation." };
+  },
+  analyzeDiffEqChaosOffline(payload: { mode?: string }): import("../core/types").DiffEqChaosResult {
+    return { mode: payload.mode === "lorenz" ? "lorenz" : "logistic", r: 3.75, lyapunov: 0.37, regime: "Deterministic Chaos", intuition: "Run CogWorks backend for bifurcation & Lorenz butterfly integration." };
+  },
+  getInfoTheoryCurriculum(): import("../core/types").InfoTheoryCurriculum {
+    const emb = (embedded as Record<string, any>).infotheory?.curriculum;
+    if (emb) return emb as import("../core/types").InfoTheoryCurriculum;
+    return { factory_id: "infotheory", title: "Information Theory & Discrete Math", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], identities: [], paradoxes: [], thinkers: [], library: [] };
+  },
+  analyzeInfoEntropyOffline(): import("../core/types").InfoEntropyResult {
+    return { symbol_count: 4, total_tokens: 10, entropy_bits: 1.846, max_entropy_bits: 2, redundancy_pct: 7.7, avg_code_len: 1.9, fixed_len_bits: 2, compression_saving_pct: 5, codebook: [], encoded_preview: "0000101010110110111", intuition: "Run CogWorks backend for live Shannon Huffman tree builder." };
+  },
+  analyzeInfoKlOffline(): import("../core/types").InfoKlResult {
+    return { h_p_bits: 1.24, cross_entropy_bits: 1.72, forward_kl_bits: 0.48, reverse_kl_bits: 0.35, jsd_bits: 0.09, perplexity: 3.29, verdict: "Run CogWorks backend", breakdown: [], intuition: "Run CogWorks backend for live KL & Perplexity comparison." };
+  },
+  analyzeInfoChannelOffline(): import("../core/types").InfoChannelResult {
+    return { bandwidth_mhz: 20, snr_db: 15, snr_linear: 31.6, spectral_efficiency_bps_hz: 5.03, capacity_mbps: 100.5, bsc_flip_p: 0.05, bsc_entropy_bits: 0.286, bsc_capacity_bits: 0.714, bsc_curve: [], clean_data: "1011", encoded_bits: "0110011", flip_bit_pos: 3, received_bits: "0100011", syndrome_bits: "011", syndrome_pos: 3, corrected_bits: "0110011", decoded_data: "1011", recovery_success: true, intuition: "Run CogWorks backend for live Hamming (7,4) syndrome repair." };
+  },
 };

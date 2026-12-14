@@ -463,6 +463,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "dynamical-shannon-spine",
+    title: "Dynamical Universe & Shannon Bits",
+    subtitle: "Connect flowing Differential Equations, Chaos & Information Theory directly into LLMs, Quantum Qubits & Brains.",
+    accent: "#f97316",
+    estimatedLabel: "6 stops · Math Core",
+    stops: [
+      {
+        factoryId: "calculus",
+        tab: "slope-lab",
+        label: "Instantaneous Rates & Tangents",
+        why: "Turn changing slopes into the local vector arrows powering differential equations.",
+      },
+      {
+        factoryId: "diffeq",
+        tab: "phase-lab",
+        label: "Phase Portraits, SIR & Lorenz Chaos",
+        why: "Classify spirals vs saddles, cross 1 − 1/R₀ herd immunity & split twin chaotic wings.",
+      },
+      {
+        factoryId: "infotheory",
+        tab: "entropy-lab",
+        label: "Shannon H(X), KL Divergence & Hamming",
+        why: "Compress skewed data toward H(X), optimize Perplexity & self-heal corrupted wires.",
+      },
+      {
+        factoryId: "llm",
+        tab: "bpe-lab",
+        label: "Transformers, Tokens & Cross-Entropy",
+        why: "See BPE compression & KL-minimizing next-token prediction run directly inside AI.",
+      },
+      {
+        factoryId: "quantum",
+        tab: "bloch-lab",
+        label: "Quantum States, Entropy & QEC",
+        why: "Generalize Shannon bits & Hamming parity checks into superposition Bloch qubits.",
+      },
+      {
+        factoryId: "neuro",
+        tab: "neuron-lab",
+        label: "4-ODE Hodgkin-Huxley Spikes",
+        why: "Apply coupled nonlinear ODEs straight onto live biological spiking membranes.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

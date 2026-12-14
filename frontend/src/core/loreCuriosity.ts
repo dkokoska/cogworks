@@ -915,6 +915,36 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "circuits-lab": { title: "Sensory Edges & Brain Lesions", detail: "Tested retinal center-surround contrast, Patient H.M. & N3/REM EEG" },
     },
   },
+  diffeq: {
+    whyItMatters:
+      "Every moving curve in physics, epidemiology, neuroscience, and ecology runs on differential equations—turning local slopes into phase portraits, tipping points, and chaos horizons.",
+    powers: ["Phase Portraits", "SIR Herd Immunity", "Lorenz Butterfly"],
+    featuredToy: { label: "Flip Spiral → Saddle", tab: "phase-lab", demoId: "de-phase", teaser: "Sweep eigenvalues across the Trace-Determinant parabola and invert stiffness into saddles." },
+    rabbitHoles: [
+      { title: "Flatten SIR Waves Past 1 − 1/R₀", why: "Cross herd immunity vaccination thresholds & test Volterra's spraying paradox.", tab: "coupled-lab", demoId: "de-sir" },
+      { title: "Cross Feigenbaum r = 3.57 & Fly Lorenz", why: "Watch twin orbits separated by 10⁻⁴ diverge exponentially inside 3D chaos.", tab: "chaos-lab", demoId: "de-chaos" },
+    ],
+    sandboxLabels: {
+      "phase-lab": { title: "2D Phase Portraits & Trace-Det", detail: "Classified spirals, centers & saddles with vector-field RK4 flow" },
+      "coupled-lab": { title: "SIR Epidemics & Lotka-Volterra", detail: "Crossed 1 − 1/R₀ herd immunity & verified predator-prey cycles" },
+      "chaos-lab": { title: "Bifurcations & Lorenz Chaos", detail: "Plotted Feigenbaum period doubling and Lyapunov twin divergence" },
+    },
+  },
+  infotheory: {
+    whyItMatters:
+      "Bits are physical: the exact same Entropy and KL Divergence bounding compressed ZIPs and error-free Wi-Fi also power Transformer Perplexity and cryptographic security.",
+    powers: ["Huffman Prefix Trees", "KL & Perplexity 2^H", "Hamming (7,4) Repair"],
+    featuredToy: { label: "Compress Toward H(X)", tab: "entropy-lab", demoId: "info-huffman", teaser: "Measure −log₂(p) bits & pack skewed strings cleanly without spaces." },
+    rabbitHoles: [
+      { title: "Blow Up Forward KL & Perplexity", why: "See why zero-probability blindspots punish AI forecasts far harder than uniform hedges.", tab: "kl-lab", demoId: "info-kl" },
+      { title: "Flip Any Wire in Hamming (7,4)", why: "Corrupt 1 transmitted bit and watch binary parity syndrome point straight to the fault!", tab: "channel-lab", demoId: "info-channel" },
+    ],
+    sandboxLabels: {
+      "entropy-lab": { title: "Shannon Entropy & Huffman", detail: "Measured H(X) bounds and built optimal prefix-free bit dictionaries" },
+      "kl-lab": { title: "Cross-Entropy & KL Asymmetry", detail: "Contrasted Forward vs Reverse KL & Perplexity 2^H branching" },
+      "channel-lab": { title: "Shannon Capacity & Hamming ECC", detail: "Computed C = B log2(1+SNR) and auto-repaired 1-bit wire flips" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

@@ -228,6 +228,28 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about Hodgkin-Huxley, TTX, hyperkalemia, NMDA LTP, or brain lesions...",
     thinkingText: "Integrating ion conductances & circuits...",
   },
+  diffeq: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why does an SIR epidemic peak before susceptible S(t) hits zero?",
+      "Why is chaos strictly impossible in a smooth 2D continuous ODE plane?",
+    ],
+    emptyText:
+      "Ask about Trace-Determinant eigenvalues, SIR Herd Immunity 1 − 1/R₀, Lotka-Volterra pesticide paradoxes, hysteresis cliffs, or Lorenz 3D chaos.",
+    placeholder: "Ask about phase portraits, eigenvalues, SIR R₀, bifurcations, or Lorenz chaos...",
+    thinkingText: "Tracing phase-space eigenvalues & attractors...",
+  },
+  infotheory: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why do LLMs minimize Forward Cross-Entropy H(P, Q) and how does Perplexity 2^H work?",
+      "How does Hamming (7,4) use just 3 parity bits to repair any 1-bit wire flip?",
+    ],
+    emptyText:
+      "Ask about Shannon Entropy H(X), Kraft-McMillan prefix trees, Forward vs Reverse KL divergence, Channel Capacity, Birthday scaling, or Fermat modular inverses.",
+    placeholder: "Ask about H(X), Huffman codes, KL asymmetry, Perplexity, or Hamming ECC...",
+    thinkingText: "Measuring bits, divergences & syndromes...",
+  },
   mcat: {
     chips: [
       "How do I quickly compute net charge & pI of a peptide sequence like DEKRH at pH 7.4?",

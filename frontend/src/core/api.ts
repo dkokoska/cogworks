@@ -1113,6 +1113,73 @@ export const cogworksApi = {
     );
   },
 
+  // ── Differential Equations, Chaos & Complex Systems Studio ──
+  async getDiffEqCurriculum(): Promise<import("./types").DiffEqCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getDiffEqCurriculum();
+    return apiJson("/api/factories/diffeq/curriculum");
+  },
+  async analyzeDiffEqPhase(payload: {
+    damping_c?: number;
+    stiffness_k?: number;
+    mass_m?: number;
+    x0?: number;
+    v0?: number;
+    preset?: string;
+  }): Promise<import("./types").DiffEqPhaseResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeDiffEqPhaseOffline();
+    return apiJson("/api/factories/diffeq/labs/phase", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeDiffEqCoupled(payload: {
+    mode?: "sir" | "lotka";
+    beta?: number;
+    gamma?: number;
+    vaccination_pct?: number;
+    initial_infected_pct?: number;
+    alpha?: number;
+    pred_beta?: number;
+    delta?: number;
+    pred_gamma?: number;
+  }): Promise<import("./types").DiffEqCoupledResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeDiffEqCoupledOffline(payload);
+    return apiJson("/api/factories/diffeq/labs/coupled", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeDiffEqChaos(payload: {
+    mode?: "logistic" | "lorenz";
+    r?: number;
+    x0?: number;
+    eps?: number;
+    sigma?: number;
+    rho?: number;
+    beta?: number;
+  }): Promise<import("./types").DiffEqChaosResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeDiffEqChaosOffline(payload);
+    return apiJson("/api/factories/diffeq/labs/chaos", { method: "POST", body: JSON.stringify(payload) });
+  },
+
+  // ── Information Theory & Discrete Math Studio ──
+  async getInfoTheoryCurriculum(): Promise<import("./types").InfoTheoryCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getInfoTheoryCurriculum();
+    return apiJson("/api/factories/infotheory/curriculum");
+  },
+  async analyzeInfoEntropy(payload: { text?: string; custom_probs?: number[] }): Promise<import("./types").InfoEntropyResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeInfoEntropyOffline();
+    return apiJson("/api/factories/infotheory/labs/entropy", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeInfoKl(payload: { p_weights?: number[]; q_weights?: number[]; labels?: string[] }): Promise<import("./types").InfoKlResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeInfoKlOffline();
+    return apiJson("/api/factories/infotheory/labs/kl", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeInfoChannel(payload: {
+    bandwidth_mhz?: number;
+    snr_db?: number;
+    bsc_flip_p?: number;
+    data_bits?: string;
+    flip_bit_pos?: number;
+  }): Promise<import("./types").InfoChannelResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeInfoChannelOffline();
+    return apiJson("/api/factories/infotheory/labs/channel", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Shared Quiz / SRS / Labs / Tutor ──
   async submitQuiz(questionId: string, selectedIndex: number, factoryId = "orgo") {
     if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, factoryId);

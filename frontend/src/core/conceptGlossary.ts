@@ -563,6 +563,66 @@ const UNIVERSAL_DEEP_WORDS: Omit<ConceptEntry, "id">[] = [
     explanation: "Surface display molecule present on ALL nucleated cells presenting intracellular viral/tumor peptides to `CD8+` cytotoxic T cells (`1 × 8 = 8`).",
     aliases: ["rule of 8", "mhc class ii"],
   },
+  {
+    term: "Shannon Entropy",
+    category: "Information Theory",
+    explanation: "Expected surprise `-Σ p_i log₂(p_i)` bits/symbol setting the unbreakable floor on lossless compression.",
+    aliases: ["entropy h(x)", "self-information"],
+  },
+  {
+    term: "Huffman Coding",
+    category: "Data Compression",
+    explanation: "Bottom-up greedy binary prefix tree assigning short leaves to frequent symbols without needing comma spaces.",
+    aliases: ["prefix code", "kraft inequality"],
+  },
+  {
+    term: "KL Divergence",
+    category: "Information Geometry",
+    explanation: "Asymmetric extra bits `Σ p_i log₂(p_i / q_i)` wasted when predicting with distribution Q instead of true world P.",
+    aliases: ["relative entropy", "forward kl", "reverse kl"],
+  },
+  {
+    term: "Perplexity",
+    category: "LLMs & Information",
+    explanation: "`2^H(P, Q)` translating logarithmic Cross-Entropy loss directly into effective uniform candidate choices per token.",
+    aliases: ["cross-entropy loss"],
+  },
+  {
+    term: "Hamming Code",
+    category: "Error Correction",
+    explanation: "Overlapping binary parity geometry (`d_min = 3`) whose 3-bit syndrome spells the exact address of any single corrupted wire.",
+    aliases: ["hamming (7,4)", "syndrome decoding"],
+  },
+  {
+    term: "Phase Portrait",
+    category: "Dynamical Systems",
+    explanation: "Velocity-vs-position geometric plane filled with flow arrows revealing fixed sinks, centers, saddles & limit cycles at a glance.",
+    aliases: ["trace-determinant", "nullcline"],
+  },
+  {
+    term: "Bifurcation",
+    category: "Nonlinear Dynamics",
+    explanation: "Sudden qualitative topological jump (equilibria colliding, splitting, or oscillating) when a parameter crosses a threshold.",
+    aliases: ["saddle-node", "pitchfork", "hopf bifurcation"],
+  },
+  {
+    term: "Lyapunov Exponent",
+    category: "Chaos Theory",
+    explanation: "Exponential separation speed `λ` of nearby trajectories (`δ(t) ≈ δ₀ e^(λt)`); `λ > 0` signals true deterministic chaos.",
+    aliases: ["lyapunov λ"],
+  },
+  {
+    term: "Strange Attractor",
+    category: "Chaos Theory",
+    explanation: "Zero-volume fractal manifold (such as Lorenz's butterfly wings) trapping deterministic chaotic orbits in endless stretch-and-fold motion.",
+    aliases: ["lorenz attractor", "butterfly effect"],
+  },
+  {
+    term: "Herd Immunity R0",
+    category: "Epidemiology & ODEs",
+    explanation: "Threshold `1 − 1/R₀` immunity needed to keep effective reproduction `R_eff = R₀·S <= 1` and halt outbreak takeoff.",
+    aliases: ["herd immunity", "basic reproduction number"],
+  },
 ];
 
 function cleanFormulaFromCard(val?: string): string | undefined {

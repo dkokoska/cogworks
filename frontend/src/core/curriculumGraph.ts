@@ -28,6 +28,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "networking", title: "Networking Internals", shortTag: "Foundations · Systems", col: 0, row: 5, accent: "#22c55e", wing: "lore", tracks: ["systems-gamedev"], summary: "TCP AIMD congestion, DNS/HTTP/2 waterfalls & CIDR routing." },
   { id: "systems", title: "Systems, Memory & C++", shortTag: "Foundations · Systems", col: 0, row: 6, accent: "#06b6d4", wing: "lore", tracks: ["systems-gamedev"], summary: "Stack vs Heap pointers, 64B CPU cache lines, AoS vs SoA & 60Hz GC hitches." },
   { id: "algorithms", title: "Algorithms & Structures", shortTag: "Foundations · Patterns", col: 0, row: 7, accent: "#06b6d4", wing: "lore", tracks: ["ai-math", "systems-gamedev"], summary: "Big-O scaling curves, Hash O(1) lookup, Binary search, Graphs & DP memoization." },
+  { id: "infotheory", title: "Info Theory & Discrete Math", shortTag: "Math · Bits & ECC", col: 0, row: 8, accent: "#10b981", wing: "lore", tracks: ["ai-math", "systems-gamedev", "physics-quantum", "core-ideas"], summary: "Shannon H(X), Huffman prefix trees, KL & Perplexity, Hamming (7,4) & Birthday √N." },
 
   // Col 1: Core Sciences & Bio
   {
@@ -102,6 +103,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "em", title: "Electromagnetism & Optics", shortTag: "Physics · EM", col: 1, row: 9, accent: "#38bdf8", wing: "lore", tracks: ["physics-quantum", "systems-gamedev"], summary: "2D dipoles, Gauss flux, RC/RLC, Faraday AC coils & fiber-optic TIR." },
   { id: "relativity", title: "Relativity & Particle Physics", shortTag: "Physics · Modern", col: 1, row: 10, accent: "#f472b6", wing: "lore", tracks: ["physics-quantum", "core-ideas"], summary: "Minkowski light cones, Twin Paradox, GPS +38.7 μs/d, Fe-56 & 17 SM fields." },
   { id: "physiology", title: "Human Physiology & Organs", shortTag: "Chem & Bio · Systems", col: 1, row: 11, accent: "#f43f5e", wing: "lore", tracks: ["chem-life"], summary: "PV loops, Poiseuille r⁴, Bohr O₂ shift, Nephron gradients, Insulin & IgG." },
+  { id: "diffeq", title: "Differential Equations & Chaos", shortTag: "Math · Dynamics", col: 1, row: 12, accent: "#f97316", wing: "lore", tracks: ["physics-quantum", "ai-math", "chem-life", "core-ideas"], summary: "Phase portraits, Trace-Det plane, SIR herd 1−1/R₀, Feigenbaum & Lorenz chaos." },
 
   // Col 2: Applied & Deep Lore
   {
@@ -465,4 +467,18 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "neuro", to: "philosophy", why: "Split-brain, blindsight & Patient H.M. anchor philosophy of mind and consciousness" },
   { from: "neuro", to: "ml", why: "STDP local plasticity, Dopamine RPE & sparse firing inspire artificial neural nets" },
   { from: "neuro", to: "mcat", why: "Nernst/GHK rest, action potentials, neurobiology & sleep stages power BBLS/PSBB" },
+  { from: "calculus", to: "diffeq", why: "Instantaneous derivatives dx/dt assemble into phase-plane flow fields" },
+  { from: "linalg", to: "diffeq", why: "Trace τ, Determinant Δ & matrix eigenvalues classify spirals, saddles & nodes" },
+  { from: "diffeq", to: "physics", why: "Harmonic springs, damped resonance & orbital trajectories obey linear/nonlinear ODEs" },
+  { from: "diffeq", to: "em", why: "RLC resonance, exponential RC τ decay & Maxwell waves solve second-order ODEs" },
+  { from: "diffeq", to: "physiology", why: "Negative feedback loops, SIR outbreaks & insulin-glucose dynamics are coupled ODEs" },
+  { from: "diffeq", to: "neuro", why: "Hodgkin-Huxley 4-ODE spikes & Kuramoto synchrony drive neural excitability" },
+  { from: "diffeq", to: "economics", why: "Nonlinear dynamics, tipping points & hysteresis explain market crashes & cycles" },
+  { from: "probstats", to: "infotheory", why: "Probability distributions power Shannon Entropy H(X) and KL Divergence" },
+  { from: "logic", to: "infotheory", why: "Combinatorial proofs, Pigeonhole parity & modular arithmetic underlie ECC and crypto" },
+  { from: "algorithms", to: "infotheory", why: "Greedy Huffman prefix trees & graph Handshaking parity share algorithmic roots" },
+  { from: "infotheory", to: "llm", why: "LLM Cross-Entropy H(P,Q) = H(P) + KL(P||Q) and Perplexity 2^H guide next-token training" },
+  { from: "infotheory", to: "networking", why: "Shannon-Hartley bandwidth C & Hamming (7,4) syndromes power wireless packets" },
+  { from: "infotheory", to: "cyber", why: "Birthday √N hash bounds, Fermat primes & One-Time Pad entropy anchor cryptography" },
+  { from: "infotheory", to: "quantum", why: "von Neumann entropy & Shor period finding extend Shannon bits into qubits" },
 ];

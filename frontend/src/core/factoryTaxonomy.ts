@@ -85,7 +85,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Math",
     switcherTitle: "Lore · Mathematics",
     wing: "lore",
-    ids: ["algebra", "calculus", "linalg", "probstats"],
+    ids: ["algebra", "calculus", "linalg", "probstats", "diffeq", "infotheory"],
   },
   {
     id: "cs-cyber",
@@ -205,4 +205,6 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   philosophy: { name: "Global Philosophy: Epistemology, Ethics & Mind", accent: "#c084fc" },
   physiology: { name: "Human Physiology & Organ Systems", accent: "#f43f5e" },
   neuro: { name: "Neuroscience & Brain Circuits", accent: "#06b6d4" },
+  diffeq: { name: "Differential Equations, Chaos & Complex Systems", accent: "#f97316" },
+  infotheory: { name: "Information Theory & Discrete Math", accent: "#10b981" },
 };

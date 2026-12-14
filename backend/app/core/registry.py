@@ -116,6 +116,15 @@ from app.factories.deepdive.service import (
     get_deepdive_summary_metrics,
     seed_deepdive_data,
 )
+from app.factories.diffeq.playbook import render_diffeq_playbook_html
+from app.factories.diffeq.router import (
+    export_diffeq_snapshot,
+    get_diffeq_summary_metrics,
+    import_diffeq_snapshot,
+    reset_diffeq_progress,
+    router as diffeq_router,
+    seed_diffeq_data,
+)
 from app.factories.distiller.playbook import build_distiller_playbook_html
 from app.factories.distiller.router import router as distiller_router
 from app.factories.distiller.service import (
@@ -188,6 +197,15 @@ from app.factories.geopolitics.router import (
     reset_geopolitics_progress,
     router as geopolitics_router,
     seed_geopolitics_data,
+)
+from app.factories.infotheory.playbook import render_infotheory_playbook_html
+from app.factories.infotheory.router import (
+    export_infotheory_snapshot,
+    get_infotheory_summary_metrics,
+    import_infotheory_snapshot,
+    reset_infotheory_progress,
+    router as infotheory_router,
+    seed_infotheory_data,
 )
 from app.factories.inkwell.playbook import render_inkwell_playbook_html
 from app.factories.inkwell.router import (
@@ -365,7 +383,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.10.0",
+    "version": "2.11.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1587,6 +1605,66 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_neuro_playbook_html,
         router=neuro_router,
         seed_fn=seed_neuro_data,
+    ),
+    FactorySpec(
+        id="diffeq",
+        name="Differential Equations, Chaos & Complex Systems",
+        subtitle="Phase Portraits, Trace-Determinant Bifurcations, SIR / Lotka-Volterra & Lorenz Chaos",
+        domain="Math · Dynamics & Chaos",
+        description=(
+            "Classify damped springs, centers & saddles via Trace-Determinant eigenvalues, flatten SIR epidemic waves past 1 − 1/R₀, "
+            "orbit Lotka-Volterra cycles, and watch Feigenbaum period-doubling erupt into Lorenz butterfly chaos."
+        ),
+        accent_color="#f97316",
+        icon="spline",
+        wing="lore",
+        status="active",
+        tags=["Phase Portraits", "Trace-Det Plane", "SIR Herd R₀", "Feigenbaum Tree", "Lorenz Butterfly"],
+        highlights=[
+            "2D Linear Phase Portrait RK4 Vector Field + Eigenvalue Trace-Determinant Classifier",
+            "SIR Epidemic Wave & Herd Immunity (1 − 1/R₀) + Lotka-Volterra Predator-Prey Cycles",
+            "Logistic Period-Doubling Bifurcation Scatter + Dual-Trajectory Lorenz Chaos Explorer",
+            "24 spaced-repetition cards + 6 Codex chapters + Paradoxes & Pioneers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_diffeq_summary_metrics,
+        export_snapshot_fn=export_diffeq_snapshot,
+        import_snapshot_fn=import_diffeq_snapshot,
+        reset_progress_fn=reset_diffeq_progress,
+        render_playbook_fn=render_diffeq_playbook_html,
+        router=diffeq_router,
+        seed_fn=seed_diffeq_data,
+    ),
+    FactorySpec(
+        id="infotheory",
+        name="Information Theory & Discrete Math",
+        subtitle="Shannon Entropy, Huffman Prefix Trees, KL Divergence, Perplexity & Hamming (7,4)",
+        domain="Math · Bits & Discrete",
+        description=(
+            "Measure missing information via H(X), build zero-comma prefix Huffman trees, minimize Cross-Entropy & Forward/Reverse KL divergence "
+            "(LLM Perplexity 2^H), test Shannon-Hartley Mbps ceilings & repair corrupted wires with Hamming (7,4) syndromes."
+        ),
+        accent_color="#10b981",
+        icon="binary",
+        wing="lore",
+        status="active",
+        tags=["Shannon H(X)", "Huffman Trees", "KL & Perplexity", "Hamming (7,4) ECC", "Discrete & Modulo"],
+        highlights=[
+            "Live Shannon Entropy H(X) Calculator + Bottom-Up Optimal Prefix Huffman Codebook Tree",
+            "True P vs Model Q Cross-Entropy H(P,Q), Forward/Reverse KL Asymmetry & LLM Perplexity 2^H",
+            "Shannon-Hartley & BSC Channel Capacity + Clickable 7-Bit Hamming (7,4) Syndrome Auto-Repair",
+            "24 spaced-repetition cards + 6 Codex chapters + Combinatorics & Cryptography Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_infotheory_summary_metrics,
+        export_snapshot_fn=export_infotheory_snapshot,
+        import_snapshot_fn=import_infotheory_snapshot,
+        reset_progress_fn=reset_infotheory_progress,
+        render_playbook_fn=render_infotheory_playbook_html,
+        router=infotheory_router,
+        seed_fn=seed_infotheory_data,
     ),
 ]
 

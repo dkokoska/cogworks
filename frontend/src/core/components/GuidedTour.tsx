@@ -692,6 +692,20 @@ export const NEURO_TOUR_STEPS: TourStep<import("../types").NeuroLabAction>[] = [
   { title: "4. Retinal Lateral Inhibition & Lesion Syndromes", body: "Cancel uniform floodlighting via center-surround subtraction, toggle Patient H.M.'s hippocampal lesion, and inspect N3/REM EEGs.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "circuits-lab", circuitId: "hippocampus_memory", lesionNode: "lesion" } },
 ];
 
+export const DIFFEQ_TOUR_STEPS: TourStep<import("../types").DiffEqLabAction>[] = [
+  { title: "1. Geometry of Time-Evolving Reality", body: "Move beyond static formulas: inspect 2D vector fields, SIR epidemic flattening, Lotka-Volterra cycles, and Lorenz butterfly chaos.", hint: "Open Phase Portraits Lab first.", action: { tab: "overview" } },
+  { title: "2. Trace-Determinant Parabola Sweep", body: "Toggle Underdamped Spiral -> Critical Damping -> Saddle Point to see eigenvalues steer phase flow.", hint: "Test SIR vs Lotka-Volterra next.", action: { tab: "phase-lab", preset: "underdamped" } },
+  { title: "3. Cross 1 − 1/R₀ Herd Immunity", body: "Slide initial vaccination past 66.7% for R₀ = 3.0 to knock R_eff < 1 immediately, then inspect predator-prey lag.", hint: "Enter Deterministic Chaos next.", action: { tab: "coupled-lab", coupledMode: "sir", beta: 0.45, gamma: 0.15, vaccinationPct: 70 } },
+  { title: "4. Feigenbaum Period-Doubling & Lorenz 3D", body: "Push growth r to 3.85 so twin curves separate wildly, then explore 3D Lorenz wings.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "chaos-lab", chaosMode: "logistic", r: 3.85 } },
+];
+
+export const INFOTHEORY_TOUR_STEPS: TourStep<import("../types").InfoTheoryLabAction>[] = [
+  { title: "1. Surprise, Loss & Noisy Wires", body: "Connect lossless Huffman compression, Transformer Cross-Entropy / Perplexity, Hamming (7,4) self-healing ECC & Birthday bounds.", hint: "Open Entropy & Huffman Lab first.", action: { tab: "overview" } },
+  { title: "2. Build Optimal Prefix Trees Against H(X)", body: "Compress skewed streams below 2 bits/sym with zero separator commas and check uniform max entropy.", hint: "Explore KL Divergence & Perplexity next.", action: { tab: "entropy-lab", sampleText: "AAAAAAAAAABBBBCCDE" } },
+  { title: "3. Compare Forward vs Reverse KL & Perplexity", body: "See zero-probability blindspots blow up H(P,Q) = H(P) + D_KL(P||Q) and watch Perplexity 2^H soar.", hint: "Corrupt a wire inside Channel & Hamming next.", action: { tab: "kl-lab", pWeights: [0.75, 0.15, 0.08, 0.02], qWeights: [0.04, 0.46, 0.3, 0.2] } },
+  { title: "4. Self-Repair Bits With Hamming (7,4) Syndrome", body: "Click any of the 7 wire bits to inject noise and watch binary parity syndrome point straight to the damaged wire.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "channel-lab", dataBits: "1011", flipPos: 5, bscP: 0.05 } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

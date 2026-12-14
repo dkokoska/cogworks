@@ -3643,6 +3643,191 @@ export interface NeuroCircuitsResult {
   intuition: string;
 }
 
+// ── Differential Equations, Chaos & Complex Systems (v2.11.0 Lore) ──
+
+export interface DiffEqLabAction {
+  tab: "overview" | "codex" | "labs" | "phase-lab" | "coupled-lab" | "chaos-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  preset?: string;
+  dampingC?: number;
+  stiffnessK?: number;
+  coupledMode?: "sir" | "lotka";
+  beta?: number;
+  gamma?: number;
+  vaccinationPct?: number;
+  chaosMode?: "logistic" | "lorenz";
+  r?: number;
+  rho?: number;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface DiffEqCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: DiffEqLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  ode_systems: { name: string; equation: string; domain: string; signature: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  thinkers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface DiffEqPhaseResult {
+  mass_m: number;
+  damping_c: number;
+  stiffness_k: number;
+  trace: number;
+  det: number;
+  discriminant: number;
+  eig1_str: string;
+  eig2_str: string;
+  classification: string;
+  vector_field: { x: number; v: number; dx: number; dv: number; mag: number }[];
+  trajectory: { t: number; x: number; v: number }[];
+  intuition: string;
+}
+
+export interface DiffEqCoupledResult {
+  mode: "sir" | "lotka";
+  r0?: number;
+  r_eff?: number;
+  herd_immunity_pct?: number;
+  peak_infected_pct?: number;
+  peak_day?: number;
+  final_attack_pct?: number;
+  epidemic_verdict?: string;
+  sir_series?: { day: number; s_pct: number; i_pct: number; r_pct: number }[];
+  eq_prey?: number;
+  eq_pred?: number;
+  lotka_series?: { t: number; prey: number; pred: number }[];
+  intuition: string;
+}
+
+export interface DiffEqChaosResult {
+  mode: "logistic" | "lorenz";
+  r?: number;
+  lyapunov?: number;
+  regime?: string;
+  orbit_series?: { n: number; x_a: number; x_b: number; diff: number }[];
+  bifurcation_points?: { r: number; x: number }[];
+  rho?: number;
+  sigma?: number;
+  beta?: number;
+  lorenz_regime?: string;
+  max_divergence?: number;
+  horizon_t?: number | null;
+  lorenz_trace?: { t: number; x1: number; z1: number; x2: number; z2: number; dist: number }[];
+  intuition: string;
+}
+
+// ── Information Theory & Discrete Math (v2.11.0 Lore) ──
+
+export interface InfoTheoryLabAction {
+  tab: "overview" | "codex" | "labs" | "entropy-lab" | "kl-lab" | "channel-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  sampleText?: string;
+  pWeights?: number[];
+  qWeights?: number[];
+  dataBits?: string;
+  flipPos?: number;
+  bscP?: number;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface InfoTheoryCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: InfoTheoryLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  identities: { name: string; formula: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  thinkers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface InfoEntropyResult {
+  symbol_count: number;
+  total_tokens: number;
+  entropy_bits: number;
+  max_entropy_bits: number;
+  redundancy_pct: number;
+  avg_code_len: number;
+  fixed_len_bits: number;
+  compression_saving_pct: number;
+  codebook: { symbol: string; count: number; prob: number; self_info_bits: number; codeword: string; code_len: number }[];
+  encoded_preview: string;
+  intuition: string;
+}
+
+export interface InfoKlResult {
+  h_p_bits: number;
+  cross_entropy_bits: number;
+  forward_kl_bits: number;
+  reverse_kl_bits: number;
+  jsd_bits: number;
+  perplexity: number;
+  verdict: string;
+  breakdown: { label: string; p: number; q: number; surprise_q_bits: number; kl_contrib: number }[];
+  intuition: string;
+}
+
+export interface InfoChannelResult {
+  bandwidth_mhz: number;
+  snr_db: number;
+  snr_linear: number;
+  spectral_efficiency_bps_hz: number;
+  capacity_mbps: number;
+  bsc_flip_p: number;
+  bsc_entropy_bits: number;
+  bsc_capacity_bits: number;
+  bsc_curve: { p: number; capacity: number }[];
+  clean_data: string;
+  encoded_bits: string;
+  flip_bit_pos: number;
+  received_bits: string;
+  syndrome_bits: string;
+  syndrome_pos: number;
+  corrected_bits: string;
+  decoded_data: string;
+  recovery_success: boolean;
+  intuition: string;
+}
+
+
 
 
 

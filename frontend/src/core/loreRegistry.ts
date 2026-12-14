@@ -11,12 +11,14 @@ import { CISSP_CODEX_CHAPTERS } from "../factories/cissp/cisspCodex";
 import { COGPSYCH_CODEX_CHAPTERS } from "../factories/cogpsych/codexData";
 import { CULINARY_CODEX_CHAPTERS } from "../factories/culinary/codexData";
 import { CYBER_CODEX_CHAPTERS } from "../factories/cyber/codexData";
+import { DIFFEQ_CODEX_CHAPTERS } from "../factories/diffeq/codexData";
 import { ECONOMICS_CODEX_CHAPTERS } from "../factories/economics/codexData";
 import { EM_CODEX_CHAPTERS } from "../factories/em/codexData";
 import { GAMEDESIGN_CODEX_CHAPTERS } from "../factories/gamedesign/codexData";
 import { GAMEENG_CODEX_CHAPTERS } from "../factories/gameeng/codexData";
 import { GENCHEM_CODEX_CHAPTERS } from "../factories/genchem/codexData";
 import { GEOPOLITICS_CODEX_CHAPTERS } from "../factories/geopolitics/codexData";
+import { INFOTHEORY_CODEX_CHAPTERS } from "../factories/infotheory/codexData";
 import { LINALG_CODEX_CHAPTERS } from "../factories/linalg/codexData";
 import { LLM_CODEX_CHAPTERS } from "../factories/llm/codexData";
 import { LOGIC_CODEX_CHAPTERS } from "../factories/logic/codexData";
@@ -75,6 +77,8 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "relativity", chapters: [CODEX_INTRO_CHAPTERS.relativity, ...RELATIVITY_CODEX_CHAPTERS] },
   { factoryId: "physiology", chapters: [CODEX_INTRO_CHAPTERS.physiology, ...PHYSIOLOGY_CODEX_CHAPTERS] },
   { factoryId: "neuro", chapters: [CODEX_INTRO_CHAPTERS.neuro, ...NEURO_CODEX_CHAPTERS] },
+  { factoryId: "diffeq", chapters: [CODEX_INTRO_CHAPTERS.diffeq, ...DIFFEQ_CODEX_CHAPTERS] },
+  { factoryId: "infotheory", chapters: [CODEX_INTRO_CHAPTERS.infotheory, ...INFOTHEORY_CODEX_CHAPTERS] },
 ];
 
 export const ALL_PLAY_LAB_SHORTCUTS: {
@@ -342,6 +346,48 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Explore center-surround lateral inhibition, 5 lesion syndromes & N2/N3/REM waves",
     tab: "circuits-lab",
     keywords: "neuro retina lateral inhibition hippocampus hm parkinson broca wernicke sleep rem delta",
+  },
+  {
+    factoryId: "diffeq",
+    title: "2D Phase Portraits & Trace-Determinant Classifier",
+    subtitle: "Flip damped springs across the Δ = τ²/4 parabola from spirals to saddles",
+    tab: "phase-lab",
+    keywords: "diffeq phase portrait trace determinant eigenvalue spiral saddle damping",
+  },
+  {
+    factoryId: "diffeq",
+    title: "SIR Herd Immunity (1 − 1/R₀) & Predator-Prey Cycles",
+    subtitle: "Flatten outbreaks via vaccination & test Volterra's counterintuitive spraying paradox",
+    tab: "coupled-lab",
+    keywords: "diffeq sir epidemic r0 herd immunity lotka volterra predator prey",
+  },
+  {
+    factoryId: "diffeq",
+    title: "Feigenbaum Period-Doubling Tree & 3D Lorenz Butterfly",
+    subtitle: "Watch λ flip positive past r = 3.57 and twins separate inside 3D chaos",
+    tab: "chaos-lab",
+    keywords: "diffeq chaos logistic map feigenbaum bifurcation lorenz lyapunov strange attractor",
+  },
+  {
+    factoryId: "infotheory",
+    title: "Shannon Entropy H(X) & Optimal Huffman Prefix Tree",
+    subtitle: "Measure surprise -log2(p) & build comma-free compressed codebooks live",
+    tab: "entropy-lab",
+    keywords: "infotheory shannon entropy huffman prefix tree compression kraft",
+  },
+  {
+    factoryId: "infotheory",
+    title: "Cross-Entropy H(P,Q), KL Asymmetry & LLM Perplexity",
+    subtitle: "Contrast Forward vs Reverse KL blindspots and Perplexity 2^H branching",
+    tab: "kl-lab",
+    keywords: "infotheory kl divergence cross entropy perplexity llm distribution mode",
+  },
+  {
+    factoryId: "infotheory",
+    title: "Shannon-Hartley Capacity & Hamming (7,4) Bit-Flip Repair",
+    subtitle: "Corrupt any of 7 transmitted bits & watch syndrome parity auto-heal payload",
+    tab: "channel-lab",
+    keywords: "infotheory hamming syndrome error correction shannon hartley capacity bsc noise",
   },
   {
     factoryId: "genchem",
