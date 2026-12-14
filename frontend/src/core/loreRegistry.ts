@@ -21,7 +21,9 @@ import { GAMEENG_CODEX_CHAPTERS } from "../factories/gameeng/codexData";
 import { GENCHEM_CODEX_CHAPTERS } from "../factories/genchem/codexData";
 import { GEOPOLITICS_CODEX_CHAPTERS } from "../factories/geopolitics/codexData";
 import { INFOTHEORY_CODEX_CHAPTERS } from "../factories/infotheory/codexData";
+import { LAWHIST_CODEX_CHAPTERS } from "../factories/lawhist/codexData";
 import { LINALG_CODEX_CHAPTERS } from "../factories/linalg/codexData";
+import { LINGART_CODEX_CHAPTERS } from "../factories/lingart/codexData";
 import { LLM_CODEX_CHAPTERS } from "../factories/llm/codexData";
 import { LOGIC_CODEX_CHAPTERS } from "../factories/logic/codexData";
 import { MCAT_CODEX_CHAPTERS } from "../factories/mcat/mcatCodex";
@@ -83,6 +85,8 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "infotheory", chapters: [CODEX_INTRO_CHAPTERS.infotheory, ...INFOTHEORY_CODEX_CHAPTERS] },
   { factoryId: "comporg", chapters: [CODEX_INTRO_CHAPTERS.comporg, ...COMPORG_CODEX_CHAPTERS] },
   { factoryId: "earthlife", chapters: [CODEX_INTRO_CHAPTERS.earthlife, ...EARTHLIFE_CODEX_CHAPTERS] },
+  { factoryId: "lawhist", chapters: [CODEX_INTRO_CHAPTERS.lawhist, ...LAWHIST_CODEX_CHAPTERS] },
+  { factoryId: "lingart", chapters: [CODEX_INTRO_CHAPTERS.lingart, ...LINGART_CODEX_CHAPTERS] },
 ];
 
 export const ALL_PLAY_LAB_SHORTCUTS: {
@@ -735,5 +739,47 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Compute −18.3°C Stefan–Boltzmann equilibrium, +3.71 W/m² forcing & Snowball ice",
     tab: "climate-lab",
     keywords: "earthlife climate stefan boltzmann albedo greenhouse co2 snowball earth mars venus",
+  },
+  {
+    factoryId: "lawhist",
+    title: "Voting Paradoxes & Arrow's Impossibility",
+    subtitle: "Run Plurality spoilers, IRV center-squeeze & Condorcet cycles on ranked ballots",
+    tab: "voting-lab",
+    keywords: "lawhist voting condorcet arrow impossibility spoiler irv borda democracy",
+  },
+  {
+    factoryId: "lawhist",
+    title: "Constitutional Checks & Judicial Review",
+    subtitle: "Pit Rights Curtailment bills against Senate vetoes & independent courts",
+    tab: "checks-lab",
+    keywords: "lawhist constitution veto checks marbury judicial review rule of law autocracy",
+  },
+  {
+    factoryId: "lawhist",
+    title: "Coase Bargaining & 100-Yr Institutions",
+    subtitle: "Test zero-friction invariance, tx cost traps & Inclusive vs Extractive GDP",
+    tab: "institutions-lab",
+    keywords: "lawhist coase theorem transaction cost inclusive extractive acemoglu ostrom",
+  },
+  {
+    factoryId: "lingart",
+    title: "Acoustic IPA Vowel Space & Grimm's Law",
+    subtitle: "Plot F1/F2 formants live across /i/–/ɑ/–/u/ & trace PIE→English cognates",
+    tab: "phonetics-lab",
+    keywords: "lingart linguistics ipa vowels formants grimm law cognates phonetics",
+  },
+  {
+    factoryId: "lingart",
+    title: "Hierarchical Syntax & Ambiguity Trees",
+    subtitle: "Switch VP vs NP attachment and prove Syntax autonomy cleanly",
+    tab: "syntax-lab",
+    keywords: "lingart syntax chomsky constituency tree ambiguity colorless green ideas",
+  },
+  {
+    factoryId: "lingart",
+    title: "Perspective Geometry & Arch Statics Lab",
+    subtitle: "Snap stone lintels vs Pointed Gothic thrust H=wL²/8h & vanishing corridors",
+    tab: "visual-lab",
+    keywords: "lingart architecture gothic arch lintel catenary perspective golden ratio color",
   },
 ];

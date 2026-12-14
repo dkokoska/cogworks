@@ -4039,6 +4039,201 @@ export interface EarthlifeClimateResult {
   insight: string;
 }
 
+// ── World History, Law & Institutions (v2.13.0 Lore) ──
+
+export interface LawhistLabAction {
+  tab: "overview" | "codex" | "labs" | "voting-lab" | "checks-lab" | "institutions-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  preset?: string;
+  systemType?: "presidential" | "parliamentary" | "autocracy";
+  billType?: "ordinary_budget" | "rights_curtailment" | "court_packing" | "emergency_tax";
+  bicameral?: boolean;
+  judiciary?: boolean;
+  mode?: "coase" | "institutions";
+  txCost?: number;
+  entitlement?: "polluter_right" | "victim_right";
+  propSec?: number;
+  broadAcc?: number;
+  eliteExt?: number;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface LawhistCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: LawhistLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  codes: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface LawhistVotingResult {
+  preset: string;
+  label: string;
+  description: string;
+  total_votes: number;
+  ballots: { ranking: string[]; weight: number }[];
+  plurality_scores: Record<string, number>;
+  plurality_winner: string;
+  irv_rounds: { round: number; tally: Record<string, number>; eliminated: string | null; leader: string }[];
+  irv_winner: string;
+  borda_scores: Record<string, number>;
+  borda_winner: string;
+  pairwise: Record<string, Record<string, number>>;
+  beats: Record<string, string[]>;
+  condorcet_winner: string | null;
+  has_cycle: boolean;
+  spoiler_detected: boolean;
+  insight: string;
+}
+
+export interface LawhistChecksResult {
+  system_type: string;
+  bill_type: string;
+  veto_players: number;
+  bill_outcome: string;
+  rights_safeguard_score: number;
+  gridlock_risk_score: number;
+  rule_of_law_index: number;
+  stages: { stage: string; actor: string; decision: string; note: string }[];
+  insight: string;
+}
+
+export interface LawhistInstitutionsResult {
+  mode: "coase" | "institutions";
+  entitlement: "polluter_right" | "victim_right";
+  tx_cost: number;
+  socially_optimal: string;
+  optimal_surplus: number;
+  actual_outcome: string;
+  realized_surplus: number;
+  bargained: boolean;
+  coase_efficiency_achieved: boolean;
+  transfer_note: string;
+  inclusiveness_index: number;
+  regime: string;
+  final_gdp_index: number;
+  final_gini: number;
+  series: { year: number; gdp_index: number; gini: number; innovation_rate: number }[];
+  insight: string;
+}
+
+// ── Linguistics, Language & Visual Architecture (v2.13.0 Lore) ──
+
+export interface LingartLabAction {
+  tab: "overview" | "codex" | "labs" | "phonetics-lab" | "syntax-lab" | "visual-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+  f1Hz?: number;
+  f2Hz?: number;
+  rounded?: boolean;
+  cognateId?: string;
+  sentenceId?: string;
+  interpretation?: "A" | "B";
+  mode?: "arch" | "perspective";
+  structureType?: "lintel" | "semicircular_arch" | "pointed_gothic" | "catenary_dome";
+  spanM?: number;
+  riseM?: number;
+  harmony?: string;
+  atlasSection?: string;
+  tutorTopic?: string;
+  tutorPrompt?: string;
+}
+
+export interface LingartCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    difficulty: string;
+    duration_min: number;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway: string; action?: LingartLabAction }[];
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; correct_index: number; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; intuition: string }[];
+  canons: { name: string; value: string; meaning: string }[];
+  paradoxes: { title: string; paradox: string; resolution: string }[];
+  pioneers: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface LingartPhoneticsResult {
+  f1_hz: number;
+  f2_hz: number;
+  rounded: boolean;
+  nearest_ipa: string;
+  nearest_name: string;
+  height: string;
+  backness: string;
+  vowel_chart: { ipa: string; name: string; f1: number; f2: number; rounded: boolean; height: string; backness: string }[];
+  cognate: { id: string; pie: string; latin_greek: string; english: string; rule: string };
+  all_cognates: { id: string; pie: string; latin_greek: string; english: string; rule: string }[];
+  insight: string;
+}
+
+export interface LingartSyntaxResult {
+  sentence_id: string;
+  sentence: string;
+  principle: string;
+  interpretation: "A" | "B";
+  label: string;
+  meaning: string;
+  contrast_meaning: string;
+  brackets: string;
+  nodes: { id: string; label: string; x: number; y: number; is_leaf: boolean; highlight: boolean }[];
+  edges: { from: string; to: string }[];
+  insight: string;
+}
+
+export interface LingartVisualResult {
+  mode: "arch" | "perspective";
+  structure_type: "lintel" | "semicircular_arch" | "pointed_gothic" | "catenary_dome";
+  span_m: number;
+  rise_m: number;
+  load_kn_m: number;
+  total_load_kn: number;
+  vertical_reaction_kn: number;
+  horizontal_thrust_kn: number;
+  midspan_moment_knm: number;
+  tensile_stress_index: number;
+  compression_efficiency: number;
+  buttress_needed: boolean;
+  curve_pts: { u: number; x_norm: number; y_norm: number }[];
+  horizon_y: number;
+  vanishing_x: number;
+  golden_ratio: number;
+  harmony: string;
+  palette: { role: string; hue: number; hex: string }[];
+  insight: string;
+}
+
 
 
 

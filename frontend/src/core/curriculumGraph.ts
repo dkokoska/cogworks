@@ -251,6 +251,28 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life", "core-ideas", "ai-math"],
     summary: "Nernst rest, Hodgkin-Huxley RK4, NMDA LTP, retinal edges & Patient H.M.",
   },
+  {
+    id: "lawhist",
+    title: "World History, Law & Institutions",
+    shortTag: "Society · Law & History",
+    col: 2,
+    row: 13,
+    accent: "#f43f5e",
+    wing: "lore",
+    tracks: ["core-ideas"],
+    summary: "Rule of Law, Judicial Review, Condorcet/Arrow cycles, Coase friction & Inclusive growth.",
+  },
+  {
+    id: "lingart",
+    title: "Linguistics & Visual Architecture",
+    shortTag: "Society · Language & Form",
+    col: 2,
+    row: 14,
+    accent: "#2dd4bf",
+    wing: "lore",
+    tracks: ["core-ideas", "ai-math", "physics-quantum"],
+    summary: "IPA F1/F2 vowels, Grimm's Law, Syntax parse trees, 1-point perspective & Gothic thrust.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -491,4 +513,13 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "diffeq", to: "earthlife", why: "Lotka–Volterra cascades & ice-albedo hysteresis run directly on coupled nonlinear ODEs" },
   { from: "physics", to: "earthlife", why: "Stefan–Boltzmann radiative flux balance determines bare-rock Earth & greenhouse forcing" },
   { from: "economics", to: "earthlife", why: "Maynard Smith's Hawk–Dove ESS applies evolutionary game payoffs directly to biology" },
+  { from: "economics", to: "lawhist", why: "Incentives, transaction friction & game theory anchor Coase bargaining and Arrow voting rules" },
+  { from: "geopolitics", to: "lawhist", why: "Westphalian treaties, imperial overstretch & institutional divergence shape world history" },
+  { from: "philosophy", to: "lawhist", why: "Social contract justice and rights axioms underlie modern constitutional checks" },
+  { from: "lawhist", to: "decision", why: "Constitutional veto gates, Coase friction & institutional incentives sharpen collective decisions" },
+  { from: "music", to: "lingart", why: "Harmonic resonance & standing waves connect directly to F1/F2 vocal vowel formants" },
+  { from: "cogpsych", to: "lingart", why: "Working-memory 4-chunk limits explain center-embedding parsing & opponent color contrast" },
+  { from: "physics", to: "lingart", why: "Bending moments wL²/8 and compression vectors govern arches, vaults & flying buttresses" },
+  { from: "lingart", to: "llm", why: "Hierarchical constituency trees & Gricean implicatures illuminate language model parsing" },
+  { from: "lingart", to: "rhetoric", why: "Syntax hierarchy, register & pragmatic inference directly empower persuasive prose" },
 ];

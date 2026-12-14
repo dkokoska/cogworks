@@ -234,6 +234,24 @@ from app.factories.inkwell.router import (
     router as inkwell_router,
     seed_inkwell_data,
 )
+from app.factories.lawhist.playbook import render_lawhist_playbook_html
+from app.factories.lawhist.router import (
+    export_lawhist_snapshot,
+    get_lawhist_summary_metrics,
+    import_lawhist_snapshot,
+    reset_lawhist_progress,
+    router as lawhist_router,
+    seed_lawhist_data,
+)
+from app.factories.lingart.playbook import render_lingart_playbook_html
+from app.factories.lingart.router import (
+    export_lingart_snapshot,
+    get_lingart_summary_metrics,
+    import_lingart_snapshot,
+    reset_lingart_progress,
+    router as lingart_router,
+    seed_lingart_data,
+)
 from app.factories.linalg.playbook import render_linalg_playbook_html
 from app.factories.linalg.router import (
     export_linalg_snapshot,
@@ -401,7 +419,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.12.0",
+    "version": "2.13.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -1743,6 +1761,66 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_earthlife_playbook_html,
         router=earthlife_router,
         seed_fn=seed_earthlife_data,
+    ),
+    FactorySpec(
+        id="lawhist",
+        name="World History, Law & Institutions",
+        subtitle="Rule of Law, Constitutional Veto Checks, Voting Paradoxes, Coase Theorem & Institutions",
+        domain="Society & Arts · Law & History",
+        description=(
+            "Compare Plurality spoilers, IRV center-squeeze & Condorcet cycles (Arrow's Impossibility), stress-test constitutional veto gates, "
+            "prove Coase Theorem bargaining under transaction friction & model 100-year inclusive vs extractive growth."
+        ),
+        accent_color="#f43f5e",
+        icon="gavel",
+        wing="lore",
+        status="active",
+        tags=["Rule of Law", "Arrow & Condorcet", "Checks & Balances", "Coase Theorem", "Inclusive Growth"],
+        highlights=[
+            "Multi-System Voting & Arrow Paradox Lab (Plurality, IRV, Borda & Pairwise Condorcet)",
+            "Constitutional Checks & Judicial Review Simulator across Presidential, Parliamentary & Autocratic Rules",
+            "Coase Liability Bargaining Table + 100-Year Inclusive vs Extractive Institutional Trajectory",
+            "24 spaced-repetition cards + 6 Codex chapters + Landmark Codes & Pioneers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_lawhist_summary_metrics,
+        export_snapshot_fn=export_lawhist_snapshot,
+        import_snapshot_fn=import_lawhist_snapshot,
+        reset_progress_fn=reset_lawhist_progress,
+        render_playbook_fn=render_lawhist_playbook_html,
+        router=lawhist_router,
+        seed_fn=seed_lawhist_data,
+    ),
+    FactorySpec(
+        id="lingart",
+        name="Linguistics, Language & Visual Architecture",
+        subtitle="IPA F1/F2 Vowels, Grimm's Consonant Shift, Syntax Parse Trees, Perspective & Arch Statics",
+        domain="Society & Arts · Language & Form",
+        description=(
+            "Plot F1/F2 acoustic formants across the IPA Vowel Trapezoid, trace PIE→English Grimm's Law shifts, rewire hierarchical syntax ambiguity trees, "
+            "& compare stone lintel tensile cracks against Pointed Gothic thrust and Golden Ratio perspective."
+        ),
+        accent_color="#2dd4bf",
+        icon="languages",
+        wing="lore",
+        status="active",
+        tags=["IPA Vowel Space", "Grimm's Law", "Syntax Trees", "Gothic Arch Thrust", "Perspective & φ"],
+        highlights=[
+            "Acoustic IPA Vowel Trapezoid (F1 × F2) + Grimm's Law PIE→Latin→English Cognate Tracker",
+            "Hierarchical Constituency Parse Tree Studio resolving PP-Attachment & Chomsky's Syntactic Autonomy",
+            "Arch vs Lintel Structural Statics Bench (wL²/8 vs H=wL²/8h) + 1-Point Linear Perspective & Color Harmonies",
+            "24 spaced-repetition cards + 6 Codex chapters + Canons & Architectural Pioneers Atlas",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_lingart_summary_metrics,
+        export_snapshot_fn=export_lingart_snapshot,
+        import_snapshot_fn=import_lingart_snapshot,
+        reset_progress_fn=reset_lingart_progress,
+        render_playbook_fn=render_lingart_playbook_html,
+        router=lingart_router,
+        seed_fn=seed_lingart_data,
     ),
 ]
 

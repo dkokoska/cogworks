@@ -25,12 +25,14 @@ import {
   Flame,
   FlaskConical,
   Gamepad2,
+  Gavel,
   GitBranch,
   GitFork,
   GitMerge,
   Globe,
   HeartPulse,
   Landmark,
+  Languages,
   Lightbulb,
   Magnet,
   MessageSquareQuote,
@@ -139,6 +141,8 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "binary") return <Binary className={className} />;
   if (icon === "circuit-board") return <CircuitBoard className={className} />;
   if (icon === "sprout") return <Sprout className={className} />;
+  if (icon === "gavel") return <Gavel className={className} />;
+  if (icon === "languages") return <Languages className={className} />;
   return <PenTool className={className} />;
 }
 

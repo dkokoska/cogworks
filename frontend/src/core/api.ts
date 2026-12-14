@@ -1254,6 +1254,80 @@ export const cogworksApi = {
     return apiJson("/api/factories/earthlife/labs/climate", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── World History, Law & Institutions Studio ──
+  async getLawhistCurriculum(): Promise<import("./types").LawhistCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getLawhistCurriculum();
+    return apiJson("/api/factories/lawhist/curriculum");
+  },
+  async runLawhistVotingLab(payload: {
+    preset?: string;
+    ballots?: { ranking: string[]; weight: number }[];
+  }): Promise<import("./types").LawhistVotingResult> {
+    if (IS_STANDALONE) return offlineStore.runLawhistVotingOffline();
+    return apiJson("/api/factories/lawhist/labs/voting", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runLawhistChecksLab(payload: {
+    system_type?: string;
+    bill_type?: string;
+    bicameral?: boolean;
+    independent_judiciary?: boolean;
+    supermajority_override?: boolean;
+    emergency_decree?: boolean;
+  }): Promise<import("./types").LawhistChecksResult> {
+    if (IS_STANDALONE) return offlineStore.runLawhistChecksOffline();
+    return apiJson("/api/factories/lawhist/labs/checks", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runLawhistInstitutionsLab(payload: {
+    mode?: string;
+    factory_profit?: number;
+    farm_damage?: number;
+    filter_cost?: number;
+    tx_cost?: number;
+    entitlement?: string;
+    property_security?: number;
+    broad_access?: number;
+    elite_extraction?: number;
+  }): Promise<import("./types").LawhistInstitutionsResult> {
+    if (IS_STANDALONE) return offlineStore.runLawhistInstitutionsOffline();
+    return apiJson("/api/factories/lawhist/labs/institutions", { method: "POST", body: JSON.stringify(payload) });
+  },
+
+  // ── Linguistics, Language & Visual Architecture Studio ──
+  async getLingartCurriculum(): Promise<import("./types").LingartCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getLingartCurriculum();
+    return apiJson("/api/factories/lingart/curriculum");
+  },
+  async runLingartPhoneticsLab(payload: {
+    f1_hz?: number;
+    f2_hz?: number;
+    rounded?: boolean;
+    cognate_id?: string;
+  }): Promise<import("./types").LingartPhoneticsResult> {
+    if (IS_STANDALONE) return offlineStore.runLingartPhoneticsOffline();
+    return apiJson("/api/factories/lingart/labs/phonetics", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runLingartSyntaxLab(payload: {
+    sentence_id?: string;
+    interpretation?: string;
+  }): Promise<import("./types").LingartSyntaxResult> {
+    if (IS_STANDALONE) return offlineStore.runLingartSyntaxOffline();
+    return apiJson("/api/factories/lingart/labs/syntax", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async runLingartVisualLab(payload: {
+    mode?: string;
+    structure_type?: string;
+    span_m?: number;
+    rise_m?: number;
+    load_kn_m?: number;
+    horizon_y?: number;
+    vanishing_x?: number;
+    base_hue_deg?: number;
+    harmony?: string;
+  }): Promise<import("./types").LingartVisualResult> {
+    if (IS_STANDALONE) return offlineStore.runLingartVisualOffline();
+    return apiJson("/api/factories/lingart/labs/visual", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Shared Quiz / SRS / Labs / Tutor ──
   async submitQuiz(questionId: string, selectedIndex: number, factoryId = "orgo") {
     if (IS_STANDALONE) return offlineStore.submitQuiz(questionId, selectedIndex, factoryId);

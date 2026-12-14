@@ -2658,4 +2658,32 @@ export const offlineStore = {
   runEarthlifeClimateOffline(): import("../core/types").EarthlifeClimateResult {
     return { preset: "modern", label: "Modern Earth", albedo: 0.3, solar_wm2: 1361, co2_ppm: 425, ecs_c: 3.0, absorbed_wm2: 238.18, t_bare_k: 254.9, t_bare_c: -18.3, delta_f_wm2: 2.23, greenhouse_warming_c: 34.8, t_surface_c: 16.5, ice_line_lat: 72, regime: "Temperate Habitable", co2_curve: [], insight: "Run CogWorks backend for Stefan-Boltzmann planetary climate balance." };
   },
+  getLawhistCurriculum(): import("../core/types").LawhistCurriculum {
+    const emb = (embedded as Record<string, any>).lawhist?.curriculum;
+    if (emb) return emb as import("../core/types").LawhistCurriculum;
+    return { factory_id: "lawhist", title: "World History, Law & Institutions", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], codes: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runLawhistVotingOffline(): import("../core/types").LawhistVotingResult {
+    return { preset: "spoiler_effect", label: "Spoiler Effect", description: "", total_votes: 100, ballots: [], plurality_scores: { A: 40, B: 35, C: 25 }, plurality_winner: "A", irv_rounds: [], irv_winner: "B", borda_scores: { A: 80, B: 125, C: 95 }, borda_winner: "B", pairwise: { A: { A: 0, B: 40, C: 40 }, B: { A: 60, B: 0, C: 75 }, C: { A: 60, B: 25, C: 0 } }, beats: { A: [], B: ["A", "C"], C: ["A"] }, condorcet_winner: "B", has_cycle: false, spoiler_detected: true, insight: "Run CogWorks backend for interactive voting paradox evaluator." };
+  },
+  runLawhistChecksOffline(): import("../core/types").LawhistChecksResult {
+    return { system_type: "presidential", bill_type: "rights_curtailment", veto_players: 4, bill_outcome: "Struck Down by Judiciary", rights_safeguard_score: 90, gridlock_risk_score: 65, rule_of_law_index: 92, stages: [], insight: "Run CogWorks backend for live constitutional veto & judicial review simulation." };
+  },
+  runLawhistInstitutionsOffline(): import("../core/types").LawhistInstitutionsResult {
+    return { mode: "coase", entitlement: "polluter_right", tx_cost: 0, socially_optimal: "Install Filter", optimal_surplus: 80, actual_outcome: "Install Filter", realized_surplus: 80, bargained: true, coase_efficiency_achieved: true, transfer_note: "", inclusiveness_index: 0.78, regime: "Inclusive Virtuous Circle", final_gdp_index: 420, final_gini: 0.31, series: [], insight: "Run CogWorks backend for Coase bargaining & 100-year institutional simulation." };
+  },
+  getLingartCurriculum(): import("../core/types").LingartCurriculum {
+    const emb = (embedded as Record<string, any>).lingart?.curriculum;
+    if (emb) return emb as import("../core/types").LingartCurriculum;
+    return { factory_id: "lingart", title: "Linguistics, Language & Visual Architecture", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], canons: [], paradoxes: [], pioneers: [], library: [] };
+  },
+  runLingartPhoneticsOffline(): import("../core/types").LingartPhoneticsResult {
+    return { f1_hz: 300, f2_hz: 2250, rounded: false, nearest_ipa: "/i/", nearest_name: "Close Front Unrounded", height: "High (Close)", backness: "Front", vowel_chart: [], cognate: { id: "pater", pie: "*ph2ter", latin_greek: "Latin pater", english: "English father", rule: "*p -> f" }, all_cognates: [], insight: "Run CogWorks backend for acoustic F1/F2 IPA trapezoid & Grimm's Law." };
+  },
+  runLingartSyntaxOffline(): import("../core/types").LingartSyntaxResult {
+    return { sentence_id: "telescope", sentence: "I saw the astronomer with the telescope", principle: "PP Attachment Ambiguity", interpretation: "A", label: "VP-Attachment", meaning: "Using my telescope", contrast_meaning: "Astronomer holding telescope", brackets: "", nodes: [], edges: [], insight: "Run CogWorks backend for hierarchical constituency tree renderer." };
+  },
+  runLingartVisualOffline(): import("../core/types").LingartVisualResult {
+    return { mode: "arch", structure_type: "pointed_gothic", span_m: 16, rise_m: 8, load_kn_m: 40, total_load_kn: 640, vertical_reaction_kn: 320, horizontal_thrust_kn: 160, midspan_moment_knm: 1280, tensile_stress_index: 12, compression_efficiency: 88, buttress_needed: true, curve_pts: [], horizon_y: 0.45, vanishing_x: 0.5, golden_ratio: 1.618034, harmony: "complementary", palette: [], insight: "Run CogWorks backend for Arch statics & Linear Perspective workbench." };
+  },
 };

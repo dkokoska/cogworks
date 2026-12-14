@@ -720,6 +720,20 @@ export const EARTHLIFE_TOUR_STEPS: TourStep<import("../types").EarthlifeLabActio
   { title: "4. Measure Bare-Rock Earth, 2× CO₂ & Snowball Ice", body: "Compute −18.3°C Stefan–Boltzmann radiation balance, +3.71 W/m² CO₂ doubling forcing, and α = 0.62 Snowball Earth freeze.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "climate-lab", preset: "doubled_co2", sensitivity: 3.0 } },
 ];
 
+export const LAWHIST_TOUR_STEPS: TourStep<import("../types").LawhistLabAction>[] = [
+  { title: "1. Rules, Parliaments & Institutional Wealth", body: "Bridge history, constitutional design, Arrow's Impossibility voting paradoxes & Coase transaction economics cleanly.", hint: "Start with Voting & Arrow's Paradox.", action: { tab: "overview" } },
+  { title: "2. Expose Plurality Spoilers & Condorcet Cycles", body: "Evaluate identical ranked ballots simultaneously under Plurality, IRV, Borda & Condorcet pairwise matchups.", hint: "Test Constitutional Veto Checks next.", action: { tab: "voting-lab", preset: "condorcet_cycle" } },
+  { title: "3. Defend Rights via Judicial Review", body: "Toggle Bicameral Senate and Independent Judiciary vetoes against rights-curtailment bills, then compare Autocracy.", hint: "Inspect Coase & 100-Yr Institutions next.", action: { tab: "checks-lab", systemType: "presidential", billType: "rights_curtailment", bicameral: true, judiciary: true } },
+  { title: "4. Coase Invariance & 100-Yr Inclusive Growth", body: "Contrast $0 vs $65 legal friction on pollution bargaining, then chart 100-year GDP divergence under inclusive vs extractive rules.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "institutions-lab", mode: "coase", txCost: 65, entitlement: "polluter_right" } },
+];
+
+export const LINGART_TOUR_STEPS: TourStep<import("../types").LingartLabAction>[] = [
+  { title: "1. Spoken Acoustics, Parse Trees & Architecture", body: "Connect speech vowel formants (F1/F2) and Grimm's sound shifts straight into generative syntax trees & Gothic stone compression.", hint: "Start inside IPA Phonetics & Grimm's Lab.", action: { tab: "overview" } },
+  { title: "2. Plot Vowels Across F1/F2 Acoustic Space", body: "Sweep jaw openness F1 and tongue frontness F2 between /i/ and /ɑ/, then inspect double Grimm shifts in *pṓds → foot.", hint: "Rewire Syntax Trees next.", action: { tab: "phonetics-lab", f1Hz: 760, f2Hz: 1100, cognateId: "ped" } },
+  { title: "3. Split Constituency Ambiguity Trees", body: "Switch 'I saw the astronomer with the telescope' between VP-instrument and NP-modifier trees, plus Chomsky's Colorless Green Ideas.", hint: "Test Arch Statics & Perspective next.", action: { tab: "syntax-lab", sentenceId: "telescope", interpretation: "B" } },
+  { title: "4. Snap Lintels vs Raise Pointed Gothic Thrust", body: "Compare tensile cracks on flat 16m beams against steep compression arches, then open 1-point Linear Perspective & Color Harmonies.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "visual-lab", mode: "arch", structureType: "pointed_gothic", spanM: 16, riseM: 11 } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

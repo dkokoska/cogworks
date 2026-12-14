@@ -552,6 +552,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "civilization-culture-spine",
+    title: "Civilization, Law, Language & Architecture",
+    subtitle: "Complete the human story from market incentives and constitutional safeguards to spoken grammars and soaring stone vaults.",
+    accent: "#f43f5e",
+    estimatedLabel: "6 stops · Society & Form",
+    stops: [
+      {
+        factoryId: "economics",
+        tab: "gametheory-lab",
+        label: "Incentives, Externalities & Strategic Games",
+        why: "Build game-theoretic payoffs and market intuition before analyzing voting rules & Coase bargains.",
+      },
+      {
+        factoryId: "geopolitics",
+        tab: "deterrence-lab",
+        label: "Chokepoints, Empires & Treaties",
+        why: "See how trade geometry and security dilemmas shape sovereign states across centuries.",
+      },
+      {
+        factoryId: "lawhist",
+        tab: "voting-lab",
+        label: "Rule of Law, Arrow Cycles & Coase Friction",
+        why: "Compare electoral rules, constitutional veto gates & 100-year inclusive institutional growth.",
+      },
+      {
+        factoryId: "music",
+        tab: "wave-lab",
+        label: "Acoustic Overtones & Resonant Pipes",
+        why: "Bridge musical standing waves into spoken vowel formants F1/F2.",
+      },
+      {
+        factoryId: "lingart",
+        tab: "visual-lab",
+        label: "IPA Vowels, Syntax Trees & Gothic Arches",
+        why: "Plot speech acoustics, split hierarchical syntax & shape pure-compression stone vaults.",
+      },
+      {
+        factoryId: "philosophy",
+        tab: "contract-mind-lab",
+        label: "Rawls' Veil & Global Philosophy",
+        why: "Synthesize legal justice, human cognition, and linguistic meaning cleanly.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

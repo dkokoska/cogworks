@@ -272,6 +272,28 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about PopGen drift, Hawk–Dove V/C, trophic cascades, or climate EBM...",
     thinkingText: "Balancing alleles, food webs & planetary flux...",
   },
+  lawhist: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why does Arrow's Impossibility Theorem forbid any ranked rule from beating every fairness axiom?",
+      "Why do real-world transaction costs reverse Coase Theorem invariance?",
+    ],
+    emptyText:
+      "Ask about Rule of Law vs Rule by Law, Madisonian veto players, Condorcet voting cycles, Coase bargaining friction, Ostrom's commons, or Inclusive vs Extractive history.",
+    placeholder: "Ask about Arrow cycles, Judicial Review, Coase friction, or institutions...",
+    thinkingText: "Checking veto gates, ballots & incentives...",
+  },
+  lingart: {
+    chips: [
+      "Give me a Socratic hint without spoiling the answer",
+      "Why do F1 and F2 formants uniquely locate /i/, /u/, and /ɑ/ inside acoustic space?",
+      "How did Gothic Pointed Arches and Flying Buttresses solve stone's tensile weakness?",
+    ],
+    emptyText:
+      "Ask about IPA vowel acoustics, Grimm's Law cognates, hierarchical constituency trees, Gricean implicature, linear perspective, or Roman vs Gothic arch thrust.",
+    placeholder: "Ask about F1/F2 vowels, Grimm's Law, syntax trees, or Gothic thrust...",
+    thinkingText: "Analyzing formants, trees & compression paths...",
+  },
   mcat: {
     chips: [
       "How do I quickly compute net charge & pI of a peptide sequence like DEKRH at pH 7.4?",

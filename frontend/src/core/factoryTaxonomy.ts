@@ -127,7 +127,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Society & Arts",
     switcherTitle: "Lore · Society & Arts",
     wing: "lore",
-    ids: ["economics", "geopolitics", "music"],
+    ids: ["economics", "geopolitics", "lawhist", "music", "lingart"],
   },
 ];
 
@@ -209,4 +209,6 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   infotheory: { name: "Information Theory & Discrete Math", accent: "#10b981" },
   comporg: { name: "Digital Logic, Silicon & Computer Architecture", accent: "#818cf8" },
   earthlife: { name: "Evolution, Ecology & Earth Systems", accent: "#84cc16" },
+  lawhist: { name: "World History, Law & Institutions", accent: "#f43f5e" },
+  lingart: { name: "Linguistics, Language & Visual Architecture", accent: "#2dd4bf" },
 };

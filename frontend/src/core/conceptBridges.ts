@@ -692,6 +692,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "When fighting injury cost C shrinks below territory prize V (e.g., desperate starvation), why do pure Dove populations vanish permanently?",
   },
+  {
+    id: "lawhist-economics",
+    factoryA: "lawhist",
+    factoryB: "economics",
+    title: "Transaction Frictions, Coase Bargaining & Collective Choice",
+    tagline: "When zero-friction markets and legal defaults diverge—and why Arrow forbids flawless ranked ballots.",
+    sharedPattern:
+      "Both Coase's legal bargaining theorem and Kenneth Arrow's social-choice impossibility reveal hidden friction inside collective coordination: absent transaction costs, private deals maximize surplus regardless of legal entitlements; with high real-world coordination costs, courts and voting rules decide winners outright.",
+    sharedFormula: "$\\mathrm{Social\\ Surplus} = \\Pi - C_{\\mathrm{abate}} - C_{\\mathrm{tx}}, \\qquad H = \\text{Rank}(A, B, C)$",
+    inA: {
+      heading: "Coase Friction & Arrow's Paradox Lab",
+      detail: "Freeze clean-air bargains at $65 tx cost and watch Plurality split Condorcet winners.",
+      tab: "institutions-lab",
+    },
+    inB: {
+      heading: "Incentives, Goodhart & Market Clearing",
+      detail: "Test opportunity cost, price ceilings & repeated cooperation equilibria.",
+      tab: "gametheory-lab",
+    },
+    thoughtExperiment: "If 5,000 downstream residents each suffer $20 smoke damage ($100k total) from a factory with a $30k scrubber, why does Coase bargaining fail unless courts or regulation intervene?",
+  },
+  {
+    id: "lingart-llm",
+    factoryA: "lingart",
+    factoryB: "llm",
+    title: "Hierarchical Syntax Trees vs Transformer Next-Token Attention",
+    tagline: "Human syntax builds explicit nested parse trees; Transformers learn soft attention bridges over surface tokens.",
+    sharedPattern:
+      "Where Chomskyan linguistics models sentences via discrete hierarchical VP/NP constituency trees (resolving 'with the telescope' ambiguity and 'Colorless green ideas'), LLMs embed subwords continuously and route long-range syntactic dependencies via multi-head QK^T attention.",
+    sharedFormula: "$\\mathrm{S} \\to \\mathrm{NP} + \\mathrm{VP}, \\qquad \\mathrm{Attn}(Q,K,V)=\\mathrm{softmax}\\!\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$",
+    inA: {
+      heading: "Constituency Ambiguity & Syntax Lab",
+      detail: "Flip PP attachments live between instrument and modifier parse trees.",
+      tab: "syntax-lab",
+    },
+    inB: {
+      heading: "BPE Tokens & Self-Attention Routing",
+      detail: "Inspect subword splits and Transformer head attention weights across pronouns.",
+      tab: "bpe-lab",
+    },
+    thoughtExperiment: "Can a purely surface-level next-word predictor distinguish VP vs NP attachment in an unfamiliar rare noun-phrase without internal hierarchical representations?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

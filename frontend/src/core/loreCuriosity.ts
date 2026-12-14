@@ -975,6 +975,36 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "climate-lab": { title: "Planetary Climate Energy EBM", detail: "Computed bare-rock Stefan–Boltzmann equilibrium, ΔF = 5.35 ln(C/C₀) & Snowball ice" },
     },
   },
+  lawhist: {
+    whyItMatters:
+      "Institutions explain global wealth far more deeply than latitude alone: test Arrow's voting paradoxes, Madisonian veto gates, Coase bargaining friction, and 100-year institutional growth.",
+    powers: ["Condorcet & Arrow Cycles", "Veto & Judicial Review", "Coase & 100-Yr Growth"],
+    featuredToy: { label: "Trigger Condorcet Cycle", tab: "voting-lab", demoId: "lawhist-voting", teaser: "Compare Plurality spoilers, IRV center-squeeze & Condorcet pairwise victories." },
+    rabbitHoles: [
+      { title: "Strike Rights Abuses via Independent Courts", why: "Compare Presidential veto gates vs Autocratic decree on Rights Safeguard scores.", tab: "checks-lab", demoId: "lawhist-checks" },
+      { title: "Freeze Coase Deals at $65 Legal Friction", why: "Watch transaction costs block an obvious $40 clean-air bargain.", tab: "institutions-lab", demoId: "lawhist-coase" },
+    ],
+    sandboxLabels: {
+      "voting-lab": { title: "Social Choice & Arrow's Paradox", detail: "Ran Plurality, IRV, Borda & Condorcet matrices over identical ranked ballots" },
+      "checks-lab": { title: "Constitutional Checks & Judicial Review", detail: "Stress-tested Bicameral & Court vetoes against rights-curtailment bills" },
+      "institutions-lab": { title: "Coase Theorem & 100-Yr Institutions", detail: "Evaluated Coase invariance at $0 vs $65 tx cost and Inclusive vs Extractive GDP" },
+    },
+  },
+  lingart: {
+    whyItMatters:
+      "Reveal the mathematical skeleton beneath culture: plot vocal F1/F2 vowels, trace PIE→English consonant laws, parse syntax ambiguity trees & shape Pointed Gothic vaults.",
+    powers: ["IPA F1/F2 & Grimm's Law", "Constituency Parse Trees", "Gothic Thrust & Perspective"],
+    featuredToy: { label: "Break Lintel vs Pointed Arch", tab: "visual-lab", demoId: "lingart-visual", teaser: "Contrast flat stone tensile cracks against pointed arch thrust H = wL²/(8h)." },
+    rabbitHoles: [
+      { title: "Sweep F1/F2 From /i/ to /ɑ/ & Trace *pṓds→foot", why: "Map jaw height & frontness directly into acoustic formants and sound shifts.", tab: "phonetics-lab", demoId: "lingart-phonetics" },
+      { title: "Rewire 'I saw the astronomer with the telescope'", why: "Shift one constituency branch from VP to NP to flip sentence meaning.", tab: "syntax-lab", demoId: "lingart-syntax" },
+    ],
+    sandboxLabels: {
+      "phonetics-lab": { title: "IPA Vowel Space & Grimm's Law", detail: "Mapped F1/F2 acoustic coordinates and PIE→Latin→English cognate shifts" },
+      "syntax-lab": { title: "Hierarchical Syntax Parse Trees", detail: "Compared VP-instrument vs NP-modifier attachment & syntactic autonomy" },
+      "visual-lab": { title: "Arch Statics & Linear Perspective", detail: "Measured wL²/8 lintel bending vs Gothic compression and vanishing geometry" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1536,6 +1566,20 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "el4-ecology": { spark: "Reintroducing just 31 gray wolves to Yellowstone stabilized riverbanks by shifting elk browse off riparian willows (`Trophic Cascade`)!", why: "Apex predators govern plant structure and geomorphology top-down." },
   "el5-climate": { spark: "Without greenhouse IR opacity (`+33°C`), Stefan–Boltzmann physics freezes Earth's oceans solid at `−18.3°C`!", why: "Triatomic IR absorbers lift Earth's space-radiating altitude, warming surface oceans." },
   "el6-deeptime": { spark: "Even during total Snowball Earth freezes, halted rock weathering let volcanic CO₂ build up for millions of years until Earth thawed!", why: "The Carbonate–Silicate weathering thermostat prevents permanent planetary deep-freeze." },
+  // World History, Law & Institutions
+  "lh1-ruleoflaw": { spark: "Writing laws in stone wasn't enough—Magna Carta Clause 39 turned royal decree into due process binding the monarch equally!", why: "Predictable impartial rules expand trade horizons across generations cleanly." },
+  "lh2-constitutions": { spark: "Presidential systems protect minority rights behind 4+ veto players—at the exact price of higher gridlock risk than fused Parliaments.", why: "Madisonian ambition counteracts ambition through separated election origins." },
+  "lh3-voting": { spark: "Wait—three completely rational voters can create a society that prefers A>B, B>C, AND C>A simultaneously (`Condorcet Cycle`)!", why: "Arrow's Impossibility Theorem proves every voting system over 3+ candidates trades off fairness rules." },
+  "lh4-law-econ": { spark: "At `$0` bargaining friction, neighbors buy out smoke filters regardless of legal rights—yet at `$65` legal fees, pollution persists!", why: "Coase Theorem explains why high real-world transaction costs make legal defaults decisive." },
+  "lh5-institutions": { spark: "Why do Extractive elites suppress valuable inventions (`Fear of Creative Destruction`) even when new tech grows the whole pie?", why: "Pluralistic political access prevents incumbents from monopolizing economic gates cleanly." },
+  "lh6-intl-law": { spark: "Without any global police force, 99% of aviation & maritime treaties hold daily through repeated Tit-for-Tat reciprocity!", why: "Westphalian sovereignty plus Jus Cogens peremptory norms structure interstate commitments." },
+  // Linguistics, Language & Visual Architecture
+  "la1-phonetics": { spark: "Raising F1 tracks jaw openness inversely while pushing F2 forward puts `/i/` and `/ɑ/` at opposite corners of acoustic vowel space!", why: "Human vocal tracts sculpt spoken vowels using two clean resonant cavity axes." },
+  "la2-syntax": { spark: "'Colorless green ideas sleep furiously' has zero literal sense—yet native speakers parse it instantaneously!", why: "Syntactic Merge builds nested constituency trees independently of word probability." },
+  "la3-evolution": { spark: "Both shifts of Grimm's Law hide inside ONE Latin→English pair: `*pṓds` → *ped-* → **foot** (`*p→f` AND `*d→t`)!", why: "Historical sound shifts apply cleanly across entire phonetic feature classes." },
+  "la4-pragmatics": { spark: "Saying ONLY 'He has neat handwriting' on a physics letter damns the applicant without breaking literal truth!", why: "Flouting Grice's Maxim of Quantity generates unmistakable conversational implicature." },
+  "la5-visual": { spark: "Retinal opponent channels encode Red–Green and Yellow–Blue antagonistically—making 'reddish-green' biologically unseeable!", why: "Brunelleschi depth rays and opponent cones structure 2D visual perception cleanly." },
+  "la6-architecture": { spark: "A horizontal stone lintel cracks under bottom tension past ~6 m, whereas pointed Gothic vaults channel loads smoothly outward onto flying buttresses!", why: "Raising crown height `h` cuts horizontal thrust `H = wL²/(8h)` cleanly." },
 };
 
 export interface FamilyDiscovery {
