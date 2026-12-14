@@ -767,62 +767,14 @@ export function SuiteHomePage({
   return (
     <div ref={pageRef} className="min-h-screen bg-[#090d16] text-slate-100">
       <div className="mx-auto max-w-[1680px] px-4 py-4 sm:px-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
           <div className="flex items-center gap-3">
-            <CogWorksBrandEmblem className="h-11 w-11" />
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
-                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                  v{info?.suite.version || "3.0.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  onClick={() => setWingFilter((cur) => (cur === "forge" ? "all" : "forge"))}
-                  className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
-                    wingFilter === "forge"
-                      ? "border-purple-400/60 bg-purple-500/15 text-purple-200"
-                      : "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-purple-500/40"
-                  }`}
-                >
-                  <ForgeWingEmblem className="h-3.5 w-3.5 shrink-0" />
-                  <span>Forge · {allForge.length}</span>
-                </button>
-                <button
-                  onClick={() => setWingFilter((cur) => (cur === "press" ? "all" : "press"))}
-                  className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
-                    wingFilter === "press"
-                      ? "border-rose-400/60 bg-rose-500/15 text-rose-200"
-                      : "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-rose-500/40"
-                  }`}
-                >
-                  <PressWingEmblem className="h-3.5 w-3.5 shrink-0" />
-                  <span>Press · {allPress.length}</span>
-                </button>
-                <button
-                  onClick={() => setWingFilter((cur) => (cur === "lore" ? "all" : "lore"))}
-                  className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
-                    wingFilter === "lore"
-                      ? "border-emerald-400/60 bg-emerald-500/15 text-emerald-200"
-                      : "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-emerald-500/40"
-                  }`}
-                >
-                  <LoreWingEmblem className="h-3.5 w-3.5 shrink-0" />
-                  <span>Lore · {allLore.length}</span>
-                </button>
-                <button
-                  onClick={() => setWingFilter((cur) => (cur === "missions" ? "all" : "missions"))}
-                  className={`inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold leading-none transition ${
-                    wingFilter === "missions"
-                      ? "border-amber-400/60 bg-amber-500/15 text-amber-200"
-                      : "border-slate-800 bg-slate-900/75 text-slate-300 hover:border-amber-500/40"
-                  }`}
-                >
-                  <MissionsWingEmblem className="h-3.5 w-3.5 shrink-0" />
-                  <span>Missions · {allMissions.length}</span>
-                </button>
-              </div>
+            <CogWorksBrandEmblem className="h-10 w-10" />
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
+              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
+                v{info?.suite.version || "3.0.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
+              </span>
             </div>
           </div>
 
@@ -1043,6 +995,78 @@ export function SuiteHomePage({
           </div>
         </div>
 
+        {/* Search + Wing Filter Bar */}
+        <div className="mb-3.5 flex flex-wrap lg:flex-nowrap items-center gap-2">
+          <div className="relative w-44 sm:w-52 shrink-0">
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter studios..."
+              className="h-9 w-full rounded-xl border border-slate-800 bg-slate-900 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div
+            data-hub-wing-tabs="true"
+            className="inline-flex h-9 items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs"
+          >
+            <button
+              onClick={() => setWingFilter("forge")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "forge" ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <ForgeWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+              <span>Forge</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">build &amp; apply</span>
+              <span className="ml-1 text-[11px] opacity-75">({allForge.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("press")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "press" ? "bg-rose-500/25 text-rose-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <PressWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+              <span>Press</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">write &amp; publish</span>
+              <span className="ml-1 text-[11px] opacity-75">({allPress.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("lore")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "lore" ? "bg-emerald-500/25 text-emerald-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <LoreWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+              <span>Lore</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">learn &amp; master</span>
+              <span className="ml-1 text-[11px] opacity-75">({allLore.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("missions")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "missions" ? "bg-amber-500/25 text-amber-200" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <MissionsWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
+              <span>Missions</span>
+              <span className="ml-1 text-[10px] font-normal italic opacity-80">deep dives &amp; exams</span>
+              <span className="ml-1 text-[11px] opacity-75">({allMissions.length})</span>
+            </button>
+            <button
+              onClick={() => setWingFilter("all")}
+              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
+                wingFilter === "all" ? "bg-indigo-500/25 text-white" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              All ({factories.length})
+            </button>
+          </div>
+        </div>
+
         {/* Recent Visits + Pinned Guided Track (compact 1-line strip) */}
         {(recentVisits.length > 0 || activeTrack) && (
           <div className="mb-4 flex items-center gap-2.5 overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 py-2">
@@ -1109,74 +1133,6 @@ export function SuiteHomePage({
             })()}
           </div>
         )}
-
-        {/* Search + Wing Filter Bar */}
-        <div className="mb-5 flex flex-wrap lg:flex-nowrap items-center gap-2">
-          <div className="relative w-44 sm:w-52 shrink-0">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter studios..."
-              className="h-9 w-full rounded-xl border border-slate-800 bg-slate-900 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
-            />
-          </div>
-
-          <div
-            data-hub-wing-tabs="true"
-            className="inline-flex h-9 items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs"
-          >
-            <button
-              onClick={() => setWingFilter("forge")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "forge" ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span>Forge</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">build &amp; apply</span>
-              <span className="ml-1 text-[11px] opacity-75">({allForge.length})</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("press")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "press" ? "bg-rose-500/25 text-rose-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span>Press</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">write &amp; publish</span>
-              <span className="ml-1 text-[11px] opacity-75">({allPress.length})</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("lore")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "lore" ? "bg-emerald-500/25 text-emerald-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span>Lore</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">learn &amp; master</span>
-              <span className="ml-1 text-[11px] opacity-75">({allLore.length})</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("missions")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "missions" ? "bg-amber-500/25 text-amber-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span>Missions</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">deep dives &amp; exams</span>
-              <span className="ml-1 text-[11px] opacity-75">({allMissions.length})</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("all")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "all" ? "bg-indigo-500/25 text-white" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              All ({factories.length})
-            </button>
-          </div>
-        </div>
 
         {statusMsg && (
           <div className="mb-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-200">
