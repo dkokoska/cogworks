@@ -41,6 +41,7 @@ from app.factories.scoop.service import (
     list_inkwell_candidates,
     normalize_byline,
     polish_story_with_ai,
+    render_issue_booklet_html,
     render_issue_email_html,
     render_issue_html,
     render_issue_markdown,
@@ -111,6 +112,7 @@ class StoryUpdateRequest(BaseModel):
     image_layout: Optional[str] = Field(default=None, max_length=16)
     image_caption: Optional[str] = Field(default=None, max_length=240)
     image_credit: Optional[str] = Field(default=None, max_length=160)
+    page_break_before: Optional[bool] = None
 
 
 class VideoBriefingRequest(BaseModel):
@@ -396,6 +398,8 @@ def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depen
         row.image_caption = payload.image_caption.strip()[:240]
     if payload.image_credit is not None:
         row.image_credit = payload.image_credit.strip()[:160]
+    if payload.page_break_before is not None:
+        row.page_break_before = bool(payload.page_break_before)
     now = datetime.now(timezone.utc)
     row.updated_at = now
     if row.issue:
@@ -565,16 +569,46 @@ def ai_editors_letter(issue_id: int, db: Session = Depends(get_db)):
 def export_issue_html(
     issue_id: int,
     download: bool = Query(default=False),
+    paper: str = Query(default="letter"),
+    ink: str = Query(default="white"),
+    margins: str = Query(default="standard"),
+    flow: str = Query(default="continuous"),
     db: Session = Depends(get_db),
 ):
     row = db.get(ScoopIssue, issue_id)
     if not row:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
-    html_str = render_issue_html(row, standalone=True)
+    html_str = render_issue_html(
+        row,
+        standalone=True,
+        paper=paper,
+        ink=ink,
+        margins=margins,
+        flow=flow,
+    )
     headers = {"Cache-Control": "no-store"}
     if download:
         slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", row.masthead).strip("_") or f"scoop_issue_{row.id}"
         headers["Content-Disposition"] = f'attachment; filename="{slug}.html"'
+    return HTMLResponse(content=html_str, headers=headers)
+
+
+@router.get("/issues/{issue_id}/export/booklet")
+def export_issue_booklet(
+    issue_id: int,
+    paper: str = Query(default="letter"),
+    ink: str = Query(default="white"),
+    download: bool = Query(default=False),
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    html_str = render_issue_booklet_html(row, paper=paper, ink=ink)
+    headers = {"Cache-Control": "no-store"}
+    if download:
+        slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", row.masthead).strip("_") or f"scoop_issue_{row.id}"
+        headers["Content-Disposition"] = f'attachment; filename="{slug}_booklet.html"'
     return HTMLResponse(content=html_str, headers=headers)
 
 
@@ -712,6 +746,7 @@ def import_scoop_snapshot(db: Session, payload: dict[str, Any]) -> None:
                     image_layout=str(st.get("image_layout") or "banner")[:16],
                     image_caption=str(st.get("image_caption") or "")[:240],
                     image_credit=str(st.get("image_credit") or "")[:160],
+                    page_break_before=bool(st.get("page_break_before", False)),
                     word_count=_count_words(body),
                 )
             )

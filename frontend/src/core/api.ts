@@ -2321,6 +2321,7 @@ export const cogworksApi = {
       image_layout?: "banner" | "float_left" | "float_right";
       image_caption?: string;
       image_credit?: string;
+      page_break_before?: boolean;
     }
   ): Promise<import("./types").ScoopStory> {
     if (IS_STANDALONE) return offlineStore.updateScoopStoryOffline(storyId, payload);

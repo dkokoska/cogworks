@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  BookOpenCheck,
   Check,
   CheckCircle2,
   Copy,
@@ -90,6 +91,8 @@ export function ScoopFactoryApp({
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [focusPreview, setFocusPreview] = useState(false);
+  const [sheetMode, setSheetMode] = useState(false);
+  const [inkSaverPreview, setInkSaverPreview] = useState(false);
 
   // New Issue inline modal
   const [newIssueOpen, setNewIssueOpen] = useState(false);
@@ -254,7 +257,8 @@ export function ScoopFactoryApp({
       storyDraft.body !== activeStory.body ||
       (storyDraft.image_layout || "banner") !== (activeStory.image_layout || "banner") ||
       storyDraft.image_caption !== activeStory.image_caption ||
-      (storyDraft.image_credit || "") !== (activeStory.image_credit || "")
+      (storyDraft.image_credit || "") !== (activeStory.image_credit || "") ||
+      Boolean(storyDraft.page_break_before) !== Boolean(activeStory.page_break_before)
     );
   }, [storyDraft, activeStory]);
 
@@ -567,6 +571,7 @@ export function ScoopFactoryApp({
         image_layout: storyDraft.image_layout || "banner",
         image_caption: storyDraft.image_caption,
         image_credit: storyDraft.image_credit || "",
+        page_break_before: Boolean(storyDraft.page_break_before),
       });
       replaceStoryInIssue(updated);
       setStatusMsg("Saved story edits.");
@@ -1155,6 +1160,17 @@ export function ScoopFactoryApp({
                         Print / PDF
                       </a>
                       <a
+                        href={`/api/factories/scoop/issues/${activeIssue.id}/export/booklet`}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-scoop-export-booklet="true"
+                        title="Open 2-up Folded Half-Letter / Zine Print View"
+                        className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+                      >
+                        <BookOpenCheck className="h-3.5 w-3.5" />
+                        Booklet / Zine
+                      </a>
+                      <a
                         href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?download=true`}
                         className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/50"
                       >
@@ -1690,6 +1706,17 @@ export function ScoopFactoryApp({
                           />
                         </div>
 
+                        <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-slate-300">
+                          <input
+                            type="checkbox"
+                            data-scoop-page-break-toggle="true"
+                            checked={Boolean(storyDraft.page_break_before)}
+                            onChange={(e) => setStoryDraft({ ...storyDraft, page_break_before: e.target.checked })}
+                            className="rounded border-slate-600 bg-slate-950 text-amber-400"
+                          />
+                          <span>Start this story on a new printed page</span>
+                        </label>
+
                         <input
                           type="text"
                           value={storyDraft.headline}
@@ -1914,19 +1941,51 @@ export function ScoopFactoryApp({
                         Drag stories directly on the page to reorder, or drop onto Lead to promote
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setFocusPreview((v) => !v)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/50"
-                    >
-                      {focusPreview ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-                      <span>{focusPreview ? "Show Desk" : "Full-Width Proof"}</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        data-scoop-sheet-mode="true"
+                        onClick={() => setSheetMode((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition ${
+                          sheetMode
+                            ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
+                            : "border-slate-700 bg-slate-900 text-slate-200 hover:border-sky-400/50"
+                        }`}
+                      >
+                        <FileText className="h-3.5 w-3.5 text-sky-400" />
+                        <span>{sheetMode ? "Sheet View: ON" : "Letter Sheet View"}</span>
+                      </button>
+                      {sheetMode && (
+                        <button
+                          type="button"
+                          data-scoop-ink-saver="true"
+                          onClick={() => setInkSaverPreview((v) => !v)}
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${
+                            inkSaverPreview
+                              ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-100"
+                              : "border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400/50"
+                          }`}
+                        >
+                          <Printer className="h-3.5 w-3.5 text-emerald-400" />
+                          <span>{inkSaverPreview ? "White Paper: ON" : "White Paper Ink-Saver"}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setFocusPreview((v) => !v)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/50"
+                      >
+                        {focusPreview ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                        <span>{focusPreview ? "Show Desk" : "Full-Width Proof"}</span>
+                      </button>
+                    </div>
                   </div>
                   {previewIssue && (
                     <IssuePreviewCanvas
                       issue={previewIssue}
                       selectedStoryId={activeStory?.id}
+                      sheetMode={sheetMode}
+                      inkSaverPreview={sheetMode && inkSaverPreview}
                       onSelectStory={(sid) => setSelectedStoryId(sid)}
                       onDropStory={handleDropStoryOnPreview}
                       onMoveStory={handleMoveStory}

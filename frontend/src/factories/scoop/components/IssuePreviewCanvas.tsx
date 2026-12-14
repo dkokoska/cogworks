@@ -1,6 +1,16 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Crown, GripVertical } from "lucide-react";
 import type { ScoopIssue, ScoopStory } from "../../../core/types";
+
+const WHITE_INK_SAVER_PALETTE = {
+  bg: "#ffffff",
+  card: "#f8fafc",
+  ink: "#111827",
+  muted: "#4b5563",
+  border: "#cbd5e1",
+};
+
+const SHEET_PAGE_CONTENT_HEIGHT = 940;
 
 const PAPER_STYLES: Record<
   ScoopIssue["paper_theme"],
@@ -213,6 +223,14 @@ function StoryBlock({
         </div>
       )}
 
+      {story.page_break_before && (
+        <div
+          className="mb-2 border-t border-dashed pt-1 text-center font-sans text-[10px] font-bold uppercase tracking-wider"
+          style={{ borderColor: accent, color: accent }}
+        >
+          &mdash; Starts on new printed page &mdash;
+        </div>
+      )}
       {isDragOver && (
         <div
           className="mb-2 rounded px-2 py-1 text-center font-sans text-[10px] font-bold uppercase tracking-wider text-white"
@@ -297,6 +315,8 @@ function StoryBlock({
 export function IssuePreviewCanvas({
   issue,
   selectedStoryId,
+  sheetMode = false,
+  inkSaverPreview = false,
   onSelectStory,
   onDropStory,
   onMoveStory,
@@ -304,6 +324,8 @@ export function IssuePreviewCanvas({
 }: {
   issue: ScoopIssue;
   selectedStoryId?: number | null;
+  sheetMode?: boolean;
+  inkSaverPreview?: boolean;
   onSelectStory?: (storyId: number) => void;
   onDropStory?: (draggedId: number, targetId: number, promoteToLead?: boolean) => void;
   onMoveStory?: (storyId: number, dir: -1 | 1) => void;
@@ -311,8 +333,24 @@ export function IssuePreviewCanvas({
 }) {
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
+  const [sheetHeight, setSheetHeight] = useState(1056);
+  const sheetBodyRef = useRef<HTMLDivElement | null>(null);
 
-  const palette = PAPER_STYLES[issue.paper_theme] || PAPER_STYLES.newsprint;
+  useEffect(() => {
+    if (!sheetMode || !sheetBodyRef.current) return;
+    const el = sheetBodyRef.current;
+    const measure = () => setSheetHeight(Math.max(940, el.scrollHeight));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [sheetMode, issue]);
+
+  const palette = inkSaverPreview
+    ? WHITE_INK_SAVER_PALETTE
+    : PAPER_STYLES[issue.paper_theme] || PAPER_STYLES.newsprint;
+  const pageCount = Math.max(1, Math.ceil(sheetHeight / SHEET_PAGE_CONTENT_HEIGHT));
   const accent = issue.accent_color || "#b91c1c";
   const ordered = [...(issue.stories || [])].sort((a, b) => a.position - b.position || a.id - b.id);
   const orderIndexMap = new Map(ordered.map((s, idx) => [s.id, idx]));
@@ -361,19 +399,49 @@ export function IssuePreviewCanvas({
     };
   };
 
-  return (
+  const canvasInner = (
     <div
       data-scoop-preview="true"
       data-format={issue.format_style}
       data-paper={issue.paper_theme}
-      className="rounded-2xl border p-5 sm:p-7 shadow-xl transition-colors"
+      data-sheet-mode={sheetMode ? "true" : "false"}
+      data-scoop-page-count={pageCount}
+      className={
+        sheetMode
+          ? "relative mx-auto w-[816px] max-w-full min-h-[1056px] rounded border px-10 py-10 shadow-2xl transition-colors"
+          : "rounded-2xl border p-5 sm:p-7 shadow-xl transition-colors"
+      }
       style={{
         backgroundColor: palette.bg,
         borderColor: palette.border,
         color: palette.ink,
       }}
     >
-      <div className={issue.format_style === "newsletter" ? "mx-auto max-w-2xl" : ""}>
+      {sheetMode && pageCount > 1 && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 bottom-0 z-10 overflow-hidden">
+          {Array.from({ length: pageCount - 1 }, (_, idx) => {
+            const topPx = (idx + 1) * SHEET_PAGE_CONTENT_HEIGHT + 36;
+            return (
+              <div
+                key={idx}
+                style={{ top: `${topPx}px` }}
+                className="absolute inset-x-4 flex items-center justify-between border-t-2 border-dashed border-sky-500/55 pt-0.5 font-sans text-[10px] font-bold uppercase tracking-wider text-sky-600"
+              >
+                <span className="rounded bg-sky-500/15 px-2 py-0.5 backdrop-blur-sm">
+                  Page {idx + 1} End
+                </span>
+                <span className="rounded bg-sky-500/15 px-2 py-0.5 backdrop-blur-sm">
+                  Page {idx + 2} Start
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div
+        ref={sheetBodyRef}
+        className={issue.format_style === "newsletter" && !sheetMode ? "mx-auto max-w-2xl" : ""}
+      >
         {/* Masthead */}
         <header
           className={`pb-3.5 mb-5 ${
@@ -550,6 +618,22 @@ export function IssuePreviewCanvas({
           Typeset with Scoop Publishing Studio · CogWorks
         </footer>
       </div>
+    </div>
+  );
+
+  if (!sheetMode) return canvasInner;
+
+  return (
+    <div className="rounded-2xl border border-slate-800 bg-slate-950/90 p-4 sm:p-6 overflow-x-auto space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-sans text-slate-300">
+        <span>
+          <strong className="text-white">US Letter (8.5&times;11&quot;) Sheet Proof</strong> &middot; Dashed blue lines mark print page breaks
+        </span>
+        <span className="rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 font-semibold text-sky-200">
+          Est. {pageCount} {pageCount === 1 ? "printed page" : "printed pages"}
+        </span>
+      </div>
+      {canvasInner}
     </div>
   );
 }

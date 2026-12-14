@@ -29,6 +29,10 @@ ALLOWED_FONT_SCALES = {"compact", "standard", "large"}
 ALLOWED_SLOTS = {"lead", "feature", "column", "brief"}
 ALLOWED_IMAGE_LAYOUTS = {"banner", "float_left", "float_right"}
 ALLOWED_WIDGET_KINDS = {"facts", "quote", "announcement"}
+ALLOWED_PRINT_PAPERS = {"letter", "a4", "letter_landscape"}
+ALLOWED_PRINT_INKS = {"white", "tinted", "bw"}
+ALLOWED_PRINT_MARGINS = {"narrow", "standard", "wide"}
+ALLOWED_PRINT_FLOWS = {"continuous", "story_per_page"}
 
 _STARTER_STORY_1_BODY = (
     "Every essay in a writer's notebook holds the raw energy of an idea tested against evidence. "
@@ -270,6 +274,7 @@ def serialize_story(row: ScoopStory) -> dict[str, Any]:
         "image_layout": layout,
         "image_caption": row.image_caption,
         "image_credit": row.image_credit or "",
+        "page_break_before": bool(getattr(row, "page_break_before", False)),
         "word_count": row.word_count or _count_words(row.body),
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
@@ -523,6 +528,7 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
             image_layout=src_story.image_layout if src_story.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner",
             image_caption=src_story.image_caption,
             image_credit=src_story.image_credit or "",
+            page_break_before=bool(getattr(src_story, "page_break_before", False)),
             word_count=src_story.word_count or _count_words(src_story.body),
         )
         db.add(cloned_story)
@@ -736,8 +742,20 @@ def _render_paragraphs_html(body: str) -> str:
     return "".join(f"<p>{html.escape(p).replace(chr(10), '<br/>')}</p>" for p in paras)
 
 
-def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
-    """Render a Scoop issue into standalone Print/PDF-ready HTML across formats, stocks, typography & image layouts."""
+def render_issue_html(
+    issue: ScoopIssue,
+    standalone: bool = True,
+    paper: str = "letter",
+    ink: str = "white",
+    margins: str = "standard",
+    flow: str = "continuous",
+) -> str:
+    """Render a Scoop issue into standalone Print/PDF-ready HTML with paper, ink, margin & pagination controls."""
+    paper = paper if paper in ALLOWED_PRINT_PAPERS else "letter"
+    ink = ink if ink in ALLOWED_PRINT_INKS else "white"
+    margins = margins if margins in ALLOWED_PRINT_MARGINS else "standard"
+    flow = flow if flow in ALLOWED_PRINT_FLOWS else "continuous"
+
     theme_palette = {
         "newsprint": {"bg": "#f4efe4", "card": "#ebe4d5", "ink": "#1c1917", "muted": "#57534e", "rule": "#c5bba4"},
         "cream": {"bg": "#faf7f0", "card": "#f2ede2", "ink": "#1e293b", "muted": "#64748b", "rule": "#dfd8c8"},
@@ -750,7 +768,11 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
 
     font_scale = issue.font_scale if issue.font_scale in ALLOWED_FONT_SCALES else "standard"
     body_px = {"compact": "13px", "standard": "15px", "large": "17.5px"}[font_scale]
+    body_pt = {"compact": "9.5pt", "standard": "10.5pt", "large": "12pt"}[font_scale]
     line_h = {"compact": "1.5", "standard": "1.62", "large": "1.74"}[font_scale]
+
+    page_size_css = {"letter": "letter", "a4": "A4", "letter_landscape": "letter landscape"}[paper]
+    margin_val = {"narrow": "0.4in", "standard": "0.6in", "wide": "0.85in"}[margins]
 
     ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
     lead = next((s for s in ordered if s.slot == "lead"), ordered[0] if ordered else None)
@@ -783,6 +805,7 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
         cls = "story lead-story" if is_lead else f"story slot-{html.escape(story.slot)}"
         if fig_layout != "banner":
             cls += " has-float-fig"
+        pb_attr = ' data-page-break="true"' if bool(getattr(story, "page_break_before", False)) else ""
         paras_raw = [p.strip() for p in re.split(r"\n\s*\n", story.body or "") if p.strip()]
         if paras_raw:
             first = f"<p>{dateline}{html.escape(paras_raw[0]).replace(chr(10), '<br/>')}</p>"
@@ -793,11 +816,13 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
         banner_fig = fig_markup if fig_layout == "banner" else ""
         inline_fig = fig_markup if fig_layout != "banner" else ""
         return f"""
-        <article class="{cls}">
-          {kicker}
-          <h2>{html.escape(story.headline)}</h2>
-          {subhead}
-          {meta}
+        <article class="{cls}"{pb_attr}>
+          <div class="story-header">
+            {kicker}
+            <h2>{html.escape(story.headline)}</h2>
+            {subhead}
+            {meta}
+          </div>
           {banner_fig}
           {pq}
           <div class="story-body">{inline_fig}{body_markup}</div>
@@ -849,8 +874,34 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
         body_sections = letter_html + widgets_html + lead_markup + grid_markup
         wrap_cls = f"edition edition-newspaper scale-{font_scale}"
 
-    print_masthead = issue.masthead.replace('"', "'")
-    print_label = issue.issue_label.replace('"', "'")
+    print_masthead = html.escape(issue.masthead.replace('"', "'"))
+    print_label = html.escape(issue.issue_label.replace('"', "'"))
+
+    initial_page_rule = f"""
+    @page {{
+      size: {page_size_css};
+      margin: {margin_val};
+      @top-left {{
+        content: "{print_masthead}";
+        font-family: system-ui, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }}
+      @top-right {{
+        content: "{print_label}";
+        font-family: system-ui, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }}
+      @bottom-center {{
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: system-ui, sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+      }}
+    }}"""
+
+    booklet_href = f"/api/factories/scoop/issues/{issue.id}/export/booklet"
 
     return f"""<!doctype html>
 <html lang="en">
@@ -860,19 +911,44 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
   <title>{html.escape(issue.masthead)} — {html.escape(issue.issue_label)}</title>
   <style>
     :root {{
-      --bg: {theme_palette["bg"]};
-      --card: {theme_palette["card"]};
-      --ink: {theme_palette["ink"]};
-      --muted: {theme_palette["muted"]};
-      --rule: {theme_palette["rule"]};
+      --stock-bg: {theme_palette["bg"]};
+      --stock-card: {theme_palette["card"]};
+      --stock-ink: {theme_palette["ink"]};
+      --stock-muted: {theme_palette["muted"]};
+      --stock-rule: {theme_palette["rule"]};
+      --bg: var(--stock-bg);
+      --card: var(--stock-card);
+      --ink: var(--stock-ink);
+      --muted: var(--stock-muted);
+      --rule: var(--stock-rule);
       --accent: {accent};
       --body-size: {body_px};
+      --body-pt: {body_pt};
       --body-lh: {line_h};
+      --sheet-pad: {margin_val};
     }}
+    body[data-ink="white"] {{
+      --bg: #ffffff;
+      --card: #f8fafc;
+      --ink: #111827;
+      --muted: #4b5563;
+      --rule: #cbd5e1;
+    }}
+    body[data-ink="bw"] {{
+      --bg: #ffffff;
+      --card: #f3f4f6;
+      --ink: #000000;
+      --muted: #374151;
+      --rule: #9ca3af;
+      --accent: #111111;
+    }}
+    body[data-margins="narrow"] {{ --sheet-pad: 0.4in; }}
+    body[data-margins="standard"] {{ --sheet-pad: 0.6in; }}
+    body[data-margins="wide"] {{ --sheet-pad: 0.85in; }}
     * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      background: var(--bg);
+      background: #0f172a;
       color: var(--ink);
       font-family: Georgia, "Times New Roman", serif;
       font-size: var(--body-size);
@@ -883,14 +959,52 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       top: 0;
       z-index: 20;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 20px;
-      background: rgba(15, 23, 42, 0.92);
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(15, 23, 42, 0.96);
       color: #f8fafc;
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       border-bottom: 1px solid #334155;
+    }}
+    .toolbar-controls {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }}
+    .ctrl-label {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #94a3b8;
+      font-weight: 600;
+    }}
+    .ctrl-select {{
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }}
+    .toolbar-link {{
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-weight: 700;
+      text-decoration: none;
+    }}
+    .toolbar-link:hover {{ background: rgba(245, 158, 11, 0.24); }}
+    .print-tip {{
+      color: #94a3b8;
+      font-size: 11px;
     }}
     .print-btn {{
       background: var(--accent);
@@ -902,25 +1016,34 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       cursor: pointer;
     }}
     .edition {{
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 28px 24px 56px;
+      background: var(--bg);
+      width: 8.5in;
+      max-width: calc(100vw - 24px);
+      min-height: 11in;
+      margin: 22px auto 48px;
+      padding: var(--sheet-pad);
+      border-radius: 6px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
     }}
+    body[data-paper="a4"] .edition {{ width: 210mm; min-height: 297mm; }}
+    body[data-paper="letter_landscape"] .edition {{ width: 11in; min-height: 8.5in; }}
     .edition-newsletter {{ max-width: 720px; }}
     .masthead {{
       text-align: center;
       border-bottom: 4px double var(--ink);
-      padding-bottom: 14px;
-      margin-bottom: 20px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      break-inside: avoid;
+      break-after: avoid;
     }}
     .edition-magazine .masthead {{ border-bottom: 3px solid var(--accent); text-align: left; }}
     .masthead h1 {{
       margin: 0;
-      font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+      font-size: clamp(2rem, 4.2vw, 3.2rem);
       letter-spacing: -0.02em;
       line-height: 1.05;
     }}
-    .tagline {{ color: var(--muted); font-style: italic; margin: 6px 0 10px; font-size: 1rem; }}
+    .tagline {{ color: var(--muted); font-style: italic; margin: 6px 0 10px; font-size: 0.98rem; }}
     .folio {{
       display: flex;
       justify-content: space-between;
@@ -929,7 +1052,7 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       border-top: 1px solid var(--rule);
       padding-top: 8px;
       font-family: system-ui, sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
@@ -937,118 +1060,190 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
     .editors-note, .toc {{
       background: var(--card);
       border-left: 4px solid var(--accent);
-      padding: 14px 18px;
-      margin-bottom: 22px;
-      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 5px;
+      break-inside: avoid;
     }}
     .widgets-grid {{
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+      break-inside: avoid;
     }}
     .widget-card {{
       background: var(--card);
       border-top: 3px solid var(--accent);
-      border-radius: 6px;
-      padding: 12px 14px;
+      border-radius: 5px;
+      padding: 10px 12px;
       break-inside: avoid;
     }}
-    .widget-card ul {{ margin: 6px 0 0; padding-left: 18px; font-size: 0.92em; }}
-    .widget-card blockquote {{ margin: 6px 0 0; font-style: italic; font-size: 1.02em; }}
-    .widget-attr {{ font-family: system-ui, sans-serif; font-size: 11px; color: var(--muted); margin-top: 4px; }}
+    .widget-card ul {{ margin: 5px 0 0; padding-left: 16px; font-size: 0.92em; }}
+    .widget-card blockquote {{ margin: 5px 0 0; font-style: italic; font-size: 1em; }}
+    .widget-attr {{ font-family: system-ui, sans-serif; font-size: 10.5px; color: var(--muted); margin-top: 4px; }}
     .kicker {{
       font-family: system-ui, sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }}
-    .story {{ margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }}
+    .story {{ margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }}
+    .story-header {{ break-inside: avoid; break-after: avoid; page-break-after: avoid; }}
     .story-body {{ display: flow-root; }}
-    .lead-story h2 {{ font-size: clamp(1.7rem, 3vw, 2.45rem); line-height: 1.12; margin: 4px 0 8px; }}
-    .story h2 {{ font-size: 1.4rem; line-height: 1.2; margin: 4px 0 8px; }}
-    .subhead {{ font-size: 1.05rem; color: var(--muted); margin: 0 0 10px; font-style: italic; }}
+    .story-body p {{ margin: 0 0 0.72em; orphans: 3; widows: 3; }}
+    .lead-story h2 {{ font-size: clamp(1.65rem, 2.8vw, 2.35rem); line-height: 1.12; margin: 4px 0 7px; }}
+    .story h2 {{ font-size: 1.35rem; line-height: 1.18; margin: 4px 0 7px; break-after: avoid; }}
+    .subhead {{ font-size: 1.02rem; color: var(--muted); margin: 0 0 8px; font-style: italic; }}
     .byline {{
       font-family: system-ui, sans-serif;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }}
-    .dateline {{ font-family: system-ui, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }}
+    .dateline {{ font-family: system-ui, sans-serif; font-weight: 700; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; }}
     .pull-quote {{
-      margin: 14px 0;
-      padding: 10px 16px;
+      margin: 12px 0;
+      padding: 9px 14px;
       border-left: 3px solid var(--accent);
-      font-size: 1.12em;
+      font-size: 1.08em;
       font-style: italic;
       background: var(--card);
       break-inside: avoid;
     }}
-    .story-fig {{ margin: 14px 0; break-inside: avoid; }}
-    .story-fig img {{ width: 100%; max-height: 420px; object-fit: cover; border-radius: 6px; display: block; }}
-    .fig-float_left {{ float: left; width: 44%; margin: 4px 18px 10px 0; }}
-    .fig-float_right {{ float: right; width: 44%; margin: 4px 0 10px 18px; }}
-    .fig-float_left img, .fig-float_right img {{ max-height: 280px; }}
-    .story-fig figcaption {{ font-family: system-ui, sans-serif; font-size: 11px; color: var(--muted); margin-top: 5px; }}
+    .story-fig {{ margin: 12px 0; break-inside: avoid; }}
+    .story-fig img {{ width: 100%; max-height: 360px; object-fit: cover; border-radius: 5px; display: block; }}
+    body[data-ink="bw"] .story-fig img {{ filter: grayscale(100%) contrast(1.06); }}
+    .fig-float_left {{ float: left; width: 44%; margin: 4px 16px 8px 0; }}
+    .fig-float_right {{ float: right; width: 44%; margin: 4px 0 8px 16px; }}
+    .fig-float_left img, .fig-float_right img {{ max-height: 240px; }}
+    .story-fig figcaption {{ font-family: system-ui, sans-serif; font-size: 10.5px; color: var(--muted); margin-top: 4px; }}
     .img-credit {{ font-style: italic; opacity: 0.9; }}
-    .edition-newspaper .lead-story:not(.has-float-fig) .story-body {{ column-count: 2; column-gap: 26px; column-rule: 1px solid var(--rule); }}
+    .edition-newspaper .lead-story:not(.has-float-fig) .story-body {{ column-count: 2; column-gap: 24px; column-rule: 1px solid var(--rule); }}
+    body[data-paper="letter_landscape"] .edition-newspaper .lead-story:not(.has-float-fig) .story-body {{ column-count: 3; }}
     .edition-magazine .lead-story .story-body p:first-of-type::first-letter {{
       float: left;
-      font-size: 3.4rem;
+      font-size: 3.1rem;
       line-height: 0.85;
-      padding-right: 8px;
+      padding-right: 7px;
       font-weight: 700;
       color: var(--accent);
     }}
-    .news-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }}
-    .mag-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }}
+    .news-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }}
+    body[data-paper="letter_landscape"] .news-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+    .mag-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }}
+    .story[data-page-break="true"] {{ break-before: page; page-break-before: always; }}
+    body[data-flow="story_per_page"] .story + .story,
+    body[data-flow="story_per_page"] .news-grid > .story:first-child,
+    body[data-flow="story_per_page"] .mag-grid > .story:first-child {{
+      break-before: page;
+      page-break-before: always;
+    }}
     .colophon {{
       text-align: center;
-      margin-top: 32px;
+      margin-top: 28px;
       font-family: system-ui, sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
     }}
-    @media (max-width: 720px) {{
+    @media screen and (max-width: 720px) {{
+      .edition {{ width: auto; min-height: auto; margin: 12px; padding: 20px; }}
       .edition-newspaper .lead-story .story-body {{ column-count: 1; }}
-      .fig-float_left, .fig-float_right {{ float: none; width: 100%; margin: 14px 0; }}
-    }}
-    @page {{
-      size: letter;
-      margin: 0.65in 0.6in 0.72in;
-      @top-left {{
-        content: "{html.escape(print_masthead)}";
-        font-family: system-ui, sans-serif;
-        font-size: 9pt;
-        color: #64748b;
-      }}
-      @top-right {{
-        content: "{html.escape(print_label)}";
-        font-family: system-ui, sans-serif;
-        font-size: 9pt;
-        color: #64748b;
-      }}
-      @bottom-center {{
-        content: "Page " counter(page) " of " counter(pages);
-        font-family: system-ui, sans-serif;
-        font-size: 9pt;
-        color: #64748b;
-      }}
+      .news-grid, .mag-grid {{ grid-template-columns: 1fr; }}
+      .fig-float_left, .fig-float_right {{ float: none; width: 100%; margin: 12px 0; }}
     }}
     @media print {{
-      .toolbar {{ display: none; }}
-      .edition {{ padding: 0; max-width: 100%; }}
-      .story {{ break-inside: avoid-page; }}
+      body {{
+        background: var(--bg);
+        font-size: var(--body-pt);
+      }}
+      body[data-ink="tinted"] {{
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }}
+      .toolbar {{ display: none !important; }}
+      .edition {{
+        padding: 0;
+        margin: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }}
+      .story {{
+        break-inside: auto;
+        page-break-inside: auto;
+        margin-bottom: 16pt;
+        padding-bottom: 12pt;
+      }}
+      .story-fig img {{ max-height: 2.55in; }}
+      .fig-float_left img, .fig-float_right img {{ max-height: 1.9in; }}
+      .news-grid {{
+        display: block;
+        column-count: 2;
+        column-gap: 0.26in;
+        column-rule: 0.75pt solid var(--rule);
+      }}
+      body[data-paper="letter_landscape"] .news-grid {{
+        column-count: 3;
+      }}
+      .mag-grid {{
+        display: block;
+      }}
+      body[data-paper="letter_landscape"] .mag-grid {{
+        column-count: 2;
+        column-gap: 0.28in;
+      }}
+      body[data-flow="story_per_page"] .news-grid,
+      body[data-flow="story_per_page"] .mag-grid {{
+        column-count: 1;
+      }}
     }}
   </style>
+  <style id="scoop-page-rule">{initial_page_rule}
+  </style>
 </head>
-<body>
+<body data-paper="{paper}" data-ink="{ink}" data-margins="{margins}" data-flow="{flow}">
   <div class="toolbar">
-    <span><strong>Scoop Publishing</strong> · {html.escape(issue.format_style.title())} · {html.escape(issue.paper_theme.title())} Stock · {html.escape(font_scale.title())} Type</span>
-    <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+    <div class="toolbar-controls">
+      <strong>Print Setup</strong>
+      <label class="ctrl-label">Paper
+        <select id="scoop-paper-sel" class="ctrl-select">
+          <option value="letter"{' selected' if paper == 'letter' else ''}>US Letter (8.5×11")</option>
+          <option value="a4"{' selected' if paper == 'a4' else ''}>A4 (210×297mm)</option>
+          <option value="letter_landscape"{' selected' if paper == 'letter_landscape' else ''}>Letter Landscape (3-Col)</option>
+        </select>
+      </label>
+      <label class="ctrl-label">Ink
+        <select id="scoop-ink-sel" class="ctrl-select">
+          <option value="white"{' selected' if ink == 'white' else ''}>White Paper (Ink-Saver)</option>
+          <option value="tinted"{' selected' if ink == 'tinted' else ''}>Keep Tinted Stock</option>
+          <option value="bw"{' selected' if ink == 'bw' else ''}>B&amp;W Laser</option>
+        </select>
+      </label>
+      <label class="ctrl-label">Margins
+        <select id="scoop-margins-sel" class="ctrl-select">
+          <option value="narrow"{' selected' if margins == 'narrow' else ''}>Narrow (0.4")</option>
+          <option value="standard"{' selected' if margins == 'standard' else ''}>Standard (0.6")</option>
+          <option value="wide"{' selected' if margins == 'wide' else ''}>Wide (0.85")</option>
+        </select>
+      </label>
+      <label class="ctrl-label">Flow
+        <select id="scoop-flow-sel" class="ctrl-select">
+          <option value="continuous"{' selected' if flow == 'continuous' else ''}>Continuous (No Gaps)</option>
+          <option value="story_per_page"{' selected' if flow == 'story_per_page' else ''}>New Page per Story</option>
+        </select>
+      </label>
+      <span class="print-tip">Tip: Uncheck &ldquo;Headers &amp; footers&rdquo; in print dialog to hide URL.</span>
+    </div>
+    <div class="toolbar-controls">
+      <a class="toolbar-link" href="{booklet_href}">Folded Booklet / Zine</a>
+      <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
   </div>
   <main class="{wrap_cls}">
     <header class="masthead">
@@ -1065,6 +1260,612 @@ def render_issue_html(issue: ScoopIssue, standalone: bool = True) -> str:
       Typeset with Scoop Publishing Studio · CogWorks
     </footer>
   </main>
+  <script>
+    (function() {{
+      var paperSizes = {{ letter: "letter", a4: "A4", letter_landscape: "letter landscape" }};
+      var marginSizes = {{ narrow: "0.4in", standard: "0.6in", wide: "0.85in" }};
+      var mastheadStr = {json.dumps(issue.masthead.replace('"', "'"))};
+      var labelStr = {json.dumps(issue.issue_label.replace('"', "'"))};
+      var paperSel = document.getElementById("scoop-paper-sel");
+      var inkSel = document.getElementById("scoop-ink-sel");
+      var marginsSel = document.getElementById("scoop-margins-sel");
+      var flowSel = document.getElementById("scoop-flow-sel");
+      var pageRule = document.getElementById("scoop-page-rule");
+
+      function syncSetup() {{
+        var p = paperSel ? paperSel.value : "letter";
+        var i = inkSel ? inkSel.value : "white";
+        var m = marginsSel ? marginsSel.value : "standard";
+        var f = flowSel ? flowSel.value : "continuous";
+        document.body.dataset.paper = p;
+        document.body.dataset.ink = i;
+        document.body.dataset.margins = m;
+        document.body.dataset.flow = f;
+        if (pageRule) {{
+          var sz = paperSizes[p] || "letter";
+          var mg = marginSizes[m] || "0.6in";
+          pageRule.textContent =
+            "@page {{ size: " + sz + "; margin: " + mg + "; " +
+            "@top-left {{ content: \\"" + mastheadStr + "\\"; font-family: system-ui, sans-serif; font-size: 8.5pt; color: #64748b; }} " +
+            "@top-right {{ content: \\"" + labelStr + "\\"; font-family: system-ui, sans-serif; font-size: 8.5pt; color: #64748b; }} " +
+            "@bottom-center {{ content: \\"Page \\" counter(page) \\" of \\" counter(pages); font-family: system-ui, sans-serif; font-size: 8.5pt; color: #64748b; }} }}";
+        }}
+      }}
+      [paperSel, inkSel, marginsSel, flowSel].forEach(function(el) {{
+        if (el) el.addEventListener("change", syncSetup);
+      }});
+    }})();
+  </script>
+</body>
+</html>"""
+
+
+def render_issue_booklet_html(
+    issue: ScoopIssue,
+    paper: str = "letter",
+    ink: str = "white",
+) -> str:
+    """Render a 2-up saddle-stitch folded booklet / zine ready to duplex print on standard Letter or A4 paper."""
+    paper = "a4" if paper == "a4" else "letter"
+    ink = ink if ink in ALLOWED_PRINT_INKS else "white"
+
+    theme_palette = {
+        "newsprint": {"bg": "#f4efe4", "card": "#ebe4d5", "ink": "#1c1917", "muted": "#57534e", "rule": "#c5bba4"},
+        "cream": {"bg": "#faf7f0", "card": "#f2ede2", "ink": "#1e293b", "muted": "#64748b", "rule": "#dfd8c8"},
+        "dark": {"bg": "#0b1120", "card": "#111a2e", "ink": "#e2e8f0", "muted": "#94a3b8", "rule": "#26334d"},
+    }.get(issue.paper_theme, {"bg": "#f4efe4", "card": "#ebe4d5", "ink": "#1c1917", "muted": "#57534e", "rule": "#c5bba4"})
+
+    accent = issue.accent_color or "#b91c1c"
+    if not re.match(r"^#[0-9a-fA-F]{6}$", accent):
+        accent = "#b91c1c"
+
+    ordered = sorted(issue.stories or [], key=lambda s: (s.position, s.id))
+    widgets = parse_sidebar_widgets(issue.sidebar_widgets_json)
+    font_scale = issue.font_scale if issue.font_scale in ALLOWED_FONT_SCALES else "standard"
+
+    stories_payload: list[dict[str, Any]] = []
+    for st in ordered:
+        img_src = _image_to_data_uri(st.image_rel_path) if st.image_rel_path else ""
+        paras = [p.strip() for p in re.split(r"\n\s*\n", st.body or "") if p.strip()]
+        stories_payload.append(
+            {
+                "id": st.id,
+                "kicker": st.kicker or st.slot.upper(),
+                "headline": st.headline,
+                "subhead": st.subhead,
+                "byline": st.byline,
+                "dateline": st.dateline,
+                "pull_quote": st.pull_quote,
+                "image_src": img_src,
+                "image_caption": st.image_caption,
+                "image_credit": st.image_credit or "",
+                "word_count": st.word_count or _count_words(st.body),
+                "paragraphs": paras,
+            }
+        )
+
+    booklet_payload = {
+        "masthead": issue.masthead,
+        "tagline": issue.tagline,
+        "issue_label": issue.issue_label,
+        "publish_date": issue.publish_date,
+        "editors_letter": [p.strip() for p in re.split(r"\n\s*\n", issue.editors_letter or "") if p.strip()],
+        "widgets": widgets,
+        "stories": stories_payload,
+    }
+    safe_json = json.dumps(booklet_payload).replace("</", "<\\/")
+
+    standard_href = f"/api/factories/scoop/issues/{issue.id}/export/html"
+    initial_page_size = "A4 landscape" if paper == "a4" else "letter landscape"
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{html.escape(issue.masthead)} — Folded Booklet</title>
+  <style>
+    :root {{
+      --stock-bg: {theme_palette["bg"]};
+      --stock-card: {theme_palette["card"]};
+      --stock-ink: {theme_palette["ink"]};
+      --stock-muted: {theme_palette["muted"]};
+      --stock-rule: {theme_palette["rule"]};
+      --bg: var(--stock-bg);
+      --card: var(--stock-card);
+      --ink: var(--stock-ink);
+      --muted: var(--stock-muted);
+      --rule: var(--stock-rule);
+      --accent: {accent};
+      --sheet-w: 11in;
+      --sheet-h: 8.5in;
+      --half-w: 5.5in;
+      --body-pt: { {'compact': '8.8pt', 'standard': '9.6pt', 'large': '10.6pt'}[font_scale] };
+    }}
+    body[data-paper="a4"] {{
+      --sheet-w: 297mm;
+      --sheet-h: 210mm;
+      --half-w: 148.5mm;
+    }}
+    body[data-ink="white"] {{
+      --bg: #ffffff;
+      --card: #f8fafc;
+      --ink: #111827;
+      --muted: #4b5563;
+      --rule: #cbd5e1;
+    }}
+    body[data-ink="bw"] {{
+      --bg: #ffffff;
+      --card: #f3f4f6;
+      --ink: #000000;
+      --muted: #374151;
+      --rule: #9ca3af;
+      --accent: #111111;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      background: #0f172a;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: var(--body-pt);
+      line-height: 1.48;
+    }}
+    .toolbar {{
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      border-bottom: 1px solid #334155;
+    }}
+    .toolbar-group {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }}
+    .ctrl-select {{
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }}
+    .summary-pill {{
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 11px;
+    }}
+    .toolbar-link {{
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-weight: 600;
+      text-decoration: none;
+    }}
+    .print-btn {{
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }}
+    .sheets-wrap {{
+      padding: 20px 12px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }}
+    .sheet-label {{
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: -14px;
+    }}
+    .booklet-sheet {{
+      width: var(--sheet-w);
+      height: var(--sheet-h);
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }}
+    .booklet-sheet::after {{
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed rgba(100, 116, 139, 0.45);
+      pointer-events: none;
+    }}
+    .half-page {{
+      width: 100%;
+      height: var(--sheet-h);
+      padding: 0.42in 0.45in 0.48in;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }}
+    .half-page-body {{
+      overflow: hidden;
+    }}
+    .page-folio {{
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--rule);
+      padding-top: 4px;
+      font-family: system-ui, sans-serif;
+      font-size: 8pt;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }}
+    .cover-masthead {{
+      text-align: center;
+      border-bottom: 3px double var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }}
+    .cover-masthead h1 {{
+      margin: 0;
+      font-size: 24pt;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }}
+    .cover-tagline {{ font-style: italic; color: var(--muted); margin: 4px 0 6px; font-size: 9.5pt; }}
+    .cover-meta {{
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--rule);
+      padding-top: 5px;
+      font-family: system-ui, sans-serif;
+      font-size: 8pt;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }}
+    .b-box {{
+      background: var(--card);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+    }}
+    .b-kicker {{
+      font-family: system-ui, sans-serif;
+      font-size: 7.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }}
+    .b-h2 {{ margin: 2px 0 4px; font-size: 13.5pt; line-height: 1.15; }}
+    .b-sub {{ margin: 0 0 4px; font-style: italic; color: var(--muted); font-size: 9pt; }}
+    .b-byline {{ font-family: system-ui, sans-serif; font-size: 8pt; color: var(--muted); margin-bottom: 6px; }}
+    .b-pq {{
+      margin: 6px 0;
+      padding: 6px 9px;
+      border-left: 2.5px solid var(--accent);
+      background: var(--card);
+      font-style: italic;
+      font-size: 9.5pt;
+    }}
+    .b-fig {{ margin: 6px 0; }}
+    .b-fig img {{ width: 100%; max-height: 2.05in; object-fit: cover; border-radius: 4px; display: block; }}
+    body[data-ink="bw"] .b-fig img {{ filter: grayscale(100%) contrast(1.06); }}
+    .b-fig figcaption {{ font-family: system-ui, sans-serif; font-size: 7.5pt; color: var(--muted); margin-top: 2px; }}
+    .b-p {{ margin: 0 0 6pt; text-align: left; }}
+    .b-cont {{
+      font-family: system-ui, sans-serif;
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 3px;
+      margin-bottom: 7px;
+    }}
+    .back-cover {{
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      padding: 18px 8px;
+    }}
+    .toc-list {{ text-align: left; margin: 12px 0; padding-left: 16px; font-size: 9pt; }}
+    .toc-list li {{ margin-bottom: 4px; }}
+    .measure-box {{
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: var(--half-w);
+      height: var(--sheet-h);
+      padding: 0.42in 0.45in 0.48in;
+      visibility: hidden;
+      pointer-events: none;
+    }}
+    @media print {{
+      body {{ background: var(--bg); }}
+      body[data-ink="tinted"] {{
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }}
+      .toolbar, .sheet-label, .measure-box {{ display: none !important; }}
+      .sheets-wrap {{ padding: 0; gap: 0; display: block; }}
+      .booklet-sheet {{
+        box-shadow: none !important;
+        margin: 0 !important;
+        break-after: page;
+        page-break-after: always;
+      }}
+      .booklet-sheet:last-of-type {{
+        break-after: auto;
+        page-break-after: auto;
+      }}
+      .booklet-sheet::after {{
+        border-left: none;
+        background: linear-gradient(to bottom, rgba(100,116,139,0.5) 0, rgba(100,116,139,0.5) 0.16in, transparent 0.16in, transparent calc(100% - 0.16in), rgba(100,116,139,0.5) calc(100% - 0.16in));
+        width: 1px;
+      }}
+    }}
+  </style>
+  <style id="booklet-page-rule">
+    @page {{ size: {initial_page_size}; margin: 0; }}
+  </style>
+</head>
+<body data-paper="{paper}" data-ink="{ink}" data-view="imposition">
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <strong>Booklet / Zine</strong>
+      <label>Paper
+        <select id="bk-paper" class="ctrl-select">
+          <option value="letter"{' selected' if paper == 'letter' else ''}>US Letter Folded (5.5×8.5")</option>
+          <option value="a4"{' selected' if paper == 'a4' else ''}>A4 Folded (A5 Zine)</option>
+        </select>
+      </label>
+      <label>Ink
+        <select id="bk-ink" class="ctrl-select">
+          <option value="white"{' selected' if ink == 'white' else ''}>White Paper (Ink-Saver)</option>
+          <option value="tinted"{' selected' if ink == 'tinted' else ''}>Keep Tinted Stock</option>
+          <option value="bw"{' selected' if ink == 'bw' else ''}>B&amp;W Laser</option>
+        </select>
+      </label>
+      <label>View
+        <select id="bk-view" class="ctrl-select">
+          <option value="imposition" selected>Print Imposition (2-Up Folded)</option>
+          <option value="reading">Reading Order (Proof)</option>
+        </select>
+      </label>
+      <span id="bk-summary" class="summary-pill">Calculating sheets...</span>
+    </div>
+    <div class="toolbar-group">
+      <a class="toolbar-link" href="{standard_href}">Standard Print View</a>
+      <button class="print-btn" onclick="window.print()">Print Booklet / Save PDF</button>
+    </div>
+  </div>
+
+  <main id="booklet-root" class="sheets-wrap" data-booklet-ready="false"></main>
+  <div id="bk-measure" class="measure-box" aria-hidden="true"></div>
+  <script id="bk-data" type="application/json">{safe_json}</script>
+  <script>
+    (function() {{
+      var data = JSON.parse(document.getElementById("bk-data").textContent || "{{}}");
+      var root = document.getElementById("booklet-root");
+      var measureShell = document.getElementById("bk-measure");
+      var paperSel = document.getElementById("bk-paper");
+      var inkSel = document.getElementById("bk-ink");
+      var viewSel = document.getElementById("bk-view");
+      var summaryEl = document.getElementById("bk-summary");
+      var pageRule = document.getElementById("booklet-page-rule");
+
+      function esc(str) {{
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }}
+
+      function buildTokens() {{
+        var tokens = [];
+        tokens.push({{
+          type: "masthead",
+          html: '<div class="cover-masthead"><h1>' + esc(data.masthead) + '</h1>' +
+                (data.tagline ? '<div class="cover-tagline">' + esc(data.tagline) + '</div>' : '') +
+                '<div class="cover-meta"><span>' + esc(data.issue_label) + '</span><span>' + esc(data.publish_date) + '</span></div></div>'
+        }});
+        if ((data.editors_letter || []).length) {{
+          var lhtml = '<div class="b-box"><div class="b-kicker">From the Editor</div>' +
+            data.editors_letter.map(function(p) {{ return '<p class="b-p">' + esc(p) + '</p>'; }}).join("") + '</div>';
+          tokens.push({{ type: "box", html: lhtml }});
+        }}
+        (data.widgets || []).forEach(function(w) {{
+          var inner = w.kind === "quote"
+            ? '<em>&ldquo;' + esc((w.items && w.items[0]) || "") + '&rdquo;</em>'
+            : '<ul style="margin:3px 0 0;padding-left:14px;">' + (w.items || []).map(function(it) {{ return '<li>' + esc(it) + '</li>'; }}).join("") + '</ul>';
+          tokens.push({{ type: "box", html: '<div class="b-box"><div class="b-kicker">' + esc(w.title) + '</div>' + inner + '</div>' }});
+        }});
+
+        (data.stories || []).forEach(function(st) {{
+          var head = '<div class="b-kicker">' + esc(st.kicker) + '</div>' +
+            '<h2 class="b-h2">' + esc(st.headline) + '</h2>' +
+            (st.subhead ? '<div class="b-sub">' + esc(st.subhead) + '</div>' : '') +
+            '<div class="b-byline">By <strong>' + esc(st.byline) + '</strong> · ' + (st.word_count || 0) + ' words</div>';
+          var fig = st.image_src
+            ? '<figure class="b-fig"><img src="' + st.image_src + '" alt="' + esc(st.headline) + '" />' +
+              ((st.image_caption || st.image_credit) ? '<figcaption>' + esc(st.image_caption) + (st.image_caption && st.image_credit ? ' · ' : '') + (st.image_credit ? 'Credit: ' + esc(st.image_credit) : '') + '</figcaption>' : '') +
+              '</figure>'
+            : '';
+          var pq = st.pull_quote ? '<blockquote class="b-pq">&ldquo;' + esc(st.pull_quote) + '&rdquo;</blockquote>' : '';
+          var paras = st.paragraphs || [];
+          var firstP = paras.length
+            ? '<p class="b-p">' + (st.dateline ? '<strong>' + esc(st.dateline) + ' — </strong>' : '') + esc(paras[0]) + '</p>'
+            : '';
+          tokens.push({{ type: "story-start", story: st, html: head + fig + pq + firstP }});
+          for (var i = 1; i < paras.length; i++) {{
+            tokens.push({{ type: "story-para", story: st, html: '<p class="b-p">' + esc(paras[i]) + '</p>' }});
+          }}
+          tokens.push({{ type: "story-end", html: '<hr style="border:0;border-top:1px solid var(--rule);margin:8px 0 10px;" />' }});
+        }});
+        return tokens;
+      }}
+
+      function paginate() {{
+        measureShell.innerHTML = '<div id="m-body" class="half-page-body"></div><div class="page-folio"><span>Page</span><span>0</span></div>';
+        var mBody = document.getElementById("m-body");
+        var maxH = measureShell.clientHeight - 48;
+        if (maxH < 200) maxH = 680;
+        mBody.style.maxHeight = "none";
+
+        var tokens = buildTokens();
+        var pages = [[]];
+        var safety = 0;
+
+        for (var i = 0; i < tokens.length && safety < 240; i++) {{
+          safety++;
+          var tok = tokens[i];
+          var cur = pages[pages.length - 1];
+          var probe = document.createElement("div");
+          probe.innerHTML = tok.html;
+          mBody.appendChild(probe);
+
+          if (mBody.scrollHeight > maxH && cur.length > 0) {{
+            mBody.removeChild(probe);
+            var nextPage = [];
+            if (tok.type === "story-para" && tok.story) {{
+              nextPage.push('<div class="b-cont">Continued · ' + esc(tok.story.headline) + '</div>');
+            }}
+            if (tok.type !== "story-end") {{
+              nextPage.push(tok.html);
+            }}
+            pages.push(nextPage);
+            mBody.innerHTML = nextPage.map(function(h) {{ return "<div>" + h + "</div>"; }}).join("");
+          }} else {{
+            cur.push(tok.html);
+          }}
+        }}
+        measureShell.innerHTML = "";
+        return pages.map(function(chunks) {{ return chunks.join(""); }});
+      }}
+
+      function makeBackCoverHtml() {{
+        var toc = (data.stories || []).map(function(s) {{
+          return '<li><strong>' + esc(s.headline) + '</strong> — ' + esc(s.byline) + '</li>';
+        }}).join("");
+        return '<div class="back-cover">' +
+          '<div><div class="b-kicker">In This Issue</div><ol class="toc-list">' + toc + '</ol></div>' +
+          '<div style="border-top:1px solid var(--rule);padding-top:12px;">' +
+            '<div style="font-weight:700;font-size:12pt;">' + esc(data.masthead) + '</div>' +
+            '<div style="color:var(--muted);font-size:8.5pt;margin-top:3px;">' + esc(data.issue_label) + ' · ' + esc(data.publish_date) + '</div>' +
+            '<div style="color:var(--muted);font-size:7.5pt;margin-top:8px;font-family:system-ui,sans-serif;">Typeset with Scoop Publishing Studio · CogWorks</div>' +
+          '</div>' +
+        '</div>';
+      }}
+
+      function renderHalfPage(htmlStr, pageNum, totalPages) {{
+        return '<section class="half-page" data-booklet-page="' + pageNum + '">' +
+          '<div class="half-page-body">' + htmlStr + '</div>' +
+          '<div class="page-folio"><span>' + esc(data.masthead) + '</span><span>Page ' + pageNum + ' / ' + totalPages + '</span></div>' +
+        '</section>';
+      }}
+
+      function buildBooklet() {{
+        var contentPages = paginate();
+        var totalPages = Math.max(4, Math.ceil((contentPages.length + 1) / 4) * 4);
+        var slots = [];
+        for (var p = 0; p < totalPages; p++) {{
+          if (p < contentPages.length) {{
+            slots.push({{ num: p + 1, html: contentPages[p] }});
+          }} else if (p === totalPages - 1) {{
+            slots.push({{ num: p + 1, html: makeBackCoverHtml() }});
+          }} else {{
+            slots.push({{ num: p + 1, html: '<div style="color:var(--muted);font-style:italic;padding-top:2in;text-align:center;">Notes</div>' }});
+          }}
+        }}
+
+        var sheets = totalPages / 4;
+        var viewMode = viewSel ? viewSel.value : "imposition";
+        var out = [];
+
+        if (viewMode === "reading") {{
+          out.push('<div class="sheet-label">Front Cover (Page 1)</div>');
+          out.push('<div class="booklet-sheet">' + renderHalfPage('<div style="color:var(--muted);text-align:center;padding-top:3in;font-style:italic;">Back Cover Preview &rarr;</div>', totalPages, totalPages) + renderHalfPage(slots[0].html, 1, totalPages) + '</div>');
+          for (var idx = 1; idx < totalPages - 1; idx += 2) {{
+            out.push('<div class="sheet-label">Spread · Pages ' + (idx + 1) + ' &ndash; ' + (idx + 2) + '</div>');
+            out.push('<div class="booklet-sheet">' + renderHalfPage(slots[idx].html, slots[idx].num, totalPages) + renderHalfPage(slots[idx + 1].html, slots[idx + 1].num, totalPages) + '</div>');
+          }}
+        }} else {{
+          for (var s = 0; s < sheets; s++) {{
+            var fL = slots[totalPages - 1 - 2 * s];
+            var fR = slots[2 * s];
+            var bL = slots[2 * s + 1];
+            var bR = slots[totalPages - 2 - 2 * s];
+            out.push('<div class="sheet-label">Sheet ' + (s + 1) + ' Front (Pages ' + fL.num + ' | ' + fR.num + ')</div>');
+            out.push('<div class="booklet-sheet">' + renderHalfPage(fL.html, fL.num, totalPages) + renderHalfPage(fR.html, fR.num, totalPages) + '</div>');
+            out.push('<div class="sheet-label">Sheet ' + (s + 1) + ' Back (Pages ' + bL.num + ' | ' + bR.num + ')</div>');
+            out.push('<div class="booklet-sheet">' + renderHalfPage(bL.html, bL.num, totalPages) + renderHalfPage(bR.html, bR.num, totalPages) + '</div>');
+          }}
+        }}
+
+        root.innerHTML = out.join("");
+        root.dataset.bookletReady = "true";
+        root.dataset.pageCount = String(totalPages);
+        root.dataset.sheetCount = String(sheets);
+        if (summaryEl) {{
+          summaryEl.textContent = totalPages + " pages · " + sheets + " double-sided " + (sheets === 1 ? "sheet" : "sheets") + " · Flip on Short Edge";
+        }}
+      }}
+
+      function syncBookletControls() {{
+        var p = paperSel ? paperSel.value : "letter";
+        var i = inkSel ? inkSel.value : "white";
+        var v = viewSel ? viewSel.value : "imposition";
+        document.body.dataset.paper = p;
+        document.body.dataset.ink = i;
+        document.body.dataset.view = v;
+        if (pageRule) {{
+          pageRule.textContent = "@page {{ size: " + (p === "a4" ? "A4 landscape" : "letter landscape") + "; margin: 0; }}";
+        }}
+        buildBooklet();
+      }}
+
+      [paperSel, inkSel, viewSel].forEach(function(el) {{
+        if (el) el.addEventListener("change", syncBookletControls);
+      }});
+      syncBookletControls();
+    }})();
+  </script>
 </body>
 </html>"""
 

@@ -403,3 +403,91 @@ def test_scoop_v219_cleanup_docx_duplicate_widgets_email_and_video_briefing(monk
 
         assert client.delete(f"/api/videos/{video['id']}").status_code == 200
         assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200
+
+
+def test_scoop_standard_paper_print_controls_page_breaks_and_booklet_zine(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_print"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_bytes = _make_png_bytes((25, 110, 210))
+
+    with TestClient(app) as client:
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Standard Press", "issue_label": "Vol. 4 · Print Test", "paper_theme": "dark"},
+        ).json()
+        issue_id = issue["id"]
+
+        created_1 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "lead",
+                "headline": "Why Letter-Sized Layout Matters",
+                "byline": "Samira Patel",
+                "body": "Paragraph one explores multi-column readability.\n\nParagraph two keeps widows and orphans clean.",
+            },
+        ).json()
+        st1_id = created_1["stories"][0]["id"]
+        client.post(f"/api/factories/scoop/stories/{st1_id}/image?caption=Press+Proof", files={"file": ("proof.png", png_bytes, "image/png")})
+
+        created_2 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "feature",
+                "headline": "Second Story On Fresh Sheet",
+                "byline": "Leo Wu",
+                "body": "Second story body text that can start on its own printed page.",
+            },
+        ).json()
+        st2_id = created_2["stories"][1]["id"]
+
+        # Persist page_break_before and verify duplication preserves it
+        patched = client.patch(f"/api/factories/scoop/stories/{st2_id}", json={"page_break_before": True})
+        assert patched.status_code == 200
+        assert patched.json()["page_break_before"] is True
+
+        # Default Print HTML: scoped @media screen (max-width: 720px), default Ink-Saver white paper, toolbar selectors
+        print_default = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html")
+        assert print_default.status_code == 200
+        html_def = print_default.text
+        assert "@media screen and (max-width: 720px)" in html_def
+        assert "\n    @media (max-width: 720px)" not in html_def
+        assert 'data-ink="white"' in html_def
+        assert 'data-paper="letter"' in html_def
+        assert 'data-page-break="true"' in html_def
+        assert "scoop-paper-sel" in html_def
+        assert "scoop-ink-sel" in html_def
+        assert "export/booklet" in html_def
+
+        # Landscape + B&W Laser + story_per_page params
+        print_custom = client.get(
+            f"/api/factories/scoop/issues/{issue_id}/export/html?paper=letter_landscape&ink=bw&margins=narrow&flow=story_per_page"
+        )
+        assert print_custom.status_code == 200
+        assert 'data-paper="letter_landscape"' in print_custom.text
+        assert 'data-ink="bw"' in print_custom.text
+        assert 'data-margins="narrow"' in print_custom.text
+        assert 'data-flow="story_per_page"' in print_custom.text
+
+        # Duplicate preserves page_break_before
+        dup = client.post(f"/api/factories/scoop/issues/{issue_id}/duplicate")
+        assert dup.status_code == 200
+        assert dup.json()["stories"][1]["page_break_before"] is True
+        dup_id = dup.json()["id"]
+
+        # Folded Booklet / Zine export (Letter & A4 B&W)
+        bk_letter = client.get(f"/api/factories/scoop/issues/{issue_id}/export/booklet")
+        assert bk_letter.status_code == 200
+        assert 'data-paper="letter"' in bk_letter.text
+        assert 'data-ink="white"' in bk_letter.text
+        assert "buildBooklet" in bk_letter.text
+        assert "Flip on Short Edge" in bk_letter.text
+        assert "data:image/jpeg;base64," in bk_letter.text
+        assert "Why Letter-Sized Layout Matters" in bk_letter.text
+
+        bk_a4 = client.get(f"/api/factories/scoop/issues/{issue_id}/export/booklet?paper=a4&ink=bw")
+        assert bk_a4.status_code == 200
+        assert 'data-paper="a4"' in bk_a4.text
+        assert 'data-ink="bw"' in bk_a4.text
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+        assert client.delete(f"/api/factories/scoop/issues/{dup_id}").status_code == 200
