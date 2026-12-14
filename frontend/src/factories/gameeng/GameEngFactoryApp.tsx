@@ -55,7 +55,7 @@ export function GameEngFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<GameEngTab>({
     factoryId: "gameeng",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

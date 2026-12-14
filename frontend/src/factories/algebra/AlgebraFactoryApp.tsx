@@ -64,7 +64,7 @@ export function AlgebraFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<AlgebraTab>({
     factoryId: "algebra",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

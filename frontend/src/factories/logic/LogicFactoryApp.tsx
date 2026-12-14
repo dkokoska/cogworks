@@ -64,7 +64,7 @@ export function LogicFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<LogicTab>({
     factoryId: "logic",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

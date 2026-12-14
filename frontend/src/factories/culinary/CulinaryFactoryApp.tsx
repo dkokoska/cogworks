@@ -55,7 +55,7 @@ export function CulinaryFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<CulinaryTab>({
     factoryId: "culinary",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

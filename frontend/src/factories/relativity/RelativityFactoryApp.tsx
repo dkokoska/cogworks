@@ -64,7 +64,7 @@ export function RelativityFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<RelativityTab>({
     factoryId: "relativity",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

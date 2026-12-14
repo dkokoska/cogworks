@@ -64,7 +64,7 @@ export function AlgorithmsFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<AlgorithmsTab>({
     factoryId: "algorithms",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

@@ -64,7 +64,7 @@ export function ComporgFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<ComporgTab>({
     factoryId: "comporg",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

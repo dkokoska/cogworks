@@ -64,7 +64,7 @@ export function MusicFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<MusicTab>({
     factoryId: "music",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

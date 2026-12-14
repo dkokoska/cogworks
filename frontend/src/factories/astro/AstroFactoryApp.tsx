@@ -64,7 +64,7 @@ export function AstroFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<AstroTab>({
     factoryId: "astro",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

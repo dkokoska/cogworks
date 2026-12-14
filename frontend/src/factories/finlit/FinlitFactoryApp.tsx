@@ -64,7 +64,7 @@ export function FinlitFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<FinlitTab>({
     factoryId: "finlit",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

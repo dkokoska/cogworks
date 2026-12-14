@@ -64,7 +64,7 @@ export function DiffEqFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<DiffEqTab>({
     factoryId: "diffeq",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

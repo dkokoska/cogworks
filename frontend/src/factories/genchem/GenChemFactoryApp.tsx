@@ -57,7 +57,7 @@ export function GenChemFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<GenChemTab>({
     factoryId: "genchem",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

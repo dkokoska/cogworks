@@ -64,7 +64,7 @@ export function CalculusFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<CalculusTab>({
     factoryId: "calculus",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

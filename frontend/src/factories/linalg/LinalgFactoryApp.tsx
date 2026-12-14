@@ -55,7 +55,7 @@ export function LinalgFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<LinalgTab>({
     factoryId: "linalg",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

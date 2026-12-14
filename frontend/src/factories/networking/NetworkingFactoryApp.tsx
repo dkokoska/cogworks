@@ -55,7 +55,7 @@ export function NetworkingFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<NetworkingTab>({
     factoryId: "networking",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

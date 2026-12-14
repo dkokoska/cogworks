@@ -64,7 +64,7 @@ export function RhetoricFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<RhetoricTab>({
     factoryId: "rhetoric",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

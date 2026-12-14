@@ -90,7 +90,7 @@ export function PhilosophyFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<PhilosophyTab>({
     factoryId: "philosophy",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

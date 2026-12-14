@@ -64,7 +64,7 @@ export function EconomicsFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<EconomicsTab>({
     factoryId: "economics",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

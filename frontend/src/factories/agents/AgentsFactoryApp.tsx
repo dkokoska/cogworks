@@ -55,7 +55,7 @@ export function AgentsFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<AgentsTab>({
     factoryId: "agents",
     validTabs: VALID_AGENTS_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: AGENTS_TAB_LABELS,
     onGoHome,

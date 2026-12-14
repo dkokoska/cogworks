@@ -64,7 +64,7 @@ export function NeuroFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<NeuroTab>({
     factoryId: "neuro",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

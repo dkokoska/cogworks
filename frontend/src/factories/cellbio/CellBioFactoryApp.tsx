@@ -64,7 +64,7 @@ export function CellBioFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<CellBioTab>({
     factoryId: "cellbio",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

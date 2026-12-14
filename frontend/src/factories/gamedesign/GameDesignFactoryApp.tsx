@@ -55,7 +55,7 @@ export function GameDesignFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<GameDesignTab>({
     factoryId: "gamedesign",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

@@ -93,6 +93,41 @@ export function recordRecentVisit(visit: Omit<RecentVisit, "visitedAt">): Recent
 
 let navigatedWithinApp = false;
 
+const lastCodexChapterByFactory = new Map<string, { chapterId: string; initialUnit?: string }>();
+const pendingCodexDeepLinkByFactory = new Map<string, string>();
+
+export function selectPendingCodexChapter(factoryId: string, chapterId: string): void {
+  pendingCodexDeepLinkByFactory.set(factoryId, chapterId);
+  window.dispatchEvent(
+    new CustomEvent("cogworks:codex-select", { detail: { factoryId, chapterId } })
+  );
+}
+
+export function getPendingCodexChapter(factoryId: string): string | undefined {
+  return pendingCodexDeepLinkByFactory.get(factoryId);
+}
+
+export function clearPendingCodexChapter(factoryId: string): void {
+  pendingCodexDeepLinkByFactory.delete(factoryId);
+}
+
+export function getLastCodexChapter(
+  factoryId: string
+): { chapterId: string; initialUnit?: string } | undefined {
+  return lastCodexChapterByFactory.get(factoryId);
+}
+
+export function setLastCodexChapter(
+  factoryId: string,
+  state: { chapterId: string; initialUnit?: string }
+): void {
+  lastCodexChapterByFactory.set(factoryId, state);
+}
+
+export function clearLastCodexChapter(factoryId: string): void {
+  lastCodexChapterByFactory.delete(factoryId);
+}
+
 export function markInternalNavigation(): void {
   navigatedWithinApp = true;
 }
@@ -367,8 +402,11 @@ export function useFactoryTab<T extends string>({
   }, [factoryId, activeTab, tabLabels, factories, trackVisit]);
 
   useEffect(() => {
-    return () => setBackInfo(null);
-  }, [setBackInfo]);
+    return () => {
+      setBackInfo(null);
+      clearLastCodexChapter(factoryId);
+    };
+  }, [factoryId, setBackInfo]);
 
   return [activeTab, setActiveTab];
 }

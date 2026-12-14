@@ -64,7 +64,7 @@ export function MatfluidFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<MatfluidTab>({
     factoryId: "matfluid",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

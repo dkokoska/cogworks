@@ -66,7 +66,7 @@ export function ReligionFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<ReligionTab>({
     factoryId: "religion",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

@@ -64,7 +64,7 @@ export function QuantfinFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<QuantfinTab>({
     factoryId: "quantfin",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

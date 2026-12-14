@@ -10,6 +10,7 @@ export interface LoreTabItem<T extends string> {
 }
 
 const LEARN_IDS = new Set(["overview", "codex", "labs"]);
+const LEARN_ORDER: Record<string, number> = { codex: 0, overview: 1, labs: 2 };
 const PRACTICE_IDS = new Set(["drills", "atlas"]);
 
 export function LoreTabBar<T extends string>({
@@ -25,7 +26,9 @@ export function LoreTabBar<T extends string>({
   accentColor: string;
   showMe?: { visible: boolean; label?: string; onClick: () => void };
 }) {
-  const learnTabs = tabs.filter((t) => LEARN_IDS.has(t.id));
+  const learnTabs = tabs
+    .filter((t) => LEARN_IDS.has(t.id))
+    .sort((a, b) => (LEARN_ORDER[a.id] ?? 99) - (LEARN_ORDER[b.id] ?? 99));
   const playTabs = tabs.filter((t) => !LEARN_IDS.has(t.id) && !PRACTICE_IDS.has(t.id));
   const practiceTabs = tabs.filter((t) => PRACTICE_IDS.has(t.id));
 

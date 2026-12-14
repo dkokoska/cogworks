@@ -64,7 +64,7 @@ export function SystemsFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<SystemsTab>({
     factoryId: "systems",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

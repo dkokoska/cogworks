@@ -68,7 +68,7 @@ export function PhysicsFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<PhysicsTab>({
     factoryId: "physics",
     validTabs: VALID_TABS,
-    defaultTab: "overview",
+    defaultTab: "codex",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,
