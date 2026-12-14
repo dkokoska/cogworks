@@ -450,6 +450,15 @@ from app.factories.rhetoric.router import (
     router as rhetoric_router,
     seed_rhetoric_data,
 )
+from app.factories.scoop.playbook import render_scoop_playbook_html
+from app.factories.scoop.router import (
+    export_scoop_snapshot,
+    get_scoop_summary_metrics,
+    import_scoop_snapshot,
+    reset_scoop_progress,
+    router as scoop_router,
+    seed_scoop_data,
+)
 from app.factories.systems.playbook import render_systems_playbook_html
 from app.factories.systems.router import (
     export_systems_snapshot,
@@ -464,7 +473,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "2.17.0",
+    "version": "2.18.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
@@ -2016,6 +2025,36 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_finlit_playbook_html,
         router=finlit_router,
         seed_fn=seed_finlit_data,
+    ),
+    FactorySpec(
+        id="scoop",
+        name="Scoop Publishing Studio",
+        subtitle="Turn Inkwell Essays & Stories into Newspapers, Magazines & Newsletters",
+        domain="Publishing · Editorial Desk",
+        description=(
+            "Compose print-ready Broadsheet Newspapers, Editorial Magazines, and Clean Newsletters from Inkwell student essays "
+            "or external stories—complete with selectable paper stock, Gemini editorial illustrations, AI Managing Editor polish, and standalone HTML/PDF/Markdown export."
+        ),
+        accent_color="#f59e0b",
+        icon="newspaper",
+        wing="forge",
+        status="active",
+        tags=["Broadsheet", "Magazine", "Newsletter", "Inkwell Bridge", "Print & HTML"],
+        highlights=[
+            "One-click essay import directly from Inkwell + Markdown/Text upload & original story composer",
+            "3 live layouts (Broadsheet Newspaper, Editorial Magazine, Newsletter) × 3 paper stocks (Newsprint, Cream, Dark)",
+            "Photo uploads + on-demand Gemini Nano Banana 2.1 editorial illustrations + AI Managing Editor headline & copy-edit polish",
+            "1-click Print / Save PDF, self-contained offline HTML edition export & Newsletter Markdown digest",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_scoop_summary_metrics,
+        export_snapshot_fn=export_scoop_snapshot,
+        import_snapshot_fn=import_scoop_snapshot,
+        reset_progress_fn=reset_scoop_progress,
+        render_playbook_fn=render_scoop_playbook_html,
+        router=scoop_router,
+        seed_fn=seed_scoop_data,
     ),
 ]
 

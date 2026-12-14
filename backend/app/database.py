@@ -80,6 +80,7 @@ def init_db() -> None:
     import app.factories.feynman.models  # noqa: F401
     import app.factories.inkwell.models  # noqa: F401
     import app.factories.mathlab.models  # noqa: F401
+    import app.factories.scoop.models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
 

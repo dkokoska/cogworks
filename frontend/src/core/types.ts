@@ -4897,6 +4897,91 @@ export interface VideoListResponse {
   capabilities: VideoCapabilities;
 }
 
+export interface ScoopStory {
+  id: number;
+  issue_id: number;
+  source_kind: "inkwell" | "external";
+  inkwell_submission_id: number | null;
+  slot: "lead" | "feature" | "column" | "brief";
+  position: number;
+  kicker: string;
+  headline: string;
+  subhead: string;
+  byline: string;
+  dateline: string;
+  pull_quote: string;
+  body: string;
+  image_url: string;
+  image_caption: string;
+  word_count: number;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ScoopIssue {
+  id: number;
+  masthead: string;
+  tagline: string;
+  issue_label: string;
+  publish_date: string;
+  format_style: "newspaper" | "magazine" | "newsletter";
+  paper_theme: "newsprint" | "cream" | "dark";
+  accent_color: string;
+  editors_letter: string;
+  is_builtin: boolean;
+  story_count: number;
+  total_words: number;
+  stories: ScoopStory[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ScoopInkwellAssignment {
+  id: number;
+  name: string;
+  grade_level: string;
+  class_period: string;
+}
+
+export interface ScoopInkwellCandidate {
+  id: number;
+  title: string;
+  student_name: string;
+  class_period: string;
+  assignment_id: number | null;
+  assignment_name: string;
+  grade_level: string;
+  word_count: number;
+  overall_score: number;
+  letter_grade: string;
+  summary: string;
+  excerpt: string;
+  created_at: string | null;
+}
+
+export interface ScoopIssuesResponse {
+  issues: ScoopIssue[];
+  inkwell_count: number;
+  capabilities: {
+    has_gemini_key: boolean;
+    image_model: string;
+  };
+}
+
+export interface ScoopAiPolishResponse {
+  suggestion: {
+    kicker: string;
+    headline: string;
+    subhead: string;
+    pull_quote: string;
+    body?: string;
+    editor_note: string;
+  };
+  model_used: string;
+  story: ScoopStory;
+}
+
+
 
 
 

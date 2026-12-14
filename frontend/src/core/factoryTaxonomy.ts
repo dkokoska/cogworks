@@ -19,6 +19,7 @@ export const FORGE_DISPLAY_ORDER: readonly string[] = [
   "decision",
   "feynman",
   "inkwell",
+  "scoop",
   "gamedesign",
   "gameeng",
   "culinary",
@@ -58,7 +59,7 @@ export const FORGE_CATEGORY_GROUPS: TaxonomyGroup<ForgeCategoryId>[] = [
     label: "Write & Teach",
     switcherTitle: "Forge · Write & Teach",
     wing: "forge",
-    ids: ["feynman", "inkwell"],
+    ids: ["feynman", "inkwell", "scoop"],
   },
   {
     id: "craft",

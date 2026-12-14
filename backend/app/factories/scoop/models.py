@@ -1,0 +1,72 @@
+"""SQLAlchemy ORM models for Scoop Publishing Studio stored in cogworks.db."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Optional
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database import Base
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class ScoopIssue(Base):
+    """A newspaper, magazine, or newsletter edition composed in Scoop."""
+
+    __tablename__ = "scoop_issues"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    masthead: Mapped[str] = mapped_column(String(180), default="The Inkwell Gazette", nullable=False)
+    tagline: Mapped[str] = mapped_column(String(240), default="Essays, Dispatches & Ideas Worth Reading", nullable=False)
+    issue_label: Mapped[str] = mapped_column(String(80), default="Vol. 1 · Issue 1", nullable=False)
+    publish_date: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    format_style: Mapped[str] = mapped_column(String(24), default="newspaper", nullable=False)
+    paper_theme: Mapped[str] = mapped_column(String(24), default="newsprint", nullable=False)
+    accent_color: Mapped[str] = mapped_column(String(24), default="#b91c1c", nullable=False)
+    editors_letter: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    is_builtin: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, index=True)
+
+    stories: Mapped[list["ScoopStory"]] = relationship(
+        back_populates="issue",
+        cascade="all, delete-orphan",
+        order_by="ScoopStory.position.asc(), ScoopStory.id.asc()",
+    )
+
+
+class ScoopStory(Base):
+    """An individual story inside a Scoop edition (pulled from Inkwell or external)."""
+
+    __tablename__ = "scoop_stories"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    issue_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("scoop_issues.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    source_kind: Mapped[str] = mapped_column(String(24), default="external", nullable=False)  # inkwell | external
+    inkwell_submission_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)
+    slot: Mapped[str] = mapped_column(String(24), default="feature", nullable=False)  # lead | feature | column | brief
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    kicker: Mapped[str] = mapped_column(String(80), default="FEATURE", nullable=False)
+    headline: Mapped[str] = mapped_column(String(240), nullable=False)
+    subhead: Mapped[str] = mapped_column(String(320), default="", nullable=False)
+    byline: Mapped[str] = mapped_column(String(160), default="Staff Writer", nullable=False)
+    dateline: Mapped[str] = mapped_column(String(120), default="", nullable=False)
+    pull_quote: Mapped[str] = mapped_column(String(320), default="", nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    image_rel_path: Mapped[str] = mapped_column(String(320), default="", nullable=False)
+    image_caption: Mapped[str] = mapped_column(String(240), default="", nullable=False)
+    word_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, index=True)
+
+    issue: Mapped[ScoopIssue] = relationship(back_populates="stories")

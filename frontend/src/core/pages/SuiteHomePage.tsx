@@ -42,6 +42,7 @@ import {
   MoreHorizontal,
   Music,
   Network,
+  Newspaper,
   Orbit,
   PenTool,
   RefreshCw,
@@ -123,6 +124,7 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
   if (icon === "compass") return <Compass className={className} />;
   if (icon === "bar-chart") return <BarChart3 className={className} />;
   if (icon === "network") return <Network className={className} />;
+  if (icon === "newspaper") return <Newspaper className={className} />;
   if (icon === "zap") return <Zap className={className} />;
   if (icon === "sigma") return <Calculator className={className} />;
   if (icon === "trending-up") return <TrendingUp className={className} />;
@@ -591,6 +593,21 @@ export function SuiteHomePage({
                       </span>
                     )}
                   </div>
+                </div>
+              </div>
+            ) : isForge && factory.id === "scoop" && factory.metrics ? (
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Issues</div>
+                  <div className="text-sm font-bold text-amber-300">{factory.metrics.issues ?? 0}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Stories</div>
+                  <div className="text-sm font-bold text-white">{factory.metrics.stories ?? 0}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Inkwell Pool</div>
+                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.inkwell_pool ?? 0}</div>
                 </div>
               </div>
             ) : loreCuriosity ? (

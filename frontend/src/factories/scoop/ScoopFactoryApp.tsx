@@ -1,0 +1,1310 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  Check,
+  Copy,
+  Download,
+  FileText,
+  ImagePlus,
+  Loader2,
+  Maximize2,
+  MessageSquare,
+  Minimize2,
+  Newspaper,
+  PenTool,
+  Plus,
+  Printer,
+  Search,
+  Sparkles,
+  Trash2,
+  Upload,
+  Wand2,
+  X,
+} from "lucide-react";
+import { cogworksApi, IS_STANDALONE } from "../../core/api";
+import { FactorySwitcher } from "../../core/components/FactorySwitcher";
+import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { useFactoryTab } from "../../core/navigation";
+import type {
+  FactoryInfo,
+  ScoopInkwellAssignment,
+  ScoopInkwellCandidate,
+  ScoopIssue,
+  ScoopStory,
+} from "../../core/types";
+import { IssuePreviewCanvas } from "./components/IssuePreviewCanvas";
+
+type ScoopTab = "newsroom" | "inkwell" | "coach";
+const VALID_TABS: ScoopTab[] = ["newsroom", "inkwell", "coach"];
+const TAB_LABELS: Record<ScoopTab, string> = {
+  newsroom: "Newsroom & Layout",
+  inkwell: "Inkwell Essay Pool",
+  coach: "Editorial Coach",
+};
+
+const ACCENT_SWATCHES = ["#b91c1c", "#d97706", "#0f766e", "#1d4ed8", "#7c3aed", "#be123c"];
+
+export function ScoopFactoryApp({
+  factory,
+  showHomeButton,
+  initialTab,
+  onGoHome,
+  onOpenAiSettings,
+}: {
+  factory: FactoryInfo;
+  showHomeButton: boolean;
+  initialTour?: boolean;
+  initialTab?: string;
+  initialDemo?: string;
+  onGoHome: () => void;
+  onOpenAiSettings: () => void;
+}) {
+  const [activeTab, setActiveTab] = useFactoryTab<ScoopTab>({
+    factoryId: "scoop",
+    validTabs: VALID_TABS,
+    defaultTab: "newsroom",
+    initialTab,
+    tabLabels: TAB_LABELS,
+    onGoHome,
+  });
+
+  const [issues, setIssues] = useState<ScoopIssue[]>([]);
+  const [selectedIssueId, setSelectedIssueId] = useState<number | null>(null);
+  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
+  const [hasGeminiKey, setHasGeminiKey] = useState(false);
+  const [inkwellCount, setInkwellCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [statusMsg, setStatusMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [focusPreview, setFocusPreview] = useState(false);
+
+  // New Issue inline modal
+  const [newIssueOpen, setNewIssueOpen] = useState(false);
+  const [newMasthead, setNewMasthead] = useState("");
+  const [newTagline, setNewTagline] = useState("Student Essays, Ideas & Dispatches");
+  const [newIssueLabel, setNewIssueLabel] = useState("Vol. 1 · Edition");
+  const [creatingIssue, setCreatingIssue] = useState(false);
+
+  // Masthead collapsible
+  const [mastheadOpen, setMastheadOpen] = useState(false);
+  const [draftingLetter, setDraftingLetter] = useState(false);
+
+  // Inkwell Pool state
+  const [inkAssignments, setInkAssignments] = useState<ScoopInkwellAssignment[]>([]);
+  const [inkSubs, setInkSubs] = useState<ScoopInkwellCandidate[]>([]);
+  const [inkQuery, setInkQuery] = useState("");
+  const [inkAssignFilter, setInkAssignFilter] = useState<string>("all");
+  const [inkModalOpen, setInkModalOpen] = useState(false);
+  const [inkChecked, setInkChecked] = useState<number[]>([]);
+  const [importingInk, setImportingInk] = useState(false);
+
+  // Add External Story modal
+  const [extOpen, setExtOpen] = useState(false);
+  const [extHeadline, setExtHeadline] = useState("");
+  const [extSubhead, setExtSubhead] = useState("");
+  const [extByline, setExtByline] = useState("Staff Writer");
+  const [extKicker, setExtKicker] = useState("DISPATCH");
+  const [extSlot, setExtSlot] = useState<"lead" | "feature" | "column" | "brief">("feature");
+  const [extBody, setExtBody] = useState("");
+  const [addingExt, setAddingExt] = useState(false);
+
+  // Story Editor local draft
+  const [storyDraft, setStoryDraft] = useState<ScoopStory | null>(null);
+  const [savingStory, setSavingStory] = useState(false);
+  const [artPrompt, setArtPrompt] = useState("");
+  const [generatingArt, setGeneratingArt] = useState(false);
+  const [uploadingImg, setUploadingImg] = useState(false);
+  const [polishingMode, setPolishingMode] = useState<"headline_pack" | "copy_edit" | null>(null);
+  const [mdCopied, setMdCopied] = useState(false);
+
+  const imgInputRef = useRef<HTMLInputElement | null>(null);
+  const txtInputRef = useRef<HTMLInputElement | null>(null);
+
+  const activeIssue = useMemo(
+    () => issues.find((i) => i.id === selectedIssueId) || issues[0] || null,
+    [issues, selectedIssueId]
+  );
+
+  const activeStory = useMemo(() => {
+    if (!activeIssue?.stories?.length) return null;
+    return activeIssue.stories.find((s) => s.id === selectedStoryId) || activeIssue.stories[0] || null;
+  }, [activeIssue, selectedStoryId]);
+
+  const loadIssues = useCallback(async (preferIssueId?: number) => {
+    setLoading(true);
+    try {
+      const res = await cogworksApi.listScoopIssues();
+      setIssues(res.issues || []);
+      setHasGeminiKey(Boolean(res.capabilities?.has_gemini_key));
+      setInkwellCount(res.inkwell_count || 0);
+      setSelectedIssueId((prev) => {
+        if (preferIssueId && res.issues.some((i) => i.id === preferIssueId)) return preferIssueId;
+        if (prev && res.issues.some((i) => i.id === prev)) return prev;
+        return res.issues[0]?.id ?? null;
+      });
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const loadInkwellCandidates = useCallback(async () => {
+    try {
+      const res = await cogworksApi.listScoopInkwellCandidates({
+        assignment_id: inkAssignFilter === "all" ? undefined : Number(inkAssignFilter),
+        q: inkQuery.trim() || undefined,
+      });
+      setInkAssignments(res.assignments || []);
+      setInkSubs(res.submissions || []);
+    } catch {
+      // ignore if offline
+    }
+  }, [inkAssignFilter, inkQuery]);
+
+  useEffect(() => {
+    loadIssues();
+  }, [loadIssues]);
+
+  useEffect(() => {
+    if (activeTab === "inkwell" || inkModalOpen) {
+      loadInkwellCandidates();
+    }
+  }, [activeTab, inkModalOpen, loadInkwellCandidates]);
+
+  useEffect(() => {
+    setStoryDraft(activeStory ? { ...activeStory } : null);
+    setArtPrompt("");
+  }, [activeStory?.id, activeStory?.updated_at, activeStory?.image_url]);
+
+  const replaceIssueInList = (updated: ScoopIssue) => {
+    setIssues((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
+  };
+
+  const replaceStoryInIssue = (updatedStory: ScoopStory) => {
+    setIssues((prev) =>
+      prev.map((iss) =>
+        iss.id !== updatedStory.issue_id
+          ? iss
+          : {
+              ...iss,
+              stories: iss.stories.map((s) => (s.id === updatedStory.id ? updatedStory : s)),
+            }
+      )
+    );
+  };
+
+  const handleIssuePatch = async (patch: Parameters<typeof cogworksApi.updateScoopIssue>[1]) => {
+    if (!activeIssue) return;
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.updateScoopIssue(activeIssue.id, patch);
+      replaceIssueInList(updated);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleCreateIssue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMasthead.trim()) return;
+    setCreatingIssue(true);
+    setErrorMsg("");
+    try {
+      const created = await cogworksApi.createScoopIssue({
+        masthead: newMasthead.trim(),
+        tagline: newTagline.trim(),
+        issue_label: newIssueLabel.trim(),
+        format_style: activeIssue?.format_style || "newspaper",
+        paper_theme: activeIssue?.paper_theme || "newsprint",
+      });
+      setIssues((prev) => [created, ...prev]);
+      setSelectedIssueId(created.id);
+      setNewIssueOpen(false);
+      setNewMasthead("");
+      setStatusMsg(`Created new edition "${created.masthead}".`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setCreatingIssue(false);
+    }
+  };
+
+  const handleImportInkwell = async (ids: number[]) => {
+    if (!activeIssue || ids.length === 0) return;
+    setImportingInk(true);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const prevCount = activeIssue.stories.length;
+      const updated = await cogworksApi.importScoopFromInkwell(activeIssue.id, { submission_ids: ids });
+      replaceIssueInList(updated);
+      if (updated.stories.length > prevCount) {
+        setSelectedStoryId(updated.stories[updated.stories.length - 1].id);
+      }
+      setInkModalOpen(false);
+      setInkChecked([]);
+      setActiveTab("newsroom");
+      setStatusMsg(`Pulled ${ids.length} Inkwell ${ids.length === 1 ? "essay" : "essays"} into "${updated.masthead}".`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setImportingInk(false);
+    }
+  };
+
+  const handleAddExternal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeIssue || !extHeadline.trim() || !extBody.trim()) return;
+    setAddingExt(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.createScoopStory(activeIssue.id, {
+        slot: extSlot,
+        kicker: extKicker.trim(),
+        headline: extHeadline.trim(),
+        subhead: extSubhead.trim(),
+        byline: extByline.trim() || "Staff Writer",
+        body: extBody.trim(),
+      });
+      replaceIssueInList(updated);
+      const added = updated.stories[updated.stories.length - 1];
+      if (added) setSelectedStoryId(added.id);
+      setExtOpen(false);
+      setExtHeadline("");
+      setExtSubhead("");
+      setExtBody("");
+      setStatusMsg("Added story to edition.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setAddingExt(false);
+    }
+  };
+
+  const handleUploadTextFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeIssue) return;
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.uploadScoopTextStory(activeIssue.id, file);
+      replaceIssueInList(updated);
+      const added = updated.stories[updated.stories.length - 1];
+      if (added) setSelectedStoryId(added.id);
+      setStatusMsg(`Imported "${file.name}" into edition.`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handleSaveStory = async () => {
+    if (!storyDraft) return;
+    setSavingStory(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.updateScoopStory(storyDraft.id, {
+        slot: storyDraft.slot,
+        kicker: storyDraft.kicker,
+        headline: storyDraft.headline,
+        subhead: storyDraft.subhead,
+        byline: storyDraft.byline,
+        dateline: storyDraft.dateline,
+        pull_quote: storyDraft.pull_quote,
+        body: storyDraft.body,
+        image_caption: storyDraft.image_caption,
+      });
+      replaceStoryInIssue(updated);
+      setStatusMsg("Saved story edits.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setSavingStory(false);
+    }
+  };
+
+  const handleMoveStory = async (storyId: number, dir: -1 | 1) => {
+    if (!activeIssue) return;
+    const ordered = [...activeIssue.stories].sort((a, b) => a.position - b.position || a.id - b.id);
+    const idx = ordered.findIndex((s) => s.id === storyId);
+    const swapIdx = idx + dir;
+    if (idx < 0 || swapIdx < 0 || swapIdx >= ordered.length) return;
+    [ordered[idx], ordered[swapIdx]] = [ordered[swapIdx], ordered[idx]];
+    try {
+      const updated = await cogworksApi.reorderScoopStories(
+        activeIssue.id,
+        ordered.map((s) => s.id)
+      );
+      replaceIssueInList(updated);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleDeleteStory = async (storyId: number) => {
+    if (!activeIssue) return;
+    try {
+      await cogworksApi.deleteScoopStory(storyId);
+      const next = {
+        ...activeIssue,
+        stories: activeIssue.stories.filter((s) => s.id !== storyId),
+      };
+      replaceIssueInList(next);
+      if (selectedStoryId === storyId) {
+        setSelectedStoryId(next.stories[0]?.id ?? null);
+      }
+      setStatusMsg("Removed story from issue.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleUploadStoryImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeStory) return;
+    setUploadingImg(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.uploadScoopStoryImage(activeStory.id, file);
+      replaceStoryInIssue(updated);
+      setStatusMsg("Story artwork uploaded.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setUploadingImg(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleGenerateArt = async () => {
+    if (!activeStory) return;
+    setGeneratingArt(true);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const updated = await cogworksApi.generateScoopStoryArt(activeStory.id, {
+        custom_prompt: artPrompt.trim(),
+      });
+      replaceStoryInIssue(updated);
+      setArtPrompt("");
+      setStatusMsg("Generated editorial illustration with Gemini Nano Banana.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setGeneratingArt(false);
+    }
+  };
+
+  const handleRemoveImage = async () => {
+    if (!activeStory) return;
+    try {
+      const updated = await cogworksApi.deleteScoopStoryImage(activeStory.id);
+      replaceStoryInIssue(updated);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleAiPolish = async (mode: "headline_pack" | "copy_edit") => {
+    if (!activeStory) return;
+    setPolishingMode(mode);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const res = await cogworksApi.aiPolishScoopStory(activeStory.id, { mode, apply: true });
+      replaceStoryInIssue(res.story);
+      setStatusMsg(`${res.suggestion.editor_note} (${res.model_used})`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setPolishingMode(null);
+    }
+  };
+
+  const handleDraftLetter = async () => {
+    if (!activeIssue) return;
+    setDraftingLetter(true);
+    setErrorMsg("");
+    try {
+      const res = await cogworksApi.aiDraftScoopEditorsLetter(activeIssue.id);
+      replaceIssueInList(res.issue);
+      setStatusMsg(`Drafted Editor's Letter (${res.model_used}).`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setDraftingLetter(false);
+    }
+  };
+
+  const handleCopyMarkdown = async () => {
+    if (!activeIssue) return;
+    try {
+      const res = await cogworksApi.exportScoopMarkdown(activeIssue.id);
+      await navigator.clipboard?.writeText(res.markdown);
+      setMdCopied(true);
+      window.setTimeout(() => setMdCopied(false), 2000);
+      setStatusMsg("Copied Newsletter Markdown to clipboard.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const existingInkwellIds = useMemo(
+    () =>
+      new Set(
+        (activeIssue?.stories || [])
+          .map((s) => s.inkwell_submission_id)
+          .filter((x): x is number => x !== null && x !== undefined)
+      ),
+    [activeIssue?.stories]
+  );
+
+  return (
+    <div className="min-h-screen bg-[#090d16] text-slate-100">
+      <FactorySwitcher
+        factory={factory}
+        showHomeButton={showHomeButton}
+        onGoHome={onGoHome}
+        onStartTour={() => setActiveTab("newsroom")}
+        onOpenAiSettings={onOpenAiSettings}
+      />
+
+      <main className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6 space-y-5">
+        {/* Top Tab Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: "newsroom", label: "Newsroom & Layout", icon: <Newspaper className="h-3.5 w-3.5" /> },
+                { id: "inkwell", label: `Inkwell Essay Pool (${inkwellCount})`, icon: <BookOpen className="h-3.5 w-3.5" /> },
+                { id: "coach", label: "Editorial Coach", icon: <MessageSquare className="h-3.5 w-3.5" /> },
+              ] as { id: ScoopTab; label: string; icon: React.ReactNode }[]
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                data-scoop-tab={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  activeTab === t.id
+                    ? "border-amber-500/60 bg-amber-500/20 text-amber-100"
+                    : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
+                }`}
+              >
+                {t.icon}
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {(statusMsg || errorMsg) && (
+            <div className="text-xs">
+              {statusMsg && <span className="text-emerald-300">{statusMsg}</span>}
+              {errorMsg && <span className="text-rose-300">{errorMsg}</span>}
+            </div>
+          )}
+        </div>
+
+        {/* ── TAB 1: NEWSROOM & LAYOUT ── */}
+        {activeTab === "newsroom" && (
+          <>
+            {/* Control Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Select Scoop Edition"
+                  value={activeIssue?.id || ""}
+                  onChange={(e) => setSelectedIssueId(Number(e.target.value))}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white"
+                >
+                  {issues.map((iss) => (
+                    <option key={iss.id} value={iss.id}>
+                      {iss.masthead} — {iss.issue_label} ({iss.stories.length})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setNewIssueOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  New Edition
+                </button>
+              </div>
+
+              {activeIssue && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Format Switcher */}
+                  <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-xs">
+                    {(["newspaper", "magazine", "newsletter"] as const).map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        data-scoop-format={fmt}
+                        onClick={() => handleIssuePatch({ format_style: fmt })}
+                        className={`rounded-lg px-2.5 py-1 font-semibold capitalize transition ${
+                          activeIssue.format_style === fmt
+                            ? "bg-amber-500/25 text-amber-100"
+                            : "text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {fmt}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Paper Stock Switcher */}
+                  <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-xs">
+                    {(
+                      [
+                        ["newsprint", "Newsprint"],
+                        ["cream", "Cream"],
+                        ["dark", "Dark"],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        data-scoop-theme={id}
+                        onClick={() => handleIssuePatch({ paper_theme: id })}
+                        className={`rounded-lg px-2.5 py-1 font-semibold transition ${
+                          activeIssue.paper_theme === id
+                            ? "bg-cyan-500/25 text-cyan-100"
+                            : "text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Accent Swatches */}
+                  <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 px-2 py-1">
+                    {ACCENT_SWATCHES.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => handleIssuePatch({ accent_color: hex })}
+                        aria-label={`Accent ${hex}`}
+                        className={`h-4 w-4 rounded-full border ${
+                          activeIssue.accent_color === hex ? "border-white scale-110" : "border-slate-700 opacity-75"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Export Buttons */}
+                  {!IS_STANDALONE && (
+                    <>
+                      <a
+                        href={`/api/factories/scoop/issues/${activeIssue.id}/export/html`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        Print / PDF
+                      </a>
+                      <a
+                        href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?download=true`}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/50"
+                      >
+                        <Download className="h-3.5 w-3.5 text-cyan-400" />
+                        HTML
+                      </a>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCopyMarkdown}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50"
+                  >
+                    {mdCopied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5 text-emerald-400" />}
+                    <span>{mdCopied ? "Copied" : "Markdown"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {newIssueOpen && (
+              <form onSubmit={handleCreateIssue} className="grid grid-cols-1 gap-2.5 rounded-2xl border border-amber-500/40 bg-slate-900 p-4 sm:grid-cols-4">
+                <input
+                  type="text"
+                  required
+                  value={newMasthead}
+                  onChange={(e) => setNewMasthead(e.target.value)}
+                  placeholder="Publication Masthead (e.g. Oakridge Chronicle)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  value={newTagline}
+                  onChange={(e) => setNewTagline(e.target.value)}
+                  placeholder="Tagline"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="text"
+                  value={newIssueLabel}
+                  onChange={(e) => setNewIssueLabel(e.target.value)}
+                  placeholder="Issue Label (e.g. Vol. 2 · Spring)"
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={creatingIssue}
+                    className="flex-1 rounded-xl bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                  >
+                    {creatingIssue ? "Creating..." : "Create Edition"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNewIssueOpen(false)}
+                    className="rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {loading ? (
+              <div className="flex items-center justify-center py-16 text-xs text-slate-400">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-amber-400" />
+                Loading Scoop newsroom...
+              </div>
+            ) : activeIssue ? (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                {/* Left: Editorial Desk */}
+                {!focusPreview && (
+                  <div className="space-y-4 lg:col-span-5">
+                    {/* Masthead & Editor's Letter */}
+                    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+                      <button
+                        type="button"
+                        onClick={() => setMastheadOpen((v) => !v)}
+                        className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-amber-300"
+                      >
+                        <span>Masthead &amp; Editor&apos;s Letter</span>
+                        <span className="text-[11px] text-slate-400">{mastheadOpen ? "Hide" : "Edit"}</span>
+                      </button>
+                      {mastheadOpen && (
+                        <div className="space-y-2.5 text-xs">
+                          <input
+                            type="text"
+                            value={activeIssue.masthead}
+                            onChange={(e) => handleIssuePatch({ masthead: e.target.value })}
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                            placeholder="Masthead Title"
+                          />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="text"
+                              value={activeIssue.issue_label}
+                              onChange={(e) => handleIssuePatch({ issue_label: e.target.value })}
+                              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              placeholder="Vol / Issue"
+                            />
+                            <input
+                              type="text"
+                              value={activeIssue.publish_date}
+                              onChange={(e) => handleIssuePatch({ publish_date: e.target.value })}
+                              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                              placeholder="Publish Date"
+                            />
+                          </div>
+                          <input
+                            type="text"
+                            value={activeIssue.tagline}
+                            onChange={(e) => handleIssuePatch({ tagline: e.target.value })}
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                            placeholder="Tagline"
+                          />
+                          <textarea
+                            rows={3}
+                            value={activeIssue.editors_letter}
+                            onChange={(e) => handleIssuePatch({ editors_letter: e.target.value })}
+                            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                            placeholder="Optional From the Editor note..."
+                          />
+                          {!IS_STANDALONE && (
+                            <button
+                              type="button"
+                              disabled={draftingLetter}
+                              onClick={handleDraftLetter}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+                            >
+                              {draftingLetter ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                              <span>Draft Editor&apos;s Letter with AI</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Add Story Strip */}
+                    <div className="flex flex-wrap gap-2">
+                      {!IS_STANDALONE && (
+                        <button
+                          type="button"
+                          onClick={() => setInkModalOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-2 text-xs font-semibold text-purple-200 hover:bg-purple-500/25"
+                        >
+                          <BookOpen className="h-3.5 w-3.5" />
+                          Pull from Inkwell
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setExtOpen((v) => !v)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                      >
+                        <PenTool className="h-3.5 w-3.5" />
+                        Write Story
+                      </button>
+                      {!IS_STANDALONE && (
+                        <>
+                          <input
+                            ref={txtInputRef}
+                            type="file"
+                            accept=".txt,.md,text/plain,text/markdown"
+                            onChange={handleUploadTextFile}
+                            className="hidden"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => txtInputRef.current?.click()}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-500/50"
+                          >
+                            <Upload className="h-3.5 w-3.5 text-cyan-400" />
+                            Upload .md/.txt
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    {extOpen && (
+                      <form onSubmit={handleAddExternal} className="space-y-2.5 rounded-2xl border border-emerald-500/35 bg-slate-900 p-4 text-xs">
+                        <div className="font-bold text-emerald-300">Write External / Original Story</div>
+                        <input
+                          type="text"
+                          required
+                          value={extHeadline}
+                          onChange={(e) => setExtHeadline(e.target.value)}
+                          placeholder="Headline"
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                        />
+                        <input
+                          type="text"
+                          value={extSubhead}
+                          onChange={(e) => setExtSubhead(e.target.value)}
+                          placeholder="Subhead / Dek (optional)"
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                        />
+                        <div className="grid grid-cols-3 gap-2">
+                          <input
+                            type="text"
+                            value={extByline}
+                            onChange={(e) => setExtByline(e.target.value)}
+                            placeholder="Byline"
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                          />
+                          <input
+                            type="text"
+                            value={extKicker}
+                            onChange={(e) => setExtKicker(e.target.value)}
+                            placeholder="Kicker"
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                          />
+                          <select
+                            value={extSlot}
+                            onChange={(e) => setExtSlot(e.target.value as any)}
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+                          >
+                            <option value="lead">Lead</option>
+                            <option value="feature">Feature</option>
+                            <option value="column">Column</option>
+                            <option value="brief">Brief</option>
+                          </select>
+                        </div>
+                        <textarea
+                          rows={5}
+                          required
+                          value={extBody}
+                          onChange={(e) => setExtBody(e.target.value)}
+                          placeholder="Paste or write story paragraphs..."
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            type="submit"
+                            disabled={addingExt}
+                            className="rounded-xl bg-emerald-500 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-emerald-400"
+                          >
+                            {addingExt ? "Adding..." : "Add to Edition"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExtOpen(false)}
+                            className="rounded-xl border border-slate-700 px-3 py-1.5 text-slate-300"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    {/* Story Lineup */}
+                    <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Issue Lineup ({activeIssue.stories.length})
+                      </div>
+                      {activeIssue.stories.map((st, idx) => {
+                        const selected = activeStory?.id === st.id;
+                        return (
+                          <div
+                            key={st.id}
+                            className={`flex items-center gap-2 rounded-xl border p-2 transition ${
+                              selected
+                                ? "border-amber-500/60 bg-amber-500/10"
+                                : "border-slate-800 bg-slate-950/70 hover:border-slate-700"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setSelectedStoryId(st.id)}
+                              className="min-w-0 flex-1 text-left"
+                            >
+                              <div className="truncate text-xs font-bold text-white">{st.headline}</div>
+                              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                                <span className="uppercase text-amber-300">{st.slot}</span>
+                                <span>· {st.byline}</span>
+                                {st.source_kind === "inkwell" && (
+                                  <span className="rounded bg-purple-500/20 px-1 text-purple-200">Inkwell</span>
+                                )}
+                              </div>
+                            </button>
+                            <div className="flex shrink-0 items-center gap-0.5">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => handleMoveStory(st.id, -1)}
+                                className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                              >
+                                <ArrowUp className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === activeIssue.stories.length - 1}
+                                onClick={() => handleMoveStory(st.id, 1)}
+                                className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                              >
+                                <ArrowDown className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteStory(st.id)}
+                                className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-400"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Selected Story Editor */}
+                    {storyDraft && (
+                      <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-bold uppercase tracking-wider text-amber-300">
+                            Story Editor
+                          </span>
+                          <button
+                            type="button"
+                            disabled={savingStory}
+                            onClick={handleSaveStory}
+                            className="rounded-xl bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300"
+                          >
+                            {savingStory ? "Saving..." : "Save Changes"}
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2">
+                          <input
+                            type="text"
+                            value={storyDraft.kicker}
+                            onChange={(e) => setStoryDraft({ ...storyDraft, kicker: e.target.value })}
+                            placeholder="Kicker"
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                          />
+                          <select
+                            value={storyDraft.slot}
+                            onChange={(e) => setStoryDraft({ ...storyDraft, slot: e.target.value as any })}
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+                          >
+                            <option value="lead">Lead</option>
+                            <option value="feature">Feature</option>
+                            <option value="column">Column</option>
+                            <option value="brief">Brief</option>
+                          </select>
+                          <input
+                            type="text"
+                            value={storyDraft.dateline}
+                            onChange={(e) => setStoryDraft({ ...storyDraft, dateline: e.target.value })}
+                            placeholder="Dateline"
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+                          />
+                        </div>
+
+                        <input
+                          type="text"
+                          value={storyDraft.headline}
+                          onChange={(e) => setStoryDraft({ ...storyDraft, headline: e.target.value })}
+                          placeholder="Headline"
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-semibold text-white"
+                        />
+                        <input
+                          type="text"
+                          value={storyDraft.subhead}
+                          onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
+                          placeholder="Subhead / Dek"
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                        />
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          <input
+                            type="text"
+                            value={storyDraft.byline}
+                            onChange={(e) => setStoryDraft({ ...storyDraft, byline: e.target.value })}
+                            placeholder="Author Byline"
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                          />
+                          <input
+                            type="text"
+                            value={storyDraft.pull_quote}
+                            onChange={(e) => setStoryDraft({ ...storyDraft, pull_quote: e.target.value })}
+                            placeholder="Pull quote"
+                            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                          />
+                        </div>
+                        <textarea
+                          rows={6}
+                          value={storyDraft.body}
+                          onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
+                          className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                        />
+
+                        {/* Artwork & Photo Controls */}
+                        {!IS_STANDALONE && (
+                          <div className="space-y-2 border-t border-slate-800 pt-3">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              Photos &amp; Editorial Artwork
+                            </div>
+                            <input
+                              ref={imgInputRef}
+                              type="file"
+                              accept="image/*"
+                              onChange={handleUploadStoryImage}
+                              className="hidden"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                disabled={uploadingImg}
+                                onClick={() => imgInputRef.current?.click()}
+                                className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-semibold text-slate-200 hover:border-cyan-500/50"
+                              >
+                                <ImagePlus className="h-3.5 w-3.5 text-cyan-400" />
+                                <span>{uploadingImg ? "Uploading..." : "Upload Photo"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={generatingArt || !hasGeminiKey}
+                                onClick={handleGenerateArt}
+                                title={
+                                  hasGeminiKey
+                                    ? "Generate editorial illustration matching this format using Gemini Nano Banana 2.1"
+                                    : "Add a Gemini API key in AI Settings to generate artwork"
+                                }
+                                className="inline-flex items-center gap-1 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-1.5 font-semibold text-purple-200 hover:bg-purple-500/25 disabled:opacity-45"
+                              >
+                                {generatingArt ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
+                                <span>Gemini Art</span>
+                              </button>
+                              {storyDraft.image_url && (
+                                <button
+                                  type="button"
+                                  onClick={handleRemoveImage}
+                                  className="inline-flex items-center gap-1 rounded-xl border border-rose-500/35 px-2.5 py-1.5 text-rose-300 hover:bg-rose-500/15"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                  Remove Image
+                                </button>
+                              )}
+                            </div>
+                            <input
+                              type="text"
+                              value={artPrompt}
+                              onChange={(e) => setArtPrompt(e.target.value)}
+                              placeholder="Optional custom Gemini illustration scene prompt..."
+                              className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-slate-200"
+                            />
+                            {storyDraft.image_url && (
+                              <input
+                                type="text"
+                                value={storyDraft.image_caption}
+                                onChange={(e) => setStoryDraft({ ...storyDraft, image_caption: e.target.value })}
+                                placeholder="Image caption..."
+                                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-slate-200"
+                              />
+                            )}
+                          </div>
+                        )}
+
+                        {/* AI Managing Editor */}
+                        {!IS_STANDALONE && (
+                          <div className="space-y-2 border-t border-slate-800 pt-3">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                              AI Managing Editor
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                disabled={polishingMode !== null}
+                                onClick={() => handleAiPolish("headline_pack")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/25"
+                              >
+                                {polishingMode === "headline_pack" ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <Sparkles className="h-3.5 w-3.5" />
+                                )}
+                                <span>Polish Headline &amp; Pull Quote</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={polishingMode !== null}
+                                onClick={() => handleAiPolish("copy_edit")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                              >
+                                {polishingMode === "copy_edit" ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <FileText className="h-3.5 w-3.5" />
+                                )}
+                                <span>Copy-Edit Prose</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Right: Live Publication Canvas */}
+                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : "lg:col-span-7"}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Live Edition Preview
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFocusPreview((v) => !v)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/50"
+                    >
+                      {focusPreview ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                      <span>{focusPreview ? "Show Desk" : "Full-Width Proof"}</span>
+                    </button>
+                  </div>
+                  <IssuePreviewCanvas
+                    issue={activeIssue}
+                    selectedStoryId={activeStory?.id}
+                    onSelectStory={(sid) => setSelectedStoryId(sid)}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </>
+        )}
+
+        {/* ── TAB 2: INKWELL ESSAY POOL ── */}
+        {activeTab === "inkwell" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <div>
+                <h2 className="text-sm font-bold text-white">Inkwell Essay Pool</h2>
+                <p className="text-xs text-slate-400">
+                  Pull graded student essays directly into <strong>{activeIssue?.masthead || "Scoop"}</strong> with full bylines (editable anytime).
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
+                  <input
+                    type="text"
+                    value={inkQuery}
+                    onChange={(e) => setInkQuery(e.target.value)}
+                    placeholder="Search essays or authors..."
+                    className="rounded-xl border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-white"
+                  />
+                </div>
+                <select
+                  value={inkAssignFilter}
+                  onChange={(e) => setInkAssignFilter(e.target.value)}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                >
+                  <option value="all">All Assignments</option>
+                  {inkAssignments.map((a) => (
+                    <option key={a.id} value={String(a.id)}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {inkSubs.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-700 p-10 text-center text-xs text-slate-400">
+                No Inkwell essays match your filter yet. Submit or sample-grade an essay in Inkwell to pull it here!
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {inkSubs.map((sub) => {
+                  const alreadyIn = existingInkwellIds.has(sub.id);
+                  return (
+                    <div
+                      key={sub.id}
+                      className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/75 p-4 space-y-3"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                          <span className="font-bold uppercase tracking-wider text-purple-300">
+                            {sub.assignment_name || sub.grade_level}
+                          </span>
+                          <span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-slate-300">
+                            {sub.letter_grade} · {sub.overall_score} · {sub.word_count}w
+                          </span>
+                        </div>
+                        <h3 className="text-sm font-bold text-white">{sub.title}</h3>
+                        <div className="text-xs text-amber-300 font-semibold">By {sub.student_name}</div>
+                        <p className="text-xs leading-relaxed text-slate-400 line-clamp-3">{sub.excerpt}</p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!activeIssue || importingInk}
+                        onClick={() => handleImportInkwell([sub.id])}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                          alreadyIn
+                            ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+                            : "bg-amber-400 text-slate-950 hover:bg-amber-300"
+                        }`}
+                      >
+                        {alreadyIn ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                        <span>{alreadyIn ? "In Issue (Pull Again)" : "Add to Current Issue"}</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── TAB 3: EDITORIAL COACH ── */}
+        {activeTab === "coach" && (
+          <SocraticTutorPanel
+            factoryId="scoop"
+            contextKey={activeIssue ? `issue-${activeIssue.id}` : "general"}
+            topic={activeIssue ? `${activeIssue.masthead} (${activeIssue.format_style})` : "Editorial Publishing"}
+            contextText={
+              activeIssue
+                ? `Masthead: ${activeIssue.masthead}\nStories: ${activeIssue.stories.map((s) => s.headline).join("; ")}`
+                : "Newspaper, magazine, and newsletter editing."
+            }
+          />
+        )}
+      </main>
+
+      {/* Quick Inkwell Picker Modal */}
+      {inkModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setInkModalOpen(false);
+          }}
+        >
+          <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-slate-700 bg-[#0c1220] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-purple-400" />
+                <h3 className="text-sm font-bold text-white">Pull Essays from Inkwell</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInkModalOpen(false)}
+                className="rounded-lg p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
+              {inkSubs.map((sub) => {
+                const checked = inkChecked.includes(sub.id);
+                return (
+                  <label
+                    key={sub.id}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-xs transition ${
+                      checked
+                        ? "border-purple-500/60 bg-purple-500/15"
+                        : "border-slate-800 bg-slate-900/70 hover:border-slate-700"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        setInkChecked((prev) =>
+                          prev.includes(sub.id) ? prev.filter((x) => x !== sub.id) : [...prev, sub.id]
+                        )
+                      }
+                      className="mt-1 rounded border-slate-600 bg-slate-950 text-purple-500"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-white">{sub.title}</span>
+                        <span className="font-mono text-[10px] text-slate-400">
+                          {sub.letter_grade} · {sub.word_count}w
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-semibold text-amber-300">By {sub.student_name}</div>
+                      <p className="mt-1 text-[11px] text-slate-400 line-clamp-2">{sub.excerpt}</p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between border-t border-slate-800 px-5 py-3">
+              <span className="text-xs text-slate-400">{inkChecked.length} selected</span>
+              <button
+                type="button"
+                disabled={inkChecked.length === 0 || importingInk}
+                onClick={() => handleImportInkwell(inkChecked)}
+                className="rounded-xl bg-purple-500 px-4 py-2 text-xs font-bold text-white hover:bg-purple-400 disabled:opacity-45"
+              >
+                {importingInk ? "Importing..." : `Import ${inkChecked.length || ""} Selected`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

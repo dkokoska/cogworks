@@ -23,7 +23,12 @@ from sqlalchemy.orm import Session
 from app import database
 from app.core.ai_engine import AiUnavailableError, generate_text, get_ai_config
 from app.core.models import StudioVideo
-from app.core.registry import FACTORIES_BY_ID
+
+
+def _get_factory_spec(factory_id: str):
+    from app.core.registry import FACTORIES_BY_ID
+
+    return FACTORIES_BY_ID.get(factory_id)
 
 TTS_MODEL = "gemini-3.8-flash-tts"
 TTS_VOICES = ["Kore", "Puck", "Charon", "Fenrir", "Aoede", "Leda"]
@@ -324,7 +329,7 @@ def study_youtube_video(
         raise AiUnavailableError("Configure a Gemini API key in AI Settings to study YouTube videos directly.")
 
     model = (cfg.get("gemini_model") or "gemini-4-hydrogen").strip()
-    spec = FACTORIES_BY_ID.get(video.factory_id)
+    spec = _get_factory_spec(video.factory_id)
     factory_name = spec.name if spec else video.factory_id
     context_label = video.context_title or factory_name or "General Study"
 
@@ -883,7 +888,7 @@ def run_explainer_render_job(video_id: int) -> None:
             resolution = str(storyboard.get("resolution") or "720p")
             width, height = (1920, 1080) if resolution == "1080p" else (1280, 720)
 
-            spec = FACTORIES_BY_ID.get(video.factory_id)
+            spec = _get_factory_spec(video.factory_id)
             factory_name = spec.name if spec else (video.factory_id or "CogWorks")
             accent_hex = spec.accent_color if spec else "#6366f1"
 
@@ -1131,7 +1136,7 @@ def run_omni_clip_job(
                 if res_thumb.returncode == 0 and thumb_path.is_file():
                     video.thumbnail_rel_path = thumb_rel
 
-            spec = FACTORIES_BY_ID.get(video.factory_id)
+            spec = _get_factory_spec(video.factory_id)
             factory_name = spec.name if spec else (video.factory_id or "CogWorks")
             yt_meta = {
                 "title": video.title[:100],

@@ -2870,4 +2870,166 @@ export const offlineStore = {
     window.localStorage.setItem("cogworks_offline_videos_v1", JSON.stringify(items));
     return items[idx];
   },
+  listScoopIssuesOffline(): import("../core/types").ScoopIssuesResponse {
+    const key = "cogworks_offline_scoop_v1";
+    let issues: import("../core/types").ScoopIssue[] = [];
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw) issues = JSON.parse(raw) || [];
+    } catch {
+      issues = [];
+    }
+    if (issues.length === 0) {
+      const now = new Date().toISOString();
+      issues = [
+        {
+          id: 1,
+          masthead: "The CogWorks Dispatch",
+          tagline: "Essays, Dispatches & Ideas Worth Reading",
+          issue_label: "Vol. 1 · Offline Edition",
+          publish_date: new Date().toLocaleDateString(),
+          format_style: "newspaper",
+          paper_theme: "newsprint",
+          accent_color: "#b91c1c",
+          editors_letter: "Run the local CogWorks server to pull essays straight from Inkwell and export print-ready HTML/PDF editions.",
+          is_builtin: true,
+          story_count: 1,
+          total_words: 32,
+          stories: [
+            {
+              id: 101,
+              issue_id: 1,
+              source_kind: "external",
+              inkwell_submission_id: null,
+              slot: "lead",
+              position: 0,
+              kicker: "EDITORIAL DESK",
+              headline: "Portable Broadsheet Preview Ready",
+              subhead: "Compose newspapers, magazines, and newsletters anywhere.",
+              byline: "Scoop Editorial Desk",
+              dateline: "PORTABLE",
+              pull_quote: "Great writing deserves a format readers want to linger in.",
+              body: "This standalone preview lets you test Broadsheet Newspaper, Editorial Magazine, and Newsletter layouts offline.",
+              image_url: "",
+              image_caption: "",
+              word_count: 18,
+              created_at: now,
+              updated_at: now,
+            },
+          ],
+          created_at: now,
+          updated_at: now,
+        },
+      ];
+      window.localStorage.setItem(key, JSON.stringify(issues));
+    }
+    return { issues, inkwell_count: 0, capabilities: { has_gemini_key: false, image_model: "gemini-nano-banana-2.1" } };
+  },
+  createScoopIssueOffline(payload: any): import("../core/types").ScoopIssue {
+    const issues = this.listScoopIssuesOffline().issues;
+    const now = new Date().toISOString();
+    const created: import("../core/types").ScoopIssue = {
+      id: Date.now(),
+      masthead: payload.masthead || "New Edition",
+      tagline: payload.tagline || "",
+      issue_label: payload.issue_label || "Vol. 1",
+      publish_date: payload.publish_date || new Date().toLocaleDateString(),
+      format_style: payload.format_style || "newspaper",
+      paper_theme: payload.paper_theme || "newsprint",
+      accent_color: payload.accent_color || "#b91c1c",
+      editors_letter: "",
+      is_builtin: false,
+      story_count: 0,
+      total_words: 0,
+      stories: [],
+      created_at: now,
+      updated_at: now,
+    };
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify([created, ...issues]));
+    return created;
+  },
+  getScoopIssueOffline(issueId: number): import("../core/types").ScoopIssue {
+    const found = this.listScoopIssuesOffline().issues.find((i) => i.id === issueId);
+    if (!found) throw new Error("Issue not found.");
+    return found;
+  },
+  updateScoopIssueOffline(issueId: number, patch: any): import("../core/types").ScoopIssue {
+    const issues = this.listScoopIssuesOffline().issues;
+    const idx = issues.findIndex((i) => i.id === issueId);
+    if (idx < 0) throw new Error("Issue not found.");
+    issues[idx] = { ...issues[idx], ...patch, updated_at: new Date().toISOString() };
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+    return issues[idx];
+  },
+  deleteScoopIssueOffline(issueId: number): { ok: boolean; deleted_id: number } {
+    const issues = this.listScoopIssuesOffline().issues.filter((i) => i.id !== issueId);
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+    return { ok: true, deleted_id: issueId };
+  },
+  createScoopStoryOffline(issueId: number, payload: any): import("../core/types").ScoopIssue {
+    const issues = this.listScoopIssuesOffline().issues;
+    const idx = issues.findIndex((i) => i.id === issueId);
+    if (idx < 0) throw new Error("Issue not found.");
+    const now = new Date().toISOString();
+    const st: import("../core/types").ScoopStory = {
+      id: Date.now(),
+      issue_id: issueId,
+      source_kind: "external",
+      inkwell_submission_id: null,
+      slot: payload.slot || "feature",
+      position: issues[idx].stories.length,
+      kicker: payload.kicker || "FEATURE",
+      headline: payload.headline,
+      subhead: payload.subhead || "",
+      byline: payload.byline || "Staff Writer",
+      dateline: payload.dateline || "",
+      pull_quote: payload.pull_quote || "",
+      body: payload.body,
+      image_url: "",
+      image_caption: "",
+      word_count: (payload.body || "").split(/\s+/).filter(Boolean).length,
+      created_at: now,
+      updated_at: now,
+    };
+    issues[idx].stories = [...issues[idx].stories, st];
+    issues[idx].story_count = issues[idx].stories.length;
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+    return issues[idx];
+  },
+  updateScoopStoryOffline(storyId: number, patch: any): import("../core/types").ScoopStory {
+    const issues = this.listScoopIssuesOffline().issues;
+    for (const iss of issues) {
+      const idx = iss.stories.findIndex((s) => s.id === storyId);
+      if (idx >= 0) {
+        iss.stories[idx] = { ...iss.stories[idx], ...patch, updated_at: new Date().toISOString() };
+        window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+        return iss.stories[idx];
+      }
+    }
+    throw new Error("Story not found.");
+  },
+  reorderScoopStoriesOffline(issueId: number, storyIds: number[]): import("../core/types").ScoopIssue {
+    const issues = this.listScoopIssuesOffline().issues;
+    const idx = issues.findIndex((i) => i.id === issueId);
+    if (idx < 0) throw new Error("Issue not found.");
+    const byId = new Map(issues[idx].stories.map((s) => [s.id, s]));
+    const ordered = storyIds.map((id, pos) => ({ ...byId.get(id)!, position: pos })).filter(Boolean);
+    issues[idx].stories = ordered;
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+    return issues[idx];
+  },
+  deleteScoopStoryOffline(storyId: number): { ok: boolean } {
+    const issues = this.listScoopIssuesOffline().issues;
+    for (const iss of issues) {
+      iss.stories = iss.stories.filter((s) => s.id !== storyId);
+      iss.story_count = iss.stories.length;
+    }
+    window.localStorage.setItem("cogworks_offline_scoop_v1", JSON.stringify(issues));
+    return { ok: true };
+  },
+  exportScoopMarkdownOffline(issueId: number): { filename: string; markdown: string } {
+    const iss = this.getScoopIssueOffline(issueId);
+    const md = `# ${iss.masthead}\n*${iss.tagline}*\n\n` + iss.stories.map((s) => `## ${s.headline}\n*By ${s.byline}*\n\n${s.body}`).join("\n\n---\n\n");
+    return { filename: "scoop_issue.md", markdown: md };
+  },
 };

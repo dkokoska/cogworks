@@ -1,0 +1,234 @@
+"""Offline tests for CogWorks v2.18.0 Scoop Publishing Studio."""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+
+_TMP_DB = Path(tempfile.gettempdir()) / "cogworks_test_v218_scoop.db"
+if _TMP_DB.exists():
+    _TMP_DB.unlink()
+os.environ["COGWORKS_DB_PATH"] = str(_TMP_DB)
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND_DIR))
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app import database  # noqa: E402
+from app.core.models import AppSetting  # noqa: E402
+from app.factories.inkwell.models import InkwellAssignment, InkwellSubmission  # noqa: E402
+from app.main import app  # noqa: E402
+
+
+def _make_png_bytes(color=(30, 144, 255)) -> bytes:
+    img = Image.new("RGB", (64, 48), color=color)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+class _FakeResp:
+    def __init__(self, status_code: int = 200, json_data=None):
+        self.status_code = status_code
+        self._json = json_data
+        self.text = json.dumps(json_data or {})
+        self.encoding = "utf-8"
+
+    def json(self):
+        return self._json
+
+
+def test_scoop_suite_registration_and_starter_issue():
+    with TestClient(app) as client:
+        suite = client.get("/api/suite/info").json()
+        assert suite["suite"]["version"] == "2.18.0"
+        assert len(suite["factories"]) == 53
+        scoop_spec = next(f for f in suite["factories"] if f["id"] == "scoop")
+        assert scoop_spec["wing"] == "forge"
+        assert scoop_spec["icon"] == "newspaper"
+
+        res = client.get("/api/factories/scoop/issues")
+        assert res.status_code == 200
+        data = res.json()
+        assert len(data["issues"]) >= 1
+        assert len(data["issues"][0]["stories"]) >= 2
+
+        pb = client.get("/api/suite/factories/scoop/playbook")
+        assert pb.status_code == 200
+        assert "Scoop Publishing Studio" in pb.text
+
+
+def test_scoop_inkwell_import_external_art_ai_polish_and_exports(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_bytes = _make_png_bytes()
+    b64_art = base64.b64encode(_make_png_bytes((220, 120, 40))).decode("ascii")
+
+    with TestClient(app) as client:
+        with database.SessionLocal() as db:
+            assign = InkwellAssignment(
+                name="Climate Argument Essay",
+                rubric_id="expository",
+                grade_level="High School (9-12)",
+                class_period="Period 2",
+            )
+            db.add(assign)
+            db.flush()
+            sub = InkwellSubmission(
+                title="Why Grid Storage Changes Everything",
+                student_name="Maya Lin",
+                class_period="Period 2",
+                assignment_id=assign.id,
+                assignment_name=assign.name,
+                grade_level="High School (9-12)",
+                rubric_id="expository",
+                rubric_name="Expository Essay",
+                essay_text=(
+                    "Utility-scale batteries turn midday solar surpluses into evening reliability. "
+                    "When storage drops below peaking gas costs, the entire grid dispatch merit order flips.\n\n"
+                    "Cities that pair transmission upgrades with four-hour storage cut curtailment sharply."
+                ),
+                word_count=34,
+                overall_score=94.0,
+                earned_points=94.0,
+                max_points=100.0,
+                letter_grade="A",
+                summary="Analyzes how grid-scale batteries reshape solar dispatch economics.",
+            )
+            db.add(sub)
+            row = db.get(AppSetting, "gemini_api_key")
+            if row:
+                row.value = "AIzaTestKeyForScoopOnly1234567"
+            else:
+                db.add(AppSetting(key="gemini_api_key", value="AIzaTestKeyForScoopOnly1234567"))
+            db.commit()
+            sub_id = sub.id
+
+        # 1. Create fresh issue
+        created_issue = client.post(
+            "/api/factories/scoop/issues",
+            json={
+                "masthead": "Oakridge Chronicle",
+                "tagline": "Science, Civic Essays & Culture",
+                "issue_label": "Vol. 2 · Winter",
+                "format_style": "newspaper",
+                "paper_theme": "newsprint",
+            },
+        )
+        assert created_issue.status_code == 200
+        issue_id = created_issue.json()["id"]
+
+        # 2. Verify Inkwell candidate listing & full student_name import
+        cands = client.get("/api/factories/scoop/inkwell/candidates", params={"q": "Maya"})
+        assert cands.status_code == 200
+        assert any(s["id"] == sub_id and s["student_name"] == "Maya Lin" for s in cands.json()["submissions"])
+
+        pulled = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/from-inkwell",
+            json={"submission_ids": [sub_id]},
+        )
+        assert pulled.status_code == 200
+        stories = pulled.json()["stories"]
+        assert len(stories) == 1
+        st1 = stories[0]
+        assert st1["source_kind"] == "inkwell"
+        assert st1["byline"] == "Maya Lin"
+        assert st1["slot"] == "lead"
+
+        # 3. External story JSON + Markdown file upload + reorder
+        ext = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "feature",
+                "kicker": "LOCAL LAB",
+                "headline": "Students Build Tabletop Muon Detector",
+                "byline": "Jordan Vega",
+                "body": "Plastic scintillators and silicon photomultipliers catch cosmic muons on a classroom bench.",
+            },
+        )
+        assert ext.status_code == 200
+        assert len(ext.json()["stories"]) == 2
+
+        md_upload = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/upload-text?byline=Guest",
+            files={"file": ("campus_note.md", b"# Cafeteria Solar Bench\n\nSolar chargers landed outside today.", "text/markdown")},
+        )
+        assert md_upload.status_code == 200
+        assert len(md_upload.json()["stories"]) == 3
+
+        sids = [s["id"] for s in md_upload.json()["stories"]]
+        reordered = client.post(f"/api/factories/scoop/issues/{issue_id}/reorder", json={"story_ids": list(reversed(sids))})
+        assert reordered.status_code == 200
+        assert reordered.json()["stories"][0]["id"] == sids[-1]
+
+        # 4. Upload PNG photo (converted to JPEG & served) + Gemini Nano Banana art replacement
+        img_up = client.post(
+            f"/api/factories/scoop/stories/{st1['id']}/image?caption=Battery+Array",
+            files={"file": ("grid.png", png_bytes, "image/png")},
+        )
+        assert img_up.status_code == 200
+        assert img_up.json()["image_url"].startswith("/api/factories/scoop/media/")
+        first_img_url = img_up.json()["image_url"]
+        assert client.get(first_img_url).status_code == 200
+
+        with patch(
+            "app.factories.scoop.service.requests.post",
+            return_value=_FakeResp(200, {"output_image": {"mime_type": "image/jpeg", "data": b64_art}}),
+        ):
+            gen_art = client.post(f"/api/factories/scoop/stories/{st1['id']}/generate-art", json={})
+            assert gen_art.status_code == 200
+            second_img_url = gen_art.json()["image_url"]
+            assert second_img_url != first_img_url
+            assert client.get(second_img_url).status_code == 200
+
+        # 5. AI Managing Editor polish + Editor's Letter
+        polish_payload = json.dumps(
+            {
+                "kicker": "ENERGY",
+                "headline": "Grid Batteries Flip Power Markets",
+                "subhead": "Storage beats peaker gas after sundown.",
+                "pull_quote": "Midday solar surpluses now power evening grids cleanly.",
+                "editor_note": "Tightened headline for broadsheet impact.",
+            }
+        )
+        with patch("app.factories.scoop.service.generate_text", return_value=(polish_payload, "gemini/gemini-4-hydrogen")):
+            polished = client.post(f"/api/factories/scoop/stories/{st1['id']}/ai-polish", json={"mode": "headline_pack", "apply": True})
+            assert polished.status_code == 200
+            assert polished.json()["story"]["headline"] == "Grid Batteries Flip Power Markets"
+
+        with patch("app.factories.scoop.service.generate_text", return_value=("Welcome to our Winter Edition.", "gemini/gemini-4-hydrogen")):
+            letter = client.post(f"/api/factories/scoop/issues/{issue_id}/ai-editors-letter")
+            assert letter.status_code == 200
+            assert "Winter Edition" in letter.json()["issue"]["editors_letter"]
+
+        # 6. Format × Theme HTML & Markdown Exports
+        for fmt in ("newspaper", "magazine", "newsletter"):
+            for theme in ("newsprint", "cream", "dark"):
+                client.patch(f"/api/factories/scoop/issues/{issue_id}", json={"format_style": fmt, "paper_theme": theme})
+                exp = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html")
+                assert exp.status_code == 200
+                assert "Oakridge Chronicle" in exp.text
+                assert f"edition-{fmt}" in exp.text
+                assert "data:image/jpeg;base64," in exp.text
+
+        md_exp = client.get(f"/api/factories/scoop/issues/{issue_id}/export/markdown")
+        assert md_exp.status_code == 200
+        assert "# Oakridge Chronicle" in md_exp.json()["markdown"]
+        assert "Maya Lin" in md_exp.json()["markdown"]
+
+        # 7. Delete issue cleans up local image files
+        img_filename = Path(second_img_url).name
+        assert (media_dir / "scoop" / img_filename).is_file()
+        deleted = client.delete(f"/api/factories/scoop/issues/{issue_id}")
+        assert deleted.status_code == 200
+        assert not (media_dir / "scoop" / img_filename).exists()

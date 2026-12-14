@@ -66,6 +66,7 @@ def test_suite_all_active_lore_forge_and_missions_factories():
             "quantfin",
             "matfluid",
             "distsys",
+            "scoop",
         ):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "forge"

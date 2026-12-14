@@ -16,13 +16,9 @@ from unittest.mock import patch
 import pytest
 
 _TMP_DB = Path(tempfile.gettempdir()) / "cogworks_test_v217_videos.db"
-_TMP_MEDIA = Path(tempfile.gettempdir()) / "cogworks_test_v217_media"
 if _TMP_DB.exists():
     _TMP_DB.unlink()
-if _TMP_MEDIA.exists():
-    shutil.rmtree(_TMP_MEDIA, ignore_errors=True)
 os.environ["COGWORKS_DB_PATH"] = str(_TMP_DB)
-os.environ["COGWORKS_MEDIA_DIR"] = str(_TMP_MEDIA)
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
@@ -189,7 +185,9 @@ def test_youtube_pin_study_promote_codex_and_mint_srs():
             assert listed.json()["counts_by_factory"]["llm"] >= 1
 
 
-def test_explainer_draft_narrate_render_and_delete_cleanup():
+def test_explainer_draft_narrate_render_and_delete_cleanup(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_v217"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
     wav_b64 = base64.b64encode(_make_dummy_wav_bytes(0.5)).decode("ascii")
 
     with TestClient(app) as client:
@@ -261,7 +259,7 @@ def test_explainer_draft_narrate_render_and_delete_cleanup():
         assert thumb_resp.status_code == 200
         assert thumb_resp.headers["content-type"] == "image/png"
 
-        mp4_path = _TMP_MEDIA / "videos" / f"explainer_{vid['id']}.mp4"
+        mp4_path = media_dir / "videos" / f"explainer_{vid['id']}.mp4"
         assert mp4_path.is_file()
 
         # Verify exact A/V stream sync (no progressive drift / trailing silent video)
@@ -291,7 +289,8 @@ def test_explainer_draft_narrate_render_and_delete_cleanup():
         assert not mp4_path.exists()
 
 
-def test_omni_clip_guardrails_and_sync_generation():
+def test_omni_clip_guardrails_and_sync_generation(monkeypatch, tmp_path):
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(tmp_path / "media_omni"))
     with TestClient(app) as client:
         # Must reject confirm=False
         denied = client.post(
@@ -359,4 +358,4 @@ def test_omni_clip_guardrails_and_sync_generation():
             assert clip["media_url"] == f"/api/videos/{clip['id']}/media"
 
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "2.17.0"
+        assert suite["suite"]["version"] == "2.18.0"

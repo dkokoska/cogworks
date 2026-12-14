@@ -1,0 +1,1 @@
+"""Scoop Publishing Studio package."""

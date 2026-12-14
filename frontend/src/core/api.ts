@@ -2190,4 +2190,168 @@ export const cogworksApi = {
     if (IS_STANDALONE) throw new Error("Gemini Omni video generation requires the local CogWorks server.");
     return apiJson("/api/videos/omni/generate", { method: "POST", body: JSON.stringify(payload) });
   },
+
+  // ── Scoop Publishing Studio ──
+  async listScoopIssues(): Promise<import("./types").ScoopIssuesResponse> {
+    if (IS_STANDALONE) return offlineStore.listScoopIssuesOffline();
+    return apiJson("/api/factories/scoop/issues");
+  },
+  async createScoopIssue(payload: {
+    masthead?: string;
+    tagline?: string;
+    issue_label?: string;
+    publish_date?: string;
+    format_style?: "newspaper" | "magazine" | "newsletter";
+    paper_theme?: "newsprint" | "cream" | "dark";
+    accent_color?: string;
+  }): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.createScoopIssueOffline(payload);
+    return apiJson("/api/factories/scoop/issues", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async getScoopIssue(issueId: number): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.getScoopIssueOffline(issueId);
+    return apiJson(`/api/factories/scoop/issues/${issueId}`);
+  },
+  async updateScoopIssue(
+    issueId: number,
+    payload: {
+      masthead?: string;
+      tagline?: string;
+      issue_label?: string;
+      publish_date?: string;
+      format_style?: "newspaper" | "magazine" | "newsletter";
+      paper_theme?: "newsprint" | "cream" | "dark";
+      accent_color?: string;
+      editors_letter?: string;
+    }
+  ): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.updateScoopIssueOffline(issueId, payload);
+    return apiJson(`/api/factories/scoop/issues/${issueId}`, { method: "PATCH", body: JSON.stringify(payload) });
+  },
+  async deleteScoopIssue(issueId: number): Promise<{ ok: boolean; deleted_id: number }> {
+    if (IS_STANDALONE) return offlineStore.deleteScoopIssueOffline(issueId);
+    return apiJson(`/api/factories/scoop/issues/${issueId}`, { method: "DELETE" });
+  },
+  async listScoopInkwellCandidates(params?: {
+    assignment_id?: number;
+    q?: string;
+  }): Promise<{ assignments: import("./types").ScoopInkwellAssignment[]; submissions: import("./types").ScoopInkwellCandidate[] }> {
+    if (IS_STANDALONE) return { assignments: [], submissions: [] };
+    const qs = new URLSearchParams();
+    if (params?.assignment_id !== undefined) qs.set("assignment_id", String(params.assignment_id));
+    if (params?.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiJson(`/api/factories/scoop/inkwell/candidates${suffix}`);
+  },
+  async importScoopFromInkwell(
+    issueId: number,
+    payload: { submission_ids: number[]; slot?: string; kicker?: string }
+  ): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Inkwell SQLite import requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/stories/from-inkwell`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async createScoopStory(
+    issueId: number,
+    payload: {
+      slot?: string;
+      kicker?: string;
+      headline: string;
+      subhead?: string;
+      byline?: string;
+      dateline?: string;
+      pull_quote?: string;
+      body: string;
+    }
+  ): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.createScoopStoryOffline(issueId, payload);
+    return apiJson(`/api/factories/scoop/issues/${issueId}/stories`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async uploadScoopTextStory(issueId: number, file: File, byline = "Guest Contributor"): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Text file import requires the local CogWorks server.");
+    const fd = new FormData();
+    fd.append("file", file);
+    const resp = await fetch(`/api/factories/scoop/issues/${issueId}/stories/upload-text?byline=${encodeURIComponent(byline)}`, {
+      method: "POST",
+      body: fd,
+    });
+    if (!resp.ok) throw new Error(`Upload failed (HTTP ${resp.status})`);
+    return (await resp.json()) as import("./types").ScoopIssue;
+  },
+  async updateScoopStory(
+    storyId: number,
+    payload: {
+      slot?: string;
+      kicker?: string;
+      headline?: string;
+      subhead?: string;
+      byline?: string;
+      dateline?: string;
+      pull_quote?: string;
+      body?: string;
+      image_caption?: string;
+    }
+  ): Promise<import("./types").ScoopStory> {
+    if (IS_STANDALONE) return offlineStore.updateScoopStoryOffline(storyId, payload);
+    return apiJson(`/api/factories/scoop/stories/${storyId}`, { method: "PATCH", body: JSON.stringify(payload) });
+  },
+  async reorderScoopStories(issueId: number, storyIds: number[]): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) return offlineStore.reorderScoopStoriesOffline(issueId, storyIds);
+    return apiJson(`/api/factories/scoop/issues/${issueId}/reorder`, {
+      method: "POST",
+      body: JSON.stringify({ story_ids: storyIds }),
+    });
+  },
+  async deleteScoopStory(storyId: number): Promise<{ ok: boolean }> {
+    if (IS_STANDALONE) return offlineStore.deleteScoopStoryOffline(storyId);
+    return apiJson(`/api/factories/scoop/stories/${storyId}`, { method: "DELETE" });
+  },
+  async uploadScoopStoryImage(storyId: number, file: File, caption = ""): Promise<import("./types").ScoopStory> {
+    if (IS_STANDALONE) throw new Error("Image upload requires the local CogWorks server.");
+    const fd = new FormData();
+    fd.append("file", file);
+    const resp = await fetch(
+      `/api/factories/scoop/stories/${storyId}/image?caption=${encodeURIComponent(caption)}`,
+      { method: "POST", body: fd }
+    );
+    if (!resp.ok) throw new Error(`Image upload failed (HTTP ${resp.status})`);
+    return (await resp.json()) as import("./types").ScoopStory;
+  },
+  async generateScoopStoryArt(
+    storyId: number,
+    payload: { custom_prompt?: string; style_hint?: string; caption?: string } = {}
+  ): Promise<import("./types").ScoopStory> {
+    if (IS_STANDALONE) throw new Error("Gemini illustration requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/stories/${storyId}/generate-art`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async deleteScoopStoryImage(storyId: number): Promise<import("./types").ScoopStory> {
+    if (IS_STANDALONE) throw new Error("Deleting cached image requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/stories/${storyId}/image`, { method: "DELETE" });
+  },
+  async aiPolishScoopStory(
+    storyId: number,
+    payload: { mode?: "headline_pack" | "copy_edit"; apply?: boolean } = {}
+  ): Promise<import("./types").ScoopAiPolishResponse> {
+    if (IS_STANDALONE) throw new Error("AI Managing Editor requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/stories/${storyId}/ai-polish`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async aiDraftScoopEditorsLetter(issueId: number): Promise<{ issue: import("./types").ScoopIssue; model_used: string }> {
+    if (IS_STANDALONE) throw new Error("AI Managing Editor requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/ai-editors-letter`, { method: "POST" });
+  },
+  async exportScoopMarkdown(issueId: number): Promise<{ filename: string; markdown: string }> {
+    if (IS_STANDALONE) return offlineStore.exportScoopMarkdownOffline(issueId);
+    return apiJson(`/api/factories/scoop/issues/${issueId}/export/markdown`);
+  },
 };
