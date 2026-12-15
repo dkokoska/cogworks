@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](backend/requirements.txt)
 [![React 18 + Vite](https://img.shields.io/badge/React-18-61DAFB.svg)](frontend/package.json)
 
-**CogWorks (`v3.1.0`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Fifty-four active workspaces — organized across **11 Forge** studios (*build, test & apply*), **2 Press** studios (*write, grade & publish* — **Inkwell Writing Studio** + **Scoop Publishing Studio**), **37 Lore** university disciplines (*explore & master core ideas*), and **4 Missions** (*deep-dive frontiers & exams* — **Target Deep Dive Zone**, **MCAT**, **CISSP**, and **LSAT**) — run keyless out of the box with zero cloud accounts, zero telemetry, **Unified Video Studio**, **Chapter 0 Codex onboarding**, **Multi-Lens Thinking Pipeline**, **Scoop Longform Book/EPUB 3 Finishing**, **9 switchable dark themes** inside a unified **Preferences** menu, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
+**CogWorks (`v3.1.1`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Fifty-four active workspaces — organized across **11 Forge** studios (*build, test & apply*), **2 Press** studios (*write, grade & publish* — **Inkwell Writing Studio** + **Scoop Publishing Studio**), **37 Lore** university disciplines (*explore & master core ideas*), and **4 Missions** (*deep-dive frontiers & exams* — **Target Deep Dive Zone**, **MCAT**, **CISSP**, and **LSAT**) — run keyless out of the box with zero cloud accounts, zero telemetry, **Unified Video Studio**, **Chapter 0 Codex onboarding**, redesigned **Formula & Graph Workbench**, unified **Play Strip + Lab Brief** onboarding, precision **Mental-Model Concept Popovers** with 1-click cross-studio jumps, **Multi-Lens Thinking Pipeline**, **Scoop Longform Book/EPUB 3 Finishing**, **9 switchable dark themes** inside a unified **Preferences** menu, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
 
 ---
 
@@ -34,7 +34,7 @@
 | Studio | Group | Works Out of the Box (Keyless) | Optional AI Enhancements |
 |---|---|---|---|
 | **Source Distiller Studio** (`distiller`) | Tools & Study | Multi-file `.txt` / `.md` / `.docx` & image ingestion, Formula Lab extraction, one-click SM-2 card minting & Codex/Deep Dive handoffs | Local Ollama / Gemini PDF & multi-photo OCR + claim distillation |
-| **Formula & Graph Workbench** (`mathlab`) | Tools & Study | Live SymPy 1D curves/derivatives/extrema & 2D contour heatmaps + $-\nabla f$ vector fields, rule-by-rule symbolic derivation, variable evaluator & saved worksheets | Local Ollama step narration ("Explain Locally") |
+| **Formula & Graph Workbench** (`mathlab`) | Tools & Study | Calm 1D starter (`x^3 - 3x`), compact tablet keypad, live parameter sliders, up to 4 multi-curve comparison curves with intersections, explicit `d/dx` & `integrate` calculus, 2D contour heatmaps + $-\nabla f$ vector fields, tabbed **Answer / Steps / Evaluate & Table** SymPy derivation, and saved worksheets | Local Ollama step narration ("Explain Locally") |
 | **Decision & Argument Forge** (`decision`) | Tools & Study | 4-lens **Multi-Lens Thinking Pipeline** (*Systems Loops → Bias & Logic → Steelman & Pre-Mortem → Feynman 1-Pager*) with saved SQLite case studies, cross-studio handoffs & 1-click publish to **Scoop** & **Inkwell**, plus Bias Radar, Pre-Mortems & Bayesian EV matrix | On-demand per-lens AI refinement, red-teaming & assumption stress-testing |
 | **Feynman Teach-Back Studio** (`feynman`) | Tools & Study | Teach-back staging across 4 audience personas (*Curious 12-Year-Old*, *Skeptical Engineer*, *Socratic Peer*, *Executive*), offline clarity heuristics & Lore jumps | AI jargon & hand-waving audit + Sparring Coach |
 | **Game Design, Feel & UE5 Gameplay** (`gamedesign`) | Applied Craft | Playable 60fps Canvas platformer & combat dummy (Coyote Time, Jump Buffer, Hitstop, UE5 `CharacterMovement`), GAS stacking & Loot Pity RNG | Full 6-Ch Codex, Play Labs, 24 SM-2 cards & AI Game Director Coach |
@@ -49,7 +49,7 @@
 
 ## Lore · University Disciplines (`37 Factories`)
 
-Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom domain SVG artwork and collapsible sidebar foundations, followed by **Ch. 1–6+ Codex** chapters with hover/tap **Concept Popovers**, **TTS Read-Aloud**, personal notes & reverse **High-Yield Mission** badges, **Interactive Play Labs**, focused **Play & Refresh** modes (*Flashcards / Quick Quiz / Written Challenge*), progress-tracked **Guided Labs**, **SM-2 Spaced Repetition**, and a sticky **Atlas & Saveable Socratic Coach**.
+Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom domain SVG artwork, slimmed single-line studio chrome, and collapsible sidebar foundations, followed by **Ch. 1–6+ Codex** chapters with hover/tap **Mental-Model & Algorithm Concept Popovers** (with 1-click `Explore in <Studio> →` cross-studio jumps), **TTS Read-Aloud**, personal notes & reverse **High-Yield Mission** badges, a unified **Play Strip + Lab Brief** (`Start Here` routing & exact paired Codex chapter links) over **Interactive Play Labs**, focused **Play & Refresh** modes (*Flashcards / Quick Quiz / Written Challenge*), progress-tracked **Guided Labs**, **SM-2 Spaced Repetition**, and a sticky **Atlas & Saveable Socratic Coach**.
 
 | Domain Wing | Active Factories | Interactive Play Labs & Capabilities |
 |---|---|---|
@@ -72,7 +72,7 @@ Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom dom
 
 ## Screenshots Showcase
 
-### 1. CogWorks Hub (`v3.1.0`) — 54 Workspaces Across Forge, Press, Lore & Missions
+### 1. CogWorks Hub (`v3.1.1`) — 54 Workspaces Across Forge, Press, Lore & Missions
 ![CogWorks Hub showing compact top area, unified Preferences menu, Recent strip, and 54 workspaces across Forge, Press, Lore, and Missions](docs/screenshots/01-hub.png)
 
 ### 2. Scoop Publishing Studio (`Press`) — Sections, Flatplan & Book/EPUB 3 Finishing
@@ -117,8 +117,8 @@ Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom dom
 ### 15. Organic Chemistry — Curved-Arrow Mechanisms & Energy Profiles
 ![Organic Chemistry Reaction Lab showing SN2 Walden Inversion curved-arrow electron flow and energy barrier](docs/screenshots/05-orgo-workbench.png)
 
-### 16. Formula & Graph Workbench — 2D Gradient Contours & SymPy Rules
-![Formula and Graph Workbench showing 2D contour heatmap with gradient vectors and step-by-step SymPy derivation](docs/screenshots/09-mathlab-workbench.png)
+### 16. Formula & Graph Workbench — Calm 1D Starter, Live Sliders & Multi-Curve SymPy Solver
+![Formula and Graph Workbench showing calm 1D starter, compact tablet keypad, live parameter sliders, multi-curve comparison, and tabbed SymPy derivation](docs/screenshots/09-mathlab-workbench.png)
 
 ---
 
@@ -203,7 +203,7 @@ cogworks/
 │   │   ├── core/                # Registry, SM-2 SRS, SymPy math solver, Ollama/Gemini router, Video Studio & server control
 │   │   └── factories/           # 54 isolated Forge, Press, Lore & Missions factory packages
 │   ├── scripts/                 # build_shareables.py (Playbooks + standalone seed generator)
-│   ├── tests/                   # 102 pytest unit & FastAPI integration tests
+│   ├── tests/                   # 104 pytest unit & FastAPI integration tests
 │   └── requirements.txt
 ├── frontend/
 │   ├── public/                  # Multi-size favicon.ico, PNGs & apple-touch-icon
@@ -212,7 +212,7 @@ cogworks/
 │   │   ├── core/                # ThemeContext, Hub, Learning Path Map, Video Studio, Mission Links, Quick Jump, Codex & Atlas
 │   │   ├── factories/           # 54 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
 │   │   └── standalone/          # Offline portable single-file engine
-│   ├── tests/                   # Frontend unit tests (Pre-Flight + Scoop Rich Text)
+│   ├── tests/                   # Frontend unit tests (Scoop Pre-Flight, Rich Text & Flatplan + Play Lab Context & Concept Glossary)
 │   └── package.json
 ├── docs/screenshots/            # README UI screenshots
 ├── .github/workflows/ci.yml     # GitHub Actions CI (pytest + npm test + TypeScript/Vite build)
@@ -223,11 +223,11 @@ cogworks/
 
 Run the backend test suite, frontend unit tests, and production build locally:
 ```bash
-# Backend tests (102 tests)
+# Backend tests (104 tests)
 cd backend
 pytest -v
 
-# Frontend unit tests (12 tests) + typecheck & production build
+# Frontend unit tests (23 tests) + typecheck & production build
 cd ../frontend
 npm test
 npm run build
