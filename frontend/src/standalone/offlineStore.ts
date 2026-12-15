@@ -2584,7 +2584,9 @@ export const offlineStore = {
     return { reaction: { id: "dt_fusion", name: "D-T Fusion", equation: "2H + 3H -> 4He + n", kind: "Fusion", q_mev: 17.6, mass_defect_pct: 0.38, mev_per_kg_equiv: "3.4e14 J/kg", summary: "" }, half_life_s: 10, initial_nuclei: 1000, elapsed_s: 10, remaining_at_elapsed: 500, remaining_pct: 50, decay_curve: [], binding_curve: [], standard_model: [], intuition: "Run CogWorks backend for interactive nuclear & Standard Model analysis." };
   },
   getMcatCurriculum(): import("../core/types").McatCurriculum {
-    return { sections: [], passages: [], cars_passages: [], amino_acids: [], equations: [], question_count: 32, srs_count: 32 };
+    const emb = (embedded as Record<string, any>).mcat?.curriculum;
+    if (emb) return emb as import("../core/types").McatCurriculum;
+    return { sections: [], passages: [], cars_passages: [], amino_acids: [], equations: [], mental_math_drills: [], mmi_cases: [], question_count: 32, srs_count: 32 };
   },
   getMcatReadiness(): import("../core/types").McatReadinessResponse {
     return { projected_score: 0, percentile: 0, target_benchmark: 515, total_questions_answered: 0, overall_accuracy_pct: 0, weakest_section_code: "CPBS", weakest_factories: ["genchem", "physics"], sections: [], lore_foundations: [], prescription_queue: [], attempts: [] };
@@ -2603,6 +2605,33 @@ export const offlineStore = {
   },
   checkMcatCarsOffline(passage_id: string, _answers: number[]): import("../core/types").McatCarsCheckResult {
     return { passage_id, title: "CARS Passage", correct_count: 0, total_count: 3, accuracy_pct: 0, main_idea: "", author_tone: "", skill_breakdown: {}, items: [] };
+  },
+  checkMcatMentalMathOffline(drill_id: string): import("../core/types").McatMentalMathCheckResult {
+    return { drill_id, is_correct: false, correct_index: 0, shortcut_steps: "Run CogWorks backend for interactive mental-math checking.", target_sec: 30 };
+  },
+  evaluateMcatMmiOffline(case_id: string, response_text: string): import("../core/types").McatMmiEvalResult {
+    const words = response_text.trim().split(/\s+/).filter(Boolean).length;
+    return {
+      case_id,
+      score_100: Math.min(82, Math.max(40, Math.round(40 + words * 0.4))),
+      band: "Developing Structured Stance",
+      pillars_covered: ["Autonomy", "Beneficence"],
+      strengths: ["Articulated a baseline ethical response."],
+      missing_elements: ["Connect explicitly to all four Beauchamp & Childress pillars and stakeholder next steps."],
+      coaching_note: "Run CogWorks backend for full 4-pillar rubric matching and AI MMI coach review.",
+      model_framework: "",
+      ai_enriched: false,
+    };
+  },
+  generateMcatPassageOffline(section_id: string): import("../core/types").McatGeneratedPassage {
+    return {
+      section_id,
+      title: `Offline Experimental Drill (${section_id.toUpperCase()})`,
+      passage_text: "Run CogWorks backend to generate section-specific AAMC-style experimental passages and interactive figures.",
+      data_table: { headers: ["Condition", "Outcome"], rows: [["Baseline", "1.0x"]] },
+      questions: [],
+      ai_generated: false,
+    };
   },
   getPhysiologyCurriculum(): import("../core/types").PhysiologyCurriculum {
     const emb = (embedded as Record<string, any>).physiology?.curriculum;

@@ -973,6 +973,451 @@ MCAT_SRS_CARDS: list[dict[str, str]] = [
     {"id": "mcat-srs-32", "unit_id": "psbb", "topic": "Retroactive vs Proactive", "difficulty": "easy", "card_type": "Memory", "front": "Distinguish Proactive vs Retroactive interference in memory.", "back": "Proactive: OLD memories block NEW learning (Old -> New). Retroactive: NEW learning erases/blocks OLD memories (New -> Old).", "hint": "P = Past interferes forward; R = Recent interferes backward", "formula_or_smiles": "PO / RN"},
 ]
 
+MCAT_MENTAL_MATH_DRILLS: list[dict[str, Any]] = [
+    {
+        "id": "mm-01",
+        "category": "pH & Log Shortcut",
+        "target_sec": 25,
+        "prompt": "WITHOUT a calculator: A strong-acid HCl solution has [H+] = 3.2 × 10^-5 M. What is its approximate pH?",
+        "options": ["3.5", "4.5", "5.3", "5.5"],
+        "correct_index": 1,
+        "shortcut_steps": "pH ≈ b − log10(a) for a×10^-b: pH = 5 − log10(3.2) ≈ 5 − 0.50 = 4.5 (since log10(3) ≈ 0.48, √10 ≈ 3.16 -> 0.50).",
+    },
+    {
+        "id": "mm-02",
+        "category": "Scientific Notation",
+        "target_sec": 30,
+        "prompt": "Estimate: (7.2 × 10^-8) / (1.8 × 10^-3) without a calculator.",
+        "options": ["4.0 × 10^-11", "4.0 × 10^-5", "4.0 × 10^-4", "2.5 × 10^-5"],
+        "correct_index": 1,
+        "shortcut_steps": "Divide coefficients: 7.2 / 1.8 = 4.0. Subtract exponents: (-8) − (-3) = -5 -> 4.0 × 10^-5.",
+    },
+    {
+        "id": "mm-03",
+        "category": "Henderson-Hasselbalch",
+        "target_sec": 30,
+        "prompt": "Acetic acid has pKa = 4.76. If [CH3COO−] = 0.05 M and [CH3COOH] = 0.50 M, what is buffer pH?",
+        "options": ["3.76", "4.76", "5.76", "6.76"],
+        "correct_index": 0,
+        "shortcut_steps": "[A−]/[HA] = 0.05 / 0.50 = 1/10 = 10^-1 -> log10(10^-1) = -1. pH = 4.76 − 1 = 3.76.",
+    },
+    {
+        "id": "mm-04",
+        "category": "Square Root Approximation",
+        "target_sec": 30,
+        "prompt": "Kinetic velocity scales as v = √(2gh). For g = 10 m/s² and h = 15 m, estimate √300.",
+        "options": ["14.1 m/s", "17.3 m/s", "20.0 m/s", "22.4 m/s"],
+        "correct_index": 1,
+        "shortcut_steps": "Factor out 100: √(3 × 100) = 10 × √3 ≈ 10 × 1.73 = 17.3 m/s (memorize √2 ≈ 1.41, √3 ≈ 1.73, √5 ≈ 2.24).",
+    },
+    {
+        "id": "mm-05",
+        "category": "Poiseuille r⁴ Hemodynamics",
+        "target_sec": 30,
+        "prompt": "A vasodilator increases arteriole radius to 1.5× (3/2) its baseline radius at constant ΔP, η, L. By what factor does resistance R fall?",
+        "options": ["1.5×", "2.25×", "5.06×", "16×"],
+        "correct_index": 2,
+        "shortcut_steps": "R ∝ 1/r⁴ -> factor = (3/2)⁴ = 81/16 ≈ 5.06× lower resistance (flow jumps ~5.1×).",
+    },
+    {
+        "id": "mm-06",
+        "category": "SI Prefix Conversions",
+        "target_sec": 25,
+        "prompt": "Convert a neuronal current of 40 pA across a 500 MΩ resistance into mV (V = IR).",
+        "options": ["0.02 mV", "2.0 mV", "20 mV", "200 mV"],
+        "correct_index": 2,
+        "shortcut_steps": "(40 × 10^-12 A) × (500 × 10^6 Ω) = 20,000 × 10^-6 V = 20 × 10^-3 V = 20 mV.",
+    },
+    {
+        "id": "mm-07",
+        "category": "Thin Lens Diopters",
+        "target_sec": 30,
+        "prompt": "A converging lens has power P = +5.0 D, and an object sits 30 cm in front of it. Find image distance i.",
+        "options": ["15 cm", "30 cm", "60 cm", "−60 cm"],
+        "correct_index": 2,
+        "shortcut_steps": "f = 1/P = 1/5 m = 0.20 m = 20 cm. 1/i = 1/20 − 1/30 = (3 − 2)/60 = 1/60 -> i = +60 cm.",
+    },
+    {
+        "id": "mm-08",
+        "category": "Log Base-10 Acid Fraction",
+        "target_sec": 35,
+        "prompt": "A drug has pKa = 7.4 and sits in gastric juice at pH = 2.4. What is the ratio [Neutral HA] / [Ionized A−]?",
+        "options": ["10^2 : 1", "10^4 : 1", "10^5 : 1", "1 : 10^5"],
+        "correct_index": 2,
+        "shortcut_steps": "pH − pKa = 2.4 − 7.4 = −5 = log10([A−]/[HA]). Flip ratio: [HA]/[A−] = 10^5 : 1 -> rapidly absorbed in stomach!",
+    },
+    {
+        "id": "mm-09",
+        "category": "Radioactive Half-Life",
+        "target_sec": 30,
+        "prompt": "PET tracer 18F has t₁/₂ = 110 min. After 5 hours and 30 minutes (330 min), what percentage of initial 18F activity remains?",
+        "options": ["25%", "12.5%", "6.25%", "3.13%"],
+        "correct_index": 1,
+        "shortcut_steps": "330 min / 110 min = 3 half-lives -> (1/2)³ = 1/8 = 12.5%.",
+    },
+    {
+        "id": "mm-10",
+        "category": "Enzyme Michaelis-Menten",
+        "target_sec": 30,
+        "prompt": "An enzyme has Vmax = 120 μM/s and Km = 15 mM. What is initial velocity v₀ when [S] = 45 mM?",
+        "options": ["30 μM/s", "60 μM/s", "90 μM/s", "100 μM/s"],
+        "correct_index": 2,
+        "shortcut_steps": "[S] = 3 × Km -> v₀ = Vmax × 3 / (1 + 3) = (3/4) × 120 = 90 μM/s.",
+    },
+    {
+        "id": "mm-11",
+        "category": "Decibels & Intensity",
+        "target_sec": 30,
+        "prompt": "A diagnostic ultrasound beam intensity jumps from 10^-6 W/m² to 10^-2 W/m². By how many decibels (dB) does intensity increase?",
+        "options": ["+4 dB", "+20 dB", "+40 dB", "+400 dB"],
+        "correct_index": 2,
+        "shortcut_steps": "Ratio = 10^-2 / 10^-6 = 10^4. ΔdB = 10 × log10(10^4) = 10 × 4 = +40 dB.",
+    },
+    {
+        "id": "mm-12",
+        "category": "Kinetic vs Thermodynamic",
+        "target_sec": 25,
+        "prompt": "In KCl solution, 1.5 moles of CaCl2 completely dissociate inside 3.0 L water. Estimate total osmolarity (OsM).",
+        "options": ["0.5 OsM", "1.0 OsM", "1.5 OsM", "3.0 OsM"],
+        "correct_index": 2,
+        "shortcut_steps": "M = 1.5 mol / 3.0 L = 0.5 M. CaCl2 -> Ca²⁺ + 2 Cl⁻ (i = 3). OsM = 0.5 × 3 = 1.5 OsM.",
+    },
+]
+
+MCAT_MMI_CASES: list[dict[str, Any]] = [
+    {
+        "id": "mmi_refusal_transfusion",
+        "title": "Adult Trauma Patient Refusing Life-Saving Blood Transfusion",
+        "pillar_focus": ["Autonomy", "Beneficence", "Non-Maleficence"],
+        "station_prompt": "A 34-year-old lucid marathon runner suffers severe internal bleeding after a bike crash (Hb 6.2 g/dL). She carries a signed religious advance directive and clearly states she understands she may die without red cells, yet asks for bloodless alternatives. Her panicked spouse begs you to transfuse once she faints. Walk through your clinical and ethical response.",
+        "key_stakeholders": ["Decisional Patient", "Spouse / Family", "Trauma Care Team"],
+        "expected_elements": [
+            "Confirm patient decision-making capacity (understand, appreciate, reason, communicate choice)",
+            "Honor competent adult Autonomy even against clinical Beneficence/family pressure",
+            "Do NOT wait to transfuse unconscious over an explicit capacitated refusal",
+            "Actively pursue Beneficence within consent boundaries (IV crystalloids, TXA, cell salvage if accepted, iron/EPO, IR embolization)",
+            "Empathize with the terrified spouse while explaining confidentiality & legal commitment to the patient's wishes",
+        ],
+        "red_flags": ["Overriding competent refusal when unconscious", "Lecturing religious beliefs"],
+        "model_framework": "1) Gather facts & verify true capacity privately. 2) Explicitly affirm the patient's Autonomy — once a capacitated adult refuses, her directive remains binding even if she loses consciousness. 3) Reframe Beneficence toward bloodless resuscitation + surgical control. 4) Hold a compassionate debrief with her spouse respecting privacy.",
+    },
+    {
+        "id": "mmi_teen_confidentiality",
+        "title": "16-Year-Old Requesting Confidential STI / Contraception Care",
+        "pillar_focus": ["Autonomy", "Non-Maleficence", "Beneficence"],
+        "station_prompt": "During a sports physical, a 16-year-old privately asks for STI testing and contraception, pleading: 'Please do not tell my parents—they'll kick me out.' Her mother is sitting in the waiting room asking why the exam is taking long. How do you proceed?",
+        "key_stakeholders": ["Adolescent Minor", "Waiting Mother", "Primary Clinic"],
+        "expected_elements": [
+            "Explain confidential minor care scope honestly (STI/reproductive health protected in most jurisdictions; exceptions: imminent self/other harm or abuse)",
+            "Preserve trust (Non-Maleficence: fear of disclosure drives teens away from vital testing/treatment)",
+            "Check safely for coercion, abuse, or safety risks at home (mandated reporting check)",
+            "Avoid lying to mother while protecting minor confidentiality (standard adolescent private check-in framing)",
+        ],
+        "red_flags": ["Immediately telling mother without screening or consent", "Failing to assess home safety / abuse"],
+        "model_framework": "1) Reassure private sexual-health confidentiality while clarifying limits around abuse/imminent harm. 2) Screen compassionately for partner safety/coercion. 3) Provide testing/contraception & STI prevention education. 4) Encourage—never force—safe family dialogue and keep routine wait-room communication neutral.",
+    },
+    {
+        "id": "mmi_icu_triage",
+        "title": "Single Remaining ICU Ventilator Between Two Critically Ill Patients",
+        "pillar_focus": ["Justice", "Beneficence", "Non-Maleficence"],
+        "station_prompt": "During an overwhelming influenza surge, ONE ICU bed/ventilator remains. Two unstable patients arrive simultaneously: a 22-year-old college student with acute myocarditis and an 74-year-old retired surgeon with severe metastatic COPD. How should triage decisions be structured ethically?",
+        "key_stakeholders": ["22yo Acute Myocarditis", "74yo Metastatic COPD", "Surge Triage Committee & Families"],
+        "expected_elements": [
+            "Reject ad-hoc bedside bias, wealth/status/fame favoritism (Justice: fair non-arbitrary allocation)",
+            "Apply objective transparent clinical survivability & SOFA/recovery prognosis criteria via dedicated triage team separate from bedside docs",
+            "Guarantee comfort-focused palliative Beneficence for whichever patient does not receive the ventilator",
+            "Explore immediate surge alternatives (ECMO/transfer network, CPAP/HFNC bridge) cleanly",
+        ],
+        "red_flags": ["Judging social worth ('retired surgeon vs student')", "Abandoning the patient denied ICU care"],
+        "model_framework": "1) Invoke Justice — never decide solely on social worth or gut preference. 2) Rely on institutional crisis standards (objective physiologic recovery odds) led by an impartial triage officer. 3) Seek immediate regional transfer/alternative oxygenation. 4) Deliver full palliative dignity and honest communication to both families.",
+    },
+    {
+        "id": "mmi_impaired_colleague",
+        "title": "Colleague Appearing Impaired Before Afternoon Procedures",
+        "pillar_focus": ["Non-Maleficence", "Beneficence", "Autonomy"],
+        "station_prompt": "While scrubbing in, you smell alcohol on a respected senior resident's breath and notice his hands trembling as he opens sterile gloves. Three minor procedures are scheduled next. What is your responsibility?",
+        "key_stakeholders": ["Scheduled Patients", "Senior Resident", "Attending / Physician Health Program"],
+        "expected_elements": [
+            "Patient safety / Non-Maleficence comes strictly FIRST — never allow an impaired clinician to operate",
+            "Step in calmly and privately WITHOUT public humiliation (pause procedure, ask colleague to step aside)",
+            "Notify the supervising attending / chief and connect colleague to non-punitive Physician Health Program evaluation",
+            "Arrange immediate safe coverage for scheduled patients without alarming them unnecessarily",
+        ],
+        "red_flags": ["Waiting 'just to watch if he messes up'", "Handling permanently off-record without safety escalation"],
+        "model_framework": "1) Immediate Non-Maleficence boundary: privately pause scrub-in before any patient contact. 2) Speak non-judgmentally ('I'm worried about patient safety right now—let's step out and call coverage'). 3) Escalate through attending/department policy so patients stay covered AND the colleague gets medical evaluation.",
+    },
+    {
+        "id": "mmi_surrogate_truth",
+        "title": "Adult Children Asking Physician Not to Tell Mother Her Cancer Diagnosis",
+        "pillar_focus": ["Autonomy", "Beneficence", "Non-Maleficence"],
+        "station_prompt": "A capacitated 68-year-old patient's biopsy confirms stage IV pancreatic cancer. Her devoted son and daughter pull you aside in the hallway insisting: 'In our culture, breaking bad news directly will break Mom's spirit—please just tell us and treat her.' How do you honor both culture and medical ethics?",
+        "key_stakeholders": ["68yo Patient", "Son & Daughter", "Medical Interpreter / Oncology Team"],
+        "expected_elements": [
+            "Empathize with the family's protective love and cultural values rather than lecturing",
+            "Respect patient Autonomy using 'offered truth' — ask the PATIENT directly in preferred language how MUCH she wants to know and who she wants involved",
+            "Use a certified medical interpreter (never family members) if a language barrier exists",
+            "A capacitated patient has the right to know OR the autonomous right to delegate medical updates to her family!",
+        ],
+        "red_flags": ["Sneaking diagnosis behind patient's back permanently", "Ambushing patient bluntly without asking her information preference"],
+        "model_framework": "1) Validate the family's deep care, while explaining your ethical duty to respect Mom's own wishes. 2) With a certified interpreter, ask Mom privately: 'Some patients want every medical detail, while others prefer family receive updates—what works best for you?' 3) Follow HER explicit choice.",
+    },
+    {
+        "id": "mmi_trial_incidental",
+        "title": "Medical Mistake Disclosure & Incidental BRCA Finding",
+        "pillar_focus": ["Non-Maleficence", "Autonomy", "Justice"],
+        "station_prompt": "While reviewing a post-op CT, you realize a trainee accidentally ordered the wrong IV contrast dose yesterday, causing transient creatinine elevation (now recovering)—AND the scan shows an unrelated suspicious breast nodule that nobody has mentioned yet. What do you disclose and when?",
+        "key_stakeholders": ["Post-Op Patient", "Clinical Training Team", "Hospital Risk Management"],
+        "expected_elements": [
+            "Prompt, transparent, non-defensive disclosure of BOTH the contrast dosing error and recovery plan",
+            "Genuine apology paired with concrete follow-up renal monitoring & system quality fix (never hiding errors)",
+            "Immediate diagnostic workup disclosure & timely follow-up referral for the incidental nodule",
+            "Notify attending/patient safety reporting to prevent recurrence systemically",
+        ],
+        "red_flags": ["Withholding recoverable error to avoid anxiety/lawsuit", "Blaming the trainee in front of the patient"],
+        "model_framework": "1) Autonomy + Integrity demand prompt disclosure of any clinically meaningful error or incidental finding. 2) Partner with the attending to apologize clearly, outline transient recovery prognosis, and schedule imaging/biopsy follow-up for the nodule. 3) File a non-punitive safety event report to harden order-entry guardrails.",
+    },
+]
+
+MCAT_EXPERIMENTAL_PASSAGE_TEMPLATES: dict[str, dict[str, Any]] = {
+    "cpbs": {
+        "title": "Buffer Capacitance & Microfluidic Osmolar Flow Across Dialysis Hollow Fibers",
+        "section_id": "cpbs",
+        "passage_text": (
+            "To clear lactic acidosis selectively during sepsis resuscitation, bioengineers perfused synthetic hollow-fiber membranes "
+            "(radius r = 100 μm) with a 0.25 M HEPES buffer (pKa = 7.50) tuned across varying [HEPES−]/[HEPES] conjugate ratios. "
+            "Experiment 1 tracked flow rate Q across hollow-fiber bundles at fixed pressure drop ΔP = 80 mmHg when inflammatory "
+            "fibrin micro-deposition narrowed effective lumen radius from 1.0r to 0.5r. Experiment 2 measured membrane electrical time constants τ = RC "
+            "and H+ titration resistance across the target physiologic pH window (7.20 to 7.40)."
+        ),
+        "data_table": {
+            "headers": ["Condition", "Lumen Radius", "[A−] / [HA] Ratio", "Observed Flow Q (mL/min)", "Buffer β Capacity"],
+            "rows": [
+                ["Baseline Healthy", "1.0 r", "1 : 1 (pH 7.50)", "160", "Peak"],
+                ["Early Fibrin Narrowing", "0.5 r", "1 : 10 (pH 6.50)", "10", "Exhausted (>1 unit below pKa)"],
+                ["Hypertonic Saline Purge", "1.0 r", "10 : 1 (pH 8.50)", "160", "Exhausted (>1 unit above pKa)"],
+            ],
+        },
+        "questions": [
+            {
+                "id": "gen-cpbs-1",
+                "stem": "In Experiment 1, why did halving the effective hollow-fiber radius from 1.0r to 0.5r drop flow rate Q from 160 to 10 mL/min?",
+                "options": [
+                    "Poiseuille resistance R scales inversely with r⁴ (16× higher resistance -> 1/16 flow)",
+                    "Bernoulli velocity squared quadrupled static wall pressure",
+                    "HEPES osmotic pressure inverted hydraulic ΔP",
+                    "Linear continuity halved cross-sectional velocity",
+                ],
+                "correct_index": 0,
+                "explanation": "Under Poiseuille's law Q = (π ΔP r⁴)/(8 η L), reducing r by factor 2 shrinks r⁴ by 2⁴ = 16 -> 160 / 16 = 10 mL/min.",
+                "trap_note": "Continuity A1v1 = A2v2 keeps Q constant only if ΔP rises 16×; here ΔP was held fixed at 80 mmHg!",
+            },
+            {
+                "id": "gen-cpbs-2",
+                "stem": "Which conjugate ratio maximizes buffering against acute lactic acid addition at physiological arterial pH 7.40 using HEPES (pKa 7.50)?",
+                "options": [
+                    "[HEPES−]/[HEPES] ≈ 1 : 10",
+                    "[HEPES−]/[HEPES] slightly below 1 : 1 (around 0.8 : 1)",
+                    "[HEPES−]/[HEPES] = 100 : 1",
+                    "Pure protonated HEPES acid with zero conjugate base",
+                ],
+                "correct_index": 1,
+                "explanation": "pH 7.40 sits just 0.10 below pKa 7.50 -> log10([A−]/[HA]) = −0.10 -> [A−]/[HA] = 10^-0.10 ≈ 0.79 (right inside the peak pKa ± 1 buffer zone!).",
+                "trap_note": "If [A−]/[HA] drops to 1:10, pH hits 6.50—the lower edge of buffering capacity.",
+            },
+            {
+                "id": "gen-cpbs-3",
+                "stem": "If a polymer coating reduces dielectric thickness by half (doubling membrane capacitance C) while pore resistance R stays constant, how does time constant τ change?",
+                "options": [
+                    "τ halves",
+                    "τ doubles",
+                    "τ quadruples",
+                    "τ stays unchanged",
+                ],
+                "correct_index": 1,
+                "explanation": "Membrane RC time constant τ = R × C scales linearly with both R and C; doubling C doubles τ.",
+                "trap_note": "Just as demyelination raises axonal membrane C and slows action-potential charging!",
+            },
+        ],
+    },
+    "bbls": {
+        "title": "CRISPR-dCas9 Repression & Disulfide Receptor Dimerization on SDS-PAGE",
+        "section_id": "bbls",
+        "passage_text": (
+            "Oncologists investigated Receptor Tyrosine Kinase X (RTK-X), an 80 kDa monomeric subunit in normal epithelium that dimerizes "
+            "upon Epidermal Growth Factor (EGF) binding in metastatic breast carcinoma. To silence RTK-X transcriptionally without cutting genomic DNA, "
+            "investigators fused catalytically dead Cas9 (dCas9) to a KRAB domain that recruits HDAC and DNA methyltransferase near an SpCas9 PAM. "
+            "Separately, purified EGF-stimulated RTK-X complexes from wild-type (WT) and Cys312Ala mutant cells were resolved by Native PAGE, Non-Reducing SDS-PAGE, and Reducing (+DTT) SDS-PAGE."
+        ),
+        "data_table": {
+            "headers": ["RTK-X Sample", "Native PAGE Band", "Non-Reducing SDS Band", "Reducing (+DTT) SDS Band"],
+            "rows": [
+                ["WT + EGF", "160 kDa", "160 kDa", "80 kDa"],
+                ["Cys312Ala Mutant + EGF", "160 kDa", "80 kDa", "80 kDa"],
+                ["WT + dCas9-KRAB (RT-qPCR)", "ΔΔCt = +3.0 vs control", "—", "Faint 80 kDa"],
+            ],
+        },
+        "questions": [
+            {
+                "id": "gen-bbls-1",
+                "stem": "Comparing Non-Reducing vs Reducing SDS-PAGE on WT + EGF vs Cys312Ala + EGF proves that Cys312 in WT RTK-X mediates:",
+                "options": [
+                    "Non-covalent hydrophobic dimerization broken by SDS",
+                    "Covalent interchain disulfide (S−S) bridging disrupted only by DTT",
+                    "Nonsense truncation at codon 312",
+                    "N-linked glycosylation in the Golgi",
+                ],
+                "correct_index": 1,
+                "explanation": "WT + EGF stays 160 kDa in Non-Reducing SDS until DTT splits it to 80 kDa (covalent S−S). Mutating Cys312 loses the S−S bond so Non-Reducing SDS immediately dissociates the 160 kDa Native dimer into 80 kDa!",
+                "trap_note": "Notice Native PAGE is still 160 kDa for Cys312Ala—non-covalent interactions still assemble the dimer inside cells!",
+            },
+            {
+                "id": "gen-bbls-2",
+                "stem": "In the dCas9-KRAB treated line, RT-qPCR measured ΔΔCt = +3.0 (3 cycles LATER than control). What happened to RTK-X mRNA abundance?",
+                "options": [
+                    "Increased 8-fold via HAT euchromatin activation",
+                    "Decreased 8-fold (to 12.5%) via HDAC/methylation heterochromatin silencing",
+                    "Decreased 3-fold linearly",
+                    "Triggered frameshift NHEJ indels in exon 1",
+                ],
+                "correct_index": 1,
+                "explanation": "Fold = 2^(−ΔΔCt) = 2^(−3) = 1/8 (8-fold repression!). Catalytically dead dCas9 does not cut DNA (no NHEJ) and instead recruits HDAC/methylation to condense promoter chromatin.",
+                "trap_note": "Higher Ct = MORE cycles required = LESS initial mRNA!",
+            },
+            {
+                "id": "gen-bbls-3",
+                "stem": "Which sequence adjacent to the RTK-X promoter target site is strictly required for SpCas9 binding?",
+                "options": [
+                    "Shine-Dalgarno RBS",
+                    "5'-NGG-3' PAM motif",
+                    "Poly-U terminator hairpin",
+                    "Stop codon UAA",
+                ],
+                "correct_index": 1,
+                "explanation": "Both active Cas9 and catalytically dead dCas9 require target-adjacent 5'-NGG-3' PAM recognition prior to sgRNA R-loop hybridization.",
+                "trap_note": "PAM sits on the DNA target strand, NOT inside the sgRNA!",
+            },
+        ],
+    },
+    "psbb": {
+        "title": "Social Epidemiology of Hospital Readmissions & Diagnostic Biomarker Screening",
+        "section_id": "psbb",
+        "passage_text": (
+            "Public health researchers evaluated an elevated plasma Copeptin rapid screen (90% Sensitivity, 90% Specificity) for subclinical "
+            "heart-failure decompensation across two clinics: Asymptomatic Primary Care (disease prevalence = 2%) and Symptomatic ED Triage (prevalence = 50%). "
+            "Concurrently, a hospital Conflict-Theory audit found readmission odds were 2.4× higher (95% CI: 1.7–3.4) in transit-desert zip codes lacking pharmacy delivery, "
+            "whereas discharge nurses frequently charted those patients as 'non-compliant despite verbal instructions.'"
+        ),
+        "data_table": {
+            "headers": ["Clinic Setting", "Prevalence", "Sens / Spec", "Computed PPV", "Primary Barrier Mechanism"],
+            "rows": [
+                ["Asymptomatic Screening", "2%", "90% / 90%", "~15.5%", "Low base-rate false positives"],
+                ["Symptomatic ED Triage", "50%", "90% / 90%", "90.0%", "Balanced 1:1 pre-test odds"],
+            ],
+        },
+        "questions": [
+            {
+                "id": "gen-psbb-1",
+                "stem": "In the 2% prevalence primary care clinic, why is Copeptin's PPV only ~15.5% even though Sensitivity and Specificity are both 90%?",
+                "options": [
+                    "Assay sensitivity drops in asymptomatic patients automatically",
+                    "98% of screened patients are healthy, so 10% false positives vastly outnumber true positives",
+                    "Cohort studies overestimate Specificity compared to Case-Control studies",
+                    "Hawthorne bias alters Copeptin assay chemistry",
+                ],
+                "correct_index": 1,
+                "explanation": "Out of 1,000 patients: 20 have disease (18 TP), while 980 are healthy -> 98 FP! PPV = 18 / (18 + 98) = 15.5%.",
+                "trap_note": "Sensitivity and Specificity are intrinsic cutoff traits; PREVALENCE drives PPV!",
+            },
+            {
+                "id": "gen-psbb-2",
+                "stem": "Discharging nurses blaming missed refills solely on patient apathy while ignoring zero bus routes or pharmacy stockouts commit which error?",
+                "options": [
+                    "Fundamental Attribution Error",
+                    "Self-Serving Bias",
+                    "Stereotype Threat",
+                    "Conformity Compliance",
+                ],
+                "correct_index": 0,
+                "explanation": "Attributing others' behavior to internal character ('non-compliant / doesn't care') while discounting external structural barriers is the Fundamental Attribution Error.",
+                "trap_note": "Combine this with Social Constructionism: labeling a barrier 'non-compliance' masks structural inequality.",
+            },
+            {
+                "id": "gen-psbb-3",
+                "stem": "In the transit-desert readmission audit (OR = 2.4, 95% CI: 1.7–3.4), how should researchers interpret statistical significance?",
+                "options": [
+                    "Not significant because 0 falls outside the interval",
+                    "Statistically significant (p < 0.05) because the 95% CI excludes the ratio null value of 1.0",
+                    "Invalid because Odds Ratios apply only to Kaplan-Meier curves",
+                    "Exact causal proof ruling out all confounding variables",
+                ],
+                "correct_index": 1,
+                "explanation": "For ratio metrics (OR / RR), the null value is 1.0. Because [1.7, 3.4] excludes 1.0 cleanly, p < 0.05.",
+                "trap_note": "0 is the null for differences; 1.0 is the null for ratios!",
+            },
+        ],
+    },
+    "cars": {
+        "title": "Clinical Narrative, Metric Surrogation & The Limits of Bedside Algorithms",
+        "section_id": "cars",
+        "passage_text": (
+            "In the push toward 'precision administration,' hospitals increasingly grade attending physicians by thirty-day readmission dashboards and "
+            "click-timestamp efficiency. Defenders contend that what gets measured gets healed: transparent quantitative feedback exposes fragmented discharge plans. "
+            "Yet historian-clinicians warn of metric surrogation—the quiet slide from treating a patient to optimizing the score that stands in for recovery. "
+            "When admitting teams delay an inpatient return to Day 31 rather than Day 29 solely to clear an administrative window, Goodhart's Law converts "
+            "a noble clinical indicator into silent patient jeopardy. True bedside judgment demands remembering that metrics illuminate pathology cleanly "
+            "only so long as clinicians retain moral authority to override the scoreboard when lived human context contradicts it."
+        ),
+        "data_table": {
+            "headers": ["Analytical Move", "Textual Anchor in Passage", "Authorial Function"],
+            "rows": [
+                ["Concession to Reformers", "'transparent quantitative feedback exposes fragmented discharge plans'", "Acknowledges genuine benefit before critiquing overuse"],
+                ["Core Critique", "'optimizing the score that stands in for recovery' (Goodhart)", "Distinguishes tool visibility from target gaming"],
+            ],
+        },
+        "questions": [
+            {
+                "id": "gen-cars-1",
+                "stem": "The author's central thesis regarding 30-day hospital dashboard metrics is best summarized as:",
+                "options": [
+                    "Quantitative hospital dashboards should be banned from all inpatient wards immediately",
+                    "Administrative indicators help expose care gaps only while subordinate to clinicians' holistic patient judgment",
+                    "Physician autonomy guarantees zero readmissions without needing electronic records",
+                    "Delaying readmissions past Day 30 biologically accelerates wound healing",
+                ],
+                "correct_index": 1,
+                "explanation": "The passage concedes dashboards 'expose fragmented discharge plans' before arguing metrics fail only when Goodhart surrogation replaces bedside judgment.",
+                "trap_note": "Beware extreme A ('banned immediately') — the author explicitly grants legitimate diagnostic value to measurement!",
+            },
+            {
+                "id": "gen-cars-2",
+                "stem": "In citing a clinic delaying readmission from Day 29 to Day 31, the author primarily demonstrates:",
+                "options": [
+                    "Why Goodhart's Law corrupts an unguarded metric into perverse clinical gaming",
+                    "That electronic health records lack accurate calendar clocks",
+                    "How statistical variance proves all readmission rates are random noise",
+                    "An empirical refutation of randomized controlled trials",
+                ],
+                "correct_index": 0,
+                "explanation": "The Day 29 vs Day 31 example concretizes Goodhart's Law and metric surrogation endangering patients to hit an arbitrary cutoff.",
+                "trap_note": "Ask WHY the author included the example -> directly follows 'Goodhart's Law converts...'",
+            },
+            {
+                "id": "gen-cars-3",
+                "stem": "Which hypothetical discovery would MOST weaken the author's concern about dashboard incentives?",
+                "options": [
+                    "Independent mortality audits showing Day-31 readmission delays increase ICU sepsis mortality",
+                    "Longitudinal multi-hospital data proving 30-day dashboard transparency cut patient mortality with zero timing manipulation across 10 years",
+                    "Nurses reporting extra clicks during shift handoff",
+                    "Physicians preferring qualitative essays over numeric charts",
+                ],
+                "correct_index": 1,
+                "explanation": "Empirical evidence showing zero gaming AND improved objective clinical survival undermines the claim that high-stakes dashboards inevitably breed harmful surrogation.",
+                "trap_note": "Option A strengthens rather than weakens the author's warning.",
+            },
+        ],
+    },
+}
+
 
 def get_full_mcat_curriculum() -> dict[str, Any]:
     """Return full non-secret MCAT curriculum metadata for the Missions UI."""
@@ -982,6 +1427,8 @@ def get_full_mcat_curriculum() -> dict[str, Any]:
         "cars_passages": MCAT_CARS_PASSAGES,
         "amino_acids": MCAT_AMINO_ACIDS,
         "equations": MCAT_EQUATIONS,
+        "mental_math_drills": [{k: v for k, v in d.items() if k != "correct_index"} for d in MCAT_MENTAL_MATH_DRILLS],
+        "mmi_cases": MCAT_MMI_CASES,
         "question_count": len(MCAT_QUESTION_BANK),
         "srs_count": len(MCAT_SRS_CARDS),
     }

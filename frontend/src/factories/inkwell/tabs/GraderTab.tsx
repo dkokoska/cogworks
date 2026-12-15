@@ -66,7 +66,18 @@ const GRADE_LEVELS = [
   "High School",
   "AP / IB Honors",
   "College / University",
+  "Pre-Med / Medical School Admissions",
 ];
+
+const PREMED_RUBRIC_GUIDES: Record<string, string> = {
+  premed_amcas_ps: "Target: <= 5,300 characters (~750-850 words) · Narrative clinical arc & motivation ('Why Medicine?').",
+  premed_secondary_mme: "Target: 1,325 chars (Most Meaningful) or 250-500 words (Secondary) · Concrete reflection & competency fit.",
+  premed_research_abstract: "Target: 250-350 words · Structured Hypothesis -> Controls/Methods -> Effect Size -> Clinical Significance.",
+};
+
+function isPreMedRubric(r: InkwellRubric): boolean {
+  return r.rubric_type === "Pre-Med & Medical School" || r.id.startsWith("premed_");
+}
 
 export function GraderTab({
   curriculum,
@@ -673,45 +684,98 @@ export function GraderTab({
           </button>
 
           {/* Compact Rubric & Assignment Selectors (shared across Single & Batch) */}
-          <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-            <select
-              value={rubricId}
-              onChange={(e) => setRubricId(e.target.value)}
-              aria-label="Rubric"
-              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
-            >
-              {rubrics.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name} ({r.total_points} pts)
-                </option>
-              ))}
-            </select>
-            <select
-              value={assignmentId}
-              onChange={(e) => {
-                const aid = e.target.value;
-                setAssignmentId(aid);
-                const found = assignments.find((a) => String(a.id) === aid);
-                if (found) {
-                  setRubricId(found.rubric_id);
-                  setGradeLevel(found.grade_level || "Middle School (6-8)");
-                  if (found.class_period && !classPeriod.trim()) setClassPeriod(found.class_period);
-                  if (found.prompt_text) setPromptText(found.prompt_text);
-                }
-              }}
-              aria-label="Assignment"
-              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
-            >
-              <option value="">Standalone Practice (No Assignment)</option>
-              {assignments
-                .filter((a) => !a.is_archived)
-                .map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-            </select>
-          </div>
+          {(() => {
+            const preMedRubrics = rubrics.filter(isPreMedRubric);
+            const generalRubrics = rubrics.filter((r) => !isPreMedRubric(r) && r.is_builtin);
+            const customRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !r.is_builtin);
+            const activeRubric = rubrics.find((r) => r.id === rubricId);
+            const activeIsPreMed = activeRubric ? isPreMedRubric(activeRubric) : false;
+            return (
+              <>
+                <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+                  <select
+                    value={rubricId}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setRubricId(nextId);
+                      const picked = rubrics.find((r) => r.id === nextId);
+                      if (picked && isPreMedRubric(picked)) {
+                        setGradeLevel("Pre-Med / Medical School Admissions");
+                      }
+                    }}
+                    aria-label="Rubric"
+                    className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                  >
+                    {generalRubrics.length > 0 && (
+                      <optgroup label="General Writing & AP / College">
+                        {generalRubrics.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name} ({r.total_points} pts)
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {preMedRubrics.length > 0 && (
+                      <optgroup label="Pre-Med & Medical School Admissions">
+                        {preMedRubrics.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name} ({r.total_points} pts)
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {customRubrics.length > 0 && (
+                      <optgroup label="Custom Rubrics">
+                        {customRubrics.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name} ({r.total_points} pts)
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                  <select
+                    value={assignmentId}
+                    onChange={(e) => {
+                      const aid = e.target.value;
+                      setAssignmentId(aid);
+                      const found = assignments.find((a) => String(a.id) === aid);
+                      if (found) {
+                        setRubricId(found.rubric_id);
+                        setGradeLevel(found.grade_level || "Middle School (6-8)");
+                        if (found.class_period && !classPeriod.trim()) setClassPeriod(found.class_period);
+                        if (found.prompt_text) setPromptText(found.prompt_text);
+                      }
+                    }}
+                    aria-label="Assignment"
+                    className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                  >
+                    <option value="">Standalone Practice (No Assignment)</option>
+                    {assignments
+                      .filter((a) => !a.is_archived)
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                {activeIsPreMed && activeRubric && (
+                  <div
+                    data-inkwell-premed-banner="true"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-500/40 bg-teal-950/25 px-3 py-2 text-[11px] text-teal-100"
+                  >
+                    <span className="inline-flex items-center gap-1.5 font-bold text-teal-300">
+                      PRE-MED / MEDICAL SCHOOL ADMISSIONS
+                    </span>
+                    <span className="text-slate-200">
+                      {PREMED_RUBRIC_GUIDES[activeRubric.id] || activeRubric.description}
+                    </span>
+                  </div>
+                )}
+              </>
+            );
+          })()}
 
           {inputMode === "single" ? (
             <>

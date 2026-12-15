@@ -3362,12 +3362,70 @@ export interface McatEquation {
   trap: string;
 }
 
+export interface McatMentalMathDrill {
+  id: string;
+  category: string;
+  target_sec: number;
+  prompt: string;
+  options: string[];
+  shortcut_steps: string;
+}
+
+export interface McatMmiCase {
+  id: string;
+  title: string;
+  pillar_focus: string[];
+  station_prompt: string;
+  key_stakeholders: string[];
+  expected_elements: string[];
+  red_flags: string[];
+  model_framework: string;
+}
+
+export interface McatMentalMathCheckResult {
+  drill_id: string;
+  is_correct: boolean;
+  correct_index: number;
+  shortcut_steps: string;
+  target_sec: number;
+}
+
+export interface McatMmiEvalResult {
+  case_id: string;
+  score_100: number;
+  band: string;
+  pillars_covered: string[];
+  strengths: string[];
+  missing_elements: string[];
+  coaching_note: string;
+  model_framework: string;
+  ai_enriched: boolean;
+}
+
+export interface McatGeneratedPassage {
+  section_id: string;
+  title: string;
+  passage_text: string;
+  data_table: { headers: string[]; rows: string[][] };
+  questions: {
+    id: string;
+    stem: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+    trap_note: string;
+  }[];
+  ai_generated: boolean;
+}
+
 export interface McatCurriculum {
   sections: McatSection[];
   passages: McatPassage[];
   cars_passages: McatCarsPassage[];
   amino_acids: McatAminoAcid[];
   equations: McatEquation[];
+  mental_math_drills?: McatMentalMathDrill[];
+  mmi_cases?: McatMmiCase[];
   question_count: number;
   srs_count: number;
 }

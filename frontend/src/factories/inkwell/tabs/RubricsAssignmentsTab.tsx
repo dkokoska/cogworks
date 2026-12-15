@@ -16,6 +16,12 @@ const DEFAULT_CRITERIA: CriterionDraft[] = [
   { name: "Style & Conventions", max_points: 20, weight: 20, description: "Clarity, syntax, and conventions" },
 ];
 
+type RubricScope = "all" | "general" | "premed" | "custom";
+
+function isPreMedRubric(r: InkwellRubric): boolean {
+  return r.rubric_type === "Pre-Med & Medical School" || r.id.startsWith("premed_");
+}
+
 export function RubricsAssignmentsTab({
   rubrics,
   assignments,
@@ -45,6 +51,19 @@ export function RubricsAssignmentsTab({
   const [asgnDue, setAsgnDue] = useState("");
   const [asgnPrompt, setAsgnPrompt] = useState("");
   const [showArchived, setShowArchived] = useState(false);
+  const [rubricScope, setRubricScope] = useState<RubricScope>("all");
+
+  const preMedRubrics = rubrics.filter(isPreMedRubric);
+  const generalRubrics = rubrics.filter((r) => !isPreMedRubric(r) && r.is_builtin);
+  const customRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !r.is_builtin);
+  const filteredRubrics =
+    rubricScope === "premed"
+      ? preMedRubrics
+      : rubricScope === "general"
+      ? generalRubrics
+      : rubricScope === "custom"
+      ? customRubrics
+      : rubrics;
 
   const resetRubricForm = () => {
     setEditingRubricId(null);
@@ -175,12 +194,54 @@ export function RubricsAssignmentsTab({
             )}
           </div>
 
+          <div className="flex flex-wrap gap-1.5" data-inkwell-rubric-scope-bar="true">
+            {(
+              [
+                { id: "all", label: `All (${rubrics.length})` },
+                { id: "general", label: `General Writing (${generalRubrics.length})` },
+                { id: "premed", label: `Pre-Med & Medical School (${preMedRubrics.length})` },
+                { id: "custom", label: `Custom (${customRubrics.length})` },
+              ] as { id: RubricScope; label: string }[]
+            ).map((scope) => (
+              <button
+                key={scope.id}
+                type="button"
+                data-inkwell-rubric-scope={scope.id}
+                onClick={() => setRubricScope(scope.id)}
+                className={`min-h-[34px] rounded-xl border px-3 py-1 text-xs font-semibold transition ${
+                  rubricScope === scope.id
+                    ? scope.id === "premed"
+                      ? "border-teal-400 bg-teal-500/20 text-teal-200"
+                      : "border-purple-400 bg-purple-500/20 text-purple-200"
+                    : "border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
+                }`}
+              >
+                {scope.label}
+              </button>
+            ))}
+          </div>
+
           <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
-            {rubrics.map((r) => (
-              <div key={r.id} className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs">
+            {filteredRubrics.map((r) => {
+              const isPreMed = isPreMedRubric(r);
+              return (
+              <div
+                key={r.id}
+                data-inkwell-rubric-card={r.id}
+                className={`rounded-xl border p-3 text-xs ${
+                  isPreMed
+                    ? "border-teal-500/45 bg-teal-950/15"
+                    : "border-slate-800 bg-slate-950"
+                }`}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-bold text-white">{r.name}</span>
+                    {isPreMed && (
+                      <span className="rounded bg-teal-500/20 px-1.5 py-0.5 text-[10px] font-bold text-teal-200">
+                        PRE-MED / MED SCHOOL
+                      </span>
+                    )}
                     <span className="rounded bg-purple-500/15 px-1.5 py-0.5 text-[10px] text-purple-300">
                       {r.total_points} pts
                     </span>
@@ -224,7 +285,13 @@ export function RubricsAssignmentsTab({
                   ))}
                 </div>
               </div>
-            ))}
+              );
+            })}
+            {filteredRubrics.length === 0 && (
+              <div className="rounded-xl border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
+                No rubrics in this category yet.
+              </div>
+            )}
           </div>
 
           {/* Rubric Create / Edit Form */}
@@ -259,6 +326,7 @@ export function RubricsAssignmentsTab({
                 <option value="High School">High School</option>
                 <option value="AP / IB Honors">AP / IB Honors</option>
                 <option value="College / University">College / University</option>
+                <option value="Pre-Med / Medical School Admissions">Pre-Med / Medical School Admissions</option>
               </select>
             </div>
             <input
@@ -470,11 +538,33 @@ export function RubricsAssignmentsTab({
                 onChange={(e) => setAsgnRubric(e.target.value)}
                 className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
               >
-                {rubrics.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
+                {generalRubrics.length > 0 && (
+                  <optgroup label="General Writing & AP / College">
+                    {generalRubrics.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {preMedRubrics.length > 0 && (
+                  <optgroup label="Pre-Med & Medical School Admissions">
+                    {preMedRubrics.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {customRubrics.length > 0 && (
+                  <optgroup label="Custom Rubrics">
+                    {customRubrics.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
               <input
                 type="text"
@@ -501,6 +591,7 @@ export function RubricsAssignmentsTab({
               <option value="High School">High School</option>
               <option value="AP / IB Honors">AP / IB Honors</option>
               <option value="College / University">College / University</option>
+              <option value="Pre-Med / Medical School Admissions">Pre-Med / Medical School Admissions</option>
             </select>
             <input
               type="text"

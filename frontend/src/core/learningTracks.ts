@@ -358,9 +358,9 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
   {
     id: "mcat-premed-path",
     title: "Pre-Med & Clinical Science",
-    subtitle: "Four-year pre-med spine bridging Chemistry, Biochem, Cell/Mol Bio, Microbiology, Physiology, Neuro & Biostats/Epidemiology/Sociology into MCAT Mastery.",
+    subtitle: "Four-year pre-med spine bridging Chemistry, Biochem, Cell/Mol Bio, Microbiology, Physiology, Neuro, Biostats/Sociology, Bioethics MMI & AMCAS Admissions Writing.",
     accent: "#14b8a6",
-    estimatedLabel: "14 stops · MD Track",
+    estimatedLabel: "16 stops · MD Track",
     stops: [
       {
         factoryId: "genchem",
@@ -444,7 +444,19 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         factoryId: "mcat",
         tab: "exam",
         label: "MCAT Mastery Studio (472–528 Simulator)",
-        why: "Put every Lore foundation to work on AAMC passage mixes, CARS & live Peptide pI labs.",
+        why: "Put every Lore foundation to work on timed AAMC passage mixes, CARS & live Peptide pI/mental math labs.",
+      },
+      {
+        factoryId: "mcat",
+        tab: "mmi",
+        label: "AAMC PREview & Medical School MMI Station",
+        why: "Practice 8-minute clinical bioethics dilemmas anchored in the 4 pillars (Autonomy, Beneficence, Non-Maleficence, Justice).",
+      },
+      {
+        factoryId: "inkwell",
+        tab: "rubrics",
+        label: "Pre-Med · AMCAS Personal Statement & Secondary Rubrics",
+        why: "Grade and polish Why Medicine narratives, Most Meaningful Experiences & biomedical abstracts with Inkwell's dedicated Pre-Med Admissions rubrics.",
       },
     ],
   },

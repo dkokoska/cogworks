@@ -1925,6 +1925,27 @@ export const cogworksApi = {
       body: JSON.stringify({ passage_id, answers }),
     });
   },
+  async checkMcatMentalMath(drill_id: string, selected_index: number): Promise<import("./types").McatMentalMathCheckResult> {
+    if (IS_STANDALONE) return offlineStore.checkMcatMentalMathOffline(drill_id);
+    return apiJson("/api/factories/mcat/labs/mental-math/check", {
+      method: "POST",
+      body: JSON.stringify({ drill_id, selected_index }),
+    });
+  },
+  async evaluateMcatMmi(case_id: string, response_text: string, use_ai = false): Promise<import("./types").McatMmiEvalResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateMcatMmiOffline(case_id, response_text);
+    return apiJson("/api/factories/mcat/mmi/evaluate", {
+      method: "POST",
+      body: JSON.stringify({ case_id, response_text, use_ai }),
+    });
+  },
+  async generateMcatPassage(section_id: string, topic = "", use_ai = false): Promise<import("./types").McatGeneratedPassage> {
+    if (IS_STANDALONE) return offlineStore.generateMcatPassageOffline(section_id);
+    return apiJson("/api/factories/mcat/passage/generate", {
+      method: "POST",
+      body: JSON.stringify({ section_id, topic, use_ai }),
+    });
+  },
   // ── Quantitative Finance & Accounting Mechanics (quantfin) ──
   async getQuantfinCurriculum(): Promise<import("./types").QuantfinCurriculum> {
     if (IS_STANDALONE) return offlineStore.getQuantfinCurriculum();

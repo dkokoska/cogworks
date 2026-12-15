@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowRight, BookOpen, Calculator, FlaskConical } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, Calculator, CheckCircle2, Clock, FlaskConical, RotateCcw, XCircle, Zap } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import { selectPendingCodexChapter } from "../../../core/components/LoreCodexTab";
 import { FACTORY_META_MAP } from "../../../core/factoryTaxonomy";
@@ -8,9 +8,11 @@ import type {
   McatBiochemLabResult,
   McatCurriculum,
   McatKineticsPhysioResult,
+  McatMentalMathCheckResult,
+  McatMentalMathDrill,
 } from "../../../core/types";
 
-type LabSubTab = "biochem-buffer" | "kinetics-physio" | "equations";
+type LabSubTab = "biochem-buffer" | "kinetics-physio" | "equations" | "mental-math";
 
 export function McatLabsTab({
   curriculum,
@@ -25,6 +27,59 @@ export function McatLabsTab({
   useEffect(() => {
     if (initialSubTab) setSubTab(initialSubTab);
   }, [initialSubTab]);
+
+  // Sub-lab 4: No-Calculator Mental Math & Units Speed Lab
+  const mathDrills: McatMentalMathDrill[] = curriculum?.mental_math_drills || [];
+  const [mathIndex, setMathIndex] = useState(0);
+  const [mathElapsedSec, setMathElapsedSec] = useState(0);
+  const [mathRunning, setMathRunning] = useState(false);
+  const [mathSelected, setMathSelected] = useState<number | null>(null);
+  const [mathCheck, setMathCheck] = useState<McatMentalMathCheckResult | null>(null);
+  const [mathStats, setMathStats] = useState<{ correct: number; total: number; totalSec: number }>({
+    correct: 0,
+    total: 0,
+    totalSec: 0,
+  });
+  const [showCheatSheet, setShowCheatSheet] = useState(false);
+
+  const activeMathDrill = mathDrills.length > 0 ? mathDrills[mathIndex % mathDrills.length] : null;
+
+  useEffect(() => {
+    if (subTab === "mental-math" && activeMathDrill && !mathCheck) {
+      setMathRunning(true);
+    } else {
+      setMathRunning(false);
+    }
+  }, [subTab, activeMathDrill, mathCheck]);
+
+  useEffect(() => {
+    if (!mathRunning || subTab !== "mental-math" || mathCheck) return;
+    const handle = window.setInterval(() => {
+      setMathElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(handle);
+  }, [mathRunning, subTab, mathCheck]);
+
+  const handleSelectMathOption = async (idx: number) => {
+    if (!activeMathDrill || mathCheck) return;
+    setMathSelected(idx);
+    setMathRunning(false);
+    const res = await cogworksApi.checkMcatMentalMath(activeMathDrill.id, idx);
+    setMathCheck(res);
+    setMathStats((prev) => ({
+      correct: prev.correct + (res.is_correct ? 1 : 0),
+      total: prev.total + 1,
+      totalSec: prev.totalSec + mathElapsedSec,
+    }));
+  };
+
+  const handleNextMathDrill = () => {
+    setMathIndex((prev) => (prev + 1) % Math.max(1, mathDrills.length));
+    setMathElapsedSec(0);
+    setMathSelected(null);
+    setMathCheck(null);
+    setMathRunning(true);
+  };
 
   // Sub-lab 1: Henderson-Hasselbalch + Peptide pI & Gel Migration
   const [pka, setPka] = useState(4.76);
@@ -127,6 +182,22 @@ export function McatLabsTab({
           >
             <Calculator className="h-3.5 w-3.5" />
             High-Yield Equations &amp; Lore Bridges
+          </button>
+          <button
+            type="button"
+            data-mcat-sublab="mental-math"
+            onClick={() => setSubTab("mental-math")}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+              subTab === "mental-math" ? "bg-amber-400 text-slate-950" : "bg-slate-950 text-slate-300 hover:text-white"
+            }`}
+          >
+            <Zap className="h-3.5 w-3.5" />
+            No-Calculator Math Speed
+            {mathDrills.length > 0 && (
+              <span className="rounded-full bg-slate-900/60 px-1.5 py-0.5 text-[10px] font-bold">
+                {mathDrills.length}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -529,6 +600,184 @@ export function McatLabsTab({
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* ── SUBLAB 4: NO-CALCULATOR MENTAL MATH & UNITS SPEED LAB ── */}
+      {subTab === "mental-math" && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                  AAMC CPBS No-Calculator Estimation &amp; Dimensional Analysis
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                  <span>
+                    Answered: <strong className="text-white">{mathStats.total}</strong>
+                  </span>
+                  <span>
+                    Accuracy:{" "}
+                    <strong className="text-emerald-300">
+                      {mathStats.total > 0 ? Math.round((mathStats.correct / mathStats.total) * 100) : 0}%
+                    </strong>
+                  </span>
+                  <span>
+                    Avg Speed:{" "}
+                    <strong className="text-cyan-300">
+                      {mathStats.total > 0 ? (mathStats.totalSec / mathStats.total).toFixed(1) : "0.0"}s
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  data-mcat-math-timer="true"
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs font-bold ${
+                    activeMathDrill && mathElapsedSec > activeMathDrill.target_sec
+                      ? "border-rose-500/45 bg-rose-500/15 text-rose-200"
+                      : "border-amber-500/40 bg-slate-950 text-amber-200"
+                  }`}
+                >
+                  <Clock className="h-3.5 w-3.5" />
+                  {mathElapsedSec}s {activeMathDrill ? `/ ${activeMathDrill.target_sec}s target` : ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowCheatSheet((v) => !v)}
+                  className="min-h-[36px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:border-cyan-400"
+                >
+                  {showCheatSheet ? "Hide Cheat Sheet" : "Mental Math Cheat Sheet"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMathStats({ correct: 0, total: 0, totalSec: 0 });
+                    setMathElapsedSec(0);
+                    setMathSelected(null);
+                    setMathCheck(null);
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-300 hover:text-white"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset Stats
+                </button>
+              </div>
+            </div>
+
+            {showCheatSheet && (
+              <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-cyan-500/30 bg-slate-950/90 p-3.5 text-xs sm:grid-cols-3">
+                <div>
+                  <div className="font-bold text-cyan-300">Fast pH &amp; pKa Shortcut</div>
+                  <p className="mt-1 font-mono text-slate-200">-log(a × 10^-b) ≈ b - 0.1a</p>
+                  <p className="text-slate-400">log(2)≈0.30 · log(3)≈0.48 · log(5)≈0.70 · log(7)≈0.85</p>
+                </div>
+                <div>
+                  <div className="font-bold text-amber-300">Roots &amp; Powers</div>
+                  <p className="mt-1 font-mono text-slate-200">√2≈1.41 · √3≈1.73 · √5≈2.24 · √10≈3.16</p>
+                  <p className="text-slate-400">2^10 ≈ 10³ (6.0×10²³ / 3×10⁸ shortcut)</p>
+                </div>
+                <div>
+                  <div className="font-bold text-teal-300">SI Unit Breakdown</div>
+                  <p className="mt-1 font-mono text-slate-200">N = kg·m/s² · J = N·m · V = J/C</p>
+                  <p className="text-slate-400">Pa = N/m² · W = J/s = I²R · 1 eV = 1.6×10^-19 J</p>
+                </div>
+              </div>
+            )}
+
+            {activeMathDrill ? (
+              <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                    Drill {(mathIndex % mathDrills.length) + 1} / {mathDrills.length} · {activeMathDrill.category}
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    {mathDrills.map((d, i) => (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => {
+                          setMathIndex(i);
+                          setMathElapsedSec(0);
+                          setMathSelected(null);
+                          setMathCheck(null);
+                          setMathRunning(true);
+                        }}
+                        className={`h-6 w-6 rounded text-[10px] font-bold ${
+                          i === mathIndex % mathDrills.length
+                            ? "bg-amber-400 text-slate-950"
+                            : "bg-slate-900 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {i + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <h3 className="text-base font-semibold text-white">{activeMathDrill.prompt}</h3>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {activeMathDrill.options.map((opt, idx) => {
+                    const isRight = mathCheck && mathCheck.correct_index === idx;
+                    const isWrong = mathCheck && mathSelected === idx && !mathCheck.is_correct;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={Boolean(mathCheck)}
+                        data-mcat-math-opt={idx}
+                        onClick={() => handleSelectMathOption(idx)}
+                        className={`flex min-h-[44px] items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm transition ${
+                          isRight
+                            ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-100"
+                            : isWrong
+                            ? "border-rose-500/60 bg-rose-500/15 text-rose-100"
+                            : "border-slate-800 bg-slate-900 text-slate-200 hover:border-amber-400"
+                        }`}
+                      >
+                        <span className="font-mono text-xs font-bold text-slate-400">
+                          {String.fromCharCode(65 + idx)}.
+                        </span>
+                        <span className="font-mono">{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {mathCheck && (
+                  <div className="rounded-xl border border-slate-700 bg-slate-900 p-4 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      {mathCheck.is_correct ? (
+                        <span className="inline-flex items-center gap-1.5 font-bold text-emerald-300">
+                          <CheckCircle2 className="h-4 w-4" /> Nailed in {mathElapsedSec}s!
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 font-bold text-rose-300">
+                          <XCircle className="h-4 w-4" /> Missed — Answer {String.fromCharCode(65 + mathCheck.correct_index)}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleNextMathDrill}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-amber-400 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-amber-300"
+                      >
+                        Next Drill <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <p className="text-slate-200 leading-relaxed">
+                      <strong className="text-cyan-300">15-Second Trick:</strong> {mathCheck.shortcut_steps}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-xs text-slate-400">
+                No mental math drills loaded yet.
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

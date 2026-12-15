@@ -24,10 +24,13 @@ from app.factories.mcat.data import (
 from app.factories.mcat.engine import (
     analyze_biochem_buffer,
     analyze_kinetics_physio,
+    check_mental_math_answer,
     compute_lore_foundations,
     compute_mcat_readiness,
     compute_section_scores_from_history,
     evaluate_cars_passage,
+    evaluate_mmi_response,
+    generate_mcat_passage_drill,
     select_next_mcat_question,
     serialize_mcat_attempt,
 )
@@ -74,6 +77,23 @@ class KineticsPhysioRequest(BaseModel):
 class CarsCheckRequest(BaseModel):
     passage_id: str
     answers: list[int] = Field(min_length=3, max_length=3)
+
+
+class MentalMathCheckRequest(BaseModel):
+    drill_id: str
+    selected_index: int
+
+
+class MmiEvalRequest(BaseModel):
+    case_id: str
+    response_text: str
+    use_ai: bool = False
+
+
+class PassageGenerateRequest(BaseModel):
+    section_id: str = "bbls"
+    topic_hint: str = ""
+    use_ai: bool = False
 
 
 def seed_mcat_data(db: Session, force: bool = False) -> None:
@@ -348,6 +368,34 @@ def check_cars_answers(payload: CarsCheckRequest):
         return evaluate_cars_passage(payload.passage_id, payload.answers)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/labs/mental-math/check")
+def check_mcat_mental_math(payload: MentalMathCheckRequest):
+    try:
+        return check_mental_math_answer(drill_id=payload.drill_id, selected_index=payload.selected_index)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/mmi/evaluate")
+def evaluate_mcat_mmi_station(payload: MmiEvalRequest, db: Session = Depends(get_db)):
+    return evaluate_mmi_response(
+        case_id=payload.case_id,
+        response_text=payload.response_text,
+        use_ai=payload.use_ai,
+        db=db,
+    )
+
+
+@router.post("/passage/generate")
+def generate_mcat_passage(payload: PassageGenerateRequest, db: Session = Depends(get_db)):
+    return generate_mcat_passage_drill(
+        section_id=payload.section_id,
+        topic_hint=payload.topic_hint,
+        use_ai=payload.use_ai,
+        db=db,
+    )
 
 
 @router.get("/playbook", response_class=HTMLResponse)

@@ -4,17 +4,22 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from datetime import datetime, timezone
 from typing import Any, Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.ai_engine import AiUnavailableError, generate_text
 from app.core.models import LabProgress, SrsCard
 from app.core.srs import _ensure_utc
 from app.factories.mcat.data import (
     MCAT_CARS_PASSAGES,
+    MCAT_EXPERIMENTAL_PASSAGE_TEMPLATES,
     MCAT_LORE_FOUNDATION_MAP,
+    MCAT_MENTAL_MATH_DRILLS,
+    MCAT_MMI_CASES,
     MCAT_PASSAGES,
     MCAT_QUESTION_BANK,
     MCAT_SECTIONS,
@@ -24,6 +29,8 @@ from app.factories.mcat.models import McatExamAttempt
 _SECTION_BY_ID = {s["id"]: s for s in MCAT_SECTIONS}
 _PASSAGE_BY_ID = {p["id"]: p for p in MCAT_PASSAGES}
 _CARS_BY_ID = {p["id"]: p for p in MCAT_CARS_PASSAGES}
+_MATH_BY_ID = {d["id"]: d for d in MCAT_MENTAL_MATH_DRILLS}
+_MMI_BY_ID = {c["id"]: c for c in MCAT_MMI_CASES}
 
 _ACIDIC_SIDE_PKA = {"D": 3.9, "E": 4.1, "C": 8.3, "Y": 10.1}
 _BASIC_SIDE_PKA = {"H": 6.0, "K": 10.5, "R": 12.5}
@@ -505,3 +512,193 @@ def evaluate_cars_passage(passage_id: str, answers: list[int]) -> dict[str, Any]
         "skill_breakdown": {k: {"correct": v[0], "total": v[1]} for k, v in skill_totals.items()},
         "items": items,
     }
+
+
+def check_mental_math_answer(drill_id: str, selected_index: int) -> dict[str, Any]:
+    """Grade a no-calculator MCAT mental math & unit-conversion speed drill."""
+    drill = _MATH_BY_ID.get(drill_id)
+    if not drill:
+        raise ValueError(f"Unknown mental math drill '{drill_id}'")
+    correct_idx = int(drill["correct_index"])
+    return {
+        "drill_id": drill["id"],
+        "is_correct": int(selected_index) == correct_idx,
+        "correct_index": correct_idx,
+        "shortcut_steps": drill["shortcut_steps"],
+        "target_sec": drill["target_sec"],
+    }
+
+
+def evaluate_mmi_response(
+    case_id: str,
+    response_text: str,
+    use_ai: bool = False,
+    db: Optional[Session] = None,
+) -> dict[str, Any]:
+    """Evaluate a Medical School Bioethics / MMI response deterministically with optional AI coaching."""
+    case = _MMI_BY_ID.get(case_id) or MCAT_MMI_CASES[0]
+    text = (response_text or "").strip()
+    low = text.lower()
+    words = len(text.split())
+
+    pillar_keywords = {
+        "Autonomy": ("autonomy", "consent", "capacity", "wishes", "refus", "choice", "confidential", "private", "preference", "voice"),
+        "Beneficence": ("beneficence", "best interest", "care", "support", "help", "alternative", "follow-up", "palliative", "protect", "monitor"),
+        "Non-Maleficence": ("non-maleficence", "nonmaleficence", "harm", "safety", "safe", "first", "prevent", "trust", "report", "pause"),
+        "Justice": ("justice", "fair", "equity", "equit", "transparent", "triage", "resource", "bias", "consistent"),
+    }
+    pillars_covered = [
+        pillar for pillar, kws in pillar_keywords.items() if any(k in low for k in kws)
+    ]
+
+    empathy_cues = any(k in low for k in ("empath", "compassion", "validate", "listen", "understand", "calm", "non-judgment", "private", "respect"))
+    action_cues = any(k in low for k in ("assess", "confirm", "ask", "escalate", "attending", "interpreter", "document", "apolog", "coverage", "committee", "workup"))
+    stakeholder_cues = sum(
+        1 for st in case["key_stakeholders"] if any(tok.lower() in low for tok in st.split() if len(tok) > 3)
+    )
+
+    score = 18
+    score += min(28, int(words * 0.28))
+    score += len(pillars_covered) * 11
+    score += 10 if empathy_cues else 0
+    score += 10 if action_cues else 0
+    score += min(8, stakeholder_cues * 4)
+
+    # Penalize dismissive / rigid red-flag shortcuts
+    if any(bad in low for bad in ("ignore patient", "wait until unconscious", "force them", "hide the error", "lecture", "tell mother anyway")):
+        score -= 18
+    if words < 15:
+        score = min(score, 32)
+    score = max(10, min(99, score))
+
+    strengths: list[str] = []
+    if pillars_covered:
+        strengths.append(f"Anchored bioethical reasoning in {', '.join(pillars_covered)}.")
+    if empathy_cues:
+        strengths.append("Demonstrated empathetic, non-judgmental bedside tone toward stressed stakeholders.")
+    if action_cues:
+        strengths.append("Proposed concrete clinical next steps rather than abstract platitudes alone.")
+    if not strengths:
+        strengths.append("Attempted an initial stance on the clinical dilemma.")
+
+    missing: list[str] = []
+    for focus in case["pillar_focus"]:
+        if focus not in pillars_covered:
+            missing.append(f"Explicitly weigh {focus} trade-offs against competing duties.")
+    if not empathy_cues:
+        missing.append("Open with explicit emotional validation before delivering hard boundaries.")
+    if not action_cues:
+        missing.append("Specify concrete operational steps (who to involve, documentation, safety escalation).")
+    if words < 45:
+        missing.append("Expand beyond a brief summary (aim ~80–150 words for a full 8-minute station arc).")
+
+    band = "Admissions-Ready" if score >= 80 else "Solid Foundation" if score >= 60 else "Needs Deeper Framing"
+    coaching = (
+        f"{band} ({score}/100): Covered {len(pillars_covered)}/4 pillars ({', '.join(pillars_covered) or 'none explicitly named'}). "
+        + (missing[0] if missing else "Balanced ethical pillars, stakeholder empathy, and concrete clinical execution.")
+    )
+    ai_enriched = False
+
+    if use_ai and db is not None and words >= 10:
+        sys_prompt = (
+            "You are a Medical School Admissions Committee MMI interviewer. Give 3 concise, high-impact coaching bullets "
+            "evaluating the applicant's response on Beauchamp & Childress 4 Pillars (Autonomy, Beneficence, Non-Maleficence, Justice) and bedside humility."
+        )
+        usr_prompt = f"MMI Case: {case['title']}\nPrompt: {case['station_prompt']}\nApplicant Response: {text[:1800]}"
+        try:
+            raw, _ = generate_text(db, sys_prompt, usr_prompt, temperature=0.35)
+            cleaned = (raw or "").strip()
+            if len(cleaned) > 25:
+                coaching = cleaned[:900]
+                ai_enriched = True
+        except (AiUnavailableError, Exception):
+            pass
+
+    return {
+        "case_id": case["id"],
+        "score_100": score,
+        "band": band,
+        "pillars_covered": pillars_covered,
+        "strengths": strengths,
+        "missing_elements": missing[:4],
+        "coaching_note": coaching,
+        "model_framework": case["model_framework"],
+        "ai_enriched": ai_enriched,
+    }
+
+
+def generate_mcat_passage_drill(
+    section_id: str = "bbls",
+    topic_hint: str = "",
+    use_ai: bool = False,
+    db: Optional[Session] = None,
+) -> dict[str, Any]:
+    """Return an MCAT experimental passage + data table + 3 checkable MCQs (template fallback or optional AI)."""
+    sec = (section_id or "bbls").lower()
+    if sec not in MCAT_EXPERIMENTAL_PASSAGE_TEMPLATES:
+        sec = "bbls"
+    template = dict(MCAT_EXPERIMENTAL_PASSAGE_TEMPLATES[sec])
+    result: dict[str, Any] = {
+        "section_id": sec,
+        "title": template["title"],
+        "passage_text": template["passage_text"],
+        "data_table": template["data_table"],
+        "questions": template["questions"],
+        "ai_generated": False,
+    }
+
+    if use_ai and db is not None:
+        hint = (topic_hint or "").strip() or f"experimental data passage in MCAT {sec.upper()}"
+        sys_prompt = (
+            "You are an AAMC MCAT passage author. Generate ONE compact experimental passage with a 2-3 row data table "
+            "and 3 4-option MCAT-caliber MCQs. Return ONLY valid JSON."
+        )
+        usr_prompt = (
+            f"Section: {sec.upper()}\nFocus Topic: {hint}\n"
+            "Return JSON ONLY matching:\n"
+            "{\n"
+            '  "title": "...",\n'
+            '  "passage_text": "130-180 word passage describing Exp 1 & Exp 2",\n'
+            '  "data_table": {"headers": ["Col1", "Col2", "Col3"], "rows": [["..", "..", ".."], ["..", "..", ".."]]},\n'
+            '  "questions": [\n'
+            '    {"id": "ai-q1", "stem": "...", "options": ["A", "B", "C", "D"], "correct_index": 0, "explanation": "...", "trap_note": "..."},\n'
+            '    {"id": "ai-q2", "stem": "...", "options": ["A", "B", "C", "D"], "correct_index": 1, "explanation": "...", "trap_note": "..."},\n'
+            '    {"id": "ai-q3", "stem": "...", "options": ["A", "B", "C", "D"], "correct_index": 2, "explanation": "...", "trap_note": "..."}\n'
+            "  ]\n"
+            "}"
+        )
+        try:
+            raw, _ = generate_text(db, sys_prompt, usr_prompt, temperature=0.45)
+            cleaned = (raw or "").strip()
+            fence = re.match(r"^```(?:json)?\s*(.*?)\s*```$", cleaned, re.DOTALL | re.IGNORECASE)
+            if fence:
+                cleaned = fence.group(1).strip()
+            start = cleaned.find("{")
+            end = cleaned.rfind("}")
+            if start >= 0 and end > start:
+                parsed = json.loads(cleaned[start : end + 1])
+                qs = parsed.get("questions") or []
+                valid_qs = [
+                    q for q in qs
+                    if isinstance(q, dict)
+                    and str(q.get("stem") or "").strip()
+                    and isinstance(q.get("options"), list)
+                    and len(q["options"]) == 4
+                    and 0 <= int(q.get("correct_index", -1)) <= 3
+                ]
+                if len(valid_qs) >= 2 and str(parsed.get("passage_text") or "").strip():
+                    tbl = parsed.get("data_table")
+                    if not (isinstance(tbl, dict) and isinstance(tbl.get("headers"), list) and isinstance(tbl.get("rows"), list)):
+                        tbl = template["data_table"]
+                    result = {
+                        "section_id": sec,
+                        "title": str(parsed.get("title") or template["title"])[:140],
+                        "passage_text": str(parsed["passage_text"]).strip()[:2400],
+                        "data_table": tbl,
+                        "questions": valid_qs[:3],
+                        "ai_generated": True,
+                    }
+        except (AiUnavailableError, Exception):
+            pass
+
+    return result

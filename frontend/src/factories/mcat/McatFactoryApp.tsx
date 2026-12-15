@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, FlaskConical, Highlighter, Layers, Stethoscope } from "lucide-react";
+import { BookOpen, FlaskConical, Highlighter, Layers, Scale, Stethoscope } from "lucide-react";
 import { cogworksApi } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { GuidedTour, MCAT_TOUR_STEPS } from "../../core/components/GuidedTour";
@@ -10,14 +10,16 @@ import { MCAT_CODEX_CHAPTERS, type McatLabAction } from "./mcatCodex";
 import { McatCarsTab } from "./tabs/McatCarsTab";
 import { McatExamTab } from "./tabs/McatExamTab";
 import { McatLabsTab } from "./tabs/McatLabsTab";
+import { McatMmiTab } from "./tabs/McatMmiTab";
 import { McatRecallTab } from "./tabs/McatRecallTab";
 
-type McatTab = "exam" | "cars" | "labs" | "codex" | "recall";
-const VALID_MCAT_TABS: McatTab[] = ["exam", "cars", "labs", "codex", "recall"];
+type McatTab = "exam" | "cars" | "labs" | "mmi" | "codex" | "recall";
+const VALID_MCAT_TABS: McatTab[] = ["exam", "cars", "labs", "mmi", "codex", "recall"];
 const MCAT_TAB_LABELS: Record<McatTab, string> = {
   exam: "4-Section Exam & Radar",
   cars: "CARS Passage Trainer",
   labs: "Peptide pI & Kinetics Labs",
+  mmi: "Bioethics & MMI",
   codex: "4-Section Codex",
   recall: "32 Flashcards & Coach",
 };
@@ -55,7 +57,7 @@ export function McatFactoryApp({
   const [sectionFilter, setSectionFilter] = useState<string | undefined>(
     initialDemo && ["cpbs", "cars", "bbls", "psbb"].includes(initialDemo) ? initialDemo : undefined
   );
-  const [labSubTab, setLabSubTab] = useState<"biochem-buffer" | "kinetics-physio" | "equations" | undefined>(undefined);
+  const [labSubTab, setLabSubTab] = useState<"biochem-buffer" | "kinetics-physio" | "equations" | "mental-math" | undefined>(undefined);
   const [tutorTopic, setTutorTopic] = useState("MCAT High-Yield Strategy");
   const [pendingPrompt, setPendingPrompt] = useState("");
 
@@ -109,7 +111,8 @@ export function McatFactoryApp({
       badge: readiness && readiness.projected_score > 0 ? `${readiness.projected_score}` : "472–528",
     },
     { id: "cars", label: "CARS Passage Trainer", icon: <Highlighter className="h-4 w-4" />, badge: curriculum?.cars_passages.length },
-    { id: "labs", label: "Peptide pI & Kinetics Labs", icon: <FlaskConical className="h-4 w-4" /> },
+    { id: "labs", label: "Peptide pI, Kinetics & Math", icon: <FlaskConical className="h-4 w-4" /> },
+    { id: "mmi", label: "Bioethics & MMI", icon: <Scale className="h-4 w-4" />, badge: curriculum?.mmi_cases?.length },
     { id: "codex", label: "4-Section Codex", icon: <BookOpen className="h-4 w-4" />, badge: 4 },
     { id: "recall", label: "Flashcards & Coach", icon: <Layers className="h-4 w-4" />, badge: curriculum?.srs_count },
   ];
@@ -171,6 +174,7 @@ export function McatFactoryApp({
         )}
         {activeTab === "cars" && <McatCarsTab curriculum={curriculum} />}
         {activeTab === "labs" && <McatLabsTab curriculum={curriculum} initialSubTab={labSubTab} />}
+        {activeTab === "mmi" && <McatMmiTab curriculum={curriculum} />}
         {activeTab === "codex" && (
           <LoreCodexTab
             factoryId="mcat"

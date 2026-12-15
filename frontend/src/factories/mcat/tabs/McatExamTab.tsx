@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { AlertTriangle, ArrowRight, BookOpen, CheckCircle2, Flame, Play, RotateCcw, Sparkles, Stethoscope, Target, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, ArrowRight, BookOpen, CheckCircle2, Clock, Flame, FlaskConical, Play, RotateCcw, Sparkles, Stethoscope, Target, XCircle } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import { selectPendingCodexChapter } from "../../../core/components/LoreCodexTab";
 import { FACTORY_META_MAP } from "../../../core/factoryTaxonomy";
 import { useNavigation } from "../../../core/navigation";
-import type { McatCurriculum, McatExamAttempt, McatQuestionPublic, McatReadinessResponse } from "../../../core/types";
+import type { McatCurriculum, McatExamAttempt, McatGeneratedPassage, McatQuestionPublic, McatReadinessResponse } from "../../../core/types";
 
 interface AnswerReviewState {
   question_id: string;
@@ -40,6 +40,43 @@ export function McatExamTab({
   const [foundationSection, setFoundationSection] = useState<string>("all");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [timedPace, setTimedPace] = useState(false);
+  const [qSecLeft, setQSecLeft] = useState(95);
+  const [showPassageGen, setShowPassageGen] = useState(false);
+  const [genSection, setGenSection] = useState<"cpbs" | "bbls" | "psbb" | "cars">("bbls");
+  const [genTopic, setGenTopic] = useState("");
+  const [genBusy, setGenBusy] = useState(false);
+  const [genPassage, setGenPassage] = useState<McatGeneratedPassage | null>(null);
+  const [genAnswers, setGenAnswers] = useState<Record<string, number>>({});
+  const [genChecked, setGenChecked] = useState<Record<string, boolean>>({});
+
+  const activeQId = (frozenQuestion || attempt?.next_question)?.id || "";
+  useEffect(() => {
+    setQSecLeft(95);
+  }, [activeQId, timedPace]);
+
+  useEffect(() => {
+    if (!timedPace || !attempt || !attempt.next_question || review) return;
+    const handle = window.setInterval(() => {
+      setQSecLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearInterval(handle);
+  }, [timedPace, attempt, review]);
+
+  const handleGeneratePassage = async (useAi: boolean) => {
+    setGenBusy(true);
+    setErr("");
+    try {
+      const next = await cogworksApi.generateMcatPassage(genSection, genTopic, useAi);
+      setGenPassage(next);
+      setGenAnswers({});
+      setGenChecked({});
+    } catch (e) {
+      setErr((e as Error).message || "Could not generate experimental passage.");
+    } finally {
+      setGenBusy(false);
+    }
+  };
 
   const startSession = async (mode: "full_mix" | "section_drill" | "cars_sprint", sectionFilter = "") => {
     setBusy(true);
@@ -165,6 +202,32 @@ export function McatExamTab({
                 {s.code} (8Q)
               </button>
             ))}
+            <button
+              type="button"
+              data-mcat-pace-toggle="true"
+              onClick={() => setTimedPace((v) => !v)}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                timedPace
+                  ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                  : "border-slate-700 bg-slate-950/80 text-slate-300 hover:border-slate-500"
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" />
+              {timedPace ? "AAMC Pace (95s/Q)" : "Untimed Mode"}
+            </button>
+            <button
+              type="button"
+              data-mcat-passage-toggle="true"
+              onClick={() => setShowPassageGen((v) => !v)}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                showPassageGen
+                  ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
+                  : "border-slate-700 bg-slate-950/80 text-cyan-300 hover:border-cyan-400"
+              }`}
+            >
+              <FlaskConical className="h-3.5 w-3.5" />
+              Experimental Passage Lab
+            </button>
           </div>
         </div>
 
@@ -220,6 +283,160 @@ export function McatExamTab({
         <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-xs text-rose-200">{err}</div>
       )}
 
+      {showPassageGen && (
+        <div className="rounded-2xl border border-cyan-500/35 bg-slate-900/85 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                On-Demand Experimental Passage &amp; Figure Drill
+              </span>
+              <h3 className="text-base font-bold text-white">Generate Multi-Question Section Passage</h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={genSection}
+                onChange={(e) => setGenSection(e.target.value as "cpbs" | "bbls" | "psbb" | "cars")}
+                aria-label="Passage Section"
+                className="min-h-[36px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white"
+              >
+                <option value="cpbs">CPBS · Chem/Physics</option>
+                <option value="bbls">BBLS · Bio/Biochem</option>
+                <option value="psbb">PSBB · Psych/Soc</option>
+                <option value="cars">CARS · Critical Analysis</option>
+              </select>
+              <input
+                type="text"
+                value={genTopic}
+                onChange={(e) => setGenTopic(e.target.value)}
+                placeholder="Optional topic (e.g., allosteric kinase, PCR)"
+                className="min-h-[36px] w-56 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder:text-slate-500"
+              />
+              <button
+                type="button"
+                disabled={genBusy}
+                data-mcat-generate-passage="local"
+                onClick={() => handleGeneratePassage(false)}
+                className="min-h-[36px] rounded-xl bg-cyan-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+              >
+                {genBusy ? "Building..." : "Generate (Local Pool)"}
+              </button>
+              <button
+                type="button"
+                disabled={genBusy}
+                data-mcat-generate-passage="ai"
+                onClick={() => handleGeneratePassage(true)}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                AI Passage
+              </button>
+            </div>
+          </div>
+
+          {genPassage && (
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/90 p-4 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                    {genPassage.section_id.toUpperCase()} Passage
+                  </span>
+                  {genPassage.ai_generated && (
+                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-200">
+                      AI Generated
+                    </span>
+                  )}
+                </div>
+                <h4 className="text-sm font-bold text-white">{genPassage.title}</h4>
+                <p className="text-xs leading-relaxed text-slate-200">{genPassage.passage_text}</p>
+                {genPassage.data_table?.headers?.length > 0 && (
+                  <div className="overflow-x-auto rounded-lg border border-slate-800">
+                    <table className="w-full text-left text-[11px]">
+                      <thead className="bg-slate-900 text-slate-300">
+                        <tr>
+                          {genPassage.data_table.headers.map((h, i) => (
+                            <th key={i} className="px-2.5 py-1.5 font-semibold">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800 text-slate-200">
+                        {genPassage.data_table.rows.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            {row.map((cell, cIdx) => (
+                              <td key={cIdx} className="px-2.5 py-1.5 font-mono">{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3 lg:col-span-7">
+                {genPassage.questions.map((gq, qIdx) => {
+                  const picked = genAnswers[gq.id];
+                  const isChecked = Boolean(genChecked[gq.id]);
+                  const isRight = isChecked && picked === gq.correct_index;
+                  return (
+                    <div key={gq.id} className="rounded-xl border border-slate-800 bg-slate-950/85 p-3.5 space-y-2 text-xs">
+                      <div className="font-semibold text-white">
+                        Q{qIdx + 1}. {gq.stem}
+                      </div>
+                      <div className="space-y-1.5">
+                        {gq.options.map((opt, oIdx) => {
+                          const optRight = isChecked && oIdx === gq.correct_index;
+                          const optWrong = isChecked && picked === oIdx && oIdx !== gq.correct_index;
+                          return (
+                            <button
+                              key={oIdx}
+                              type="button"
+                              disabled={isChecked}
+                              onClick={() => setGenAnswers((prev) => ({ ...prev, [gq.id]: oIdx }))}
+                              className={`flex w-full items-start gap-2 rounded-lg border px-2.5 py-1.5 text-left transition ${
+                                optRight
+                                  ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-100"
+                                  : optWrong
+                                  ? "border-rose-500/60 bg-rose-500/15 text-rose-100"
+                                  : picked === oIdx
+                                  ? "border-cyan-400 bg-cyan-500/15 text-white"
+                                  : "border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-600"
+                              }`}
+                            >
+                              <span className="font-mono font-bold">{String.fromCharCode(65 + oIdx)}.</span>
+                              <span>{opt}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {!isChecked ? (
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            disabled={picked === undefined}
+                            onClick={() => setGenChecked((prev) => ({ ...prev, [gq.id]: true }))}
+                            className="rounded-lg bg-cyan-500 px-3 py-1 font-bold text-slate-950 disabled:opacity-45"
+                          >
+                            Check Answer
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="rounded-lg border border-slate-700 bg-slate-900 p-2.5 space-y-1">
+                          <div className={`font-bold ${isRight ? "text-emerald-300" : "text-rose-300"}`}>
+                            {isRight ? "Correct!" : `Answer: ${String.fromCharCode(65 + gq.correct_index)}`}
+                          </div>
+                          <p className="text-slate-200">{gq.explanation}</p>
+                          <p className="text-amber-200/90"><strong>Trap:</strong> {gq.trap_note}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Active Question Arena */}
       {attempt && activeQ ? (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 space-y-4">
@@ -232,10 +449,27 @@ export function McatExamTab({
                 {activeQ.difficulty}
               </span>
             </div>
-            <div className="text-xs text-slate-400">
-              Question <strong className="text-white">{attempt.questions_answered + (review ? 0 : 1)}</strong> /{" "}
-              {attempt.target_questions} · Session Scale:{" "}
-              <strong className="text-teal-300">{attempt.scaled_total}</strong>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              {timedPace && (
+                <span
+                  data-mcat-q-timer="true"
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${
+                    qSecLeft === 0
+                      ? "border-rose-500/60 bg-rose-500/15 text-rose-200"
+                      : qSecLeft <= 30
+                      ? "border-amber-500/60 bg-amber-500/15 text-amber-200"
+                      : "border-cyan-500/40 bg-slate-950 text-cyan-200"
+                  }`}
+                >
+                  <Clock className="h-3 w-3" />
+                  {qSecLeft === 0 ? "0s (Over AAMC Pace)" : `${qSecLeft}s left`}
+                </span>
+              )}
+              <span>
+                Question <strong className="text-white">{attempt.questions_answered + (review ? 0 : 1)}</strong> /{" "}
+                {attempt.target_questions} · Session Scale:{" "}
+                <strong className="text-teal-300">{attempt.scaled_total}</strong>
+              </span>
             </div>
           </div>
 
