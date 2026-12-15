@@ -773,7 +773,7 @@ export function SuiteHomePage({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
               <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                v{info?.suite.version || "3.0.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
+                v{info?.suite.version || "3.1.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
               </span>
             </div>
           </div>
