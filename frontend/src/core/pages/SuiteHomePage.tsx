@@ -69,6 +69,7 @@ import {
   Zap,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
+import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import {
   CogWorksBrandEmblem,
   ForgeWingEmblem,
@@ -102,18 +103,14 @@ import {
 } from "../navigation";
 import { useVideoStudio } from "../VideoStudioContext";
 import {
-  APPLIED_CRAFT_IDS,
   FORGE_CATEGORY_GROUPS,
-  FORGE_DISPLAY_ORDER,
   getFactoryWing,
   getForgeCategory,
   getLoreDomain,
   getMissionCategory,
   LORE_DOMAIN_GROUPS,
   MISSION_CATEGORY_GROUPS,
-  MISSIONS_DISPLAY_ORDER,
   PRESS_CATEGORY_GROUPS,
-  PRESS_DISPLAY_ORDER,
 } from "../factoryTaxonomy";
 import type { DeepDiveDossier, FactoryInfo, SuiteInfoResponse } from "../types";
 
@@ -321,7 +318,8 @@ export function SuiteHomePage({
         wing: grp.wing,
         items: grp.ids
           .map((id) => factoryMap.get(id))
-          .filter((x): x is FactoryInfo => Boolean(x)),
+          .filter((x): x is FactoryInfo => Boolean(x))
+          .sort((a, b) => a.name.localeCompare(b.name)),
       }))
       .filter((grp) => grp.items.length > 0);
   }, [factories]);
@@ -351,7 +349,13 @@ export function SuiteHomePage({
     });
   }, [factories, wingFilter, loreDomain, forgeCategory, missionCategory]);
 
-  const loreFactories = filteredFactories.filter((f) => getWing(f) === "lore");
+  const loreFactories = useMemo(
+    () =>
+      filteredFactories
+        .filter((f) => getWing(f) === "lore")
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [filteredFactories]
+  );
   const forgeStudios = useMemo(() => {
     const list = filteredFactories.filter((f) => getWing(f) === "forge");
     return [...list].sort((a, b) => {
@@ -359,28 +363,20 @@ export function SuiteHomePage({
       const bPin = pinnedForgeIds.includes(b.id) ? 0 : 1;
       if (aPin !== bPin) return aPin - bPin;
       if (aPin === 0) return pinnedForgeIds.indexOf(a.id) - pinnedForgeIds.indexOf(b.id);
-      const aOrd = FORGE_DISPLAY_ORDER.indexOf(a.id);
-      const bOrd = FORGE_DISPLAY_ORDER.indexOf(b.id);
-      return (aOrd === -1 ? 99 : aOrd) - (bOrd === -1 ? 99 : bOrd);
+      return a.name.localeCompare(b.name);
     });
   }, [filteredFactories, pinnedForgeIds]);
 
   const pressStudios = useMemo(() => {
-    const list = filteredFactories.filter((f) => getWing(f) === "press");
-    return [...list].sort((a, b) => {
-      const aOrd = PRESS_DISPLAY_ORDER.indexOf(a.id);
-      const bOrd = PRESS_DISPLAY_ORDER.indexOf(b.id);
-      return (aOrd === -1 ? 99 : aOrd) - (bOrd === -1 ? 99 : bOrd);
-    });
+    return filteredFactories
+      .filter((f) => getWing(f) === "press")
+      .sort((a, b) => a.name.localeCompare(b.name));
   }, [filteredFactories]);
 
   const missionStudios = useMemo(() => {
-    const list = filteredFactories.filter((f) => getWing(f) === "missions");
-    return [...list].sort((a, b) => {
-      const aOrd = MISSIONS_DISPLAY_ORDER.indexOf(a.id);
-      const bOrd = MISSIONS_DISPLAY_ORDER.indexOf(b.id);
-      return (aOrd === -1 ? 99 : aOrd) - (bOrd === -1 ? 99 : bOrd);
-    });
+    return filteredFactories
+      .filter((f) => getWing(f) === "missions")
+      .sort((a, b) => a.name.localeCompare(b.name));
   }, [filteredFactories]);
 
   const examMissionStudios = useMemo(
@@ -470,48 +466,67 @@ export function SuiteHomePage({
     const isForge = wing === "forge";
     const isPress = wing === "press";
     const isMission = wing === "missions";
-    const isAppliedCraft = APPLIED_CRAFT_IDS.has(factory.id);
     const loreCuriosity = LORE_FACTORY_CURIOSITY[factory.id];
     const factoryExploredCount = loreCuriosity ? getFactoryDiscoveryCount(factory.id, discoveries) : 0;
+    const ch0Hook = CODEX_INTRO_CHAPTERS[factory.id]?.hook?.trim();
+    const primaryCopy = ch0Hook || loreCuriosity?.whyItMatters || factory.description;
+
+    const openStudio = () => {
+      if (active) onLaunchFactory(factory.id, false);
+    };
 
     return (
       <div
         key={factory.id}
+        role={active ? "button" : undefined}
+        tabIndex={active ? 0 : undefined}
+        onClick={openStudio}
+        onKeyDown={(e) => {
+          if (!active) return;
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openStudio();
+          }
+        }}
         data-forge-card={isForge ? factory.id : undefined}
         data-press-card={isPress ? factory.id : undefined}
         data-mission-card={isMission ? factory.id : undefined}
-        className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
+        className={`group flex flex-col justify-between rounded-2xl border p-4 transition ${
           !active
-            ? "border-slate-800/80 bg-slate-900/45 opacity-85"
+            ? "border-slate-800/80 bg-slate-900/45 opacity-80"
             : isMission
-            ? "border-amber-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 shadow-lg"
+            ? "cursor-pointer border-amber-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 shadow-md hover:-translate-y-0.5 hover:border-amber-400/65 hover:shadow-lg"
             : isPress
-            ? "border-rose-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/20 shadow-lg"
+            ? "cursor-pointer border-rose-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/20 shadow-md hover:-translate-y-0.5 hover:border-rose-400/65 hover:shadow-lg"
             : isForge
-            ? "border-purple-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-purple-950/20 shadow-lg"
-            : "border-emerald-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/20 shadow-lg"
+            ? "cursor-pointer border-purple-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-purple-950/20 shadow-md hover:-translate-y-0.5 hover:border-purple-400/65 hover:shadow-lg"
+            : "cursor-pointer border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 shadow-md hover:-translate-y-0.5 hover:border-emerald-400/60 hover:shadow-lg"
         }`}
       >
-        <div>
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
+        <div className="min-w-0">
+          {/* Layer 1: Header */}
+          <div className="mb-2.5 flex items-start justify-between gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
                 style={{
                   borderColor: `${factory.accent_color}55`,
                   backgroundColor: `${factory.accent_color}18`,
                   color: factory.accent_color,
                 }}
               >
-                <FactoryIcon icon={factory.icon} className="h-5 w-5" />
+                <FactoryIcon icon={factory.icon} className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   {factory.domain}
                 </div>
-                <h3 className="text-xl font-bold leading-snug text-white">{factory.name}</h3>
+                <h3 className="text-base font-bold leading-snug text-white group-hover:text-emerald-200 transition-colors">
+                  {factory.name}
+                </h3>
               </div>
             </div>
+
             <div className="flex shrink-0 items-center gap-1.5">
               {isForge && active && (
                 <button
@@ -531,66 +546,37 @@ export function SuiteHomePage({
                   <Star className={`h-3.5 w-3.5 ${pinnedForgeIds.includes(factory.id) ? "fill-amber-400" : ""}`} />
                 </button>
               )}
-              <span
-                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                  !active
-                    ? "border border-slate-700 bg-slate-800 text-slate-400"
-                    : isMission
-                    ? "border border-amber-500/40 bg-amber-500/15 text-amber-300"
-                    : isPress
-                    ? "border border-rose-500/40 bg-rose-500/15 text-rose-300"
-                    : isForge
-                    ? "border border-purple-500/40 bg-purple-500/15 text-purple-300"
-                    : "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                }`}
-              >
-                {!active
-                  ? "Roadmap"
-                  : isMission
-                  ? factory.id === "mcat" || factory.id === "lsat"
-                    ? "Mission · Exam"
-                    : factory.id === "cissp"
-                    ? "Mission · Cert"
-                    : "Mission · Frontier"
-                  : isPress
-                  ? "Press · Studio"
-                  : isForge
-                  ? isAppliedCraft
-                    ? "Forge · Craft"
-                    : "Forge · Studio"
-                  : "Lore · Active"}
-              </span>
+              {!active && (
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-slate-700 bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Roadmap
+                </span>
+              )}
+              {active && factoryExploredCount > 0 && (
+                <span
+                  title={`${factoryExploredCount} concepts / labs explored`}
+                  className="shrink-0 whitespace-nowrap rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200"
+                >
+                  ✨ {factoryExploredCount}
+                </span>
+              )}
             </div>
           </div>
 
-          <p className="text-sm leading-relaxed text-slate-300">{factory.description}</p>
+          {/* Layer 2: Chapter 0 Hook + Quiet Topic Subtitle */}
+          <p className="line-clamp-3 text-[13px] leading-relaxed text-slate-200">{primaryCopy}</p>
+          {factory.subtitle && factory.subtitle !== primaryCopy && (
+            <div className="mt-1.5 truncate text-[11px] text-slate-400" title={factory.subtitle}>
+              {factory.subtitle}
+            </div>
+          )}
 
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {factory.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-300"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <ul className="mt-4 space-y-1.5 text-xs text-slate-400">
-            {factory.highlights.map((h) => (
-              <li key={h} className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: factory.accent_color }} />
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-
+          {/* Slim Live Metrics Strip for Missions & Press */}
           {active && (
             isMission && factory.id === "mcat" && factory.metrics ? (
-              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-center">
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Projected</div>
-                  <div className="text-sm font-bold text-teal-300">
+                  <div className="text-xs font-bold text-teal-300">
                     {Number(factory.metrics.projected_score ?? 0) > 0
                       ? `${factory.metrics.projected_score}/528`
                       : "472–528"}
@@ -598,18 +584,18 @@ export function SuiteHomePage({
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Sessions</div>
-                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.exam_sessions ?? 0}</div>
+                  <div className="text-xs font-bold text-cyan-300">{factory.metrics.exam_sessions ?? 0}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Answered</div>
-                  <div className="text-sm font-bold text-amber-300">{factory.metrics.questions_answered ?? 0}</div>
+                  <div className="text-xs font-bold text-amber-300">{factory.metrics.questions_answered ?? 0}</div>
                 </div>
               </div>
             ) : isMission && factory.id === "cissp" && factory.metrics ? (
-              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-center">
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Readiness</div>
-                  <div className="text-sm font-bold text-amber-300">
+                  <div className="text-xs font-bold text-amber-300">
                     {Number(factory.metrics.readiness_score ?? 0) > 0
                       ? `${factory.metrics.readiness_score}/1000`
                       : "Ready"}
@@ -617,18 +603,18 @@ export function SuiteHomePage({
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">CAT Exams</div>
-                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.cat_sessions ?? 0}</div>
+                  <div className="text-xs font-bold text-cyan-300">{factory.metrics.cat_sessions ?? 0}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Answered</div>
-                  <div className="text-sm font-bold text-purple-300">{factory.metrics.questions_answered ?? 0}</div>
+                  <div className="text-xs font-bold text-purple-300">{factory.metrics.questions_answered ?? 0}</div>
                 </div>
               </div>
             ) : isMission && factory.id === "lsat" && factory.metrics ? (
-              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-center">
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Scaled</div>
-                  <div className="text-sm font-bold text-indigo-300">
+                  <div className="text-xs font-bold text-indigo-300">
                     {Number(factory.metrics.scaled_score ?? 0) > 0
                       ? `${factory.metrics.scaled_score}/180`
                       : "120–180"}
@@ -636,31 +622,52 @@ export function SuiteHomePage({
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Sessions</div>
-                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.attempts ?? 0}</div>
+                  <div className="text-xs font-bold text-cyan-300">{factory.metrics.attempts ?? 0}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Questions</div>
-                  <div className="text-sm font-bold text-amber-300">{factory.metrics.questions ?? 18}</div>
+                  <div className="text-xs font-bold text-amber-300">{factory.metrics.questions ?? 18}</div>
+                </div>
+              </div>
+            ) : isMission && factory.id === "chemqual" && factory.metrics ? (
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-center">
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Standing</div>
+                  <div className="truncate text-xs font-bold text-orange-300">
+                    {String(factory.metrics.latest_band || "Ready")}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Score</div>
+                  <div className="text-xs font-bold text-cyan-300">
+                    {Number(factory.metrics.latest_score_pct ?? 0) > 0
+                      ? `${Number(factory.metrics.latest_score_pct).toFixed(0)}%`
+                      : "4 Divs"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Qual Cards</div>
+                  <div className="text-xs font-bold text-amber-300">{factory.metrics.total_cards ?? 24}</div>
                 </div>
               </div>
             ) : (isPress || isForge) && factory.id === "inkwell" && factory.metrics ? (
-              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-center">
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Graded</div>
-                  <div className="text-sm font-bold text-white">{factory.metrics.submissions ?? 0}</div>
+                  <div className="text-xs font-bold text-white">{factory.metrics.submissions ?? 0}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Assignments</div>
-                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.assignments ?? 0}</div>
+                  <div className="text-xs font-bold text-cyan-300">{factory.metrics.assignments ?? 0}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">
-                    {Number(factory.metrics.ai_flagged ?? 0) > 0 ? "Rubrics · AI Flags" : "Rubrics"}
+                    {Number(factory.metrics.ai_flagged ?? 0) > 0 ? "Rubrics · AI" : "Rubrics"}
                   </div>
-                  <div className="text-sm font-bold text-purple-300">
+                  <div className="text-xs font-bold text-purple-300">
                     {factory.metrics.rubrics ?? 0}
                     {Number(factory.metrics.ai_flagged ?? 0) > 0 && (
-                      <span className="ml-1.5 text-xs font-semibold text-amber-300">
+                      <span className="ml-1 text-[11px] font-semibold text-amber-300">
                         ({factory.metrics.ai_flagged}⚠)
                       </span>
                     )}
@@ -668,102 +675,81 @@ export function SuiteHomePage({
                 </div>
               </div>
             ) : (isPress || isForge) && factory.id === "scoop" && factory.metrics ? (
-              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2 text-center">
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Issues</div>
-                  <div className="text-sm font-bold text-amber-300">{factory.metrics.issues ?? 0}</div>
+                  <div className="text-xs font-bold text-amber-300">{factory.metrics.issues ?? 0}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Stories</div>
-                  <div className="text-sm font-bold text-white">{factory.metrics.stories ?? 0}</div>
+                  <div className="text-xs font-bold text-white">{factory.metrics.stories ?? 0}</div>
                 </div>
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Inkwell Pool</div>
-                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.inkwell_pool ?? 0}</div>
-                </div>
-              </div>
-            ) : loreCuriosity ? (
-              <div className="mt-4 rounded-xl border border-slate-800/90 bg-slate-950/75 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                    <Sparkles className="h-3 w-3" />
-                    Why It&apos;s Awesome
-                  </span>
-                  {factoryExploredCount > 0 && (
-                    <span className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-                      ✨ {factoryExploredCount} explored
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-200">{loreCuriosity.whyItMatters}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Powers:</span>
-                  {loreCuriosity.powers.map((p) => (
-                    <span key={p} className="rounded-md border border-slate-800 bg-slate-900 px-2 py-0.5 text-[10px] text-slate-300">
-                      {p}
-                    </span>
-                  ))}
+                  <div className="text-xs font-bold text-cyan-300">{factory.metrics.inkwell_pool ?? 0}</div>
                 </div>
               </div>
             ) : null
           )}
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-4">
+        {/* Layer 3: Slim Action Footer */}
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-800/70 pt-3">
           {active ? (
             <>
-              <button
-                onClick={() => onLaunchFactory(factory.id, false)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold ${
-                  isMission
-                    ? "bg-amber-400 text-slate-950 hover:bg-amber-300"
-                    : isPress
-                    ? "bg-rose-500 text-white hover:bg-rose-400"
-                    : isForge
-                    ? "bg-purple-500 text-white hover:bg-purple-400"
-                    : "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
-                }`}
-              >
-                {isMission ? "Open Mission" : isPress || isForge ? "Open Studio" : "Explore Lore"}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-              {loreCuriosity && (
+              {loreCuriosity ? (
                 <button
-                  onClick={() =>
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
                     onLaunchFactory(
                       factory.id,
                       false,
                       loreCuriosity.featuredToy.tab,
                       loreCuriosity.featuredToy.demoId
-                    )
-                  }
+                    );
+                  }}
                   title={loreCuriosity.featuredToy.teaser}
-                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition hover:brightness-110"
+                  className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition hover:brightness-110"
                   style={{
                     borderColor: `${factory.accent_color}55`,
-                    backgroundColor: `${factory.accent_color}18`,
+                    backgroundColor: `${factory.accent_color}15`,
                     color: factory.accent_color,
                   }}
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {loreCuriosity.featuredToy.label}
+                  <Sparkles className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{loreCuriosity.featuredToy.label}</span>
                 </button>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition group-hover:text-white">
+                  <span>{isMission ? "Open Mission" : "Open Studio"}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
               )}
 
-              <div className="relative ml-auto" data-hub-menu>
+              <div className="relative ml-auto shrink-0" data-hub-menu>
                 <button
-                  onClick={() => setOpenCardMenuId((cur) => (cur === factory.id ? null : factory.id))}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenCardMenuId((cur) => (cur === factory.id ? null : factory.id));
+                  }}
                   title="Guided Tour, Playbook & Portable HTML"
                   aria-label={`More actions for ${factory.name}`}
-                  className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:border-slate-500 hover:text-white"
+                  className="inline-flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 p-1.5 text-slate-300 hover:border-slate-600 hover:text-white"
                 >
                   <MoreHorizontal className="h-4 w-4" />
                 </button>
 
                 {openCardMenuId === factory.id && (
-                  <div className="absolute right-0 bottom-11 w-52 rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 shadow-2xl z-40 space-y-0.5 text-xs">
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute right-0 bottom-10 z-40 w-52 space-y-0.5 rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 text-xs shadow-2xl"
+                  >
                     <button
-                      onClick={() => {
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setOpenCardMenuId(null);
                         onLaunchFactory(factory.id, true);
                       }}
@@ -777,7 +763,10 @@ export function SuiteHomePage({
                         href={`/api/suite/factories/${factory.id}/playbook`}
                         target="_blank"
                         rel="noreferrer"
-                        onClick={() => setOpenCardMenuId(null)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenCardMenuId(null);
+                        }}
                         className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-slate-200 hover:bg-slate-800"
                       >
                         <FileText className="h-3.5 w-3.5 text-cyan-400" />
@@ -787,7 +776,10 @@ export function SuiteHomePage({
                     {!IS_STANDALONE && factory.has_portable && (
                       <a
                         href={`/api/suite/portable?app_id=${factory.id}`}
-                        onClick={() => setOpenCardMenuId(null)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpenCardMenuId(null);
+                        }}
                         className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-indigo-200 hover:bg-slate-800"
                       >
                         <Download className="h-3.5 w-3.5 text-indigo-400" />
@@ -800,7 +792,7 @@ export function SuiteHomePage({
             </>
           ) : (
             <span className="text-xs italic text-slate-500">
-              Next Lore factory: ready to plug into CogWorks core SRS, Labs &amp; Socratic Tutor engine.
+              Next Lore factory: ready to plug into CogWorks core SRS &amp; Tutor engine.
             </span>
           )}
         </div>
@@ -1291,7 +1283,7 @@ export function SuiteHomePage({
                   ))}
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {forgeStudios.map(renderCard)}
               </div>
             </section>
@@ -1312,7 +1304,7 @@ export function SuiteHomePage({
                   Inkwell essays &amp; Scoop editions
                 </span>
               </div>
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {pressStudios.map(renderCard)}
               </div>
             </section>
@@ -1470,7 +1462,7 @@ export function SuiteHomePage({
                 dossiers.length === 0 &&
                 deepDiveFactory &&
                 missionStudios.some((f) => f.id === "deepdive") && (
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {renderCard(deepDiveFactory)}
                   </div>
                 )}
@@ -1488,7 +1480,7 @@ export function SuiteHomePage({
                       </span>
                     </div>
                   )}
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {examMissionStudios.map(renderCard)}
                   </div>
                 </div>
@@ -1531,7 +1523,7 @@ export function SuiteHomePage({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {loreFactories.map(renderCard)}
               </div>
             </section>
