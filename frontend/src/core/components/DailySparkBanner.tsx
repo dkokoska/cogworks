@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, CheckCircle2, Flame, Quote, Shuffle, Sparkles, X, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Quote, Shuffle, Sparkles, X, XCircle } from "lucide-react";
 
 interface SparkQuote {
   text: string;
@@ -612,16 +612,11 @@ export function DailySparkModal({
             </span>
             <div>
               <h2 className="text-sm font-bold text-white">Daily Spark &amp; Quick Cog</h2>
-              <p className="text-[11px] text-slate-400">10-second warmup across all 30 CogWorks factories</p>
+              <p className="text-[11px] text-slate-400">10-second warmup across CogWorks studios</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-amber-300">
-              <Flame className="h-3.5 w-3.5" />
-              {streak.current}
-              {streak.best > 0 && <span className="text-[10px] text-slate-400">(best {streak.best})</span>}
-            </span>
             <button
               onClick={onClose}
               aria-label="Close Daily Spark"

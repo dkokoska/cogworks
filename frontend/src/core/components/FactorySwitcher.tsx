@@ -63,7 +63,7 @@ export function FactorySwitcher({
   const { learningMode, toggleLearningMode, conceptHints, toggleConceptHints, simSpeed, setSimSpeed, showMePace, setShowMePace } = useLearningMode();
   const { themeId, theme, setThemeId } = useTheme();
   const { openServerControl } = useServerControl();
-  const { backInfo, factories, launchFactory, openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, sparkStreak } = useNavigation();
+  const { backInfo, factories, launchFactory, openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges } = useNavigation();
   const { openVideoStudio, countsByFactory } = useVideoStudio();
   const factoryVideoCount = countsByFactory[factory.id] || 0;
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
@@ -404,17 +404,10 @@ export function FactorySwitcher({
                     setOpenMenu(null);
                     openDailySpark();
                   }}
-                  className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-amber-200 hover:bg-slate-800"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-amber-200 hover:bg-slate-800"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                    <span>Daily Spark · Quick Cog</span>
-                  </span>
-                  {sparkStreak.current > 0 && (
-                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
-                      🔥 {sparkStreak.current}
-                    </span>
-                  )}
+                  <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+                  <span>Daily Spark · Quick Cog</span>
                 </button>
 
                 <button

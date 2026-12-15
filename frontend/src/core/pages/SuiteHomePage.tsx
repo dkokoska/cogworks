@@ -112,6 +112,7 @@ import {
   LORE_DOMAIN_GROUPS,
   MISSION_CATEGORY_GROUPS,
   MISSIONS_DISPLAY_ORDER,
+  PRESS_CATEGORY_GROUPS,
   PRESS_DISPLAY_ORDER,
 } from "../factoryTaxonomy";
 import type { DeepDiveDossier, FactoryInfo, SuiteInfoResponse } from "../types";
@@ -204,10 +205,9 @@ export function SuiteHomePage({
 }) {
   const { openServerControl } = useServerControl();
   const { themeId, theme, setThemeId } = useTheme();
-  const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, sparkStreak, recentVisits } = useNavigation();
+  const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, recentVisits } = useNavigation();
   const { openVideoStudio, totalCount } = useVideoStudio();
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
-  const [query, setQuery] = useState("");
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
   const [loreDomain, setLoreDomain] = useState<LoreDomainFilter>(() => readHubFilter().domain);
   const [forgeCategory, setForgeCategory] = useState<ForgeCategoryFilter>("all");
@@ -221,6 +221,7 @@ export function SuiteHomePage({
   const [statusMsg, setStatusMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [prefsMenuOpen, setPrefsMenuOpen] = useState(false);
+  const [studioMenuOpen, setStudioMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -231,6 +232,7 @@ export function SuiteHomePage({
       const target = e.target as HTMLElement | null;
       if (target && !target.closest("[data-hub-menu]")) {
         setPrefsMenuOpen(false);
+        setStudioMenuOpen(false);
         setConfirmReset(false);
         setOpenCardMenuId(null);
       }
@@ -238,6 +240,7 @@ export function SuiteHomePage({
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPrefsMenuOpen(false);
+        setStudioMenuOpen(false);
         setConfirmReset(false);
         setOpenCardMenuId(null);
       }
@@ -305,6 +308,24 @@ export function SuiteHomePage({
 
   const factories: FactoryInfo[] = info?.factories || [];
 
+  const studioDropdownGroups = useMemo(() => {
+    const factoryMap = new Map(factories.map((f) => [f.id, f]));
+    return [
+      ...FORGE_CATEGORY_GROUPS,
+      ...PRESS_CATEGORY_GROUPS,
+      ...MISSION_CATEGORY_GROUPS,
+      ...LORE_DOMAIN_GROUPS,
+    ]
+      .map((grp) => ({
+        title: grp.switcherTitle,
+        wing: grp.wing,
+        items: grp.ids
+          .map((id) => factoryMap.get(id))
+          .filter((x): x is FactoryInfo => Boolean(x)),
+      }))
+      .filter((grp) => grp.items.length > 0);
+  }, [factories]);
+
   const getWing = (f: FactoryInfo) => getFactoryWing(f.id, f.wing);
 
   const togglePinForge = (id: string) => {
@@ -320,22 +341,15 @@ export function SuiteHomePage({
   };
 
   const filteredFactories = useMemo(() => {
-    const q = query.trim().toLowerCase();
     return factories.filter((f) => {
       const wing = getWing(f);
       if (wingFilter !== "all" && wing !== wingFilter) return false;
       if (wing === "forge" && forgeCategory !== "all" && getForgeCategory(f.id) !== forgeCategory) return false;
-      if (wing === "missions" && wingFilter === "missions" && !q && getMissionCategory(f.id) !== missionCategory) return false;
+      if (wing === "missions" && wingFilter === "missions" && getMissionCategory(f.id) !== missionCategory) return false;
       if (wing === "lore" && loreDomain !== "all" && getLoreDomain(f.id) !== loreDomain) return false;
-      if (!q) return true;
-      return (
-        f.name.toLowerCase().includes(q) ||
-        f.domain.toLowerCase().includes(q) ||
-        f.description.toLowerCase().includes(q) ||
-        f.tags.some((t) => t.toLowerCase().includes(q))
-      );
+      return true;
     });
-  }, [factories, query, wingFilter, loreDomain, forgeCategory, missionCategory]);
+  }, [factories, wingFilter, loreDomain, forgeCategory, missionCategory]);
 
   const loreFactories = filteredFactories.filter((f) => getWing(f) === "lore");
   const forgeStudios = useMemo(() => {
@@ -379,24 +393,7 @@ export function SuiteHomePage({
     [factories]
   );
 
-  const filteredDossiers = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return dossiers;
-    const matched = dossiers.filter(
-      (d) =>
-        d.title.toLowerCase().includes(q) ||
-        (d.subtitle || "").toLowerCase().includes(q) ||
-        (d.tagline || "").toLowerCase().includes(q)
-    );
-    if (matched.length > 0) return matched;
-    const deepDiveMatchesQuery = deepDiveFactory
-      ? deepDiveFactory.name.toLowerCase().includes(q) ||
-        deepDiveFactory.domain.toLowerCase().includes(q) ||
-        deepDiveFactory.description.toLowerCase().includes(q) ||
-        deepDiveFactory.tags.some((t) => t.toLowerCase().includes(q))
-      : false;
-    return deepDiveMatchesQuery ? dossiers : [];
-  }, [dossiers, query, deepDiveFactory]);
+  const filteredDossiers = dossiers;
 
   const flagshipDossierCount = useMemo(() => dossiers.filter((d) => d.is_builtin).length, [dossiers]);
   const customDossierCount = useMemo(() => dossiers.filter((d) => !d.is_builtin).length, [dossiers]);
@@ -874,12 +871,6 @@ export function SuiteHomePage({
             >
               <Sparkles className="h-4 w-4 text-amber-400" />
               <span>Daily Spark</span>
-              {sparkStreak.current > 0 && (
-                <span className="inline-flex items-center gap-0.5 rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-amber-300">
-                  <Flame className="h-3 w-3" />
-                  {sparkStreak.current}
-                </span>
-              )}
             </button>
 
             <button
@@ -900,6 +891,7 @@ export function SuiteHomePage({
                 data-hub-preferences="true"
                 onClick={() => {
                   setPrefsMenuOpen((v) => !v);
+                  setStudioMenuOpen(false);
                   setConfirmReset(false);
                 }}
                 title={`Preferences · Theme: ${theme.name}`}
@@ -1042,17 +1034,68 @@ export function SuiteHomePage({
           </div>
         </div>
 
-        {/* Search + Wing Filter Bar */}
+        {/* Studio Dropdown + Wing Filter Bar */}
         <div className="mb-3.5 flex flex-wrap lg:flex-nowrap items-center gap-2">
-          <div className="relative w-44 sm:w-52 shrink-0">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter studios..."
-              className="h-9 w-full rounded-xl border border-slate-800 bg-slate-900 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
-            />
+          <div className="relative shrink-0" data-hub-menu>
+            <button
+              type="button"
+              data-hub-studio-dropdown="true"
+              onClick={() => {
+                setStudioMenuOpen((v) => !v);
+                setPrefsMenuOpen(false);
+              }}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                studioMenuOpen
+                  ? "border-indigo-400 bg-slate-800 text-white"
+                  : "border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-500/50 hover:text-white"
+              }`}
+              title="Jump directly to any CogWorks studio"
+            >
+              <Boxes className="h-3.5 w-3.5 text-indigo-300" />
+              <span>Jump to Studio</span>
+              <ChevronDown className="h-3.5 w-3.5 opacity-75" />
+            </button>
+
+            {studioMenuOpen && (
+              <div className="absolute left-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[70vh] overflow-y-auto space-y-3">
+                {studioDropdownGroups.map((grp) => (
+                  <div key={grp.title} className="space-y-1">
+                    <div
+                      className={`px-2 text-[10px] font-bold uppercase tracking-wider ${
+                        grp.wing === "forge"
+                          ? "text-purple-300"
+                          : grp.wing === "press"
+                          ? "text-rose-300"
+                          : grp.wing === "missions"
+                          ? "text-amber-300"
+                          : "text-emerald-300"
+                      }`}
+                    >
+                      {grp.title}
+                    </div>
+                    <div className="grid grid-cols-1 gap-1">
+                      {grp.items.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setStudioMenuOpen(false);
+                            onLaunchFactory(item.id);
+                          }}
+                          className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs text-slate-200 transition hover:bg-slate-800/80 hover:text-white"
+                        >
+                          <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: item.accent_color }}
+                          />
+                          <span className="truncate font-semibold">{item.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div
@@ -1312,8 +1355,8 @@ export function SuiteHomePage({
               </div>
 
               {/* Band 1 (Top): Frontier Deep Dives */}
-              {(wingFilter === "all" || Boolean(query.trim()) || missionCategory === "deep-dives") &&
-                (visibleDossiers.length > 0 || (dossiers.length > 0 && !query.trim())) && (
+              {(wingFilter === "all" || missionCategory === "deep-dives") &&
+                (visibleDossiers.length > 0 || dossiers.length > 0) && (
                   <div className="rounded-2xl border border-cyan-500/25 bg-slate-900/60 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -1423,7 +1466,7 @@ export function SuiteHomePage({
                 )}
 
               {/* Offline/Standalone Fallback if dossier list wasn't fetched */}
-              {(wingFilter === "all" || Boolean(query.trim()) || missionCategory === "deep-dives") &&
+              {(wingFilter === "all" || missionCategory === "deep-dives") &&
                 dossiers.length === 0 &&
                 deepDiveFactory &&
                 missionStudios.some((f) => f.id === "deepdive") && (
@@ -1433,9 +1476,9 @@ export function SuiteHomePage({
                 )}
 
               {/* Band 2: Exams & Certs (MCAT, CISSP, LSAT) */}
-              {(wingFilter === "all" || Boolean(query.trim()) || missionCategory === "exams") && examMissionStudios.length > 0 && (
+              {(wingFilter === "all" || missionCategory === "exams") && examMissionStudios.length > 0 && (
                 <div className="space-y-3">
-                  {(wingFilter === "all" || Boolean(query.trim())) && (
+                  {wingFilter === "all" && (
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
                         Exams &amp; Certs ({examMissionStudios.length})
@@ -1496,7 +1539,7 @@ export function SuiteHomePage({
 
           {filteredFactories.length === 0 && filteredDossiers.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-800 py-14 text-center text-sm text-slate-500">
-              No Forge, Press, Lore, or Mission studios match &ldquo;{query}&rdquo;.
+              No studios found in this view.
             </div>
           )}
         </div>
