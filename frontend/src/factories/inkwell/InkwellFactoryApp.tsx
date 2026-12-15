@@ -113,7 +113,7 @@ export function InkwellFactoryApp({
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                 activeTab === t.id ? "border-purple-500/50 bg-purple-500/15 text-purple-200" : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
               }`}
             >
@@ -181,7 +181,7 @@ export function InkwellFactoryApp({
 
             {activeTab === "coach" && (
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="space-y-4 lg:col-span-7">
+                <div className="min-w-0 space-y-4 lg:col-span-7">
                   <div className="flex flex-wrap gap-2">
                     {[
                       { id: "moves", label: "Rhetorical Moves" },
@@ -189,7 +189,7 @@ export function InkwellFactoryApp({
                       { id: "fallacies", label: "Logical Fallacies" },
                       { id: "glossary", label: `Glossary (${curriculum.glossary.length})` },
                     ].map((s) => (
-                      <button key={s.id} onClick={() => setAtlasSection(s.id as any)} className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${atlasSection === s.id ? "border-purple-500/50 bg-purple-500/15 text-purple-200" : "border-slate-800 bg-slate-900 text-slate-300"}`}>{s.label}</button>
+                      <button key={s.id} onClick={() => setAtlasSection(s.id as any)} className={`min-h-[36px] rounded-xl border px-3 py-1.5 text-xs font-semibold ${atlasSection === s.id ? "border-purple-500/50 bg-purple-500/15 text-purple-200" : "border-slate-800 bg-slate-900 text-slate-300"}`}>{s.label}</button>
                     ))}
                   </div>
 
@@ -249,7 +249,7 @@ export function InkwellFactoryApp({
                   )}
                 </div>
 
-                <div className="lg:col-span-5">
+                <div className="min-w-0 lg:col-span-5">
                   <SocraticTutorPanel factoryId="inkwell" contextKey="inkwell-coach" topic={tutorTopic} contextText="Thesis Tension, Toulmin Warrants, Sentence Burstiness & Revision" pendingPrompt={pendingPrompt} onConsumedPrompt={() => setPendingPrompt("")} />
                 </div>
               </div>

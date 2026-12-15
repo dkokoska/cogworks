@@ -3,6 +3,8 @@ import {
   BarChart3,
   BookOpenCheck,
   Check,
+  ChevronDown,
+  ChevronUp,
   ClipboardCopy,
   Download,
   Printer,
@@ -51,6 +53,7 @@ export function HistoryInsightsTab({
   const [insights, setInsights] = useState<InkwellInsightsResponse | null>(null);
   const [lessonPlan, setLessonPlan] = useState<InkwellLessonPlanResponse | null>(null);
   const [planning, setPlanning] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
 
   const loadInsights = useCallback(async () => {
     try {
@@ -135,10 +138,10 @@ export function HistoryInsightsTab({
     <div className="space-y-6">
       {/* Scoped Class / Assignment / Student Insights Banner */}
       {insights && (
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-300 mr-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-300 mr-1">
                 <BarChart3 className="h-4 w-4" />
                 <span>Insights: {insights.scope_label}</span>
               </div>
@@ -147,7 +150,7 @@ export function HistoryInsightsTab({
                   <button
                     key={sc}
                     onClick={() => setScope(sc)}
-                    className={`rounded-lg px-2.5 py-1 capitalize font-medium transition ${
+                    className={`min-h-[34px] rounded-lg px-3 py-1 capitalize font-medium transition ${
                       scope === sc ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
                     }`}
                   >
@@ -159,7 +162,7 @@ export function HistoryInsightsTab({
                 <select
                   value={scopePeriod}
                   onChange={(e) => setScopePeriod(e.target.value)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
+                  className="min-h-[36px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
                 >
                   <option value="">All Periods</option>
                   {insights.available_periods!.map((p) => (
@@ -173,7 +176,7 @@ export function HistoryInsightsTab({
                 <select
                   value={scopeAssignmentId}
                   onChange={(e) => setScopeAssignmentId(e.target.value)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
+                  className="min-h-[36px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
                 >
                   <option value="">All Assignments</option>
                   {assignments.map((a) => (
@@ -187,7 +190,7 @@ export function HistoryInsightsTab({
                 <select
                   value={scopeStudent}
                   onChange={(e) => setScopeStudent(e.target.value)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
+                  className="min-h-[36px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
                 >
                   <option value="">Select Student...</option>
                   {(insights.available_students || []).map((st) => (
@@ -199,19 +202,19 @@ export function HistoryInsightsTab({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {visible.length > 0 && (
                 <>
                   <button
                     onClick={() => openPrintableStudentReports(visible, insights.scope_label)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Print Scope ({visible.length})
                   </button>
                   <button
                     onClick={() => downloadCanvasGradebookCsv(visible, insights.scope_label)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Canvas CSV
@@ -221,10 +224,19 @@ export function HistoryInsightsTab({
               <button
                 onClick={handleGenerateLesson}
                 disabled={planning}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-purple-400 disabled:opacity-50"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-purple-400 disabled:opacity-50"
               >
                 <BookOpenCheck className="h-3.5 w-3.5" />
-                {planning ? "Drafting Plan..." : "Generate Remediation Lesson Plan"}
+                {planning ? "Drafting Plan..." : "Remediation Plan"}
+              </button>
+              <button
+                type="button"
+                data-inkwell-toggle-analytics="true"
+                onClick={() => setShowAnalytics((v) => !v)}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:border-cyan-400/60"
+              >
+                <span>{showAnalytics ? "Hide Charts" : "Charts & Patterns"}</span>
+                {showAnalytics ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
               </button>
             </div>
           </div>
@@ -268,8 +280,10 @@ export function HistoryInsightsTab({
             </div>
           </div>
 
-          {/* 10-Bucket Score Distribution */}
-          {insights.distribution && insights.distribution.length > 0 && (
+          {showAnalytics && (
+            <>
+              {/* 10-Bucket Score Distribution */}
+              {insights.distribution && insights.distribution.length > 0 && (
             <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-slate-300">Score Distribution (10-Bucket Deciles)</span>
@@ -380,6 +394,8 @@ export function HistoryInsightsTab({
               </div>
             )}
           </div>
+            </>
+          )}
 
           {/* Structured Lesson Plan */}
           {lessonPlan && (
@@ -456,26 +472,26 @@ export function HistoryInsightsTab({
 
       {/* Submission Archive + Detail Inspector */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3 lg:col-span-5">
-          <div className="flex gap-2 items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+        <div className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3 lg:col-span-5">
+          <div className="flex flex-wrap gap-2 items-center">
+            <div className="relative min-w-[180px] flex-1">
+              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter title, student, rubric..."
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white"
+                className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white"
               />
             </div>
-            <label className="flex items-center gap-1.5 text-[11px] text-amber-300 whitespace-nowrap cursor-pointer">
+            <label className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs text-amber-300 whitespace-nowrap cursor-pointer">
               <input
                 type="checkbox"
                 checked={aiFlagFilter}
                 onChange={(e) => setAiFlagFilter(e.target.checked)}
-                className="accent-amber-500"
+                className="h-4 w-4 accent-amber-500"
               />
-              AI Flagged
+              <span>AI Flagged</span>
             </label>
           </div>
           <div className="max-h-[580px] space-y-2 overflow-y-auto pr-1">
@@ -515,7 +531,7 @@ export function HistoryInsightsTab({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-7">
+        <div className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-7">
           {!selected ? (
             <div className="py-16 text-center text-xs text-slate-500">
               Select a submission on the left to inspect rubric breakdown, AI Usage Odds, Dual-Judge calibration, export feedback, or revise the draft.
@@ -532,28 +548,28 @@ export function HistoryInsightsTab({
                     {selected.letter_grade})
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={async () => {
                       await navigator.clipboard.writeText(formatStudentFeedbackText(selected));
                       setCopiedId(selected.id);
                       setTimeout(() => setCopiedId(null), 1800);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1.5 font-semibold text-cyan-200"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 font-semibold text-cyan-200"
                   >
                     {copiedId === selected.id ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
                     {copiedId === selected.id ? "Copied!" : "SpeedGrader"}
                   </button>
                   <button
                     onClick={() => openPrintableStudentReports([selected])}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-200 hover:bg-slate-800"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Print
                   </button>
                   <button
                     onClick={() => onReviseDraft(selected)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-purple-500 px-3 py-1.5 font-semibold text-white hover:bg-purple-400"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 font-semibold text-white hover:bg-purple-400"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Revise Draft
@@ -565,7 +581,8 @@ export function HistoryInsightsTab({
                       setSelected(null);
                       onRefresh();
                     }}
-                    className="rounded-lg border border-rose-500/35 bg-rose-500/10 p-1.5 text-rose-300"
+                    aria-label="Delete submission"
+                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/10 p-1.5 text-rose-300"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -623,7 +640,7 @@ export function HistoryInsightsTab({
                     setSelected(up);
                     onRefresh();
                   }}
-                  className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-200"
+                  className="min-h-[38px] rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 font-semibold text-emerald-200"
                 >
                   Save Notes &amp; Mark Reviewed
                 </button>

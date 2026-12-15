@@ -151,7 +151,7 @@ export function RubricsAssignmentsTab({
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Rubrics Manager */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
+        <div className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-bold text-white">Analytic Rubrics ({rubrics.length})</h3>
             {!IS_STANDALONE && (
@@ -159,7 +159,7 @@ export function RubricsAssignmentsTab({
                 <button
                   onClick={() => rubricFileRef.current?.click()}
                   disabled={extractingRubric}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
                 >
                   <FileUp className="h-3.5 w-3.5" />
                   {extractingRubric ? "Extracting..." : "Import Rubric File"}
@@ -193,10 +193,10 @@ export function RubricsAssignmentsTab({
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => handleLoadRubricForEdit(r, r.is_builtin)}
-                      className="text-slate-400 hover:text-cyan-300"
+                      className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:border-cyan-500/40 hover:text-cyan-300"
                       title={r.is_builtin ? "Clone & Customize" : "Edit Rubric"}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -207,7 +207,7 @@ export function RubricsAssignmentsTab({
                           await cogworksApi.deleteInkwellRubric(r.id);
                           onRefresh();
                         }}
-                        className="text-slate-500 hover:text-rose-400"
+                        className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:border-rose-500/40 hover:text-rose-400"
                         title="Delete Rubric"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -247,12 +247,12 @@ export function RubricsAssignmentsTab({
                 value={rubricName}
                 onChange={(e) => setRubricName(e.target.value)}
                 placeholder="Rubric Name (e.g. Synthesis Essay)"
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
               />
               <select
                 value={rubricGrade}
                 onChange={(e) => setRubricGrade(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
               >
                 <option value="Elementary (K-5)">Elementary (K-5)</option>
                 <option value="Middle School (6-8)">Middle School (6-8)</option>
@@ -266,7 +266,7 @@ export function RubricsAssignmentsTab({
               value={rubricDesc}
               onChange={(e) => setRubricDesc(e.target.value)}
               placeholder="Short rubric description (optional)"
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+              className="min-h-[36px] w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
             />
             <div className="space-y-1.5">
               {criteriaDrafts.map((c, idx) => (
@@ -280,7 +280,7 @@ export function RubricsAssignmentsTab({
                       )
                     }
                     placeholder="Trait Name"
-                    className="col-span-4 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                    className="col-span-4 min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-white"
                   />
                   <input
                     type="number"
@@ -293,7 +293,7 @@ export function RubricsAssignmentsTab({
                         )
                       )
                     }
-                    className="col-span-2 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-right font-mono text-white"
+                    className="col-span-2 min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-right font-mono text-white"
                   />
                   <input
                     type="text"
@@ -304,13 +304,13 @@ export function RubricsAssignmentsTab({
                       )
                     }
                     placeholder="Trait expectations..."
-                    className="col-span-5 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                    className="col-span-5 min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-white"
                   />
                   <button
                     onClick={() => setCriteriaDrafts((prev) => prev.filter((_, i) => i !== idx))}
-                    className="col-span-1 text-slate-500 hover:text-rose-400 text-center"
+                    className="col-span-1 inline-flex min-h-[36px] items-center justify-center rounded-lg text-slate-500 hover:text-rose-400"
                   >
-                    <Trash2 className="h-3.5 w-3.5 inline" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
@@ -320,13 +320,13 @@ export function RubricsAssignmentsTab({
                 onClick={() =>
                   setCriteriaDrafts((p) => [...p, { name: "New Criterion", max_points: 10, weight: 10, description: "" }])
                 }
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-300 hover:text-white"
+                className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-300 hover:text-white"
               >
                 + Add Trait
               </button>
               <button
                 onClick={handleSaveRubric}
-                className="inline-flex items-center gap-1 rounded-lg bg-purple-500 px-3 py-1.5 font-semibold text-white hover:bg-purple-400"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-purple-500 px-3.5 py-1.5 font-semibold text-white hover:bg-purple-400"
               >
                 <Plus className="h-3.5 w-3.5" />
                 {editingRubricId ? "Update Rubric" : "Save Rubric"}
@@ -336,15 +336,15 @@ export function RubricsAssignmentsTab({
         </div>
 
         {/* Assignments Manager */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
+        <div className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-bold text-white">Writing Assignments ({visibleAssignments.length})</h3>
-            <label className="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
+            <label className="inline-flex min-h-[36px] items-center gap-2 text-xs text-slate-400 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showArchived}
                 onChange={(e) => setShowArchived(e.target.checked)}
-                className="accent-indigo-500"
+                className="h-4 w-4 accent-indigo-500"
               />
               Show Archived
             </label>
@@ -377,10 +377,10 @@ export function RubricsAssignmentsTab({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => onUseAssignment(a)}
-                        className="rounded bg-purple-500/20 px-2 py-0.5 text-[11px] font-semibold text-purple-200 hover:bg-purple-500/30"
+                        className="min-h-[36px] rounded-lg bg-purple-500/20 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:bg-purple-500/30"
                       >
                         Grade Draft
                       </button>
@@ -390,7 +390,7 @@ export function RubricsAssignmentsTab({
                           onRefresh();
                         }}
                         title={a.is_archived ? "Unarchive" : "Archive"}
-                        className="text-slate-400 hover:text-amber-300"
+                        className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:border-amber-400/40 hover:text-amber-300"
                       >
                         <Archive className="h-3.5 w-3.5" />
                       </button>
@@ -399,7 +399,8 @@ export function RubricsAssignmentsTab({
                           await cogworksApi.deleteInkwellAssignment(a.id);
                           onRefresh();
                         }}
-                        className="text-slate-500 hover:text-rose-400"
+                        title="Delete Assignment"
+                        className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:border-rose-500/40 hover:text-rose-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -462,12 +463,12 @@ export function RubricsAssignmentsTab({
                 value={asgnName}
                 onChange={(e) => setAsgnName(e.target.value)}
                 placeholder="Assignment Title"
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
               />
               <select
                 value={asgnRubric}
                 onChange={(e) => setAsgnRubric(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
               >
                 {rubrics.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -480,20 +481,20 @@ export function RubricsAssignmentsTab({
                 value={asgnPeriod}
                 onChange={(e) => setAsgnPeriod(e.target.value)}
                 placeholder="Default Period (optional)"
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
               />
               <input
                 type="text"
                 value={asgnDue}
                 onChange={(e) => setAsgnDue(e.target.value)}
                 placeholder="Due Date (e.g. Oct 24)"
-                className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
               />
             </div>
             <select
               value={asgnGrade}
               onChange={(e) => setAsgnGrade(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+              className="min-h-[36px] w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
             >
               <option value="Elementary (K-5)">Elementary (K-5)</option>
               <option value="Middle School (6-8)">Middle School (6-8)</option>
@@ -506,11 +507,11 @@ export function RubricsAssignmentsTab({
               value={asgnPrompt}
               onChange={(e) => setAsgnPrompt(e.target.value)}
               placeholder="Prompt instructions..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+              className="min-h-[36px] w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
             />
             <button
               onClick={handleCreateAssignment}
-              className="inline-flex items-center gap-1 rounded-lg bg-indigo-500 px-3 py-1.5 font-semibold text-white hover:bg-indigo-400"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-indigo-500 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-400"
             >
               <Plus className="h-3.5 w-3.5" />
               Create Assignment
