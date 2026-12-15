@@ -87,8 +87,8 @@ Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom dom
 ### 5. Learning Path Map — Right Inspector Rail, Sticky Columns & Guided Tracks
 ![Learning Path Map showing prerequisite graph across Forge, Press, Lore, and Missions with sticky column headers and right inspector rail](docs/screenshots/23-learning-map.png)
 
-### 6. Missions Wing — Frontier Deep Dives Default + 3-Up MCAT, CISSP & LSAT Row
-![Missions Wing defaulting to Frontier Deep Dives above a balanced 3-up MCAT, CISSP, and LSAT Mastery row](docs/screenshots/11-missions-hub.png)
+### 6. Missions Wing — Frontier Deep Dives Default + Exams & Certs Tab
+![Missions Wing defaulting to Frontier Deep Dives with Flagship and Custom filters, + Custom Deep Dive, and the Exams & Certs tab](docs/screenshots/11-missions-hub.png)
 
 ### 7. Financial Literacy & Equity Analysis — Multi-Factor Screener & Value-Trap Radar
 ![Financial Literacy Equity Screener scoring Value, Quality ROIC/FCF, Balance Sheet, and Momentum](docs/screenshots/16-finlit-screener.png)
