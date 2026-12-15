@@ -12,6 +12,7 @@ import {
   MessageSquare,
   MessageSquareQuote,
   Plus,
+  RefreshCw,
   Sparkles,
   Target,
   Trash2,
@@ -59,6 +60,7 @@ const VISUALIZER_LAB_META: Record<string, { tabLabel: string; ctaLabel: string }
 const HOT_FRONTIER_CHIPS: { topic: string; focus: string }[] = [
   { topic: "Quantum Gravity & Holography", focus: "AdS/CFT duality, ER=EPR entanglement & Planck length" },
   { topic: "CRISPR Base & Prime Editing", focus: "Chemical deamination vs double-strand breaks" },
+  { topic: "Lean 4 & Dependent Types", focus: "Curry-Howard proofs, propositions as types & tactics" },
   { topic: "Room-Temp Hydride Superconductors", focus: "BCS electron-phonon pairing & high-pressure anvil limits" },
   { topic: "Black Hole Information Paradox", focus: "Hawking radiation, entropy & Page curve unitarity" },
 ];
@@ -94,16 +96,28 @@ export function DeepDiveFactoryApp({
   });
 
   const [dossiers, setDossiers] = useState<DeepDiveDossier[]>([]);
-  const [selectedSlug, setSelectedSlug] = useState<string>(() => initialDemo || "riemann-hypothesis");
+  const [selectedSlug, setSelectedSlug] = useState<string>(() =>
+    initialDemo && initialDemo !== "__new__" ? initialDemo : "riemann-hypothesis"
+  );
   const [tier, setTier] = useState<DepthTierKey>("intuition");
   const [loading, setLoading] = useState(true);
 
   // Launch New Deep Dive form
-  const [newOpen, setNewOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(() => initialDemo === "__new__");
   const [newTopic, setNewTopic] = useState("");
   const [newFocus, setNewFocus] = useState("");
+  const [newSourceText, setNewSourceText] = useState("");
+  const [showSourceNotes, setShowSourceNotes] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createErr, setCreateErr] = useState("");
+  const [refreshingLinks, setRefreshingLinks] = useState(false);
+
+  // Add Equation builder inside Key Equations
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [formulaLabel, setFormulaLabel] = useState("");
+  const [formulaLatex, setFormulaLatex] = useState("");
+  const [formulaNote, setFormulaNote] = useState("");
+  const [addingFormula, setAddingFormula] = useState(false);
 
   // Distill Drop state
   const [dropHeading, setDropHeading] = useState("");
@@ -134,11 +148,13 @@ export function DeepDiveFactoryApp({
   }, [selectedSlug]);
 
   useEffect(() => {
-    loadDossiers(initialDemo);
+    loadDossiers(initialDemo && initialDemo !== "__new__" ? initialDemo : undefined);
   }, []);
 
   useEffect(() => {
-    if (initialDemo) {
+    if (initialDemo === "__new__") {
+      setNewOpen(true);
+    } else if (initialDemo) {
       setSelectedSlug(initialDemo);
     }
   }, [initialDemo]);
@@ -169,16 +185,50 @@ export function DeepDiveFactoryApp({
       const created = await cogworksApi.generateDeepDiveDossier({
         topic: newTopic.trim(),
         focus: newFocus.trim(),
+        source_text: newSourceText.trim(),
       });
       setNewOpen(false);
       setNewTopic("");
       setNewFocus("");
+      setNewSourceText("");
+      setShowSourceNotes(false);
       await loadDossiers(created.slug);
       setActiveTab("brief");
     } catch (err) {
       setCreateErr((err as Error).message || "Could not create deep dive.");
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleRefreshLoreLinks = async () => {
+    if (!activeDossier || refreshingLinks) return;
+    setRefreshingLinks(true);
+    try {
+      const updated = await cogworksApi.refreshDeepDiveLoreLinks(activeDossier.id);
+      setDossiers((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+    } finally {
+      setRefreshingLinks(false);
+    }
+  };
+
+  const handleAddFormula = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeDossier || !formulaLabel.trim() || !formulaLatex.trim()) return;
+    setAddingFormula(true);
+    try {
+      const updated = await cogworksApi.addDeepDiveFormula(activeDossier.id, {
+        label: formulaLabel.trim(),
+        latex: formulaLatex.trim(),
+        note: formulaNote.trim(),
+      });
+      setDossiers((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setFormulaOpen(false);
+      setFormulaLabel("");
+      setFormulaLatex("");
+      setFormulaNote("");
+    } finally {
+      setAddingFormula(false);
     }
   };
 
@@ -277,48 +327,45 @@ export function DeepDiveFactoryApp({
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
         {/* Top Target Selector Strip */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/70 p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300 mr-1">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-800/90 bg-slate-900/70 px-3.5 py-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
               <Target className="h-4 w-4" />
-              Targets:
+              <span>Dossier</span>
             </span>
-            {dossiers.map((d) => (
-              <div key={d.slug} className="inline-flex items-center">
-                <button
-                  type="button"
-                  data-deepdive-target={d.slug}
-                  onClick={() => setSelectedSlug(d.slug)}
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    selectedSlug === d.slug
-                      ? "border-cyan-500/60 bg-cyan-500/20 text-cyan-100"
-                      : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700"
-                  }`}
-                >
-                  {d.title}
-                </button>
-                {!d.is_builtin && (
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteDossier(d)}
-                    title={`Delete ${d.title}`}
-                    className="ml-1 rounded-lg p-1 text-slate-500 hover:bg-rose-950/50 hover:text-rose-300"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            ))}
+            <select
+              aria-label="Select Deep Dive Dossier"
+              value={activeDossier?.slug || selectedSlug}
+              onChange={(e) => setSelectedSlug(e.target.value)}
+              className="min-h-[38px] min-w-0 flex-1 max-w-xl rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none"
+            >
+              {dossiers.map((d) => (
+                <option key={d.slug} value={d.slug}>
+                  {d.title} {d.is_builtin ? "· Flagship" : "· Custom"}
+                </option>
+              ))}
+            </select>
+            {activeDossier && !activeDossier.is_builtin && (
+              <button
+                type="button"
+                onClick={() => handleDeleteDossier(activeDossier)}
+                title={`Delete ${activeDossier.title}`}
+                aria-label={`Delete ${activeDossier.title}`}
+                className="inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-rose-500/50 hover:text-rose-300"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
           </div>
 
           <button
             type="button"
             onClick={() => setNewOpen((v) => !v)}
             data-deepdive-launch-btn="true"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
           >
             <Plus className="h-3.5 w-3.5" />
-            Launch New Deep Dive
+            <span>New Deep Dive</span>
           </button>
         </div>
 
@@ -327,25 +374,25 @@ export function DeepDiveFactoryApp({
             onSubmit={handleLaunchTopic}
             className="mb-5 rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-4 space-y-3"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-bold text-white">Launch a New Target Deep Dive Dossier</div>
-              <span className="text-[11px] text-slate-400">Generates 3-tier ladder, formulas &amp; Lore links</span>
+              <span className="text-[11px] text-slate-400">Generates 3-tier ladder, formulas &amp; live Lore Lab links</span>
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <input
                 type="text"
                 value={newTopic}
                 onChange={(e) => setNewTopic(e.target.value)}
-                placeholder="Topic (e.g., CRISPR Prime Editing, Fusion Tokamaks, Naviers-Stokes)"
+                placeholder="Topic (e.g., Lean 4 Theorem Proving, Fusion Tokamaks, Navier-Stokes)"
                 required
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
               />
               <input
                 type="text"
                 value={newFocus}
                 onChange={(e) => setNewFocus(e.target.value)}
                 placeholder="Optional angle (e.g., Mathematical bottleneck or everyday intuition)"
-                className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
               />
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -358,25 +405,41 @@ export function DeepDiveFactoryApp({
                     setNewTopic(chip.topic);
                     setNewFocus(chip.focus);
                   }}
-                  className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-cyan-200 hover:border-cyan-400/50 hover:bg-cyan-500/10"
+                  className="min-h-[32px] rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-cyan-200 hover:border-cyan-400/50 hover:bg-cyan-500/10"
                 >
                   + {chip.topic}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setShowSourceNotes((v) => !v)}
+                className="ml-auto min-h-[32px] rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-cyan-400/40"
+              >
+                {showSourceNotes ? "Hide Source Notes" : "+ Attach Source Notes / Abstract"}
+              </button>
             </div>
+            {showSourceNotes && (
+              <textarea
+                rows={3}
+                value={newSourceText}
+                onChange={(e) => setNewSourceText(e.target.value)}
+                placeholder="Paste optional paper excerpt, Wikipedia intro, or notes to ground this custom dossier..."
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white focus:border-cyan-400 focus:outline-none"
+              />
+            )}
             {createErr && <div className="text-xs text-rose-300">{createErr}</div>}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setNewOpen(false)}
-                className="rounded-xl border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:text-white"
+                className="min-h-[38px] rounded-xl border border-slate-700 px-3.5 py-1.5 text-xs text-slate-300 hover:text-white"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={creating}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-1.5 text-xs font-bold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
               >
                 {creating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Generate Dossier
@@ -544,15 +607,71 @@ export function DeepDiveFactoryApp({
                 </div>
 
                 {/* Key Formulas Strip (Formula Lab Enabled) */}
-                {activeDossier.key_formulas.length > 0 && (
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4">
-                    <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
-                      <FlaskConical className="h-4 w-4" />
-                      Key Equations · Click any formula for Formula Lab
+                {(activeDossier.key_formulas.length > 0 || !activeDossier.is_builtin) && (
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
+                        <FlaskConical className="h-4 w-4" />
+                        <span>Key Equations · Click any formula for Formula Lab</span>
+                      </div>
+                      <button
+                        type="button"
+                        data-deepdive-add-formula="true"
+                        onClick={() => setFormulaOpen((v) => !v)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add Equation</span>
+                      </button>
                     </div>
+                    {formulaOpen && (
+                      <form onSubmit={handleAddFormula} className="rounded-xl border border-indigo-500/35 bg-slate-950/90 p-3 space-y-2.5 text-xs">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <input
+                            type="text"
+                            required
+                            value={formulaLabel}
+                            onChange={(e) => setFormulaLabel(e.target.value)}
+                            placeholder="Label (e.g., Bayes Odds Update)"
+                            className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                          />
+                          <input
+                            type="text"
+                            required
+                            value={formulaLatex}
+                            onChange={(e) => setFormulaLatex(e.target.value)}
+                            placeholder="Formula / LaTeX (e.g., y = x^3 - 3x)"
+                            className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-white"
+                          />
+                          <input
+                            type="text"
+                            value={formulaNote}
+                            onChange={(e) => setFormulaNote(e.target.value)}
+                            placeholder="Short intuition note (optional)"
+                            className="min-h-[36px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                          />
+                        </div>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setFormulaOpen(false)}
+                            className="min-h-[34px] rounded-lg border border-slate-700 px-3 py-1 text-slate-300"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={addingFormula}
+                            className="min-h-[34px] rounded-lg bg-indigo-500 px-3 py-1 font-bold text-white hover:bg-indigo-400 disabled:opacity-50"
+                          >
+                            {addingFormula ? "Adding..." : "Save Equation"}
+                          </button>
+                        </div>
+                      </form>
+                    )}
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      {activeDossier.key_formulas.map((kf) => (
-                        <div key={kf.label} className="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+                      {activeDossier.key_formulas.map((kf, idx) => (
+                        <div key={`${kf.label}-${idx}`} className="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
                           <div className="text-[11px] font-semibold text-slate-300">{kf.label}</div>
                           <div className="my-1.5">
                             <RichTutorText
@@ -577,9 +696,23 @@ export function DeepDiveFactoryApp({
                 {/* Lore Bridge Portals + Milestones */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                   <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 lg:col-span-7">
-                    <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
-                      <Compass className="h-4 w-4" />
-                      Bridge Portals into CogWorks Lore
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                        <Compass className="h-4 w-4" />
+                        <span>Bridge Portals into CogWorks Lore</span>
+                      </div>
+                      {!activeDossier.is_builtin && (
+                        <button
+                          type="button"
+                          data-deepdive-refresh-links="true"
+                          disabled={refreshingLinks}
+                          onClick={handleRefreshLoreLinks}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
+                        >
+                          <RefreshCw className={`h-3.5 w-3.5 ${refreshingLinks ? "animate-spin" : ""}`} />
+                          <span>Refresh Lore Links</span>
+                        </button>
+                      )}
                     </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {activeDossier.lore_links.map((lk) => (

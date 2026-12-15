@@ -1500,6 +1500,20 @@ export const cogworksApi = {
     }
     await apiJson(`/api/factories/deepdive/dossiers/${dossierId}`, { method: "DELETE" });
   },
+  async refreshDeepDiveLoreLinks(dossierId: number): Promise<DeepDiveDossier> {
+    if (IS_STANDALONE) return offlineStore.refreshDeepDiveLoreLinksOffline(dossierId);
+    return apiJson(`/api/factories/deepdive/dossiers/${dossierId}/refresh-links`, { method: "POST" });
+  },
+  async addDeepDiveFormula(
+    dossierId: number,
+    payload: { label: string; latex: string; note?: string }
+  ): Promise<DeepDiveDossier> {
+    if (IS_STANDALONE) return offlineStore.addDeepDiveFormulaOffline(dossierId, payload);
+    return apiJson(`/api/factories/deepdive/dossiers/${dossierId}/formulas`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
   async analyzeRiemannZeta(payload: { t_min?: number; t_max?: number; sigma?: number; samples?: number }): Promise<RiemannZetaResponse> {
     if (IS_STANDALONE) return offlineStore.analyzeRiemannZetaOffline(payload.sigma ?? 0.5);
     return apiJson("/api/factories/deepdive/riemann/zeta", { method: "POST", body: JSON.stringify(payload) });

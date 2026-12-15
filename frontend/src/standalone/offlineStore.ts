@@ -2023,6 +2023,30 @@ export const offlineStore = {
     state.deepdive_dossiers = dossiers.filter((d) => d.id !== dossierId || d.is_builtin);
     saveState(state);
   },
+  refreshDeepDiveLoreLinksOffline(dossierId: number): DeepDiveDossier {
+    const dossiers = this.listDeepDiveDossiersOffline();
+    const hit = dossiers.find((d) => d.id === dossierId);
+    if (!hit) throw new Error("Dossier not found");
+    return hit;
+  },
+  addDeepDiveFormulaOffline(dossierId: number, payload: { label: string; latex: string; note?: string }): DeepDiveDossier {
+    const dossiers = this.listDeepDiveDossiersOffline();
+    const state = loadState();
+    const idx = dossiers.findIndex((d) => d.id === dossierId);
+    if (idx < 0) throw new Error("Dossier not found");
+    const nextFormulas = [
+      ...(dossiers[idx].key_formulas || []),
+      {
+        label: payload.label.trim(),
+        latex: payload.latex.trim(),
+        note: (payload.note || "").trim() || "Added to custom dossier.",
+      },
+    ];
+    dossiers[idx] = { ...dossiers[idx], key_formulas: nextFormulas };
+    state.deepdive_dossiers = dossiers;
+    saveState(state);
+    return dossiers[idx];
+  },
   analyzeRiemannZetaOffline(sigma = 0.5): RiemannZetaResponse {
     const base = embedded.deepdive?.default_zeta;
     if (base && Math.abs(sigma - 0.5) < 0.02) return base;

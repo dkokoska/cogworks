@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink",
 }
 
 
@@ -110,6 +110,91 @@ def get_dossier_by_slug(db: Session, slug: str) -> dict[str, Any]:
 
 def _infer_lore_links(text: str) -> list[dict[str, str]]:
     low = text.lower()
+    if any(
+        w in low
+        for w in (
+            "lean",
+            "coq",
+            "agda",
+            "isabelle",
+            "type theory",
+            "dependent type",
+            "curry-howard",
+            "lambda",
+            "proof assistant",
+            "formal verif",
+            "compiler",
+            "haskell",
+            "rust",
+        )
+    ):
+        return [
+            {"factory_id": "logic", "tab": "truth-lab", "title": "Formal Logic & Causality", "reason": "Verify soundness, deduction trees & contrapositives"},
+            {"factory_id": "algorithms", "tab": "bigo-lab", "title": "Algorithms & Patterns", "reason": "Connect inductive recursion, invariants & complexity"},
+            {"factory_id": "comporg", "tab": "codex", "title": "Computer Architecture", "reason": "Ground machine execution from ISA down to gates"},
+            {"factory_id": "philosophy", "tab": "codex", "title": "Global Philosophy", "reason": "Explore foundations of mathematical truth & meaning"},
+        ]
+    if any(
+        w in low
+        for w in (
+            "shtuka",
+            "sheaf",
+            "cohomology",
+            "category theory",
+            "functor",
+            "topology",
+            "manifold",
+            "galois",
+            "langlands",
+            "number theory",
+            "algebraic geometry",
+            "riemann",
+            "prime",
+            "zeta",
+        )
+    ):
+        return [
+            {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See vector spaces, eigenmodes & structural decompositions"},
+            {"factory_id": "algebra", "tab": "codex", "title": "Visual Algebra", "reason": "Ground symmetries, powers & logarithmic scaling"},
+            {"factory_id": "calculus", "tab": "slope-lab", "title": "Visual Calculus", "reason": "Explore analytic limits, series & smooth manifolds"},
+            {"factory_id": "logic", "tab": "truth-lab", "title": "Formal Logic & Proofs", "reason": "Trace axiomatic structure & deductive consistency"},
+        ]
+    if any(
+        w in low
+        for w in (
+            "systems thinking",
+            "feedback loop",
+            "leverage point",
+            "distributed",
+            "raft",
+            "paxos",
+            "sharding",
+            "consensus",
+            "queue",
+            "cap theorem",
+            "microservic",
+        )
+    ):
+        return [
+            {"factory_id": "systhink", "tab": "ripples-lab", "title": "Systems Thinking & Mental Models", "reason": "Map feedback delays, archetypes & 2nd/3rd-order ripples"},
+            {"factory_id": "distsys", "tab": "raft-lab", "title": "Distributed Systems Architecture", "reason": "Simulate Raft consensus, partitioning & M/M/1 tail latency"},
+            {"factory_id": "networking", "tab": "handshake-lab", "title": "Networking Internals", "reason": "Inspect packet handshakes, congestion & routing timing"},
+            {"factory_id": "systems", "tab": "codex", "title": "Computer Systems", "reason": "Ground memory caches, concurrency & OS isolation"},
+        ]
+    if any(w in low for w in ("neuro", "synapse", "neuron", "consciousness", "qualia", "aging", "longevity", "telomere", "senescence", "physiology", "cardio", "immune")):
+        return [
+            {"factory_id": "neuro", "tab": "neuron-lab", "title": "Neuroscience", "reason": "Simulate Hodgkin-Huxley spikes, Nernst potentials & LTP"},
+            {"factory_id": "physiology", "tab": "codex", "title": "Human Physiology", "reason": "Connect organ-level homeostatic loops & cellular resilience"},
+            {"factory_id": "cogpsych", "tab": "bias-lab", "title": "Cognitive Psychology", "reason": "Inspect working memory, attention & perception heuristics"},
+            {"factory_id": "philosophy", "tab": "codex", "title": "Global Philosophy", "reason": "Examine mind-body dualism, qualia & empirical limits"},
+        ]
+    if any(w in low for w in ("dcf", "valuation", "option", "black-scholes", "portfolio", "roic", "screener", "equity", "compound", "dividend", "sharpe")):
+        return [
+            {"factory_id": "quantfin", "tab": "dcf-lab", "title": "Quantitative Finance", "reason": "Model 3-statement DCF waterfalls, Greeks & Markowitz risk"},
+            {"factory_id": "finlit", "tab": "screener-lab", "title": "Financial Literacy & Equity", "reason": "Screen ROIC quality compounders, Form 4 & sizing"},
+            {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Ground incentives, equilibria & real compounding"},
+            {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify base rates, variance & fat-tail outcomes"},
+        ]
     if any(w in low for w in ("crispr", "gene", "dna", "protein", "cell", "rna", "enzyme", "drug", "bio", "fold")):
         return [
             {"factory_id": "biochem", "tab": "codex", "title": "Biochemistry & Medicine", "reason": "Connect molecular catalysis, codons & drug binding"},
@@ -184,6 +269,16 @@ def _detect_visualizer_kind(topic: str) -> str:
         return "protein-folding"
     if "shor" in low or "quantum error" in low or "qec" in low:
         return "quantum-shor"
+    if "consciousness" in low or "iit " in low or "global workspace" in low:
+        return "consciousness"
+    if "abiogenesis" in low or "origin of life" in low or "eigen" in low:
+        return "abiogenesis"
+    if "fusion" in low or "tokamak" in low or "lawson" in low:
+        return "fusion-lawson"
+    if "mechanistic interp" in low or "superposition" in low or "sparse autoencoder" in low:
+        return "ai-mechinterp"
+    if "aging" in low or "longevity" in low or "gompertz" in low:
+        return "aging-hallmarks"
     return ""
 
 
@@ -386,6 +481,60 @@ def delete_dossier_note(db: Session, dossier_id: int, note_id: str) -> dict[str,
         raise ValueError(f"Dossier #{dossier_id} not found")
     notes = [n for n in _loads_json(row.notes_json, []) if n.get("id") != note_id]
     row.notes_json = json.dumps(notes)
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return serialize_dossier(row)
+
+
+def refresh_dossier_lore_links(db: Session, dossier_id: int) -> dict[str, Any]:
+    """Re-infer live Lore Play Lab links and visualizer match for any dossier from its text."""
+    row = db.get(DeepDiveDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Dossier #{dossier_id} not found")
+    ladder = _loads_json(row.depth_ladder_json, {})
+    ladder_text = " ".join(
+        f"{v.get('heading', '')} {v.get('summary', '')} {v.get('body', '')}"
+        for v in ladder.values()
+        if isinstance(v, dict)
+    )
+    corpus = f"{row.title} {row.subtitle} {row.tagline} {ladder_text}"
+    links = _infer_lore_links(corpus)
+    row.lore_links_json = json.dumps(links)
+    if not row.visualizer_kind:
+        detected = _detect_visualizer_kind(f"{row.title} {row.subtitle}")
+        if detected:
+            row.visualizer_kind = detected
+            if detected == "riemann":
+                row.has_riemann_lab = True
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return serialize_dossier(row)
+
+
+def add_dossier_formula(
+    db: Session,
+    dossier_id: int,
+    label: str,
+    latex: str,
+    note: str = "",
+) -> dict[str, Any]:
+    """Append a custom clickable formula block to a Deep Dive dossier."""
+    row = db.get(DeepDiveDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Dossier #{dossier_id} not found")
+    clean_label = label.strip()[:140]
+    clean_latex = latex.strip()[:400]
+    if not clean_label or not clean_latex:
+        raise ValueError("Formula label and expression are required.")
+    formulas = _loads_json(row.key_formulas_json, [])
+    formulas.append({
+        "label": clean_label,
+        "latex": clean_latex,
+        "note": note.strip()[:300] or "Open in Formula Lab to inspect curve & derivation.",
+    })
+    row.key_formulas_json = json.dumps(formulas)
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(row)

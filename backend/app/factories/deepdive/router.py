@@ -14,12 +14,14 @@ from app.database import get_db
 from app.factories.deepdive.engine import analyze_prime_staircase, analyze_riemann_zeta
 from app.factories.deepdive.playbook import build_deepdive_playbook_html
 from app.factories.deepdive.service import (
+    add_dossier_formula,
     create_target_dossier,
     delete_dossier,
     delete_dossier_note,
     distill_into_dossier,
     get_dossier_by_slug,
     list_dossiers,
+    refresh_dossier_lore_links,
 )
 from app.factories.inkwell.router import MAX_MULTI_TOTAL_BYTES, MAX_MULTI_UPLOAD_FILES, MAX_UPLOAD_BYTES
 from app.factories.inkwell.service import extract_essay_from_uploads
@@ -37,6 +39,12 @@ class DossierDistillRequest(BaseModel):
     source_text: str = Field(min_length=1, max_length=14000)
     source_label: str = ""
     custom_heading: str = ""
+
+
+class DossierFormulaRequest(BaseModel):
+    label: str = Field(min_length=1, max_length=140)
+    latex: str = Field(min_length=1, max_length=400)
+    note: str = ""
 
 
 class RiemannZetaRequest(BaseModel):
@@ -81,6 +89,28 @@ def distill_dossier_endpoint(dossier_id: int, payload: DossierDistillRequest, db
             source_text=payload.source_text,
             source_label=payload.source_label,
             custom_heading=payload.custom_heading,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/dossiers/{dossier_id}/refresh-links")
+def refresh_dossier_links_endpoint(dossier_id: int, db: Session = Depends(get_db)):
+    try:
+        return refresh_dossier_lore_links(db, dossier_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/dossiers/{dossier_id}/formulas")
+def add_dossier_formula_endpoint(dossier_id: int, payload: DossierFormulaRequest, db: Session = Depends(get_db)):
+    try:
+        return add_dossier_formula(
+            db,
+            dossier_id=dossier_id,
+            label=payload.label,
+            latex=payload.latex,
+            note=payload.note,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
