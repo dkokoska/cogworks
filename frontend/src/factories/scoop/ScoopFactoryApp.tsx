@@ -876,6 +876,26 @@ export function ScoopFactoryApp({
     }
   };
 
+  const handleMoveStoryToSection = async (storyId: number, targetSectionId: number | null) => {
+    if (!activeIssue) return;
+    setErrorMsg("");
+    try {
+      const patch =
+        targetSectionId === null
+          ? { clear_section: true }
+          : { section_id: targetSectionId };
+      const updated = await cogworksApi.updateScoopStory(storyId, patch);
+      replaceStoryInIssue(updated);
+      const secTitle =
+        targetSectionId === null
+          ? "Front Matter & Features"
+          : activeIssue.sections?.find((s) => s.id === targetSectionId)?.title || "Section";
+      setStatusMsg(`Moved "${updated.headline}" to ${secTitle}.`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
   const handleSaveStory = useCallback(async (silent = false) => {
     const draft = storyDraftRef.current;
     if (!draft) return;
@@ -2056,6 +2076,7 @@ export function ScoopFactoryApp({
                       onMoveSection={handleMoveSection}
                       onDeleteSection={handleDeleteSection}
                       onToggleSectionRecto={handleToggleSectionRecto}
+                      onMoveStoryToSection={handleMoveStoryToSection}
                     />
                   )}
 

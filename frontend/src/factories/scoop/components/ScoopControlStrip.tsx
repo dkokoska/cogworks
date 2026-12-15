@@ -313,6 +313,26 @@ export function ScoopControlStrip({
                   Booklet / Zine
                 </a>
                 <a
+                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?book_mode=true&include_toc=true&embed_images=false`}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-scoop-export-book="true"
+                  title="Open Perfect-Bound Book View with Auto-TOC, Inside Gutters & Running Folios"
+                  className="inline-flex items-center gap-1 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Book (TOC)
+                </a>
+                <a
+                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/epub`}
+                  data-scoop-export-epub="true"
+                  title="Download EPUB 3 eBook"
+                  className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  EPUB
+                </a>
+                <a
                   href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?download=true`}
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/50"
                 >

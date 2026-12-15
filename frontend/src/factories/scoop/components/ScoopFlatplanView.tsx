@@ -3,7 +3,9 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  Download,
   ExternalLink,
+  GripVertical,
   Layers,
   Loader2,
   Plus,
@@ -28,6 +30,7 @@ export function ScoopFlatplanView({
   onMoveSection,
   onDeleteSection,
   onToggleSectionRecto,
+  onMoveStoryToSection,
 }: {
   issue: ScoopIssue;
   onOpenSectionProof: (sectionScope: number | "unassigned" | "all") => void;
@@ -41,6 +44,7 @@ export function ScoopFlatplanView({
   onMoveSection: (sectionId: number, dir: -1 | 1) => Promise<void>;
   onDeleteSection: (sectionId: number) => Promise<void>;
   onToggleSectionRecto: (sec: ScoopSection) => Promise<void>;
+  onMoveStoryToSection: (storyId: number, targetSectionId: number | null) => Promise<void>;
 }) {
   const flatplan = useMemo(() => computeFlatplan(issue), [issue]);
   const [newOpen, setNewOpen] = useState(false);
@@ -50,6 +54,8 @@ export function ScoopFlatplanView({
   const [startRecto, setStartRecto] = useState(true);
   const [creating, setCreating] = useState(false);
   const [busySecId, setBusySecId] = useState<number | null>(null);
+  const [draggedStoryId, setDraggedStoryId] = useState<number | null>(null);
+  const [dropTargetSecKey, setDropTargetSecKey] = useState<string | null>(null);
 
   const orderedSections = useMemo(
     () => [...(issue.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id),
@@ -139,21 +145,50 @@ export function ScoopFlatplanView({
       {/* Section Manager */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Layers className="h-4 w-4 text-amber-300" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
               Magazine Sections ({orderedSections.length})
             </span>
+            <span className="hidden sm:inline text-[11px] text-slate-400">
+              · Drag any story from the Spread Ladder below onto a section to reassign
+            </span>
           </div>
-          <button
-            type="button"
-            data-scoop-new-section-btn="true"
-            onClick={() => setNewOpen((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>New Section</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {!IS_STANDALONE && (
+              <>
+                <a
+                  href={`/api/factories/scoop/issues/${issue.id}/export/html?book_mode=true&include_toc=true&embed_images=false`}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-scoop-book-print-btn="true"
+                  title="Open perfect-bound book print view with auto-TOC, recto/verso inside gutters & running folios"
+                  className="inline-flex items-center gap-1 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>Book Print (TOC + Gutters)</span>
+                </a>
+                <a
+                  href={`/api/factories/scoop/issues/${issue.id}/export/epub`}
+                  data-scoop-epub-btn="true"
+                  title="Download standards-compliant EPUB 3 eBook for readers & tablets"
+                  className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>EPUB 3</span>
+                </a>
+              </>
+            )}
+            <button
+              type="button"
+              data-scoop-new-section-btn="true"
+              onClick={() => setNewOpen((v) => !v)}
+              className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>New Section</span>
+            </button>
+          </div>
         </div>
 
         {newOpen && (
@@ -219,10 +254,35 @@ export function ScoopFlatplanView({
             const rawIdx = rawSec ? orderedSections.findIndex((s) => s.id === rawSec.id) : -1;
             const overBudget =
               secSummary.targetPages > 0 && secSummary.estPages > secSummary.targetPages + 1;
+            const secDropKey = secSummary.id === null ? "unassigned" : String(secSummary.id);
+            const isDropActive = dropTargetSecKey === secDropKey;
             return (
               <div
                 key={secSummary.id ?? "front-matter"}
-                className="rounded-xl border border-slate-800 bg-slate-950/85 p-3 text-xs space-y-2"
+                data-scoop-section-drop={secDropKey}
+                onDragOver={(e) => {
+                  if (draggedStoryId === null && !e.dataTransfer.types.includes("text/plain")) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (dropTargetSecKey !== secDropKey) setDropTargetSecKey(secDropKey);
+                }}
+                onDragLeave={() => {
+                  if (dropTargetSecKey === secDropKey) setDropTargetSecKey(null);
+                }}
+                onDrop={async (e) => {
+                  e.preventDefault();
+                  setDropTargetSecKey(null);
+                  const rawId = e.dataTransfer.getData("text/plain");
+                  const droppedId = draggedStoryId ?? (rawId ? Number(rawId) : NaN);
+                  setDraggedStoryId(null);
+                  if (!Number.isFinite(droppedId) || droppedId <= 0) return;
+                  await onMoveStoryToSection(droppedId, secSummary.id);
+                }}
+                className={`rounded-xl border p-3 text-xs space-y-2 transition ${
+                  isDropActive
+                    ? "border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/60"
+                    : "border-slate-800 bg-slate-950/85"
+                }`}
                 style={{ borderLeftWidth: 4, borderLeftColor: secSummary.accentColor }}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -435,12 +495,29 @@ export function ScoopFlatplanView({
                               <button
                                 key={`${page.pageNumber}-${item.storyId}`}
                                 type="button"
+                                draggable
+                                data-scoop-flatplan-story={item.storyId}
+                                title="Click to open in Proof, or drag onto any section above to reassign"
+                                onDragStart={(e) => {
+                                  setDraggedStoryId(item.storyId);
+                                  e.dataTransfer.setData("text/plain", String(item.storyId));
+                                  e.dataTransfer.effectAllowed = "move";
+                                }}
+                                onDragEnd={() => {
+                                  setDraggedStoryId(null);
+                                  setDropTargetSecKey(null);
+                                }}
                                 onClick={() => onSelectStoryInProof(item.storyId, item.sectionId)}
-                                className="w-full rounded border border-slate-800 bg-slate-950/90 px-1.5 py-1 text-left hover:border-amber-400/50 transition"
+                                className={`w-full rounded border bg-slate-950/90 px-1.5 py-1 text-left hover:border-amber-400/50 transition cursor-grab active:cursor-grabbing ${
+                                  draggedStoryId === item.storyId ? "border-amber-400 opacity-60" : "border-slate-800"
+                                }`}
                               >
                                 <div className="flex items-center justify-between gap-1">
-                                  <span className="truncate text-[10px] font-semibold text-white">
-                                    {item.isContinuation ? `↪ ${item.headline}` : item.headline}
+                                  <span className="flex min-w-0 items-center gap-1">
+                                    <GripVertical className="h-2.5 w-2.5 shrink-0 text-slate-600" />
+                                    <span className="truncate text-[10px] font-semibold text-white">
+                                      {item.isContinuation ? `↪ ${item.headline}` : item.headline}
+                                    </span>
                                   </span>
                                   <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-500" />
                                 </div>

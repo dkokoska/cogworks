@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -47,6 +47,7 @@ from app.factories.scoop.documents import (
     parse_manuscript_into_items,
 )
 from app.factories.scoop.exporters import (
+    build_issue_epub_bytes,
     build_issue_video_source_text,
     render_issue_booklet_html,
     render_issue_email_html,
@@ -1595,6 +1596,8 @@ def export_issue_html(
     flow: str = Query(default="continuous"),
     section_id: Optional[str] = Query(default=None),
     embed_images: Optional[bool] = Query(default=None),
+    include_toc: bool = Query(default=False),
+    book_mode: bool = Query(default=False),
     db: Session = Depends(get_db),
 ):
     row = db.get(ScoopIssue, issue_id)
@@ -1611,12 +1614,31 @@ def export_issue_html(
         flow=flow,
         embed_images=resolved_embed,
         section_id=scope,
+        include_toc=include_toc,
+        book_mode=book_mode,
     )
     headers = {"Cache-Control": "no-store"}
     if download:
         slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", row.masthead).strip("_") or f"scoop_issue_{row.id}"
         headers["Content-Disposition"] = f'attachment; filename="{slug}.html"'
     return HTMLResponse(content=html_str, headers=headers)
+
+
+@router.get("/issues/{issue_id}/export/epub")
+def export_issue_epub(issue_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    epub_bytes = build_issue_epub_bytes(row)
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", row.masthead).strip("_") or f"scoop_issue_{row.id}"
+    return Response(
+        content=epub_bytes,
+        media_type="application/epub+zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{slug}.epub"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.get("/issues/{issue_id}/export/booklet")
