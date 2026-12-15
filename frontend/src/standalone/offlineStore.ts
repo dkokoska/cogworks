@@ -2967,6 +2967,62 @@ export const offlineStore = {
   checkSocpubCaseOffline(payload: { case_id: string; selected_index: number }): import("../core/types").SocpubCaseCheckResult {
     return { case_id: payload.case_id, is_correct: true, correct_index: payload.selected_index, explanation: "Run live CogWorks backend for full developmental case grading.", mcat_trap: "" };
   },
+  getMolbioCurriculum(): import("../core/types").MolbioCurriculum {
+    const emb = (embedded as Record<string, any>).molbio?.curriculum;
+    if (emb) return emb as import("../core/types").MolbioCurriculum;
+    return { factory_id: "molbio", title: "Molecular Genetics, Lab Methods & Microbiology", subtitle: "", units: [], labs: [], protein_presets: [], dna_presets: [], pedigree_cases: [], organisms: [], drugs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], assays: [], drug_targets: [], landmarks: [], library: [], glossary: [] };
+  },
+  evaluateMolbioGelOffline(payload?: { mode?: "protein" | "dna"; protein_preset?: string; gel_condition?: string; delta_delta_ct?: number; pcr_cycles?: number }): import("../core/types").MolbioGelResult {
+    const curr = this.getMolbioCurriculum();
+    if (payload?.mode === "dna") {
+      const ddct = payload?.delta_delta_ct ?? -3;
+      const cyc = payload?.pcr_cycles ?? 10;
+      return { mode: "dna", title: "Circular pUC Vector (6.0 kb)", topology: "circular", total_kb: 6.0, enzymes: ["EcoRI"], cut_count: 2, bands: [{ label: "3.5 kb fragment", size: 3.5, unit: "kb", intensity: 0.9, migration_pct: 42 }, { label: "2.5 kb fragment", size: 2.5, unit: "kb", intensity: 0.9, migration_pct: 52 }], ladder: [{ size: 6, label: "6 kb", migration_pct: 28 }, { size: 3, label: "3 kb", migration_pct: 46 }, { size: 1, label: "1 kb", migration_pct: 72 }], pcr_cycles: cyc, pcr_copies: Math.pow(2, cyc), delta_delta_ct: ddct, qpcr_fold_change: Number(Math.pow(2, -ddct).toFixed(3)), clinical_takeaway: "Offline restriction digest & RT-qPCR preview." };
+    }
+    const pm = curr.protein_presets.find((p) => p.id === payload?.protein_preset) || curr.protein_presets[0];
+    const cond = payload?.gel_condition || "sds_reducing";
+    const src = cond === "native" ? pm?.native_bands : cond === "sds_nonreducing" ? pm?.sds_nonreducing_bands : pm?.sds_reducing_bands;
+    return {
+      mode: "protein",
+      title: pm?.label || "IgG Antibody Heterotetramer",
+      condition: cond,
+      condition_label: cond,
+      blot_type: "coomassie",
+      blot_label: "Coomassie Total-Protein Stain",
+      bands: (src || [{ label: "Band", kda: 50, intensity: 0.9 }]).map((b) => ({ label: b.label, size: b.kda, unit: "kDa", intensity: b.intensity, migration_pct: Math.round(90 - Math.log10(Math.max(2, b.kda)) * 30) })),
+      ladder: [{ size: 150, label: "150 kDa", migration_pct: 25 }, { size: 50, label: "50 kDa", migration_pct: 52 }, { size: 25, label: "25 kDa", migration_pct: 68 }],
+      clinical_takeaway: pm?.note || "Offline SDS-PAGE preview.",
+    };
+  },
+  evaluateMolbioPedigreeOffline(payload?: { mode?: "pedigree" | "linkage"; case_id?: string; guessed_pattern?: string }): import("../core/types").MolbioPedigreeResult {
+    const curr = this.getMolbioCurriculum();
+    if (payload?.mode === "linkage") {
+      return { mode: "linkage", total_progeny: 1000, rf_ab_pct: 12, rf_bc_pct: 5, rf_ac_pct: 7, max_cm: 12, gene_order: "A — C — B", middle_gene: "C", outer_genes: ["A", "B"], mid_pos_pct: 56, independent_assortment: false, takeaway: "Offline linkage map preview." };
+    }
+    const pcase = curr.pedigree_cases.find((c) => c.id === payload?.case_id) || curr.pedigree_cases[0];
+    const checked = Boolean(payload?.guessed_pattern);
+    return {
+      mode: "pedigree",
+      case: pcase,
+      checked,
+      is_correct: checked ? payload?.guessed_pattern === pcase?.correct_pattern : null,
+      correct_pattern: pcase?.correct_pattern,
+      pattern_label: pcase?.pattern_label,
+      rule_outs: pcase?.rule_outs || [],
+      recurrence_risk: pcase?.recurrence_risk || "",
+    };
+  },
+  evaluateMolbioMicrobeOffline(payload?: { mode?: "pathogen" | "operon"; organism_id?: string; drug_id?: string; glucose_high?: boolean; lactose_present?: boolean }): import("../core/types").MolbioMicrobeResult {
+    const curr = this.getMolbioCurriculum();
+    if (payload?.mode === "operon") {
+      const cap = !(payload?.glucose_high ?? true);
+      const rep = !(payload?.lactose_present ?? true);
+      return { mode: "operon", glucose_high: payload?.glucose_high, lactose_present: payload?.lactose_present, camp_level: cap ? "HIGH" : "LOW", cap_bound: cap, repressor_bound: rep, transcription_level: rep ? "OFF" : cap ? "MAXIMAL (100%)" : "Low Basal (~15%)", transcription_pct: rep ? 2 : cap ? 100 : 15, explanation: "Offline Lac operon switchboard preview." };
+    }
+    const org = curr.organisms.find((o) => o.id === payload?.organism_id) || curr.organisms[0];
+    const drug = curr.drugs.find((d) => d.id === payload?.drug_id) || curr.drugs[0];
+    return { mode: "pathogen", organism: org, drug, efficacy: "Offline Preview", blocked_step_idx: 1, verdict: "Run CogWorks backend for full antimicrobial & viral blockade simulation.", mcat_trap: "" };
+  },
   listVideosOffline(params?: { factory_id?: string; context_key?: string; kind?: string; q?: string }): import("../core/types").VideoListResponse {
     const key = "cogworks_offline_videos_v1";
     let items: import("../core/types").StudioVideoItem[] = [];

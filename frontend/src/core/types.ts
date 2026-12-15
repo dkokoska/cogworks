@@ -5154,6 +5154,159 @@ export interface SocpubCaseCheckResult {
   mcat_trap: string;
 }
 
+export interface MolbioLabAction {
+  tab?: "overview" | "codex" | "labs" | "gel-lab" | "pedigree-lab" | "micro-lab" | "drills" | "atlas";
+  gelMode?: "protein" | "dna";
+  proteinPreset?: string;
+  pedMode?: "pedigree" | "linkage";
+  caseId?: string;
+  microMode?: "pathogen" | "operon";
+  organismId?: string;
+  drugId?: string;
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface MolbioPedigreeNode {
+  id: string;
+  sex: "M" | "F";
+  affected: boolean;
+}
+
+export interface MolbioCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway?: string; action?: MolbioLabAction }[];
+  }[];
+  protein_presets: {
+    id: string;
+    label: string;
+    category: string;
+    native_bands: { label: string; kda: number; intensity: number; is_target?: boolean }[];
+    sds_nonreducing_bands: { label: string; kda: number; intensity: number; is_target?: boolean }[];
+    sds_reducing_bands: { label: string; kda: number; intensity: number; is_target?: boolean }[];
+    western_target: string;
+    note: string;
+  }[];
+  dna_presets: {
+    id: string;
+    label: string;
+    topology: "circular" | "linear";
+    total_kb: number;
+    cuts: Record<string, number[]>;
+    note: string;
+  }[];
+  pedigree_cases: {
+    id: string;
+    title: string;
+    correct_pattern: string;
+    pattern_label: string;
+    phenotype_summary: string;
+    rule_outs: string[];
+    recurrence_risk: string;
+    generations: MolbioPedigreeNode[][];
+  }[];
+  organisms: {
+    id: string;
+    name: string;
+    classification: string;
+    envelope: string;
+    lifecycle_steps: string[];
+  }[];
+  drugs: {
+    id: string;
+    name: string;
+    target: string;
+    scope: string;
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  assays: { name: string; target: string; meaning: string }[];
+  drug_targets: { name: string; mechanism: string; note: string }[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; category: string; explanation: string }[];
+}
+
+export interface MolbioGelResult {
+  mode: "protein" | "dna";
+  title: string;
+  condition?: string;
+  condition_label?: string;
+  blot_type?: string;
+  blot_label?: string;
+  topology?: string;
+  total_kb?: number;
+  enzymes?: string[];
+  cut_count?: number;
+  bands: { label: string; size: number; unit: string; intensity: number; migration_pct: number; is_target?: boolean }[];
+  ladder: { size: number; label: string; migration_pct: number }[];
+  pcr_cycles?: number;
+  pcr_copies?: number;
+  delta_delta_ct?: number;
+  qpcr_fold_change?: number;
+  clinical_takeaway: string;
+}
+
+export interface MolbioPedigreeResult {
+  mode: "pedigree" | "linkage";
+  case?: MolbioCurriculum["pedigree_cases"][number];
+  checked?: boolean;
+  is_correct?: boolean | null;
+  correct_pattern?: string;
+  pattern_label?: string;
+  rule_outs?: string[];
+  recurrence_risk?: string;
+  total_progeny?: number;
+  rf_ab_pct?: number;
+  rf_bc_pct?: number;
+  rf_ac_pct?: number;
+  max_cm?: number;
+  gene_order?: string;
+  middle_gene?: string;
+  outer_genes?: string[];
+  mid_pos_pct?: number;
+  independent_assortment?: boolean;
+  takeaway?: string;
+}
+
+export interface MolbioMicrobeResult {
+  mode: "pathogen" | "operon";
+  organism?: MolbioCurriculum["organisms"][number];
+  drug?: MolbioCurriculum["drugs"][number];
+  efficacy?: string;
+  blocked_step_idx?: number;
+  verdict?: string;
+  mcat_trap?: string;
+  glucose_high?: boolean;
+  lactose_present?: boolean;
+  mutant_mode?: string;
+  camp_level?: string;
+  cap_bound?: boolean;
+  repressor_bound?: boolean;
+  transcription_level?: string;
+  transcription_pct?: number;
+  explanation?: string;
+}
+
 export interface VideoBookmark {
   id: string;
   seconds: number;

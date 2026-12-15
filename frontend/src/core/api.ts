@@ -2248,6 +2248,55 @@ export const cogworksApi = {
     return apiJson("/api/factories/socpub/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Molecular Genetics, Lab Methods & Microbiology (molbio) ──
+  async getMolbioCurriculum(): Promise<import("./types").MolbioCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getMolbioCurriculum();
+    return apiJson("/api/factories/molbio/curriculum");
+  },
+  async evaluateMolbioGel(payload: {
+    mode?: "protein" | "dna";
+    protein_preset?: string;
+    gel_condition?: string;
+    blot_type?: string;
+    dna_preset?: string;
+    enzymes?: string[];
+    pcr_cycles?: number;
+    delta_delta_ct?: number;
+  }): Promise<import("./types").MolbioGelResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateMolbioGelOffline(payload);
+    return apiJson("/api/factories/molbio/labs/gel-blot", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateMolbioPedigree(payload: {
+    mode?: "pedigree" | "linkage";
+    case_id?: string;
+    guessed_pattern?: string;
+    parental_count?: number;
+    recom_ab?: number;
+    recom_bc?: number;
+    recom_ac?: number;
+  }): Promise<import("./types").MolbioPedigreeResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateMolbioPedigreeOffline(payload);
+    return apiJson("/api/factories/molbio/labs/pedigree", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateMolbioMicrobe(payload: {
+    mode?: "pathogen" | "operon";
+    organism_id?: string;
+    drug_id?: string;
+    glucose_high?: boolean;
+    lactose_present?: boolean;
+    mutant_mode?: string;
+  }): Promise<import("./types").MolbioMicrobeResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateMolbioMicrobeOffline(payload);
+    return apiJson("/api/factories/molbio/labs/microbe", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkMolbioQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkSysthinkQuizOffline();
+    return apiJson("/api/factories/molbio/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Video Studio ──
   async listVideos(params?: {
     factory_id?: string;

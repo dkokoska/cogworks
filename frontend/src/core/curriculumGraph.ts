@@ -306,6 +306,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life", "core-ideas"],
     summary: "Diagnostic Bayes PPV, Epidemiology & Kaplan-Meier survival, Sociology lenses, SDOH & DSM-5.",
   },
+  {
+    id: "molbio",
+    title: "Molecular Genetics, Assays & Micro",
+    shortTag: "Pre-Med · Bench & Micro",
+    col: 2,
+    row: 18,
+    accent: "#14b8a6",
+    wing: "lore",
+    tracks: ["chem-life"],
+    summary: "SDS-PAGE & Blots, RT-qPCR/CRISPR, Pedigrees & cM maps, Lac Operon & Gram+/− Microbiology.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -628,4 +639,9 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "cogpsych", to: "socpub", why: "Cognitive heuristics and HPA stress pair with Attribution Errors, SDOH & DSM-5" },
   { from: "socpub", to: "mcat", why: "Biostatistics, Epidemiology, Sociology & Clinical Psych cover 100% of MCAT PSBB" },
   { from: "socpub", to: "physiology", why: "Allostatic stress loops and population outcomes link straight to organ pathophysiology" },
+  { from: "cellbio", to: "molbio", why: "Replication and transcription scale into bench PCR, operons, pedigrees & CRISPR" },
+  { from: "biochem", to: "molbio", why: "Protein disulfides and amino-acid pI explain reducing SDS-PAGE and chromatography" },
+  { from: "molbio", to: "mcat", why: "Wet-lab assays, pedigrees & microbiology drive high-yield MCAT BBLS passages" },
+  { from: "molbio", to: "physiology", why: "Microbial cell walls & viral cycles frame clinical host immunity and infectious disease" },
+  { from: "molbio", to: "deepdive", why: "CRISPR, folding and longevity genetics feed directly into Frontier research dossiers" },
 ];

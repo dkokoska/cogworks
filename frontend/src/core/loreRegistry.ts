@@ -48,6 +48,7 @@ import { RHETORIC_CODEX_CHAPTERS } from "../factories/rhetoric/codexData";
 import { SYSTEMS_CODEX_CHAPTERS } from "../factories/systems/codexData";
 import { SYSTHINK_CODEX_CHAPTERS } from "../factories/systhink/codexData";
 import { SOCPUB_CODEX_CHAPTERS } from "../factories/socpub/codexData";
+import { MOLBIO_CODEX_CHAPTERS } from "../factories/molbio/codexData";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
 export { FACTORY_META_MAP };
@@ -73,6 +74,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "finlit", chapters: [CODEX_INTRO_CHAPTERS.finlit, ...FINLIT_CODEX_CHAPTERS] },
   { factoryId: "systhink", chapters: [CODEX_INTRO_CHAPTERS.systhink, ...SYSTHINK_CODEX_CHAPTERS] },
   { factoryId: "socpub", chapters: [CODEX_INTRO_CHAPTERS.socpub, ...SOCPUB_CODEX_CHAPTERS] },
+  { factoryId: "molbio", chapters: [CODEX_INTRO_CHAPTERS.molbio, ...MOLBIO_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -935,5 +937,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Reframe clinics across 4 sociology paradigms, SDOH levers & clinical vignettes",
     tab: "lens-lab",
     keywords: "socpub sociology functionalism conflict symbolic sdoh dsm5 piaget erikson premed",
+  },
+  {
+    factoryId: "molbio",
+    title: "SDS-PAGE, Blots & Restriction Digest Lab",
+    subtitle: "Compare Native, Non-Reducing & Reducing gels plus circular vs linear cuts & RT-qPCR",
+    tab: "gel-lab",
+    keywords: "molbio sds page western northern southern blot pcr qpcr crispr restriction plasmid",
+  },
+  {
+    factoryId: "molbio",
+    title: "Clinical Pedigree Rule-Outs & Linkage (cM) Lab",
+    subtitle: "Eliminate X-linked & mitochondrial modes fast and map 3-gene recombination distances",
+    tab: "pedigree-lab",
+    keywords: "molbio pedigree autosomal x linked mitochondrial linkage recombination centimorgan",
+  },
+  {
+    factoryId: "molbio",
+    title: "Microbiology, Antivirals & Lac Operon Lab",
+    subtitle: "Test Gram+/− Vancomycin barriers, HIV RT blockers & Glucose/Lactose operon mutants",
+    tab: "micro-lab",
+    keywords: "molbio microbiology gram negative vancomycin virus retrovirus lac operon cap camp",
   },
 ];

@@ -1851,6 +1851,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#8b5cf6",
     beats: [{ id: "sp-d3", badge: "Step 1 · Macro vs Micro & DSM-5", headline: "Switch between Parsons' Sick Role, Conflict Theory & Symbolic Interactionism on Asthma/Pain cases, or toggle to DSM-5 Clinical Cases!", bubble: "Upstream housing, air, and stigma shift 30-day readmissions dramatically.", takeaway: "Pair biologic prescribing with SDOH barrier removal and de-stigmatizing rapport.", durationMs: 3600, action: { tab: "lens-lab", lensMode: "sdoh", caseId: "uncontrolled_asthma", paradigm: "conflict" } }],
   },
+  "molbio-gel": {
+    id: "molbio-gel",
+    factoryId: "molbio",
+    tab: "gel-lab",
+    title: "Split IgG Disulfides on SDS-PAGE",
+    accent: "#14b8a6",
+    beats: [{ id: "mb-d1", badge: "Step 1 · Covalent S−S vs Non-Covalent", headline: "Switch IgG Antibody from SDS Non-Reducing (single 150 kDa band) to SDS + DTT Reducing (50 kDa Heavy + 25 kDa Light chains)!", bubble: "SDS alone breaks only non-covalent subunit interactions—ONLY DTT breaks disulfide bridges.", takeaway: "Toggle Western Blot mode to isolate just the Heavy Chain band tagged by antibody.", durationMs: 3600, action: { tab: "gel-lab", gelMode: "protein", proteinPreset: "igg_antibody" } }],
+  },
+  "molbio-pedigree": {
+    id: "molbio-pedigree",
+    factoryId: "molbio",
+    tab: "pedigree-lab",
+    title: "Crack Pedigrees via Rule-Outs",
+    accent: "#f59e0b",
+    beats: [{ id: "mb-d2", badge: "Step 1 · Instant Mode Elimination", headline: "Test whether affected Father->Son or unaffected-dad affected-daughter eliminates X-Linked modes on all 5 clinical pedigrees!", bubble: "Never guess genotypes before checking father->son transmission first.", takeaway: "Switch to Linkage & cM Map to order 3 linked genes directly from crossover counts.", durationMs: 3600, action: { tab: "pedigree-lab", pedMode: "pedigree" } }],
+  },
+  "molbio-micro": {
+    id: "molbio-micro",
+    factoryId: "molbio",
+    tab: "micro-lab",
+    title: "Test Gram− LPS vs Vancomycin",
+    accent: "#22c55e",
+    beats: [{ id: "mb-d3", badge: "Step 1 · Envelope Porin Exclusion", headline: "Pair Vancomycin with Gram-negative E. coli vs Gram-positive S. aureus, then flip Glucose LOW/HIGH on the Lac Operon Switchboard!", bubble: "Gram− outer LPS porins block bulky glycopeptides even though peptidoglycan exists underneath.", takeaway: "Match drug targets cleanly: bacterial 30S/50S, viral RT/NA, and CAP-cAMP positive operon control.", durationMs: 3600, action: { tab: "micro-lab", microMode: "pathogen", organismId: "e_coli", drugId: "vancomycin" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

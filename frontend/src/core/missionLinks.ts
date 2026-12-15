@@ -100,6 +100,14 @@ const CHAPTER_MISSION_MAP: Record<string, MissionTag[]> = {
   "socpub:socpub-ch5-development": [{ ...MCAT_PSBB, reason: "Piaget, Erikson, Kohlberg, Fundamental Attribution Error, Asch & Stereotype Threat." }],
   "socpub:socpub-ch6-clinical": [{ ...MCAT_PSBB, reason: "Biopsychosocial/Diathesis-Stress, DSM-5 Clusters A/B/C & Bipolar I vs II." }],
 
+  // MCAT — Molecular Genetics, Lab Methods & Microbiology
+  "molbio:molbio-ch1-assays": [{ ...MCAT_BBLS, reason: "Native vs Non-Reducing/Reducing SDS-PAGE, SNoW DRoP blots & Chromatography." }],
+  "molbio:molbio-ch2-pcr": [{ ...MCAT_BBLS, reason: "Circular vs linear restriction fragments, RT-qPCR 2^(−ΔΔCt), Sanger & CRISPR." }],
+  "molbio:molbio-ch3-regulation": [{ ...MCAT_BBLS, reason: "Lac operon CAP-cAMP + merodiploids, HAT/HDAC chromatin & siRNA/miRNA." }],
+  "molbio:molbio-ch4-pedigrees": [{ ...MCAT_BBLS, reason: "Pedigree rule-outs (XLR, XLD, Mito), linkage recombination (cM) & epistasis." }],
+  "molbio:molbio-ch5-micro": [{ ...MCAT_BBLS, reason: "Gram+/− envelopes, Vancomycin porin exclusion, Hfr & ribosomal drugs." }],
+  "molbio:molbio-ch6-virology": [{ ...MCAT_BBLS, reason: "+ssRNA vs −ssRNA RdRp, Retrovirus RT/Integrase/Protease & PrP^Sc prions." }],
+
   // CISSP — Cyber, Networking & Systems
   "cyber:cyber-ch-1": [{ missionId: "cissp", badge: "CISSP · D1/D3 Threat Modeling", sectionCode: "D1", targetTab: "cat", targetDemo: "d1-risk", accent: "#f59e0b", reason: "Defense in depth & risk governance." }],
   "cyber:cyber-ch-2": [{ missionId: "cissp", badge: "CISSP · Domain 4 Network Sec", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "TLS 1.3 handshake, PFS & PKI identity verification." }],

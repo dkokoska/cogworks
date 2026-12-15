@@ -1972,4 +1972,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  molbio: {
+    id: "molbio-ch-0",
+    unitId: "mb-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: From SDS-PAGE Gels & Pedigrees to Microbial Barriers",
+    subtitle: "Wet-Lab Assays, RT-qPCR, Operons, Clinical Genetics & Viral/Antibiotic Targets",
+    accent: "#14b8a6",
+    readMinutes: 4,
+    hook: "How can one reducing SDS-PAGE lane reveal quaternary antibody structure, one pedigree edge eliminate X-linked inheritance in five seconds, and one LPS outer membrane defeat Vancomycin?",
+    keyTakeaway:
+      "Experimental biology and pre-med genetics turn into fast pattern recognition once you pair **SNoW DRoP & Reducing SDS-PAGE** with **pedigree rule-outs** and **structural microbiology targets**.",
+    featuredDemoId: "molbio-gel",
+    featuredDemoLabel: "Run SDS-PAGE Gel Comparison",
+    labId: "mb-lab-1",
+    labTitle: "Lab 1: Native vs SDS-PAGE",
+    prerequisites: [
+      { title: "Cell Biology & Genetics", role: "helpful", factoryId: "cellbio", why: "DNA replication, organelles & Hardy-Weinberg alleles frame experimental genetics." },
+      { title: "Biochemistry & Medicine", role: "helpful", factoryId: "biochem", why: "Amino acid charge/pI and disulfide chemistry explain gel and column migration." },
+      { title: "MCAT Mastery Studio", role: "helpful", factoryId: "mcat", why: "Links directly to high-yield BBLS assay passages and shared SM-2 flashcards." },
+    ],
+    sections: [
+      {
+        id: "molbio-0-roadmap",
+        heading: "1. Three Experimental Bench & Genetics Labs",
+        body: "- **Gels, Blots & PCR:** Contrast Native PAGE, Non-Reducing SDS & DTT Reducing SDS, plus Circular vs Linear digests and RT-qPCR 2^(−ΔΔCt).\n- **Pedigrees & Linkage:** Solve 3-generation clinical pedigrees via fast rule-outs and build 3-point centimorgan maps.\n- **Micro & Lac Operon:** Test Gram+/− envelopes & viral enzymes against selective drugs, or toggle Glucose/Lactose operon mutants.",
+        links: [{ label: "Open Gels, Blots & PCR Lab", description: "Compare IgG 150 kDa vs 50 + 25 kDa under reducing SDS-PAGE", kind: "sandbox", action: { tab: "gel-lab", gelMode: "protein" } }],
+      },
+    ],
+  },
 };

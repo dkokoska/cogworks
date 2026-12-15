@@ -358,9 +358,9 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
   {
     id: "mcat-premed-path",
     title: "Pre-Med & Clinical Science",
-    subtitle: "Four-year pre-med spine bridging Chemistry, Biochem, Cell Bio, Physiology, Neuro & Biostats/Epidemiology/Sociology into MCAT Mastery.",
+    subtitle: "Four-year pre-med spine bridging Chemistry, Biochem, Cell/Mol Bio, Microbiology, Physiology, Neuro & Biostats/Epidemiology/Sociology into MCAT Mastery.",
     accent: "#14b8a6",
-    estimatedLabel: "12 stops · MD Track",
+    estimatedLabel: "14 stops · MD Track",
     stops: [
       {
         factoryId: "genchem",
@@ -385,6 +385,18 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         tab: "membrane-lab",
         label: "Membranes, Osmosis & Molecular Genetics",
         why: "Track osmotic shifts, Lac operon logic & Hardy-Weinberg alleles.",
+      },
+      {
+        factoryId: "molbio",
+        tab: "gel-lab",
+        label: "SDS-PAGE Gels, Blots, PCR & CRISPR",
+        why: "Deduce disulfide subunits, Western blots, restriction digests & RT-qPCR ΔΔCt.",
+      },
+      {
+        factoryId: "molbio",
+        tab: "micro-lab",
+        label: "Pedigrees, Operons & Gram+/− Microbiology",
+        why: "Eliminate pedigree modes fast and match bacterial/viral enzymes to selective drugs.",
       },
       {
         factoryId: "physiology",

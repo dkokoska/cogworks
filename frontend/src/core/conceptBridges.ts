@@ -965,6 +965,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why can a Case-Control study compute a valid Odds Ratio yet never directly report incidence or NNT?",
   },
+  {
+    id: "molbio-biochem",
+    factoryA: "molbio",
+    factoryB: "biochem",
+    title: "Reducing SDS-PAGE Gels vs. Protein Folding & Enzyme Kinetics",
+    tagline: "Trace quaternary cystines on electrophoresis lanes straight back to primary sequence & kinetics.",
+    sharedPattern:
+      "Disulfide S−S covalent bridges stabilize extracellular proteins (IgG, Insulin) and resist SDS denaturation until cleaved by DTT/β-ME, while anion/cation exchange depends strictly on amino-acid pI.",
+    sharedFormula: "$\\text{Rate} = \\frac{V_{\\max}[S]}{K_m + [S]}, \\quad \\text{Charge}(pH < pI) > 0$",
+    inA: {
+      heading: "Gels, Blots & Column Lab",
+      detail: "Split IgG 150 -> 50 + 25 kDa under DTT reducing SDS-PAGE vs non-reducing SDS.",
+      tab: "gel-lab",
+    },
+    inB: {
+      heading: "Peptide Charge & Lineweaver-Burk",
+      detail: "Inspect hydrophobic collapse and enzyme inhibitor double-reciprocal shifts.",
+      tab: "enzyme-lab",
+    },
+    thoughtExperiment: "If raising DTT splits a 100 kDa dimer into 50 kDa monomers, why did non-reducing SDS leave it at 100 kDa?",
+  },
+  {
+    id: "molbio-mcat",
+    factoryA: "molbio",
+    factoryB: "mcat",
+    title: "Experimental Assays, Pedigrees & Micro Bridges to MCAT BBLS",
+    tagline: "Turning wet-lab blots, circular digests, rule-outs & viral enzymes into fast BBLS answers.",
+    sharedPattern:
+      "BBLS experimental stems test assay readouts (Western bands, RT-qPCR ΔΔCt, CRISPR NGG PAM), pedigree rule-outs, Lac operon merodiploids, and Gram− outer membrane barriers.",
+    sharedFormula: "$\\text{Fold} = 2^{-\\Delta\\Delta C_t}, \\quad \\text{Circle: } k \\text{ bands vs Linear: } k+1$",
+    inA: {
+      heading: "Pedigrees, Micro & Gel Labs",
+      detail: "Practice X-linked rule-outs, Vancomycin resistance & Lac operon switches.",
+      tab: "pedigree-lab",
+    },
+    inB: {
+      heading: "MCAT Mastery BBLS & Prescription Queue",
+      detail: "Run BBLS passage drills synced with shared SM-2 spaced repetition.",
+      tab: "exam",
+    },
+    thoughtExperiment: "Why does high glucose keep the lac operon low even when lactose is plentiful?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

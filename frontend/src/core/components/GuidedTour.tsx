@@ -783,6 +783,13 @@ export const SOCPUB_TOUR_STEPS: TourStep<import("../types").SocpubLabAction>[] =
   { title: "4. Reframe Clinics & Drill DSM-5 Vignettes", body: "Dial SDOH interventions or switch to the 8 Piaget/Erikson/Kohlberg/DSM-5 vignettes and 24 SM-2 flashcards.", hint: "Finish with Play & Refresh.", action: { tab: "lens-lab", lensMode: "sdoh", caseId: "uncontrolled_asthma", paradigm: "conflict" } },
 ];
 
+export const MOLBIO_TOUR_STEPS: TourStep<import("../types").MolbioLabAction>[] = [
+  { title: "1. Molecular Bench Methods & Microbiology", body: "Master SDS-PAGE reducing vs non-reducing gels, SNoW DRoP blots, circular/linear digests, clinical pedigrees & antimicrobial targets.", hint: "Start in Gels, Blots & PCR Lab.", action: { tab: "overview" } },
+  { title: "2. Separate Covalent Disulfides on SDS-PAGE", body: "Toggle IgG Antibody between Native, Non-Reducing SDS (150 kDa), Reducing +DTT (50 + 25 kDa) and Western Blot detection.", hint: "Check Pedigree Solver & cM Linkage next.", action: { tab: "gel-lab", gelMode: "protein", proteinPreset: "igg_antibody" } },
+  { title: "3. Solve Clinical Pedigrees in 5 Seconds", body: "Use father->son and affected-daughter rule-outs on 5 clinical pedigrees, or order 3 linked genes on the cM chromosome bar.", hint: "Explore Microbes & Lac Operon next.", action: { tab: "pedigree-lab", pedMode: "pedigree" } },
+  { title: "4. Gram− Barriers, Antivirals & Lac Operon", body: "See why Vancomycin bounces off E. coli outer LPS porins, block HIV Reverse Transcriptase, or flip Glucose/Lactose operon switches.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "micro-lab", microMode: "pathogen", organismId: "e_coli", drugId: "vancomycin" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

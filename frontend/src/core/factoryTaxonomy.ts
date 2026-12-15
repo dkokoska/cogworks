@@ -128,7 +128,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Chem & Bio",
     switcherTitle: "Lore · Chem & Bio",
     wing: "lore",
-    ids: ["genchem", "orgo", "cellbio", "biochem", "physiology", "earthlife"],
+    ids: ["genchem", "orgo", "cellbio", "molbio", "biochem", "physiology", "earthlife"],
   },
   {
     id: "philosophy-mind",

@@ -189,6 +189,15 @@ from app.factories.mathlab.service import (
     export_mathlab_snapshot,
     get_mathlab_summary_metrics,
 )
+from app.factories.molbio.playbook import render_molbio_playbook_html
+from app.factories.molbio.router import (
+    export_molbio_snapshot,
+    get_molbio_summary_metrics,
+    import_molbio_snapshot,
+    reset_molbio_progress,
+    router as molbio_router,
+    seed_molbio_data,
+)
 from app.factories.economics.playbook import render_economics_playbook_html
 from app.factories.economics.router import (
     export_economics_snapshot,
@@ -2133,6 +2142,37 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_socpub_playbook_html,
         router=socpub_router,
         seed_fn=seed_socpub_data,
+    ),
+    FactorySpec(
+        id="molbio",
+        name="Molecular Genetics, Lab Methods & Microbiology",
+        subtitle="SDS-PAGE & Blots, PCR/CRISPR, Pedigrees & Linkage, Operons & Viral/Microbial Mechanisms",
+        domain="Chem & Bio · Molecular & Micro",
+        description=(
+            "Pre-Med bench & BBLS mastery studio uniting Reducing vs Non-Reducing SDS-PAGE & SNoW DRoP blots, "
+            "circular vs linear restriction digests + RT-qPCR ΔΔCt, 3-generation clinical pedigrees & linkage (cM) mapping, "
+            "E. coli Lac operon CAP-cAMP logic & Gram+/− / Baltimore viral pharmacology."
+        ),
+        accent_color="#14b8a6",
+        icon="dna",
+        wing="lore",
+        status="active",
+        tags=["SDS-PAGE & Blots", "PCR & CRISPR", "Pedigrees & cM", "Lac Operon", "Gram+/− & Viruses"],
+        highlights=[
+            "Virtual Electrophoresis & Blot Lab contrasting Native, Non-Reducing & Reducing SDS-PAGE + Circular vs Linear digests",
+            "Interactive 3-Generation Clinical Pedigree Solver (rule-out proofs) + 3-point chromosome Linkage (cM) mapper",
+            "Pathogen & Antimicrobial Target Matcher (Gram− LPS Vancomycin barrier, NRTIs, RdRp) + Lac Operon switchboard",
+            "6 Codex chapters, 12 MCQs, 6 rubric prompts, 24 SM-2 cards & reverse MCAT BBLS links",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_molbio_summary_metrics,
+        export_snapshot_fn=export_molbio_snapshot,
+        import_snapshot_fn=import_molbio_snapshot,
+        reset_progress_fn=reset_molbio_progress,
+        render_playbook_fn=render_molbio_playbook_html,
+        router=molbio_router,
+        seed_fn=seed_molbio_data,
     ),
 ]
 

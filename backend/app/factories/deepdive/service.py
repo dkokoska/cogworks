@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio",
 }
 
 
@@ -201,6 +201,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "finlit", "tab": "screener-lab", "title": "Financial Literacy & Equity", "reason": "Screen ROIC quality compounders, Form 4 & sizing"},
             {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Ground incentives, equilibria & real compounding"},
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify base rates, variance & fat-tail outcomes"},
+        ]
+    if any(w in low for w in ("pcr", "blot", "sds-page", "crispr", "virolog", "microbiolog", "antibiotic", "pedigree", "plasmid")):
+        return [
+            {"factory_id": "molbio", "tab": "gel-lab", "title": "Molecular Genetics & Lab Methods", "reason": "Simulate Reducing SDS-PAGE gels, SNoW DRoP blots, Restriction digests & CRISPR"},
+            {"factory_id": "molbio", "tab": "micro-lab", "title": "Microbiology & Lac Operon", "reason": "Test Gram+/− envelopes, Baltimore viral blockers & operon regulation"},
+            {"factory_id": "cellbio", "tab": "codex", "title": "Cell Biology & Genetics", "reason": "Connect replication mechanisms and organelle trafficking"},
+            {"factory_id": "biochem", "tab": "enzyme-lab", "title": "Biochemistry & Medicine", "reason": "Model inhibitor kinetics and amino-acid charge shifts"},
         ]
     if any(w in low for w in ("crispr", "gene", "dna", "protein", "cell", "rna", "enzyme", "drug", "bio", "fold")):
         return [

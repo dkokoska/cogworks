@@ -1097,6 +1097,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "lens-lab": { title: "Sociology, SDOH & DSM-5 Lab", detail: "Evaluated structural equity interventions and lifespan/psychiatric vignettes" },
     },
   },
+  molbio: {
+    whyItMatters:
+      "Master the wet-lab assays, experimental genetics, pedigrees, operons, and microbial/viral pharmacology that dominate sophomore/junior biology and MCAT BBLS passages.",
+    powers: ["SDS-PAGE & SNoW DRoP", "Circular vs Linear Digests", "Pedigree Rule-Outs", "Gram+/− & Viruses"],
+    featuredToy: { label: "Split IgG Disulfides on SDS-PAGE", tab: "gel-lab", demoId: "molbio-gel", teaser: "Compare Non-Reducing SDS (150 kDa) vs DTT Reducing SDS (50 + 25 kDa)." },
+    rabbitHoles: [
+      { title: "Eliminate X-Linked Pedigrees in 5 Seconds", why: "Check father-to-son and daughter-to-father clues or compute 3-gene cM maps.", tab: "pedigree-lab", demoId: "molbio-pedigree" },
+      { title: "Why Vancomycin Fails on Gram− E. coli", why: "Test Gram− LPS barriers, HIV Reverse Transcriptase & Lac Operon CAP switches.", tab: "micro-lab", demoId: "molbio-micro" },
+    ],
+    sandboxLabels: {
+      "gel-lab": { title: "Gels, Blots & RT-qPCR Lab", detail: "Simulated Reducing SDS-PAGE, Western blots, restriction fragments & ΔΔCt" },
+      "pedigree-lab": { title: "Pedigree Solver & Linkage Map", detail: "Diagnosed inheritance modes and calculated 3-gene recombination maps (cM)" },
+      "micro-lab": { title: "Microbiology & Lac Operon Lab", detail: "Tested antibiotic/antiviral targets and E. coli lac operon mutants" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
