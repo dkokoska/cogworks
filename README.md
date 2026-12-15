@@ -5,7 +5,7 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](backend/requirements.txt)
 [![React 18 + Vite](https://img.shields.io/badge/React-18-61DAFB.svg)](frontend/package.json)
 
-**CogWorks (`v3.1.2`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Fifty-four active workspaces — organized across **11 Forge** studios (*build, test & apply*), **2 Press** studios (*write, grade & publish* — **Inkwell Writing Studio** + **Scoop Publishing Studio**), **37 Lore** university disciplines (*explore & master core ideas*), and **4 Missions** (*deep-dive frontiers & exams* — **Target Deep Dive Zone**, **MCAT**, **CISSP**, and **LSAT** in a Deep Dives-first Hub with a balanced 3-up Exams & Certs row) — run keyless out of the box with zero cloud accounts, zero telemetry, **Unified Video Studio**, **Chapter 0 Codex onboarding**, redesigned **Formula & Graph Workbench**, unified **Play Strip + Lab Brief** onboarding, precision **Mental-Model Concept Popovers** (`<ConceptText>` across Codex, SRS flashcards, Feynman coach, Deep Dive dossiers & Inkwell Rhetoric Atlas) with 1-click cross-studio jumps, smart **Custom Deep Dive** Lore Lab linking & inline equation builders, **Multi-Lens Thinking Pipeline**, **Scoop Longform Book/EPUB 3 Finishing**, tablet/calm-UX ergonomics across Press, Forge & Missions, **54-studio offline shareable parity**, **9 switchable dark themes** inside a unified **Preferences** menu, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
+**CogWorks (`v3.2.0`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Sixty active workspaces — organized across **11 Forge** studios (*build, test & apply*), **2 Press** studios (*write, grade & publish* — **Inkwell Writing Studio** + **Scoop Publishing Studio**), **42 Lore** university disciplines (*explore & master core ideas*), and **5 Missions** (*deep-dive frontiers & exams* — **Target Deep Dive Zone**, **MCAT**, **CISSP**, **LSAT**, and **Chemistry PhD Quals** in a Deep Dives-first Hub with a balanced 4-up Exams & Certs row) — run keyless out of the box with zero cloud accounts, zero telemetry, dedicated **Pre-Med** (`socpub`, `molbio`, MCAT Mental Math / Bioethics MMI / Passage Generator & labeled Pre-Med Inkwell rubrics) and **Chemistry PhD** (`pchem`, `inorg`, `analyt`, Orgo PhysOrg, `chemqual` & labeled Chem PhD Inkwell rubrics) learning avenues, streamlined 3-column A→Z clickable Hub cards with **Chapter 0** hooks + **Jump-to-Studio** dropdown, **Unified Video Studio**, **Chapter 0 Codex onboarding**, redesigned **Formula & Graph Workbench**, unified **Play Strip + Lab Brief** onboarding, precision **Mental-Model Concept Popovers** (`<ConceptText>` across Codex, SRS flashcards, Feynman coach, Deep Dive dossiers & Inkwell Rhetoric Atlas) with 1-click cross-studio jumps, smart **Custom Deep Dive** Lore Lab linking & inline equation builders, **Multi-Lens Thinking Pipeline**, **Scoop Longform Book/EPUB 3 Finishing**, tablet/calm-UX ergonomics across Press, Forge & Missions, **60-studio offline shareable parity**, **9 switchable dark themes** inside a unified **Preferences** menu, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
 
 ---
 
@@ -13,19 +13,20 @@
 
 | Studio | Focus | Works Out of the Box (Keyless) | AI & Multimodal Enhancements |
 |---|---|---|---|
-| **Inkwell Writing Studio** (`inkwell`) | Write & Grade | 12 built-in K–12 / college rubrics, batch queues, stylometric **AI Usage Odds**, local `.docx`/`.txt`/`.md` parsing, above-the-fold submissions archive with collapsible **Charts & Patterns** Insights drawer, clickable Rhetoric Atlas/Glossary concept popovers, score overrides, Canvas CSV/feedback exports & 1-click **Send to Scoop** | Multimodal PDF/photo OCR essay extraction, AI rubric grading, Dual-Judge calibration & targeted remediation plans |
+| **Inkwell Writing Studio** (`inkwell`) | Write & Grade | 18 built-in rubrics (K–12 / college plus clearly labeled **Pre-Med & Medical School** and **Chem PhD & Graduate Research** suites), batch queues, stylometric **AI Usage Odds**, local `.docx`/`.txt`/`.md` parsing, above-the-fold submissions archive with collapsible **Charts & Patterns** Insights drawer, clickable Rhetoric Atlas/Glossary concept popovers, score overrides, Canvas CSV/feedback exports & 1-click **Send to Scoop** | Multimodal PDF/photo OCR essay extraction, AI rubric grading, Dual-Judge calibration & targeted remediation plans |
 | **Scoop Publishing Studio** (`scoop`) | Typeset & Publish | 3-tab Editorial Desk (**Stories**, **Add Content**, **Masthead**), **Sections & Facing-Spread Flatplan** (drag-to-section, lazy issue hydration & bulk `.docx`/`.md`/`.txt` chapter split), 1-click Inkwell essay pull + classroom header cleanup, **Insert Picture** & **Section Dividers**, Edition Media Tray, drag-and-drop & resizable preview boxes, Pre-Flight readiness check, Letter Sheet Proof, **2-up Booklet / Zine** duplex print, **Book Print HTML** (auto-TOC + recto/verso `@page :left`/`:right` gutters & running folios), zero-dependency **EPUB 3** export, Email-Safe HTML & Markdown exports | **AI Write from Headline**, **AI Managing Editor** (Headline Polish / Copy-Edit with Undo), **Draft Editor's Letter**, Gemini Nano Banana editorial artwork & masthead crests, and 1-click **Video Briefing** export |
 
 ---
 
-## Missions · Deep Dives & Exams (`4 Studios` + 9 Live Frontier Dossiers)
+## Missions · Deep Dives & Exams (`5 Studios` + 9 Live Frontier Dossiers)
 
 | Mission | Focus | Works Out of the Box (Keyless) | Lore Hooks & AI Enhancements |
 |---|---|---|---|
 | **Target Deep Dive Zone** (`deepdive`) | Frontier Research · Living Dossiers | 9 built-in flagship dossiers (**Riemann Hypothesis**, **P vs NP**, **Protein Folding**, **QEC & Shor's Algorithm**, **Consciousness & IIT Φ**, **Origin of Life**, **Nuclear Fusion**, **AI Alignment & Mechanistic Interp**, **Biology of Aging**) with live SVG visualizers, 3-tier Depth Ladders (Intuition → College Math → Frontier) & slim 1-row dossier selector | Smart Lore Lab cross-linking (**Refresh Lore Links**), custom dossiers with optional source-note attachments & inline equation builder, Distill Drop & Frontier Coach |
-| **MCAT Mastery Studio** (`mcat`) | Pre-Med · 472–528 Mission | 32-question AAMC-style simulator (CPBS, CARS, BBLS & PSBB) with strikethrough elimination, 3 interactive CARS highlight passages, Peptide Charge/`pI` & Titration Curve + 20 Amino Acids grid, Lineweaver–Burk kinetics & Poiseuille $r^4$ hemodynamics | Exact Play Lab & Codex chapter deep-links per question/equation, live **Lore Foundations & Prescription Queue**, **+ Linked Lore Shared SM-2** cards & Socratic MCAT Coach |
+| **MCAT Mastery Studio** (`mcat`) | Pre-Med · 472–528 Mission | 32-question AAMC-style simulator (CPBS, CARS, BBLS & PSBB) with strikethrough elimination, 3 interactive CARS highlight passages, **AAMC-style Passage Generator**, **MCAT Mental Math** (scientific notation, logs, pH & dilution speed drills), **Bioethics & MMI** scenario arena, Peptide Charge/`pI` & Titration Curve + 20 Amino Acids grid, Lineweaver–Burk kinetics & Poiseuille $r^4$ hemodynamics | Exact Play Lab & Codex chapter deep-links per question/equation, live **Lore Foundations & Prescription Queue**, **+ Linked Lore Shared SM-2** cards & Socratic MCAT Coach |
 | **CISSP Mastery Studio** (`cissp`) | Security Leadership · Cert | 8-domain Rasch-adaptive CAT exam simulator (`700/1000` pass bar), Manager Lens executive dilemmas, Risk/BCP ROI & Bell-LaPadula / Biba / Clark-Wilson security model sandboxes | Bidirectional reverse badges from Networking, Cyber & Systems Codex chapters + Socratic CISO Coach |
 | **LSAT Mastery Studio** (`lsat`) | Law & Reasoning · 120–180 | 18 post-2024 5-choice LR & RC questions with strikethrough elimination & trap diagnostics, 2 highlightable Comparative Jurisprudence & Causal Tort RC passages, Interactive Formal Conditional Contrapositive & Necessary Assumption Negation-Test labs | Exact Lore remediation links to Logic, Rhetoric, Law/History, Philosophy, CogPsych & Linguistics + 24 SM-2 cards & Socratic LSAT Coach |
+| **Chemistry PhD Qualifying Exam** (`chemqual`) | Graduate · PhD Quals | 4-discipline cumulative & qualifying exam simulator (**Organic/PhysOrg**, **Physical**, **Inorganic/Organometallic**, **Analytical/Spectroscopy**), **Literature Critique & Total Synthesis Strategy** scenarios, **Oral Defense** blackboard sparring & 24 doctoral-level SM-2 cards | Deep-links into `orgo`, `pchem`, `inorg` & `analyt` Play Labs/Codex chapters + optional AI Oral Defense committee evaluation |
 
 ---
 
@@ -47,7 +48,7 @@
 
 ---
 
-## Lore · University Disciplines (`37 Factories`)
+## Lore · University Disciplines (`42 Factories`)
 
 Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom domain SVG artwork, slimmed single-line studio chrome, and collapsible sidebar foundations, followed by **Ch. 1–6+ Codex** chapters with hover/tap **Mental-Model & Algorithm Concept Popovers** (with 1-click `Explore in <Studio> →` cross-studio jumps), **TTS Read-Aloud**, personal notes & reverse **High-Yield Mission** badges, a unified **Play Strip + Lab Brief** (`Start Here` routing & exact paired Codex chapter links) over **Interactive Play Labs**, focused **Play & Refresh** modes (*Flashcards / Quick Quiz / Written Challenge*), progress-tracked **Guided Labs**, **SM-2 Spaced Repetition**, and a sticky **Atlas & Saveable Socratic Coach**.
 
@@ -57,23 +58,23 @@ Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom dom
 | **CS & Cyber** (`5`) | `algorithms` · `comporg` · `systems` · `networking` · `cyber` | Big-O curves & DP memoization trees, CMOS FET $\alpha CV^2 f$ / 4-NAND XOR / 4-bit ripple ALU / 5-stage RISC pipeline forwarding, stack/heap pointers & CPU cache lines, TCP congestion/DNS/CIDR routing, TLS 1.3 handshake / JWT & hash crackers / OWASP patching & SOC triage |
 | **AI Stack** (`3`) | `ml` · `llm` · `agents` | Gradient descent optimizers & bias–variance playground, BPE tokenization / self-attention heatmaps / KV-cache budgeting, hybrid RAG retrieval / prompt-injection defense & eval calibration |
 | **Physics & Space** (`5`) | `physics` · `em` · `relativity` · `astro` · `quantum` | Projectiles/collisions/incline FBDs/waves/Carnot thermo + Ohm/Faraday basics, 2D Coulomb dipoles & Gauss flux / RC–RLC resonance / Snell TIR & thin films, Minkowski light cones & Twin Paradox / GPS $+38.7\ \mu\text{s/d}$ drift / Fe-56 & 17 Standard Model fields, Keplerian orbits & H–R star forge, 1D Schrödinger well / tunneling / 3D Bloch sphere / double-slit photons |
-| **Chem & Bio** (`6`) | `genchem` · `orgo` · `cellbio` · `biochem` · `physiology` · `earthlife` | VSEPR 3D shapes & supercritical phase diagrams & live titration, RDKit molecule inspector + curved-arrow $S_N2/S_N1/E2/E1$ + IR/$^1\text{H}$ NMR + retrosynthesis, membrane osmosis & mitochondrial ATP turbines & Punnett crosses, Michaelis–Menten enzyme kinetics & DNA→Protein mutation bench & BBB scoring, Cardio PV loops / Poiseuille $r^4$ / Bohr $O_2$ shifts / nephron & immunity, Wright–Fisher drift / Hawk–Dove ESS / Yellowstone trophic cascade & Stefan–Boltzmann planetary climate |
+| **Chem & Bio** (`10`) | `genchem` · `orgo` · `pchem` · `inorg` · `analyt` · `biochem` · `cellbio` · `molbio` · `physiology` · `earthlife` | VSEPR 3D shapes & supercritical phase diagrams & live titration, RDKit molecule inspector + curved-arrow $S_N2/S_N1/E2/E1$ + **Physical Organic & Pericyclics** (`physorg-lab`: Hammett $\sigma/\rho$, KIE & Woodward–Hoffmann) + IR/$^1\text{H}$ NMR + retrosynthesis, Physical Chemistry quantum/stat-mech/thermo/kinetics explorers, Inorganic point-group symmetry + CFT/LFT $d$-orbital splitting + 18-electron organometallic catalytic cycles, Analytical 2D NMR/MS isotopic envelopes/Van Deemter chromatography/CV Randles–Ševčík & Grubbs/standard-addition stats, Michaelis–Menten & DNA→Protein mutations, cell membranes & bioenergetics, Molecular Genetics & Lab Methods (CRISPR, PCR/qPCR, Western blot, cloning & microbiology), Cardio PV loops / Poiseuille $r^4$ / Bohr $O_2$ shifts, Wright–Fisher drift & planetary climate |
 | **Philosophy & Mind** (`6`) | `logic` · `neuro` · `cogpsych` · `philosophy` · `religion` · `systhink` | Truth tables / Simpson's Paradox / causal DAG colliders, Nernst ion batteries & Hodgkin–Huxley spikes / NMDA LTP / retinal edge circuits, Cowan 4-slot chunking / SM-2 forgetting curves / Prospect Theory biases, Reflective Equilibrium intuitions / Quinean belief-web shocks / Rawls' Veil & East–West Canons, 16-worldview matrix (incl. Stoicism, Secular Humanism, Effective Altruism & LDS) / lineage schisms & 0.1 Hz synchrony, Bathtub Delays & Bullwhip / Archetypes & CLD Loops / Second-Order Ripples & Meadows' 12 Leverage Points / Mental-Model Lattice + cross-studio weaving |
-| **Society & Arts** (`6`) | `economics` · `finlit` · `geopolitics` · `lawhist` · `music` · `lingart` | Supply/demand ceilings, Tit-for-Tat equilibria & inflation compounding, Multi-Factor ROIC & Value-Trap screener / OHLCV S/R & SEC Form 4 cluster buys / position sizing & 30-yr fee drag, maritime chokepoint networks & imperial overstretch curves, Condorcet/Arrow voting paradoxes / Constitutional veto checks / Coase bargaining & 100-yr institutions, WebAudio 8-partial harmonic synth / Just vs 12-TET ratios / Euclidean polyrhythms, Acoustic IPA F1/F2 vowel trapezoid & Grimm's Law / hierarchical syntax parse trees / Gothic arch statics & 1-point perspective |
+| **Society & Arts** (`7`) | `economics` · `finlit` · `geopolitics` · `lawhist` · `socpub` · `music` · `lingart` | Supply/demand ceilings, Tit-for-Tat equilibria & inflation compounding, Multi-Factor ROIC & Value-Trap screener / OHLCV S/R & SEC Form 4 cluster buys / position sizing & 30-yr fee drag, maritime chokepoint networks & imperial overstretch curves, Condorcet/Arrow voting paradoxes / Constitutional veto checks / Coase bargaining & 100-yr institutions, **Sociology, Behavior & Public Health** (`socpub`: 2×2 Epidemiology sensitivity/specificity & predictive value lab, social determinants & behavioral health), WebAudio 8-partial harmonic synth / Just vs 12-TET ratios / Euclidean polyrhythms, Acoustic IPA F1/F2 vowel trapezoid & Grimm's Law / hierarchical syntax parse trees / Gothic arch statics & 1-point perspective |
 
 ### Suite Platform Layer
-- **Compact Hub & Preferences:** Streamlined top header with **Preferences** (9 dark themes, **AI Settings**, **Server Control**, and **Data & Backups**), single-line `RECENT:` launcher, and one-row Search + Wing tabs (`Forge` *build & apply*, `Press` *write & publish*, `Lore` *learn & master*, `Missions` *deep dives & exams*).
+- **Compact Hub & Preferences:** Streamlined top header with **Preferences** (9 dark themes, **AI Settings**, **Server Control**, and **Data & Backups**), distraction-free **Daily Spark** pill, alphabetical **Jump-to-Studio** dropdown, single-line `RECENT:` launcher, one-row Wing tabs (`Forge` *build & apply*, `Press` *write & publish*, `Lore` *learn & master*, `Missions` *deep dives & exams*), and calm 3-column A→Z clickable studio cards with **Chapter 0** curiosity hooks.
 - **Unified Video Studio & Pop-Out PiP:** Pin YouTube study videos with timestamped bookmarks & SM-2 card minting, render **Narrated Chapter Explainers** (Gemini TTS + ffmpeg 1080p MP4 with live playback & chapter scrubbing), generate **Omni Visual Clips**, and pop out videos into an in-app Picture-in-Picture player.
-- **Cross-Cutting Study Tools:** Code-split `Ctrl+K` **Quick Jump**, redesigned **Learning Path Map** (prerequisite DAG across all 54 workspaces with right inspector rail, sticky columns, auto-compact filtering & multi-stop **Guided Tracks** + slim Hub pinned track ribbon), **Concept Bridges Studio**, **Daily Spark** streaks, **Save/Restore Socratic Tutor Discussions**, and clickable math links into **Formula Lab**.
-- **Bidirectional Mission ↔ Lore Hooks:** MCAT, CISSP, and LSAT drills deep-link directly to exact Lore Play Labs & Codex chapters; Lore chapters show clickable `⚡ MCAT`, `⚡ CISSP`, and `⚡ LSAT` badges; and MCAT's Recall tab pools linked Lore SM-2 cards in one shared SQLite schedule.
+- **Cross-Cutting Study Tools:** Code-split `Ctrl+K` **Quick Jump**, redesigned **Learning Path Map** (prerequisite DAG across all 60 workspaces with right inspector rail, sticky columns, auto-compact filtering & multi-stop **Guided Tracks** including **Pre-Med & Clinical Science** and **Chemistry PhD & Research** + slim Hub pinned track ribbon), **Concept Bridges Studio**, **Daily Spark** streaks, **Save/Restore Socratic Tutor Discussions**, and clickable math links into **Formula Lab**.
+- **Bidirectional Mission ↔ Lore Hooks:** MCAT, CISSP, LSAT, and Chemistry PhD Quals drills deep-link directly to exact Lore Play Labs & Codex chapters; Lore chapters show clickable Mission badges (`⚡ MCAT`, `⚡ CISSP`, `⚡ LSAT`); and MCAT's Recall tab pools linked Lore SM-2 cards in one shared SQLite schedule.
 - **Portable Offline Exports (`build-shareables.ps1`):** Standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files) and printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import.
 
 ---
 
 ## Screenshots Showcase
 
-### 1. CogWorks Hub (`v3.1.2`) — 54 Workspaces Across Forge, Press, Lore & Missions
-![CogWorks Hub showing compact top area, unified Preferences menu, Recent strip, and 54 workspaces across Forge, Press, Lore, and Missions](docs/screenshots/01-hub.png)
+### 1. CogWorks Hub (`v3.2.0`) — 60 Workspaces Across Forge, Press, Lore & Missions
+![CogWorks Hub showing compact top area, unified Preferences menu, Recent strip, and 60 workspaces across Forge, Press, Lore, and Missions](docs/screenshots/01-hub.png)
 
 ### 2. Scoop Publishing Studio (`Press`) — Sections, Flatplan & Book/EPUB 3 Finishing
 ![Scoop Publishing Studio showing Sections, Facing-Spread Flatplan ladder, Book Print TOC and Gutter controls, EPUB 3 export, and broadsheet preview](docs/screenshots/20-press-scoop.png)
@@ -177,7 +178,7 @@ cd ../backend
 uvicorn app.main:app --host 0.0.0.0 --port 8050
 ```
 
-Then open **http://127.0.0.1:8050/** in your browser. `cogworks.db` initializes automatically on first launch with all 54 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
+Then open **http://127.0.0.1:8050/** in your browser. `cogworks.db` initializes automatically on first launch with all 60 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
 
 ---
 
@@ -200,17 +201,17 @@ cogworks/
 │   ├── app/
 │   │   ├── main.py              # FastAPI entrypoint, lifespan SQLite init & WAL checkpoint, SPA serving
 │   │   ├── database.py          # SQLite WAL engine, migrations & checkpoint helper
-│   │   ├── core/                # Registry, SM-2 SRS, SymPy math solver, Ollama/Gemini router, Video Studio & server control
-│   │   └── factories/           # 54 isolated Forge, Press, Lore & Missions factory packages
+│   │   ├── core/                # Modular registry_wings/, SM-2 SRS, SymPy math solver, Ollama/Gemini router, Video Studio & server control
+│   │   └── factories/           # 60 isolated Forge, Press, Lore & Missions factory packages
 │   ├── scripts/                 # build_shareables.py (Playbooks + standalone seed generator)
-│   ├── tests/                   # 107 pytest unit & FastAPI integration tests
+│   ├── tests/                   # 123 pytest unit & FastAPI integration tests
 │   └── requirements.txt
 ├── frontend/
 │   ├── public/                  # Multi-size favicon.ico, PNGs & apple-touch-icon
 │   ├── scripts/                 # Zero-dependency Node + esbuild test runner
 │   ├── src/
 │   │   ├── core/                # ThemeContext, Hub, Learning Path Map, Video Studio, Mission Links, Quick Jump, Codex & Atlas
-│   │   ├── factories/           # 54 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
+│   │   ├── factories/           # 60 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
 │   │   └── standalone/          # Offline portable single-file engine
 │   ├── tests/                   # Frontend unit tests (Scoop Pre-Flight, Rich Text & Flatplan + Play Lab Context & Concept Glossary)
 │   └── package.json
@@ -223,7 +224,7 @@ cogworks/
 
 Run the backend test suite, frontend unit tests, and production build locally:
 ```bash
-# Backend tests (107 tests)
+# Backend tests (123 tests)
 cd backend
 pytest -v
 
