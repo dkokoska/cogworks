@@ -902,6 +902,69 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why do moral appeals fail in an unmanaged fishery or Slack channel, while visible #6 quotas and reciprocal rules stabilize it?",
   },
+  {
+    id: "socpub-probstats",
+    factoryA: "socpub",
+    factoryB: "probstats",
+    title: "Diagnostic Bayes Paradoxes (PPV/NPV) vs. Base-Rate Grids",
+    tagline: "Why a 99% sensitive HIV screen is still right under 20% of the time in low-prevalence populations.",
+    sharedPattern:
+      "Sensitivity and Specificity stay constant inside the assay, but low pre-test prevalence floods the Positive Predictive Value denominator with false positives—identically to the 1,000-Dot Bayes grid.",
+    sharedFormula: "$\\mathrm{PPV} = \\frac{\\text{Sens} \\cdot P}{\\text{Sens}\\cdot P + (1-\\text{Spec})(1-P)}, \\quad \\text{Odds}_{\\text{post}} = \\text{Odds}_{\\text{pre}} \\cdot \\mathrm{LR}^+$",
+    inA: {
+      heading: "Clinical Biostats & PPV Lab",
+      detail: "Slide prevalence from 0.2% to 25% and inspect LR+, ROC AUC, OR vs RR & NNT = 1/ARR.",
+      tab: "biostats-lab",
+    },
+    inB: {
+      heading: "1,000-Dot Bayes Base-Rate Grid",
+      detail: "See exact true-positive vs false-positive dot clusters visually update with prior probability.",
+      tab: "bayes-lab",
+    },
+    thoughtExperiment: "After a 15% PPV positive ELISA screen, how does a second orthogonal test push post-test probability past 95%?",
+  },
+  {
+    id: "socpub-cogpsych",
+    factoryA: "socpub",
+    factoryB: "cogpsych",
+    title: "Clinician Attribution Traps vs. Bounded Attention",
+    tagline: "When bus cuts look like 'non-adherence' and stereotype threat hijacks 4-slot working memory.",
+    sharedPattern:
+      "Under clinic time pressure, Dual-Process Type-1 intuition triggers Fundamental Attribution Error against patients while cognitive anxiety consumes prefrontal working-memory slots.",
+    sharedFormula: "$\\text{Capacity} \\approx 4 \\text{ chunks}, \\quad \\mathrm{Allostatic\\ Load} \\propto \\sum \\text{chronic stressors}$",
+    inA: {
+      heading: "Sociology Lenses & Clinical Cases",
+      detail: "Reframe asthma/pain stigma across 4 lenses or solve Attribution & DSM-5 clinical vignettes.",
+      tab: "lens-lab",
+    },
+    inB: {
+      heading: "4-Slot Working Memory & Biases",
+      detail: "Measure chunk capacity drops and test framing heuristics firsthand.",
+      tab: "chunking-lab",
+    },
+    thoughtExperiment: "How would a Symbolic Interactionist redesign a discharge checklist when clinic staff default to labeling missed visits 'low motivation'?",
+  },
+  {
+    id: "socpub-mcat",
+    factoryA: "socpub",
+    factoryB: "mcat",
+    title: "Epidemiology & Public Health Bridges to MCAT PSBB",
+    tagline: "Turning Kaplan-Meier survival, Study Designs & Sociology into high-yield MCAT points.",
+    sharedPattern:
+      "MCAT PSBB and medical research require reading RCT vs Case-Control metrics, spotting Lead-Time Bias on survival curves, and distinguishing Functionalism, Conflict Theory, Piaget & DSM-5 thresholds.",
+    sharedFormula: "$\\mathrm{OR} = \\frac{ad}{bc} \\approx \\mathrm{RR} \\;(\\text{rare disease}), \\quad \\mathrm{NNT} = \\frac{1}{\\mathrm{ARR}}$",
+    inA: {
+      heading: "Epidemiology & Kaplan-Meier Lab",
+      detail: "Inject confounding, recall bias & +14 month lead-time shifts onto live survival curves.",
+      tab: "epi-lab",
+    },
+    inB: {
+      heading: "MCAT Mastery Exam & Prescription Queue",
+      detail: "Tackle PSBB passages and sync your shared MCAT + socpub SM-2 flashcards.",
+      tab: "exam",
+    },
+    thoughtExperiment: "Why can a Case-Control study compute a valid Odds Ratio yet never directly report incidence or NNT?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

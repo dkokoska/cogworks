@@ -1827,6 +1827,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#f43f5e",
     beats: [{ id: "st-d4", badge: "Step 1 · Second-Order Cascade", headline: "Audit the Cobra Bounty or enter your own rule, run Chesterton's Fence check, and hand off to Decision Forge!", bubble: "Every bold rule triggers adaptive 2nd-order gaming and 3rd-order equilibria.", takeaway: "Pair every move with an opposing guardrail and Pre-Mortem test.", durationMs: 3600, action: { tab: "ripples-lab", scenario: "cobra_bounty" } }],
   },
+  "socpub-biostats": {
+    id: "socpub-biostats",
+    factoryId: "socpub",
+    tab: "biostats-lab",
+    title: "Trigger the Bayes Prevalence Paradox",
+    accent: "#06b6d4",
+    beats: [{ id: "sp-d1", badge: "Step 1 · Prevalence Drives PPV", headline: "Slide Prevalence from 0.5% to 25% with 99% Sensitivity fixed—watch false positives flip from 4:1 majority to high-confidence triage!", bubble: "Sensitivity & Specificity stay constant inside the assay; Prevalence moves PPV/NPV.", takeaway: "Always confirm a low-prevalence positive screen with an orthogonal high-specificity assay.", durationMs: 3600, action: { tab: "biostats-lab", biostatsPreset: "hiv_elisa" } }],
+  },
+  "socpub-epi": {
+    id: "socpub-epi",
+    factoryId: "socpub",
+    tab: "epi-lab",
+    title: "Expose Confounding & Lead-Time Bias",
+    accent: "#10b981",
+    beats: [{ id: "sp-d2", badge: "Step 1 · Kaplan-Meier & Bias", headline: "Load Early Screening Lead-Time Bias to watch 5-year post-diagnosis survival jump without changing biological lifespan!", bubble: "Randomized trials balance confounders; Case-Control reports Odds Ratio only.", takeaway: "Evaluate cancer screening by age-specific mortality, never unadjusted post-diagnosis years.", durationMs: 3600, action: { tab: "epi-lab", epiPreset: "cancer_lead_time" } }],
+  },
+  "socpub-lens": {
+    id: "socpub-lens",
+    factoryId: "socpub",
+    tab: "lens-lab",
+    title: "Compare 4 Sociology Lenses & SDOH",
+    accent: "#8b5cf6",
+    beats: [{ id: "sp-d3", badge: "Step 1 · Macro vs Micro & DSM-5", headline: "Switch between Parsons' Sick Role, Conflict Theory & Symbolic Interactionism on Asthma/Pain cases, or toggle to DSM-5 Clinical Cases!", bubble: "Upstream housing, air, and stigma shift 30-day readmissions dramatically.", takeaway: "Pair biologic prescribing with SDOH barrier removal and de-stigmatizing rapport.", durationMs: 3600, action: { tab: "lens-lab", lensMode: "sdoh", caseId: "uncontrolled_asthma", paradigm: "conflict" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

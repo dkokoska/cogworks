@@ -776,6 +776,13 @@ export const SYSTHINK_TOUR_STEPS: TourStep<import("../types").SysthinkLabAction>
   { title: "4. Map Ripples & Weave to Decision Forge", body: "Audit Chesterton's Fence hazards and hand cases straight into Decision Forge Pre-Mortems or Feynman teach-backs.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "ripples-lab", scenario: "cobra_bounty" } },
 ];
 
+export const SOCPUB_TOUR_STEPS: TourStep<import("../types").SocpubLabAction>[] = [
+  { title: "1. Pre-Med Biostatistics, Epi & Sociology", body: "Bridge Bayesian screening math, clinical trial design & Kaplan-Meier survival with sociology, SDOH equity & DSM-5 psychology.", hint: "Start in the Biostats & PPV Paradox Lab.", action: { tab: "overview" } },
+  { title: "2. Expose the Low-Prevalence PPV Crash", body: "Watch why 99% Sensitivity + 98% Specificity yields <20% PPV at 0.5% prevalence—and compute NNT = 1 / ARR cleanly.", hint: "Explore Epidemiology & Kaplan-Meier next.", action: { tab: "biostats-lab", biostatsPreset: "hiv_elisa" } },
+  { title: "3. Catch Confounding & Lead-Time Bias", body: "Contrast Randomized Trials vs Case-Control Odds Ratios and test how smoking confounders or early dx distort survival.", hint: "Inspect Sociology Lenses, SDOH & DSM-5 cases next.", action: { tab: "epi-lab", epiPreset: "coffee_confounder" } },
+  { title: "4. Reframe Clinics & Drill DSM-5 Vignettes", body: "Dial SDOH interventions or switch to the 8 Piaget/Erikson/Kohlberg/DSM-5 vignettes and 24 SM-2 flashcards.", hint: "Finish with Play & Refresh.", action: { tab: "lens-lab", lensMode: "sdoh", caseId: "uncontrolled_asthma", paradigm: "conflict" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

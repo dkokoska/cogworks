@@ -357,10 +357,10 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
   },
   {
     id: "mcat-premed-path",
-    title: "MCAT Pre-Med Foundations & Exam Sprint",
-    subtitle: "Bridge Chemistry, Biochem, Cell Bio, Physiology, Physics/EM & Neuro straight into 472–528 MCAT Mastery.",
+    title: "Pre-Med & Clinical Science",
+    subtitle: "Four-year pre-med spine bridging Chemistry, Biochem, Cell Bio, Physiology, Neuro & Biostats/Epidemiology/Sociology into MCAT Mastery.",
     accent: "#14b8a6",
-    estimatedLabel: "10 stops · AAMC Mission",
+    estimatedLabel: "12 stops · MD Track",
     stops: [
       {
         factoryId: "genchem",
@@ -415,6 +415,18 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         tab: "forgetting-lab",
         label: "Memory Systems, Signal Detection & Bias",
         why: "Pair neuroendocrine HPA loops with PSBB research attrition & attribution checks.",
+      },
+      {
+        factoryId: "socpub",
+        tab: "biostats-lab",
+        label: "Biostatistics, PPV Paradox & Epidemiology",
+        why: "Master Sensitivity/PPV/NNT, RCT vs Case-Control designs, confounding & Kaplan-Meier survival.",
+      },
+      {
+        factoryId: "socpub",
+        tab: "lens-lab",
+        label: "Sociology Lenses, SDOH & DSM-5 Cases",
+        why: "Connect Functionalism/Conflict/Symbolic lenses, health equity & Piaget/Erikson/DSM-5 vignettes.",
       },
       {
         factoryId: "mcat",

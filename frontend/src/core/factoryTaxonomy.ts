@@ -142,7 +142,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Society & Arts",
     switcherTitle: "Lore · Society & Arts",
     wing: "lore",
-    ids: ["economics", "finlit", "geopolitics", "lawhist", "music", "lingart"],
+    ids: ["socpub", "economics", "finlit", "geopolitics", "lawhist", "music", "lingart"],
   },
 ];
 

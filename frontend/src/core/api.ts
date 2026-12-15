@@ -2191,6 +2191,63 @@ export const cogworksApi = {
     return apiJson("/api/factories/systhink/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Sociology, Behavior & Public Health (socpub) ──
+  async getSocpubCurriculum(): Promise<import("./types").SocpubCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getSocpubCurriculum();
+    return apiJson("/api/factories/socpub/curriculum");
+  },
+  async evaluateSocpubBiostats(payload: {
+    preset?: string;
+    sensitivity_pct?: number;
+    specificity_pct?: number;
+    prevalence_pct?: number;
+    population_size?: number;
+    exposed_disease?: number;
+    exposed_healthy?: number;
+    unexposed_disease?: number;
+    unexposed_healthy?: number;
+  }): Promise<import("./types").SocpubBiostatsResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateSocpubBiostatsOffline(payload);
+    return apiJson("/api/factories/socpub/labs/biostats", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateSocpubEpi(payload: {
+    preset?: string;
+    study_type?: string;
+    inject_confounder?: boolean;
+    inject_recall_bias?: boolean;
+    inject_lead_time?: boolean;
+    attrition_pct?: number;
+    true_hr?: number;
+  }): Promise<import("./types").SocpubEpiResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateSocpubEpiOffline(payload);
+    return apiJson("/api/factories/socpub/labs/epi", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateSocpubLens(payload: {
+    case_id?: string;
+    paradigm?: string;
+    income_support?: number;
+    clinic_access?: number;
+    neighborhood_safety?: number;
+    health_literacy?: number;
+  }): Promise<import("./types").SocpubLensResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateSocpubLensOffline(payload);
+    return apiJson("/api/factories/socpub/labs/lens", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkSocpubCase(payload: {
+    case_id: string;
+    selected_index: number;
+  }): Promise<import("./types").SocpubCaseCheckResult> {
+    if (IS_STANDALONE) return offlineStore.checkSocpubCaseOffline(payload);
+    return apiJson("/api/factories/socpub/labs/case-check", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkSocpubQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkSysthinkQuizOffline();
+    return apiJson("/api/factories/socpub/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Video Studio ──
   async listVideos(params?: {
     factory_id?: string;

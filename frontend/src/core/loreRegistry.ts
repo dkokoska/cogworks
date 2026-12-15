@@ -47,6 +47,7 @@ import { RELATIVITY_CODEX_CHAPTERS } from "../factories/relativity/codexData";
 import { RHETORIC_CODEX_CHAPTERS } from "../factories/rhetoric/codexData";
 import { SYSTEMS_CODEX_CHAPTERS } from "../factories/systems/codexData";
 import { SYSTHINK_CODEX_CHAPTERS } from "../factories/systhink/codexData";
+import { SOCPUB_CODEX_CHAPTERS } from "../factories/socpub/codexData";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
 export { FACTORY_META_MAP };
@@ -71,6 +72,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "lsat", chapters: [CODEX_INTRO_CHAPTERS.lsat, ...LSAT_CODEX_CHAPTERS] },
   { factoryId: "finlit", chapters: [CODEX_INTRO_CHAPTERS.finlit, ...FINLIT_CODEX_CHAPTERS] },
   { factoryId: "systhink", chapters: [CODEX_INTRO_CHAPTERS.systhink, ...SYSTHINK_CODEX_CHAPTERS] },
+  { factoryId: "socpub", chapters: [CODEX_INTRO_CHAPTERS.socpub, ...SOCPUB_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -912,5 +914,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Trace actor adaptation, Chesterton's Fence & weave straight into Decision Forge",
     tab: "ripples-lab",
     keywords: "systhink second order third order ripples chesterton fence goodhart decision forge",
+  },
+  {
+    factoryId: "socpub",
+    title: "Clinical Biostats, PPV Paradox & NNT Lab",
+    subtitle: "Compare Sensitivity/Specificity vs Prevalence-driven PPV, ROC & OR/RR",
+    tab: "biostats-lab",
+    keywords: "socpub premed biostats sensitivity specificity ppv npv roc nnt odds ratio relative risk",
+  },
+  {
+    factoryId: "socpub",
+    title: "Epidemiology & Kaplan-Meier Survival Lab",
+    subtitle: "Contrast RCT vs Case-Control under confounding, recall & lead-time bias",
+    tab: "epi-lab",
+    keywords: "socpub epidemiology rct cohort case control kaplan meier confounding lead time bias",
+  },
+  {
+    factoryId: "socpub",
+    title: "Sociology Lenses, SDOH & DSM-5 Case Lab",
+    subtitle: "Reframe clinics across 4 sociology paradigms, SDOH levers & clinical vignettes",
+    tab: "lens-lab",
+    keywords: "socpub sociology functionalism conflict symbolic sdoh dsm5 piaget erikson premed",
   },
 ];

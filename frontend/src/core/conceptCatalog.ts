@@ -9,6 +9,98 @@ export interface CuratedConceptSeed {
 }
 
 export const CURATED_DEEP_CONCEPTS: CuratedConceptSeed[] = [
+  // ── Pre-Med, Biostatistics, Epidemiology & Sociology (socpub) ──
+  {
+    term: "Positive Predictive Value",
+    category: "Biostatistics",
+    explanation: "Probability that a patient with a positive test truly has the disease — depends steeply on pre-test prevalence.",
+    rule: "PPV = TP / (TP + FP)",
+    factoryId: "socpub",
+    tab: "biostats-lab",
+    aliases: ["ppv"],
+  },
+  {
+    term: "Number Needed to Treat",
+    category: "Clinical Evidence",
+    explanation: "Whole number of patients treated over study duration to prevent one additional adverse outcome.",
+    rule: "NNT = 1 / ARR",
+    factoryId: "socpub",
+    tab: "biostats-lab",
+    aliases: [],
+  },
+  {
+    term: "Odds Ratio",
+    category: "Epidemiology",
+    explanation: "Cross-product ratio (ad/bc) of exposure odds in cases vs controls — the valid association metric in Case-Control studies, approximating RR when rare (<10%).",
+    factoryId: "socpub",
+    tab: "biostats-lab",
+    aliases: ["odds ratios"],
+  },
+  {
+    term: "Lead-Time Bias",
+    category: "Study Bias",
+    explanation: "Screening moves diagnosis earlier on the calendar without delaying biological death, falsely inflating measured survival time from diagnosis.",
+    factoryId: "socpub",
+    tab: "epi-lab",
+    aliases: ["lead time bias"],
+  },
+  {
+    term: "Kaplan-Meier",
+    category: "Survival Analysis",
+    explanation: "Stepwise survival curve estimating probability S(t) across time while cleanly handling right-censored patient dropouts.",
+    factoryId: "socpub",
+    tab: "epi-lab",
+    aliases: ["kaplan meier"],
+  },
+  {
+    term: "Social Determinants of Health",
+    category: "Public Health",
+    explanation: "Non-medical structural conditions (housing, income, transit, air quality, literacy) shaping population morbidity and 30-day readmissions.",
+    factoryId: "socpub",
+    tab: "lens-lab",
+    aliases: ["sdoh"],
+  },
+  {
+    term: "Structural Functionalism",
+    category: "Sociology",
+    explanation: "Macro paradigm analyzing institutions and norms (such as Parsons' Sick Role) as interlocking functions keeping society stable.",
+    factoryId: "socpub",
+    tab: "lens-lab",
+    aliases: ["parsons sick role"],
+  },
+  {
+    term: "Symbolic Interactionism",
+    category: "Sociology",
+    explanation: "Micro paradigm studying shared meanings, stigma, clinical rapport, and Goffman's Front/Back stage impression management.",
+    factoryId: "socpub",
+    tab: "lens-lab",
+    aliases: [],
+  },
+  {
+    term: "Medicalization",
+    category: "Medical Sociology",
+    explanation: "Social constructionist process turning previously non-medical human behaviors or distress into diagnosed medical conditions.",
+    factoryId: "socpub",
+    tab: "lens-lab",
+    aliases: [],
+  },
+  {
+    term: "Fundamental Attribution Error",
+    category: "Social Psychology",
+    explanation: "Over-blaming others' actions on internal character traits while under-weighting situational constraints like transit, cost, or sleep.",
+    factoryId: "socpub",
+    tab: "lens-lab",
+    aliases: ["fundamental attribution"],
+  },
+  {
+    term: "Diathesis-Stress Model",
+    category: "Clinical Psychology",
+    explanation: "Framework showing biological/genetic predisposition interacts with environmental stressors to cross a psychiatric illness threshold.",
+    factoryId: "socpub",
+    tab: "lens-lab",
+    aliases: ["diathesis-stress", "diathesis stress"],
+  },
+
   // ── Systems Thinking, Incentives & Emergent Dynamics (systhink) ──
   {
     term: "Chesterton's Fence",

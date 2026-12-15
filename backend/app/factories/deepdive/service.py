@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub",
 }
 
 
@@ -180,6 +180,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "distsys", "tab": "raft-lab", "title": "Distributed Systems Architecture", "reason": "Simulate Raft consensus, partitioning & M/M/1 tail latency"},
             {"factory_id": "networking", "tab": "handshake-lab", "title": "Networking Internals", "reason": "Inspect packet handshakes, congestion & routing timing"},
             {"factory_id": "systems", "tab": "codex", "title": "Computer Systems", "reason": "Ground memory caches, concurrency & OS isolation"},
+        ]
+    if any(w in low for w in ("epidemiolog", "biostat", "public health", "clinical trial", "odds ratio", "kaplan", "sensitivity", "sociolog", "disparit")):
+        return [
+            {"factory_id": "socpub", "tab": "epi-lab", "title": "Sociology, Behavior & Public Health", "reason": "Simulate RCT vs Case-Control trials, Kaplan-Meier survival, PPV paradoxes & SDOH levers"},
+            {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Inspect base rates, Bayesian odds updates & variance"},
+            {"factory_id": "logic", "tab": "causal-lab", "title": "Formal Logic & Causality", "reason": "Separate true causal DAGs from confounders and colliders"},
+            {"factory_id": "cogpsych", "tab": "bias-lab", "title": "Cognitive Psychology", "reason": "Audit diagnostic heuristics & attribution biases"},
         ]
     if any(w in low for w in ("neuro", "synapse", "neuron", "consciousness", "qualia", "aging", "longevity", "telomere", "senescence", "physiology", "cardio", "immune")):
         return [

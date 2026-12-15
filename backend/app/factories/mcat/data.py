@@ -38,7 +38,7 @@ MCAT_SECTIONS: list[dict[str, Any]] = [
         "title": "Psychological, Social & Biological Foundations of Behavior",
         "weight_pct": 25,
         "summary": "Sensory transduction, associative learning, memory consolidation, social identity, demographics & research study design.",
-        "linked_factories": ["neuro", "cogpsych", "economics", "philosophy"],
+        "linked_factories": ["socpub", "neuro", "cogpsych", "economics", "philosophy"],
         "color": "#f59e0b",
     },
 ]
@@ -677,9 +677,9 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "correct_index": 0,
         "explanation": "Defaulting to dispositional explanations for others (FAE) while invoking situational causes for one's own behavior defines the actor-observer asymmetry.",
         "trap_note": "Trap B: Neither group polarization nor effort reduction appears in this dyadic attribution scenario.",
-        "linked_factory": "cogpsych",
-        "linked_tab": "bias-lab",
-        "linked_chapter": "psy-ch-5",
+        "linked_factory": "socpub",
+        "linked_tab": "lens-lab",
+        "linked_chapter": "socpub-ch5-development",
     },
     {
         "id": "mcat-q32",
@@ -697,9 +697,9 @@ MCAT_QUESTION_BANK: list[dict[str, Any]] = [
         "correct_index": 0,
         "explanation": "Cumulative structural stressors elevate allostatic load (sustained catecholamines, cortisol, vascular remodeling), linking social stratification directly to cardiovascular pathology.",
         "trap_note": "Trap C: Parsons' Sick Role is functionalist and applies to excused illness behavior, not physiological allostatic wear.",
-        "linked_factory": "philosophy",
-        "linked_tab": "contract-mind-lab",
-        "linked_chapter": "phil-ch4-political",
+        "linked_factory": "socpub",
+        "linked_tab": "lens-lab",
+        "linked_chapter": "socpub-ch4-sdoh",
     },
 ]
 
@@ -923,6 +923,7 @@ MCAT_LORE_FOUNDATION_MAP: list[dict[str, Any]] = [
     {"factory_id": "em", "sections": ["cpbs"], "recommended_tab": "optics-lab", "recommended_chapter": "em-ch6-optics", "recommended_label": "RC Circuits & Thin Lenses"},
     {"factory_id": "neuro", "sections": ["psbb", "bbls"], "recommended_tab": "neuron-lab", "recommended_chapter": "neuro-ch2-ap", "recommended_label": "Action Potentials, Synapses & Sleep"},
     {"factory_id": "cogpsych", "sections": ["psbb"], "recommended_tab": "forgetting-lab", "recommended_chapter": "psy-ch-2", "recommended_label": "Memory, Signal & Bias"},
+    {"factory_id": "socpub", "sections": ["psbb"], "recommended_tab": "biostats-lab", "recommended_chapter": "socpub-ch1-biostats", "recommended_label": "Biostats, Epi & Sociology"},
     {"factory_id": "logic", "sections": ["cars"], "recommended_tab": "truth-lab", "recommended_chapter": "log-ch-1", "recommended_label": "Conditionals & Causal Fallacies"},
     {"factory_id": "rhetoric", "sections": ["cars"], "recommended_tab": "argument-lab", "recommended_chapter": "rhet-ch-1", "recommended_label": "Thesis, Warrants & Tone"},
     {"factory_id": "philosophy", "sections": ["cars", "psbb"], "recommended_tab": "intuition-lab", "recommended_chapter": "phil-ch3-ethics", "recommended_label": "Applied Ethics & Justice"},

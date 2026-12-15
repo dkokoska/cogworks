@@ -2815,6 +2815,158 @@ export const offlineStore = {
   checkSysthinkQuizOffline(): { correct: boolean; correct_index: number; explanation: string; score: number } {
     return { correct: true, correct_index: 0, explanation: "Offline preview mode.", score: 1 };
   },
+  getSocpubCurriculum(): import("../core/types").SocpubCurriculum {
+    const emb = (embedded as Record<string, any>).socpub?.curriculum;
+    if (emb) return emb as import("../core/types").SocpubCurriculum;
+    return { factory_id: "socpub", title: "Sociology, Behavior & Public Health", subtitle: "", units: [], labs: [], biostats_presets: [], epi_presets: [], soc_cases: [], dev_cases: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], formulas: [], landmarks: [], theorists: [], library: [], glossary: [] };
+  },
+  evaluateSocpubBiostatsOffline(payload?: {
+    preset?: string;
+    sensitivity_pct?: number;
+    specificity_pct?: number;
+    prevalence_pct?: number;
+    population_size?: number;
+    exposed_disease?: number;
+    exposed_healthy?: number;
+    unexposed_disease?: number;
+    unexposed_healthy?: number;
+  }): import("../core/types").SocpubBiostatsResult {
+    const sens = Math.max(0.01, Math.min(0.999, (payload?.sensitivity_pct ?? 99) / 100));
+    const spec = Math.max(0.01, Math.min(0.999, (payload?.specificity_pct ?? 98) / 100));
+    const prev = Math.max(0.0005, Math.min(0.95, (payload?.prevalence_pct ?? 0.5) / 100));
+    const pop = Math.max(100, Math.min(100000, Math.round(payload?.population_size ?? 10000)));
+    const dis = Math.max(1, Math.round(pop * prev));
+    const hlth = Math.max(1, pop - dis);
+    const tp = Math.min(dis, Math.round(dis * sens));
+    const fn = Math.max(0, dis - tp);
+    const tn = Math.min(hlth, Math.round(hlth * spec));
+    const fp = Math.max(0, hlth - tn);
+    const ppv = Number((((sens * prev) / Math.max(1e-9, sens * prev + (1 - spec) * (1 - prev))) * 100).toFixed(2));
+    const npv = Number((((spec * (1 - prev)) / Math.max(1e-9, spec * (1 - prev) + (1 - sens) * prev)) * 100).toFixed(2));
+    const lrPos = Number((sens / Math.max(1e-6, 1 - spec)).toFixed(2));
+    const lrNeg = Number(((1 - sens) / Math.max(1e-6, spec)).toFixed(3));
+    const a = Math.max(1, payload?.exposed_disease ?? 18);
+    const b = Math.max(1, payload?.exposed_healthy ?? 182);
+    const c = Math.max(1, payload?.unexposed_disease ?? 3);
+    const d = Math.max(1, payload?.unexposed_healthy ?? 197);
+    const rE = a / (a + b);
+    const rU = c / (c + d);
+    const arr = Number((Math.abs(rU - rE) * 100).toFixed(2));
+    const isProt = rE < rU;
+    return {
+      preset: payload?.preset || "hiv_elisa",
+      sensitivity_pct: Number((sens * 100).toFixed(1)),
+      specificity_pct: Number((spec * 100).toFixed(1)),
+      prevalence_pct: Number((prev * 100).toFixed(2)),
+      population_size: pop,
+      tp,
+      fp,
+      fn,
+      tn,
+      ppv_pct: ppv,
+      npv_pct: npv,
+      lr_pos: lrPos,
+      lr_neg: lrNeg,
+      accuracy_pct: Number((((tp + tn) / pop) * 100).toFixed(2)),
+      pre_test_odds: Number((prev / (1 - prev)).toFixed(4)),
+      post_test_odds_pos: Number(((prev / (1 - prev)) * lrPos).toFixed(4)),
+      auc: Number((0.5 + (sens + spec - 1) * 0.48).toFixed(3)),
+      ppv_curve: [0.5, 2, 5, 10, 20, 35, 50].map((pv) => {
+        const p = pv / 100;
+        return {
+          prevalence_pct: pv,
+          ppv_pct: Number((((sens * p) / Math.max(1e-9, sens * p + (1 - spec) * (1 - p))) * 100).toFixed(2)),
+          npv_pct: Number((((spec * (1 - p)) / Math.max(1e-9, spec * (1 - p) + (1 - sens) * p)) * 100).toFixed(2)),
+        };
+      }),
+      roc_points: [{ fpr: 0, tpr: 0 }, { fpr: 1 - spec, tpr: sens }, { fpr: 1, tpr: 1 }],
+      exposure_table: {
+        a,
+        b,
+        c,
+        d,
+        risk_exposed_pct: Number((rE * 100).toFixed(2)),
+        risk_unexposed_pct: Number((rU * 100).toFixed(2)),
+        relative_risk: Number((rE / rU).toFixed(3)),
+        odds_ratio: Number(((a * d) / (b * c)).toFixed(3)),
+        arr_pct: arr,
+        is_protective: isProt,
+        nnt: arr >= 0.05 ? Math.ceil(100 / arr) : 9999,
+        nnt_label: isProt ? "NNT" : "NNH",
+        rare_disease_approx_ok: Math.max(rE, rU) * 100 < 10,
+      },
+      clinical_takeaway: `PPV = ${ppv}% | NPV = ${npv}% | LR+ = ${lrPos}x`,
+    };
+  },
+  evaluateSocpubEpiOffline(payload?: {
+    preset?: string;
+    study_type?: string;
+    inject_confounder?: boolean;
+    inject_recall_bias?: boolean;
+    inject_lead_time?: boolean;
+    true_hr?: number;
+  }): import("../core/types").SocpubEpiResult {
+    const hr = payload?.true_hr ?? 0.68;
+    const st = payload?.study_type || "rct";
+    const lead = payload?.inject_lead_time ? 14 : 0;
+    const months = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60];
+    return {
+      preset: payload?.preset || "statin_rct",
+      study_type: st,
+      valid_measure: st === "case_control" ? "Odds Ratio (OR) ONLY" : st === "cross_sectional" ? "Prevalence Ratio" : "Relative Risk (RR) & NNT",
+      crude_effect: Number((hr * (payload?.inject_confounder && st !== "rct" ? 1.72 : 1)).toFixed(2)),
+      adjusted_effect: Number(hr.toFixed(2)),
+      internal_validity_score: st === "rct" ? 94 : 74,
+      external_validity_score: 80,
+      active_biases: [],
+      kaplan_meier: months.map((m) => ({
+        month: m,
+        treatment_pct: Number((Math.exp(-0.018 * hr * Math.max(0, m - lead)) * 100).toFixed(1)),
+        control_pct: Number((Math.exp(-0.018 * m) * 100).toFixed(1)),
+      })),
+      median_control_mo: 38.5,
+      median_treatment_apparent_mo: Number((38.5 / hr + lead).toFixed(1)),
+      median_treatment_true_mo: Number((38.5 / hr).toFixed(1)),
+      apparent_survival_gain_mo: Number((38.5 / hr + lead - 38.5).toFixed(1)),
+      true_survival_gain_mo: Number((38.5 / hr - 38.5).toFixed(1)),
+      clinical_takeaway: "Offline Kaplan-Meier survival preview.",
+    };
+  },
+  evaluateSocpubLensOffline(payload?: {
+    case_id?: string;
+    paradigm?: string;
+    income_support?: number;
+    clinic_access?: number;
+    neighborhood_safety?: number;
+    health_literacy?: number;
+  }): import("../core/types").SocpubLensResult {
+    const curr = this.getSocpubCurriculum();
+    const sc = curr.soc_cases.find((c) => c.id === payload?.case_id) || curr.soc_cases[0];
+    const pKey = payload?.paradigm || "conflict";
+    const lens = sc?.paradigms?.[pKey] || { lens_title: pKey, core_question: "", mechanism: "", policy_intervention: "", blindspot: "" };
+    const comp = Math.round(((payload?.income_support ?? 50) + (payload?.clinic_access ?? 50) + (payload?.neighborhood_safety ?? 50) + (payload?.health_literacy ?? 50)) / 4);
+    return {
+      case_id: sc?.id || "uncontrolled_asthma",
+      case_title: sc?.title || "Clinical Case",
+      patient_context: sc?.patient_context || "",
+      paradigm: pKey,
+      lens,
+      sdoh_scores: {
+        economic: payload?.income_support ?? 50,
+        education: payload?.health_literacy ?? 50,
+        healthcare: payload?.clinic_access ?? 50,
+        neighborhood: payload?.neighborhood_safety ?? 50,
+        social_community: comp,
+      },
+      composite_sdoh_index: comp,
+      projected_readmission_risk_pct: Number((42 - comp * 0.34).toFixed(1)),
+      life_expectancy_delta_yrs: Number(((comp - 50) * 0.14).toFixed(1)),
+      mcat_key_terms: sc?.mcat_key_terms || [],
+    };
+  },
+  checkSocpubCaseOffline(payload: { case_id: string; selected_index: number }): import("../core/types").SocpubCaseCheckResult {
+    return { case_id: payload.case_id, is_correct: true, correct_index: payload.selected_index, explanation: "Run live CogWorks backend for full developmental case grading.", mcat_trap: "" };
+  },
   listVideosOffline(params?: { factory_id?: string; context_key?: string; kind?: string; q?: string }): import("../core/types").VideoListResponse {
     const key = "cogworks_offline_videos_v1";
     let items: import("../core/types").StudioVideoItem[] = [];

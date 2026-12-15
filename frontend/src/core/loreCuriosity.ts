@@ -1082,6 +1082,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "ripples-lab": { title: "2nd/3rd-Order Ripple Mapper", detail: "Mapped adaptive cascades, Chesterton checks & Decision Forge handoffs" },
     },
   },
+  socpub: {
+    whyItMatters:
+      "Unite rigorous biostatistics and clinical epidemiology with the sociological and behavioral forces that shape patient adherence, health equity, and medical school PSBB mastery.",
+    powers: ["Bayes 2×2 & NNT", "Kaplan-Meier Bias", "4 Sociology Lenses", "DSM-5 & Dev Cases"],
+    featuredToy: { label: "Trigger Low-Prevalence PPV Crash", tab: "biostats-lab", demoId: "socpub-biostats", teaser: "Watch 99% Sensitivity yield <20% PPV in asymptomatic screening." },
+    rabbitHoles: [
+      { title: "Expose Coffee Confounders & Lead-Time Bias", why: "Compare RCT vs Case-Control validity and watch survival clocks lie.", tab: "epi-lab", demoId: "socpub-epi" },
+      { title: "Dial SDOH Equity & Solve DSM-5 Cases", why: "Reframe asthma/pain clinics across 4 lenses or tackle Piaget/Cluster B vignettes.", tab: "lens-lab", demoId: "socpub-lens" },
+    ],
+    sandboxLabels: {
+      "biostats-lab": { title: "Biostats & Prevalence Paradox Lab", detail: "Computed 2×2 PPV/NPV curves, ROC AUC, OR vs RR & NNT" },
+      "epi-lab": { title: "Epidemiology & Kaplan-Meier Lab", detail: "Simulated RCT vs Case-Control survival under confounding and lead-time bias" },
+      "lens-lab": { title: "Sociology, SDOH & DSM-5 Lab", detail: "Evaluated structural equity interventions and lifespan/psychiatric vignettes" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

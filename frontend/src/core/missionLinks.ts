@@ -92,6 +92,14 @@ const CHAPTER_MISSION_MAP: Record<string, MissionTag[]> = {
   "neuro:neuro-ch3-synapses": [{ ...MCAT_PSBB, reason: "Ca²⁺ SNARE release, EPSP/IPSP hillock summation & NMDA LTP." }],
   "neuro:neuro-ch5-circuits": [{ ...MCAT_PSBB, reason: "Patient H.M. memory dissociation, basal ganglia & N3/REM sleep EEG." }],
 
+  // MCAT — Sociology, Behavior & Public Health
+  "socpub:socpub-ch1-biostats": [{ ...MCAT_PSBB, reason: "Sensitivity/Specificity, prevalence-driven PPV, Odds Ratios & NNT evidence." }],
+  "socpub:socpub-ch2-epi": [{ ...MCAT_PSBB, reason: "RCT/Cohort/Case-Control design, confounding, lead-time bias & survival curves." }],
+  "socpub:socpub-ch3-sociology": [{ ...MCAT_PSBB, reason: "Functionalism (Sick Role), Conflict Theory, Symbolic Interactionism & Medicalization." }],
+  "socpub:socpub-ch4-sdoh": [{ ...MCAT_PSBB, reason: "SDOH disparities, Intersectionality, SES Whitehall gradient & Demographic Transition." }],
+  "socpub:socpub-ch5-development": [{ ...MCAT_PSBB, reason: "Piaget, Erikson, Kohlberg, Fundamental Attribution Error, Asch & Stereotype Threat." }],
+  "socpub:socpub-ch6-clinical": [{ ...MCAT_PSBB, reason: "Biopsychosocial/Diathesis-Stress, DSM-5 Clusters A/B/C & Bipolar I vs II." }],
+
   // CISSP — Cyber, Networking & Systems
   "cyber:cyber-ch-1": [{ missionId: "cissp", badge: "CISSP · D1/D3 Threat Modeling", sectionCode: "D1", targetTab: "cat", targetDemo: "d1-risk", accent: "#f59e0b", reason: "Defense in depth & risk governance." }],
   "cyber:cyber-ch-2": [{ missionId: "cissp", badge: "CISSP · Domain 4 Network Sec", sectionCode: "D4", targetTab: "cat", targetDemo: "d4-network", accent: "#f59e0b", reason: "TLS 1.3 handshake, PFS & PKI identity verification." }],

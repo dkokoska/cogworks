@@ -459,6 +459,15 @@ from app.factories.scoop.router import (
     router as scoop_router,
     seed_scoop_data,
 )
+from app.factories.socpub.playbook import render_socpub_playbook_html
+from app.factories.socpub.router import (
+    export_socpub_snapshot,
+    get_socpub_summary_metrics,
+    import_socpub_snapshot,
+    reset_socpub_progress,
+    router as socpub_router,
+    seed_socpub_data,
+)
 from app.factories.systems.playbook import render_systems_playbook_html
 from app.factories.systems.router import (
     export_systems_snapshot,
@@ -2094,6 +2103,36 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_systhink_playbook_html,
         router=systhink_router,
         seed_fn=seed_systhink_data,
+    ),
+    FactorySpec(
+        id="socpub",
+        name="Sociology, Behavior & Public Health",
+        subtitle="Biostatistics, Epidemiology, Social Determinants, Development & Clinical Psych",
+        domain="Society, Health & Clinical Evidence",
+        description=(
+            "Pre-Med & clinical evidence studio uniting diagnostic Bayes paradoxes (Sensitivity, Specificity, PPV/NPV, OR/RR, NNT), "
+            "RCT vs Case-Control epidemiology & Kaplan-Meier survival curves, sociological health paradigms, SDOH equity levers, lifespan development & DSM-5 clinical cases."
+        ),
+        accent_color="#06b6d4",
+        icon="heart-pulse",
+        wing="lore",
+        status="active",
+        tags=["Biostats & PPV", "Epi & KM Survival", "Sociology Lenses", "SDOH Equity", "DSM-5 & Dev Psych"],
+        highlights=[
+            "Diagnostic 2×2 & Prevalence Paradox Lab with live PPV-vs-prevalence, ROC curve & OR/RR/NNT calculator",
+            "Epidemiology & Kaplan-Meier Lab contrasting RCT, Cohort & Case-Control under confounding and lead-time bias",
+            "Sociological Lens & SDOH Intervention Lab (Functionalism, Conflict, Symbolic, Constructionism + equity levers)",
+            "Interactive Piaget/Erikson/Kohlberg/DSM-5 clinical case matcher, 24 SM-2 cards & bidirectional MCAT PSBB links",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_socpub_summary_metrics,
+        export_snapshot_fn=export_socpub_snapshot,
+        import_snapshot_fn=import_socpub_snapshot,
+        reset_progress_fn=reset_socpub_progress,
+        render_playbook_fn=render_socpub_playbook_html,
+        router=socpub_router,
+        seed_fn=seed_socpub_data,
     ),
 ]
 

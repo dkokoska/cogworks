@@ -29,11 +29,11 @@ def test_suite_v290_three_wings_and_mcat_curriculum():
         for f in suite["factories"]:
             by_wing.setdefault(f["wing"], []).append(f["id"])
 
-        assert len(suite["factories"]) == 54
+        assert len(suite["factories"]) == 55
         assert len(by_wing["forge"]) == 11
         assert len(by_wing["press"]) == 2
         assert set(by_wing["press"]) == {"inkwell", "scoop"}
-        assert len(by_wing["lore"]) == 37
+        assert len(by_wing["lore"]) == 38
         assert len(by_wing["missions"]) == 4
         assert set(by_wing["missions"]) == {"deepdive", "cissp", "mcat", "lsat"}
         assert {"gamedesign", "gameeng", "culinary", "rhetoric"} <= set(by_wing["forge"])
@@ -144,10 +144,10 @@ def test_mcat_lore_deep_links_foundations_and_shared_srs():
             assert eq["linked_chapter"]
 
         ready_before = client.get("/api/factories/mcat/readiness").json()
-        assert len(ready_before["lore_foundations"]) == 12
+        assert len(ready_before["lore_foundations"]) == 13
         assert len(ready_before["prescription_queue"]) == 3
         found_ids = {x["factory_id"] for x in ready_before["lore_foundations"]}
-        assert {"physiology", "neuro"} <= found_ids
+        assert {"physiology", "neuro", "socpub"} <= found_ids
         biochem_before = next(x for x in ready_before["lore_foundations"] if x["factory_id"] == "biochem")
         assert biochem_before["cards_total"] >= 24
 

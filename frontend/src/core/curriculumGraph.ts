@@ -295,6 +295,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["core-ideas", "ai-math"],
     summary: "Stocks & Delays, Causal Loop Builder, Meadows' 12 Leverage Points & 2nd/3rd-Order Ripples.",
   },
+  {
+    id: "socpub",
+    title: "Sociology, Behavior & Public Health",
+    shortTag: "Pre-Med · Biostats & Soc",
+    col: 2,
+    row: 17,
+    accent: "#06b6d4",
+    wing: "lore",
+    tracks: ["chem-life", "core-ideas"],
+    summary: "Diagnostic Bayes PPV, Epidemiology & Kaplan-Meier survival, Sociology lenses, SDOH & DSM-5.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -612,4 +623,9 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "systhink", to: "geopolitics", why: "Escalation spirals & maritime bottlenecks follow delay and feedback loop dynamics" },
   { from: "systhink", to: "decision", why: "2nd/3rd-order ripples & Meadows leverage points feed straight into Pre-Mortem decision tests" },
   { from: "systhink", to: "feynman", why: "Teach-back clarity verifies you truly understand feedback loops without jargon" },
+  { from: "probstats", to: "socpub", why: "Bayes base rates and confidence intervals govern PPV screening & Odds Ratios" },
+  { from: "logic", to: "socpub", why: "Causal DAGs expose epidemiologic confounding and lead-time bias cleanly" },
+  { from: "cogpsych", to: "socpub", why: "Cognitive heuristics and HPA stress pair with Attribution Errors, SDOH & DSM-5" },
+  { from: "socpub", to: "mcat", why: "Biostatistics, Epidemiology, Sociology & Clinical Psych cover 100% of MCAT PSBB" },
+  { from: "socpub", to: "physiology", why: "Allostatic stress loops and population outcomes link straight to organ pathophysiology" },
 ];

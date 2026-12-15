@@ -4971,6 +4971,189 @@ export interface SysthinkRippleResult {
   related_studios: string[];
 }
 
+export interface SocpubLabAction {
+  tab?: "overview" | "codex" | "labs" | "biostats-lab" | "epi-lab" | "lens-lab" | "drills" | "atlas";
+  biostatsPreset?: string;
+  epiPreset?: string;
+  lensMode?: "sdoh" | "cases";
+  caseId?: string;
+  paradigm?: "functionalism" | "conflict" | "symbolic" | "constructionism";
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface SocpubCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    goal: string;
+    steps: { id: string; title: string; instruction: string; intuition: string; takeaway?: string; action?: SocpubLabAction }[];
+  }[];
+  biostats_presets: {
+    id: string;
+    label: string;
+    category: string;
+    sensitivity_pct: number;
+    specificity_pct: number;
+    prevalence_pct: number;
+    population_size: number;
+    exposed_disease: number;
+    exposed_healthy: number;
+    unexposed_disease: number;
+    unexposed_healthy: number;
+    note: string;
+  }[];
+  epi_presets: {
+    id: string;
+    label: string;
+    study_type: "rct" | "cohort" | "case_control" | "cross_sectional";
+    true_hr: number;
+    inject_confounder: boolean;
+    inject_recall_bias: boolean;
+    inject_lead_time: boolean;
+    attrition_pct: number;
+    summary: string;
+  }[];
+  soc_cases: {
+    id: string;
+    title: string;
+    patient_context: string;
+    baseline_sdoh: Record<string, number>;
+    paradigms: Record<
+      string,
+      {
+        lens_title: string;
+        core_question: string;
+        mechanism: string;
+        policy_intervention: string;
+        blindspot: string;
+      }
+    >;
+    mcat_key_terms: string[];
+  }[];
+  dev_cases: {
+    id: string;
+    unit_id: string;
+    tag: string;
+    prompt: string;
+    options: string[];
+    explanation: string;
+    mcat_trap: string;
+  }[];
+  quiz_questions: { id: string; unit_id: string; question: string; options: string[]; explanation: string }[];
+  rubric_challenges: { id: string; unit_id?: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string }[];
+  srs_cards: SrsCard[];
+  formulas: { name: string; formula: string; meaning: string }[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  theorists: { id: string; name: string; era: string; tradition: string; core_idea: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; category: string; explanation: string }[];
+}
+
+export interface SocpubBiostatsResult {
+  preset: string;
+  sensitivity_pct: number;
+  specificity_pct: number;
+  prevalence_pct: number;
+  population_size: number;
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+  ppv_pct: number;
+  npv_pct: number;
+  lr_pos: number;
+  lr_neg: number;
+  accuracy_pct: number;
+  pre_test_odds: number;
+  post_test_odds_pos: number;
+  auc: number;
+  ppv_curve: { prevalence_pct: number; ppv_pct: number; npv_pct: number }[];
+  roc_points: { fpr: number; tpr: number }[];
+  exposure_table: {
+    a: number;
+    b: number;
+    c: number;
+    d: number;
+    risk_exposed_pct: number;
+    risk_unexposed_pct: number;
+    relative_risk: number;
+    odds_ratio: number;
+    arr_pct: number;
+    is_protective: boolean;
+    nnt: number;
+    nnt_label: string;
+    rare_disease_approx_ok: boolean;
+  };
+  clinical_takeaway: string;
+}
+
+export interface SocpubEpiResult {
+  preset: string;
+  study_type: string;
+  valid_measure: string;
+  crude_effect: number;
+  adjusted_effect: number;
+  internal_validity_score: number;
+  external_validity_score: number;
+  active_biases: { name: string; direction: string; fix: string }[];
+  kaplan_meier: { month: number; treatment_pct: number; control_pct: number }[];
+  median_control_mo: number;
+  median_treatment_apparent_mo: number;
+  median_treatment_true_mo: number;
+  apparent_survival_gain_mo: number;
+  true_survival_gain_mo: number;
+  clinical_takeaway: string;
+}
+
+export interface SocpubLensResult {
+  case_id: string;
+  case_title: string;
+  patient_context: string;
+  paradigm: string;
+  lens: {
+    lens_title: string;
+    core_question: string;
+    mechanism: string;
+    policy_intervention: string;
+    blindspot: string;
+  };
+  sdoh_scores: {
+    economic: number;
+    education: number;
+    healthcare: number;
+    neighborhood: number;
+    social_community: number;
+  };
+  composite_sdoh_index: number;
+  projected_readmission_risk_pct: number;
+  life_expectancy_delta_yrs: number;
+  mcat_key_terms: string[];
+}
+
+export interface SocpubCaseCheckResult {
+  case_id: string;
+  is_correct: boolean;
+  correct_index: number;
+  explanation: string;
+  mcat_trap: string;
+}
+
 export interface VideoBookmark {
   id: string;
   seconds: number;

@@ -1942,4 +1942,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  socpub: {
+    id: "socpub-ch-0",
+    unitId: "soc-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: From Clinical Trials & Bayes Traps to Upstream Health Equity",
+    subtitle: "Biostatistics, Epidemiology, Sociological Lenses, SDOH & DSM-5 Clinical Reasoning",
+    accent: "#06b6d4",
+    readMinutes: 4,
+    hook: "How can a test with 99% Sensitivity be wrong 80% of the time—and why do zip code, bus routes, and shift work drive survival curves alongside statins?",
+    keyTakeaway:
+      "Evidence-based medicine demands both sides of the coin: **Biostatistics & Study Design** (Sensitivity, PPV, NNT, Kaplan-Meier survival, Confounding) paired with **Sociology, SDOH & Clinical Psych**.",
+    featuredDemoId: "socpub-biostats",
+    featuredDemoLabel: "Trigger Bayes Prevalence Paradox",
+    labId: "soc-lab-1",
+    labTitle: "Lab 1: Bayes Prevalence Trap & 2×2 Lab",
+    prerequisites: [
+      { title: "Probability, Stats & Monte Carlo", role: "helpful", factoryId: "probstats", why: "Bayes base rates & confidence intervals ground clinical likelihood ratios." },
+      { title: "Cognitive Psych & Memory", role: "helpful", factoryId: "cogpsych", why: "Heuristics and signal detection pair cleanly with clinical attribution & stress." },
+      { title: "MCAT Mastery Studio", role: "helpful", factoryId: "mcat", why: "Links straight into PSBB sociology/epidemiology passages and shared SM-2 recall." },
+    ],
+    sections: [
+      {
+        id: "socpub-0-roadmap",
+        heading: "1. Three Pre-Med & Clinical Evidence Play Labs",
+        body: "- **Biostats & PPV:** Slide prevalence live to expose PPV traps, ROC curves, OR/RR & NNT.\n- **Epi & KM Survival:** Test RCT vs Case-Control against confounding, recall bias & lead-time shifts.\n- **Sociology & DSM-5:** Switch between Functionalism, Conflict, Symbolic & SDOH sliders, then drill DSM-5 & Piaget/Erikson vignettes.",
+        links: [{ label: "Open Biostats & PPV Paradox Lab", description: "Watch 99% Sensitivity yield <20% PPV in a 0.5% screen", kind: "sandbox", action: { tab: "biostats-lab" } }],
+      },
+    ],
+  },
 };
