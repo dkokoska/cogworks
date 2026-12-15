@@ -847,10 +847,19 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                     {activeChapter.keyTakeaway.split(/\*\*([^*]+)\*\*/g).map((part, i) =>
                       i % 2 === 1 ? (
                         <strong key={i} className="font-semibold text-slate-200">
-                          {part}
+                          <ConceptText
+                            text={part}
+                            factoryId={factoryId}
+                            onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                          />
                         </strong>
                       ) : (
-                        part
+                        <ConceptText
+                          key={i}
+                          text={part}
+                          factoryId={factoryId}
+                          onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                        />
                       )
                     )}
                   </p>
@@ -1249,11 +1258,24 @@ export function LoreCodexTab<TAction = Record<string, any>>({
             One-Paragraph Takeaway
           </div>
           <p className="text-sm leading-relaxed text-slate-200">
-            <ConceptText
-              text={activeChapter.keyTakeaway}
-              factoryId={factoryId}
-              onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
-            />
+            {activeChapter.keyTakeaway.split(/\*\*([^*]+)\*\*/g).map((part, i) =>
+              i % 2 === 1 ? (
+                <strong key={i} className="font-semibold text-white">
+                  <ConceptText
+                    text={part}
+                    factoryId={factoryId}
+                    onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                  />
+                </strong>
+              ) : (
+                <ConceptText
+                  key={i}
+                  text={part}
+                  factoryId={factoryId}
+                  onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                />
+              )
+            )}
           </p>
 
           <div className="border-t border-slate-800/80 pt-3">

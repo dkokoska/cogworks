@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CheckCircle2, Circle } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Circle, Compass } from "lucide-react";
 import { cogworksApi } from "../../api";
 import { IntuitionCallout } from "../../LearningModeContext";
 import { recordDiscovery } from "../../loreCuriosity";
@@ -47,45 +47,98 @@ export function LoreGuidedLabsTab<A>({
   const activeLab = labs.find((l) => l.id === activeLabId) || labs[0];
   if (!activeLab) return null;
 
+  const totalSteps = labs.reduce((acc, l) => acc + l.steps.length, 0);
+  const totalDone = labs.reduce(
+    (acc, l) => acc + l.steps.filter((s) => Boolean(completedSteps[s.id])).length,
+    0
+  );
+  const totalPct = totalSteps > 0 ? Math.round((totalDone / totalSteps) * 100) : 0;
+
+  const activeDone = activeLab.steps.filter((s) => Boolean(completedSteps[s.id])).length;
+  const activePct = activeLab.steps.length > 0 ? Math.round((activeDone / activeLab.steps.length) * 100) : 0;
+
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <div className="space-y-2 lg:col-span-4">
-        {labs.map((lab) => {
-          const done = lab.steps.filter((s) => completedSteps[s.id]).length;
-          const active = lab.id === activeLab.id;
-          return (
-            <button
-              key={lab.id}
-              onClick={() => onSelectLab(lab.id)}
-              style={
-                active
-                  ? {
-                      borderColor: `${accentColor}88`,
-                      backgroundColor: `${accentColor}1f`,
-                    }
-                  : undefined
-              }
-              className={`w-full rounded-xl border p-3 text-left transition ${
-                active
-                  ? "text-white shadow-sm"
-                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-              }`}
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="space-y-2.5 lg:col-span-4 lg:sticky lg:top-20 lg:self-start">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider"
+              style={{ color: accentColor }}
             >
-              <div className="text-sm font-semibold">{lab.title}</div>
-              <div className="mt-1 text-xs text-slate-400">
-                {done} / {lab.steps.length} steps explored
-              </div>
-            </button>
-          );
-        })}
+              <Compass className="h-3.5 w-3.5" />
+              <span>Guided Labs</span>
+            </span>
+            <span className="text-[11px] font-semibold text-slate-300">
+              {totalDone}/{totalSteps} steps explored
+            </span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{ width: `${totalPct}%`, backgroundColor: accentColor }}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {labs.map((lab) => {
+            const done = lab.steps.filter((s) => completedSteps[s.id]).length;
+            const pct = lab.steps.length > 0 ? Math.round((done / lab.steps.length) * 100) : 0;
+            const active = lab.id === activeLab.id;
+            return (
+              <button
+                key={lab.id}
+                onClick={() => onSelectLab(lab.id)}
+                style={
+                  active
+                    ? {
+                        borderColor: `${accentColor}88`,
+                        backgroundColor: `${accentColor}1a`,
+                      }
+                    : undefined
+                }
+                className={`w-full rounded-xl border p-3 text-left transition ${
+                  active
+                    ? "text-white shadow-sm"
+                    : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="text-sm font-semibold">{lab.title}</div>
+                  <span className="shrink-0 text-[11px] font-semibold" style={{ color: active ? accentColor : "#94a3b8" }}>
+                    {done}/{lab.steps.length}
+                  </span>
+                </div>
+                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slate-800/90">
+                  <div
+                    className="h-full rounded-full transition-all"
+                    style={{ width: `${pct}%`, backgroundColor: accentColor }}
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-4 lg:col-span-8">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className="text-[11px] font-bold uppercase tracking-wider"
+                  style={{ color: accentColor }}
+                >
+                  Guided Lab
+                </span>
+                <span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                  {activeDone}/{activeLab.steps.length} steps explored
+                </span>
+              </div>
               <h2 className="text-xl font-bold text-white">{activeLab.title}</h2>
-              <p className="mt-1 text-sm text-slate-300">{activeLab.goal}</p>
+              <p className="text-sm text-slate-300">{activeLab.goal}</p>
             </div>
             <button
               onClick={() => onOpenCodexUnit(activeLab.unit_id)}
@@ -94,11 +147,17 @@ export function LoreGuidedLabsTab<A>({
                 backgroundColor: `${accentColor}22`,
                 color: "#f8fafc",
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold hover:brightness-110"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold hover:brightness-110"
             >
               <BookOpen className="h-3.5 w-3.5" />
               Read Codex Chapter
             </button>
+          </div>
+          <div className="h-1 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{ width: `${activePct}%`, backgroundColor: accentColor }}
+            />
           </div>
         </div>
 
@@ -107,7 +166,7 @@ export function LoreGuidedLabsTab<A>({
           return (
             <div
               key={step.id}
-              className={`rounded-2xl border p-4 ${
+              className={`rounded-2xl border p-4 transition ${
                 done ? "border-emerald-500/40 bg-emerald-950/15" : "border-slate-800 bg-slate-900/75"
               }`}
             >
