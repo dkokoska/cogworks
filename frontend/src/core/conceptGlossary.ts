@@ -1,4 +1,6 @@
 import embeddedRaw from "../standalone/embeddedData.json";
+import { CURATED_DEEP_CONCEPTS } from "./conceptCatalog";
+import studioGlossarySeed from "./studioGlossarySeed.json";
 
 export interface ConceptEntry {
   id: string;
@@ -7,6 +9,7 @@ export interface ConceptEntry {
   explanation: string;
   rule?: string;
   factoryId?: string;
+  tab?: string;
   aliases: string[];
 }
 
@@ -775,25 +778,143 @@ function cleanFormulaFromCard(val?: string): string | undefined {
   return s;
 }
 
+function normalizeMatchKey(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[–—]/g, "-");
+}
+
+const SUPPRESS_AUTO_TAG_SINGLE_WORDS = new Set([
+  "prior",
+  "cent",
+  "span",
+  "trace",
+  "limit",
+  "slope",
+  "note",
+  "mode",
+  "loop",
+  "ping",
+  "cost",
+  "goal",
+  "seed",
+  "risk",
+  "wave",
+  "spin",
+  "bit",
+  "base",
+  "acid",
+  "bond",
+  "ring",
+  "cell",
+  "gene",
+  "node",
+  "edge",
+  "tree",
+  "heap",
+  "stack",
+  "queue",
+  "cache",
+  "frame",
+  "token",
+  "layer",
+  "class",
+  "label",
+  "truth",
+  "proof",
+  "claim",
+  "bias",
+  "trap",
+  "power",
+  "order",
+  "state",
+  "force",
+  "field",
+  "stock",
+  "flow",
+  "value",
+  "ratio",
+  "scale",
+  "shift",
+  "drift",
+  "model",
+  "pitch",
+  "meter",
+  "tempo",
+  "yield",
+  "margin",
+  "charge",
+  "phase",
+  "index",
+  "trend",
+  "delay",
+  "system",
+  "anchor",
+  "delta",
+  "gamma",
+  "theta",
+  "equity",
+  "option",
+  "stress",
+  "strain",
+  "parity",
+  "ethics",
+  "stance",
+  "trauma",
+  "matrix",
+  "signal",
+  "metric",
+  "proxy",
+  "burden",
+]);
+
 function buildRegistry(): {
   allEntries: ConceptEntry[];
+  curatedIds: Set<string>;
   byFactory: Map<string, ConceptEntry[]>;
 } {
   const allEntries: ConceptEntry[] = [];
+  const curatedIds = new Set<string>();
   const byFactory = new Map<string, ConceptEntry[]>();
   const globalByLower = new Map<string, ConceptEntry>();
+  const seenFactoryTerms = new Set<string>();
 
-  const register = (entry: ConceptEntry, factoryKey?: string) => {
-    allEntries.push(entry);
-    globalByLower.set(entry.term.toLowerCase(), entry);
-    for (const al of entry.aliases) globalByLower.set(al.toLowerCase(), entry);
+  const register = (entry: ConceptEntry, factoryKey?: string, isCurated = false) => {
+    const lowTerm = normalizeMatchKey(entry.term);
     if (factoryKey) {
+      const fKey = `${factoryKey}:${lowTerm}`;
+      if (seenFactoryTerms.has(fKey)) return;
+      seenFactoryTerms.add(fKey);
       const list = byFactory.get(factoryKey) || [];
       list.push(entry);
       byFactory.set(factoryKey, list);
     }
+    allEntries.push(entry);
+    if (isCurated) curatedIds.add(entry.id);
+    if (!globalByLower.has(lowTerm)) {
+      globalByLower.set(lowTerm, entry);
+    }
+    for (const al of entry.aliases) {
+      const lowAl = normalizeMatchKey(al);
+      if (!globalByLower.has(lowAl)) globalByLower.set(lowAl, entry);
+    }
   };
 
+  // 1. Register deep curated concepts first so cross-disciplinary mental models take priority
+  for (const cc of CURATED_DEEP_CONCEPTS) {
+    register(
+      {
+        ...cc,
+        id: `curated:${normalizeMatchKey(cc.term)}`,
+      },
+      cc.factoryId,
+      true
+    );
+  }
+
+  // 2. Index 38 studio glossaries from embeddedData.json
   const raw = embeddedRaw as Record<string, any>;
   for (const [fid, fData] of Object.entries(raw)) {
     if (!fData || typeof fData !== "object" || !fData.curriculum) continue;
@@ -802,16 +923,16 @@ function buildRegistry(): {
 
     for (const item of glossary) {
       const term = String(item.term || "").trim();
-      const explanation = String(item.intuition || item.definition || "").trim();
+      const explanation = String(item.intuition || item.definition || item.explanation || "").trim();
       if (!term || term.length < 3 || !explanation) continue;
 
-      const cardHit = cards.find((c) =>
-        String(c.topic || "").toLowerCase().includes(term.toLowerCase()) ||
-        term.toLowerCase().includes(String(c.topic || "").toLowerCase())
+      const cardHit = cards.find(
+        (c) =>
+          String(c.topic || "").toLowerCase().includes(term.toLowerCase()) ||
+          term.toLowerCase().includes(String(c.topic || "").toLowerCase())
       );
 
       const aliases: string[] = [];
-      // Generate safe stripped parenthetical form e.g. "Bell-LaPadula Model (Confidentiality)" -> "Bell-LaPadula"
       const parenTrim = term.replace(/\s*\([^)]*\)\s*/g, "").trim();
       if (parenTrim && parenTrim.length >= 4 && parenTrim.toLowerCase() !== term.toLowerCase()) {
         aliases.push(parenTrim);
@@ -819,7 +940,7 @@ function buildRegistry(): {
 
       register(
         {
-          id: `${fid}:${term.toLowerCase()}`,
+          id: `${fid}:${normalizeMatchKey(term)}`,
           term,
           category: String(item.category || item.domain || fid),
           explanation,
@@ -832,21 +953,68 @@ function buildRegistry(): {
     }
   }
 
-  for (const uw of UNIVERSAL_DEEP_WORDS) {
-    register({
-      ...uw,
-      id: `uni:${uw.term.toLowerCase()}`,
-    });
+  // 3. Index the 18 newer studios from studioGlossarySeed.json
+  const seedMap = studioGlossarySeed as Record<
+    string,
+    { term: string; category: string; explanation: string; rule?: string }[]
+  >;
+  for (const [fid, entries] of Object.entries(seedMap)) {
+    for (const item of entries || []) {
+      const term = String(item.term || "").trim();
+      const explanation = String(item.explanation || "").trim();
+      if (!term || term.length < 3 || !explanation) continue;
+      const aliases: string[] = [];
+      const parenTrim = term.replace(/\s*\([^)]*\)\s*/g, "").trim();
+      if (parenTrim && parenTrim.length >= 4 && parenTrim.toLowerCase() !== term.toLowerCase()) {
+        aliases.push(parenTrim);
+      }
+      register(
+        {
+          id: `${fid}:${normalizeMatchKey(term)}`,
+          term,
+          category: String(item.category || fid),
+          explanation,
+          rule: item.rule ? cleanFormulaFromCard(item.rule) : undefined,
+          factoryId: fid,
+          aliases,
+        },
+        fid
+      );
+    }
   }
 
-  return { allEntries, byFactory };
+  // 4. Fill in remaining universal technical terms not already covered by curated deep concepts
+  for (const uw of UNIVERSAL_DEEP_WORDS) {
+    if (globalByLower.has(normalizeMatchKey(uw.term))) continue;
+    register(
+      {
+        ...uw,
+        id: `uni:${normalizeMatchKey(uw.term)}`,
+      },
+      uw.factoryId,
+      true
+    );
+  }
+
+  return { allEntries, curatedIds, byFactory };
 }
 
 const REGISTRY = buildRegistry();
 const REGEX_CACHE = new Map<string, { regex: RegExp; lookup: Map<string, ConceptEntry> }>();
 
 function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return str
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/['’‘]/g, "['’]")
+    .replace(/[-–—]/g, "[-–]");
+}
+
+function shouldAutoTagForm(normalizedForm: string): boolean {
+  if (normalizedForm.length < 4) return false;
+  if (!normalizedForm.includes(" ") && SUPPRESS_AUTO_TAG_SINGLE_WORDS.has(normalizedForm)) {
+    return false;
+  }
+  return true;
 }
 
 function getMatcher(factoryId?: string): { regex: RegExp; lookup: Map<string, ConceptEntry> } {
@@ -854,16 +1022,24 @@ function getMatcher(factoryId?: string): { regex: RegExp; lookup: Map<string, Co
   const cached = REGEX_CACHE.get(key);
   if (cached) return cached;
 
-  // Priority order: current factory entries first, then universal deep words, then other factories
+  // Priority order: current factory entries first, then curated mental models & universal entries, then remaining studios
   const prioritized: ConceptEntry[] = [];
+  const seenEntries = new Set<ConceptEntry>();
+  const pushUnique = (e: ConceptEntry) => {
+    if (!seenEntries.has(e)) {
+      seenEntries.add(e);
+      prioritized.push(e);
+    }
+  };
+
   if (factoryId && REGISTRY.byFactory.has(factoryId)) {
-    prioritized.push(...(REGISTRY.byFactory.get(factoryId) || []));
+    for (const e of REGISTRY.byFactory.get(factoryId) || []) pushUnique(e);
   }
   for (const e of REGISTRY.allEntries) {
-    if (!e.factoryId) prioritized.push(e);
+    if (!e.factoryId || REGISTRY.curatedIds.has(e.id)) pushUnique(e);
   }
   for (const e of REGISTRY.allEntries) {
-    if (e.factoryId && e.factoryId !== factoryId) prioritized.push(e);
+    pushUnique(e);
   }
 
   const lookup = new Map<string, ConceptEntry>();
@@ -873,21 +1049,20 @@ function getMatcher(factoryId?: string): { regex: RegExp; lookup: Map<string, Co
     const candidates = [entry.term, ...entry.aliases];
     for (const rawForm of candidates) {
       const clean = rawForm.trim();
-      if (clean.length < 4) continue;
-      // Skip overly generic words or slash combinations that clutter prose
-      if (/^(note|mode|loop|ping|cost|goal|seed|risk|wave|spin|bit)$/i.test(clean)) continue;
-      const low = clean.toLowerCase();
-      if (!lookup.has(low)) {
-        lookup.set(low, entry);
+      const norm = normalizeMatchKey(clean);
+      if (!shouldAutoTagForm(norm)) continue;
+      if (!lookup.has(norm)) {
+        lookup.set(norm, entry);
         forms.push(clean);
       }
     }
   }
 
-  // Sort longest match first
+  // Sort longest match first so compound phrases beat shorter prefixes
   forms.sort((a, b) => b.length - a.length);
   const pattern = forms.map(escapeRegex).join("|");
-  const regex = new RegExp(`(?<![A-Za-z0-9_])${pattern}(?![A-Za-z0-9_])`, "gi");
+  // Wrap pattern in (?:...) so word boundaries apply to EVERY alternation branch!
+  const regex = new RegExp(`(?<![A-Za-z0-9_])(?:${pattern})(?![A-Za-z0-9_])`, "gi");
   const built = { regex, lookup };
   REGEX_CACHE.set(key, built);
   return built;
@@ -899,13 +1074,20 @@ export function getFactoryConcepts(factoryId?: string, limit = 16): ConceptEntry
 }
 
 export function lookupConcept(rawTerm: string, factoryId?: string): ConceptEntry | undefined {
-  const q = rawTerm.trim().toLowerCase();
+  const q = normalizeMatchKey(rawTerm);
   if (!q) return undefined;
   const { lookup } = getMatcher(factoryId);
   const exact = lookup.get(q);
   if (exact) return exact;
 
-  // Fuzzy prefix/substring match inside prioritized list
+  // Fallback exact search across all entries (even single-word suppressed entries like "Prior")
+  const direct = REGISTRY.allEntries.find(
+    (e) =>
+      normalizeMatchKey(e.term) === q ||
+      e.aliases.some((a) => normalizeMatchKey(a) === q)
+  );
+  if (direct) return direct;
+
   for (const [k, entry] of lookup.entries()) {
     if (k.includes(q) || q.includes(k)) return entry;
   }
@@ -928,7 +1110,7 @@ export function segmentTextWithConcepts(
   while ((m = regex.exec(text)) !== null) {
     const matchedText = m[0];
     const start = m.index;
-    const entry = lookup.get(matchedText.toLowerCase());
+    const entry = lookup.get(normalizeMatchKey(matchedText));
     if (!entry) continue;
 
     // Only highlight first occurrence per section/seenIds to keep prose calm

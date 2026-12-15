@@ -1,0 +1,961 @@
+{
+  "comporg": [
+    {
+      "term": "CMOS",
+      "category": "Silicon",
+      "explanation": "Complementary PMOS pull-up + NMOS pull-down logic family drawing negligible static power until switching."
+    },
+    {
+      "term": "Two's Complement",
+      "category": "Arithmetic",
+      "explanation": "Standard binary signed encoding weighting MSB as −2^(n−1) so subtraction equals A + (~B) + 1 cleanly."
+    },
+    {
+      "term": "Pipeline Forwarding",
+      "category": "Microarchitecture",
+      "explanation": "Hardware bypass wires routing ALU/MEM outputs straight into next cycle's ALU inputs without waiting for WB."
+    },
+    {
+      "term": "Load-Use Hazard",
+      "category": "Hazards",
+      "explanation": "Mandatory 1-cycle stall bubble when an instruction immediately reads a register loaded from D-Cache on the previous instruction."
+    },
+    {
+      "term": "Cache Associativity",
+      "category": "Memory",
+      "explanation": "Number of candidate slots inside each cache set (N-way) preventing thrashing conflict misses."
+    },
+    {
+      "term": "Amdahl's Law",
+      "category": "Scaling",
+      "explanation": "Maximum parallel speedup ceiling 1/(1 − p) fixed permanently by the strictly sequential fraction (1 − p)."
+    }
+  ],
+  "diffeq": [
+    {
+      "term": "Phase Portrait",
+      "category": "Dynamical Systems",
+      "explanation": "Geometric map plotting velocity vs position where flow arrows reveal every possible future trajectory at once."
+    },
+    {
+      "term": "Trace-Determinant Plane",
+      "category": "Linear Systems",
+      "explanation": "2D lookup chart classifying nodes, saddles (Δ < 0), centers, and spirals (τ² < 4Δ) purely from Tr(A) and Det(A)."
+    },
+    {
+      "term": "Herd Immunity (1 − 1/R₀)",
+      "category": "Epidemiology",
+      "explanation": "Immune fraction stopping exponential epidemic growth by knocking effective reproduction number R_eff below 1.0."
+    },
+    {
+      "term": "Bifurcation",
+      "category": "Nonlinear Dynamics",
+      "explanation": "Qualitative topological change—fixed points colliding, splitting, or bursting into oscillations—when a parameter crosses a threshold."
+    },
+    {
+      "term": "Hysteresis",
+      "category": "Tipping Points",
+      "explanation": "Path-dependent memory where reversing stress fails to restore an ecosystem until crossing a much lower recovery cliff."
+    },
+    {
+      "term": "Lyapunov Exponent (λ)",
+      "category": "Chaos Theory",
+      "explanation": "Exponential divergence rate of infinitesimal perturbations; λ > 0 defines true dynamical chaos and forecast horizons."
+    },
+    {
+      "term": "Strange Attractor",
+      "category": "Chaos Theory",
+      "explanation": "Zero-volume fractal surface (like Lorenz's two-wing butterfly) trapping chaotic orbits inside endless stretch-and-fold motion."
+    },
+    {
+      "term": "Poincaré-Bendixson Theorem",
+      "category": "Topology",
+      "explanation": "Proves smooth 2D planes cannot harbor chaos—forcing continuous chaotic flows to require at least 3 state dimensions."
+    }
+  ],
+  "distsys": [
+    {
+      "term": "CAP Theorem",
+      "category": "Consistency",
+      "explanation": "Under a real network cut (P), distributed stores must sacrifice either strict Consistency (CP) or full Availability (AP)."
+    },
+    {
+      "term": "Raft Quorum",
+      "category": "Consensus",
+      "explanation": "Majority subset ⌊N/2⌋ + 1 ensuring overlapping elections prevent two simultaneous leaders ('split-brain')."
+    },
+    {
+      "term": "Consistent Hashing",
+      "category": "Sharding",
+      "explanation": "Ring key placement + virtual nodes limiting cache relocation strictly toward ~1/(N+1) on node changes."
+    },
+    {
+      "term": "Little's Law",
+      "category": "Queueing",
+      "explanation": "Average requests inside a system L equals arrival throughput λ multiplied by average residence latency W."
+    },
+    {
+      "term": "Tail Latency Fanout",
+      "category": "Scale Physics",
+      "explanation": "Calling k parallel microservices multiplies slow odds via 1 − (1 − p)^k unless hedged or cached."
+    },
+    {
+      "term": "Backpressure",
+      "category": "Resilience",
+      "explanation": "Signaling upstream callers or failing fast via load shedding to preserve latency below utilization collapse."
+    }
+  ],
+  "earthlife": [
+    {
+      "term": "Hardy–Weinberg Equilibrium",
+      "category": "Population Genetics",
+      "explanation": "Inertial null baseline p²+2pq+q²=1 holding when selection, drift, mutation, migration & non-random mating are absent."
+    },
+    {
+      "term": "Wright–Fisher Drift",
+      "category": "Stochastic Evolution",
+      "explanation": "Random allele-frequency fluctuations across finite 2N gene pools that overpower weak selection whenever |2Ns| < 1."
+    },
+    {
+      "term": "ESS (Hawk–Dove)",
+      "category": "Game Theory",
+      "explanation": "Strategy equilibrium (p* = V/C) invincible against invasion by any rare mutant behavioral strategy."
+    },
+    {
+      "term": "Trophic Cascade",
+      "category": "Ecology",
+      "explanation": "Indirect ecosystem reshaping triggered top-down when apex predators suppress herbivores and rescue plant communities."
+    },
+    {
+      "term": "Planetary Albedo α",
+      "category": "Climate Physics",
+      "explanation": "Fraction of incoming solar radiation reflected straight back to space (~0.30 modern Earth vs ~0.62 Snowball ice)."
+    },
+    {
+      "term": "Radiative Forcing ΔF",
+      "category": "Climate Physics",
+      "explanation": "Net top-of-atmosphere energy imbalance (W/m²) perturbed logarithmically by CO₂ via ΔF = 5.35 ln(C/C₀)."
+    }
+  ],
+  "em": [
+    {
+      "term": "Coulomb Field E",
+      "category": "Electrostatics",
+      "explanation": "Force vector per positive unit test charge filling space around source charges, decaying as 1/r²."
+    },
+    {
+      "term": "Electric Potential (V)",
+      "category": "Electrostatics",
+      "explanation": "Electrical potential energy per Coulomb (J/C); charges accelerate down −∇V hills."
+    },
+    {
+      "term": "Gauss's Law",
+      "category": "Electrostatics",
+      "explanation": "Total electric flux crossing any closed envelope equals strictly Q_enclosed / ε₀ regardless of surface geometry."
+    },
+    {
+      "term": "Faraday Cage",
+      "category": "Conductors",
+      "explanation": "Conductive shell whose mobile electrons shield interiors down to E = 0 against external static fields."
+    },
+    {
+      "term": "Capacitance (C)",
+      "category": "Circuits",
+      "explanation": "Charge stored per Volt (Farads = Q/V); stores energy U = ½CV² inside electric fields between plates."
+    },
+    {
+      "term": "Time Constant (τ = RC)",
+      "category": "Circuits",
+      "explanation": "Characteristic charging timescale reaching 63.2% of target voltage in 1τ and 99.3% in 5τ."
+    },
+    {
+      "term": "Impedance (Z)",
+      "category": "AC Circuits",
+      "explanation": "Frequency-dependent AC opposition combining Resistance R with Inductive X_L and Capacitive X_C phase lags."
+    },
+    {
+      "term": "RLC Resonance (f₀)",
+      "category": "AC Circuits",
+      "explanation": "Specific frequency 1/(2π√LC) where inductive and capacitive reactances cancel, maximizing circuit current."
+    },
+    {
+      "term": "Lorentz Force",
+      "category": "Magnetism",
+      "explanation": "Velocity-dependent magnetic push q(v × B) curving moving charges sideways cleanly at zero kinetic work."
+    },
+    {
+      "term": "Faraday Induction",
+      "category": "Electrodynamics",
+      "explanation": "Voltage −dΦ_B/dt around a loop triggered whenever magnetic flux changes in magnitude, area, or angle."
+    },
+    {
+      "term": "Lenz's Law",
+      "category": "Electrodynamics",
+      "explanation": "Nature's inertia for flux: induced currents always build magnetic fields opposing the flux change creating them."
+    },
+    {
+      "term": "Eddy Currents",
+      "category": "Electrodynamics",
+      "explanation": "Swirling induced currents inside solid conductors creating smooth contactless magnetic braking drag."
+    },
+    {
+      "term": "Displacement Current",
+      "category": "Maxwell",
+      "explanation": "Maxwell's ε₀(dΦ_E/dt) source showing changing electric fields generate magnetic loops in empty vacuum."
+    },
+    {
+      "term": "Speed of Light (c)",
+      "category": "Maxwell",
+      "explanation": "Fixed wave speed 1/√(μ₀ε₀) ≈ 3×10⁸ m/s emerging directly from Maxwell's vacuum field symmetry."
+    },
+    {
+      "term": "Snell's Law",
+      "category": "Optics",
+      "explanation": "Refraction law n₁ sin θ₁ = n₂ sin θ₂ governing how wavefronts tilt when crossing slow vs fast materials."
+    },
+    {
+      "term": "Total Internal Reflection",
+      "category": "Optics",
+      "explanation": "Zero-escape 100% reflection occurring inside dense glass cables above critical angle arcsin(n₂/n₁)."
+    },
+    {
+      "term": "Thin-Lens Equation",
+      "category": "Optics",
+      "explanation": "1/f = 1/d_o + 1/d_i linking focal power to real camera vs upright virtual magnifying images."
+    },
+    {
+      "term": "Quarter-Wave AR Film",
+      "category": "Wave Optics",
+      "explanation": "Nanometer lens coating thickness d = λ/(4n) making two reflections cancel 180° out of phase."
+    }
+  ],
+  "finlit": [
+    {
+      "term": "ROIC",
+      "category": "Quality",
+      "explanation": "Return on Invested Capital (`NOPAT / Invested Capital`); beats WACC only when a true economic moat exists."
+    },
+    {
+      "term": "Value Trap",
+      "category": "Valuation",
+      "explanation": "Deceptively low P/E multiple backed by shrinking earnings, weak FCF, low ROIC, or crushing debt."
+    },
+    {
+      "term": "Form 4 Cluster Buy",
+      "category": "Filings",
+      "explanation": "Multiple corporate executives/directors simultaneously buying shares on the open market with personal cash."
+    },
+    {
+      "term": "Rule 10b5-1 Plan",
+      "category": "Filings",
+      "explanation": "Pre-scheduled automated insider trading plan designed to pay taxes/diversify cleanly without MNPI signals."
+    },
+    {
+      "term": "Stock-Based Comp (SBC)",
+      "category": "Accounting",
+      "explanation": "Equity paid to staff that dilutes existing shareholders unless offset by even larger real share buybacks."
+    },
+    {
+      "term": "R-Multiple & Expectancy",
+      "category": "Risk Sizing",
+      "explanation": "Expressing trade profit/loss in multiples of initial risked stop budget (`E[R] = Win%·AvgW − Loss%`)."
+    }
+  ],
+  "infotheory": [
+    {
+      "term": "Shannon Entropy",
+      "category": "Information Theory",
+      "explanation": "Expected bits of missing information -Σ p_i log2(p_i) governing optimal lossless compression."
+    },
+    {
+      "term": "Huffman Coding",
+      "category": "Data Compression",
+      "explanation": "Bottom-up greedy binary prefix tree giving frequent symbols ultra-short bit sequences without delimiters."
+    },
+    {
+      "term": "KL Divergence",
+      "category": "Statistical Divergence",
+      "explanation": "Asymmetric extra cross-entropy tax Σ p_i log2(p_i / q_i) lost when assuming distribution Q instead of true P."
+    },
+    {
+      "term": "Perplexity",
+      "category": "LLMs & Information",
+      "explanation": "2^H(P,Q) expressing language model cross-entropy bits as an equivalent uniform die size."
+    },
+    {
+      "term": "Hamming Code",
+      "category": "Error Correction",
+      "explanation": "Overlapping binary parity checks whose syndrome directly spells the 1-based address of any corrupted wire."
+    },
+    {
+      "term": "Shannon-Hartley Capacity",
+      "category": "Channel Limits",
+      "explanation": "Exact speed wall C = B log2(1 + S/N) separating error-free transmission from unavoidable loss."
+    },
+    {
+      "term": "Birthday Paradox",
+      "category": "Combinatorics",
+      "explanation": "O(√N) collision threshold driven by quadratic C(n,2) unordered pairs—crucial to cryptographic hash sizing."
+    },
+    {
+      "term": "Fermat's Little Theorem",
+      "category": "Number Theory",
+      "explanation": "a^(p−1) ≡ 1 (mod p), furnishing fast modular inverses behind public-key RSA & Diffie-Hellman."
+    }
+  ],
+  "lawhist": [
+    {
+      "term": "Rule of Law",
+      "category": "Jurisprudence",
+      "explanation": "General public prospective law constraining state rulers equally alongside citizens via independent courts."
+    },
+    {
+      "term": "Condorcet Winner",
+      "category": "Voting Theory",
+      "explanation": "Candidate who defeats every single rival head-to-head in pairwise majority votes (absent cyclic paradoxes)."
+    },
+    {
+      "term": "Arrow's Impossibility Theorem",
+      "category": "Social Choice",
+      "explanation": "Mathematical proof that no ranked election rule over 3+ options avoids cycles, spoilers, and dictatorship simultaneously."
+    },
+    {
+      "term": "Coase Theorem",
+      "category": "Law & Economics",
+      "explanation": "With zero transaction costs and clear rights, private bargaining reaches efficiency invariant to initial legal defaults."
+    },
+    {
+      "term": "Inclusive Institutions",
+      "category": "Economic History",
+      "explanation": "Pluralistic legal rules protecting broad property, open innovation, and fair market entry cleanly."
+    },
+    {
+      "term": "Jus Cogens",
+      "category": "International Law",
+      "explanation": "Peremptory universal human-rights norms binding on all nations irreversibly regardless of treaty consent."
+    }
+  ],
+  "lingart": [
+    {
+      "term": "Formants (F1 / F2)",
+      "category": "Acoustics",
+      "explanation": "Resonant peak frequencies sculpted by vocal jaw height (F1) and tongue frontness (F2) distinguishing every vowel."
+    },
+    {
+      "term": "Grimm's Law",
+      "category": "Historical Linguistics",
+      "explanation": "Regular First Germanic consonant shift turning PIE/Latin p, t, k, d systematically into English f, th, h, t."
+    },
+    {
+      "term": "Constituency Tree",
+      "category": "Syntax",
+      "explanation": "Nested hierarchical grouping of phrases explaining structural ambiguity and matrix-head movement cleanly."
+    },
+    {
+      "term": "Gricean Implicature",
+      "category": "Pragmatics",
+      "explanation": "Unspoken intended meaning inferred when a speaker conspicuously bends Quantity, Quality, Relation, or Manner."
+    },
+    {
+      "term": "Flying Buttress",
+      "category": "Architecture",
+      "explanation": "Exterior stone bridge diverting outward roof-vault lateral thrust into heavy outer piers, freeing glass curtain walls."
+    },
+    {
+      "term": "Catenary Arch",
+      "category": "Structural Statics",
+      "explanation": "Inverted hanging-chain cosh curve carrying vertical masonry gravity with nearly zero bending tensile cracks."
+    }
+  ],
+  "lsat": [
+    {
+      "term": "Sufficient vs. Necessary Signal Words",
+      "category": "lsat",
+      "explanation": "`If/All/Every/Any` flag the SUFFICIENT left arrow tail (`A →`); `Only if / Must / Requires` flag the NECESSARY right arrow head (`→ B`).",
+      "rule": "All A are B ⇒ A → B | A only if B ⇒ A → B"
+    },
+    {
+      "term": "The LSAT 'Unless' Mechanical Rule",
+      "category": "lsat",
+      "explanation": "Replace `'unless'` with `'if not'`: If BOTH do NOT ratify, No treaty binds (`~Both → ~Binds`). Equivalently by contrapositive: `Binds → Both`!",
+      "rule": "P unless Q  ≡  ~Q → P  ≡  ~P → Q"
+    },
+    {
+      "term": "Necessary Assumption Negation Test",
+      "category": "lsat",
+      "explanation": "Logically negating the true Necessary Assumption SHATTERS the argument's conclusion completely—whereas negating any wrong choice leaves the conclusion intact!",
+      "rule": "Arg Valid? Needs A  ⇔  ~A breaks Conclusion"
+    },
+    {
+      "term": "Sufficient vs. Necessary Assumption Trap",
+      "category": "lsat",
+      "explanation": "Sufficient Assumptions can bring STRONG brand-new rules guaranteeing 100% conclusion proof (`Prem + Choice ⊢ Concl`); Necessary Assumptions are modest must-haves never introducing extreme leaps!",
+      "rule": "Suff: Choice ⇒ Concl | Nec: Concl requires Choice"
+    },
+    {
+      "term": "Mistaken Reversal & Mistaken Negation",
+      "category": "lsat",
+      "explanation": "1) Mistaken Reversal (`B → A`, Affirming the Consequent). 2) Mistaken Negation (`~A → ~B`, Denying the Antecedent). ONLY the Contrapositive `~B → ~A` is valid!",
+      "rule": "Valid: A→B ⇔ ~B→~A | Traps: B→A, ~A→~B"
+    },
+    {
+      "term": "De Morgan's Law on Contrapositives",
+      "category": "lsat",
+      "explanation": "`(A & B) → C` contraposes to `~C → (~A OR ~B)` (flip AND ↔ OR!). `(A OR B) → C` contraposes to `~C → (~A AND ~B)`!",
+      "rule": "~(A∧B) ≡ ¬A∨¬B  |  ~(A∨B) ≡ ¬A∧¬B"
+    },
+    {
+      "term": "Quantifier Strength Ladder",
+      "category": "lsat",
+      "explanation": "`Some` = at least 1 (`1..100%`, negated = `None / 0%`). `Most` = strictly `>50%` (negated = `≤ 50%` / NOT most, NOT 'few'). `All` = `100%` (negated = `Some are not`).",
+      "rule": "¬(∀x Px) ≡ ∃x ¬Px | Most ≡ >50%"
+    },
+    {
+      "term": "Double-'Most' Overlap Principle",
+      "category": "lsat",
+      "explanation": "Since both groups occupy `>50%` inside the EXACT SAME set A, at least ONE A MUST belong to both B and C (`Some B are C` via Pigeonhole)!",
+      "rule": "Most(A→B) ∧ Most(A→C) ⊢ Some(B ∧ C)"
+    },
+    {
+      "term": "Correlation ≠ Causation Checklist",
+      "category": "lsat",
+      "explanation": "1) Reverse Causation (`Y → X`). 2) Third Common Confounder (`Z → X` and `Z → Y`). 3) Pure Coincidence / Selection Bias!",
+      "rule": "Corr(X,Y) ⇏ X→Y"
+    },
+    {
+      "term": "Numbers vs. Percentages Fallacy",
+      "category": "lsat",
+      "explanation": "Denominator Neglect (Base-Rate Fallacy): 10× more cars drive at noon than midnight—crash RATE per million miles could actually be much HIGHER at midnight!",
+      "rule": "Raw Count ≠ Probability Rate (Count/Exposure)"
+    },
+    {
+      "term": "Part-to-Whole & Whole-to-Part Fallacies",
+      "category": "lsat",
+      "explanation": "Composition: assuming what holds for EACH part holds for the whole team (`All 5 stars shoot → championship team`). Division: assuming a whole's average applies to every individual member!",
+      "rule": "Composition (Part→All) ≠ Division (All→Part)"
+    },
+    {
+      "term": "Absence of Evidence Fallacy",
+      "category": "lsat",
+      "explanation": "Appeal to Ignorance (`Argumentum ad Ignorantiam`): treating lack of current evidence as conclusive proof of non-existence!",
+      "rule": "~Proven(X) ⇏ Proven(~X)"
+    },
+    {
+      "term": "Equivocation Shift Fallacy",
+      "category": "lsat",
+      "explanation": "Equivocation: silently sliding from scientific `'law'` (empirical regularity) or colloquial `'fair'` to legal `'statutory law'` invalidates the conclusion!",
+      "rule": "Term₁ (Sense A) ≠ Term₂ (Sense B)"
+    },
+    {
+      "term": "Survey Self-Selection Bias",
+      "category": "lsat",
+      "explanation": "Sample size never fixes Non-Representative Self-Selection Bias: angry or polarized volunteers differ systematically from silent non-responders!",
+      "rule": "Voluntary Poll ≠ Random Sample"
+    },
+    {
+      "term": "Must Be True Scope Check",
+      "category": "lsat",
+      "explanation": "Modest, bounded claims (`some`, `not necessarily`, `can occur`) stay safely proved by text, whereas absolute extremes go wildly beyond evidence!",
+      "rule": "Avoid Extreme Quantifiers unless All/None given"
+    },
+    {
+      "term": "Point at Issue Precision",
+      "category": "lsat",
+      "explanation": "Speaker 1 MUST visibly say YES (`agree`) and Speaker 2 MUST visibly say NO (`disagree`)—never pick topics where only one speaker voiced an opinion!",
+      "rule": "Issue(P) ⇔ Author₁(P)=True ∧ Author₂(P)=False"
+    },
+    {
+      "term": "Ad Hominem vs. Legitimate Conflict Audit",
+      "category": "lsat",
+      "explanation": "Abusive/Circumstantial Ad Hominem: criticizing motive or funding instead of checking the mathematical soundness of Dr. Lee's grid argument itself!",
+      "rule": "Biased(Speaker) ⇏ False(Argument)"
+    },
+    {
+      "term": "VIEWSTAMP Structural Reading",
+      "category": "lsat",
+      "explanation": "1) Main Thesis/Conclusion. 2) Viewpoints (Author vs Critics/Historians). 3) Pivot Words (`Yet`, `However`, `Nevertheless`). 4) Tone (qualified skepticism vs advocacy)!",
+      "rule": "Structure + Viewpoints + Pivots + Tone"
+    },
+    {
+      "term": "Authorial Voice Separation",
+      "category": "lsat",
+      "explanation": "Viewpoint Confusion Trap! Attributing an old scholar's refuted theory straight to the passage Author—always tag WHO owns every claim!",
+      "rule": "Tag Every Claim: [Author] vs [Traditionalists]"
+    },
+    {
+      "term": "Comparative Passage Relationship Verbs",
+      "category": "lsat",
+      "explanation": "1) Narrow Scope Application (A gives broad law; B tests concrete case). 2) Direct Counterargument / Rebuttal. 3) Complementary Perspective on shared phenomenon!",
+      "rule": "Compare A & B: Scope · Disagreement · Concession"
+    },
+    {
+      "term": "Function of Paragraph/Example Questions",
+      "category": "lsat",
+      "explanation": "Read the topic sentence IMMEDIATELY BEFORE the example! Examples exist solely to prove, illustrate, or contrast the surrounding argumentative claim.",
+      "rule": "Example Purpose = Claim Directly Supporting It"
+    },
+    {
+      "term": "Academic Tone Calibration",
+      "category": "lsat",
+      "explanation": "LSAT passages are drawn from measured law reviews and science journals—true tone is overwhelmingly `'qualified approval'`, `'cautious skepticism'`, or `'analytical neutrality'`!",
+      "rule": "Qualified Praise / Nuanced Critique > Extremes"
+    },
+    {
+      "term": "Either/Or False Dilemma Flaw",
+      "category": "lsat",
+      "explanation": "False Dichotomy (False Dilemma): artificially forcing two extreme poles while ignoring viable middle policies (speed cameras, separated bike lanes, pedestrian plazas)!",
+      "rule": "A ∨ B ignores C, D, E..."
+    },
+    {
+      "term": "2024+ Modern LSAT Format Structure",
+      "category": "lsat",
+      "explanation": "Two scored Logical Reasoning sections (~50–52 Qs) + One scored Reading Comprehension section (~27 Qs) + One unscored experimental section, scored 120–180 (median ~152)!",
+      "rule": "Scored: 2×LR + 1×RC → Scaled 120–180"
+    }
+  ],
+  "matfluid": [
+    {
+      "term": "Dislocation Slip",
+      "category": "Materials",
+      "explanation": "Line crystal defects letting atomic planes shear step-by-step for ductile bending rather than shattering."
+    },
+    {
+      "term": "Fracture Toughness",
+      "category": "Failure Mechanics",
+      "explanation": "Resistance against sharp cracks unzipping catastrophically under tension (total σ–ε area energy)."
+    },
+    {
+      "term": "Reynolds Number",
+      "category": "Fluid Mechanics",
+      "explanation": "Inertial vs viscous force ratio ρvL/μ predicting laminar flow vs turbulent eddies."
+    },
+    {
+      "term": "Boundary Layer",
+      "category": "Aerodynamics",
+      "explanation": "Thin slowed-down fluid film hugging walls due to no-slip adhesion; separation triggers aerodynamic stall."
+    },
+    {
+      "term": "Induced Drag",
+      "category": "Flight Physics",
+      "explanation": "Drag penalty (∝ C_L²/AR) generated by wingtip pressure spill vortices whenever wings create lift."
+    },
+    {
+      "term": "Carnot Efficiency",
+      "category": "Thermodynamics",
+      "explanation": "Unbreakable Second-Law limit 1 − T_cold/T_hot capping all steam, piston, and jet engines."
+    }
+  ],
+  "mcat": [],
+  "neuro": [
+    {
+      "term": "Nernst Potential",
+      "category": "Electrophysiology",
+      "explanation": "Exact voltage (61.5/z log10([out]/[in])) where electrical pull balances concentration diffusion cleanly for one ion."
+    },
+    {
+      "term": "Action Potential",
+      "category": "Excitability",
+      "explanation": "Self-propagating all-or-none ~100 mV regenerative spike driven by fast Na⁺ m-gates and reset by Na⁺ h-closure + K⁺ n-opening."
+    },
+    {
+      "term": "Hodgkin-Huxley",
+      "category": "Biophysics",
+      "explanation": "Landmark 4-variable differential model linking membrane capacitance and time/voltage-gated Na⁺/K⁺ conductances."
+    },
+    {
+      "term": "Saltatory Conduction",
+      "category": "Cable Theory",
+      "explanation": "Action potentials leaping rapidly node-to-node between myelin sheaths where membrane capacitance is tiny."
+    },
+    {
+      "term": "Myelin Sheath",
+      "category": "Neuroanatomy",
+      "explanation": "Lipid-rich glial wrapping (oligodendrocytes in CNS, Schwann in PNS) boosting space constant λ and conduction speed 20x+."
+    },
+    {
+      "term": "Long-Term Potentiation",
+      "category": "Synaptic Plasticity",
+      "explanation": "Persistent strengthening of synaptic efficacy after coincident pre/post firing unlocks NMDA Ca²⁺ influx to insert AMPA receptors."
+    },
+    {
+      "term": "Lateral Inhibition",
+      "category": "Sensory Coding",
+      "explanation": "Neighboring inhibitory interneurons suppress flat background illumination to razor-sharpen edges and spatial contrast."
+    },
+    {
+      "term": "Direct / Indirect Pathway",
+      "category": "Motor Circuits",
+      "explanation": "Dopamine-tuned basal ganglia Go vs Brake competition gating voluntary cortical actions."
+    },
+    {
+      "term": "Broca vs Wernicke",
+      "category": "Language",
+      "explanation": "Frontal syntax articulation engine vs posterior temporal semantic comprehension hub connected by the arcuate fasciculus."
+    },
+    {
+      "term": "Spike-Timing Plasticity (STDP)",
+      "category": "Computational Neuro",
+      "explanation": "Causal millisecond learning rule: pre-before-post strengthens connections; post-before-pre weakens them."
+    }
+  ],
+  "philosophy": [
+    {
+      "term": "Epistemology",
+      "category": "Epistemology",
+      "explanation": "The theory of knowledge—asking what justifies belief, how skepticism fails or bites, and what distinguishes truth from lucky guesses."
+    },
+    {
+      "term": "Gettier Problem",
+      "category": "Epistemology",
+      "explanation": "Counterexamples showing that Justified True Belief can occur by sheer epistemic luck without genuine knowledge."
+    },
+    {
+      "term": "Münchhausen Trilemma",
+      "category": "Epistemology",
+      "explanation": "Every demand for ultimate proof terminates in either an unproven dogma, circular reasoning, or an infinite regress."
+    },
+    {
+      "term": "Pramāṇa (Indian)",
+      "category": "East–West",
+      "explanation": "Valid means of epistemic acquisition in Indian schools (perception, inference, analogy, reliable testimony)."
+    },
+    {
+      "term": "Reflective Equilibrium",
+      "category": "Ethics",
+      "explanation": "John Rawls' method of mutually tuning general moral principles and concrete case judgments until coherent."
+    },
+    {
+      "term": "Deontology",
+      "category": "Ethics",
+      "explanation": "Duty-based ethics (Kant) holding certain actions right or wrong regardless of consequences—respecting persons as ends-in-themselves."
+    },
+    {
+      "term": "Consequentialism",
+      "category": "Ethics",
+      "explanation": "Moral framework (Mill, Singer, Mozi) evaluating actions strictly by the net welfare consequences they produce."
+    },
+    {
+      "term": "Relation R (Parfit)",
+      "category": "Metaphysics",
+      "explanation": "Overlapping chains of psychological connectedness and continuity that matter for survival more than an indivisible ego."
+    },
+    {
+      "term": "Śūnyatā (Emptiness)",
+      "category": "East–West",
+      "explanation": "Madhyamaka doctrine (Nāgārjuna) that all phenomena arise interdependently lacking independent static self-essence."
+    },
+    {
+      "term": "Veil of Ignorance",
+      "category": "Political",
+      "explanation": "Rawls' thought experiment where designers choose societal rules ignorant of their own talent, wealth, gender, or luck."
+    },
+    {
+      "term": "Capabilities Approach",
+      "category": "Political",
+      "explanation": "Amartya Sen & Martha Nussbaum's metric judging justice by what people are genuinely able to do and be."
+    },
+    {
+      "term": "Ubuntu",
+      "category": "East–West",
+      "explanation": "Southern African relational philosophy ('I am because we are') rooting human dignity and ethics in communal reciprocity."
+    },
+    {
+      "term": "Qualia",
+      "category": "Mind & AI",
+      "explanation": "Subjective, first-person 'what-it-is-like' phenomenal textures of conscious experience (the redness of red, sting of pain)."
+    },
+    {
+      "term": "Functionalism",
+      "category": "Mind & AI",
+      "explanation": "Theory of mind holding mental states are defined by their causal inputs, internal roles, and outputs—independent of biological substrate."
+    },
+    {
+      "term": "Compatibilism",
+      "category": "Free Will",
+      "explanation": "Thesis that free will (uncoerced, reasons-responsive agency) is compatible with physical determinism."
+    },
+    {
+      "term": "Falsifiability (Popper)",
+      "category": "Philosophy of Science",
+      "explanation": "Criterion marking scientific claims by the possibility of an empirical observation that could decisively refute them."
+    },
+    {
+      "term": "Duhem–Quine Holism",
+      "category": "Philosophy of Science",
+      "explanation": "Observations test whole webs of core theory plus auxiliary assumptions rather than single isolated hypotheses."
+    },
+    {
+      "term": "Wuwei & Perspectivism",
+      "category": "East–West",
+      "explanation": "Daoist effortless alignment with changing contexts (Zhuangzi), avoiding dogmatic fixation on one rigid standpoint."
+    }
+  ],
+  "physiology": [
+    {
+      "term": "Homeostasis",
+      "category": "Systems",
+      "explanation": "Dynamic physiological steady-state maintained inside narrow bounds via sensors, integrators, and negative-feedback effectors."
+    },
+    {
+      "term": "Frank-Starling Law",
+      "category": "Cardio",
+      "explanation": "Greater venous end-diastolic stretch strengthens actin-myosin overlap, automatically boosting stroke volume to match inflow."
+    },
+    {
+      "term": "Poiseuille's Law",
+      "category": "Hemodynamics",
+      "explanation": "Resistance R = 8ηL/(πr⁴) means arteriolar radius controls blood flow to the fourth power."
+    },
+    {
+      "term": "Ejection Fraction (EF)",
+      "category": "Cardio",
+      "explanation": "Fraction of end-diastolic LV blood ejected per beat: (EDV − ESV)/EDV, normally ~55–70%."
+    },
+    {
+      "term": "Bohr Effect",
+      "category": "Respiratory",
+      "explanation": "Elevated H⁺, CO₂, temp, or 2,3-BPG stabilizes taut deoxy-Hb, raising P50 (right shift) to unload more O₂ in active tissues."
+    },
+    {
+      "term": "Oncotic Pressure (π)",
+      "category": "Fluid Balance",
+      "explanation": "Inward osmotic pull generated by non-diffusible plasma proteins (chiefly albumin) opposing capillary hydrostatic filtration."
+    },
+    {
+      "term": "Countercurrent Multiplier",
+      "category": "Renal",
+      "explanation": "Active NKCC2 salt pumping in the water-impermeable ascending limb creates a 300->1200 mOsm medullary battery for urine concentration."
+    },
+    {
+      "term": "Winter's Formula",
+      "category": "Acid-Base",
+      "explanation": "Predicts compensatory hyperventilation PaCO₂ = 1.5[HCO₃⁻] + 8 ± 2 mmHg during metabolic acidosis."
+    },
+    {
+      "term": "GLUT4 Translocation",
+      "category": "Endocrine",
+      "explanation": "Insulin-stimulated vesicle fusion placing glucose transporters onto skeletal muscle and adipocyte membranes."
+    },
+    {
+      "term": "HPA Axis",
+      "category": "Endocrine",
+      "explanation": "Hypothalamic CRH -> Anterior pituitary ACTH -> Adrenal cortex cortisol stress loop with negative feedback."
+    },
+    {
+      "term": "MHC Class I vs II",
+      "category": "Immunology",
+      "explanation": "Rule of 8: nucleated MHC I presents internal peptides to CD8+ killers; APC MHC II presents engulfed peptides to CD4+ helpers."
+    },
+    {
+      "term": "Anamnestic Response",
+      "category": "Immunology",
+      "explanation": "Memory B/T secondary wave erupting within 24–48h with massive high-affinity IgG that neutralizes re-infection cleanly."
+    }
+  ],
+  "quantfin": [
+    {
+      "term": "Unlevered FCF",
+      "category": "Accounting",
+      "explanation": "Cash generated by operations after taxes and CapEx reinvestment, prior to debt interest or buybacks."
+    },
+    {
+      "term": "WACC",
+      "category": "Corporate Finance",
+      "explanation": "Blended after-tax hurdle rate weighting Equity CAPM cost and Debt yield."
+    },
+    {
+      "term": "Put–Call Parity",
+      "category": "Derivatives",
+      "explanation": "Arbitrage identity forcing C − P = S − K e^(−rT) across identical strikes and maturities."
+    },
+    {
+      "term": "Sharpe Ratio",
+      "category": "Portfolio Risk",
+      "explanation": "Excess portfolio return above the risk-free rate divided by standard deviation."
+    },
+    {
+      "term": "Modified Duration",
+      "category": "Fixed Income",
+      "explanation": "First-order percentage price drop on a bond when market interest rates tick up 1%."
+    },
+    {
+      "term": "Kelly Criterion",
+      "category": "Quantitative Sizing",
+      "explanation": "Unique leverage fraction maximizing long-run logarithmic compounded wealth without ruin."
+    }
+  ],
+  "relativity": [
+    {
+      "term": "Lorentz Factor (γ)",
+      "category": "Special Relativity",
+      "explanation": "Multiplier 1/√(1−β²) scaling time dilation, length contraction, and relativistic momentum cleanly near speed c."
+    },
+    {
+      "term": "Proper Time (τ)",
+      "category": "Special Relativity",
+      "explanation": "Elapsed clock ticks measured strictly by the clock traveling directly between two events along its own worldline."
+    },
+    {
+      "term": "Length Contraction",
+      "category": "Special Relativity",
+      "explanation": "Spatial shortening L₀/γ strictly along velocity direction; explains why cosmic muons clear our atmosphere cleanly."
+    },
+    {
+      "term": "Minkowski Interval",
+      "category": "Spacetime",
+      "explanation": "Hyperbolic spacetime invariant (cΔt)² − Δx² agreed on by every inertial observer regardless of speed."
+    },
+    {
+      "term": "Light Cone",
+      "category": "Spacetime",
+      "explanation": "45° photon envelope dividing spacetime into causally reachable Future/Past versus causally disconnected Elsewhere."
+    },
+    {
+      "term": "Twin Paradox",
+      "category": "Spacetime",
+      "explanation": "Why an accelerating space traveler returns younger: jumping frames tilts simultaneity slices forward across Earth years."
+    },
+    {
+      "term": "Dispersion E²=(pc)²+(mc²)²",
+      "category": "Relativistic Energy",
+      "explanation": "Full Pythagorean relativistic law unifying massless photons (E = pc) and stationary mass (E = mc²)."
+    },
+    {
+      "term": "Equivalence Principle",
+      "category": "General Relativity",
+      "explanation": "Einstein's insight that local uniform gravity feels identical to rocket acceleration—forcing gravity to bend light."
+    },
+    {
+      "term": "Geodesic",
+      "category": "General Relativity",
+      "explanation": "Straightest possible path through curved 4D spacetime followed effortlessly by orbiting planets and starlight."
+    },
+    {
+      "term": "GPS Clock Offset (+38.7 μs/d)",
+      "category": "Applied GR/SR",
+      "explanation": "Real daily drift (+45.9 GR height speedup minus −7.2 SR speed slowdown) corrected inside navigation software continuously."
+    },
+    {
+      "term": "Schwarzschild Radius",
+      "category": "General Relativity",
+      "explanation": "Critical horizon radius 2GM/c² where spacetime light cones tip inward completely into a black hole."
+    },
+    {
+      "term": "Gravitational Lensing",
+      "category": "General Relativity",
+      "explanation": "Deflection angle α = 4GM/(c²b) bending background star and galaxy images cleanly around foreground mass."
+    },
+    {
+      "term": "Binding Energy Peak (Fe-56)",
+      "category": "Nuclear Physics",
+      "explanation": "Iron-56 holds ~8.79 MeV/nucleon maximum stability—energy source of both light fusion and heavy fission."
+    },
+    {
+      "term": "Mass Defect (Δm)",
+      "category": "Nuclear Physics",
+      "explanation": "Tiny weight difference between loose protons/neutrons and bound nuclei released directly as E = Δmc²."
+    },
+    {
+      "term": "Quark Confinement",
+      "category": "Standard Model",
+      "explanation": "QCD gluon flux keeps quarks locked inside protons/mesons; pulling harder creates fresh quark pairs instead of isolated quarks."
+    },
+    {
+      "term": "Lepton",
+      "category": "Standard Model",
+      "explanation": "Electroweak spin-1/2 matter particles ignoring strong QCD glue (electron, muon, tau & three neutrinos)."
+    },
+    {
+      "term": "Gauge Boson",
+      "category": "Standard Model",
+      "explanation": "Spin-1 force carrier quanta (photon γ, gluon g, weak W± and Z⁰) mediating fundamental couplings."
+    },
+    {
+      "term": "Higgs Mechanism",
+      "category": "Standard Model",
+      "explanation": "Background scalar condensate slowing W/Z bosons & fermions into rest mass while leaving photons massless."
+    }
+  ],
+  "systhink": [
+    {
+      "term": "Stock",
+      "category": "Dynamics",
+      "explanation": "An observable accumulation at a snapshot in time (inventory, technical debt, trust, sleep deficit, CO2)."
+    },
+    {
+      "term": "Flow",
+      "category": "Dynamics",
+      "explanation": "A rate of change entering or leaving a stock per unit time (shipments/week, bugs merged/day)."
+    },
+    {
+      "term": "Information Delay",
+      "category": "Dynamics",
+      "explanation": "Time gap between a physical stock changing and decision-makers noticing or acting on the change."
+    },
+    {
+      "term": "Reinforcing Loop (R)",
+      "category": "Feedback",
+      "explanation": "Self-amplifying cycle with an even number of negative links that compounds growth or collapse."
+    },
+    {
+      "term": "Balancing Loop (B)",
+      "category": "Feedback",
+      "explanation": "Goal-seeking, stabilizing cycle with an odd number of negative links that resists deviation."
+    },
+    {
+      "term": "Dynamic Equilibrium",
+      "category": "Dynamics",
+      "explanation": "State where Inflow equals Outflow so the stock stays constant even while material flows through."
+    },
+    {
+      "term": "Bullwhip Effect",
+      "category": "Dynamics",
+      "explanation": "Small upstream demand ripples amplified into huge inventory swings by multi-tier delays and local over-reactions."
+    },
+    {
+      "term": "Shifting the Burden",
+      "category": "Archetypes",
+      "explanation": "Archetype where fast symptomatic relief quietly erodes capability to fix the fundamental cause."
+    },
+    {
+      "term": "Limits to Growth",
+      "category": "Archetypes",
+      "explanation": "Archetype where reinforcing expansion runs into a rising balancing constraint unless the bottleneck is eased."
+    },
+    {
+      "term": "Tragedy of the Commons",
+      "category": "Archetypes",
+      "explanation": "Archetype where privately captured benefits and shared depletion costs exhaust a common resource pool."
+    },
+    {
+      "term": "Meadows Leverage Point",
+      "category": "Intervention",
+      "explanation": "A place within a complex system where a targeted shift creates outsized persistent behavioral change."
+    },
+    {
+      "term": "Goodhart's Law",
+      "category": "Incentives",
+      "explanation": "Once an indicator becomes a high-stakes optimization target, agents game it until it stops measuring reality."
+    },
+    {
+      "term": "Cobra Effect",
+      "category": "Incentives",
+      "explanation": "Perverse incentive where rewarding problem reduction leads actors to breed or manufacture the problem itself."
+    },
+    {
+      "term": "Chesterton's Fence",
+      "category": "Mental Models",
+      "explanation": "Rule of prudence: establish why an existing constraint exists before removing it."
+    },
+    {
+      "term": "Second-Order Effect",
+      "category": "Mental Models",
+      "explanation": "Consequence triggered not directly by an action, but by how actors and loops adapt after the 1st-order change."
+    },
+    {
+      "term": "Requisite Variety",
+      "category": "Cybernetics",
+      "explanation": "Ashby's law: a controller must possess at least as much variety as the system perturbations it regulates."
+    }
+  ]
+}

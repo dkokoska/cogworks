@@ -50,6 +50,8 @@ function ConceptCardContent({
   explanation,
   rule,
   factoryId,
+  sourceFactoryName,
+  onExploreStudio,
   modelUsed,
   loading,
   onAskCoach,
@@ -61,6 +63,8 @@ function ConceptCardContent({
   explanation: string;
   rule?: string;
   factoryId?: string;
+  sourceFactoryName?: string;
+  onExploreStudio?: () => void;
   modelUsed?: string;
   loading?: boolean;
   onAskCoach: () => void;
@@ -122,11 +126,24 @@ function ConceptCardContent({
       )}
 
       {!loading && (
-        <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex justify-end">
+        <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+          {onExploreStudio && sourceFactoryName ? (
+            <button
+              type="button"
+              onClick={onExploreStudio}
+              data-concept-explore-studio="true"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-teal-500/40 bg-teal-500/15 px-2.5 py-1 text-[11px] font-semibold text-teal-200 hover:bg-teal-500/25"
+            >
+              <span>Explore in {sourceFactoryName}</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          ) : (
+            <span />
+          )}
           <button
             type="button"
             onClick={onAskCoach}
-            className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25"
+            className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25"
           >
             <Sparkles className="h-3 w-3" />
             <span>Ask Coach for an analogy</span>
@@ -149,7 +166,7 @@ function ConceptTermSpan({
   factoryId?: string;
   onAskCoach?: (topic: string, prompt: string) => void;
 }) {
-  const { activeFactoryId, launchFactory } = useNavigation();
+  const { activeFactoryId, factories, launchFactory } = useNavigation();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -202,6 +219,11 @@ function ConceptTermSpan({
   }, [open]);
 
   const targetFid = factoryId || activeFactoryId || entry.factoryId || "orgo";
+  const currentFid = activeFactoryId || factoryId;
+  const sourceStudio =
+    entry.factoryId && entry.factoryId !== currentFid
+      ? factories.find((f) => f.id === entry.factoryId)
+      : undefined;
 
   return (
     <>
@@ -271,6 +293,16 @@ function ConceptTermSpan({
               explanation={entry.explanation}
               rule={entry.rule}
               factoryId={targetFid}
+              sourceFactoryName={sourceStudio?.name}
+              onExploreStudio={
+                sourceStudio
+                  ? () => {
+                      setPinned(false);
+                      setOpen(false);
+                      launchFactory(sourceStudio.id, false, entry.tab);
+                    }
+                  : undefined
+              }
               onAskFormulaCoach={onAskCoach}
               onClose={() => {
                 setPinned(false);
@@ -339,7 +371,7 @@ export function ConceptText({
 
 export function SelectionExplainLayer() {
   const { conceptHints } = useLearningMode();
-  const { activeFactoryId, launchFactory } = useNavigation();
+  const { activeFactoryId, factories, launchFactory } = useNavigation();
   const [selectionState, setSelectionState] = useState<{
     text: string;
     contextText: string;
@@ -350,6 +382,8 @@ export function SelectionExplainLayer() {
     category: string;
     rule?: string;
     modelUsed?: string;
+    sourceFactoryId?: string;
+    sourceTab?: string;
   } | null>(null);
   const layerRef = useRef<HTMLDivElement | null>(null);
 
@@ -431,6 +465,8 @@ export function SelectionExplainLayer() {
               explanation: localHit.explanation,
               rule: localHit.rule,
               modelUsed: "curated-glossary",
+              sourceFactoryId: localHit.factoryId,
+              sourceTab: localHit.tab,
             }
           : null
       );
@@ -493,6 +529,10 @@ export function SelectionExplainLayer() {
   }
 
   const pos = clampPopoverPosition(selectionState.rect);
+  const selSourceStudio =
+    selectionState.sourceFactoryId && selectionState.sourceFactoryId !== activeFactoryId
+      ? factories.find((f) => f.id === selectionState.sourceFactoryId)
+      : undefined;
   return createPortal(
     <div
       ref={layerRef}
@@ -504,6 +544,16 @@ export function SelectionExplainLayer() {
         explanation={selectionState.explanation}
         rule={selectionState.rule}
         factoryId={activeFactoryId}
+        sourceFactoryName={selSourceStudio?.name}
+        onExploreStudio={
+          selSourceStudio
+            ? () => {
+                const targetTab = selectionState.sourceTab;
+                setSelectionState(null);
+                launchFactory(selSourceStudio.id, false, targetTab);
+              }
+            : undefined
+        }
         modelUsed={selectionState.modelUsed}
         loading={selectionState.loading}
         onClose={() => setSelectionState(null)}
