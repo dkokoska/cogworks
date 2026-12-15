@@ -1068,7 +1068,6 @@ export function SuiteHomePage({
               <ForgeWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
               <span>Forge</span>
               <span className="ml-1 text-[10px] font-normal italic opacity-80">build &amp; apply</span>
-              <span className="ml-1 text-[11px] opacity-75">({allForge.length})</span>
             </button>
             <button
               onClick={() => setWingFilter("press")}
@@ -1079,7 +1078,6 @@ export function SuiteHomePage({
               <PressWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
               <span>Press</span>
               <span className="ml-1 text-[10px] font-normal italic opacity-80">write &amp; publish</span>
-              <span className="ml-1 text-[11px] opacity-75">({allPress.length})</span>
             </button>
             <button
               onClick={() => setWingFilter("lore")}
@@ -1090,7 +1088,6 @@ export function SuiteHomePage({
               <LoreWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
               <span>Lore</span>
               <span className="ml-1 text-[10px] font-normal italic opacity-80">learn &amp; master</span>
-              <span className="ml-1 text-[11px] opacity-75">({allLore.length})</span>
             </button>
             <button
               onClick={() => setWingFilter("missions")}
@@ -1101,7 +1098,6 @@ export function SuiteHomePage({
               <MissionsWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
               <span>Missions</span>
               <span className="ml-1 text-[10px] font-normal italic opacity-80">deep dives &amp; exams</span>
-              <span className="ml-1 text-[11px] opacity-75">({allMissions.length})</span>
             </button>
             <button
               onClick={() => setWingFilter("all")}
@@ -1109,7 +1105,7 @@ export function SuiteHomePage({
                 wingFilter === "all" ? "bg-indigo-500/25 text-white" : "text-slate-400 hover:text-white"
               }`}
             >
-              All ({factories.length})
+              All
             </button>
           </div>
         </div>
