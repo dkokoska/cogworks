@@ -2,7 +2,12 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { BookMarked, BookOpen, ChevronDown, ChevronUp, EyeOff, Play, Sparkles } from "lucide-react";
 import { getFactoryConcepts } from "../conceptGlossary";
 import { LORE_FACTORY_CURIOSITY } from "../loreCuriosity";
-import { buildPlayLabBriefData, findPairedCodexChapter, rankLabConcepts, type PairedChapterSummary } from "../playLabContext";
+import {
+  buildPlayLabBriefData,
+  findPairedCodexChapter,
+  rankLabConcepts,
+  type PairedChapterSummary,
+} from "../playLabContext";
 import { getDemoForTab } from "../toyDemos";
 import { ConceptText } from "./ConceptPopover";
 
@@ -49,6 +54,7 @@ export function PlayLabBrief({
   onSelectLabs,
   collapsed,
   onToggleCollapsed,
+  embedded = false,
 }: {
   factoryId: string;
   activeTab: string;
@@ -62,6 +68,7 @@ export function PlayLabBrief({
   onSelectLabs: () => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  embedded?: boolean;
 }) {
   const [pairedChapter, setPairedChapter] = useState<PairedChapterSummary | undefined>(undefined);
   const [termsOpen, setTermsOpen] = useState(false);
@@ -114,142 +121,125 @@ export function PlayLabBrief({
   if (collapsed) return null;
 
   const seenIds = new Set<string>();
-  const shortChapterTitle =
-    pairedChapter && pairedChapter.title.length > 34
-      ? `${pairedChapter.title.slice(0, 32).trimEnd()}…`
-      : pairedChapter?.title;
 
   return (
     <div
       data-play-lab-brief="true"
-      className="mt-3 rounded-2xl border bg-slate-900/80 px-4 py-3 space-y-2.5"
-      style={{ borderColor: `${accentColor}40` }}
+      className={
+        embedded
+          ? "border-t border-slate-800/70 bg-slate-950/35 px-3 py-2.5 space-y-2"
+          : "mt-2.5 rounded-2xl border border-slate-800/80 bg-slate-900/60 px-3.5 py-2.5 space-y-2"
+      }
     >
-      {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="text-[10px] font-bold uppercase tracking-wider"
-            style={{ color: accentColor }}
-          >
-            Lab Brief · {brief.title}
-          </span>
-          {brief.isFeatured && (
-            <span
-              className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-              style={{
-                backgroundColor: `${accentColor}24`,
-                color: accentColor,
-              }}
-            >
-              Start Here
+      {/* Standalone header only when not embedded in unified Play Strip */}
+      {!embedded && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: accentColor }}>
+              {brief.title}
             </span>
-          )}
-          {pairedChapter && (
-            <span className="rounded-full border border-slate-700/80 bg-slate-950/70 px-2 py-0.5 text-[10px] font-medium text-slate-300">
-              Pairs with Ch. {pairedChapter.chapterNum}
-            </span>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={onToggleCollapsed}
-          data-play-brief-hide="true"
-          className="touch-manipulation inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 text-[11px] font-medium text-slate-400 hover:border-slate-700 hover:text-slate-200"
-        >
-          <EyeOff className="h-3 w-3" />
-          <span>Hide Brief</span>
-        </button>
-      </div>
-
-      {/* Plain-English Orientation */}
-      <div data-concept-region className="grid grid-cols-1 gap-2 lg:grid-cols-12">
-        {brief.whatItModels && (
-          <div className="text-xs leading-relaxed text-slate-200 lg:col-span-6">
-            <span className="font-semibold text-slate-400 mr-1.5">What it models:</span>
-            {renderFormattedProse(brief.whatItModels, factoryId, seenIds)}
+            {brief.isFeatured && (
+              <span
+                className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                style={{ backgroundColor: `${accentColor}22`, color: accentColor }}
+              >
+                Start Here
+              </span>
+            )}
           </div>
-        )}
-        <div
-          className={`rounded-xl border border-slate-800/90 bg-slate-950/65 px-3 py-2 text-xs leading-relaxed text-slate-200 ${
-            brief.whatItModels ? "lg:col-span-6" : "lg:col-span-12"
-          }`}
-          style={{ borderLeftWidth: "3px", borderLeftColor: accentColor }}
-        >
-          <span className="font-semibold mr-1.5" style={{ color: accentColor }}>
-            Try this first:
-          </span>
-          {renderFormattedProse(brief.tryFirst, factoryId, seenIds)}
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            data-play-brief-hide="true"
+            className="touch-manipulation inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/80 px-2.5 text-[11px] font-medium text-slate-400 hover:border-slate-700 hover:text-slate-200"
+          >
+            <EyeOff className="h-3 w-3" />
+            <span>Hide Brief</span>
+          </button>
         </div>
-      </div>
+      )}
 
-      {/* Quick Action Pills */}
-      <div className="flex flex-wrap items-center gap-2 pt-0.5">
-        {showMe?.visible && (
-          <button
-            type="button"
-            onClick={showMe.onClick}
-            data-play-brief-showme="true"
-            title={showMe.label || "Launch guided animated walkthrough"}
-            className="touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition"
-          >
-            <Play className="h-3.5 w-3.5" />
-            <span>Walk Me Through It</span>
-          </button>
-        )}
-
-        {hasCodexTab && (
-          <button
-            type="button"
-            onClick={() => onSelectCodex(pairedChapter?.id)}
-            data-play-brief-codex="true"
-            title={pairedChapter?.title || "Open paired Codex chapter"}
-            className="touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/85 px-3 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-white transition"
-          >
-            <BookMarked className="h-3.5 w-3.5 text-cyan-300" />
-            <span>
-              {pairedChapter ? `Read Ch. ${pairedChapter.chapterNum}: ${shortChapterTitle}` : "Read Codex"}
+      {/* Quiet, Scannable Orientation + Action Pills */}
+      <div data-concept-region className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0 flex-1 space-y-1 text-xs leading-relaxed text-slate-300">
+          {brief.whatItModels && (
+            <div>
+              {renderFormattedProse(brief.whatItModels, factoryId, seenIds)}
+            </div>
+          )}
+          <div className="pl-2.5 border-l-2 text-slate-200" style={{ borderColor: accentColor }}>
+            <span className="font-semibold mr-1.5" style={{ color: accentColor }}>
+              Try:
             </span>
-          </button>
-        )}
+            {renderFormattedProse(brief.tryFirst, factoryId, seenIds)}
+          </div>
+        </div>
 
-        {hasLabsTab && (
-          <button
-            type="button"
-            onClick={onSelectLabs}
-            data-play-brief-labs="true"
-            title={pairedChapter?.labTitle || "Open step-by-step Guided Lab"}
-            className="touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/85 px-3 text-xs font-semibold text-slate-200 hover:border-indigo-500/50 hover:text-white transition"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-            <span>Guided Lab</span>
-          </button>
-        )}
+        {/* Short, Scannable Action Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {showMe?.visible && (
+            <button
+              type="button"
+              onClick={showMe.onClick}
+              data-play-brief-showme="true"
+              title={showMe.label || "Launch guided animated walkthrough"}
+              className="touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition"
+            >
+              <Play className="h-3.5 w-3.5" />
+              <span>Walk Me Through It</span>
+            </button>
+          )}
 
-        {keyTerms.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setTermsOpen((v) => !v)}
-            data-play-brief-terms="true"
-            className={`touch-manipulation inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-              termsOpen
-                ? "border-violet-400/50 bg-violet-500/15 text-violet-100"
-                : "border-slate-700 bg-slate-950/85 text-slate-300 hover:border-slate-500 hover:text-white"
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5 text-violet-300" />
-            <span>Key Terms ({keyTerms.length})</span>
-            {termsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </button>
-        )}
+          {hasCodexTab && (
+            <button
+              type="button"
+              onClick={() => onSelectCodex(pairedChapter?.id)}
+              data-play-brief-codex="true"
+              title={pairedChapter ? `Ch. ${pairedChapter.chapterNum}: ${pairedChapter.title}` : "Open paired Codex chapter"}
+              className="touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-950/80 px-2.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-white transition"
+            >
+              <BookMarked className="h-3.5 w-3.5 text-cyan-300" />
+              <span>{pairedChapter ? `Ch. ${pairedChapter.chapterNum}` : "Codex"}</span>
+            </button>
+          )}
+
+          {hasLabsTab && (
+            <button
+              type="button"
+              onClick={onSelectLabs}
+              data-play-brief-labs="true"
+              title={pairedChapter?.labTitle || "Open step-by-step Guided Lab"}
+              className="touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-950/80 px-2.5 text-xs font-semibold text-slate-200 hover:border-indigo-500/50 hover:text-white transition"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
+              <span>Guided Lab</span>
+            </button>
+          )}
+
+          {keyTerms.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setTermsOpen((v) => !v)}
+              data-play-brief-terms="true"
+              className={`touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition ${
+                termsOpen
+                  ? "border-violet-400/50 bg-violet-500/15 text-violet-100"
+                  : "border-slate-700/90 bg-slate-950/80 text-slate-300 hover:border-slate-500 hover:text-white"
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5 text-violet-300" />
+              <span>Terms ({keyTerms.length})</span>
+              {termsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* On-Demand Key Terms Drawer */}
       {termsOpen && keyTerms.length > 0 && (
         <div
           data-play-brief-terms-drawer="true"
-          className="grid grid-cols-1 gap-2 rounded-xl border border-slate-800 bg-slate-950/80 p-3 md:grid-cols-2"
+          className="grid grid-cols-1 gap-2 pt-1 md:grid-cols-2"
         >
           {keyTerms.map((term) => (
             <div key={term.id} className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-2.5 text-xs space-y-1">
@@ -260,9 +250,7 @@ export function PlayLabBrief({
                 </span>
               </div>
               <div className="text-[11.5px] leading-relaxed text-slate-300">{term.explanation}</div>
-              {term.rule && (
-                <div className="font-mono text-[11px] text-cyan-300">{term.rule}</div>
-              )}
+              {term.rule && <div className="font-mono text-[11px] text-cyan-300">{term.rule}</div>}
             </div>
           ))}
         </div>

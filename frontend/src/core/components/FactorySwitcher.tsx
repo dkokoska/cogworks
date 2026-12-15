@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { IS_STANDALONE } from "../api";
 import { type ShowMePace, type SimSpeed, useLearningMode } from "../LearningModeContext";
-import { COGWORKS_THEMES, type CogWorksTheme, ThemeSwitcherPill, useTheme } from "../ThemeContext";
+import { COGWORKS_THEMES, type CogWorksTheme, useTheme } from "../ThemeContext";
 import {
   FORGE_CATEGORY_GROUPS,
   getFactoryWing,
@@ -102,24 +102,24 @@ export function FactorySwitcher({
 
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        {/* Left: Back, Hub & Clickable App Switcher */}
+      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-6">
+        {/* Left: Back, Hub (only when Back != Hub) & Single-line Studio Switcher */}
         <div className="flex flex-wrap items-center gap-2">
           {backInfo && (
             <button
               onClick={backInfo.onBack}
               title={backInfo.label}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-sky-400" />
               <span>{backInfo.label}</span>
             </button>
           )}
 
-          {showHomeButton && (
+          {showHomeButton && backInfo?.label !== "Back to Hub" && (
             <button
               onClick={onGoHome}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/50 hover:text-white"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-indigo-500/50 hover:text-white"
             >
               <Home className="h-3.5 w-3.5 text-indigo-400" />
               Hub
@@ -129,8 +129,8 @@ export function FactorySwitcher({
           <div className="relative">
             <button
               onClick={() => toggleMenu("switcher")}
-              title="Switch directly to another studio or factory"
-              className={`group flex items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition ${
+              title={`${factory.name} — ${factory.subtitle} (Click to switch studios)`}
+              className={`group flex h-8 items-center gap-2 rounded-xl border px-3 text-left transition ${
                 openMenu === "switcher"
                   ? "border-indigo-500/60 bg-slate-900"
                   : "border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900"
@@ -140,36 +140,31 @@ export function FactorySwitcher({
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: factory.accent_color }}
               />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold tracking-tight text-white">{factory.name}</span>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
-                      wing === "forge"
-                        ? "border-purple-500/35 bg-purple-500/15 text-purple-300"
-                        : wing === "press"
-                        ? "border-rose-500/35 bg-rose-500/15 text-rose-300"
-                        : wing === "missions"
-                        ? "border-amber-500/35 bg-amber-500/15 text-amber-300"
-                        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                    }`}
-                  >
-                    {IS_STANDALONE
-                      ? wing === "lore"
-                        ? "Portable Offline"
-                        : "Portable Studio"
-                      : wing === "forge"
-                      ? "Forge"
-                      : wing === "press"
-                      ? "Press"
-                      : wing === "missions"
-                      ? "Mission"
-                      : "Lore"}
-                  </span>
-                  <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-white" />
-                </div>
-                <p className="hidden sm:block text-[11px] text-slate-400 line-clamp-1">{factory.subtitle}</p>
-              </div>
+              <span className="text-sm font-bold tracking-tight text-white">{factory.name}</span>
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                  wing === "forge"
+                    ? "border-purple-500/35 bg-purple-500/15 text-purple-300"
+                    : wing === "press"
+                    ? "border-rose-500/35 bg-rose-500/15 text-rose-300"
+                    : wing === "missions"
+                    ? "border-amber-500/35 bg-amber-500/15 text-amber-300"
+                    : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                }`}
+              >
+                {IS_STANDALONE
+                  ? wing === "lore"
+                    ? "Portable Offline"
+                    : "Portable Studio"
+                  : wing === "forge"
+                  ? "Forge"
+                  : wing === "press"
+                  ? "Press"
+                  : wing === "missions"
+                  ? "Mission"
+                  : "Lore"}
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-white" />
             </button>
 
             {openMenu === "switcher" && !IS_STANDALONE && (
@@ -346,8 +341,6 @@ export function FactorySwitcher({
               )}
             </div>
           )}
-
-          <ThemeSwitcherPill compact className="hidden xl:inline-flex" />
 
           <button
             type="button"

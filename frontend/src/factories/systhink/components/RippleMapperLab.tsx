@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Brain, GitMerge, Loader2, Scale, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
+import { ConceptText } from "../../../core/components/ConceptPopover";
 import { useNavigation } from "../../../core/navigation";
 import { handoffToDecisionForge, handoffToFeynman } from "../../../core/thinkingHandoffs";
 import type { SysthinkRippleResult } from "../../../core/types";
@@ -133,15 +134,17 @@ export function RippleMapperLab({
       </div>
 
       {result && (
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 text-xs flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Proposed Action · {result.horizon_months}-Month Cascade {result.ai_enriched ? "· AI Enriched" : "· Structural Analysis"}
-              </div>
-              <div className="mt-1 text-base font-bold text-white">{result.action}</div>
+        <div className="space-y-3" data-concept-region>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              {scenario !== "custom" && (
+                <span className="font-bold text-white truncate">{result.action}</span>
+              )}
+              <span className="text-[11px] font-medium text-slate-400">
+                {result.horizon_months}-month cascade · {result.ai_enriched ? "AI enriched" : "Structural analysis"}
+              </span>
             </div>
-            <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 font-semibold text-amber-200">
+            <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
               {result.dominant_loop}
             </span>
           </div>
@@ -152,12 +155,12 @@ export function RippleMapperLab({
               { title: "2nd Order · Actor Adaptation (Months)", items: result.second_order, border: "border-amber-500/40", text: "text-amber-300" },
               { title: `3rd Order · New Equilibrium (${result.horizon_months} mo)`, items: result.third_order, border: "border-rose-500/40", text: "text-rose-300" },
             ].map((col) => (
-              <div key={col.title} className={`rounded-2xl border ${col.border} bg-slate-900/80 p-4 space-y-2`}>
+              <div key={col.title} className={`rounded-2xl border ${col.border} bg-slate-900/80 p-3.5 space-y-2`}>
                 <div className={`text-[11px] font-bold uppercase tracking-wider ${col.text}`}>{col.title}</div>
                 <ul className="space-y-2 text-slate-200">
                   {col.items.map((item, idx) => (
                     <li key={idx} className="rounded-xl border border-slate-800 bg-slate-950 p-2.5 leading-relaxed">
-                      {item}
+                      <ConceptText text={item} factoryId="systhink" />
                     </li>
                   ))}
                 </ul>
@@ -170,14 +173,20 @@ export function RippleMapperLab({
               <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
                 Chesterton&apos;s Fence &amp; Hidden Blindspot
               </div>
-              <div className="text-slate-200">{result.chesterton_check}</div>
-              <div className="text-amber-200/90 pt-1"><strong>Blindspot:</strong> {result.hidden_risk}</div>
+              <div className="text-slate-200">
+                <ConceptText text={result.chesterton_check} factoryId="systhink" />
+              </div>
+              <div className="text-amber-200/90 pt-1">
+                <strong>Blindspot:</strong> <ConceptText text={result.hidden_risk} factoryId="systhink" />
+              </div>
             </div>
             <div className="rounded-2xl border border-teal-500/35 bg-teal-950/15 p-3.5 space-y-1">
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-teal-300">
                 <ShieldCheck className="h-3.5 w-3.5" /> Recommended Counter-Guardrail
               </div>
-              <div className="text-slate-100 leading-relaxed">{result.guardrail}</div>
+              <div className="text-slate-100 leading-relaxed">
+                <ConceptText text={result.guardrail} factoryId="systhink" />
+              </div>
             </div>
           </div>
 
