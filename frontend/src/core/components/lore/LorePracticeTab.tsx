@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, ClipboardCheck, HelpCircle, Wand2, XCircle } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, HelpCircle, Layers, Wand2, XCircle } from "lucide-react";
 import { cogworksApi } from "../../api";
 import type { CustomDrillQuestion, RubricGradeResult } from "../../types";
 import { SrsDeckPanel } from "../SrsDeckPanel";
@@ -27,6 +27,8 @@ export interface LoreRubricChallenge {
   model_answer: string;
 }
 
+type PracticeMode = "flashcards" | "quiz" | "rubric";
+
 export function LorePracticeTab({
   factoryId,
   accentColor,
@@ -52,6 +54,7 @@ export function LorePracticeTab({
 }) {
   const normalizedUnit = selectedUnitId || "ALL";
 
+  const [mode, setMode] = useState<PracticeMode>("flashcards");
   const [quizAnswers, setQuizAnswers] = useState<
     Record<string, { selected: number; correct: boolean; explanation: string; correct_index?: number }>
   >({});
@@ -65,19 +68,141 @@ export function LorePracticeTab({
   const filteredQuestions = quizQuestions.filter(
     (q) => normalizedUnit === "ALL" || q.unit_id === normalizedUnit
   );
+  const hasRubric = rubricChallenges.length > 0;
   const activeRubric = rubricChallenges[rubricIdx] || rubricChallenges[0];
 
-  return (
-    <div className="space-y-6">
-      <SrsDeckPanel
-        factoryId={factoryId}
-        units={units.map((u) => ({ id: u.id, code: u.code, title: u.title }))}
-        selectedUnitId={normalizedUnit}
-        onSelectUnit={(id) => onSelectUnit(id || "ALL")}
-      />
+  const modeCards: {
+    id: PracticeMode;
+    label: string;
+    detail: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: "flashcards",
+      label: "Flashcards",
+      detail: "Flip cards & rate recall",
+      icon: <Layers className="h-4 w-4" />,
+    },
+    {
+      id: "quiz",
+      label: "Quick Quiz",
+      detail: `${filteredQuestions.length} questions · instant feedback`,
+      icon: <HelpCircle className="h-4 w-4" />,
+    },
+    ...(hasRubric
+      ? [
+          {
+            id: "rubric" as PracticeMode,
+            label: "Written Challenge",
+            detail: `${rubricChallenges.length} prompts · AI rubric feedback`,
+            icon: <ClipboardCheck className="h-4 w-4" />,
+          },
+        ]
+      : []),
+  ];
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3">
+  return (
+    <div className="space-y-5">
+      {/* Orientation & Mode Switcher */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div
+              className="text-[11px] font-bold uppercase tracking-wider"
+              style={{ color: accentColor }}
+            >
+              Play &amp; Refresh · Self-Paced Recall
+            </div>
+            <h2 className="mt-0.5 text-lg font-bold text-white">Pick One Way to Practice</h2>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Zero grades — flip quick flashcards, run a short multiple-choice check, or write an open-ended synthesis.
+            </p>
+          </div>
+
+          <label className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-300">
+            <span className="text-[11px] font-semibold text-slate-400">Unit:</span>
+            <select
+              value={normalizedUnit}
+              onChange={(e) => onSelectUnit(e.target.value)}
+              aria-label="Filter practice by unit"
+              className="bg-transparent font-semibold text-white focus:outline-none"
+            >
+              <option value="ALL" className="bg-slate-950 text-white">
+                All Units ({units.length})
+              </option>
+              {units.map((u) => (
+                <option key={u.id} value={u.id} className="bg-slate-950 text-white">
+                  {u.code}: {u.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className={`grid grid-cols-1 gap-2.5 ${hasRubric ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+          {modeCards.map((item) => {
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-practice-mode={item.id}
+                onClick={() => setMode(item.id)}
+                className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
+                  active
+                    ? "bg-slate-950 shadow-sm"
+                    : "border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-950"
+                }`}
+                style={
+                  active
+                    ? {
+                        borderColor: `${accentColor}88`,
+                        backgroundColor: `${accentColor}14`,
+                      }
+                    : undefined
+                }
+              >
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+                  style={
+                    active
+                      ? {
+                          borderColor: `${accentColor}55`,
+                          backgroundColor: `${accentColor}22`,
+                          color: accentColor,
+                        }
+                      : {
+                          borderColor: "#1e293b",
+                          backgroundColor: "#0f172a",
+                          color: "#94a3b8",
+                        }
+                  }
+                >
+                  {item.icon}
+                </span>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white">{item.label}</div>
+                  <div className="truncate text-[11px] text-slate-400">{item.detail}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Single Active Practice Workspace */}
+      {mode === "flashcards" && (
+        <SrsDeckPanel
+          factoryId={factoryId}
+          units={units.map((u) => ({ id: u.id, code: u.code, title: u.title }))}
+          selectedUnitId={normalizedUnit}
+          onSelectUnit={(id) => onSelectUnit(id || "ALL")}
+          hideUnitSelector
+        />
+      )}
+
+      {mode === "quiz" && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
               className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
@@ -106,7 +231,7 @@ export function LorePracticeTab({
           </div>
 
           {aiDrill && (
-            <div className="rounded-xl border border-indigo-500/40 bg-indigo-950/20 p-3 text-xs space-y-2">
+            <div className="rounded-xl border border-indigo-500/40 bg-indigo-950/20 p-3.5 text-xs space-y-2">
               <div className="font-semibold text-white">{aiDrill.question}</div>
               <div className="grid grid-cols-1 gap-1.5">
                 {aiDrill.options.map((opt, oi) => (
@@ -131,12 +256,12 @@ export function LorePracticeTab({
             </div>
           )}
 
-          <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {filteredQuestions.map((q) => {
               const ans = quizAnswers[q.id];
               const rightIdx = ans?.correct_index ?? q.correct_index;
               return (
-                <div key={q.id} className="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-2 text-xs">
+                <div key={q.id} className="rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-2 text-xs">
                   <div className="font-semibold text-white">{q.question}</div>
                   {q.options.map((opt, idx) => (
                     <button
@@ -177,86 +302,86 @@ export function LorePracticeTab({
             })}
           </div>
         </div>
+      )}
 
-        {activeRubric && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-3 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-indigo-300">
-                <ClipboardCheck className="h-4 w-4" />
-                {rubricTitle}
-              </span>
-              <select
-                value={rubricIdx}
-                onChange={(e) => {
-                  setRubricIdx(Number(e.target.value));
-                  setGradeResult(null);
-                  setUserEssay("");
-                }}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
-              >
-                {rubricChallenges.map((r, i) => (
-                  <option key={r.id} value={i}>
-                    {r.topic}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <p className="text-sm font-medium text-white">{activeRubric.prompt}</p>
-            <textarea
-              rows={4}
-              value={userEssay}
-              onChange={(e) => setUserEssay(e.target.value)}
-              placeholder={rubricPlaceholder}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white"
-            />
-            <button
-              onClick={async () => {
-                const res = await cogworksApi.gradeAnswer({
-                  factory_id: factoryId,
-                  topic: activeRubric.topic,
-                  prompt: activeRubric.prompt,
-                  rubric_criteria: activeRubric.rubric_criteria,
-                  model_answer: activeRubric.model_answer,
-                  user_answer: userEssay,
-                });
-                setGradeResult(res);
+      {mode === "rubric" && activeRubric && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-indigo-300">
+              <ClipboardCheck className="h-4 w-4" />
+              {rubricTitle}
+            </span>
+            <select
+              value={rubricIdx}
+              onChange={(e) => {
+                setRubricIdx(Number(e.target.value));
+                setGradeResult(null);
+                setUserEssay("");
               }}
-              disabled={!userEssay.trim()}
-              style={{ backgroundColor: accentColor }}
-              className="rounded-xl px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110 disabled:opacity-40"
+              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
             >
-              Grade My Explanation
-            </button>
-
-            {gradeResult && (
-              <div className="rounded-xl border border-indigo-500/35 bg-slate-950 p-3.5 text-xs space-y-2">
-                <div className="font-bold text-white">
-                  Score: <span className="text-emerald-300">{gradeResult.score}/100</span> —{" "}
-                  {gradeResult.verdict}
-                </div>
-                {gradeResult.criteria_scores.map((cs, i) => (
-                  <div key={i} className="flex items-start gap-1.5">
-                    {cs.met ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                    ) : (
-                      <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
-                    )}
-                    <span className={cs.met ? "text-emerald-200" : "text-amber-200"}>
-                      {cs.criterion}
-                    </span>
-                  </div>
-                ))}
-                {gradeResult.model_answer && (
-                  <div className="rounded bg-slate-900 p-2 text-slate-300">
-                    <strong>Reference:</strong> {gradeResult.model_answer}
-                  </div>
-                )}
-              </div>
-            )}
+              {rubricChallenges.map((r, i) => (
+                <option key={r.id} value={i}>
+                  {r.topic}
+                </option>
+              ))}
+            </select>
           </div>
-        )}
-      </div>
+
+          <p className="text-sm font-medium text-white">{activeRubric.prompt}</p>
+          <textarea
+            rows={5}
+            value={userEssay}
+            onChange={(e) => setUserEssay(e.target.value)}
+            placeholder={rubricPlaceholder}
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white"
+          />
+          <button
+            onClick={async () => {
+              const res = await cogworksApi.gradeAnswer({
+                factory_id: factoryId,
+                topic: activeRubric.topic,
+                prompt: activeRubric.prompt,
+                rubric_criteria: activeRubric.rubric_criteria,
+                model_answer: activeRubric.model_answer,
+                user_answer: userEssay,
+              });
+              setGradeResult(res);
+            }}
+            disabled={!userEssay.trim()}
+            style={{ backgroundColor: accentColor }}
+            className="rounded-xl px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110 disabled:opacity-40"
+          >
+            Grade My Explanation
+          </button>
+
+          {gradeResult && (
+            <div className="rounded-xl border border-indigo-500/35 bg-slate-950 p-3.5 text-xs space-y-2">
+              <div className="font-bold text-white">
+                Score: <span className="text-emerald-300">{gradeResult.score}/100</span> —{" "}
+                {gradeResult.verdict}
+              </div>
+              {gradeResult.criteria_scores.map((cs, i) => (
+                <div key={i} className="flex items-start gap-1.5">
+                  {cs.met ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  ) : (
+                    <XCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+                  )}
+                  <span className={cs.met ? "text-emerald-200" : "text-amber-200"}>
+                    {cs.criterion}
+                  </span>
+                </div>
+              ))}
+              {gradeResult.model_answer && (
+                <div className="rounded bg-slate-900 p-2 text-slate-300">
+                  <strong>Reference:</strong> {gradeResult.model_answer}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

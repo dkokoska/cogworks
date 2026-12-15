@@ -5,7 +5,6 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Compass,
   FileText,
   Film,
   FlaskConical,
@@ -14,7 +13,6 @@ import {
   Lightbulb,
   Loader2,
   Maximize2,
-  MessageSquareQuote,
   Minimize2,
   Pause,
   Play,
@@ -547,6 +545,68 @@ export function LoreCodexTab<TAction = Record<string, any>>({
     );
   }
 
+  const showChapterActionsBar =
+    activeChapter.chapterNum !== 0 && Boolean(activeChapter.featuredDemoId || activeChapter.labId);
+
+  const heroUtilities = (
+    <div className="flex flex-wrap items-center gap-1">
+      <button
+        type="button"
+        data-codex-videos-btn="true"
+        onClick={() =>
+          openVideoStudio({
+            factoryId,
+            factoryName,
+            factoryAccent,
+            contextKey: activeChapter.id,
+            contextTitle: activeChapter.title,
+            sourceText: `${activeChapter.title}: ${activeChapter.hook}\n\n${activeChapter.keyTakeaway}\n\n${activeChapter.sections
+              .slice(0, 3)
+              .map((s) => `${s.heading}: ${s.body}`)
+              .join("\n\n")}`.slice(0, 3500),
+            libraryMode: false,
+          })
+        }
+        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-slate-800/80 hover:text-white"
+      >
+        <Film className="h-3.5 w-3.5 text-cyan-300" />
+        <span>Videos</span>
+      </button>
+      {speechSupported && (
+        <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-800 bg-slate-950/75 p-0.5">
+          <button
+            type="button"
+            onClick={handleListenToggle}
+            data-codex-read-aloud="true"
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-cyan-200 transition hover:bg-cyan-500/15"
+            title={speechState === "speaking" ? "Pause read-aloud" : speechState === "paused" ? "Resume read-aloud" : "Listen to this chapter"}
+          >
+            {speechState === "speaking" ? <Pause className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+            <span>{speechState === "speaking" ? "Pause" : speechState === "paused" ? "Resume" : "Listen"}</span>
+          </button>
+          {speechState !== "idle" && (
+            <button
+              type="button"
+              onClick={stopSpeech}
+              aria-label="Stop read-aloud"
+              className="rounded-md p-1 text-rose-300 hover:bg-rose-500/20"
+            >
+              <Square className="h-3 w-3" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleCycleSpeechRate}
+            title="Cycle narration speed"
+            className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
+          >
+            {speechRate}x
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* Left Rail: Living Table of Contents */}
@@ -734,13 +794,14 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {activeChapter.chapterNum === 0 && (
                 <span className="hidden sm:inline text-xs text-slate-400">
                   {allChapters.length} chapters ·
                 </span>
               )}
               <span className="text-xs text-slate-400">~{activeChapter.readMinutes} min read</span>
+              {!showChapterActionsBar && heroUtilities}
               <button
                 type="button"
                 onClick={() => setTocCollapsed((v) => !v)}
@@ -828,134 +889,35 @@ export function LoreCodexTab<TAction = Record<string, any>>({
             </div>
           )}
 
-          {/* Calm 2-Tier Action Bar */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {activeChapter.featuredDemoId && (
-                <button
-                  onClick={() => onStartDemo(activeChapter.featuredDemoId!)}
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:brightness-110"
-                  style={{ backgroundColor: activeChapter.accent }}
-                >
-                  <Play className="h-3.5 w-3.5" />
-                  {activeChapter.featuredDemoLabel || "Watch Animated Show Me"}
-                </button>
-              )}
-              {activeChapter.labId && (
-                <button
-                  onClick={() =>
-                    onNavigate({ tab: "labs", labId: activeChapter.labId } as unknown as TAction)
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/90 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
-                >
-                  <Sparkles className="h-3.5 w-3.5" style={{ color: activeChapter.accent }} />
-                  {activeChapter.labTitle || "Open Guided Lab"}
-                </button>
-              )}
-              {activeChapter.chapterNum === 0 && nextChapter && (
-                <button
-                  onClick={() => selectChapter(nextChapter.id)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
-                >
-                  <Compass className="h-3.5 w-3.5" />
-                  Start Ch. {nextChapter.chapterNum} →
-                </button>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1">
-              <button
-                onClick={() =>
-                  onNavigate(
-                    (activeChapter.chapterNum === 0
-                      ? { tab: factoryId === "cissp" || factoryId === "mcat" ? "recall" : "drills" }
-                      : { tab: factoryId === "cissp" || factoryId === "mcat" ? "recall" : "drills", unitId: activeChapter.unitId }) as unknown as TAction
-                  )
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-medium text-slate-300 transition hover:bg-slate-800/80 hover:text-white"
-              >
-                <Layers className="h-3.5 w-3.5 text-indigo-300" />
-                <span>Quick Refresh</span>
-              </button>
-              {factoryId !== "feynman" && (
-                <button
-                  type="button"
-                  data-codex-teachback-btn="true"
-                  onClick={() => {
-                    const payload = {
-                      concept_title: activeChapter.title,
-                      source_factory_id: factoryId,
-                    };
-                    try {
-                      window.sessionStorage.setItem("cogworks_pending_feynman_topic_v1", JSON.stringify(payload));
-                    } catch {
-                      // ignore storage errors
+          {showChapterActionsBar && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {activeChapter.featuredDemoId && (
+                  <button
+                    onClick={() => onStartDemo(activeChapter.featuredDemoId!)}
+                    className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:brightness-110"
+                    style={{ backgroundColor: activeChapter.accent }}
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    {activeChapter.featuredDemoLabel || "Watch Animated Show Me"}
+                  </button>
+                )}
+                {activeChapter.labId && (
+                  <button
+                    onClick={() =>
+                      onNavigate({ tab: "labs", labId: activeChapter.labId } as unknown as TAction)
                     }
-                    window.dispatchEvent(new CustomEvent("cogworks:feynman-load", { detail: payload }));
-                    launchFactory("feynman", false, "teach");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-medium text-slate-300 transition hover:bg-slate-800/80 hover:text-white"
-                >
-                  <MessageSquareQuote className="h-3.5 w-3.5 text-emerald-300" />
-                  <span>Teach Back</span>
-                </button>
-              )}
-              <button
-                type="button"
-                data-codex-videos-btn="true"
-                onClick={() =>
-                  openVideoStudio({
-                    factoryId,
-                    factoryName,
-                    factoryAccent,
-                    contextKey: activeChapter.id,
-                    contextTitle: activeChapter.title,
-                    sourceText: `${activeChapter.title}: ${activeChapter.hook}\n\n${activeChapter.keyTakeaway}\n\n${activeChapter.sections
-                      .slice(0, 3)
-                      .map((s) => `${s.heading}: ${s.body}`)
-                      .join("\n\n")}`.slice(0, 3500),
-                    libraryMode: false,
-                  })
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-medium text-slate-300 transition hover:bg-slate-800/80 hover:text-white"
-              >
-                <Film className="h-3.5 w-3.5 text-cyan-300" />
-                <span>Videos</span>
-              </button>
-              {speechSupported && (
-                <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-800 bg-slate-950/75 p-0.5">
-                  <button
-                    type="button"
-                    onClick={handleListenToggle}
-                    data-codex-read-aloud="true"
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11.5px] font-medium text-cyan-200 transition hover:bg-cyan-500/15"
-                    title={speechState === "speaking" ? "Pause read-aloud" : speechState === "paused" ? "Resume read-aloud" : "Listen to this chapter"}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/90 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
                   >
-                    {speechState === "speaking" ? <Pause className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                    <span>{speechState === "speaking" ? "Pause" : speechState === "paused" ? "Resume" : "Listen"}</span>
+                    <Sparkles className="h-3.5 w-3.5" style={{ color: activeChapter.accent }} />
+                    {activeChapter.labTitle || "Open Guided Lab"}
                   </button>
-                  {speechState !== "idle" && (
-                    <button
-                      type="button"
-                      onClick={stopSpeech}
-                      aria-label="Stop read-aloud"
-                      className="rounded-md p-1 text-rose-300 hover:bg-rose-500/20"
-                    >
-                      <Square className="h-3 w-3" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleCycleSpeechRate}
-                    title="Cycle narration speed"
-                    className="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
-                  >
-                    {speechRate}x
-                  </button>
-                </div>
-              )}
+                )}
+              </div>
+
+              {heroUtilities}
             </div>
-          </div>
+          )}
         </div>
 
         {/* Chapter Sections */}

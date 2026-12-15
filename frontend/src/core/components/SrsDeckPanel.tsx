@@ -12,6 +12,7 @@ export function SrsDeckPanel({
   selectedUnitId,
   onSelectUnit,
   onSummaryChange,
+  hideUnitSelector = false,
 }: {
   factoryId?: string;
   extraFactoryIds?: string[];
@@ -19,6 +20,7 @@ export function SrsDeckPanel({
   selectedUnitId: string;
   onSelectUnit: (unitId: string) => void;
   onSummaryChange?: (summary: SrsSummary) => void;
+  hideUnitSelector?: boolean;
 }) {
   const [cards, setCards] = useState<SrsCard[]>([]);
   const [summary, setSummary] = useState<SrsSummary | null>(null);
@@ -153,18 +155,20 @@ export function SrsDeckPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={selectedUnitId}
-            onChange={(e) => onSelectUnit(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200"
-          >
-            <option value="ALL">All Units ({summary?.total_cards ?? 0})</option>
-            {units.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.code}: {u.title}
-              </option>
-            ))}
-          </select>
+          {!hideUnitSelector && (
+            <select
+              value={selectedUnitId}
+              onChange={(e) => onSelectUnit(e.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200"
+            >
+              <option value="ALL">All Units ({summary?.total_cards ?? 0})</option>
+              {units.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.code}: {u.title}
+                </option>
+              ))}
+            </select>
+          )}
 
           <button
             onClick={() => setDueOnly((v) => !v)}
