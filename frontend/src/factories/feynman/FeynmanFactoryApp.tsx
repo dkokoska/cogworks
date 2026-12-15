@@ -19,6 +19,7 @@ import {
   Users,
 } from "lucide-react";
 import { cogworksApi } from "../../core/api";
+import { ConceptText } from "../../core/components/ConceptPopover";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
@@ -235,6 +236,7 @@ export function FeynmanFactoryApp({
   const wordCount = explanation.trim() ? explanation.trim().split(/\s+/).length : 0;
   const activePersonaObj = personas.find((p) => p.id === audiencePersona) || personas[0];
   const audit = activeSession?.audit;
+  const conceptFid = activeSession?.source_factory_id || "systhink";
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100">
@@ -489,12 +491,15 @@ export function FeynmanFactoryApp({
                             </span>
                           </div>
                         </div>
-                        <p className="text-xs leading-relaxed text-slate-200">{audit.clarity_summary}</p>
+                        <p className="text-xs leading-relaxed text-slate-200">
+                          <ConceptText text={audit.clarity_summary} factoryId={conceptFid} />
+                        </p>
                         {audit.next_challenge && (
                           <div className="flex items-start gap-2 rounded-xl border border-indigo-500/30 bg-indigo-950/25 px-3 py-2 text-xs text-indigo-200">
                             <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-300" />
                             <span>
-                              <strong>Next Pass Nudge:</strong> {audit.next_challenge}
+                              <strong>Next Pass Nudge:</strong>{" "}
+                              <ConceptText text={audit.next_challenge} factoryId={conceptFid} />
                             </span>
                           </div>
                         )}
@@ -510,7 +515,9 @@ export function FeynmanFactoryApp({
                           {audit.what_landed.map((item, idx) => (
                             <li key={idx} className="flex items-start gap-2 rounded-xl border border-slate-800/80 bg-slate-950/70 px-3 py-2">
                               <span className="mt-0.5 font-mono text-[11px] font-bold text-emerald-400">✓</span>
-                              <span>{item}</span>
+                              <span>
+                                <ConceptText text={item} factoryId={conceptFid} />
+                              </span>
                             </li>
                           ))}
                         </ul>
@@ -533,9 +540,11 @@ export function FeynmanFactoryApp({
                                 <div className="font-mono text-xs font-semibold text-amber-200">
                                   &ldquo;{hw.phrase}&rdquo;
                                 </div>
-                                <div className="text-xs text-slate-300">{hw.issue}</div>
+                                <div className="text-xs text-slate-300">
+                                  <ConceptText text={hw.issue} factoryId={conceptFid} />
+                                </div>
                                 <div className="text-[11px] italic text-cyan-200">
-                                  Listener probe: {hw.probe}
+                                  Listener probe: <ConceptText text={hw.probe} factoryId={conceptFid} />
                                 </div>
                               </div>
                             ))}
@@ -552,7 +561,7 @@ export function FeynmanFactoryApp({
                           <ul className="space-y-2 text-xs text-slate-300">
                             {audit.hidden_assumptions.map((ha, idx) => (
                               <li key={idx} className="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 leading-snug">
-                                {ha}
+                                <ConceptText text={ha} factoryId={conceptFid} />
                               </li>
                             ))}
                           </ul>

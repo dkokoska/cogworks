@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Eye, Layers, Plus, RotateCcw, Shuffle, Sparkles } from "lucide-react";
 import { cogworksApi } from "../api";
+import { ConceptText } from "./ConceptPopover";
 import { recordDiscovery } from "../loreCuriosity";
 import { FACTORY_META_MAP } from "../factoryTaxonomy";
 import type { SrsCard, SrsSummary } from "../types";
@@ -314,12 +315,20 @@ export function SrsDeckPanel({
           {!flipped ? (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
               {currentCard.hint ? (
-                <button
-                  onClick={() => setShowHint((h) => !h)}
-                  className="text-xs text-amber-300 hover:text-amber-200"
-                >
-                  {showHint ? `Hint: ${currentCard.hint}` : "Show Hint"}
-                </button>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-amber-300">
+                  <button
+                    type="button"
+                    onClick={() => setShowHint((h) => !h)}
+                    className="font-semibold hover:text-amber-200"
+                  >
+                    {showHint ? "Hide Hint" : "Show Hint"}
+                  </button>
+                  {showHint && (
+                    <span className="text-amber-200">
+                      <ConceptText text={currentCard.hint} factoryId={currentCard.factory_id || factoryId} />
+                    </span>
+                  )}
+                </div>
               ) : (
                 <span />
               )}
@@ -334,7 +343,7 @@ export function SrsDeckPanel({
           ) : (
             <div className="mt-4 border-t border-slate-800 pt-4">
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3.5 text-sm leading-relaxed text-emerald-50">
-                {currentCard.back}
+                <ConceptText text={currentCard.back} factoryId={currentCard.factory_id || factoryId} />
               </div>
 
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -166,7 +167,7 @@ def build_embedded_data() -> dict:
         + [dict(c, factory_id="religion") for c in RELIGION_SRS_CARDS]
     )
 
-    return {
+    payload: dict = {
         "suite": SUITE_META,
         "factories": [
             {
@@ -305,7 +306,55 @@ def build_embedded_data() -> dict:
             "default_2d_plot": plot_and_analyze_formula("L(x, y) = 0.05 x^2 + 5 y^2", x_min=-8, x_max=8, y_min=-3, y_max=3),
             "default_1d_plot": plot_and_analyze_formula("f(x) = x^3 - 3x", x_min=-3, x_max=3, y_min=-6, y_max=6),
         },
+        "scoop": {
+            "title": "Scoop Publishing Studio",
+        },
     }
+
+    # Dynamically embed all remaining registered factories (philosophy, em, relativity, mcat,
+    # physiology, neuro, diffeq, infotheory, comporg, earthlife, lawhist, lingart, quantfin,
+    # matfluid, distsys, lsat, finlit, systhink, and any future factory additions).
+    seen_srs_fids = {c.get("factory_id") for c in all_srs_cards}
+    for spec in REGISTERED_FACTORIES:
+        fid = spec.id
+        if fid in payload:
+            continue
+        try:
+            mod = importlib.import_module(f"app.factories.{fid}.data")
+        except Exception as exc:
+            print(f"Warning: skipping offline seed for '{fid}': {exc}")
+            payload[fid] = {"title": spec.name}
+            continue
+
+        entry: dict = {}
+        curr_fn = getattr(mod, f"get_full_{fid}_curriculum", None)
+        if callable(curr_fn):
+            curr = curr_fn()
+            entry["curriculum"] = curr
+        if hasattr(mod, "MCAT_QUESTION_BANK"):
+            entry["question_bank"] = getattr(mod, "MCAT_QUESTION_BANK")
+        if hasattr(mod, "LSAT_QUESTIONS"):
+            entry["questions"] = getattr(mod, "LSAT_QUESTIONS")
+
+        srs_list: list = []
+        for attr in dir(mod):
+            if attr.endswith("_SRS_CARDS"):
+                val = getattr(mod, attr)
+                if isinstance(val, list):
+                    srs_list = val
+                    break
+        if not srs_list and isinstance(entry.get("curriculum"), dict):
+            curr_srs = entry["curriculum"].get("srs_cards")
+            if isinstance(curr_srs, list):
+                srs_list = curr_srs
+
+        if srs_list and fid not in seen_srs_fids:
+            all_srs_cards.extend(dict(c, factory_id=fid) for c in srs_list)
+            seen_srs_fids.add(fid)
+
+        payload[fid] = entry
+
+    return payload
 
 
 def main() -> None:
@@ -357,6 +406,14 @@ def main() -> None:
         "geopolitics-playbook.html": render_geopolitics_playbook_html(),
         "religion-playbook.html": render_religion_playbook_html(),
     }
+    for spec in REGISTERED_FACTORIES:
+        fname = f"{spec.id}-playbook.html"
+        if fname in playbooks or not callable(spec.render_playbook_fn):
+            continue
+        try:
+            playbooks[fname] = spec.render_playbook_fn()
+        except TypeError:
+            pass
     for fname, content in playbooks.items():
         p = exports_dir / fname
         p.write_text(content, encoding="utf-8")

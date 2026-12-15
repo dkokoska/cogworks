@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BarChart3, BookOpen, ListChecks, PenTool } from "lucide-react";
 import { cogworksApi } from "../../core/api";
 import { useFactoryTab } from "../../core/navigation";
+import { ConceptText } from "../../core/components/ConceptPopover";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { GuidedTour, INKWELL_TOUR_STEPS } from "../../core/components/GuidedTour";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
@@ -198,7 +199,9 @@ export function InkwellFactoryApp({
                         <div key={m.move} className="rounded-xl border border-slate-800 bg-slate-950 p-3">
                           <div className="font-bold text-white">{m.move}</div>
                           <code className="mt-1 block rounded bg-slate-900 p-2 text-purple-300">{m.template}</code>
-                          <div className="mt-1 text-slate-400">{m.why}</div>
+                          <div className="mt-1 text-slate-400">
+                            <ConceptText text={m.why} factoryId="rhetoric" />
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -221,8 +224,12 @@ export function InkwellFactoryApp({
                       {curriculum.atlas.fallacies.map((f) => (
                         <div key={f.fallacy} className="rounded-xl border border-slate-800 bg-slate-950 p-3">
                           <div className="font-bold text-amber-300">{f.fallacy}</div>
-                          <div className="mt-1 text-slate-300">Spot: {f.spot}</div>
-                          <div className="text-emerald-300">Fix: {f.fix}</div>
+                          <div className="mt-1 text-slate-300">
+                            Spot: <ConceptText text={f.spot} factoryId="logic" />
+                          </div>
+                          <div className="text-emerald-300">
+                            Fix: <ConceptText text={f.fix} factoryId="logic" />
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -233,7 +240,9 @@ export function InkwellFactoryApp({
                       {curriculum.glossary.map((g) => (
                         <div key={g.term} className="rounded-xl border border-slate-800 bg-slate-950 p-3">
                           <div className="font-bold text-white">{g.term} <span className="ml-1 text-[10px] text-purple-300">{g.category}</span></div>
-                          <p className="mt-1 text-slate-300">{g.intuition}</p>
+                          <p className="mt-1 text-slate-300">
+                            <ConceptText text={g.intuition} factoryId="rhetoric" />
+                          </p>
                         </div>
                       ))}
                     </div>

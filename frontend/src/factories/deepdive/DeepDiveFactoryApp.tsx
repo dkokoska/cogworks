@@ -18,6 +18,7 @@ import {
   Upload,
 } from "lucide-react";
 import { cogworksApi } from "../../core/api";
+import { ConceptText } from "../../core/components/ConceptPopover";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { RichTutorText } from "../../core/components/RichTutorText";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
@@ -262,6 +263,7 @@ export function DeepDiveFactoryApp({
   };
 
   const activeTierData = activeDossier?.depth_ladder?.[tier];
+  const primaryConceptFactoryId = activeDossier?.lore_links?.[0]?.factory_id || "systhink";
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100">
@@ -419,7 +421,9 @@ export function DeepDiveFactoryApp({
                       </div>
                       <h2 className="mt-2 text-2xl font-bold text-white">{activeDossier.title}</h2>
                       <p className="mt-1 text-sm font-medium text-cyan-200">{activeDossier.subtitle}</p>
-                      <p className="mt-2 text-xs leading-relaxed text-slate-300">{activeDossier.tagline}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                        <ConceptText text={activeDossier.tagline} factoryId={primaryConceptFactoryId} />
+                      </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {hasLab && (
@@ -478,7 +482,9 @@ export function DeepDiveFactoryApp({
                           {item.badge}
                         </div>
                         <h3 className="mt-2 text-sm font-bold text-white">{item.title}</h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{item.detail}</p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                          <ConceptText text={item.detail} factoryId={primaryConceptFactoryId} />
+                        </p>
                       </div>
                     ))}
                   </div>
@@ -519,11 +525,13 @@ export function DeepDiveFactoryApp({
                   {activeTierData && (
                     <div className="space-y-3" data-concept-region="true">
                       <div className="text-base font-bold text-cyan-200">{activeTierData.heading}</div>
-                      <p className="text-xs italic text-slate-400">{activeTierData.summary}</p>
+                      <p className="text-xs italic text-slate-400">
+                        <ConceptText text={activeTierData.summary} factoryId={primaryConceptFactoryId} />
+                      </p>
                       <div className="rounded-xl border border-slate-800/80 bg-slate-950/60 p-4 text-sm leading-relaxed text-slate-200">
                         <RichTutorText
                           content={activeTierData.body}
-                          conceptFactoryId="calculus"
+                          conceptFactoryId={primaryConceptFactoryId}
                           onAskCoach={(topic, prompt) => {
                             setCoachTopic(topic);
                             setCoachPrompt(prompt);
@@ -549,7 +557,7 @@ export function DeepDiveFactoryApp({
                           <div className="my-1.5">
                             <RichTutorText
                               content={`$${kf.latex}$`}
-                              conceptFactoryId="calculus"
+                              conceptFactoryId={primaryConceptFactoryId}
                               onAskCoach={(topic, prompt) => {
                                 setCoachTopic(topic);
                                 setCoachPrompt(prompt);
@@ -557,7 +565,9 @@ export function DeepDiveFactoryApp({
                               }}
                             />
                           </div>
-                          <div className="text-[11px] text-slate-400">{kf.note}</div>
+                          <div className="text-[11px] text-slate-400">
+                            <ConceptText text={kf.note} factoryId={primaryConceptFactoryId} />
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -601,7 +611,9 @@ export function DeepDiveFactoryApp({
                           </span>
                           <div>
                             <div className="font-semibold text-white">{ms.title}</div>
-                            <div className="text-slate-400 leading-snug">{ms.detail}</div>
+                            <div className="text-slate-400 leading-snug">
+                              <ConceptText text={ms.detail} factoryId={primaryConceptFactoryId} />
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -649,11 +661,12 @@ export function DeepDiveFactoryApp({
                             </button>
                           </div>
                           <div className="mt-2 text-xs text-slate-200">
-                            <RichTutorText content={n.body} conceptFactoryId="calculus" />
+                            <RichTutorText content={n.body} conceptFactoryId={primaryConceptFactoryId} />
                           </div>
                           {n.takeaway && (
                             <div className="mt-2 rounded-lg border border-cyan-500/25 bg-cyan-950/20 px-2.5 py-1.5 text-[11px] text-cyan-200">
-                              <strong>Takeaway:</strong> {n.takeaway}
+                              <strong>Takeaway:</strong>{" "}
+                              <ConceptText text={n.takeaway} factoryId={primaryConceptFactoryId} />
                             </div>
                           )}
                         </div>
