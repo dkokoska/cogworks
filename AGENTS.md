@@ -1,5 +1,5 @@
 ---
-description: CogWorks workspace rules — local-first invariants, three-wing taxonomy, layout standards, and Option B GitHub sync gate
+description: CogWorks workspace rules — local-first invariants, four-wing taxonomy, calm desktop/tablet UX standards, test safety, and Option B GitHub sync gate
 ---
 
 # CogWorks Workspace Guidelines
@@ -7,19 +7,32 @@ description: CogWorks workspace rules — local-first invariants, three-wing tax
 ## GitHub Sync Approval Gate (Option B) & Public Repo Hygiene
 - **Never** run `git push`, `gh repo edit`, `gh pr merge`, or `gh release create` without explicit user approval in the current turn.
 - Verified changes may be committed locally on `main`; leave `origin/main` untouched until the user asks to sync or push.
-- Before any push, confirm **zero** proprietary or personal code/data is staged (no Credenza/Alpha import helpers, no `*.db*`, `*.sqlite*`, `*.xlsx`, `.env*`, `*.pem`, `*.key`, `.run/`, or `exports/`), verify `.githooks/pre-push` is active, and present a **Pre-Push Approval Summary** (commits/files, secret audit, `pytest -v` + `npm run build` status, and proposed `vX.Y.Z` tag).
+- Before any push, confirm **zero** proprietary or personal code/data is staged (no Credenza/Alpha import helpers, no `*.db*`, `*.sqlite*`, `*.xlsx`, `.env*`, `*.pem`, `*.key`, `.run/`, or `exports/`), verify `.githooks/pre-push` is active, and present a **Pre-Push Approval Summary** (commits/files, secret audit, `pytest -v` + `npm test` + `npm run build` status, and proposed `vX.Y.Z` tag).
 
 ## Product & Architectural Invariants
 - **Pure learning, no grades:** Design studios for curiosity, intuition, and mastery — never add letter grades, punitive scoring, or corporate LMS framing.
-- **100% local-first & keyless:** All math solvers, interactive labs, and simulations must run deterministically locally (SymPy/NumPy/RDKit/canvas/SVG) with optional local Ollama or user-supplied Gemini narration. Never link out to third-party paid/hosted solvers (e.g., Symbolab, Wolfram).
-- **Three-wing taxonomy:**
-  - `lore` — Foundational & domain knowledge factories organized into the 8 academic fields (`Foundations`, `Math`, `Physics`, `Chemistry`, `Life & Mind`, `Computing & AI`, `Society & Arts`, `Philosophy & Religion`).
-  - `forge` — Applied build/craft & reasoning toolbenches (formerly "Wield"; use **Forge**, never "Wield" in new UI copy).
-  - `missions` — High-stakes exam & target deep-dive studios (CISSP, MCAT, LSAT, Frontier Deep Dives) cross-linked to relevant `lore` studios.
+- **100% local-first & keyless:** All math solvers, interactive labs, publishing exporters (Book HTML / EPUB 3), and simulations must run deterministically locally (SymPy/NumPy/RDKit/canvas/SVG) with optional local Ollama or user-supplied Gemini narration. Never link out to third-party paid/hosted solvers (e.g., Symbolab, Wolfram).
+- **Four-wing taxonomy:**
+  - `forge` — *build & apply*: Applied craft, tools & reasoning workbenches (never "Wield" in new UI copy).
+  - `press` — *write & publish*: Writing, grading & typesetting studios (`inkwell`, `scoop`).
+  - `lore` — *learn & master*: University disciplines organized into the 8 academic fields (`Foundations`, `Math`, `Physics`, `Chemistry`, `Life & Mind`, `Computing & AI`, `Society & Arts`, `Philosophy & Religion`).
+  - `missions` — *deep dives & exams*: High-stakes exam & frontier deep-dive studios (CISSP, MCAT, LSAT, Frontier Deep Dives) cross-linked to relevant `lore` studios.
 - **Workspace isolation:** Keep `c:\stockpicker` untouched when working in `C:\cogworks`.
 
-## Display & UX Standards
-- **Target displays:** Samsung 57" dual-4K ultrawide (typically rendered in a 1/3–1/2 right-side browser pane) and Galaxy Tab S12+ tablet.
-- **No clipped popouts or hover jitter:** Ensure modals/popouts (e.g., Formula Lab, Quick Cog, Daily Spark) fit within the viewport with internal scrolling (`max-h-[85vh] overflow-y-auto`) so bottoms never clip; never trigger layout reflow/page jitter on mouse hover.
-- **Clean headers:** Keep wing and studio headers crisp and aligned without redundant subtitle clutter.
-- **Live reload reminder:** After backend route/registry changes or `frontend` production builds (`npm run build`), restart the local server (`manage.ps1` / `http://localhost:8050/`) or remind the user to refresh before live testing.
+## Display, Calm Entry & Tablet UX Standards
+- **Target displays:** Samsung 57" dual-4K ultrawide (typically a 1/3–1/2 right-side browser pane) and Galaxy Tab S12+ tablet.
+- **Calm, uncluttered entry screens:**
+  - Codex-led studios default to **Chapter 0** (`defaultTab: "codex"`, `Codex` tab first) with domain SVG hero art, minimal top-right actions (`Videos`, `Listen 1x`, `Focus Reader`), collapsed `Before You Begin` sidebar foundations, and Section 1 readable above the fold.
+  - Tools and practice views open on a calm, single-focus default (tuck presets into an `Examples` drawer; render one practice mode at a time rather than stacked walls).
+  - Never leak raw markdown (`**bold**`) into React UI text; always route prose through inline emphasis/concept renderers.
+- **Tablet-first touch & form ergonomics:**
+  - Keep touch targets `>= 40px–44px` (`touch-manipulation`), include 1-tap `Clear (×)` buttons on text inputs, and provide compact quick-symbol bars/keypads whenever raw ASCII syntax is tedious on virtual keyboards.
+  - Interactive canvases must use unified `PointerEvent` (`touch-action: none`) for tap/drag inspection & pan rather than mouse-only `onMouseMove`.
+  - Never display dead/ignored controls (e.g., bounds inputs that don't auto-replot or aren't applied to the active plot mode).
+  - For `<input type="number">`, ensure `min` is aligned with `step` (or use `step="any"` / `step="1"`) so browser HTML5 validation never blocks valid preset values.
+- **No clipped popouts, hover jitter, or header bloat:** Keep global utilities consolidated under the Hub **Preferences** menu, keep modals scrollable (`max-h-[85vh] overflow-y-auto`), and never trigger layout reflow on hover.
+- **Live reload & version verification:** After backend route/registry changes or `npm run build`, remind the user to restart CogWorks (`manage.ps1` / `http://localhost:8050/`) before live testing or capturing Hub version screenshots.
+
+## Backend Test & API Invariants
+- **Suite metadata route:** The backend suite info endpoint is `/api/suite/info` (not `/api/suite`).
+- **Isolated test databases:** Every new `backend/tests/test_*.py` file must set `os.environ["COGWORKS_DB_PATH"]` to a file under `tempfile.gettempdir()` and insert `BACKEND_DIR` into `sys.path` *before* importing `app.main`, so tests never touch `C:\cogworks\backend\cogworks.db` and run cleanly on Linux CI.
