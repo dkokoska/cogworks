@@ -143,7 +143,7 @@ export function CisspFactoryApp({
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                 activeTab === t.id
                   ? "border-amber-500/50 bg-amber-500/15 text-amber-200"
                   : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"

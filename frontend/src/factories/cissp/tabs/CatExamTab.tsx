@@ -142,7 +142,7 @@ export function CatExamTab({
       {/* Top Grid: 8-Domain Readiness Radar + CAT Launcher */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Readiness Radar */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-7 space-y-4">
+        <div className="order-2 lg:order-1 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
@@ -215,7 +215,7 @@ export function CatExamTab({
                   </span>
                   <button
                     onClick={() => handleStart("domain_drill", dom.domain_id)}
-                    className="text-amber-300 hover:text-amber-200 font-semibold"
+                    className="inline-flex min-h-[36px] items-center rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
                   >
                     Drill →
                   </button>
@@ -231,7 +231,7 @@ export function CatExamTab({
                 <button
                   key={w.domain_id}
                   onClick={() => handleStart("domain_drill", w.domain_id)}
-                  className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20"
+                  className="inline-flex min-h-[36px] items-center rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
                 >
                   D{w.number} ({w.weight_pct}%): {w.readiness_pct}%
                 </button>
@@ -241,7 +241,7 @@ export function CatExamTab({
         </div>
 
         {/* CAT Simulator Launcher */}
-        <div className="rounded-2xl border border-amber-500/30 bg-slate-900/90 p-5 lg:col-span-5 space-y-4">
+        <div className="order-1 lg:order-2 rounded-2xl border border-amber-500/30 bg-slate-900/90 p-5 lg:col-span-5 space-y-4">
           <div className="flex items-center gap-2">
             <Target className="h-5 w-5 text-amber-400" />
             <div>

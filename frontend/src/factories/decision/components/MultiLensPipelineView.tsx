@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
   Clipboard,
   FileText,
   Layers,
@@ -10,11 +11,13 @@ import {
   Newspaper,
   Plus,
   Save,
+  Share2,
   Sparkles,
   Trash2,
   Workflow,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../../../core/api";
+import { ConceptText } from "../../../core/components/ConceptPopover";
 import {
   handoffToFeynman,
   handoffToSysthinkRipples,
@@ -50,6 +53,26 @@ export function MultiLensPipelineView({
 
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [toast, setToast] = useState<{ msg: string; jumpTo?: string; tab?: string } | null>(null);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const publishRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!publishOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (publishRef.current && !publishRef.current.contains(e.target as Node)) {
+        setPublishOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPublishOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [publishOpen]);
 
   const loadPipelines = useCallback(async (selectId?: number) => {
     setLoading(true);
@@ -209,33 +232,53 @@ export function MultiLensPipelineView({
   }
 
   return (
-    <div data-thinking-pipeline-view="true" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      {/* Left Rail: Saved Pipelines */}
-      <aside className="space-y-3 lg:col-span-4 xl:col-span-3">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-300">
-              <Layers className="h-4 w-4" />
-              <span>Multi-Lens Cases ({pipelines.length})</span>
-            </div>
-            <button
-              type="button"
-              data-pipeline-new-btn="true"
-              onClick={() => setNewOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-rose-500/45 bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/25"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>New</span>
-            </button>
-          </div>
-          <p className="text-[11px] leading-relaxed text-slate-400">
-            Carry one real dilemma cleanly through Systems, Logic/Bias, Steelman, and Feynman — then publish to Scoop or Inkwell.
-          </p>
-        </div>
+    <div data-thinking-pipeline-view="true" className="space-y-4">
+      {/* Compact Tablet/Mobile Case Bar (eliminates duplicate hero on < lg) */}
+      <div className="lg:hidden flex flex-wrap items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-300">
+          <Layers className="h-4 w-4" />
+          <span>Pipeline</span>
+        </span>
+        <select
+          aria-label="Select Multi-Lens Case"
+          value={draft?.id || ""}
+          onChange={(e) => {
+            const hit = pipelines.find((p) => p.id === Number(e.target.value));
+            if (hit) selectDossier(hit);
+          }}
+          className="min-h-[38px] min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white"
+        >
+          {pipelines.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.title} ({p.status === "completed" ? "Complete" : `Step ${p.current_step}/4`})
+            </option>
+          ))}
+        </select>
+        {draft && !draft.is_builtin && (
+          <button
+            type="button"
+            onClick={() => handleDelete(draft.id)}
+            title="Delete pipeline"
+            className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-rose-500/50 hover:text-rose-300"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        )}
+        <button
+          type="button"
+          data-pipeline-new-mobile="true"
+          onClick={() => setNewOpen((v) => !v)}
+          className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          <span>New</span>
+        </button>
+      </div>
 
-        {newOpen && (
-          <form onSubmit={handleCreate} className="rounded-2xl border border-rose-500/40 bg-slate-900/95 p-4 space-y-2.5 text-xs">
-            <div className="font-bold text-white">New 4-Lens Thinking Case Study</div>
+      {newOpen && (
+        <form onSubmit={handleCreate} className="rounded-2xl border border-rose-500/40 bg-slate-900/95 p-4 space-y-2.5 text-xs">
+          <div className="font-bold text-white">New 4-Lens Thinking Case Study</div>
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
             <input
               type="text"
               required
@@ -243,12 +286,12 @@ export function MultiLensPipelineView({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Case Study Title"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+              className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
             />
             <select
               value={newDomain}
               onChange={(e) => setNewDomain(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+              className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
             >
               <option value="systems">Systems &amp; Architecture</option>
               <option value="strategy">Strategy &amp; Product</option>
@@ -261,87 +304,112 @@ export function MultiLensPipelineView({
               value={newAction}
               onChange={(e) => setNewAction(e.target.value)}
               placeholder="Proposed action or working thesis (optional)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+              className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
             />
-            <textarea
-              rows={3}
-              required
-              data-pipeline-problem-input="true"
-              value={newProblem}
-              onChange={(e) => setNewProblem(e.target.value)}
-              placeholder="Describe the core tension, constraints, and stakes..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white"
-            />
-            <div className="flex justify-end gap-2">
+          </div>
+          <textarea
+            rows={3}
+            required
+            data-pipeline-problem-input="true"
+            value={newProblem}
+            onChange={(e) => setNewProblem(e.target.value)}
+            placeholder="Describe the core tension, constraints, and stakes..."
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setNewOpen(false)}
+              className="min-h-[38px] rounded-xl border border-slate-700 px-3.5 py-1.5 text-slate-300"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={busyAction === "create"}
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-xl bg-rose-500 px-4 py-1.5 font-bold text-white hover:bg-rose-400"
+            >
+              {busyAction === "create" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>Start Pipeline</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Desktop Left Rail: Saved Pipelines */}
+        <aside className="hidden lg:block space-y-3 lg:col-span-4 xl:col-span-3">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-300">
+                <Layers className="h-4 w-4" />
+                <span>Multi-Lens Cases ({pipelines.length})</span>
+              </div>
               <button
                 type="button"
-                onClick={() => setNewOpen(false)}
-                className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-slate-300"
+                data-pipeline-new-btn="true"
+                onClick={() => setNewOpen((v) => !v)}
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25"
               >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={busyAction === "create"}
-                className="inline-flex items-center gap-1 rounded-lg bg-rose-500 px-3 py-1.5 font-bold text-white hover:bg-rose-400"
-              >
-                {busyAction === "create" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>Start Pipeline</span>
+                <Plus className="h-3.5 w-3.5" />
+                <span>New</span>
               </button>
             </div>
-          </form>
-        )}
+            <p className="text-[11px] leading-relaxed text-slate-400">
+              Carry one real dilemma cleanly through Systems, Logic/Bias, Steelman, and Feynman — then publish to Scoop or Inkwell.
+            </p>
+          </div>
 
-        <div className="space-y-2">
-          {loading && pipelines.length === 0 ? (
-            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-center text-xs text-slate-400">
-              Loading saved pipelines...
-            </div>
-          ) : (
-            pipelines.map((p) => {
-              const selected = draft?.id === p.id;
-              return (
-                <div
-                  key={p.id}
-                  className={`rounded-2xl border p-3.5 transition ${
-                    selected
-                      ? "border-rose-500/60 bg-slate-900 shadow-md"
-                      : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => selectDossier(p)}
-                      className="min-w-0 flex-1 text-left"
-                    >
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
-                        <span className="text-rose-300">{p.domain}</span>
-                        <span className="text-slate-600">·</span>
-                        <span className={p.status === "completed" ? "text-emerald-300" : "text-amber-300"}>
-                          {p.status === "completed" ? "Complete" : `Step ${p.current_step}/4`}
-                        </span>
-                      </div>
-                      <div className="mt-1 text-xs font-bold text-white">{p.title}</div>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">{p.problem_statement}</p>
-                    </button>
-                    {!p.is_builtin && (
+          <div className="space-y-2">
+            {loading && pipelines.length === 0 ? (
+              <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-center text-xs text-slate-400">
+                Loading saved pipelines...
+              </div>
+            ) : (
+              pipelines.map((p) => {
+                const selected = draft?.id === p.id;
+                return (
+                  <div
+                    key={p.id}
+                    className={`rounded-2xl border p-3.5 transition ${
+                      selected
+                        ? "border-rose-500/60 bg-slate-900 shadow-md"
+                        : "border-slate-800 bg-slate-900/60 hover:border-slate-700"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"
-                        onClick={() => handleDelete(p.id)}
-                        title="Delete pipeline"
-                        className="rounded p-1 text-slate-500 hover:text-rose-400"
+                        onClick={() => selectDossier(p)}
+                        className="min-w-0 flex-1 text-left"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                          <span className="text-rose-300">{p.domain}</span>
+                          <span className="text-slate-600">·</span>
+                          <span className={p.status === "completed" ? "text-emerald-300" : "text-amber-300"}>
+                            {p.status === "completed" ? "Complete" : `Step ${p.current_step}/4`}
+                          </span>
+                        </div>
+                        <div className="mt-1 text-xs font-bold text-white">{p.title}</div>
+                        <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">{p.problem_statement}</p>
                       </button>
-                    )}
+                      {!p.is_builtin && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(p.id)}
+                          title="Delete pipeline"
+                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-slate-500 hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </aside>
+                );
+              })
+            )}
+          </div>
+        </aside>
 
       {/* Right Workspace: 4-Lens Interactive Pipeline */}
       <div className="space-y-4 lg:col-span-8 xl:col-span-9">
@@ -354,7 +422,7 @@ export function MultiLensPipelineView({
             {/* Header & Publish Bridges */}
             <div className="rounded-2xl border border-rose-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/20 p-5 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="max-w-3xl space-y-1">
+                <div className="min-w-[240px] flex-1 max-w-3xl space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
                     <span className="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-rose-200">
                       {draft.domain} · {draft.model_used}
@@ -364,7 +432,7 @@ export function MultiLensPipelineView({
                       onClick={() =>
                         handleSave(step, draft.status === "completed" ? "in_progress" : "completed")
                       }
-                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 ${
+                      className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-0.5 ${
                         draft.status === "completed"
                           ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
                           : "border-amber-500/40 bg-amber-500/15 text-amber-200"
@@ -375,38 +443,77 @@ export function MultiLensPipelineView({
                     </button>
                   </div>
                   <h2 className="text-xl font-bold text-white">{draft.title}</h2>
-                  <p className="text-xs leading-relaxed text-slate-300">{draft.problem_statement}</p>
+                  <p className="text-xs leading-relaxed text-slate-300">
+                    <ConceptText text={draft.problem_statement} factoryId="systhink" />
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div ref={publishRef} className="relative shrink-0">
                   <button
                     type="button"
-                    data-pipeline-send-scoop="true"
+                    data-pipeline-publish-menu="true"
                     disabled={busyAction !== null}
-                    onClick={handleSendScoop}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 disabled:opacity-50"
+                    onClick={() => setPublishOpen((v) => !v)}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                      publishOpen
+                        ? "border-rose-400 bg-rose-500/25 text-white"
+                        : "border-rose-500/45 bg-rose-500/15 text-rose-100 hover:bg-rose-500/25"
+                    } disabled:opacity-50`}
                   >
-                    {busyAction === "scoop" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Newspaper className="h-3.5 w-3.5" />}
-                    <span>Send to Scoop</span>
+                    <Share2 className="h-3.5 w-3.5 text-rose-300" />
+                    <span>Publish</span>
+                    <ChevronDown className="h-3.5 w-3.5 opacity-80" />
                   </button>
-                  <button
-                    type="button"
-                    data-pipeline-send-inkwell="true"
-                    disabled={busyAction !== null}
-                    onClick={handleSendInkwell}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:bg-purple-500/25 disabled:opacity-50"
-                  >
-                    {busyAction === "inkwell" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
-                    <span>Send to Inkwell</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopyBrief}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white"
-                  >
-                    <Clipboard className="h-3.5 w-3.5" />
-                    <span>Copy MD</span>
-                  </button>
+
+                  {publishOpen && (
+                    <div className="absolute left-0 sm:left-auto sm:right-0 z-40 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 text-xs shadow-2xl space-y-1">
+                      <button
+                        type="button"
+                        data-pipeline-send-scoop="true"
+                        disabled={busyAction !== null}
+                        onClick={() => {
+                          setPublishOpen(false);
+                          void handleSendScoop();
+                        }}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-semibold text-rose-200 hover:bg-slate-800 disabled:opacity-50"
+                      >
+                        {busyAction === "scoop" ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Newspaper className="h-3.5 w-3.5 text-rose-400" />
+                        )}
+                        <span>Send Brief to Scoop</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-pipeline-send-inkwell="true"
+                        disabled={busyAction !== null}
+                        onClick={() => {
+                          setPublishOpen(false);
+                          void handleSendInkwell();
+                        }}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-semibold text-purple-200 hover:bg-slate-800 disabled:opacity-50"
+                      >
+                        {busyAction === "inkwell" ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <FileText className="h-3.5 w-3.5 text-purple-400" />
+                        )}
+                        <span>Send Draft to Inkwell</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPublishOpen(false);
+                          void handleCopyBrief();
+                        }}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-semibold text-slate-200 hover:bg-slate-800"
+                      >
+                        <Clipboard className="h-3.5 w-3.5 text-sky-400" />
+                        <span>Copy Markdown Brief</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -470,7 +577,7 @@ export function MultiLensPipelineView({
                           launchFactory
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-xl border border-teal-500/45 bg-teal-500/15 px-3 py-1.5 font-semibold text-teal-200 hover:bg-teal-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-teal-500/45 bg-teal-500/15 px-3 py-1.5 font-semibold text-teal-200 hover:bg-teal-500/25"
                     >
                       <Workflow className="h-3.5 w-3.5" />
                       <span>Open in Systems Thinking</span>
@@ -479,7 +586,7 @@ export function MultiLensPipelineView({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={() => handleRefine("lens1_systems")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>Refine Lens</span>
@@ -593,7 +700,7 @@ export function MultiLensPipelineView({
                     <button
                       type="button"
                       onClick={() => launchFactory("logic", false, "dag-lab")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/25"
                     >
                       <span>Open Causal DAG Lab</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -602,7 +709,7 @@ export function MultiLensPipelineView({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={() => handleRefine("lens2_biases")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>Refine Lens</span>
@@ -686,7 +793,7 @@ export function MultiLensPipelineView({
                     <button
                       type="button"
                       onClick={onJumpEvLab}
-                      className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/25"
                     >
                       <span>Open EV &amp; Base-Rate Lab</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -695,7 +802,7 @@ export function MultiLensPipelineView({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={() => handleRefine("lens3_steelman")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>Refine Lens</span>
@@ -789,7 +896,7 @@ export function MultiLensPipelineView({
                     <button
                       type="button"
                       onClick={() => handoffToFeynman(draft.title, "decision", launchFactory)}
-                      className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/25"
                     >
                       <span>Practice in Feynman Studio</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -798,7 +905,7 @@ export function MultiLensPipelineView({
                       type="button"
                       disabled={busyAction !== null}
                       onClick={() => handleRefine("lens4_feynman")}
-                      className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-indigo-500/45 bg-indigo-500/15 px-3 py-1.5 font-semibold text-indigo-200 hover:bg-indigo-500/25"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>Refine Lens</span>
@@ -860,37 +967,25 @@ export function MultiLensPipelineView({
                     type="button"
                     onClick={() => handleSave(4, "completed")}
                     disabled={busyAction !== null}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 font-bold text-slate-950 hover:bg-emerald-400"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 font-bold text-slate-950 hover:bg-emerald-400"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     <span>Save &amp; Mark Complete</span>
                   </button>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSendScoop}
-                      disabled={busyAction !== null}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3.5 py-2 font-bold text-rose-200 hover:bg-rose-500/25"
-                    >
-                      <Newspaper className="h-3.5 w-3.5" />
-                      <span>Publish Brief to Scoop</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSendInkwell}
-                      disabled={busyAction !== null}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3.5 py-2 font-bold text-purple-200 hover:bg-purple-500/25"
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                      <span>Send Draft to Inkwell</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPublishOpen(true)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 font-semibold text-slate-200 hover:border-rose-400/50"
+                  >
+                    <Share2 className="h-3.5 w-3.5 text-rose-300" />
+                    <span>Ready to Publish ↑</span>
+                  </button>
                 </div>
               </div>
             )}
           </>
         )}
+      </div>
       </div>
     </div>
   );

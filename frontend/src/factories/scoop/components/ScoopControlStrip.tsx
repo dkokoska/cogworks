@@ -1,17 +1,21 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   BookOpenCheck,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   CopyPlus,
   Download,
   Film,
   Loader2,
   Mail,
+  MoreHorizontal,
+  Palette,
   Plus,
   Printer,
+  Share2,
   Trash2,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../../../core/api";
@@ -83,15 +87,51 @@ export function ScoopControlStrip({
   mdCopied: boolean;
   onCopyMarkdown: () => void;
 }) {
+  const [openMenu, setOpenMenu] = useState<"issue" | "style" | "export" | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!openMenu && !preflightOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (stripRef.current && !stripRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+        setPreflightOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+        setPreflightOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [openMenu, preflightOpen, setPreflightOpen]);
+
+  const toggleMenu = (menu: "issue" | "style" | "export") => {
+    setPreflightOpen(false);
+    setOpenMenu((prev) => (prev === menu ? null : menu));
+  };
+
+  const paperLabel =
+    activeIssue?.paper_theme === "cream" ? "Cream" : activeIssue?.paper_theme === "dark" ? "Dark" : "Newsprint";
+  const formatLabel = activeIssue
+    ? `${activeIssue.format_style.charAt(0).toUpperCase()}${activeIssue.format_style.slice(1)}`
+    : "Magazine";
+
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5">
-        <div className="flex flex-wrap items-center gap-2">
+    <div ref={stripRef} className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <select
             aria-label="Select Scoop Edition"
             value={activeIssue?.id || ""}
             onChange={(e) => onSelectIssue(Number(e.target.value))}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white"
+            className="min-h-[38px] max-w-[240px] sm:max-w-[320px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white"
           >
             {issues.map((iss) => (
               <option key={iss.id} value={iss.id}>
@@ -101,132 +141,197 @@ export function ScoopControlStrip({
           </select>
           <button
             type="button"
-            onClick={() => setNewIssueOpen((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+            onClick={() => {
+              setOpenMenu(null);
+              setPreflightOpen(false);
+              setNewIssueOpen((v) => !v);
+            }}
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
           >
             <Plus className="h-3.5 w-3.5" />
-            New Edition
+            <span>New</span>
+            <span className="hidden sm:inline">Edition</span>
           </button>
           {activeIssue && (
-            <>
+            <div className="relative">
               <button
                 type="button"
-                data-scoop-duplicate-issue="true"
-                disabled={duplicatingIssue}
-                onClick={onDuplicateIssue}
-                title="Clone this edition & all stories as a new issue"
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-amber-400/50 disabled:opacity-45"
+                data-scoop-issue-menu="true"
+                onClick={() => toggleMenu("issue")}
+                title="Duplicate or delete this edition"
+                className={`inline-flex min-h-[38px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  openMenu === "issue"
+                    ? "border-amber-400/60 bg-slate-800 text-white"
+                    : "border-slate-700 bg-slate-950 text-slate-200 hover:border-amber-400/40"
+                }`}
               >
-                {duplicatingIssue ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CopyPlus className="h-3.5 w-3.5 text-amber-300" />}
-                <span>Duplicate</span>
+                <MoreHorizontal className="h-4 w-4 text-slate-300" />
+                <span className="hidden md:inline">Issue</span>
+                <ChevronDown className="h-3 w-3 opacity-80" />
               </button>
-              {issues.length > 1 && (
-                <button
-                  type="button"
-                  data-scoop-delete-issue="true"
-                  disabled={deletingIssue}
-                  onClick={onDeleteIssue}
-                  onBlur={() => setConfirmDeleteIssue(false)}
-                  title="Delete this edition"
-                  className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
-                    confirmDeleteIssue
-                      ? "border-rose-400 bg-rose-500/25 text-rose-100"
-                      : "border-slate-700 bg-slate-950 text-rose-300 hover:border-rose-500/50"
-                  }`}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>{confirmDeleteIssue ? "Confirm Delete?" : "Delete"}</span>
-                </button>
+
+              {openMenu === "issue" && (
+                <div className="absolute left-0 z-40 mt-2 w-60 rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 text-xs shadow-2xl space-y-1">
+                  <button
+                    type="button"
+                    data-scoop-duplicate-issue="true"
+                    disabled={duplicatingIssue}
+                    onClick={() => {
+                      setOpenMenu(null);
+                      onDuplicateIssue();
+                    }}
+                    className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-45"
+                  >
+                    {duplicatingIssue ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <CopyPlus className="h-3.5 w-3.5 text-amber-300" />
+                    )}
+                    <span>Duplicate Edition</span>
+                  </button>
+                  {issues.length > 1 && (
+                    <button
+                      type="button"
+                      data-scoop-delete-issue="true"
+                      disabled={deletingIssue}
+                      onClick={onDeleteIssue}
+                      onBlur={() => setConfirmDeleteIssue(false)}
+                      className={`flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left font-semibold transition ${
+                        confirmDeleteIssue
+                          ? "bg-rose-500/25 text-rose-100"
+                          : "text-rose-300 hover:bg-slate-800"
+                      }`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>{confirmDeleteIssue ? "Confirm Delete Edition?" : "Delete Edition"}</span>
+                    </button>
+                  )}
+                </div>
               )}
-            </>
+            </div>
           )}
         </div>
 
         {activeIssue && (
           <div className="flex flex-wrap items-center gap-2">
-            {/* Format Switcher */}
-            <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-xs">
-              {(["newspaper", "magazine", "newsletter"] as const).map((fmt) => (
-                <button
-                  key={fmt}
-                  type="button"
-                  data-scoop-format={fmt}
-                  onClick={() => onIssuePatch({ format_style: fmt })}
-                  className={`rounded-lg px-2.5 py-1 font-semibold capitalize transition ${
-                    activeIssue.format_style === fmt
-                      ? "bg-amber-500/25 text-amber-100"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {fmt}
-                </button>
-              ))}
-            </div>
-
-            {/* Paper Stock Switcher */}
-            <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-xs">
-              {(
-                [
-                  ["newsprint", "Newsprint"],
-                  ["cream", "Cream"],
-                  ["dark", "Dark"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  data-scoop-theme={id}
-                  onClick={() => onIssuePatch({ paper_theme: id })}
-                  className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                    activeIssue.paper_theme === id
-                      ? "bg-cyan-500/25 text-cyan-100"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {/* Font Scale Switcher */}
-            <div className="inline-flex rounded-xl border border-slate-700 bg-slate-950 p-0.5 text-xs">
-              {(
-                [
-                  ["compact", "Compact"],
-                  ["standard", "Standard"],
-                  ["large", "Large"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  data-scoop-scale={id}
-                  onClick={() => onIssuePatch({ font_scale: id })}
-                  className={`rounded-lg px-2 py-1 font-semibold transition ${
-                    (activeIssue.font_scale || "standard") === id
-                      ? "bg-purple-500/25 text-purple-100"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {/* Accent Swatches */}
-            <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 px-2 py-1">
-              {ACCENT_SWATCHES.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  onClick={() => onIssuePatch({ accent_color: hex })}
-                  aria-label={`Accent ${hex}`}
-                  className={`h-4 w-4 rounded-full border ${
-                    activeIssue.accent_color === hex ? "border-white scale-110" : "border-slate-700 opacity-75"
-                  }`}
-                  style={{ backgroundColor: hex }}
+            {/* Consolidated Style & Stock Popover */}
+            <div className="relative">
+              <button
+                type="button"
+                data-scoop-style-menu="true"
+                onClick={() => toggleMenu("style")}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  openMenu === "style"
+                    ? "border-amber-400/60 bg-slate-800 text-white"
+                    : "border-slate-700 bg-slate-950 text-slate-200 hover:border-amber-400/45"
+                }`}
+              >
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/40"
+                  style={{ backgroundColor: activeIssue.accent_color || "#b91c1c" }}
                 />
-              ))}
+                <Palette className="h-3.5 w-3.5 text-amber-300 sm:hidden" />
+                <span>{formatLabel}</span>
+                <span className="hidden sm:inline text-slate-400">· {paperLabel}</span>
+                <ChevronDown className="h-3 w-3 opacity-80" />
+              </button>
+
+              {openMenu === "style" && (
+                <div className="absolute left-0 xl:left-auto xl:right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700 bg-[#0c1220] p-3.5 text-xs shadow-2xl space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Format</div>
+                    <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+                      {(["newspaper", "magazine", "newsletter"] as const).map((fmt) => (
+                        <button
+                          key={fmt}
+                          type="button"
+                          data-scoop-format={fmt}
+                          onClick={() => onIssuePatch({ format_style: fmt })}
+                          className={`min-h-[36px] rounded-lg px-2 py-1.5 font-semibold capitalize transition ${
+                            activeIssue.format_style === fmt
+                              ? "bg-amber-500/25 text-amber-100"
+                              : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          {fmt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Paper Stock</div>
+                    <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+                      {(
+                        [
+                          ["newsprint", "Newsprint"],
+                          ["cream", "Cream"],
+                          ["dark", "Dark"],
+                        ] as const
+                      ).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          data-scoop-theme={id}
+                          onClick={() => onIssuePatch({ paper_theme: id })}
+                          className={`min-h-[36px] rounded-lg px-2 py-1.5 font-semibold transition ${
+                            activeIssue.paper_theme === id
+                              ? "bg-cyan-500/25 text-cyan-100"
+                              : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Text Density</div>
+                    <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+                      {(
+                        [
+                          ["compact", "Compact"],
+                          ["standard", "Standard"],
+                          ["large", "Large"],
+                        ] as const
+                      ).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          data-scoop-scale={id}
+                          onClick={() => onIssuePatch({ font_scale: id })}
+                          className={`min-h-[36px] rounded-lg px-2 py-1.5 font-semibold transition ${
+                            (activeIssue.font_scale || "standard") === id
+                              ? "bg-purple-500/25 text-purple-100"
+                              : "text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Masthead Accent</div>
+                    <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 px-3 py-2">
+                      {ACCENT_SWATCHES.map((hex) => (
+                        <button
+                          key={hex}
+                          type="button"
+                          onClick={() => onIssuePatch({ accent_color: hex })}
+                          aria-label={`Accent ${hex}`}
+                          className={`h-7 w-7 rounded-full border transition ${
+                            activeIssue.accent_color === hex ? "scale-110 border-white ring-2 ring-white/50" : "border-slate-700 opacity-80 hover:opacity-100"
+                          }`}
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Pre-Flight Readiness Pill */}
@@ -234,8 +339,11 @@ export function ScoopControlStrip({
               <button
                 type="button"
                 data-scoop-preflight="true"
-                onClick={() => setPreflightOpen((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                onClick={() => {
+                  setOpenMenu(null);
+                  setPreflightOpen((v) => !v);
+                }}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   preflightCheck.warnings.length === 0
                     ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
                     : "border-amber-500/40 bg-amber-500/15 text-amber-200"
@@ -249,13 +357,13 @@ export function ScoopControlStrip({
                 <span>
                   ~{preflightCheck.estPages} pp ·{" "}
                   {preflightCheck.warnings.length === 0
-                    ? "Print Ready"
+                    ? "Ready"
                     : `${preflightCheck.warnings.length} Check${preflightCheck.warnings.length === 1 ? "" : "s"}`}
                 </span>
               </button>
 
               {preflightOpen && (
-                <div className="absolute right-0 z-40 mt-2 w-80 rounded-2xl border border-slate-700 bg-[#0c1220] p-3.5 text-xs shadow-2xl space-y-2">
+                <div className="absolute right-0 z-40 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700 bg-[#0c1220] p-3.5 text-xs shadow-2xl space-y-2">
                   <div className="flex items-center justify-between font-bold text-white">
                     <span>Pre-Flight Edition Check</span>
                     <span className="font-mono text-[11px] text-slate-400">
@@ -273,7 +381,7 @@ export function ScoopControlStrip({
                           key={w.id}
                           type="button"
                           onClick={() => onPreflightFix(w.action)}
-                          className="flex w-full items-start gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-2 text-left text-[11px] text-amber-200 hover:border-amber-400/50"
+                          className="flex min-h-[38px] w-full items-start gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-2 text-left text-[11px] text-amber-200 hover:border-amber-400/50"
                         >
                           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
                           <span>{w.text}</span>
@@ -285,91 +393,134 @@ export function ScoopControlStrip({
               )}
             </div>
 
-            {/* Export & Distribution Buttons */}
+            {/* Primary Print + Consolidated Export Popover */}
             {!IS_STANDALONE && (
-              <>
-                <a
-                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/html${
-                    (activeIssue.story_count ?? activeIssue.stories.length) > 16 || preflightCheck.estPages > 16
-                      ? "?embed_images=false"
-                      : ""
-                  }`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  Print / PDF
-                </a>
-                <a
-                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/booklet`}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-scoop-export-booklet="true"
-                  title="Open 2-up Folded Half-Letter / Zine Print View"
-                  className="inline-flex items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
-                >
-                  <BookOpenCheck className="h-3.5 w-3.5" />
-                  Booklet / Zine
-                </a>
-                <a
-                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?book_mode=true&include_toc=true&embed_images=false`}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-scoop-export-book="true"
-                  title="Open Perfect-Bound Book View with Auto-TOC, Inside Gutters & Running Folios"
-                  className="inline-flex items-center gap-1 rounded-xl border border-sky-500/45 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25"
-                >
-                  <Printer className="h-3.5 w-3.5" />
-                  Book (TOC)
-                </a>
-                <a
-                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/epub`}
-                  data-scoop-export-epub="true"
-                  title="Download EPUB 3 eBook"
-                  className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  EPUB
-                </a>
-                <a
-                  href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?download=true`}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/50"
-                >
-                  <Download className="h-3.5 w-3.5 text-cyan-400" />
-                  HTML
-                </a>
-                <button
-                  type="button"
-                  data-scoop-copy-email="true"
-                  onClick={onCopyEmailHtml}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-rose-400/50"
-                  title="Copy Gmail / Outlook / Substack inline HTML"
-                >
-                  {emailCopied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Mail className="h-3.5 w-3.5 text-rose-400" />}
-                  <span>{emailCopied ? "Email Copied" : "Email HTML"}</span>
-                </button>
-                <button
-                  type="button"
-                  data-scoop-video-briefing="true"
-                  disabled={creatingVideo || (activeIssue.story_count ?? activeIssue.stories.length) === 0}
-                  onClick={onCreateVideoBriefing}
-                  className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-45"
-                  title="Generate a narrated Video Briefing slide deck + MP4 in Video Studio"
-                >
-                  {creatingVideo ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Film className="h-3.5 w-3.5" />}
-                  <span>Video Briefing</span>
-                </button>
-              </>
+              <a
+                href={`/api/factories/scoop/issues/${activeIssue.id}/export/html${
+                  (activeIssue.story_count ?? activeIssue.stories.length) > 16 || preflightCheck.estPages > 16
+                    ? "?embed_images=false"
+                    : ""
+                }`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Print / PDF</span>
+              </a>
             )}
-            <button
-              type="button"
-              onClick={onCopyMarkdown}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-emerald-500/50"
-            >
-              {mdCopied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5 text-emerald-400" />}
-              <span>{mdCopied ? "Copied" : "Markdown"}</span>
-            </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                data-scoop-export-menu="true"
+                onClick={() => toggleMenu("export")}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  openMenu === "export"
+                    ? "border-sky-400/60 bg-slate-800 text-white"
+                    : "border-slate-700 bg-slate-950 text-slate-200 hover:border-sky-400/50"
+                }`}
+              >
+                <Share2 className="h-3.5 w-3.5 text-sky-400" />
+                <span>Export</span>
+                <ChevronDown className="h-3 w-3 opacity-80" />
+              </button>
+
+              {openMenu === "export" && (
+                <div className="absolute right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 text-xs shadow-2xl space-y-0.5">
+                  {!IS_STANDALONE && (
+                    <>
+                      <a
+                        href={`/api/factories/scoop/issues/${activeIssue.id}/export/booklet`}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-scoop-export-booklet="true"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-amber-200 hover:bg-slate-800"
+                      >
+                        <BookOpenCheck className="h-3.5 w-3.5 text-amber-300" />
+                        <span className="font-semibold">2-Up Booklet / Zine</span>
+                      </a>
+                      <a
+                        href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?book_mode=true&include_toc=true&embed_images=false`}
+                        target="_blank"
+                        rel="noreferrer"
+                        data-scoop-export-book="true"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sky-200 hover:bg-slate-800"
+                      >
+                        <Printer className="h-3.5 w-3.5 text-sky-300" />
+                        <span className="font-semibold">Book Print (Auto-TOC &amp; Gutters)</span>
+                      </a>
+                      <a
+                        href={`/api/factories/scoop/issues/${activeIssue.id}/export/epub`}
+                        data-scoop-export-epub="true"
+                        onClick={() => setOpenMenu(null)}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-emerald-200 hover:bg-slate-800"
+                      >
+                        <Download className="h-3.5 w-3.5 text-emerald-300" />
+                        <span className="font-semibold">Download EPUB 3 eBook</span>
+                      </a>
+                      <a
+                        href={`/api/factories/scoop/issues/${activeIssue.id}/export/html?download=true`}
+                        onClick={() => setOpenMenu(null)}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-slate-200 hover:bg-slate-800"
+                      >
+                        <Download className="h-3.5 w-3.5 text-cyan-400" />
+                        <span className="font-semibold">Download Standalone HTML</span>
+                      </a>
+                      <button
+                        type="button"
+                        data-scoop-copy-email="true"
+                        onClick={() => {
+                          onCopyEmailHtml();
+                        }}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-slate-200 hover:bg-slate-800"
+                      >
+                        {emailCopied ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Mail className="h-3.5 w-3.5 text-rose-400" />
+                        )}
+                        <span className="font-semibold">{emailCopied ? "Email HTML Copied" : "Copy Email-Safe HTML"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-scoop-video-briefing="true"
+                        disabled={creatingVideo || (activeIssue.story_count ?? activeIssue.stories.length) === 0}
+                        onClick={() => {
+                          setOpenMenu(null);
+                          onCreateVideoBriefing();
+                        }}
+                        className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-cyan-200 hover:bg-slate-800 disabled:opacity-45"
+                      >
+                        {creatingVideo ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Film className="h-3.5 w-3.5 text-cyan-300" />
+                        )}
+                        <span className="font-semibold">Create Video Briefing</span>
+                      </button>
+                      <div className="my-1 border-t border-slate-800" />
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCopyMarkdown();
+                    }}
+                    className="flex min-h-[38px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-slate-200 hover:bg-slate-800"
+                  >
+                    {mdCopied ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-emerald-400" />
+                    )}
+                    <span className="font-semibold">{mdCopied ? "Markdown Copied" : "Copy Markdown"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -382,40 +533,40 @@ export function ScoopControlStrip({
             value={newMasthead}
             onChange={(e) => setNewMasthead(e.target.value)}
             placeholder="Publication Masthead (e.g. Oakridge Chronicle)"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={newTagline}
             onChange={(e) => setNewTagline(e.target.value)}
             placeholder="Tagline"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={newIssueLabel}
             onChange={(e) => setNewIssueLabel(e.target.value)}
             placeholder="Issue Label (e.g. Vol. 2 · Spring)"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
           />
           <div className="flex gap-2">
             <button
               type="submit"
               disabled={creatingIssue}
-              className="flex-1 rounded-xl bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+              className="min-h-[38px] flex-1 rounded-xl bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
             >
               {creatingIssue ? "Creating..." : "Create Edition"}
             </button>
             <button
               type="button"
               onClick={() => setNewIssueOpen(false)}
-              className="rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300"
+              className="min-h-[38px] rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300"
             >
               Cancel
             </button>
           </div>
         </form>
       )}
-    </>
+    </div>
   );
 }

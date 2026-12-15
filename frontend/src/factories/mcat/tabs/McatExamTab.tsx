@@ -144,7 +144,7 @@ export function McatExamTab({
               disabled={busy}
               onClick={() => startSession("full_mix", "")}
               data-mcat-start="full_mix"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-teal-400 disabled:opacity-50"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-teal-400 disabled:opacity-50"
             >
               <Play className="h-3.5 w-3.5" />
               Start 4-Section Mix (12Q)
@@ -156,7 +156,7 @@ export function McatExamTab({
                 disabled={busy}
                 onClick={() => startSession("section_drill", s.id)}
                 data-mcat-drill={s.id}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                className={`min-h-[38px] rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   initialSectionFilter === s.id
                     ? "border-amber-400 bg-amber-500/15 text-amber-100"
                     : "border-slate-700 bg-slate-950/80 text-slate-200 hover:border-teal-500/45"
@@ -196,15 +196,15 @@ export function McatExamTab({
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
                     <span>{s.answered > 0 ? `${s.correct}/${s.answered} correct (${s.accuracy_pct}%)` : "Not sampled yet"}</span>
-                    <div className="flex gap-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {s.linked_factories.slice(0, 2).map((fid) => (
                         <button
                           key={fid}
                           type="button"
                           onClick={() => launchFactory(fid)}
-                          className="rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] text-cyan-300 hover:border-cyan-400"
+                          className="inline-flex min-h-[32px] items-center rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-cyan-300 hover:border-cyan-400"
                         >
-                          {FACTORY_META_MAP[fid]?.name.split(" ")[0] || fid}
+                          {(FACTORY_META_MAP[fid]?.name.split(" ")[0] || fid).replace(/,$/, "")}
                         </button>
                       ))}
                     </div>

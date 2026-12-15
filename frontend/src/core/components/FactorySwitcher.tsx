@@ -102,35 +102,38 @@ export function FactorySwitcher({
 
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-6">
+      <div className="mx-auto flex max-w-[1680px] flex-wrap md:flex-nowrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
         {/* Left: Back, Hub (only when Back != Hub) & Single-line Studio Switcher */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           {backInfo && (
             <button
               onClick={backInfo.onBack}
               title={backInfo.label}
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
+              className="inline-flex h-9 shrink-0 max-w-[130px] lg:max-w-[220px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-sky-400" />
-              <span>{backInfo.label}</span>
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+              <span className="hidden lg:inline truncate">{backInfo.label}</span>
+              <span className="lg:hidden truncate">{backInfo.label.replace(/^Back to\s+/i, "")}</span>
             </button>
           )}
 
           {showHomeButton && backInfo?.label !== "Back to Hub" && (
             <button
               onClick={onGoHome}
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-indigo-500/50 hover:text-white"
+              title="Go to Hub"
+              aria-label="Go to Hub"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-indigo-500/50 hover:text-white"
             >
-              <Home className="h-3.5 w-3.5 text-indigo-400" />
-              Hub
+              <Home className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
+              <span className="hidden xl:inline">Hub</span>
             </button>
           )}
 
-          <div className="relative">
+          <div className="relative min-w-0">
             <button
               onClick={() => toggleMenu("switcher")}
               title={`${factory.name} — ${factory.subtitle} (Click to switch studios)`}
-              className={`group flex h-8 items-center gap-2 rounded-xl border px-3 text-left transition ${
+              className={`group flex h-9 min-w-0 max-w-[210px] sm:max-w-[270px] lg:max-w-none items-center gap-2 rounded-xl border px-3 text-left transition ${
                 openMenu === "switcher"
                   ? "border-indigo-500/60 bg-slate-900"
                   : "border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900"
@@ -140,9 +143,9 @@ export function FactorySwitcher({
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ backgroundColor: factory.accent_color }}
               />
-              <span className="text-sm font-bold tracking-tight text-white">{factory.name}</span>
+              <span className="truncate text-sm font-bold tracking-tight text-white">{factory.name}</span>
               <span
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                   wing === "forge"
                     ? "border-purple-500/35 bg-purple-500/15 text-purple-300"
                     : wing === "press"
@@ -164,7 +167,7 @@ export function FactorySwitcher({
                   ? "Mission"
                   : "Lore"}
               </span>
-              <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-white" />
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-white" />
             </button>
 
             {openMenu === "switcher" && !IS_STANDALONE && (
@@ -224,18 +227,19 @@ export function FactorySwitcher({
         </div>
 
         {/* Right: Quick Search + Study Popover + Tools Dropdown */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             onClick={() => {
               setOpenMenu(null);
               openQuickJump();
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
             title="Search apps, sandboxes & Codex chapters (Ctrl+K)"
+            aria-label="Search studios and Codex chapters"
           >
-            <Search className="h-3.5 w-3.5 text-sky-400" />
-            <span>Search</span>
-            <kbd className="hidden sm:inline-block rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] leading-none text-slate-400">
+            <Search className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+            <span className="hidden lg:inline">Search</span>
+            <kbd className="hidden xl:inline-block rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] leading-none text-slate-400">
               Ctrl K
             </kbd>
           </button>
@@ -244,7 +248,7 @@ export function FactorySwitcher({
             <div className="relative">
               <button
                 onClick={() => toggleMenu("study")}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-semibold transition ${
                   openMenu === "study"
                     ? "border-amber-400 bg-amber-500/20 text-amber-100"
                     : "border-amber-500/35 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20"
@@ -357,7 +361,7 @@ export function FactorySwitcher({
               })
             }
             title="Open Videos, YouTube Study, Narrated Explainers & Omni Clips for this studio"
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/20"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/20"
           >
             <Film className="h-3.5 w-3.5 text-cyan-400" />
             <span>Videos</span>
@@ -371,7 +375,7 @@ export function FactorySwitcher({
           <div className="relative">
             <button
               onClick={() => toggleMenu("tools")}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-medium transition ${
                 openMenu === "tools"
                   ? "border-indigo-400 bg-slate-800 text-white"
                   : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"

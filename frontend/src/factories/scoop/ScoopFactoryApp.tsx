@@ -95,6 +95,7 @@ export function ScoopFactoryApp({
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [focusPreview, setFocusPreview] = useState(false);
+  const [mobilePane, setMobilePane] = useState<"desk" | "proof">("desk");
   const [sheetMode, setSheetMode] = useState(false);
   const [inkSaverPreview, setInkSaverPreview] = useState(false);
   const [previewViewMode, setPreviewViewMode] = useState<"proof" | "flatplan">("proof");
@@ -1602,7 +1603,7 @@ export function ScoopFactoryApp({
                 type="button"
                 data-scoop-tab={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                   activeTab === t.id
                     ? "border-amber-500/60 bg-amber-500/20 text-amber-100"
                     : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
@@ -1664,58 +1665,92 @@ export function ScoopFactoryApp({
                 Loading Scoop newsroom...
               </div>
             ) : activeIssue ? (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Left: Editorial Desk */}
+              <>
                 {!focusPreview && (
-                  <div className="space-y-4 lg:col-span-5">
-                    {/* 3-Tab Editorial Desk Switcher */}
-                    <div
-                      data-scoop-desk-tabs="true"
-                      className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-800 bg-slate-900/90 p-1 text-[11px] font-bold"
+                  <div
+                    data-scoop-mobile-switcher="true"
+                    className="lg:hidden sticky top-[54px] z-20 grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/95 p-1.5 text-xs font-bold shadow-lg backdrop-blur"
+                  >
+                    <button
+                      type="button"
+                      data-scoop-mobile-pane="desk"
+                      onClick={() => setMobilePane("desk")}
+                      className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 transition ${
+                        mobilePane === "desk"
+                          ? "bg-amber-400 text-slate-950 shadow-sm"
+                          : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      }`}
                     >
-                      <button
-                        type="button"
-                        data-scoop-desk-tab="stories"
-                        onClick={() => setDeskTab("stories")}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
-                          deskTab === "stories"
-                            ? "bg-amber-400 text-slate-950 shadow-sm"
-                            : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
-                        }`}
+                      <FileText className="h-3.5 w-3.5" />
+                      <span>Editorial Desk ({activeIssue.stories.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-scoop-mobile-pane="proof"
+                      onClick={() => setMobilePane("proof")}
+                      className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 transition ${
+                        mobilePane === "proof"
+                          ? "bg-amber-400 text-slate-950 shadow-sm"
+                          : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      }`}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5" />
+                      <span>Live Page Proof &amp; Flatplan</span>
+                    </button>
+                  </div>
+                )}
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  {/* Left: Editorial Desk */}
+                  {!focusPreview && (
+                    <div className={`space-y-4 lg:col-span-5 ${mobilePane === "proof" ? "hidden lg:block" : ""}`}>
+                      {/* 3-Tab Editorial Desk Switcher */}
+                      <div
+                        data-scoop-desk-tabs="true"
+                        className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-800 bg-slate-900/90 p-1 text-[11px] font-bold"
                       >
-                        <FileText className="h-3.5 w-3.5" />
-                        <span>Stories ({activeIssue.stories.length})</span>
-                      </button>
-                      <button
-                        type="button"
-                        data-scoop-desk-tab="add"
-                        onClick={() => setDeskTab("add")}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
-                          deskTab === "add"
-                            ? "bg-emerald-400 text-slate-950 shadow-sm"
-                            : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
-                        }`}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        <span>Add Content</span>
-                      </button>
-                      <button
-                        type="button"
-                        data-scoop-desk-tab="masthead"
-                        onClick={() => setDeskTab("masthead")}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
-                          deskTab === "masthead"
-                            ? "bg-cyan-400 text-slate-950 shadow-sm"
-                            : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
-                        }`}
-                      >
-                        <Newspaper className="h-3.5 w-3.5" />
-                        <span>Masthead</span>
-                        {mastheadDirty && (
-                          <span className="h-2 w-2 rounded-full bg-amber-400" title="Auto-saving..." />
-                        )}
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          data-scoop-desk-tab="stories"
+                          onClick={() => setDeskTab("stories")}
+                          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                            deskTab === "stories"
+                              ? "bg-amber-400 text-slate-950 shadow-sm"
+                              : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                          }`}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          <span>Stories ({activeIssue.stories.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-scoop-desk-tab="add"
+                          onClick={() => setDeskTab("add")}
+                          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                            deskTab === "add"
+                              ? "bg-emerald-400 text-slate-950 shadow-sm"
+                              : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                          }`}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Add Content</span>
+                        </button>
+                        <button
+                          type="button"
+                          data-scoop-desk-tab="masthead"
+                          onClick={() => setDeskTab("masthead")}
+                          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                            deskTab === "masthead"
+                              ? "bg-cyan-400 text-slate-950 shadow-sm"
+                              : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                          }`}
+                        >
+                          <Newspaper className="h-3.5 w-3.5" />
+                          <span>Masthead</span>
+                          {mastheadDirty && (
+                            <span className="h-2 w-2 rounded-full bg-amber-400" title="Auto-saving..." />
+                          )}
+                        </button>
+                      </div>
 
                     {deskTab === "masthead" && (
                       <ScoopMastheadTab
@@ -1879,7 +1914,7 @@ export function ScoopFactoryApp({
                 )}
 
                 {/* Right: Live Publication Canvas / Flatplan Ladder */}
-                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : "lg:col-span-7"}`}>
+                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : `lg:col-span-7 ${mobilePane === "desk" ? "hidden lg:block" : ""}`}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <div
@@ -2099,6 +2134,7 @@ export function ScoopFactoryApp({
                   )}
                 </div>
               </div>
+              </>
             ) : null}
           </>
         )}

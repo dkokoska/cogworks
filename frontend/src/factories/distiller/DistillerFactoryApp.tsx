@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowRight,
   BookMarked,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   FileSearch,
   FlaskConical,
   Layers,
   Loader2,
   MessageSquare,
+  Plus,
   Scale,
   Send,
   Sparkles,
@@ -72,6 +76,27 @@ export function DistillerFactoryApp({
   const [selectedCards, setSelectedCards] = useState<Record<number, boolean>>({});
   const [actionBusy, setActionBusy] = useState("");
   const [auditedCaseSlugByBrief, setAuditedCaseSlugByBrief] = useState<Record<number, string>>({});
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [sendMenuOpen, setSendMenuOpen] = useState(false);
+  const sendMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!sendMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (sendMenuRef.current && !sendMenuRef.current.contains(e.target as Node)) {
+        setSendMenuOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSendMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [sendMenuOpen]);
 
   const loadBriefs = useCallback(async () => {
     const list = await cogworksApi.listDistillerBriefs();
@@ -104,6 +129,7 @@ export function DistillerFactoryApp({
       setSourceText((prev) => (prev ? `${prev}\n\n${res.text}` : res.text));
       if (!sourceLabel) setSourceLabel(res.filename);
       if (!title && res.detected_title) setTitle(res.detected_title);
+      setComposerOpen(true);
       setStatusMsg(`Extracted ${res.word_count} words from ${res.filename}. Click Distill Source when ready.`);
     } catch (err) {
       setStatusMsg((err as Error).message || "Extraction failed.");
@@ -128,6 +154,10 @@ export function DistillerFactoryApp({
       });
       setBriefs((prev) => [created, ...prev]);
       selectBrief(created);
+      setTitle("");
+      setSourceLabel("");
+      setSourceText("");
+      setComposerOpen(false);
       setStatusMsg(`Distilled "${created.title}" cleanly (${created.flashcards.length} draft flashcards ready).`);
     } catch (err) {
       setStatusMsg((err as Error).message || "Distillation error.");
@@ -233,7 +263,7 @@ export function DistillerFactoryApp({
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                 activeTab === t.id
                   ? "border-teal-500/50 bg-teal-500/15 text-teal-200"
                   : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
@@ -252,25 +282,72 @@ export function DistillerFactoryApp({
 
         {activeTab === "workbench" && (
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            {/* Tablet/Mobile Collapsed Ingestion Pill when an active brief is displayed */}
+            {activeBrief && !composerOpen && !sourceText.trim() && (
+              <div className="xl:hidden flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5">
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white">Distill New Source</div>
+                  <div className="text-[11px] text-slate-400">Paste notes, upload PDF/DOCX/photo, or extract claims</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-distiller-upload-shortcut="true"
+                    onClick={() => fileRef.current?.click()}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:border-teal-500/50"
+                  >
+                    {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                    <span>Upload</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-distiller-expand-composer="true"
+                    onClick={() => setComposerOpen(true)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-teal-400"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Distill New Source</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Left Ingestion Column */}
-            <form onSubmit={handleDistill} className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3 xl:col-span-5 h-fit">
+            <form
+              onSubmit={handleDistill}
+              className={`rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3 xl:col-span-5 h-fit ${
+                activeBrief && !composerOpen && !sourceText.trim() ? "hidden xl:block" : ""
+              }`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-bold text-white">Drop Article, Paper, PDF or Photo</h2>
                   <p className="text-[11px] text-slate-400">Extract claims, formulas &amp; SM-2 flashcards</p>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:border-teal-500/50">
-                  {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
-                  <span>Upload Files</span>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    multiple
-                    accept=".txt,.md,.docx,.pdf,image/*"
-                    onChange={handleFileExtract}
-                    className="hidden"
-                  />
-                </label>
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:border-teal-500/50">
+                    {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                    <span>Upload Files</span>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      multiple
+                      accept=".txt,.md,.docx,.pdf,image/*"
+                      onChange={handleFileExtract}
+                      className="hidden"
+                    />
+                  </label>
+                  {activeBrief && (
+                    <button
+                      type="button"
+                      onClick={() => setComposerOpen(false)}
+                      className="xl:hidden inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-300"
+                    >
+                      <ChevronUp className="h-3.5 w-3.5" />
+                      <span>Hide</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               <input
@@ -279,14 +356,14 @@ export function DistillerFactoryApp({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Brief title (optional — auto-detected)"
                 data-distiller-title="true"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none"
+                className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none"
               />
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <select
                   value={targetFactoryId}
                   onChange={(e) => setTargetFactoryId(e.target.value)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-teal-400 focus:outline-none"
+                  className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-teal-400 focus:outline-none"
                 >
                   <option value="">Auto-detect Lore factory</option>
                   {loreFactories.map((f) => (
@@ -300,7 +377,7 @@ export function DistillerFactoryApp({
                   value={sourceLabel}
                   onChange={(e) => setSourceLabel(e.target.value)}
                   placeholder="Source label (e.g., Chapter 4 Notes)"
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none"
+                  className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none"
                 />
               </div>
 
@@ -323,7 +400,7 @@ export function DistillerFactoryApp({
                 type="submit"
                 disabled={distilling || !sourceText.trim()}
                 data-distiller-submit="true"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-teal-400 disabled:opacity-60"
+                className="min-h-[40px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-teal-400 disabled:opacity-60"
               >
                 {distilling ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 <span>Distill Source</span>
@@ -404,7 +481,7 @@ export function DistillerFactoryApp({
                         value={mintTargetFid}
                         onChange={(e) => setMintTargetFid(e.target.value)}
                         data-distiller-target-select="true"
-                        className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-200"
+                        className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-200"
                       >
                         {loreFactories.map((f) => (
                           <option key={f.id} value={f.id}>
@@ -414,70 +491,109 @@ export function DistillerFactoryApp({
                       </select>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         disabled={Boolean(actionBusy)}
                         onClick={handleMintSrs}
                         data-distiller-mint-btn="true"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-60"
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-60"
                       >
                         <Layers className="h-3.5 w-3.5" />
-                        Mint Selected to SM-2 Deck ({activeBrief.minted_count} minted)
+                        <span>Mint Selected to SM-2 ({activeBrief.minted_count} minted)</span>
                       </button>
 
-                      <button
-                        type="button"
-                        disabled={Boolean(actionBusy)}
-                        onClick={handleSendCodex}
-                        data-distiller-codex-btn="true"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/50 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-60"
-                      >
-                        <Send className="h-3.5 w-3.5" />
-                        {activeBrief.sent_to_codex ? "Saved to Codex Notes ✓" : "Send to Codex Notes"}
-                      </button>
+                      <div ref={sendMenuRef} className="relative">
+                        <button
+                          type="button"
+                          data-distiller-send-menu="true"
+                          disabled={Boolean(actionBusy)}
+                          onClick={() => setSendMenuOpen((v) => !v)}
+                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                            sendMenuOpen
+                              ? "border-cyan-400 bg-slate-800 text-white"
+                              : "border-cyan-500/45 bg-slate-950 text-cyan-200 hover:border-cyan-400/60"
+                          } disabled:opacity-60`}
+                        >
+                          <Send className="h-3.5 w-3.5 text-cyan-400" />
+                          <span>Send to</span>
+                          <ChevronDown className="h-3.5 w-3.5 opacity-80" />
+                        </button>
+
+                        {sendMenuOpen && (
+                          <div className="absolute left-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 text-xs shadow-2xl space-y-1">
+                            <button
+                              type="button"
+                              disabled={Boolean(actionBusy)}
+                              onClick={() => {
+                                setSendMenuOpen(false);
+                                void handleSendCodex();
+                              }}
+                              data-distiller-codex-btn="true"
+                              className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-semibold text-indigo-200 hover:bg-slate-800 disabled:opacity-60"
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <Send className="h-3.5 w-3.5 text-indigo-400" />
+                                <span>{activeBrief.sent_to_codex ? "Saved to Codex Notes ✓" : "Send to Codex Notes"}</span>
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={Boolean(actionBusy)}
+                              onClick={() => {
+                                setSendMenuOpen(false);
+                                void handleSendDeepDive();
+                              }}
+                              data-distiller-deepdive-btn="true"
+                              className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-semibold text-cyan-200 hover:bg-slate-800 disabled:opacity-60"
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <Target className="h-3.5 w-3.5 text-cyan-400" />
+                                <span>{activeBrief.sent_to_deepdive_slug ? `Sent to ${activeBrief.sent_to_deepdive_slug} ✓` : "Send to Target Deep Dive"}</span>
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={Boolean(actionBusy)}
+                              onClick={() => {
+                                setSendMenuOpen(false);
+                                void handleSendDecision();
+                              }}
+                              data-distiller-decision-btn="true"
+                              className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-semibold text-rose-200 hover:bg-slate-800 disabled:opacity-60"
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <Scale className="h-3.5 w-3.5 text-rose-400" />
+                                <span>{auditedCaseSlugByBrief[activeBrief.id] ? "Audited in Decision Forge ✓" : "Audit in Decision Forge"}</span>
+                              </span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
 
                       {activeBrief.sent_to_codex && (
                         <button
                           type="button"
                           onClick={() => launchFactory(mintTargetFid || activeBrief.target_factory_id, false, "codex")}
-                          className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/35 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-300 hover:text-white"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-indigo-500/35 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-indigo-300 hover:text-white"
                         >
-                          Open Codex →
+                          <span>Open Codex</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       )}
-
-                      <button
-                        type="button"
-                        disabled={Boolean(actionBusy)}
-                        onClick={handleSendDeepDive}
-                        data-distiller-deepdive-btn="true"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-60"
-                      >
-                        <Target className="h-3.5 w-3.5" />
-                        {activeBrief.sent_to_deepdive_slug ? `Sent to ${activeBrief.sent_to_deepdive_slug} ✓` : "Send to Target Deep Dive"}
-                      </button>
 
                       {activeBrief.sent_to_deepdive_slug && (
                         <button
                           type="button"
                           onClick={() => launchFactory("deepdive", false, "brief")}
-                          className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/35 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-300 hover:text-white"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-cyan-500/35 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:text-white"
                         >
-                          Open Deep Dive →
+                          <span>Open Deep Dive</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       )}
-
-                      <button
-                        type="button"
-                        disabled={Boolean(actionBusy)}
-                        onClick={handleSendDecision}
-                        data-distiller-decision-btn="true"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/50 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 disabled:opacity-60"
-                      >
-                        <Scale className="h-3.5 w-3.5" />
-                        {auditedCaseSlugByBrief[activeBrief.id] ? "Audited in Decision Forge ✓" : "Audit in Decision Forge"}
-                      </button>
 
                       {auditedCaseSlugByBrief[activeBrief.id] && (
                         <button
@@ -494,9 +610,10 @@ export function DistillerFactoryApp({
                             }
                             launchFactory("decision", false, "forge");
                           }}
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/35 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 hover:text-white"
+                          className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-rose-500/35 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:text-white"
                         >
-                          Open Decision Forge →
+                          <span>Open Decision Forge</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       )}
                     </div>
@@ -511,7 +628,7 @@ export function DistillerFactoryApp({
                       {activeBrief.flashcards.map((fc, idx) => (
                         <label
                           key={idx}
-                          className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs cursor-pointer ${
+                          className={`flex min-h-[44px] items-start gap-3 rounded-xl border p-3.5 text-xs cursor-pointer ${
                             fc.minted
                               ? "border-emerald-500/30 bg-emerald-950/15"
                               : "border-slate-800 bg-slate-950/70 hover:border-slate-700"
@@ -522,7 +639,7 @@ export function DistillerFactoryApp({
                             disabled={Boolean(fc.minted)}
                             checked={Boolean(selectedCards[idx] && !fc.minted)}
                             onChange={(e) => setSelectedCards((prev) => ({ ...prev, [idx]: e.target.checked }))}
-                            className="mt-1 accent-teal-400"
+                            className="mt-0.5 h-4 w-4 shrink-0 accent-teal-400"
                           />
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center justify-between gap-2">
@@ -558,7 +675,7 @@ export function DistillerFactoryApp({
                     <button
                       type="button"
                       onClick={() => handleDeleteBrief(b.id)}
-                      className="rounded p-1 text-slate-500 hover:text-rose-300"
+                      className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-slate-500 hover:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -574,9 +691,10 @@ export function DistillerFactoryApp({
                       selectBrief(b);
                       setActiveTab("workbench");
                     }}
-                    className="font-semibold text-teal-300 hover:text-teal-200"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-teal-500/35 bg-teal-500/10 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:bg-teal-500/20"
                   >
-                    Open Brief →
+                    <span>Open Brief</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -590,7 +708,7 @@ export function DistillerFactoryApp({
         )}
 
         {activeTab === "coach" && (
-          <div className="max-w-4xl">
+          <div className="max-w-5xl">
             <SocraticTutorPanel
               factoryId="distiller"
               contextKey="distiller-general"

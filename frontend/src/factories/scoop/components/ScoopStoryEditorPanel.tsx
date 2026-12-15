@@ -162,9 +162,9 @@ export function ScoopStoryEditorPanel({
             <button
               type="button"
               onClick={onQuickAddStory}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold normal-case text-emerald-200 hover:bg-emerald-500/25"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold normal-case text-emerald-200 hover:bg-emerald-500/25"
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" />
               Add
             </button>
           </div>
@@ -263,12 +263,12 @@ export function ScoopStoryEditorPanel({
                   )}
                 </div>
               </button>
-              <div className="flex shrink-0 items-center gap-0.5">
+              <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   disabled={idx === 0}
                   onClick={() => onMoveStory(st.id, -1)}
-                  className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -276,14 +276,14 @@ export function ScoopStoryEditorPanel({
                   type="button"
                   disabled={idx === activeIssue.stories.length - 1}
                   onClick={() => onMoveStory(st.id, 1)}
-                  className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onDeleteStory(st.id)}
-                  className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-400"
+                  className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-800 hover:text-rose-400"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -325,7 +325,7 @@ export function ScoopStoryEditorPanel({
               type="button"
               disabled={savingStory || !storyDirty}
               onClick={() => onSaveStory(false)}
-              className="rounded-xl bg-amber-400 px-3 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
+              className="min-h-[36px] rounded-xl bg-amber-400 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
             >
               {savingStory ? "Saving..." : storyDirty ? "Save Now" : "Saved"}
             </button>
@@ -337,12 +337,12 @@ export function ScoopStoryEditorPanel({
               value={storyDraft.kicker}
               onChange={(e) => setStoryDraft({ ...storyDraft, kicker: e.target.value })}
               placeholder="Kicker"
-              className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-white"
             />
             <select
               value={storyDraft.slot}
               onChange={(e) => setStoryDraft({ ...storyDraft, slot: e.target.value as any })}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
             >
               <option value="lead">Lead</option>
               <option value="feature">Feature</option>
@@ -356,7 +356,7 @@ export function ScoopStoryEditorPanel({
               value={storyDraft.dateline}
               onChange={(e) => setStoryDraft({ ...storyDraft, dateline: e.target.value })}
               placeholder="Dateline"
-              className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-white"
             />
           </div>
 
@@ -370,7 +370,7 @@ export function ScoopStoryEditorPanel({
                   section_id: e.target.value ? Number(e.target.value) : null,
                 })
               }
-              className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
             >
               <option value="">Front Matter</option>
               {sectionsOrdered.map((sec) => (
@@ -388,13 +388,13 @@ export function ScoopStoryEditorPanel({
                   editorial_status: e.target.value as ScoopEditorialStatus,
                 })
               }
-              className="rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-white"
+              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
             >
               <option value="draft">Status: Draft</option>
               <option value="review">Status: Review</option>
               <option value="ready">Status: Ready</option>
             </select>
-            <label className="flex items-center justify-between gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-300">
+            <label className="flex min-h-[38px] items-center justify-between gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[11px] text-slate-300">
               <span>Target pp</span>
               <input
                 type="number"
@@ -434,7 +434,7 @@ export function ScoopStoryEditorPanel({
                 ? "Optional photo title"
                 : "Headline"
             }
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-semibold text-white"
+            className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-semibold text-white"
           />
           {storyDraft.slot === "section" && (
             <input
@@ -442,7 +442,7 @@ export function ScoopStoryEditorPanel({
               value={storyDraft.subhead}
               onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
               placeholder="Optional section subtitle..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+              className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
             />
           )}
           {storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
@@ -452,22 +452,22 @@ export function ScoopStoryEditorPanel({
                 value={storyDraft.subhead}
                 onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
                 placeholder="Subhead / Dek"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
               />
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
                 <input
                   type="text"
                   value={storyDraft.byline}
                   onChange={(e) => setStoryDraft({ ...storyDraft, byline: e.target.value })}
                   placeholder="Author Byline"
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                  className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
                 />
                 <input
                   type="text"
                   value={storyDraft.pull_quote}
                   onChange={(e) => setStoryDraft({ ...storyDraft, pull_quote: e.target.value })}
                   placeholder="Pull quote"
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+                  className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
                 />
               </div>
               {/* Mini Rich Formatting Toolbar */}
@@ -491,7 +491,7 @@ export function ScoopStoryEditorPanel({
                     data-scoop-format-btn={fmtId}
                     onClick={() => onFormatBody(fmtId)}
                     title={`Insert ${label}`}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
                   >
                     <Icon className="h-3 w-3 text-amber-300" />
                     <span>{label}</span>
