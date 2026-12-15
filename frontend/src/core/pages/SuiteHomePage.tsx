@@ -212,6 +212,7 @@ export function SuiteHomePage({
   const [loreDomain, setLoreDomain] = useState<LoreDomainFilter>(() => readHubFilter().domain);
   const [forgeCategory, setForgeCategory] = useState<ForgeCategoryFilter>("all");
   const [missionCategory, setMissionCategory] = useState<MissionCategoryFilter>("all");
+  const [dossierScope, setDossierScope] = useState<"all" | "flagship" | "custom">("all");
   const [pinnedForgeIds, setPinnedForgeIds] = useState<string[]>(loadPinnedForgeIds);
   const [dossiers, setDossiers] = useState<DeepDiveDossier[]>([]);
   const [activeTrackId, setActiveTrackIdState] = useState<string | null>(() => getActiveTrackId());
@@ -368,16 +369,43 @@ export function SuiteHomePage({
     });
   }, [filteredFactories]);
 
+  const examMissionStudios = useMemo(
+    () => missionStudios.filter((f) => f.id !== "deepdive"),
+    [missionStudios]
+  );
+
+  const deepDiveFactory = useMemo(
+    () => factories.find((f) => f.id === "deepdive") || null,
+    [factories]
+  );
+
   const filteredDossiers = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return dossiers;
-    return dossiers.filter(
+    const matched = dossiers.filter(
       (d) =>
         d.title.toLowerCase().includes(q) ||
         (d.subtitle || "").toLowerCase().includes(q) ||
         (d.tagline || "").toLowerCase().includes(q)
     );
-  }, [dossiers, query]);
+    if (matched.length > 0) return matched;
+    const deepDiveMatchesQuery = deepDiveFactory
+      ? deepDiveFactory.name.toLowerCase().includes(q) ||
+        deepDiveFactory.domain.toLowerCase().includes(q) ||
+        deepDiveFactory.description.toLowerCase().includes(q) ||
+        deepDiveFactory.tags.some((t) => t.toLowerCase().includes(q))
+      : false;
+    return deepDiveMatchesQuery ? dossiers : [];
+  }, [dossiers, query, deepDiveFactory]);
+
+  const flagshipDossierCount = useMemo(() => dossiers.filter((d) => d.is_builtin).length, [dossiers]);
+  const customDossierCount = useMemo(() => dossiers.filter((d) => !d.is_builtin).length, [dossiers]);
+
+  const visibleDossiers = useMemo(() => {
+    if (dossierScope === "flagship") return filteredDossiers.filter((d) => d.is_builtin);
+    if (dossierScope === "custom") return filteredDossiers.filter((d) => !d.is_builtin);
+    return filteredDossiers;
+  }, [filteredDossiers, dossierScope]);
 
   const allLore = factories.filter((f) => getWing(f) === "lore");
   const allForge = factories.filter((f) => getWing(f) === "forge");
@@ -522,7 +550,7 @@ export function SuiteHomePage({
                 {!active
                   ? "Roadmap"
                   : isMission
-                  ? factory.id === "mcat"
+                  ? factory.id === "mcat" || factory.id === "lsat"
                     ? "Mission · Exam"
                     : factory.id === "cissp"
                     ? "Mission · Cert"
@@ -597,6 +625,25 @@ export function SuiteHomePage({
                 <div>
                   <div className="text-[10px] uppercase text-slate-500">Answered</div>
                   <div className="text-sm font-bold text-purple-300">{factory.metrics.questions_answered ?? 0}</div>
+                </div>
+              </div>
+            ) : isMission && factory.id === "lsat" && factory.metrics ? (
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-2.5 text-center">
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Scaled</div>
+                  <div className="text-sm font-bold text-indigo-300">
+                    {Number(factory.metrics.scaled_score ?? 0) > 0
+                      ? `${factory.metrics.scaled_score}/180`
+                      : "120–180"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Sessions</div>
+                  <div className="text-sm font-bold text-cyan-300">{factory.metrics.attempts ?? 0}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Questions</div>
+                  <div className="text-sm font-bold text-amber-300">{factory.metrics.questions ?? 18}</div>
                 </div>
               </div>
             ) : (isPress || isForge) && factory.id === "inkwell" && factory.metrics ? (
@@ -1249,7 +1296,10 @@ export function SuiteHomePage({
                     { id: "all" as MissionCategoryFilter, label: `All Missions (${allMissions.length})` },
                     ...MISSION_CATEGORY_GROUPS.map((g) => ({
                       id: g.id as MissionCategoryFilter,
-                      label: `${g.label} (${allMissions.filter((f) => getMissionCategory(f.id) === g.id).length})`,
+                      label:
+                        g.id === "deep-dives"
+                          ? `${g.label} (${dossiers.length || 1})`
+                          : `${g.label} (${allMissions.filter((f) => getMissionCategory(f.id) === g.id).length})`,
                     })),
                   ].map((item) => (
                     <button
@@ -1268,83 +1318,142 @@ export function SuiteHomePage({
                 </div>
               </div>
 
-              {missionStudios.length > 0 && (
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                  {missionStudios.map(renderCard)}
-                </div>
-              )}
-
-              {(missionCategory === "all" || missionCategory === "deep-dives") && filteredDossiers.length > 0 && (
-                <div className="rounded-2xl border border-cyan-500/25 bg-slate-900/60 p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Target className="h-4 w-4 text-cyan-400" />
-                      <h3 className="text-sm font-bold text-white">
-                        Frontier Deep Dive Dossiers ({filteredDossiers.length})
-                      </h3>
-                      <span className="hidden sm:inline text-xs text-slate-400">
-                        · Jump straight into any flagship or distilled dossier
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => onLaunchFactory("deepdive", false, "brief")}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Launch Custom Deep Dive
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-                    {filteredDossiers.map((d) => (
-                      <div
-                        key={d.id}
-                        data-dossier-card={d.slug}
-                        className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 transition hover:border-cyan-500/45"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                                d.is_builtin
-                                  ? "border border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
-                                  : "border border-purple-500/40 bg-purple-500/15 text-purple-300"
-                              }`}
-                            >
-                              {d.is_builtin ? "Flagship" : "Distilled Brief"}
-                            </span>
-                            {d.visualizer_kind && (
-                              <span className="text-[10px] font-medium text-amber-300">
-                                {VISUALIZER_TAG_LABELS[d.visualizer_kind] || "Live Lab"}
-                              </span>
-                            )}
+              {/* Band 1 (Top): Frontier Deep Dives */}
+              {(missionCategory === "all" || missionCategory === "deep-dives") &&
+                (visibleDossiers.length > 0 || (dossiers.length > 0 && !query.trim())) && (
+                  <div className="rounded-2xl border border-cyan-500/25 bg-slate-900/60 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Target className="h-4 w-4 text-cyan-400" />
+                        <h3 className="text-sm font-bold text-white">
+                          Frontier Deep Dives ({visibleDossiers.length})
+                        </h3>
+                        <span className="hidden sm:inline text-xs text-slate-400">
+                          · Living research dossiers with interactive visualizers &amp; 3-tier depth ladders
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {customDossierCount > 0 && (
+                          <div className="inline-flex items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-950 p-1 text-[11px]">
+                            {(
+                              [
+                                ["all", `All (${filteredDossiers.length})`],
+                                ["flagship", `Flagships (${flagshipDossierCount})`],
+                                ["custom", `Custom (${customDossierCount})`],
+                              ] as const
+                            ).map(([scopeId, lbl]) => (
+                              <button
+                                key={scopeId}
+                                type="button"
+                                onClick={() => setDossierScope(scopeId)}
+                                className={`rounded-lg px-2 py-1 font-semibold transition ${
+                                  dossierScope === scopeId
+                                    ? "bg-cyan-500/25 text-cyan-200"
+                                    : "text-slate-400 hover:text-white"
+                                }`}
+                              >
+                                {lbl}
+                              </button>
+                            ))}
                           </div>
-                          <h4 className="mt-2 text-sm font-bold text-white">{d.title}</h4>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-400 line-clamp-2">
-                            {d.tagline || d.subtitle}
-                          </p>
-                        </div>
-                        <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-800/80">
-                          <button
-                            type="button"
-                            onClick={() => onLaunchFactory("deepdive", false, "brief", d.slug)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/30"
-                          >
-                            Open Dossier
-                            <ArrowRight className="h-3 w-3" />
-                          </button>
-                          {d.visualizer_kind && (
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onLaunchFactory("deepdive", false, "brief")}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/45 hover:text-white"
+                        >
+                          <span>Open Studio</span>
+                          <ArrowRight className="h-3.5 w-3.5 text-cyan-400" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onLaunchFactory("deepdive", false, "brief")}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>+ Custom Deep Dive</span>
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {visibleDossiers.map((d) => (
+                        <div
+                          key={d.id}
+                          data-dossier-card={d.slug}
+                          className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 transition hover:border-cyan-500/45"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                  d.is_builtin
+                                    ? "border border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
+                                    : "border border-purple-500/40 bg-purple-500/15 text-purple-300"
+                                }`}
+                              >
+                                {d.is_builtin ? "Flagship" : "Custom Brief"}
+                              </span>
+                              {d.visualizer_kind && (
+                                <span className="text-[10px] font-medium text-amber-300">
+                                  {VISUALIZER_TAG_LABELS[d.visualizer_kind] || "Live Lab"}
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="mt-2 text-sm font-bold text-white">{d.title}</h4>
+                            <p className="mt-1 text-xs leading-relaxed text-slate-400 line-clamp-2">
+                              {d.tagline || d.subtitle}
+                            </p>
+                          </div>
+                          <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-800/80">
                             <button
                               type="button"
-                              onClick={() => onLaunchFactory("deepdive", false, "lab", d.slug)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:border-cyan-500/45 hover:text-white"
+                              onClick={() => onLaunchFactory("deepdive", false, "brief", d.slug)}
+                              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30"
                             >
-                              Visualizer
+                              <span>Open Dossier</span>
+                              <ArrowRight className="h-3.5 w-3.5" />
                             </button>
-                          )}
+                            {d.visualizer_kind && (
+                              <button
+                                type="button"
+                                onClick={() => onLaunchFactory("deepdive", false, "lab", d.slug)}
+                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-cyan-500/45 hover:text-white"
+                              >
+                                Visualizer
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              {/* Offline/Standalone Fallback if dossier list wasn't fetched */}
+              {(missionCategory === "all" || missionCategory === "deep-dives") &&
+                dossiers.length === 0 &&
+                deepDiveFactory &&
+                missionStudios.some((f) => f.id === "deepdive") && (
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    {renderCard(deepDiveFactory)}
+                  </div>
+                )}
+
+              {/* Band 2: Exams & Certs (MCAT, CISSP, LSAT) */}
+              {(missionCategory === "all" || missionCategory === "exams") && examMissionStudios.length > 0 && (
+                <div className="space-y-3">
+                  {missionCategory === "all" && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                        Exams &amp; Certs ({examMissionStudios.length})
+                      </span>
+                      <span className="text-xs text-slate-400">
+                        Scored simulators with trap diagnostics, readiness radars &amp; Lore bridges
+                      </span>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    {examMissionStudios.map(renderCard)}
                   </div>
                 </div>
               )}
