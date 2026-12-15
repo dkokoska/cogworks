@@ -172,7 +172,7 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
 type WingFilter = HubWingFilter;
 type LoreDomainFilter = HubDomainFilter;
 type ForgeCategoryFilter = "all" | "tools" | "craft";
-type MissionCategoryFilter = "all" | "deep-dives" | "exams";
+type MissionCategoryFilter = "deep-dives" | "exams";
 
 const PINNED_FORGE_KEY = "cogworks_pinned_forge_v1";
 const LEGACY_PINNED_WIELD_KEY = "cogworks_pinned_wield_v1";
@@ -211,7 +211,7 @@ export function SuiteHomePage({
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
   const [loreDomain, setLoreDomain] = useState<LoreDomainFilter>(() => readHubFilter().domain);
   const [forgeCategory, setForgeCategory] = useState<ForgeCategoryFilter>("all");
-  const [missionCategory, setMissionCategory] = useState<MissionCategoryFilter>("all");
+  const [missionCategory, setMissionCategory] = useState<MissionCategoryFilter>("deep-dives");
   const [dossierScope, setDossierScope] = useState<"all" | "flagship" | "custom">("all");
   const [pinnedForgeIds, setPinnedForgeIds] = useState<string[]>(loadPinnedForgeIds);
   const [dossiers, setDossiers] = useState<DeepDiveDossier[]>([]);
@@ -325,7 +325,7 @@ export function SuiteHomePage({
       const wing = getWing(f);
       if (wingFilter !== "all" && wing !== wingFilter) return false;
       if (wing === "forge" && forgeCategory !== "all" && getForgeCategory(f.id) !== forgeCategory) return false;
-      if (wing === "missions" && missionCategory !== "all" && getMissionCategory(f.id) !== missionCategory) return false;
+      if (wing === "missions" && wingFilter === "missions" && !q && getMissionCategory(f.id) !== missionCategory) return false;
       if (wing === "lore" && loreDomain !== "all" && getLoreDomain(f.id) !== loreDomain) return false;
       if (!q) return true;
       return (
@@ -1292,16 +1292,13 @@ export function SuiteHomePage({
                 </div>
 
                 <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
-                  {[
-                    { id: "all" as MissionCategoryFilter, label: `All Missions (${allMissions.length})` },
-                    ...MISSION_CATEGORY_GROUPS.map((g) => ({
-                      id: g.id as MissionCategoryFilter,
-                      label:
-                        g.id === "deep-dives"
-                          ? `${g.label} (${dossiers.length || 1})`
-                          : `${g.label} (${allMissions.filter((f) => getMissionCategory(f.id) === g.id).length})`,
-                    })),
-                  ].map((item) => (
+                  {MISSION_CATEGORY_GROUPS.map((g) => ({
+                    id: g.id as MissionCategoryFilter,
+                    label:
+                      g.id === "deep-dives"
+                        ? `${g.label} (${dossiers.length || 1})`
+                        : `${g.label} (${allMissions.filter((f) => getMissionCategory(f.id) === g.id).length})`,
+                  })).map((item) => (
                     <button
                       key={item.id}
                       onClick={() => setMissionCategory(item.id)}
@@ -1319,7 +1316,7 @@ export function SuiteHomePage({
               </div>
 
               {/* Band 1 (Top): Frontier Deep Dives */}
-              {(missionCategory === "all" || missionCategory === "deep-dives") &&
+              {(wingFilter === "all" || Boolean(query.trim()) || missionCategory === "deep-dives") &&
                 (visibleDossiers.length > 0 || (dossiers.length > 0 && !query.trim())) && (
                   <div className="rounded-2xl border border-cyan-500/25 bg-slate-900/60 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1430,7 +1427,7 @@ export function SuiteHomePage({
                 )}
 
               {/* Offline/Standalone Fallback if dossier list wasn't fetched */}
-              {(missionCategory === "all" || missionCategory === "deep-dives") &&
+              {(wingFilter === "all" || Boolean(query.trim()) || missionCategory === "deep-dives") &&
                 dossiers.length === 0 &&
                 deepDiveFactory &&
                 missionStudios.some((f) => f.id === "deepdive") && (
@@ -1440,9 +1437,9 @@ export function SuiteHomePage({
                 )}
 
               {/* Band 2: Exams & Certs (MCAT, CISSP, LSAT) */}
-              {(missionCategory === "all" || missionCategory === "exams") && examMissionStudios.length > 0 && (
+              {(wingFilter === "all" || Boolean(query.trim()) || missionCategory === "exams") && examMissionStudios.length > 0 && (
                 <div className="space-y-3">
-                  {missionCategory === "all" && (
+                  {(wingFilter === "all" || Boolean(query.trim())) && (
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
                         Exams &amp; Certs ({examMissionStudios.length})
