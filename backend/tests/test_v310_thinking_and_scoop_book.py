@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_thinking_pipeline_lifecycle_and_publish():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.1.1"
+        assert suite["suite"]["version"] == "3.1.2"
 
         listed = client.get("/api/factories/decision/pipelines")
         assert listed.status_code == 200
