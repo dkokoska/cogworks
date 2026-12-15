@@ -9,6 +9,71 @@ export interface CuratedConceptSeed {
 }
 
 export const CURATED_DEEP_CONCEPTS: CuratedConceptSeed[] = [
+  // ── Analytical Chemistry & Structure Elucidation (analyt) ──
+  {
+    term: "Van Deemter Equation",
+    category: "Chromatography",
+    explanation: "Relates column plate height H(u) = A + B/u + C*u across eddy diffusion A, longitudinal axial diffusion B/u, and stationary/mobile mass-transfer resistance C*u (~ dp^2).",
+    factoryId: "analyt",
+    tab: "chrom-lab",
+    aliases: ["van deemter", "plate height hetp"],
+  },
+  {
+    term: "Cyclic Voltammetry",
+    category: "Electroanalytical",
+    explanation: "Triangular potential sweep plotting redox duck waves: reversible diffusing species satisfy Delta E_p = 59.2/n mV at 298 K with |i_pc/i_pa| = 1.",
+    factoryId: "analyt",
+    tab: "cv-lab",
+    aliases: ["duck curve", "nicholson psi"],
+  },
+  {
+    term: "Randles-Sevcik Equation",
+    category: "Electroanalytical",
+    explanation: "Governs diffusing CV peak current i_p proportional to n^(3/2) * A * D^(1/2) * C * sqrt(scan rate nu)—distinguishing bulk diffusion (nu^0.5) from surface-adsorbed redox (nu^1).",
+    factoryId: "analyt",
+    tab: "cv-lab",
+    aliases: ["randles-sevcik"],
+  },
+  {
+    term: "HSQC Spectroscopy",
+    category: "2D FT-NMR",
+    explanation: "Heteronuclear Single-Quantum Coherence maps 1-bond 1J_CH couplings between directly bonded protons and 13C nuclei, leaving quaternary carbons silent.",
+    factoryId: "analyt",
+    tab: "spec-lab",
+    aliases: ["hsqc"],
+  },
+  {
+    term: "HMBC Spectroscopy",
+    category: "2D FT-NMR",
+    explanation: "Heteronuclear Multiple-Bond Correlation probes 2–3 bond 2-3J_CH couplings across quaternary carbonyls and O/N heteroatoms where proton COSY cannot reach.",
+    factoryId: "analyt",
+    tab: "spec-lab",
+    aliases: ["hmbc"],
+  },
+  {
+    term: "Nitrogen Rule",
+    category: "Mass Spectrometry",
+    explanation: "Neutral covalent molecules with even numbers of nitrogens have even nominal EI molecular mass M+, whereas odd nitrogen counts yield odd nominal M+ (note ESI [M+H]+ shifts parity by +1).",
+    factoryId: "analyt",
+    tab: "spec-lab",
+    aliases: ["nitrogen rule parity"],
+  },
+  {
+    term: "Grubbs Outlier Test",
+    category: "Analytical Stats",
+    explanation: "Objective single-outlier test G_calc = |x_suspect - mean(x)| / s computed WITH the suspect point included; rejects if G_calc exceeds two-tailed critical G_crit.",
+    factoryId: "analyt",
+    tab: "cv-lab",
+    aliases: ["grubbs test"],
+  },
+  {
+    term: "Limit of Detection",
+    category: "Calibration",
+    explanation: "Smallest analyte concentration distinguishable from blank noise: regression LOD = 3.3 * s_y/x / m, while quantitative reporting requires LOQ = 10 * s_y/x / m.",
+    factoryId: "analyt",
+    tab: "cv-lab",
+    aliases: ["lod vs loq", "limit of quantification"],
+  },
   // ── Inorganic, Symmetry & Organometallics (inorg) ──
   {
     term: "Point Group",

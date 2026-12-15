@@ -5992,6 +5992,175 @@ export interface ScoopAiStoryDraftResponse {
   model_used: string;
 }
 
+// ── Analytical Chemistry & Structure Elucidation Studio Types ──
+
+export interface AnalytLabAction {
+  tab: "overview" | "codex" | "labs" | "spec-lab" | "chrom-lab" | "cv-lab" | "drills" | "atlas";
+  specMode?: "unknown" | "hrms";
+  specUnknownId?: string;
+  specC?: number;
+  specH?: number;
+  specN?: number;
+  specO?: number;
+  specCl?: number;
+  specBr?: number;
+  chromColumn?: string;
+  chromFlow?: number;
+  chromAlpha?: number;
+  chromK2?: number;
+  cvMode?: "cv" | "calib";
+  cvN?: number;
+  cvScanRate?: number;
+  cvK0?: number;
+  cvInjectOutlier?: boolean;
+  codexUnitId?: string;
+  tutorPrompt?: string;
+}
+
+export interface AnalytCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: AnalytLabAction;
+    }[];
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    difficulty: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; explanation: string }[];
+  equations: { name: string; formula: string; trap: string }[];
+  thinkers: { name: string; era: string; contribution: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface AnalytSpecResult {
+  mode: "unknown" | "hrms";
+  unknowns: { id: string; code: string; formula: string }[];
+  unknown: {
+    id: string;
+    code: string;
+    formula: string;
+    exact_mass: number;
+    nominal_m: number;
+    ihd: number;
+    nitrogen_rule: string;
+    isotope_bars: { mz: number; label: string; intensity: number }[];
+    ir_bands: string[];
+    h1_nmr: string[];
+    c13_nmr: string[];
+    twod_clues: string[];
+    candidates: { id: string; label: string }[];
+  };
+  verdict: "unsolved" | "correct" | "incorrect";
+  feedback: string;
+  revealed_name: string | null;
+  revealed_smiles: string | null;
+  structure_svg: string | null;
+  hrms_calc: {
+    formula: string;
+    monoisotopic_mass: number;
+    esi_mh_plus: number;
+    nominal_mass: number;
+    ihd: number;
+    nitrogen_rule: string;
+    isotope_summary: string;
+    isotope_bars: { mz: number; label: string; intensity: number }[];
+  };
+}
+
+export interface AnalytChromResult {
+  columns: { id: string; label: string }[];
+  column_id: string;
+  column_label: string;
+  column_note: string;
+  flow_unit: string;
+  flow_min: number;
+  flow_max: number;
+  flow_rate: number;
+  length_mm: number;
+  alpha: number;
+  k2: number;
+  k1: number;
+  u_opt: number;
+  h_min_um: number;
+  h_curr_um: number;
+  a_um: number;
+  b_term_um: number;
+  c_term_um: number;
+  plates_n: number;
+  plates_opt: number;
+  resolution_rs: number;
+  baseline_resolved: boolean;
+  status_label: string;
+  van_deemter_curve: { u: number; H: number; A: number; B_over_u: number; C_u: number }[];
+  chromatogram_profile: { t: number; p1: number; p2: number; total: number }[];
+}
+
+export interface AnalytElectroCalibResult {
+  mode: "cv" | "calib";
+  cv: {
+    n_electrons: number;
+    scan_rate_mv_s: number;
+    k0_cm_s: number;
+    conc_mm: number;
+    ip_ua: number;
+    ip_ratio: number;
+    delta_ep_nernst_mv: number;
+    delta_ep_mv: number;
+    e_pa_mv: number;
+    e_pc_mv: number;
+    psi: number;
+    regime: string;
+    cv_points: { e_mv: number; i_ua: number; branch: number }[];
+    randles_sevcik_series: { scan_rate: number; sqrt_nu: number; ip_ua: number }[];
+  };
+  calibration: {
+    points: { conc: number; signal: number; fitted: number }[];
+    slope: number;
+    intercept: number;
+    r_squared: number;
+    s_yx: number;
+    lod_mm: number;
+    loq_mm: number;
+    replicates: number[];
+    rep_mean: number;
+    rep_sd: number;
+    suspect_value: number;
+    grubbs_g_calc: number;
+    grubbs_g_crit: number;
+    outlier_rejected: boolean;
+    grubbs_verdict: string;
+  };
+}
+
 
 
 

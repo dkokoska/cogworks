@@ -2404,6 +2404,56 @@ export const cogworksApi = {
     return apiJson("/api/factories/inorg/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Analytical Chemistry & Structure Elucidation Studio ──
+  async getAnalytCurriculum(): Promise<import("./types").AnalytCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getAnalytCurriculum();
+    return apiJson("/api/factories/analyt/curriculum");
+  },
+  async analyzeAnalytSpec(payload: {
+    mode?: "unknown" | "hrms";
+    unknown_id?: string;
+    guess_id?: string;
+    reveal?: boolean;
+    c?: number;
+    h?: number;
+    n?: number;
+    o?: number;
+    cl?: number;
+    br?: number;
+  }): Promise<import("./types").AnalytSpecResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeAnalytSpecOffline(payload);
+    return apiJson("/api/factories/analyt/analyze/spec", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeAnalytChromatography(payload: {
+    column_id?: string;
+    flow_rate?: number;
+    length_mm?: number;
+    alpha?: number;
+    k2?: number;
+  }): Promise<import("./types").AnalytChromResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeAnalytChromatographyOffline(payload);
+    return apiJson("/api/factories/analyt/analyze/chromatography", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeAnalytElectrochem(payload: {
+    mode?: "cv" | "calib";
+    n_electrons?: number;
+    scan_rate_mv_s?: number;
+    k0_cm_s?: number;
+    conc_mm?: number;
+    noise_sd?: number;
+    inject_outlier?: boolean;
+  }): Promise<import("./types").AnalytElectroCalibResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeAnalytElectrochemOffline(payload);
+    return apiJson("/api/factories/analyt/analyze/electrochem", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkAnalytQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkSysthinkQuizOffline();
+    return apiJson("/api/factories/analyt/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Video Studio ──
   async listVideos(params?: {
     factory_id?: string;

@@ -1142,6 +1142,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "organomet-lab": { title: "18-Electron & Catalytic Cycles Lab", detail: "Counted metal valence electrons and stepped through catalytic intermediates" },
     },
   },
+  analyt: {
+    whyItMatters:
+      "Solve unknown structures rigorously with 2D NMR and HRMS halogen/nitrogen rules, push chromatographic separation speed via Van Deemter, and verify electrocatalytic & statistical data quality.",
+    powers: ["2D NMR & HRMS Detective", "Cl/Br Binomial Envelopes", "Van Deemter & UHPLC", "CV Duck Curve & Grubbs"],
+    featuredToy: { label: "Solve 2D NMR & HRMS Unknowns", tab: "spec-lab", demoId: "analyt-spec", teaser: "Spot 1:1 Br isotopes & HMBC bridges on 6 real organic unknowns." },
+    rabbitHoles: [
+      { title: "Flatten High-Flow HPLC Loss with 1.7 um UHPLC", why: "Shrinking packing dp 3x slashes C*u mass-transfer drag ~9x.", tab: "chrom-lab", demoId: "analyt-chrom" },
+      { title: "Stretch CV Duck Curve Peak Splitting", why: "Lower k0 vs high scan rate nu to leave the 59/n mV Nernstian regime.", tab: "cv-lab", demoId: "analyt-cv" },
+    ],
+    sandboxLabels: {
+      "spec-lab": { title: "2D NMR & HRMS Elucidation Lab", detail: "Solved unknowns via COSY/HSQC/HMBC and modeled exact Cl/Br isotope envelopes" },
+      "chrom-lab": { title: "Van Deemter & Purnell Chromatography", detail: "Swept mobile-phase flow and selectivity alpha across HPLC, UHPLC & WCOT GC" },
+      "cv-lab": { title: "Cyclic Voltammetry & Calibration Lab", detail: "Simulated 59/n mV CV duck waves, Randles-Sevcik scaling & Grubbs outlier tests" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

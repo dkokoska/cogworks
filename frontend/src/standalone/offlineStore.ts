@@ -3521,4 +3521,72 @@ export const offlineStore = {
     }
     return { mode: "count", preset_id: "wilkinson", complex_name: "Wilkinson's Catalyst: RhCl(PPh3)3", metal_group: 9, oxidation_state: 1, d_count: 8, l_ligands: 3, x_ligands: 1, cp_ligands: 0, total_ve: 16, stability_class: "16e- Square Planar Active Catalyst", co_ir_shift_note: "Run live backend for interactive electron counting.", intuition: "" };
   },
+  getAnalytCurriculum(): import("../core/types").AnalytCurriculum {
+    const emb = (embedded as Record<string, any>).analyt?.curriculum;
+    if (emb) return emb as import("../core/types").AnalytCurriculum;
+    return { factory_id: "analyt", title: "Analytical Chemistry & Structure Elucidation", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], equations: [], thinkers: [], library: [] };
+  },
+  analyzeAnalytSpecOffline(payload?: { mode?: "unknown" | "hrms" }): import("../core/types").AnalytSpecResult {
+    return {
+      mode: payload?.mode === "hrms" ? "hrms" : "unknown",
+      unknowns: [{ id: "4_bromoacetophenone", code: "Unknown #2", formula: "C8H7BrO" }],
+      unknown: {
+        id: "4_bromoacetophenone",
+        code: "Unknown #2",
+        formula: "C8H7BrO",
+        exact_mass: 197.968027,
+        nominal_m: 198,
+        ihd: 5,
+        nitrogen_rule: "Even nominal M+ (198) -> 0 Nitrogens",
+        isotope_bars: [{ mz: 197.97, label: "M+", intensity: 100 }, { mz: 199.97, label: "M+2 (81Br)", intensity: 97.9 }],
+        ir_bands: ["1685 cm^-1 (conjugated aryl ketone C=O)"],
+        h1_nmr: ["7.82 ppm (d, 2H)", "7.61 ppm (d, 2H)", "2.58 ppm (s, 3H)"],
+        c13_nmr: ["197.0 (C=O)", "26.6 (CH3)"],
+        twod_clues: ["1:1 M:M+2 proves 1 Br; para doublets + HMBC methyl->C=O"],
+        candidates: [{ id: "4_bromoacetophenone", label: "4-Bromoacetophenone" }],
+      },
+      verdict: "unsolved",
+      feedback: "Run live CogWorks backend for interactive 6-unknown detection, RDKit 2D structure reveal & binomial HRMS calculator.",
+      revealed_name: null,
+      revealed_smiles: null,
+      structure_svg: null,
+      hrms_calc: { formula: "C8H7BrO", monoisotopic_mass: 197.968027, esi_mh_plus: 198.975303, nominal_mass: 198, ihd: 5, nitrogen_rule: "Even nominal mass -> 0 N", isotope_summary: "M : M+2 = 100.0% : 97.9%", isotope_bars: [{ mz: 197.97, label: "M+", intensity: 100 }, { mz: 199.97, label: "M+2", intensity: 97.9 }] },
+    };
+  },
+  analyzeAnalytChromatographyOffline(payload?: { column_id?: string; flow_rate?: number }): import("../core/types").AnalytChromResult {
+    return {
+      columns: [{ id: "hplc_5um", label: "5.0 um C18 HPLC" }, { id: "uhplc_1_7um", label: "1.7 um BEH C18 UHPLC" }],
+      column_id: payload?.column_id || "hplc_5um",
+      column_label: "5.0 um C18 HPLC",
+      column_note: "Run live CogWorks backend for Van Deemter curve sweeps and Gaussian dual-peak traces.",
+      flow_unit: "mL/min",
+      flow_min: 0.2,
+      flow_max: 3.0,
+      flow_rate: payload?.flow_rate ?? 1.0,
+      length_mm: 150,
+      alpha: 1.2,
+      k2: 4.0,
+      k1: 3.33,
+      u_opt: 0.616,
+      h_min_um: 17.1,
+      h_curr_um: 18.0,
+      a_um: 10.0,
+      b_term_um: 2.2,
+      c_term_um: 5.8,
+      plates_n: 8333,
+      plates_opt: 8772,
+      resolution_rs: 3.04,
+      baseline_resolved: true,
+      status_label: "Baseline Separated (Rs = 3.04)",
+      van_deemter_curve: [],
+      chromatogram_profile: [],
+    };
+  },
+  analyzeAnalytElectrochemOffline(payload?: { mode?: "cv" | "calib" }): import("../core/types").AnalytElectroCalibResult {
+    return {
+      mode: payload?.mode === "calib" ? "calib" : "cv",
+      cv: { n_electrons: 1, scan_rate_mv_s: 100, k0_cm_s: 0.05, conc_mm: 2.0, ip_ua: 32.3, ip_ratio: 1.0, delta_ep_nernst_mv: 59.2, delta_ep_mv: 59.2, e_pa_mv: 279.6, e_pc_mv: 220.4, psi: 21.8, regime: "Nernstian Reversible", cv_points: [], randles_sevcik_series: [] },
+      calibration: { points: [], slope: 1.4, intercept: 0.08, r_squared: 0.999, s_yx: 0.09, lod_mm: 0.21, loq_mm: 0.64, replicates: [10.12, 10.18, 10.09, 10.15, 10.14], rep_mean: 10.136, rep_sd: 0.033, suspect_value: 10.09, grubbs_g_calc: 1.37, grubbs_g_crit: 1.715, outlier_rejected: false, grubbs_verdict: "Run live backend for interactive CV duck curve & Grubbs calculation." },
+    };
+  },
 };

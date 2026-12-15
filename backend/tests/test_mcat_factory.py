@@ -29,11 +29,11 @@ def test_suite_v290_three_wings_and_mcat_curriculum():
         for f in suite["factories"]:
             by_wing.setdefault(f["wing"], []).append(f["id"])
 
-        assert len(suite["factories"]) == 58
+        assert len(suite["factories"]) == 59
         assert len(by_wing["forge"]) == 11
         assert len(by_wing["press"]) == 2
         assert set(by_wing["press"]) == {"inkwell", "scoop"}
-        assert len(by_wing["lore"]) == 41
+        assert len(by_wing["lore"]) == 42
         assert len(by_wing["missions"]) == 4
         assert set(by_wing["missions"]) == {"deepdive", "cissp", "mcat", "lsat"}
         assert {"gamedesign", "gameeng", "culinary", "rhetoric"} <= set(by_wing["forge"])

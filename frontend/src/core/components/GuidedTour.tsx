@@ -804,6 +804,13 @@ export const INORG_TOUR_STEPS: TourStep<import("../types").InorgLabAction>[] = [
   { title: "4. Count 18e⁻ Complexes & Walk Catalytic Loops", body: "Contrast 18e⁻ Ferrocene against 16e⁻ Wilkinson's catalyst, then step through Oxidative Addition, Transmetallation & Reductive Elimination.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "organomet-lab", omMode: "cycle", cycleId: "suzuki" } },
 ];
 
+export const ANALYT_TOUR_STEPS: TourStep<import("../types").AnalytLabAction>[] = [
+  { title: "1. Analytical Chemistry & Structure Elucidation", body: "Unite 2D NMR, HRMS exact mass & binomial isotope patterns with Van Deemter separations, Cyclic Voltammetry & calibration statistics.", hint: "Start with 2D NMR & HRMS Unknown Detective.", action: { tab: "overview" } },
+  { title: "2. Crack Unknowns with Isotopes & HMBC", body: "Catch 1:1 Br vs 3:1 Cl M+2 signatures and Nitrogen Rule odd masses, then confirm connectivity via HMBC cross-peaks and 2D structure reveals.", hint: "Compare UHPLC vs HPLC next.", action: { tab: "spec-lab", specMode: "unknown", specUnknownId: "4_bromoacetophenone" } },
+  { title: "3. Flatten Van Deemter C-Term Loss in UHPLC", body: "Sweep mobile-phase velocity and selectivity alpha to observe sub-2 um C*u gains and Purnell baseline resolution.", hint: "Inspect CV duck curves & Grubbs outliers next.", action: { tab: "chrom-lab", chromColumn: "uhplc_1_7um", chromFlow: 0.7 } },
+  { title: "4. Diagnose CV Reversibility & Outlier Rejection", body: "Drive k0 down or scan rate nu up on the Cyclic Voltammetry duck curve, or inject an outlier into OLS calibration to verify Grubbs G.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "cv-lab", cvMode: "cv", cvScanRate: 250, cvK0: 0.002 } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

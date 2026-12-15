@@ -216,6 +216,15 @@ from app.factories.inorg.router import (
     router as inorg_router,
     seed_inorg_data,
 )
+from app.factories.analyt.playbook import render_analyt_playbook_html
+from app.factories.analyt.router import (
+    export_analyt_snapshot,
+    get_analyt_summary_metrics,
+    import_analyt_snapshot,
+    reset_analyt_progress,
+    router as analyt_router,
+    seed_analyt_data,
+)
 from app.factories.economics.playbook import render_economics_playbook_html
 from app.factories.economics.router import (
     export_economics_snapshot,
@@ -2253,6 +2262,37 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_inorg_playbook_html,
         router=inorg_router,
         seed_fn=seed_inorg_data,
+    ),
+    FactorySpec(
+        id="analyt",
+        name="Analytical Chemistry & Structure Elucidation",
+        subtitle="2D NMR (COSY/HSQC/HMBC), HRMS Isotopes, Van Deemter Chromatography & Cyclic Voltammetry",
+        domain="Chem & Bio · Analytical & Spec",
+        description=(
+            "Graduate & ACS instrumental analysis studio uniting 2D NMR & HRMS Unknown Structure Elucidation (Nitrogen Rule & Cl/Br envelopes), "
+            "Van Deemter plate height & Purnell chromatographic resolution across GC/HPLC/UHPLC, "
+            "and Cyclic Voltammetry duck curves (59/n mV, Randles-Sevcik) alongside OLS LOD/LOQ & Grubbs outlier tests."
+        ),
+        accent_color="#ec4899",
+        icon="beaker",
+        wing="lore",
+        status="active",
+        tags=["2D NMR & HRMS", "Cl/Br & N-Rule", "Van Deemter & UHPLC", "Cyclic Voltammetry", "LOD & Grubbs G"],
+        highlights=[
+            "2D NMR & HRMS Unknown Detective with 6 unknowns, guarded 2D RDKit SVG reveals & live Binomial Cl/Br Isotope Calculator",
+            "Chromatography & Van Deemter Lab comparing 5 um HPLC, 1.7 um UHPLC & capillary GC with Purnell Rs + dual-peak Gaussian trace",
+            "Cyclic Voltammetry Duck Curve (59/n mV, Nicholson psi, Randles-Sevcik) + OLS LOD/LOQ & Grubbs Outlier Lab",
+            "6 Codex chapters, 10 PhD-qual MCQs, 4 rubric challenges, 24 SM-2 cards & Chem PhD Track extension",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_analyt_summary_metrics,
+        export_snapshot_fn=export_analyt_snapshot,
+        import_snapshot_fn=import_analyt_snapshot,
+        reset_progress_fn=reset_analyt_progress,
+        render_playbook_fn=render_analyt_playbook_html,
+        router=analyt_router,
+        seed_fn=seed_analyt_data,
     ),
 ]
 

@@ -339,6 +339,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life"],
     summary: "Point groups & Character Tables, Crystal/Ligand Field spin/color, 18e- counting & Suzuki/Wilkinson catalysis.",
   },
+  {
+    id: "analyt",
+    title: "Analytical & Instrumentation",
+    shortTag: "Chem PhD · Spec & Sep",
+    col: 2,
+    row: 21,
+    accent: "#ec4899",
+    wing: "lore",
+    tracks: ["chem-life"],
+    summary: "2D NMR (COSY/HSQC/HMBC), HRMS Cl/Br isotopes, Van Deemter HPLC/UHPLC, CV duck curves & Grubbs outliers.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -674,4 +685,8 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "pchem", to: "inorg", why: "Group symmetry & quantum orbitals generalize directly to Character Tables & Ligand Field splitting" },
   { from: "inorg", to: "orgo", why: "14e-/16e- oxidative addition & transmetallation unlock Pd-catalyzed C–C organic synthesis" },
   { from: "inorg", to: "biochem", why: "Bioinorganic heme Fe(II) spin-crossover and metalloenzyme active sites bridge inorganic & life" },
+  { from: "orgo", to: "analyt", why: "Functional groups & proton shift windows power 2D NMR structure elucidation & IR/MS verification" },
+  { from: "inorg", to: "analyt", why: "Coordination redox, IR/Raman parity & XRD lattices require voltammetry and crystallographic probes" },
+  { from: "probstats", to: "analyt", why: "OLS regression residuals, propagation of error & Grubbs G-tests enforce analytical confidence bounds" },
+  { from: "analyt", to: "molbio", why: "HPLC/MS biomolecular separations, UV-Vis quantification & ICP-MS anchor quantitative bio-assays" },
 ];

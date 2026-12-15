@@ -1923,6 +1923,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#10b981",
     beats: [{ id: "in-d3", badge: "Step 1 · Pd(0) <-> Pd(II) Oxidative Addition", headline: "Contrast saturated 18e- Ferrocene with 16e- Wilkinson's catalyst, then step through Suzuki-Miyaura Oxidative Addition & Reductive Elimination!", bubble: "Active cross-coupling catalysts deliberately stay at 14e- or 16e- so they have an empty site for Oxidative Addition.", takeaway: "Oxidative Addition increases OS, CN & VE by +2; Transmetallation requires base.", durationMs: 3600, action: { tab: "organomet-lab", omMode: "cycle", cycleId: "suzuki" } }],
   },
+  "analyt-spec": {
+    id: "analyt-spec",
+    factoryId: "analyt",
+    tab: "spec-lab",
+    title: "Crack 2D NMR & HRMS Unknowns",
+    accent: "#ec4899",
+    beats: [{ id: "an-d1", badge: "Step 1 · Cl/Br Isotopes & HMBC Bridges", headline: "Inspect the symmetrical 1:1 M / M+2 Bromine envelope and 1H para doublets on 4-Bromoacetophenone, or calculate C6H4ClBr 3:4:1 ratios!", bubble: "79Br/81Br (1:1) vs 35Cl/37Cl (3:1) plus Nitrogen Rule parity pinpoint atoms before reading NMR shifts.", takeaway: "HMBC bridges quaternary carbonyls and heteroatoms where COSY stops.", durationMs: 3600, action: { tab: "spec-lab", specMode: "unknown", specUnknownId: "4_bromoacetophenone" } }],
+  },
+  "analyt-chrom": {
+    id: "analyt-chrom",
+    factoryId: "analyt",
+    tab: "chrom-lab",
+    title: "Optimize Van Deemter Plate Height",
+    accent: "#06b6d4",
+    beats: [{ id: "an-d2", badge: "Step 1 · Sub-2 um C-Term Advantage", headline: "Switch from 5.0 um HPLC to 1.7 um UHPLC at fast flow and watch the C*u mass-transfer slope flatten for higher plates N!", bubble: "Because C scales as particle diameter squared (dp^2), shrinking dp 3x reduces fast-flow band broadening nearly 9x!", takeaway: "Selectivity alpha moves Purnell Rs linearly—far faster than lengthening columns.", durationMs: 3600, action: { tab: "chrom-lab", chromColumn: "uhplc_1_7um", chromFlow: 0.7 } }],
+  },
+  "analyt-cv": {
+    id: "analyt-cv",
+    factoryId: "analyt",
+    tab: "cv-lab",
+    title: "Stretch CV Waves & Test Outliers",
+    accent: "#10b981",
+    beats: [{ id: "an-d3", badge: "Step 1 · Quasi-Reversible CV & Grubbs G", headline: "Sweep scan rate nu faster than heterogeneous k0 to watch Delta E_p pull past 59/n mV, then inject a suspect outlier into OLS calibration!", bubble: "Diffusing couples keep i_p proportional to sqrt(nu) while quasi-reversible kinetics pull oxidation/reduction peaks apart.", takeaway: "Always include the suspect replicate in mean and SD when running Grubbs test.", durationMs: 3600, action: { tab: "cv-lab", cvMode: "cv", cvScanRate: 250, cvK0: 0.002 } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

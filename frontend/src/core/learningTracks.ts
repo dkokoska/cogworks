@@ -681,9 +681,9 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
   {
     id: "chem-phd-path",
     title: "Chemistry PhD & Research Spine",
-    subtitle: "ACS-to-Qualifying-Exam spine spanning Multivariable Math, Quantum Mechanics, Gen/Organic Synthesis, Physical Chemistry, Inorganic & Organometallics, Biochem & Oral Defense.",
+    subtitle: "ACS-to-Qualifying-Exam spine spanning Multivariable Math, Quantum Mechanics, Gen/Organic Synthesis, Physical Chemistry, Inorganic & Organometallics, Analytical 2D NMR/HRMS/CV, Biochem & Oral Defense.",
     accent: "#f97316",
-    estimatedLabel: "12 stops · Chem PhD Track",
+    estimatedLabel: "14 stops · Chem PhD Track",
     stops: [
       {
         factoryId: "calculus",
@@ -744,6 +744,18 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         tab: "organomet-lab",
         label: "Inorganic II: 18-Electron Rule & Catalytic Cycles",
         why: "Count valence electrons & step through Suzuki, Wilkinson & Grubbs catalytic loops.",
+      },
+      {
+        factoryId: "analyt",
+        tab: "spec-lab",
+        label: "Analytical I: 2D NMR & HRMS Elucidation",
+        why: "Solve unknown structures with HSQC/HMBC cross-peaks, Nitrogen Rule parity & Cl/Br envelopes.",
+      },
+      {
+        factoryId: "analyt",
+        tab: "cv-lab",
+        label: "Analytical II: Voltammetry, Van Deemter & Grubbs",
+        why: "Interpret CV 59/n mV duck curves, Randles-Sevcik scaling & statistical calibration LOD/outliers.",
       },
       {
         factoryId: "biochem",

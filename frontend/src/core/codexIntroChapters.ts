@@ -2062,4 +2062,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  analyt: {
+    id: "analyt-ch-0",
+    unitId: "u0-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: Cracking Unknown Molecules, Columns & Redox Waves",
+    subtitle: "2D NMR (COSY/HSQC/HMBC), HRMS Isotope Envelopes, Van Deemter & Cyclic Voltammetry",
+    accent: "#ec4899",
+    readMinutes: 4,
+    hook: "How do chemists prove an exact covalent connectivity from trace milligrams without ever seeing a bond directly—and separate isomers cleanly when mixtures differ only slightly in polarity?",
+    keyTakeaway:
+      "Modern instrumental analysis pairs **HRMS mass defect + Nitrogen Rule + halogen M+2 signatures** with **orthogonal 2D NMR correlations (HSQC/HMBC/NOESY)**, **Van Deemter / Purnell separations**, and **Nernstian CV diagnostics**.",
+    featuredDemoId: "analyt-spec",
+    featuredDemoLabel: "Crack 2D NMR & HRMS Unknowns",
+    labId: "spec-lab",
+    labTitle: "Lab 1: 2D NMR & HRMS Detective",
+    prerequisites: [
+      { title: "Organic Chemistry", role: "helpful", factoryId: "orgo", why: "Functional groups, IR frequencies & proton chemical shift windows anchor structure elucidation." },
+      { title: "Probability & Statistics", role: "helpful", factoryId: "probstats", why: "OLS residual standard error, confidence bounds & outlier tests underlie analytical validation." },
+      { title: "Inorganic & Catalysis", role: "helpful", factoryId: "inorg", why: "Cyclic voltammetry, ligand redox & XRD/XPS characterization pair directly with organometallic catalysis." },
+    ],
+    sections: [
+      {
+        id: "analyt-0-roadmap",
+        heading: "1. Three Graduate Analytical Instrumentation Labs",
+        body: "- **2D NMR & HRMS:** Solve 6 real unknown structures with guarded 2D RDKit reveals and simulate exact monoisotopic masses + binomial Cl/Br envelopes.\n- **Chromatography:** Compare 5 um HPLC, 1.7 um UHPLC & open-tubular WCOT GC along Van Deemter plate height H(u) and Purnell resolution R_s.\n- **CV & Calibration:** Sweep CV scan rate & Nicholson k0 on duck voltammograms and trigger Grubbs outlier tests alongside OLS LOD/LOQ.",
+        links: [{ label: "Open 2D NMR & HRMS Lab", description: "Investigate 4-Bromoacetophenone 1:1 M+2 isotopes & HMBC clues", kind: "sandbox", action: { tab: "spec-lab" } }],
+      },
+    ],
+  },
 };

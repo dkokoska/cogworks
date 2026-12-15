@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt",
 }
 
 
@@ -201,6 +201,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "finlit", "tab": "screener-lab", "title": "Financial Literacy & Equity", "reason": "Screen ROIC quality compounders, Form 4 & sizing"},
             {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Ground incentives, equilibria & real compounding"},
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify base rates, variance & fat-tail outcomes"},
+        ]
+    if any(w in low for w in ("nmr", "cosy", "hsqc", "hmbc", "mass spec", "hrms", "isotope", "chromatography", "hplc", "uhplc", "van deemter", "cyclic voltammetry", "randles", "lod", "grubbs")):
+        return [
+            {"factory_id": "analyt", "tab": "spec-lab", "title": "2D NMR & HRMS Structure Elucidation", "reason": "Solve unknowns via COSY/HSQC/HMBC, Nitrogen Rule & exact monoisotopic Cl/Br isotope envelopes"},
+            {"factory_id": "analyt", "tab": "chrom-lab", "title": "Van Deemter & Purnell Chromatography", "reason": "Compare 5 um HPLC, 1.7 um UHPLC & capillary GC plate height H(u) and peak resolution Rs"},
+            {"factory_id": "analyt", "tab": "cv-lab", "title": "Cyclic Voltammetry & Calibration Stats", "reason": "Inspect CV duck curves, 59/n mV reversibility, Randles-Sevcik scaling & Grubbs outlier tests"},
+            {"factory_id": "orgo", "tab": "codex", "title": "Organic Chemistry", "reason": "Connect structural stereochemistry & functional-group spectroscopy directly to mechanistic synthesis"},
         ]
     if any(w in low for w in ("point group", "character table", "crystal field", "ligand field", "jahn-teller", "18-electron", "organometallic", "suzuki", "wilkinson", "metathesis", "coordination", "backbonding")):
         return [

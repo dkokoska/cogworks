@@ -1,0 +1,456 @@
+"""Curriculum units, PhD-qual MCQs, committee rubrics, equations & 24 SM-2 cards for Analytical Chemistry (analyt)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+ANALYT_UNITS: list[dict[str, Any]] = [
+    {
+        "id": "u1-error-calib",
+        "code": "Unit 1",
+        "title": "Measurements, Error Propagation, LOD/LOQ & Grubbs Outliers",
+        "subtitle": "Confidence Intervals, External Calibration, Standard Addition, LOD/LOQ & Outlier Tests",
+        "duration_min": 20,
+        "accent": "#ec4899",
+        "description": "Separate random precision from systematic bias, propagate uncertainty cleanly across multi-step dilutions, compute regression-based LOD/LOQ, defeat matrix effects with standard addition, and apply Grubbs G-test rigorously.",
+        "key_concepts": ["Limit of Detection", "Grubbs Outlier Test", "Standard Addition", "OLS Calibration"],
+    },
+    {
+        "id": "u2-2d-nmr",
+        "code": "Unit 2",
+        "title": "FT-NMR & 2D Structure Elucidation (COSY, HSQC, HMBC, NOESY)",
+        "subtitle": "Karplus Dihedral Couplings, Direct vs Long-Range Correlations & DEPT-135",
+        "duration_min": 28,
+        "accent": "#a855f7",
+        "description": "Assemble unknown carbon skeletons unambiguously by pairing 13C/DEPT multiplicity with 1J CH (HSQC), 2-3J HH (COSY), 2-3J CH across quaternary/heteroatom junctions (HMBC), and through-space stereochemical NOESY contacts.",
+        "key_concepts": ["HSQC Spectroscopy", "HMBC Spectroscopy", "Karplus Relation", "NOESY"],
+    },
+    {
+        "id": "u3-mass-spec",
+        "code": "Unit 3",
+        "title": "High-Resolution MS, Exact Mass, Nitrogen Rule & Isotope Envelopes",
+        "subtitle": "Sub-5 ppm Formula Assignment, IHD, Binomial Cl/Br Envelopes & ESI vs EI",
+        "duration_min": 24,
+        "accent": "#f43f5e",
+        "description": "Convert high-resolution monoisotopic m/z into unique elemental formulas via mass defect, Index of Hydrogen Deficiency (IHD), Nitrogen Rule parity, and Pascal/binomial M+2/M+4 halogen signatures.",
+        "key_concepts": ["Nitrogen Rule", "Isotope Envelope", "Mass Defect", "EI vs ESI"],
+    },
+    {
+        "id": "u4-chromatography",
+        "code": "Unit 4",
+        "title": "Chromatographic Theory, Van Deemter Plate Height & Purnell Resolution",
+        "subtitle": "A/B/C Flow Terms, GC vs HPLC vs UHPLC Sub-2 um Columns & Selectivity Tuning",
+        "duration_min": 24,
+        "accent": "#06b6d4",
+        "description": "Minimize HETP via Van Deemter eddy diffusion (A), longitudinal diffusion (B/u), and C-term mass-transfer resistance; recognize why selectivity alpha outperforms plate count N in Purnell resolution.",
+        "key_concepts": ["Van Deemter Equation", "Purnell Resolution", "Plate Height HETP", "UHPLC Sub-2 um"],
+    },
+    {
+        "id": "u5-electrochem",
+        "code": "Unit 5",
+        "title": "Voltammetry, Cyclic Voltammetry & Potentiometric Sensors",
+        "subtitle": "CV Duck Curves, 59/n mV Reversibility, Randles-Sevcik & Nicholson k0",
+        "duration_min": 24,
+        "accent": "#10b981",
+        "description": "Diagnose reversible vs quasi-reversible vs chemically coupled (EC) redox mechanisms from Delta E_p peak separation, i_pc/i_pa ratios, and Randles-Sevcik sqrt(scan rate) scaling.",
+        "key_concepts": ["Cyclic Voltammetry", "Randles-Sevcik Equation", "Quasi-Reversible CV", "Ion-Selective Electrode"],
+    },
+    {
+        "id": "u6-xray-optical",
+        "code": "Unit 6",
+        "title": "Optical Atomic Spec, FT-IR Interferometry & X-Ray Methods",
+        "subtitle": "ICP-MS vs ICP-OES, FT Fellgett Advantage, XPS Binding Energy & Single-Crystal XRD",
+        "duration_min": 22,
+        "accent": "#f59e0b",
+        "description": "Choose between ICP-MS/OES for trace metals, grasp why Fourier interferometers beat dispersive slits via Fellgett & Jacquinot throughput, and interpret XPS core-level oxidation shifts alongside Bragg diffraction.",
+        "key_concepts": ["ICP-MS Collision Cell", "FT-IR Fellgett Advantage", "XPS Oxidation Shift", "Bragg Law"],
+    },
+]
+
+ANALYT_LABS: list[dict[str, Any]] = [
+    {
+        "id": "spec-lab",
+        "unit_id": "u2-2d-nmr",
+        "title": "Lab 1: 2D NMR & HRMS Unknown Structure Detective",
+        "goal": "Combine HRMS exact mass, IHD, Nitrogen Rule, M+2 halogen isotopes, IR stretches, and HSQC/HMBC/COSY cross-peaks to solve unknown organic structures.",
+        "steps": [
+            {
+                "id": "an-spec-1",
+                "title": "Spot the 1:1 Br M+2 & Ester-like Carbonyl on Unknown #2",
+                "instruction": "Load 4-Bromoacetophenone in Unknown Detective, read its 1:1 M/M+2 HRMS bars + 1685 cm^-1 ketone band, then submit the structure candidate to unlock its 2D SVG.",
+                "intuition": "79Br (50.69%) and 81Br (49.31%) create two nearly equal peaks separated by 2.00 Da—never mistake Br for Cl (3:1).",
+                "takeaway": "Always check the M+2 peak ratio before counting carbons on aromatic unknowns.",
+                "action": {"tab": "spec-lab", "specMode": "unknown", "specUnknownId": "4_bromoacetophenone"},
+            },
+            {
+                "id": "an-spec-2",
+                "title": "Catch the Odd-Mass Nitrogen Rule on Unknown #3",
+                "instruction": "Inspect Unknown #3 (4-Chloroaniline): odd nominal M+ (127 Da) + 3:1 M+2 chlorine pattern + two N-H bands at 3470/3380 cm^-1.",
+                "intuition": "One nitrogen flips nominal molecular ion parity to ODD, while 35Cl/37Cl paints a crisp 3:1 M+2 doublet.",
+                "action": {"tab": "spec-lab", "specMode": "unknown", "specUnknownId": "4_chloroaniline"},
+            },
+            {
+                "id": "an-spec-3",
+                "title": "Compute C6H4ClBr Exact Mass & M+2/M+4 Envelope",
+                "instruction": "Switch to HRMS Formula & Isotope Calculator and dial C=6, H=4, Cl=1, Br=1 to inspect the mixed 3:4:1 M : M+2 : M+4 signature.",
+                "intuition": "Convolving Cl (3:1) and Br (1:1) yields M : M+2 : M+4 = 3 : 4 : 1—a classic qualifying-exam identification fingerprint.",
+                "action": {"tab": "spec-lab", "specMode": "hrms", "specC": 6, "specH": 4, "specCl": 1, "specBr": 1, "specN": 0, "specO": 0},
+            },
+        ],
+    },
+    {
+        "id": "chrom-lab",
+        "unit_id": "u4-chromatography",
+        "title": "Lab 2: Van Deemter Plate Height & Purnell Resolution",
+        "goal": "Compare 5 um HPLC, 1.7 um UHPLC, and capillary GC columns across mobile-phase velocity u, selectivity alpha, and retention factor k'.",
+        "steps": [
+            {
+                "id": "an-chr-1",
+                "title": "Compare 5 um HPLC vs 1.7 um UHPLC at High Flow",
+                "instruction": "Switch between 5 um HPLC and 1.7 um UHPLC while watching the C*u mass-transfer slope flatten above optimal velocity.",
+                "intuition": "Because C is proportional to dp^2, shrinking particle size 3x cuts high-velocity C-term plate loss roughly 9x!",
+                "takeaway": "Sub-2 um UHPLC lets you run fast without sacrificing theoretical plates N.",
+                "action": {"tab": "chrom-lab", "chromColumn": "uhplc_1_7um", "chromFlow": 0.65, "chromAlpha": 1.15, "chromK2": 3.5},
+            },
+            {
+                "id": "an-chr-2",
+                "title": "Rescue Co-Eluting Peaks with Selectivity alpha vs Length",
+                "instruction": "Notice that nudging alpha from 1.05 -> 1.25 jumps Rs cleanly past baseline 1.50 without quadrupling column length.",
+                "intuition": "Rs scales as sqrt(N) but linearly with (alpha - 1)/alpha: doubling alpha-1 beats quadrupling column time!",
+                "action": {"tab": "chrom-lab", "chromColumn": "hplc_5um", "chromFlow": 1.0, "chromAlpha": 1.25, "chromK2": 4.0},
+            },
+        ],
+    },
+    {
+        "id": "cv-lab",
+        "unit_id": "u5-electrochem",
+        "title": "Lab 3: Cyclic Voltammetry Duck Curve & Calibration / Grubbs Lab",
+        "goal": "Diagnose electrochemical reversibility (Delta Ep vs 59/n mV), Randles-Sevcik scan-rate scaling, OLS LOD/LOQ, and Grubbs outlier rejection.",
+        "steps": [
+            {
+                "id": "an-cv-1",
+                "title": "Watch Fast Scan Rates Stretch Quasi-Reversible Delta E_p",
+                "instruction": "Lower heterogeneous rate constant k0 to 0.002 cm/s and sweep scan rate from 50 to 400 mV/s on the CV duck curve.",
+                "intuition": "When scan rate nu outruns electron-transfer rate k0, peaks pull apart beyond 59/n mV even though current still grows with sqrt(nu).",
+                "action": {"tab": "cv-lab", "cvMode": "cv", "cvScanRate": 250, "cvK0": 0.002, "cvN": 1},
+            },
+            {
+                "id": "an-cv-2",
+                "title": "Trigger & Catch a Statistical Outlier with Grubbs Test",
+                "instruction": "Toggle Calibration & Grubbs mode and enable Inject Suspect Outlier to compare G_calc against G_crit (95%).",
+                "intuition": "Never drop an inconvenient replicate on gut feel—Grubbs G = |x_suspect - mean| / s gives an objective p < 0.05 verdict.",
+                "action": {"tab": "cv-lab", "cvMode": "calib", "cvInjectOutlier": True},
+            },
+        ],
+    },
+]
+
+ANALYT_EQUATIONS: list[dict[str, str]] = [
+    {
+        "name": "Index of Hydrogen Deficiency (IHD / DBE)",
+        "formula": "IHD = C + 1 - (H + X - N) / 2   (O, S ignored)",
+        "trap": "Nitrogen ADDS +1/2 IHD while halogens (F, Cl, Br, I) count just like Hydrogens (-1/2 each). Aromatics carry >= 4 IHD!",
+    },
+    {
+        "name": "Nitrogen Rule (Nominal Mass Parity)",
+        "formula": "Even nominal M+ <=> 0, 2, 4... N  |  Odd nominal M+ <=> 1, 3, 5... N",
+        "trap": "Applies strictly to NEUTRAL nominal molecular ions [M]+•! ESI [M+H]+ protonation flips even neutral mass to odd m/z.",
+    },
+    {
+        "name": "Binomial Halogen Isotope Ratios (M : M+2 : M+4)",
+        "formula": "1 Cl = 3:1  |  2 Cl = 9:6:1  |  1 Br = 1:1  |  2 Br = 1:2:1  |  1 Cl + 1 Br = 3:4:1",
+        "trap": "Always inspect M+2 and M+4 before guessing IHD—79Br/81Br (1:1) is nearly symmetrical while 35Cl/37Cl is 3:1.",
+    },
+    {
+        "name": "Van Deemter Plate Height & Optimal Velocity",
+        "formula": "H(u) = A + B/u + C*u   |   u_opt = sqrt(B / C)   |   H_min = A + 2*sqrt(B*C)",
+        "trap": "B dominates slow flow (band diffusion); C ~ dp^2 dominates high flow. Open-tubular GC eliminates A entirely (A = 0)!",
+    },
+    {
+        "name": "Purnell Chromatographic Resolution Equation",
+        "formula": "R_s = (sqrt(N)/4) * ((alpha - 1)/alpha) * (k_2 / (1 + k_2))",
+        "trap": "R_s >= 1.50 gives baseline separation (<0.3% overlap). Changing stationary/mobile phase alpha beats doubling column length L!",
+    },
+    {
+        "name": "Randles-Sevcik & Nernstian CV Reversibility (25 C)",
+        "formula": "Delta E_p = 59.2 / n (mV)   |   i_p = 2.69e5 * n^(3/2) * A * D^(1/2) * C * nu^(1/2)",
+        "trap": "A reversible 2e- wave has ~29.6 mV peak splitting, NOT 59 mV; i_p scales with n^(3/2) and sqrt(scan rate nu) for diffusing species!",
+    },
+    {
+        "name": "Calibration LOD / LOQ & Propagation of Error",
+        "formula": "LOD = 3.3 * s_y/x / m   |   LOQ = 10 * s_y/x / m   |   (s_z/z)^2 = sum (s_i/x_i)^2",
+        "trap": "NEVER report a trace analyte below LOQ as quantitative, and remember relative errors add in quadrature for multiplication/division.",
+    },
+    {
+        "name": "Grubbs G-Test for a Single Outlier",
+        "formula": "G_calc = |x_suspect - mean(x)| / s   (reject x_suspect if G_calc > G_crit)",
+        "trap": "Include the suspect point when computing mean(x) and s! Excluding it before calculating G invalidates the Grubbs table.",
+    },
+]
+
+ANALYT_GLOSSARY: list[dict[str, str]] = [
+    {"term": "HSQC (1J CH)", "category": "2D NMR", "explanation": "Correlates each 13C atom directly to its attached 1H proton(s)—immediately separating CH3/CH vs CH2 (multiplicity-edited) and leaving quaternary carbons blank."},
+    {"term": "HMBC (2-3J CH)", "category": "2D NMR", "explanation": "Links protons to carbons 2–3 bonds away, bridging straight across quaternary carbonyls, aromatic ipso carbons, and O/N heteroatoms where COSY goes dark."},
+    {"term": "NOESY / ROESY", "category": "2D NMR", "explanation": "Cross-relaxation dipolar experiment revealing spatial proximity (< ~5 A) rather than through-bond J coupling—decisive for E/Z alkenes and axial/equatorial stereochemistry."},
+    {"term": "Mass Defect", "category": "HRMS", "explanation": "Difference between exact monoisotopic mass and nominal integer mass (12C = 0 exactly, 1H = +0.007825, 16O = -0.005085, 35Cl = -0.031147), resolving isobaric formulas cleanly at <5 ppm."},
+    {"term": "Van Deemter C-Term", "category": "Separations", "explanation": "Resistance to mass transfer in stationary and mobile phases proportional to dp^2/Dm; causes resolution loss at high flow unless sub-2 um particles or core-shell packing are used."},
+    {"term": "Standard Addition", "category": "Calibration", "explanation": "Spiking known analyte aliquots directly into sample matrix solutions to cancel proportional matrix suppression/enhancement without needing matrix-matched blanks."},
+    {"term": "Randles-Sevcik Plot", "category": "Electrochem", "explanation": "Plotting CV peak current i_p against sqrt(scan rate nu): linearity proves diffusion-controlled solution transport rather than surface-adsorbed redox (which scales linearly with nu)."},
+    {"term": "Nicholson Psi Parameter", "category": "Electrochem", "explanation": "Dimensionless ratio linking heterogeneous electron-transfer rate k0 to scan rate nu; when k0 lags fast scans, Delta Ep expands smoothly past 59/n mV."},
+    {"term": "Fellgett & Jacquinot Advantages", "category": "Optical", "explanation": "FT-IR Michelson interferometers collect all wavelengths simultaneously (multiplexing SNR ~ sqrt(N)) without narrow slit energy loss (high optical throughput)."},
+    {"term": "Bragg's Law", "category": "X-Ray", "explanation": "n*lambda = 2*d*sin(theta) links X-ray wavelength and crystal lattice plane spacing d to constructive diffraction angles—cornerstone of powder & single-crystal XRD."},
+]
+
+ANALYT_QUIZ_QUESTIONS: list[dict[str, Any]] = [
+    {
+        "id": "aq-01",
+        "unit_id": "u3-mass-spec",
+        "topic": "Nitrogen Rule & Halogen Envelopes",
+        "difficulty": "core",
+        "question": "An EI-MS spectrum exhibits a nominal molecular ion cluster with M+ = 171 Da (relative intensity 100%) and M+2 = 173 Da (relative intensity 98%). Which statement MUST be true?",
+        "options": [
+            "The molecule contains an odd number of nitrogens and one Br atom",
+            "The molecule contains an even number of nitrogens and two Cl atoms",
+            "The molecule contains zero nitrogens and one Br atom",
+            "The spectrum was recorded in positive-mode ESI as [M+H]+",
+        ],
+        "correct_index": 0,
+        "explanation": "Nominal M+ = 171 is ODD (by EI Nitrogen Rule -> odd number of N atoms: 1, 3, ...), and M : M+2 = 100 : 98 (~1:1) is the unmistakable signature of a single Bromine (79Br/81Br).",
+    },
+    {
+        "id": "aq-02",
+        "unit_id": "u3-mass-spec",
+        "topic": "IHD Calculation",
+        "difficulty": "core",
+        "question": "Calculate the Index of Hydrogen Deficiency (IHD / degrees of unsaturation) for C8H8BrNO2.",
+        "options": ["4", "5", "6", "7"],
+        "correct_index": 1,
+        "explanation": "IHD = C + 1 - (H + X - N)/2 = 8 + 1 - (8 + 1 - 1)/2 = 9 - 4 = 5 (consistent with e.g. a benzene ring = 4 plus one carbonyl/double bond = 1).",
+    },
+    {
+        "id": "aq-03",
+        "unit_id": "u2-2d-nmr",
+        "topic": "HMBC vs COSY Connectivity",
+        "difficulty": "core",
+        "question": "To distinguish methyl 4-methoxybenzoate (CH3O-Ar-COOCH3) from its isomer ethyl 4-hydroxybenzoate, which 2D NMR experiment provides direct proof of WHICH oxygen bears the methyl group?",
+        "options": [
+            "1H-1H COSY between the two singlets",
+            "1H-13C HMBC cross-peak from OCH3 (3.88 ppm) to C=O (167 ppm) vs aryl ipso-C (163 ppm)",
+            "1H-13C HSQC multiplicity editing alone",
+            "13C broadband decoupled spectrum alone",
+        ],
+        "correct_index": 1,
+        "explanation": "Methyl singlets show zero COSY cross-peaks to quaternary carbons; 3J HMBC cleanly bridges across the ester or ether oxygen to correlate the OCH3 protons with C=O (~167 ppm) vs C-ipso (~163 ppm).",
+    },
+    {
+        "id": "aq-04",
+        "unit_id": "u2-2d-nmr",
+        "topic": "Karplus Relation",
+        "difficulty": "advanced",
+        "question": "In a rigid cyclohexane chair, why is the axial-axial vicinal coupling 3J(Ha-Ha) typically 9–12 Hz whereas equatorial-equatorial 3J(He-He) is only 2–4 Hz?",
+        "options": [
+            "Equatorial protons exchange rapidly with residual D2O",
+            "By the Karplus equation, dihedral angle phi ~ 180 deg maximizes C-H sigma-bond orbital overlap relative to phi ~ 60 deg",
+            "Axial protons feel stronger chemical-shift anisotropy from the ring",
+            "Only axial protons satisfy Fermi contact relaxation",
+        ],
+        "correct_index": 1,
+        "explanation": "Karplus curve predicts maxima at phi = 0 deg and 180 deg (~10-14 Hz) and a trough near 90 deg (~0-2 Hz); diaxial phi = 180 deg >> gauche 60 deg.",
+    },
+    {
+        "id": "aq-05",
+        "unit_id": "u4-chromatography",
+        "topic": "Van Deemter Sub-2 um Scaling",
+        "difficulty": "core",
+        "question": "Why does switching from a 5.0 um HPLC packing to a 1.7 um UHPLC packing maintain tiny plate height H even at 3x higher linear flow velocity?",
+        "options": [
+            "Longitudinal diffusion coefficient Dm doubles inside smaller particles",
+            "The mass-transfer C-term scales with dp^2 (~9x smaller), flattening the high-velocity slope",
+            "Mobile phase viscosity vanishes at UHPLC backpressures",
+            "Selectivity alpha automatically increases with pressure",
+        ],
+        "correct_index": 1,
+        "explanation": "Because C ~ dp^2 / Dm, shrinking dp from 5.0 to 1.7 um cuts the mass-transfer term nearly 9-fold and lowers eddy term A ~ dp proportionally.",
+    },
+    {
+        "id": "aq-06",
+        "unit_id": "u4-chromatography",
+        "topic": "Purnell Resolution Leverage",
+        "difficulty": "core",
+        "question": "Two peaks co-elute with R_s = 0.75 on a 150 mm column. Which change gives the LARGEST resolution boost per unit time?",
+        "options": [
+            "Double column length to 300 mm (with same packing and alpha)",
+            "Optimize stationary/mobile-phase chemistry so selectivity alpha grows from 1.06 -> 1.15",
+            "Inject 10x larger sample volume",
+            "Raise flow rate 3x past u_opt",
+        ],
+        "correct_index": 1,
+        "explanation": "Doubling L only increases sqrt(N) by 1.41x (R_s = 1.06, still overlapping!). Increasing alpha from 1.06 to 1.15 increases (alpha-1)/alpha by ~2.3x, giving R_s ~ 1.73.",
+    },
+    {
+        "id": "aq-07",
+        "unit_id": "u5-electrochem",
+        "topic": "Cyclic Voltammetry Mechanism",
+        "difficulty": "advanced",
+        "question": "A reversible 2-electron redox couple in CV at 298 K should show Delta E_p = |E_pa - E_pc| close to:",
+        "options": ["118 mV", "59.2 mV", "29.6 mV", "0.0 mV"],
+        "correct_index": 2,
+        "explanation": "For a fast Nernstian diffusing species, Delta E_p = 59.2 / n mV -> 29.6 mV when n = 2 (assuming uncompensated solution resistance iR is negligible).",
+    },
+    {
+        "id": "aq-08",
+        "unit_id": "u5-electrochem",
+        "topic": "Diffusing vs Surface-Adsorbed CV",
+        "difficulty": "advanced",
+        "question": "Increasing CV scan rate nu by 4x increases the anodic peak current i_pa by 4x (not 2x). What does this prove?",
+        "options": [
+            "The redox species is freely diffusing in bulk solution",
+            "The redox species is adsorbed/immobilized directly on the electrode surface",
+            "The counter electrode limits current via Ohmic drop",
+            "The reaction proceeds via a 2-electron coupled chemical dimerization",
+        ],
+        "correct_index": 1,
+        "explanation": "Diffusing species follow Randles-Sevcik (i_p proportional to sqrt(nu), so 4x nu -> 2x i_p). Surface-confined species exhaust a fixed monolayer, giving i_p proportional to nu^1 (4x -> 4x)!",
+    },
+    {
+        "id": "aq-09",
+        "unit_id": "u1-error-calib",
+        "topic": "Matrix Suppression Fix",
+        "difficulty": "core",
+        "question": "Serum proteins suppress ESI-MS ionization of a drug by 40%, causing an external solvent calibration curve to under-report patient concentrations. Best analytical remedy without isotope internal standard?",
+        "options": [
+            "Extend external calibration to 12 standards in pure acetonitrile",
+            "Perform Method of Standard Additions directly on aliquots of the patient serum",
+            "Re-integrate peaks using smoothed area instead of height",
+            "Divide every serum measurement by the slope's standard error",
+        ],
+        "correct_index": 1,
+        "explanation": "Standard Addition spikes known analyte directly into the native serum matrix, subjecting both unknown and spike to the identical 40% proportional suppression.",
+    },
+    {
+        "id": "aq-10",
+        "unit_id": "u6-xray-optical",
+        "topic": "ICP-MS Polyatomic Interference",
+        "difficulty": "advanced",
+        "question": "Why does trace arsenic detection (75As+) in a salty HCl digest suffer severe positive bias on single-quadrupole ICP-MS, and how do modern instruments fix it?",
+        "options": [
+            "40Ar35Cl+ is isobaric at m/z 75; resolved via He collision KED cell or O2 reaction cell (75As16O+ at m/z 91)",
+            "75As forms doubly charged 75As2+ at m/z 150 unless diluted",
+            "HCl quenches argon plasma ignition completely",
+            "Chloride precipitates NaAs inside the nebulizer capillary",
+        ],
+        "correct_index": 0,
+        "explanation": "Polyatomic 40Ar35Cl+ shares nominal m/z 75 with monoisotopic 75As+! Kinetic energy discrimination (He cell) or chemical mass-shift to AsO+ (m/z 91) removes the interference.",
+    },
+]
+
+ANALYT_RUBRIC_CHALLENGES: list[dict[str, Any]] = [
+    {
+        "id": "arub-01",
+        "unit_id": "u2-2d-nmr",
+        "topic": "2D NMR Orthogonal Regiochemistry Proof",
+        "prompt": "You synthesize a trisubstituted benzene carrying -OH, -OCH3, and -COCH3, and need committee-grade proof distinguishing 4-hydroxy-3-methoxyacetophenone from 3-hydroxy-4-methoxyacetophenone. Layout the exact HSQC + HMBC + NOESY logic.",
+        "rubric_criteria": [
+            "Uses HSQC to assign protonated CH3O, CH3C=O, and aromatic CH carbons cleanly first",
+            "Uses 1H splitting (doublet J~8 Hz, dd J~8,2 Hz, narrow doublet J~2 Hz) to identify the 1,2,4-trisubstituted H-2 / H-5 / H-6 ring spin system",
+            "Uses HMBC 3J correlations from C=O methyl (to C-1 ipso) vs H-5/H-6 to pinpoint meta vs para substitution relative to C=O, and NOESY (or HMBC to C-3/C-4) between OCH3 singlet and H-2 vs H-5",
+        ],
+        "model_answer": "First extract the 1,2,4 aromatic spin system from 1H/COSY/HSQC: H-5 sits ortho (J~8.5 Hz) to H-6, while H-2 shows only meta coupling (J~2 Hz) to H-6. In HMBC, both H-2 and H-6 show 3J correlations to the C-1 carbonyl-bearing carbon (which itself receives a 2-3J correlation from COCH3), pinning C-2 vs C-6 relative to C-1. Finally, a NOESY cross-peak between the OCH3 singlet and H-2 (with zero NOE to H-5) proves -OCH3 sits at C-3 and -OH at C-4, reinforced by HMBC from OCH3 to C-3 while H-5 shows 3J HMBC to C-3.",
+    },
+    {
+        "id": "arub-02",
+        "unit_id": "u3-mass-spec",
+        "topic": "EI vs ESI-MS & Chlorine/Bromine Isotopes",
+        "prompt": "Explain why a molecule M = C7H6BrNO2 appears at m/z 215/217 in EI-MS versus m/z 216/218 in positive-ion ESI-MS, and explain why the Nitrogen Rule looks inverted in ESI.",
+        "rubric_criteria": [
+            "Identifies EI molecular ion as radical cation [M]+• formed by electron ejection (79Br M=215, 81Br M+2=217, 1:1 ratio)",
+            "Explains odd nominal 215 reflects 1 Nitrogen by Nitrogen Rule parity",
+            "Identifies ESI+ peak as even-electron protonated [M+H]+ (m/z 216/218), which adds +1 Da (H+) and shifts even/odd mass parity by 1",
+        ],
+        "model_answer": "Hard 70 eV EI knocks out an electron to generate radical cation [M]+• with exact monoisotopic mass 214.96 (nominal 215) for 79Br and 216.96 (nominal 217) for 81Br in a 1:1 ratio; odd nominal mass 215 obeys the Nitrogen Rule because N = 1. Soft positive-mode ESI attaches H+ to make [M+H]+ at m/z 216/218—adding a proton shifts parity so neutral molecules with 1 N appear EVEN in ESI+!",
+    },
+    {
+        "id": "arub-03",
+        "unit_id": "u4-chromatography",
+        "topic": "Troubleshooting Poor HPLC Peak Resolution",
+        "prompt": "A student runs an RP-HPLC separation on a 5 um C18 column at 2.5 mL/min and sees co-elution (Rs = 0.8) and broad tailing peaks. Propose three physically grounded fixes via Van Deemter and Purnell.",
+        "rubric_criteria": [
+            "Identifies high C*u mass-transfer broadening at 2.5 mL/min; recommends lowering flow toward u_opt or upgrading to sub-2 um UHPLC / core-shell column (C ~ dp^2)",
+            "Cites Purnell linear leverage of selectivity alpha (swap organic modifier MeOH vs ACN or tune mobile phase pH) vs diminishing sqrt(N) return of column length",
+            "Cites retention factor k' (sweet spot 2 <= k <= 10) and silanol end-capping / buffer suppression for asymmetric tailing",
+        ],
+        "model_answer": "First, 2.5 mL/min drives the 5 um column deep into the steep C*u mass-transfer regime; cutting flow toward u_opt (~0.8–1.0 mL/min) or moving to 1.7 um UHPLC / 2.7 um superficially porous particles shrinks HETP sharply. Second, per Purnell's equation, changing selectivity alpha (e.g. MeOH <-> ACN, phenyl vs C18 phase, or pH adjustment for ionizable analytes) provides linear resolution gains far stronger than sqrt(N). Third, check that k' sits in the optimal 2–10 window and buffer at appropriate pH or use base-deactivated C18 to eliminate secondary silanol tailing.",
+    },
+    {
+        "id": "arub-04",
+        "unit_id": "u5-electrochem",
+        "topic": "Separating ECE/EC Reactivity from Slow Electron Transfer in CV",
+        "prompt": "In cyclic voltammetry, you observe Delta E_p widening from 62 mV at 20 mV/s to 118 mV at 500 mV/s, while i_pc/i_pa remains constant at 1.00 across all scan rates. Diagnose the mechanism.",
+        "rubric_criteria": [
+            "Rules out follow-up irreversible chemical reaction (EC) because i_pc/i_pa stays ~1.00 at both slow and fast scan rates",
+            "Identifies quasi-reversible heterogeneous electron-transfer kinetics (sluggish k0 relative to faster scan rate nu)",
+            "Confirms diffusion control by checking linearity of i_p vs sqrt(nu) and checking uncompensated iR drop",
+        ],
+        "model_answer": "Because the reverse-to-forward peak current ratio i_pc/i_pa stays unity across slow (20 mV/s) and fast (500 mV/s) scans, the reduced product is chemically stable on the CV timescale (ruling out an EC chemical step, which depletes reverse current at slow scans). Instead, the widening Delta E_p above 59/n mV indicates quasi-reversible interfacial kinetics (low k0 where Nicholson psi drops at high nu) or uncompensated solution iR drop—verifiable by positive feedback iR compensation and checking whether i_p remains proportional to sqrt(nu).",
+    },
+]
+
+ANALYT_SRS_CARDS: list[dict[str, str]] = [
+    {"id": "analyt-srs-01", "unit_id": "u1-error-calib", "topic": "LOD vs LOQ", "difficulty": "core", "card_type": "formula", "front": "State IUPAC / ICH regression formulas for Limit of Detection (LOD) and Limit of Quantification (LOQ).", "back": "LOD = 3.3 * s_y/x / m (or 3 * s_blank / m) and LOQ = 10 * s_y/x / m, where m is calibration slope.", "hint": "Signal at LOQ requires SNR ~ 10 to support quantitative reporting.", "formula_or_smiles": "LOD = 3.3 s/m; LOQ = 10 s/m"},
+    {"id": "analyt-srs-02", "unit_id": "u1-error-calib", "topic": "Grubbs Test", "difficulty": "core", "card_type": "trap", "front": "When computing Grubbs test statistic G = |x_suspect - mean| / s, do you include or exclude x_suspect when calculating mean and s?", "back": "INCLUDE x_suspect in both mean and s! Critical tables assume the suspect point participates in sample mean and SD.", "hint": "Deleting it beforehand makes s artificially tiny and over-rejects normal variance.", "formula_or_smiles": "G = |x_i - mean| / s"},
+    {"id": "analyt-srs-03", "unit_id": "u1-error-calib", "topic": "Standard Addition", "difficulty": "core", "card_type": "concept", "front": "In a Standard Additions plot (signal vs added analyte conc C_std), how do you read off the unknown sample concentration?", "back": "Extrapolate to the negative x-intercept: |x_intercept| = b / m equals unknown concentration (scaled by dilution).", "hint": "Handles multiplicative matrix suppression/enhancement, though NOT additive blank interference.", "formula_or_smiles": "C_x = -x_int = b / m"},
+    {"id": "analyt-srs-04", "unit_id": "u1-error-calib", "topic": "Propagation of Error", "difficulty": "core", "card_type": "formula", "front": "Contrast uncertainty propagation for addition/subtraction (z = x - y) versus multiplication/division (z = x / y).", "back": "Add/Sub: absolute variances add (s_z^2 = s_x^2 + s_y^2). Mult/Div: RELATIVE variances add ((s_z/z)^2 = (s_x/x)^2 + (s_y/y)^2).", "hint": "Always compute intermediate precision cleanly rather than summing max bounds linearly.", "formula_or_smiles": "(s_z/z)^2 = (s_x/x)^2 + (s_y/y)^2"},
+    {"id": "analyt-srs-05", "unit_id": "u2-2d-nmr", "topic": "HSQC vs HMBC", "difficulty": "core", "card_type": "concept", "front": "What single key difference separates HSQC from HMBC cross-peaks?", "back": "HSQC correlates 1-bond attached 1H-13C pairs (1J_CH ~140 Hz; quaternary C absent). HMBC correlates 2–3 bond 1H-13C pairs (2-3J_CH ~5–10 Hz), lighting up quaternary carbonyls and heteroatom bridges.", "hint": "1J suppressed by low-pass filter inside HMBC.", "formula_or_smiles": "HSQC: 1J_CH | HMBC: 2-3J_CH"},
+    {"id": "analyt-srs-06", "unit_id": "u2-2d-nmr", "topic": "DEPT-135", "difficulty": "core", "card_type": "concept", "front": "Read the three phase signs in a multiplicity-edited 13C DEPT-135 spectrum.", "back": "CH3 and CH point UP (+); CH2 points DOWN (-); Quaternary carbons DISAPPEAR completely!", "hint": "Pair DEPT-135 with broadband 13C to spotlight every quaternary peak instantly.", "formula_or_smiles": "CH/CH3 (+) | CH2 (-) | C_q (0)"},
+    {"id": "analyt-srs-07", "unit_id": "u2-2d-nmr", "topic": "Karplus Equation", "difficulty": "advanced", "card_type": "concept", "front": "Approximate vicinal 3J_HH values for dihedral angles phi = 0/180 deg vs 60 deg vs 90 deg.", "back": "phi ~ 180 deg (trans/diaxial): 9–13 Hz; phi ~ 0 deg (cis): 7–10 Hz; phi ~ 60 deg (gauche): 2–4 Hz; phi ~ 90 deg: 0–2 Hz.", "hint": "Karplus curve has a U-shaped minimum right at orthogonal 90 deg.", "formula_or_smiles": "3J ~ A cos^2(phi) + B cos(phi) + C"},
+    {"id": "analyt-srs-08", "unit_id": "u2-2d-nmr", "topic": "NOESY vs COSY", "difficulty": "core", "card_type": "concept", "front": "Which NMR experiment bridges across two tert-butyl methyls sitting close in 3D space with zero covalent path?", "back": "NOESY (or ROESY): uses through-space magnetic dipole-dipole cross-relaxation (scales as r^-6 up to ~5 A), whereas COSY needs 2–3 covalent bonds.", "hint": "Essential for assigning cis vs trans double bonds and diastereomers.", "formula_or_smiles": "I_NOE ~ r^-6"},
+    {"id": "analyt-srs-09", "unit_id": "u2-2d-nmr", "topic": "Aromatic Splitting", "difficulty": "core", "card_type": "concept", "front": "What proton NMR splitting pattern immediately diagnoses a 1,4-disubstituted (para) benzene ring?", "back": "Two clean roofed 2H doublets (AA'BB' pseudo-doublets with J ~ 8.5 Hz) in the 6.7–8.2 ppm aromatic region.", "hint": "Wait for inequivalent para substituents; identical para substituents collapse into a 4H singlet!", "formula_or_smiles": "CC(=O)c1ccc(Br)cc1"},
+    {"id": "analyt-srs-10", "unit_id": "u3-mass-spec", "topic": "Nitrogen Rule", "difficulty": "core", "card_type": "concept", "front": "State the Nitrogen Rule for neutral covalent molecules analyzed by EI-MS [M]+•.", "back": "A neutral molecule with an EVEN number of N atoms (0, 2, 4...) has an EVEN nominal molecular mass; an ODD number of N atoms (1, 3...) gives an ODD nominal molecular mass.", "hint": "Careful: [M+H]+ in ESI adds +1 Da and inverts this parity!", "formula_or_smiles": "Nc1ccccc1 -> M+ = 93 (1 N)"},
+    {"id": "analyt-srs-11", "unit_id": "u3-mass-spec", "topic": "Cl vs Br Isotopes", "difficulty": "core", "card_type": "concept", "front": "Compare natural M : M+2 isotope peak ratios for 1 Cl atom vs 1 Br atom vs 1 Cl + 1 Br.", "back": "1 Cl -> 3:1 (75.8% : 24.2%). 1 Br -> 1:1 (50.7% : 49.3%). 1 Cl + 1 Br -> 3:4:1 (M : M+2 : M+4)!", "hint": "For two Cl atoms (Cl2), ratios follow (3+1)^2 = 9:6:1.", "formula_or_smiles": "Cl 3:1 | Br 1:1 | ClBr 3:4:1"},
+    {"id": "analyt-srs-12", "unit_id": "u3-mass-spec", "topic": "McLafferty Rearrangement", "difficulty": "advanced", "card_type": "concept", "front": "What structural motif and six-membered transition state drive the classic McLafferty MS fragmentation?", "back": "A carbonyl (or imine) bearing a gamma-hydrogen transfers gamma-H through a 6-membered TS to expel a neutral alkene, yielding an even-electron-looking ODD-electron enol radical cation!", "hint": "By Nitrogen Rule parity, loss of neutral C2H4 (even) leaves the product radical cation even-mass (0 N).", "formula_or_smiles": "CCCC(=O)C"},
+    {"id": "analyt-srs-13", "unit_id": "u3-mass-spec", "topic": "HRMS ppm Accuracy", "difficulty": "core", "card_type": "formula", "front": "Compute mass error in ppm when C8H8O2 (exact 136.05243 Da) is measured on an Orbitrap at 136.05270 Da.", "back": "ppm = 10^6 * (136.05270 - 136.05243) / 136.05243 = +1.98 ppm—well within ACS <5 ppm publication threshold!", "hint": "Distinguishes C8H8O2 (136.0524) from isobaric C9H12O (136.0888, 267 ppm apart!).", "formula_or_smiles": "ppm = 1e6 * (m_obs - m_calc) / m_calc"},
+    {"id": "analyt-srs-14", "unit_id": "u4-chromatography", "topic": "Van Deemter Terms", "difficulty": "core", "card_type": "formula", "front": "Identify the physical mechanism of A, B/u, and C*u in Van Deemter H(u) = A + B/u + C*u.", "back": "A = Eddy diffusion (multiple paths around packing; 0 in open-tubular GC). B/u = Longitudinal axial diffusion. C*u = Resistance to stationary/mobile phase mass transfer (~ dp^2).", "hint": "At very slow velocity B/u hurts; at high velocity C*u hurts.", "formula_or_smiles": "H = A + B/u + C*u"},
+    {"id": "analyt-srs-15", "unit_id": "u4-chromatography", "topic": "Optimal Flow Velocity", "difficulty": "core", "card_type": "formula", "front": "How do optimal linear velocity u_opt and minimum plate height H_min depend on Van Deemter A, B, and C?", "back": "Setting dH/du = 0 gives u_opt = sqrt(B / C) and H_min = A + 2*sqrt(B * C).", "hint": "Helium/H2 in GC has larger D_m -> larger B -> higher u_opt (~25–40 cm/s) than N2!", "formula_or_smiles": "u_opt = sqrt(B/C)"},
+    {"id": "analyt-srs-16", "unit_id": "u4-chromatography", "topic": "Purnell Equation", "difficulty": "core", "card_type": "formula", "front": "Why is tuning alpha (1.05 -> 1.15) usually vastly better than extending column length L when Rs < 1.5?", "back": "In R_s = (sqrt(N)/4)((alpha-1)/alpha)(k2/(1+k2)), increasing L grows R_s slowly as sqrt(L), whereas tripling (alpha-1) triples R_s with zero extra run time!", "hint": "Baseline resolution threshold is Rs >= 1.5.", "formula_or_smiles": "Rs = (sqrt(N)/4)*((a-1)/a)*(k/(1+k))"},
+    {"id": "analyt-srs-17", "unit_id": "u4-chromatography", "topic": "Reversed-Phase HPLC", "difficulty": "core", "card_type": "concept", "front": "In Reversed-Phase HPLC (C18 stationary phase + H2O/ACN mobile phase), which elutes FIRST and what increases retention?", "back": "More POLAR analytes elute FIRST! Raising % water weakens eluent strength and increases retention (tR grows) of nonpolar organics.", "hint": "Opposite of Normal-Phase silica where nonpolar elutes first.", "formula_or_smiles": "RP-HPLC: polar -> fast; %H2O up -> k up"},
+    {"id": "analyt-srs-18", "unit_id": "u5-electrochem", "topic": "Nernstian Delta Ep", "difficulty": "core", "card_type": "formula", "front": "What diagnostic peak-to-peak separation Delta E_p = |E_pa - E_pc| characterizes a reversible diffusing couple at 298 K?", "back": "Delta E_p = 59.2 / n mV (independent of scan rate nu!) with |i_pc / i_pa| = 1.00 and E_1/2 = (E_pa + E_pc)/2.", "hint": "Note factor of 59.2/n: n=1 -> 59 mV; n=2 -> 29.6 mV.", "formula_or_smiles": "Delta E_p = 59.2 / n (mV)"},
+    {"id": "analyt-srs-19", "unit_id": "u5-electrochem", "topic": "Randles-Sevcik Equation", "difficulty": "core", "card_type": "formula", "front": "In Randles-Sevcik i_p = 2.69e5 * n^(3/2) * A * D^(1/2) * C * nu^(1/2), what exponent acts on n and on scan rate nu?", "back": "Peak current i_p scales as n^(3/2) (NOT n^1!) and nu^(1/2) (sqrt of scan rate) for solution-diffusing redox couples.", "hint": "Doubling n raises peak current by 2^(1.5) = 2.83x; 4x scan rate raises i_p 2x.", "formula_or_smiles": "i_p ~ n^(3/2) * nu^(1/2)"},
+    {"id": "analyt-srs-20", "unit_id": "u5-electrochem", "topic": "Cottrell / Double-Layer", "difficulty": "advanced", "card_type": "concept", "front": "How do capacitive charging current i_c and Faradaic peak current i_p respond differently when scan rate nu is raised 100x?", "back": "Capacitive current scales linearly with nu (i_c = C_dl * A * nu -> 100x), whereas Faradaic diffusion current scales only as sqrt(nu) (10x)—degrading SNR at ultra-fast scans unless microelectrodes are used!", "hint": "Pulsed/square-wave voltammetry samples after capacitive spike decays.", "formula_or_smiles": "i_cap ~ nu | i_far ~ sqrt(nu)"},
+    {"id": "analyt-srs-21", "unit_id": "u6-xray-optical", "topic": "FT-IR Advantages", "difficulty": "core", "card_type": "concept", "front": "Name the two optical physics advantages that made Michelson FT-IR supersede grating dispersive IR.", "back": "Fellgett (multiplex) advantage measures all wavelengths simultaneously (SNR improves as sqrt(N)), and Jacquinot (throughput) advantage removes narrow dispersion slits.", "hint": "Plus Connes advantage: internal HeNe laser gives sub-0.01 cm^-1 wavenumber precision!", "formula_or_smiles": "SNR_FT / SNR_disp ~ sqrt(M)"},
+    {"id": "analyt-srs-22", "unit_id": "u6-xray-optical", "topic": "XPS Core Binding Energy", "difficulty": "core", "card_type": "concept", "front": "When copper metal Cu(0) oxidizes to CuO (Cu2+), how does its XPS 2p3/2 core-electron binding energy shift?", "back": "Binding energy INCREASES (shifts higher by ~1–2 eV) because higher positive oxidation state decreases screening and pulls core 2p electrons tighter to the nucleus!", "hint": "Higher oxidation state or more electronegative neighbors -> higher XPS BE.", "formula_or_smiles": "BE = h*nu - KE - phi_spec"},
+    {"id": "analyt-srs-23", "unit_id": "u6-xray-optical", "topic": "ICP-MS vs AAS", "difficulty": "core", "card_type": "concept", "front": "Contrast detection limits, multi-element speed, and cost between Flame AAS, ICP-OES, and ICP-MS.", "back": "Flame AAS (~ppm-ppb, 1 element/lamp). ICP-OES (~ppb, multi-element optical). ICP-MS (~ppt-ppq, isotopic + ultra-trace multi-element via Ar plasma + quadrupole/TOF MS).", "hint": "Remember ICP-MS still requires vigilance for ArO+, ArCl+ polyatomic isobars.", "formula_or_smiles": "ppt ICP-MS << ppb ICP-OES < ppm FAAS"},
+    {"id": "analyt-srs-24", "unit_id": "u6-xray-optical", "topic": "Bragg X-Ray Diffraction", "difficulty": "core", "card_type": "formula", "front": "Using Cu K-alpha X-rays (lambda = 1.5418 A), how does d-spacing relate to first-order reflection angle 2*theta?", "back": "d = lambda / (2 * sin(theta)): LARGER crystal d-spacings diffract at SMALLER angles 2*theta!", "hint": "Remember XRD plots use 2*theta, so halve the peak angle before computing sin(theta)!", "formula_or_smiles": "n*lambda = 2*d*sin(theta)"},
+]
+
+ANALYT_THINKERS: list[dict[str, str]] = [
+    {"name": "J. J. van Deemter", "era": "1918–2004", "contribution": "Derived the rate equation linking chromatographic plate height H to eddy, longitudinal & mass-transfer kinetics."},
+    {"name": "Jaroslav Heyrovsky", "era": "Nobel 1959", "contribution": "Invented polarography and modern electroanalytical voltammetry on dropping mercury & microelectrodes."},
+    {"name": "Richard R. Ernst & Kurt Wuthrich", "era": "Nobel 1991 / 2002", "contribution": "Created pulse Fourier-Transform NMR and multidimensional COSY/HSQC/NOESY correlation spectroscopy."},
+    {"name": "John Fenn & Koichi Tanaka", "era": "Nobel 2002", "contribution": "Soft electrospray (ESI) and MALDI ionization bringing intact proteins and organometallics into mass spectrometers."},
+    {"name": "Allen J. Bard", "era": "1933–2024", "contribution": "Co-authored the definitive electrochemistry treatise and pioneered scanning electrochemical microscopy."},
+    {"name": "Kai Siegbahn", "era": "Nobel 1981", "contribution": "Developed high-resolution Electron Spectroscopy for Chemical Analysis (ESCA / XPS)."},
+]
+
+ANALYT_LIBRARY: list[dict[str, str]] = [
+    {"title": "Quantitative Chemical Analysis", "author": "Daniel C. Harris & Charles A. Lucy", "category": "ACS Core", "why": "Unmatched clarity on error propagation, Grubbs outliers, calibration LOD, and separation basics."},
+    {"title": "Principles of Instrumental Analysis", "author": "Douglas A. Skoog, F. James Holler & Stanley R. Crouch", "category": "Instrumental Bible", "why": "Encyclopedic coverage of NMR, MS, HPLC/GC, electrochemistry, optical SNR & X-ray hardware."},
+    {"title": "Spectrometric Identification of Organic Compounds", "author": "Robert M. Silverstein, Francis X. Webster et al.", "category": "Structure Elucidation", "why": "Gold-standard graduate workbook solving real unknown 1D/2D NMR + MS + IR puzzles."},
+    {"title": "Electrochemical Methods: Fundamentals and Applications", "author": "Allen J. Bard & Larry R. Faulkner", "category": "PhD Reference", "why": "Definitive mechanistic derivation of CV duck curves, Nicholson psi, and Butler-Volmer kinetics."},
+]
+
+
+def get_full_analyt_curriculum() -> dict[str, Any]:
+    return {
+        "factory_id": "analyt",
+        "title": "Analytical Chemistry, Instrumentation & Structure Elucidation",
+        "subtitle": "2D NMR & HRMS Unknown Detective, Van Deemter Chromatography, Cyclic Voltammetry & Statistical Calibration",
+        "units": ANALYT_UNITS,
+        "labs": ANALYT_LABS,
+        "quiz_questions": ANALYT_QUIZ_QUESTIONS,
+        "rubric_challenges": ANALYT_RUBRIC_CHALLENGES,
+        "srs_cards": ANALYT_SRS_CARDS,
+        "glossary": ANALYT_GLOSSARY,
+        "equations": ANALYT_EQUATIONS,
+        "thinkers": ANALYT_THINKERS,
+        "library": ANALYT_LIBRARY,
+    }

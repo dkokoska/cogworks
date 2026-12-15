@@ -1091,6 +1091,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does omitting aqueous base stop a Suzuki-Miyaura cross-coupling cold even when Ar-Pd(II)-Br has already formed?",
   },
+  {
+    id: "analyt-orgo",
+    factoryA: "analyt",
+    factoryB: "orgo",
+    title: "2D NMR HMBC & Mass Spec Structural Proof",
+    tagline: "Every synthetic campaign fails without sub-5 ppm HRMS formulas and 2D heteronuclear connectivity.",
+    sharedPattern:
+      "Organic synthesis designs bond-forming steps cleanly on paper, while analytical NMR (HSQC + HMBC + NOESY) and HRMS halogen envelopes verify which regioisomer and diastereomer actually formed in the flask.",
+    sharedFormula: "$\\text{IHD} = C + 1 - \\frac{H + X - N}{2}$",
+    inA: {
+      heading: "2D NMR & HRMS Unknown Detective",
+      detail: "Pair M+2 Cl/Br ratios and Nitrogen Rule parity with HMBC cross-peaks across carbonyls.",
+      tab: "spec-lab",
+    },
+    inB: {
+      heading: "Mechanisms & Stereo Workbench",
+      detail: "Trace SN2/E2/carbonyl pathways and test 3D molecular structures side by side.",
+      tab: "reaction-lab",
+    },
+    thoughtExperiment: "How does 3J HMBC cleanly tell methyl benzoate (Ph-CO2Me) apart from phenyl acetate (Ph-OCOMe) without chemically hydrolyzing the sample?",
+  },
+  {
+    id: "analyt-inorg",
+    factoryA: "analyt",
+    factoryB: "inorg",
+    title: "Cyclic Voltammetry Redox, XRD & Mutual Exclusion",
+    tagline: "Measuring ligand-field redox potentials, 18e- catalytic intermediates & centrosymmetric lattice parity.",
+    sharedPattern:
+      "Inorganic catalysis tunes M^(n)/M^(n+2) redox potentials by swapping pi-donor vs pi-acceptor ligands, and Cyclic Voltammetry directly reads E_1/2 shifts, Delta E_p = 59/n mV reversibility, and catalyst stability.",
+    sharedFormula: "$i_p = 2.69\\times 10^5\\,n^{3/2} A D^{1/2} C \\nu^{1/2}$",
+    inA: {
+      heading: "Cyclic Voltammetry Duck Curve",
+      detail: "Sweep scan rate nu and heterogeneous k0 to catch quasi-reversible peak separation.",
+      tab: "cv-lab",
+    },
+    inB: {
+      heading: "Crystal Field & Organometallic Loops",
+      detail: "Inspect d-electron oxidation states, Suzuki Pd(0)/Pd(II) redox flips & IR/Raman parity.",
+      tab: "organomet-lab",
+    },
+    thoughtExperiment: "How does a slow follow-up chemical reaction (EC step) alter reverse/forward peak ratio i_pc/i_pa when CV scan rate nu drops 10x?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

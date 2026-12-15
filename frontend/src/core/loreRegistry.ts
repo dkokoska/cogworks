@@ -51,6 +51,7 @@ import { SOCPUB_CODEX_CHAPTERS } from "../factories/socpub/codexData";
 import { MOLBIO_CODEX_CHAPTERS } from "../factories/molbio/codexData";
 import { PCHEM_CODEX_CHAPTERS } from "../factories/pchem/codexData";
 import { INORG_CODEX_CHAPTERS } from "../factories/inorg/codexData";
+import { ANALYT_CODEX_CHAPTERS } from "../factories/analyt/codexData";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
 export { FACTORY_META_MAP };
@@ -79,6 +80,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "molbio", chapters: [CODEX_INTRO_CHAPTERS.molbio, ...MOLBIO_CODEX_CHAPTERS] },
   { factoryId: "pchem", chapters: [CODEX_INTRO_CHAPTERS.pchem, ...PCHEM_CODEX_CHAPTERS] },
   { factoryId: "inorg", chapters: [CODEX_INTRO_CHAPTERS.inorg, ...INORG_CODEX_CHAPTERS] },
+  { factoryId: "analyt", chapters: [CODEX_INTRO_CHAPTERS.analyt, ...ANALYT_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -1004,5 +1006,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Count valence electrons on Ferrocene/Wilkinson & step through Suzuki/Grubbs loops",
     tab: "organomet-lab",
     keywords: "inorg organometallic 18 electron oxidative addition reductive elimination suzuki wilkinson grubbs",
+  },
+  {
+    factoryId: "analyt",
+    title: "2D NMR & HRMS Unknown Structure Detective",
+    subtitle: "Solve unknowns via COSY/HSQC/HMBC, Nitrogen Rule parity & binomial Cl/Br envelopes",
+    tab: "spec-lab",
+    keywords: "analyt nmr cosy hsqc hmbc noesy hrms isotope nitrogen rule mass defect structure",
+  },
+  {
+    factoryId: "analyt",
+    title: "Chromatography & Van Deemter Optimizer",
+    subtitle: "Compare 5 um HPLC, 1.7 um UHPLC & capillary GC plate height H(u) and Purnell Rs",
+    tab: "chrom-lab",
+    keywords: "analyt chromatography hplc uhplc gc van deemter plate height purnell resolution selectivity",
+  },
+  {
+    factoryId: "analyt",
+    title: "Cyclic Voltammetry Duck Curve & Grubbs Calibration",
+    subtitle: "Inspect 59/n mV CV waves, Randles-Sevcik scaling, OLS LOD/LOQ & Grubbs G outliers",
+    tab: "cv-lab",
+    keywords: "analyt cyclic voltammetry randles sevcik nicholson lod loq grubbs outlier calibration",
   },
 ];
