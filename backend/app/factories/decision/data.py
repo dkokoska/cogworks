@@ -98,3 +98,62 @@ STARTER_DECISION_CASE: dict[str, Any] = {
     "confidence_pct": 74,
     "model_used": "curated-forge",
 }
+
+
+STARTER_THINKING_PIPELINE: dict[str, Any] = {
+    "slug": "strangler-fig-vs-full-rewrite",
+    "title": "Core Platform Rewrite vs. Strangler-Fig Incremental Migration",
+    "problem_statement": (
+        "Our core monolith slows new feature delivery and suffers periodic deploy regressions. Leadership is weighing a "
+        "6-month ground-up rewrite in parallel vs. carving seams incrementally using the Strangler-Fig pattern while "
+        "continuing to ship customer requests."
+    ),
+    "proposed_action": "Adopt an 8-week Strangler-Fig pilot on the billing seam with strict rollback gates.",
+    "domain": "systems",
+    "is_builtin": True,
+    "current_step": 4,
+    "status": "completed",
+    "lens1_systems": {
+        "stocks": "Engineering capacity, production bug backlog, and customer trust (slow-moving stock).",
+        "delays": "12-to-24-week lag between architectural choices and real production incident feedback.",
+        "archetype": "Shifting the Burden + Worse Before Better",
+        "leverage_point": "#5 Rules & #6 Information Flows: shadow-traffic parity metrics + strict WIP cap on parallel rewrites.",
+        "ripples_1st": "Freeze net-new monolith modules on the billing domain while shipping the first strangler API slice.",
+        "ripples_2nd": "Feature teams split attention less; edge-case parity bugs surface early under shadow traffic instead of cutover night.",
+        "ripples_3rd": "If the billing seam stays clean for 2 quarters, subsequent seams compound velocity without risking the whole company.",
+        "notes": "Watch dual-write sync bugs during transition; sunset old endpoints automatically once 30d zero-diff holds.",
+    },
+    "lens2_biases": {
+        "biases": [
+            "Greenfield Optimism / Planning Fallacy (new system looks clean because edge cases haven't been re-discovered yet)",
+            "Sunk Cost vs. Shiny Object Bias (underpricing 5 years of battle-tested production bug fixes already encoded in the monolith)",
+        ],
+        "causal_check": "Does the monolith bottleneck come from code coupling or unclear ownership & missing CI telemetry?",
+        "falsifier": "If two consecutive 4-week strangler seams miss latency or parity SLOs, pause extraction and fix shared data schemas first.",
+        "notes": "Distinguish genuine architectural friction from deployment-pipeline friction (which can be fixed in 2 weeks).",
+    },
+    "lens3_steelman": {
+        "for_case": "Incremental Strangler-Fig preserves compounding revenue, tests assumptions weekly against live traffic, and stays reversible.",
+        "against_case": "A half-migrated hybrid can briefly carry two deployment pipelines and dual-schema complexity if seams aren't bounded.",
+        "crux": "Can we carve one clean seam behind an idempotent API contract within 6–8 weeks without doubling ops load?",
+        "premortem": "Failure mode: teams keep hacking the old monolith alongside the rewrite, turning a 6-month project into an 18-month freeze.",
+        "verdict": "Go with bounded Strangler-Fig Seam #1 (Two-Way Door); review parity telemetry at Week 6 before scheduling Seam #2.",
+        "notes": "Require explicit deprecation date for every legacy endpoint replaced.",
+    },
+    "lens4_feynman": {
+        "plain_summary": (
+            "Rewriting a live plane mid-flight fails because the old code hides hundreds of quiet fixes for weird edge cases. "
+            "Instead, build one clean modern engine bay beside the old one, send copies of real traffic there first to verify "
+            "it matches, flip the switch on one slice, and repeat."
+        ),
+        "analogy": "Replacing a busy city bridge lane-by-lane with live sensor checks instead of demolishing the whole crossing first.",
+        "jargon_stripped": "Removed 'micro-kernel paradigm shift'; stated exact seam boundary, shadow traffic parity, and Week-6 gate.",
+        "action_checklist": [
+            "Publish the 1-page interface contract for Seam #1 (Billing) by Friday",
+            "Run 14 days of shadow-traffic diff logging with automated parity alerts",
+            "Hold Week-6 Go/No-Go gate review before extracting Seam #2",
+        ],
+        "notes": "Ready to circulate to engineering leads and executive sponsors.",
+    },
+    "model_used": "curated-pipeline",
+}

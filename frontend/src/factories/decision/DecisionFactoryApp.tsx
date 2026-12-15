@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Compass,
+  Layers,
   Loader2,
   MessageSquare,
   Plus,
@@ -20,11 +21,13 @@ import { useFactoryTab, useNavigation } from "../../core/navigation";
 import { consumePendingDecisionDraft, handoffToSysthinkRipples } from "../../core/thinkingHandoffs";
 import type { DecisionCase, FactoryInfo } from "../../core/types";
 import { DecisionEvMatrixLab } from "./components/DecisionEvMatrixLab";
+import { MultiLensPipelineView } from "./components/MultiLensPipelineView";
 
-type DecisionTab = "forge" | "ev-lab" | "coach";
-const VALID_TABS: DecisionTab[] = ["forge", "ev-lab", "coach"];
+type DecisionTab = "forge" | "pipeline" | "ev-lab" | "coach";
+const VALID_TABS: DecisionTab[] = ["forge", "pipeline", "ev-lab", "coach"];
 const TAB_LABELS: Record<DecisionTab, string> = {
   forge: "Steelman & Bias Forge",
+  pipeline: "Multi-Lens Pipeline",
   "ev-lab": "EV & Base-Rate Lab",
   coach: "Decision Coach",
 };
@@ -144,8 +147,10 @@ export function DecisionFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-        {/* Case selector + Forge New */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/70 p-3">
+        {/* Case selector + Forge New (hidden on Multi-Lens Pipeline tab) */}
+        {activeTab !== "pipeline" && (
+          <>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/70 p-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-300 mr-1">
               <Scale className="h-4 w-4" />
@@ -239,12 +244,15 @@ export function DecisionFactoryApp({
             </div>
           </form>
         )}
+          </>
+        )}
 
         {/* Navigation Tabs */}
         <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
           {(
             [
               ["forge", "Steelman & Bias Forge", <ShieldCheck className="h-4 w-4" />],
+              ["pipeline", "Multi-Lens Pipeline", <Layers className="h-4 w-4" />],
               ["ev-lab", "EV & Base-Rate Lab", <Scale className="h-4 w-4" />],
               ["coach", "Decision Coach", <MessageSquare className="h-4 w-4" />],
             ] as [DecisionTab, string, React.ReactNode][]
@@ -400,6 +408,13 @@ export function DecisionFactoryApp({
                   </div>
                 </div>
               </div>
+            )}
+
+            {activeTab === "pipeline" && (
+              <MultiLensPipelineView
+                launchFactory={launchFactory}
+                onJumpEvLab={() => setActiveTab("ev-lab")}
+              />
             )}
 
             {activeTab === "ev-lab" && (

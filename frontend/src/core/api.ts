@@ -58,6 +58,7 @@ import type {
   MathAnalyzeResponse,
   MathLabPlotResult,
   MathLabPreset,
+  ThinkingPipelineDossier,
   MathLabWorksheet,
   MathNarrateResponse,
   MlBackpropResult,
@@ -1599,6 +1600,67 @@ export const cogworksApi = {
   }): Promise<DecisionEvResult> {
     if (IS_STANDALONE) return offlineStore.analyzeDecisionEvOffline(payload);
     return apiJson("/api/factories/decision/analyze/ev", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async listThinkingPipelines(): Promise<ThinkingPipelineDossier[]> {
+    if (IS_STANDALONE) return [];
+    const res = await apiJson<{ pipelines: ThinkingPipelineDossier[] }>("/api/factories/decision/pipelines");
+    return res.pipelines || [];
+  },
+  async createThinkingPipeline(payload: {
+    title: string;
+    problem_statement: string;
+    proposed_action?: string;
+    domain?: string;
+  }): Promise<ThinkingPipelineDossier> {
+    return apiJson("/api/factories/decision/pipelines", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async updateThinkingPipeline(
+    dossierId: number,
+    payload: Partial<
+      Pick<
+        ThinkingPipelineDossier,
+        | "title"
+        | "problem_statement"
+        | "proposed_action"
+        | "domain"
+        | "current_step"
+        | "status"
+        | "lens1_systems"
+        | "lens2_biases"
+        | "lens3_steelman"
+        | "lens4_feynman"
+      >
+    >
+  ): Promise<ThinkingPipelineDossier> {
+    return apiJson(`/api/factories/decision/pipelines/${dossierId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+  async synthesizeThinkingPipeline(dossierId: number, lens = "all"): Promise<ThinkingPipelineDossier> {
+    return apiJson(`/api/factories/decision/pipelines/${dossierId}/synthesize`, {
+      method: "POST",
+      body: JSON.stringify({ lens }),
+    });
+  },
+  async sendPipelineToScoop(
+    dossierId: number,
+    issueId?: number
+  ): Promise<{ ok: boolean; issue_id: number; story_id: number; headline: string; masthead: string }> {
+    return apiJson(`/api/factories/decision/pipelines/${dossierId}/send-scoop`, {
+      method: "POST",
+      body: JSON.stringify({ issue_id: issueId ?? null }),
+    });
+  },
+  async sendPipelineToInkwell(
+    dossierId: number
+  ): Promise<{ ok: boolean; submission_id: number; title: string; rubric_name: string }> {
+    return apiJson(`/api/factories/decision/pipelines/${dossierId}/send-inkwell`, {
+      method: "POST",
+    });
+  },
+  async deleteThinkingPipeline(dossierId: number): Promise<void> {
+    await apiJson(`/api/factories/decision/pipelines/${dossierId}`, { method: "DELETE" });
   },
 
   // ── Formula & Graph Workbench (Wield) ──

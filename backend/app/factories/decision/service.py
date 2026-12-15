@@ -11,8 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.ai_engine import AiUnavailableError, _extract_json_block, generate_text
-from app.factories.decision.data import STARTER_DECISION_CASE
-from app.factories.decision.models import DecisionCase
+from app.factories.decision.data import STARTER_DECISION_CASE, STARTER_THINKING_PIPELINE
+from app.factories.decision.models import DecisionCase, ThinkingPipelineDossier
 
 
 def _slugify(text: str) -> str:
@@ -50,29 +50,131 @@ def serialize_case(row: DecisionCase) -> dict[str, Any]:
 
 def seed_decision_data(db: Session, force: bool = False) -> None:
     existing = db.scalar(select(DecisionCase).where(DecisionCase.slug == STARTER_DECISION_CASE["slug"]))
+    if existing and force:
+        db.delete(existing)
+        db.commit()
+        existing = None
+    if not existing:
+        row = DecisionCase(
+            slug=STARTER_DECISION_CASE["slug"],
+            title=STARTER_DECISION_CASE["title"],
+            case_type=STARTER_DECISION_CASE["case_type"],
+            context_text=STARTER_DECISION_CASE["context_text"],
+            proposed_action=STARTER_DECISION_CASE["proposed_action"],
+            is_builtin=True,
+            steelman_json=json.dumps(STARTER_DECISION_CASE["steelman"]),
+            biases_json=json.dumps(STARTER_DECISION_CASE["biases"]),
+            premortem_json=json.dumps(STARTER_DECISION_CASE["premortem"]),
+            base_rate_json=json.dumps(STARTER_DECISION_CASE["base_rate"]),
+            verdict=STARTER_DECISION_CASE["verdict"],
+            confidence_pct=STARTER_DECISION_CASE["confidence_pct"],
+            model_used=STARTER_DECISION_CASE["model_used"],
+        )
+        db.add(row)
+        db.commit()
+    seed_thinking_pipelines(db, force=force)
+
+
+def serialize_pipeline(row: ThinkingPipelineDossier) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "slug": row.slug,
+        "title": row.title,
+        "problem_statement": row.problem_statement,
+        "proposed_action": row.proposed_action,
+        "domain": row.domain,
+        "is_builtin": row.is_builtin,
+        "current_step": row.current_step,
+        "status": row.status,
+        "lens1_systems": _loads_json(row.lens1_systems_json, {}),
+        "lens2_biases": _loads_json(row.lens2_biases_json, {}),
+        "lens3_steelman": _loads_json(row.lens3_steelman_json, {}),
+        "lens4_feynman": _loads_json(row.lens4_feynman_json, {}),
+        "model_used": row.model_used,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "updated_at": row.updated_at.isoformat() if row.updated_at else None,
+    }
+
+
+def seed_thinking_pipelines(db: Session, force: bool = False) -> None:
+    existing = db.scalar(
+        select(ThinkingPipelineDossier).where(ThinkingPipelineDossier.slug == STARTER_THINKING_PIPELINE["slug"])
+    )
     if existing and not force:
         return
     if existing and force:
         db.delete(existing)
         db.commit()
-
-    row = DecisionCase(
-        slug=STARTER_DECISION_CASE["slug"],
-        title=STARTER_DECISION_CASE["title"],
-        case_type=STARTER_DECISION_CASE["case_type"],
-        context_text=STARTER_DECISION_CASE["context_text"],
-        proposed_action=STARTER_DECISION_CASE["proposed_action"],
+    row = ThinkingPipelineDossier(
+        slug=STARTER_THINKING_PIPELINE["slug"],
+        title=STARTER_THINKING_PIPELINE["title"],
+        problem_statement=STARTER_THINKING_PIPELINE["problem_statement"],
+        proposed_action=STARTER_THINKING_PIPELINE["proposed_action"],
+        domain=STARTER_THINKING_PIPELINE["domain"],
         is_builtin=True,
-        steelman_json=json.dumps(STARTER_DECISION_CASE["steelman"]),
-        biases_json=json.dumps(STARTER_DECISION_CASE["biases"]),
-        premortem_json=json.dumps(STARTER_DECISION_CASE["premortem"]),
-        base_rate_json=json.dumps(STARTER_DECISION_CASE["base_rate"]),
-        verdict=STARTER_DECISION_CASE["verdict"],
-        confidence_pct=STARTER_DECISION_CASE["confidence_pct"],
-        model_used=STARTER_DECISION_CASE["model_used"],
+        current_step=int(STARTER_THINKING_PIPELINE["current_step"]),
+        status=str(STARTER_THINKING_PIPELINE["status"]),
+        lens1_systems_json=json.dumps(STARTER_THINKING_PIPELINE["lens1_systems"]),
+        lens2_biases_json=json.dumps(STARTER_THINKING_PIPELINE["lens2_biases"]),
+        lens3_steelman_json=json.dumps(STARTER_THINKING_PIPELINE["lens3_steelman"]),
+        lens4_feynman_json=json.dumps(STARTER_THINKING_PIPELINE["lens4_feynman"]),
+        model_used=str(STARTER_THINKING_PIPELINE["model_used"]),
     )
     db.add(row)
     db.commit()
+
+
+def _heuristic_pipeline_lenses(title: str, problem_statement: str, proposed_action: str, domain: str) -> dict[str, Any]:
+    action_label = proposed_action.strip() or title.strip()
+    low = f"{title} {problem_statement} {proposed_action}".lower()
+    detected_biases: list[str] = []
+    if any(w in low for w in ("already spent", "years", "sunk", "invested")):
+        detected_biases.append("Sunk Cost Pull: Weigh future marginal cost vs. benefits rather than past investment.")
+    if any(w in low for w in ("everyone", "always", "never", "obvious")):
+        detected_biases.append("Overconfidence / Quantifier Sweep: Replace 'always/obvious' with calibrated base-rate odds.")
+    if not detected_biases:
+        detected_biases.append("Confirmation Framing: Seek one strong disconfirming case before locking direction.")
+    detected_biases.append("Planning Fallacy: Double-check hidden coordination delays and switching friction.")
+
+    return {
+        "lens1_systems": {
+            "stocks": f"Core capacities, team focus, and trust reserves shaped by {domain} constraints.",
+            "delays": "Watch for 4-to-12-week feedback lags between launching the move and seeing side effects.",
+            "archetype": "Fixes That Fail / Worse Before Better",
+            "leverage_point": "#6 Information Flows & #5 Decision Rules — add fast leading indicators before scaling commitment.",
+            "ripples_1st": f"Immediate execution step for '{action_label}' shifts short-term workload and attention.",
+            "ripples_2nd": "Adjacent stakeholders adjust behavior around the new incentives and constraints.",
+            "ripples_3rd": "Compound lock-in: check whether this keeps future options open (two-way door) or closes them.",
+            "notes": "",
+        },
+        "lens2_biases": {
+            "biases": detected_biases,
+            "causal_check": "Test whether observed symptoms share a common hidden confounder rather than direct cause-effect.",
+            "falsifier": f"Define one measurable threshold within 30 days that would prove '{action_label}' is underperforming.",
+            "notes": "",
+        },
+        "lens3_steelman": {
+            "for_case": f"Charitable case FOR '{action_label}': Directly addresses '{title}' and unlocks measurable momentum.",
+            "against_case": f"Charitable case AGAINST '{action_label}': Opportunity cost, hidden delay loops, and coordination overhead.",
+            "crux": "Isolate the single uncertain assumption that swings Expected Value most — test it cheaply first.",
+            "premortem": "Imagine 6 months ahead this failed: most likely culprit is unmeasured delay or brittle handoffs.",
+            "verdict": f"Run a reversible pilot on '{action_label}' with pre-committed stop/continue metrics.",
+            "notes": "",
+        },
+        "lens4_feynman": {
+            "plain_summary": (
+                f"In plain terms, '{title}' comes down to testing '{action_label}' safely without betting the farm on unverified assumptions."
+            ),
+            "analogy": "Stress-testing a bridge with measured sensor trucks before opening all eight lanes at rush hour.",
+            "jargon_stripped": "State the core trade-off, single decisive test, and fallback plan in under four sentences.",
+            "action_checklist": [
+                "Verify baseline telemetry and write down the 30-day falsifier",
+                "Run a reversible pilot slice before committing full resources",
+                "Review 2nd-order stakeholder ripples after Week 2",
+            ],
+            "notes": "",
+        },
+    }
 
 
 def list_cases(db: Session) -> list[dict[str, Any]]:
@@ -247,8 +349,264 @@ def delete_case(db: Session, case_id: int) -> None:
 def get_decision_summary_metrics(db: Session) -> dict[str, Any]:
     seed_decision_data(db)
     rows = db.scalars(select(DecisionCase)).all()
-    return {"cases": len(rows)}
+    pipelines = db.scalars(select(ThinkingPipelineDossier)).all()
+    return {"cases": len(rows), "pipelines": len(pipelines)}
+
+
+def list_pipelines(db: Session) -> list[dict[str, Any]]:
+    seed_thinking_pipelines(db)
+    rows = db.scalars(
+        select(ThinkingPipelineDossier).order_by(ThinkingPipelineDossier.is_builtin.desc(), ThinkingPipelineDossier.id.desc())
+    ).all()
+    return [serialize_pipeline(r) for r in rows]
+
+
+def create_pipeline(
+    db: Session,
+    title: str,
+    problem_statement: str,
+    proposed_action: str = "",
+    domain: str = "general",
+) -> dict[str, Any]:
+    clean_title = title.strip()[:200]
+    clean_problem = problem_statement.strip()[:12000]
+    if not clean_title or not clean_problem:
+        raise ValueError("Title and problem statement are required.")
+    clean_domain = (domain.strip() or "general")[:64]
+    clean_action = proposed_action.strip()[:280]
+
+    slug_base = _slugify(clean_title)
+    slug = slug_base
+    if db.scalar(select(ThinkingPipelineDossier).where(ThinkingPipelineDossier.slug == slug)):
+        slug = f"{slug_base}-{uuid.uuid4().hex[:4]}"
+
+    seeded = _heuristic_pipeline_lenses(clean_title, clean_problem, clean_action, clean_domain)
+    row = ThinkingPipelineDossier(
+        slug=slug,
+        title=clean_title,
+        problem_statement=clean_problem,
+        proposed_action=clean_action,
+        domain=clean_domain,
+        is_builtin=False,
+        current_step=1,
+        status="in_progress",
+        lens1_systems_json=json.dumps(seeded["lens1_systems"]),
+        lens2_biases_json=json.dumps(seeded["lens2_biases"]),
+        lens3_steelman_json=json.dumps(seeded["lens3_steelman"]),
+        lens4_feynman_json=json.dumps(seeded["lens4_feynman"]),
+        model_used="offline-pipeline",
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return serialize_pipeline(row)
+
+
+def update_pipeline(db: Session, dossier_id: int, updates: dict[str, Any]) -> dict[str, Any]:
+    row = db.get(ThinkingPipelineDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Thinking pipeline dossier #{dossier_id} not found.")
+    if "title" in updates and str(updates["title"]).strip():
+        row.title = str(updates["title"]).strip()[:200]
+    if "problem_statement" in updates and str(updates["problem_statement"]).strip():
+        row.problem_statement = str(updates["problem_statement"]).strip()[:12000]
+    if "proposed_action" in updates and updates["proposed_action"] is not None:
+        row.proposed_action = str(updates["proposed_action"]).strip()[:280]
+    if "domain" in updates and str(updates["domain"]).strip():
+        row.domain = str(updates["domain"]).strip()[:64]
+    if "current_step" in updates and updates["current_step"] is not None:
+        row.current_step = max(1, min(4, int(updates["current_step"])))
+    if "status" in updates and updates["status"] in {"in_progress", "completed"}:
+        row.status = str(updates["status"])
+
+    lens_map = {
+        "lens1_systems": "lens1_systems_json",
+        "lens2_biases": "lens2_biases_json",
+        "lens3_steelman": "lens3_steelman_json",
+        "lens4_feynman": "lens4_feynman_json",
+    }
+    for key, col_name in lens_map.items():
+        if key in updates and isinstance(updates[key], dict):
+            setattr(row, col_name, json.dumps(updates[key]))
+
+    db.commit()
+    db.refresh(row)
+    return serialize_pipeline(row)
+
+
+def synthesize_pipeline_lens(db: Session, dossier_id: int, lens: str = "all") -> dict[str, Any]:
+    row = db.get(ThinkingPipelineDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Thinking pipeline dossier #{dossier_id} not found.")
+
+    heuristic = _heuristic_pipeline_lenses(row.title, row.problem_statement, row.proposed_action, row.domain)
+    cur_l1 = _loads_json(row.lens1_systems_json, heuristic["lens1_systems"])
+    cur_l2 = _loads_json(row.lens2_biases_json, heuristic["lens2_biases"])
+    cur_l3 = _loads_json(row.lens3_steelman_json, heuristic["lens3_steelman"])
+    cur_l4 = _loads_json(row.lens4_feynman_json, heuristic["lens4_feynman"])
+
+    system_prompt = (
+        "You are CogWorks Multi-Lens Thinking Architect combining Systems Thinking, Formal Logic/Bias Audit, "
+        "Steelman/Pre-Mortem Decision Analysis, and Feynman Plain-English Synthesis. Return ONLY valid JSON with keys "
+        "'lens1_systems' ({stocks, delays, archetype, leverage_point, ripples_1st, ripples_2nd, ripples_3rd, notes}), "
+        "'lens2_biases' ({biases: [str], causal_check, falsifier, notes}), "
+        "'lens3_steelman' ({for_case, against_case, crux, premortem, verdict, notes}), "
+        "'lens4_feynman' ({plain_summary, analogy, jargon_stripped, action_checklist: [str], notes})."
+    )
+    user_prompt = (
+        f"Title: {row.title}\nDomain: {row.domain}\n"
+        f"Proposed Action: {row.proposed_action or 'Evaluate options'}\n"
+        f"Problem:\n{row.problem_statement}\n"
+        f"Focus lens: {lens}\n"
+        f"Current draft:\n{json.dumps({'lens1_systems': cur_l1, 'lens2_biases': cur_l2, 'lens3_steelman': cur_l3, 'lens4_feynman': cur_l4})}"
+    )
+
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.35)
+        parsed = _extract_json_block(raw)
+        if parsed and isinstance(parsed, dict):
+            row.model_used = model_used
+            if isinstance(parsed.get("lens1_systems"), dict) and lens in {"all", "lens1", "lens1_systems"}:
+                row.lens1_systems_json = json.dumps({**cur_l1, **parsed["lens1_systems"]})
+            if isinstance(parsed.get("lens2_biases"), dict) and lens in {"all", "lens2", "lens2_biases"}:
+                row.lens2_biases_json = json.dumps({**cur_l2, **parsed["lens2_biases"]})
+            if isinstance(parsed.get("lens3_steelman"), dict) and lens in {"all", "lens3", "lens3_steelman"}:
+                row.lens3_steelman_json = json.dumps({**cur_l3, **parsed["lens3_steelman"]})
+            if isinstance(parsed.get("lens4_feynman"), dict) and lens in {"all", "lens4", "lens4_feynman"}:
+                row.lens4_feynman_json = json.dumps({**cur_l4, **parsed["lens4_feynman"]})
+    except AiUnavailableError:
+        if lens in {"all", "lens1", "lens1_systems"}:
+            row.lens1_systems_json = json.dumps({**heuristic["lens1_systems"], **cur_l1})
+        if lens in {"all", "lens2", "lens2_biases"}:
+            row.lens2_biases_json = json.dumps({**heuristic["lens2_biases"], **cur_l2})
+        if lens in {"all", "lens3", "lens3_steelman"}:
+            row.lens3_steelman_json = json.dumps({**heuristic["lens3_steelman"], **cur_l3})
+        if lens in {"all", "lens4", "lens4_feynman"}:
+            row.lens4_feynman_json = json.dumps({**heuristic["lens4_feynman"], **cur_l4})
+
+    db.commit()
+    db.refresh(row)
+    return serialize_pipeline(row)
+
+
+def compile_pipeline_markdown(dossier: dict[str, Any]) -> str:
+    l1 = dossier.get("lens1_systems") or {}
+    l2 = dossier.get("lens2_biases") or {}
+    l3 = dossier.get("lens3_steelman") or {}
+    l4 = dossier.get("lens4_feynman") or {}
+    checklist = "\n".join(f"- {c}" for c in (l4.get("action_checklist") or []))
+    biases = "\n".join(f"- {b}" for b in (l2.get("biases") or []))
+    return "\n\n".join(
+        p
+        for p in [
+            f"## Context & Proposed Move\n\n{dossier.get('problem_statement', '').strip()}\n\n**Proposed Action:** {dossier.get('proposed_action') or 'Under evaluation'}",
+            f"## 1. Systems Loops, Leverage & Ripples\n\n- **Stocks:** {l1.get('stocks', '')}\n- **Delays:** {l1.get('delays', '')}\n- **Archetype:** {l1.get('archetype', '')}\n- **Leverage Point:** {l1.get('leverage_point', '')}\n- **1st / 2nd / 3rd-Order Ripples:** {l1.get('ripples_1st', '')} -> {l1.get('ripples_2nd', '')} -> {l1.get('ripples_3rd', '')}",
+            f"## 2. Bias & Causal Logic Audit\n\n{biases}\n\n- **Causal Check:** {l2.get('causal_check', '')}\n- **Falsifier:** {l2.get('falsifier', '')}",
+            f"## 3. Steelman, Decisive Crux & Pre-Mortem\n\n- **Steelman For:** {l3.get('for_case', '')}\n- **Steelman Against:** {l3.get('against_case', '')}\n- **The Crux:** {l3.get('crux', '')}\n- **Pre-Mortem Failure Mode:** {l3.get('premortem', '')}\n- **Verdict:** {l3.get('verdict', '')}",
+            f"## 4. Feynman 1-Page Executive Brief\n\n{l4.get('plain_summary', '')}\n\n> **Analogy:** {l4.get('analogy', '')}\n\n### Next Action Checklist\n\n{checklist}",
+        ]
+        if p.strip()
+    )
+
+
+def send_pipeline_to_scoop(db: Session, dossier_id: int, issue_id: int | None = None) -> dict[str, Any]:
+    from app.factories.scoop.constants import _count_words
+    from app.factories.scoop.models import ScoopIssue, ScoopStory
+    from app.factories.scoop.service import seed_scoop_starter_issue
+
+    row = db.get(ThinkingPipelineDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Thinking pipeline dossier #{dossier_id} not found.")
+    seed_scoop_starter_issue(db)
+
+    target_issue = db.get(ScoopIssue, issue_id) if issue_id else None
+    if not target_issue:
+        target_issue = db.scalar(select(ScoopIssue).order_by(ScoopIssue.updated_at.desc(), ScoopIssue.id.desc()))
+    if not target_issue:
+        raise ValueError("No Scoop issue available to receive brief.")
+
+    dossier_data = serialize_pipeline(row)
+    body = compile_pipeline_markdown(dossier_data)
+    next_pos = len(target_issue.stories or [])
+    l3 = dossier_data["lens3_steelman"]
+    story = ScoopStory(
+        issue_id=target_issue.id,
+        section_id=None,
+        source_kind="external",
+        slot="feature",
+        position=next_pos,
+        kicker="THINKING BRIEF",
+        headline=row.title[:240],
+        subhead=(row.proposed_action or l3.get("crux") or "")[:320],
+        byline="CogWorks Thinking Pipeline",
+        pull_quote=str(l3.get("verdict") or l3.get("crux") or "")[:320],
+        body=body,
+        editorial_status="ready",
+        word_count=_count_words(body),
+    )
+    db.add(story)
+    db.commit()
+    db.refresh(story)
+    return {
+        "ok": True,
+        "issue_id": target_issue.id,
+        "story_id": story.id,
+        "headline": story.headline,
+        "masthead": target_issue.masthead,
+    }
+
+
+def send_pipeline_to_inkwell(db: Session, dossier_id: int) -> dict[str, Any]:
+    from app.factories.inkwell.models import InkwellRubric, InkwellSubmission
+    from app.factories.inkwell.router import seed_inkwell_data
+
+    row = db.get(ThinkingPipelineDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Thinking pipeline dossier #{dossier_id} not found.")
+    seed_inkwell_data(db)
+
+    rubrics = db.scalars(select(InkwellRubric)).all()
+    rubric = next((r for r in rubrics if "argument" in r.id.lower() or "argument" in r.rubric_type.lower()), rubrics[0] if rubrics else None)
+    rubric_id = rubric.id if rubric else "expository-general"
+    rubric_name = rubric.name if rubric else "General Analytic Rubric"
+    grade_level = rubric.grade_level if rubric else "College / University"
+
+    dossier_data = serialize_pipeline(row)
+    body = compile_pipeline_markdown(dossier_data)
+    words = len(re.findall(r"\b[\w'-]+\b", body))
+    sub = InkwellSubmission(
+        title=row.title[:240],
+        student_name="CogWorks Thinking Pipeline",
+        assignment_name="Multi-Lens Brief",
+        grade_level=grade_level,
+        rubric_id=rubric_id,
+        rubric_name=rubric_name,
+        prompt_text=row.problem_statement[:2000],
+        essay_text=body,
+        word_count=words,
+        summary=(dossier_data["lens3_steelman"].get("verdict") or "")[:500],
+        model_used=row.model_used,
+    )
+    db.add(sub)
+    db.commit()
+    db.refresh(sub)
+    return {
+        "ok": True,
+        "submission_id": sub.id,
+        "title": sub.title,
+        "rubric_name": rubric_name,
+    }
+
+
+def delete_pipeline(db: Session, dossier_id: int) -> None:
+    row = db.get(ThinkingPipelineDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Thinking pipeline dossier #{dossier_id} not found.")
+    if row.is_builtin:
+        raise ValueError("Built-in starter pipeline cannot be deleted.")
+    db.delete(row)
+    db.commit()
 
 
 def export_decision_snapshot(db: Session) -> dict[str, Any]:
-    return {"cases": list_cases(db)}
+    return {"cases": list_cases(db), "pipelines": list_pipelines(db)}

@@ -2700,6 +2700,60 @@ export interface DecisionEvResult {
   }[];
 }
 
+export interface PipelineLens1Systems {
+  stocks?: string;
+  delays?: string;
+  archetype?: string;
+  leverage_point?: string;
+  ripples_1st?: string;
+  ripples_2nd?: string;
+  ripples_3rd?: string;
+  notes?: string;
+}
+
+export interface PipelineLens2Biases {
+  biases?: string[];
+  causal_check?: string;
+  falsifier?: string;
+  notes?: string;
+}
+
+export interface PipelineLens3Steelman {
+  for_case?: string;
+  against_case?: string;
+  crux?: string;
+  premortem?: string;
+  verdict?: string;
+  notes?: string;
+}
+
+export interface PipelineLens4Feynman {
+  plain_summary?: string;
+  analogy?: string;
+  jargon_stripped?: string;
+  action_checklist?: string[];
+  notes?: string;
+}
+
+export interface ThinkingPipelineDossier {
+  id: number;
+  slug: string;
+  title: string;
+  problem_statement: string;
+  proposed_action: string;
+  domain: string;
+  is_builtin: boolean;
+  current_step: number;
+  status: "in_progress" | "completed" | string;
+  lens1_systems: PipelineLens1Systems;
+  lens2_biases: PipelineLens2Biases;
+  lens3_steelman: PipelineLens3Steelman;
+  lens4_feynman: PipelineLens4Feynman;
+  model_used: string;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
 export interface MathLabPreset {
   id: string;
   title: string;
