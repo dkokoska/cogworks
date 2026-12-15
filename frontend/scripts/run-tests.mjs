@@ -7,25 +7,30 @@ import { build } from "esbuild";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(rootDir, ".test-dist");
-const outFile = path.join(outDir, "press.test.mjs");
+const entries = ["press.test.tsx", "playLabContext.test.ts"];
 
 async function main() {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   try {
-    await build({
-      entryPoints: [path.join(rootDir, "tests", "press.test.tsx")],
-      outfile: outFile,
-      bundle: true,
-      platform: "node",
-      format: "esm",
-      jsx: "automatic",
-      packages: "external",
-      logLevel: "silent",
-    });
+    const builtFiles = [];
+    for (const file of entries) {
+      const outFile = path.join(outDir, `${file.replace(/\.[a-z]+$/, "")}.mjs`);
+      await build({
+        entryPoints: [path.join(rootDir, "tests", file)],
+        outfile: outFile,
+        bundle: true,
+        platform: "node",
+        format: "esm",
+        jsx: "automatic",
+        packages: "external",
+        logLevel: "silent",
+      });
+      builtFiles.push(outFile);
+    }
 
     const code = await new Promise((resolve) => {
-      const child = spawn(process.execPath, ["--test", outFile], {
+      const child = spawn(process.execPath, ["--test", ...builtFiles], {
         cwd: rootDir,
         stdio: "inherit",
       });

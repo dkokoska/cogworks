@@ -893,6 +893,11 @@ function getMatcher(factoryId?: string): { regex: RegExp; lookup: Map<string, Co
   return built;
 }
 
+export function getFactoryConcepts(factoryId?: string, limit = 16): ConceptEntry[] {
+  if (!factoryId) return [];
+  return (REGISTRY.byFactory.get(factoryId) || []).slice(0, limit);
+}
+
 export function lookupConcept(rawTerm: string, factoryId?: string): ConceptEntry | undefined {
   const q = rawTerm.trim().toLowerCase();
   if (!q) return undefined;
