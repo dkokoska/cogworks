@@ -301,22 +301,6 @@ def check_spectroscopy_answer(
     return feedback
 
 
-@router.post("/analyze/physorg")
-def run_physorg_lab(payload: OrgoPhysOrgRequest):
-    """Evaluate Hammett LFER, Woodward-Hoffmann pericyclics, and KIE / Curtin-Hammett kinetics."""
-    return evaluate_physorg(
-        mode=payload.mode,
-        reaction_id=payload.reaction_id,
-        substituent_id=payload.substituent_id,
-        pericyclic_id=payload.pericyclic_id,
-        condition=payload.condition,
-        temp_k=payload.temp_k,
-        ts_symmetry=payload.ts_symmetry,
-        dg_conf_kj=payload.dg_conf_kj,
-        ddg_ts_kj=payload.ddg_ts_kj,
-    )
-
-
 @router.post("/quiz/submit")
 def submit_quiz_answer(payload: QuizSubmitRequest, db: Session = Depends(get_db)):
     """Grade a multiple-choice drill answer and log the attempt."""

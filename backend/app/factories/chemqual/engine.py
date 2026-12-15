@@ -200,27 +200,24 @@ def evaluate_oral_defense(
     followup = case["adversarial_followups"][0] if missed else case["adversarial_followups"][-1]
     ai_note = ""
 
-    if use_ai and text:
+    if use_ai and text and db is not None:
         try:
-            from app.core.ai import call_llm
+            from app.core.ai_engine import AiUnavailableError, generate_text
 
-            prompt = (
+            sys_prompt = (
+                "Be concise, demanding, collegial, and focused strictly on chemistry mechanisms and analytical rigor."
+            )
+            usr_prompt = (
                 "You are a sharp tenured Chemistry PhD Qualifying Exam Committee chair.\n"
                 f"Scenario: {case['committee_prompt']}\n"
                 f"Candidate Oral Defense ({words} words): {text[:1800]}\n"
                 "Give 2 concise sentences: (1) one sharp scientific strength or gap in controls/thermodynamics, "
                 "(2) one direct follow-up chalkboard question to test depth."
             )
-            res = call_llm(
-                prompt,
-                db=db,
-                system_prompt="Be concise, demanding, collegial, and focused strictly on chemistry mechanisms and analytical rigor.",
-            )
-            if isinstance(res, dict) and res.get("text"):
-                ai_note = str(res["text"]).strip()
-            elif isinstance(res, str) and res.strip():
-                ai_note = res.strip()
-        except Exception:
+            raw, _ = generate_text(db, sys_prompt, usr_prompt, temperature=0.35)
+            if raw and str(raw).strip():
+                ai_note = str(raw).strip()
+        except (AiUnavailableError, Exception):
             ai_note = ""
 
     return {
