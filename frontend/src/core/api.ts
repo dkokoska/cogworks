@@ -196,6 +196,20 @@ export const cogworksApi = {
       { method: "POST", body: JSON.stringify({ candidate_id: candidateId }) }
     );
   },
+  async analyzeOrgoPhysOrg(payload: {
+    mode?: "hammett" | "pericyclic" | "kie_curtin";
+    reaction_id?: string;
+    substituent_id?: string;
+    pericyclic_id?: string;
+    condition?: "thermal" | "photochemical";
+    temp_k?: number;
+    ts_symmetry?: "symmetric" | "asymmetric";
+    dg_conf_kj?: number;
+    ddg_ts_kj?: number;
+  }): Promise<import("./types").OrgoPhysOrgResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeOrgoPhysOrgOffline(payload);
+    return apiJson("/api/factories/orgo/analyze/physorg", { method: "POST", body: JSON.stringify(payload) });
+  },
 
   // ── Quantum Mechanics ──
   async getQuantumCurriculum(): Promise<QuantumCurriculum> {
@@ -2452,6 +2466,62 @@ export const cogworksApi = {
   }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
     if (IS_STANDALONE) return offlineStore.checkSysthinkQuizOffline();
     return apiJson("/api/factories/analyt/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
+  // ── Chem PhD Quals & Oral Committee Defense Mission Studio ──
+  async getChemQualCurriculum(): Promise<import("./types").ChemQualCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getChemQualCurriculum();
+    return apiJson("/api/factories/chemqual/curriculum");
+  },
+  async getChemQualReadiness(): Promise<import("./types").ChemQualReadinessResponse> {
+    if (IS_STANDALONE) return offlineStore.getChemQualReadinessOffline();
+    return apiJson("/api/factories/chemqual/readiness");
+  },
+  async startChemQualExam(payload: {
+    track?: string;
+    division_filter?: string;
+    target_questions?: number;
+  }): Promise<import("./types").ChemQualExamAttempt> {
+    if (IS_STANDALONE) return offlineStore.startChemQualExamOffline(payload);
+    return apiJson("/api/factories/chemqual/exam/start", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async answerChemQualQuestion(
+    attemptId: number,
+    payload: { question_id: string; selected_index: number }
+  ): Promise<{
+    attempt: import("./types").ChemQualExamAttempt;
+    review: {
+      question_id: string;
+      is_correct: boolean;
+      correct_index: number;
+      selected_index: number;
+      trap_note: string;
+      explanation: string;
+      linked_factory: string;
+      linked_tab: string;
+    };
+  }> {
+    if (IS_STANDALONE) return offlineStore.answerChemQualQuestionOffline();
+    return apiJson(`/api/factories/chemqual/exam/${attemptId}/answer`, { method: "POST", body: JSON.stringify(payload) });
+  },
+  async completeChemQualExam(attemptId: number): Promise<import("./types").ChemQualExamAttempt> {
+    if (IS_STANDALONE) return offlineStore.startChemQualExamOffline({});
+    return apiJson(`/api/factories/chemqual/exam/${attemptId}/complete`, { method: "POST" });
+  },
+  async evaluateChemQualOral(payload: {
+    case_id: string;
+    response_text: string;
+    use_ai?: boolean;
+  }): Promise<import("./types").ChemQualOralResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateChemQualOralOffline(payload);
+    return apiJson("/api/factories/chemqual/oral/evaluate", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkChemQualChalkTalk(payload: {
+    drill_id: string;
+    selected_index: number;
+  }): Promise<import("./types").ChemQualChalkResult> {
+    if (IS_STANDALONE) return offlineStore.checkChemQualChalkTalkOffline(payload);
+    return apiJson("/api/factories/chemqual/chalk-talk/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
   // ── Video Studio ──

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { BookMarked, BookOpen, FlaskConical, GitBranch, Layers, Map, Microscope, Sparkles } from "lucide-react";
+import { BookMarked, BookOpen, FlaskConical, GitBranch, Layers, Map, Microscope, Sparkles, TrendingUp } from "lucide-react";
 import { cogworksApi } from "../../core/api";
 import { useFactoryTab } from "../../core/navigation";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
@@ -12,6 +12,7 @@ import { getDemoForTab, TOY_DEMOS } from "../../core/toyDemos";
 import type { FactoryInfo, OrgoCurriculum, OrgoLabAction } from "../../core/types";
 import { ORGO_CODEX_CHAPTERS } from "./codexData";
 import { RetrosynthesisPuzzleLab } from "./components/RetrosynthesisPuzzleLab";
+import { PhysOrgLab } from "./components/PhysOrgLab";
 import { AtlasTutorTab } from "./tabs/AtlasTutorTab";
 import { DrillsTab } from "./tabs/DrillsTab";
 import { LabsTab } from "./tabs/LabsTab";
@@ -19,7 +20,7 @@ import { OverviewTab } from "./tabs/OverviewTab";
 import { ReactionLabTab } from "./tabs/ReactionLabTab";
 import { SpectroscopyTab } from "./tabs/SpectroscopyTab";
 
-type OrgoTab = "overview" | "codex" | "labs" | "reaction-lab" | "spectroscopy" | "retro-lab" | "drills" | "atlas";
+type OrgoTab = "overview" | "codex" | "labs" | "reaction-lab" | "spectroscopy" | "physorg-lab" | "retro-lab" | "drills" | "atlas";
 
 const ORGO_TAB_LABELS: Record<OrgoTab, string> = {
   overview: "Explore Map",
@@ -27,12 +28,13 @@ const ORGO_TAB_LABELS: Record<OrgoTab, string> = {
   labs: "Guided Labs",
   "reaction-lab": "Reaction Lab",
   spectroscopy: "Spectroscopy",
+  "physorg-lab": "PhysOrg & Pericyclics",
   "retro-lab": "Retrosynthesis Builder",
   drills: "Play & Refresh",
   atlas: "Atlas & Coach",
 };
 
-const VALID_ORGO_TABS: OrgoTab[] = ["overview", "codex", "labs", "reaction-lab", "spectroscopy", "retro-lab", "drills", "atlas"];
+const VALID_ORGO_TABS: OrgoTab[] = ["overview", "codex", "labs", "reaction-lab", "spectroscopy", "physorg-lab", "retro-lab", "drills", "atlas"];
 
 export function OrgoFactoryApp({
   factory,
@@ -176,6 +178,13 @@ export function OrgoFactoryApp({
     { id: "reaction-lab", label: "Reaction Lab", icon: <FlaskConical className="h-4 w-4" />, tagline: "Push curved arrows & test stereochemistry" },
     { id: "spectroscopy", label: "Spectroscopy", icon: <Microscope className="h-4 w-4" />, tagline: "Crack IR + NMR spectra & solve unknowns" },
     {
+      id: "physorg-lab",
+      label: "PhysOrg & Pericyclics",
+      icon: <TrendingUp className="h-4 w-4" />,
+      tagline: "Hammett rho/sigma+, Woodward-Hoffmann & KIE",
+      badge: "PhD · PhysOrg",
+    },
+    {
       id: "retro-lab",
       label: "Retrosynthesis Builder",
       icon: <GitBranch className="h-4 w-4" />,
@@ -295,6 +304,7 @@ export function OrgoFactoryApp({
               />
             )}
             {activeTab === "retro-lab" && <RetrosynthesisPuzzleLab />}
+            {activeTab === "physorg-lab" && <PhysOrgLab />}
             {activeTab === "drills" && (
               <DrillsTab
                 curriculum={curriculum}

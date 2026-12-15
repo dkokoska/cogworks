@@ -811,6 +811,13 @@ export const ANALYT_TOUR_STEPS: TourStep<import("../types").AnalytLabAction>[] =
   { title: "4. Diagnose CV Reversibility & Outlier Rejection", body: "Drive k0 down or scan rate nu up on the Cyclic Voltammetry duck curve, or inject an outlier into OLS calibration to verify Grubbs G.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "cv-lab", cvMode: "cv", cvScanRate: 250, cvK0: 0.002 } },
 ];
 
+export const CHEMQUAL_TOUR_STEPS: TourStep<import("../../factories/chemqual/chemqualCodex").ChemQualLabAction>[] = [
+  { title: "1. Chem PhD Quals & Oral Defense Mission", body: "Unite 4-division written qualifying exams, 2nd-year oral committee defense drills & Inkwell Chem PhD manuscript/GRFP rubrics.", hint: "Pick a cumulative or divisional track first.", action: { tab: "exam" } },
+  { title: "2. Practice 2nd-Year Oral Committee Pushback", body: "Defend homogeneous Pd catalysis, Marcus Inverted Region lifetimes & 2D NMR isolation with decisive poisoning & isotope controls.", hint: "Check Chalk-Talk drills next.", action: { tab: "oral", oralCaseId: "oral_suzuki_cat" } },
+  { title: "3. Master 60-Second Chalk-Talk Checks", body: "Test Woodward-Hoffmann flips, Frost circles, Vaska 16e- counting & CV scan-rate diagnostics.", hint: "Review 24 Qualifying Cards & AI Committee Coach.", action: { tab: "chalk" } },
+  { title: "4. Drill 24 Qual Cards & Coach", body: "Lock in high-yield traps via spaced repetition and open Inkwell Chem PhD Rubrics to polish GRFP/ORP proposals.", hint: "Click Finish Tour to begin.", action: { tab: "recall" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

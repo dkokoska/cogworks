@@ -149,7 +149,7 @@ export interface OrgoPresetMolecule {
 }
 
 export interface OrgoLabAction {
-  tab: "overview" | "codex" | "labs" | "reaction-lab" | "spectroscopy" | "retro-lab" | "drills" | "atlas";
+  tab: "overview" | "codex" | "labs" | "reaction-lab" | "spectroscopy" | "physorg-lab" | "retro-lab" | "drills" | "atlas";
   codexUnitId?: string;
   subtab?: "mechanisms" | "simulator";
   mechanismId?: string;
@@ -6159,6 +6159,152 @@ export interface AnalytElectroCalibResult {
     outlier_rejected: boolean;
     grubbs_verdict: string;
   };
+}
+
+// ── Orgo Advanced PhysOrg & Pericyclics + Chem PhD Quals Mission Studio Types ──
+
+export interface OrgoPhysOrgResult {
+  mode: "hammett" | "pericyclic" | "kie_curtin";
+  hammett: {
+    reactions: { id: string; label: string; rho: number }[];
+    substituents: { id: string; label: string; sigma: number; sigma_plus: number; sigma_minus: number }[];
+    reaction_id: string;
+    reaction_label: string;
+    rho: number;
+    sigma_scale: string;
+    substituent_id: string;
+    sigma_value: number;
+    log_kx_kh: number;
+    kx_kh_ratio: number;
+    charge_sign: string;
+    intuition: string;
+    plot_points: { id: string; sigma: number; log_k: number; rate_ratio: number }[];
+  };
+  pericyclic: {
+    reactions: { id: string; label: string; pi_electrons: number }[];
+    reaction_id: string;
+    label: string;
+    pi_electrons: number;
+    huckel_class: string;
+    condition: "thermal" | "photochemical";
+    mode_result: string;
+    frontier_mo: string;
+    stereochem: string;
+    allowed: boolean;
+    explanation: string;
+  };
+  kie_curtin: {
+    temp_k: number;
+    ts_symmetry: "symmetric" | "asymmetric";
+    primary_kie: number;
+    secondary_alpha_normal: number;
+    secondary_alpha_inverse: number;
+    dg_conf_kj: number;
+    ddg_ts_kj: number;
+    minor_conformer_pct: number;
+    minor_path_product_pct: number;
+    product_ratio: number;
+    kie_note: string;
+    curtin_note: string;
+  };
+}
+
+export interface ChemQualQuestionItem {
+  id: string;
+  division: string;
+  topic: string;
+  difficulty: string;
+  stem: string;
+  options: string[];
+  trap_note: string;
+  explanation: string;
+  linked_factory: string;
+  linked_tab: string;
+}
+
+export interface ChemQualCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  divisions: { id: string; code: string; title: string; linked_factory: string; default_tab: string; accent: string }[];
+  tracks: { id: string; label: string; division: string }[];
+  questions: ChemQualQuestionItem[];
+  question_count: number;
+  oral_cases: {
+    id: string;
+    title: string;
+    division: string;
+    committee_prompt: string;
+    adversarial_followups: string[];
+    rubric_criteria: string[];
+    model_defense: string;
+    linked_factory: string;
+    linked_tab: string;
+  }[];
+  chalk_talks: {
+    id: string;
+    division: string;
+    title: string;
+    prompt: string;
+    options: string[];
+    chalkboard_steps: string[];
+    linked_factory: string;
+    linked_tab: string;
+  }[];
+  srs_cards: SrsCard[];
+}
+
+export interface ChemQualExamAttempt {
+  id: number;
+  track: string;
+  division_filter: string;
+  status: string;
+  target_questions: number;
+  questions_answered: number;
+  correct_count: number;
+  score_pct: number;
+  band: string;
+  division_scores: Record<string, { correct: number; total: number; pct: number }>;
+  history: { question_id: string; division: string; topic: string; selected_index: number; correct_index: number; is_correct: boolean }[];
+  next_question: ChemQualQuestionItem | null;
+  created_at: string | null;
+  completed_at: string | null;
+}
+
+export interface ChemQualReadinessResponse {
+  latest_score_pct: number;
+  latest_band: string;
+  attempts_count: number;
+  srs_due: number;
+  srs_total: number;
+  srs_mastery_pct: number;
+  divisions: Record<string, { factory_id: string; division_title: string; default_tab: string; mastery_pct: number; due_now: number; cards_total: number }>;
+  attempts: ChemQualExamAttempt[];
+}
+
+export interface ChemQualOralResult {
+  case_id: string;
+  score_100: number;
+  band: string;
+  word_count: number;
+  pillars_covered: string[];
+  pillars_missed: string[];
+  committee_feedback: string;
+  professor_followup: string;
+  ai_committee_note: string;
+  rubric_criteria: string[];
+  model_defense: string;
+  linked_factory: string;
+  linked_tab: string;
+}
+
+export interface ChemQualChalkResult {
+  drill_id: string;
+  is_correct: boolean;
+  correct_index: number;
+  chalkboard_steps: string[];
+  linked_factory: string;
+  linked_tab: string;
 }
 
 

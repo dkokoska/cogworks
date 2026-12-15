@@ -165,6 +165,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   lawhist: "dialectics",
   rhetoric: "dialectics",
   lsat: "dialectics",
+  chemqual: "chemlife",
   music: "harmonics",
   lingart: "harmonics",
 };

@@ -202,6 +202,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Ground incentives, equilibria & real compounding"},
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify base rates, variance & fat-tail outcomes"},
         ]
+    if any(w in low for w in ("hammett", "woodward-hoffmann", "pericyclic", "curtin-hammett", "kinetic isotope", "kie", "electrocyclization", "sigmatropic")):
+        return [
+            {"factory_id": "orgo", "tab": "physorg-lab", "title": "Organic: PhysOrg & Pericyclics Lab", "reason": "Test Hammett LFER sigma+/sigma-, Woodward-Hoffmann orbital symmetry & KIE / Curtin-Hammett barriers"},
+            {"factory_id": "pchem", "tab": "statmech-lab", "title": "Physical Chemistry: Eyring TST", "reason": "Quantify ZPE differences and activation entropy Delta S‡ rigorously"},
+            {"factory_id": "inorg", "tab": "organomet-lab", "title": "Inorganic & Catalysis", "reason": "Pair concerted cycloadditions with transition-metal oxidative addition and metathesis"},
+            {"factory_id": "analyt", "tab": "spec-lab", "title": "Analytical: 2D NMR & HRMS", "reason": "Verify regioisomers and deuterium KIE labeling via NMR and high-resolution MS"},
+        ]
     if any(w in low for w in ("nmr", "cosy", "hsqc", "hmbc", "mass spec", "hrms", "isotope", "chromatography", "hplc", "uhplc", "van deemter", "cyclic voltammetry", "randles", "lod", "grubbs")):
         return [
             {"factory_id": "analyt", "tab": "spec-lab", "title": "2D NMR & HRMS Structure Elucidation", "reason": "Solve unknowns via COSY/HSQC/HMBC, Nitrogen Rule & exact monoisotopic Cl/Br isotope envelopes"},

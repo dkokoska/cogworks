@@ -16,10 +16,14 @@ const DEFAULT_CRITERIA: CriterionDraft[] = [
   { name: "Style & Conventions", max_points: 20, weight: 20, description: "Clarity, syntax, and conventions" },
 ];
 
-type RubricScope = "all" | "general" | "premed" | "custom";
+type RubricScope = "all" | "general" | "premed" | "chemphd" | "custom";
 
 function isPreMedRubric(r: InkwellRubric): boolean {
   return r.rubric_type === "Pre-Med & Medical School" || r.id.startsWith("premed_");
+}
+
+function isChemPhdRubric(r: InkwellRubric): boolean {
+  return r.rubric_type === "Chem PhD & Graduate Research" || r.id.startsWith("chemphd_");
 }
 
 export function RubricsAssignmentsTab({
@@ -54,11 +58,14 @@ export function RubricsAssignmentsTab({
   const [rubricScope, setRubricScope] = useState<RubricScope>("all");
 
   const preMedRubrics = rubrics.filter(isPreMedRubric);
-  const generalRubrics = rubrics.filter((r) => !isPreMedRubric(r) && r.is_builtin);
-  const customRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !r.is_builtin);
+  const chemPhdRubrics = rubrics.filter(isChemPhdRubric);
+  const generalRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !isChemPhdRubric(r) && r.is_builtin);
+  const customRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !isChemPhdRubric(r) && !r.is_builtin);
   const filteredRubrics =
     rubricScope === "premed"
       ? preMedRubrics
+      : rubricScope === "chemphd"
+      ? chemPhdRubrics
       : rubricScope === "general"
       ? generalRubrics
       : rubricScope === "custom"
@@ -200,6 +207,7 @@ export function RubricsAssignmentsTab({
                 { id: "all", label: `All (${rubrics.length})` },
                 { id: "general", label: `General Writing (${generalRubrics.length})` },
                 { id: "premed", label: `Pre-Med & Medical School (${preMedRubrics.length})` },
+                { id: "chemphd", label: `Chem PhD & Research (${chemPhdRubrics.length})` },
                 { id: "custom", label: `Custom (${customRubrics.length})` },
               ] as { id: RubricScope; label: string }[]
             ).map((scope) => (
@@ -212,6 +220,8 @@ export function RubricsAssignmentsTab({
                   rubricScope === scope.id
                     ? scope.id === "premed"
                       ? "border-teal-400 bg-teal-500/20 text-teal-200"
+                      : scope.id === "chemphd"
+                      ? "border-orange-400 bg-orange-500/20 text-orange-200"
                       : "border-purple-400 bg-purple-500/20 text-purple-200"
                     : "border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
                 }`}
@@ -224,6 +234,7 @@ export function RubricsAssignmentsTab({
           <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
             {filteredRubrics.map((r) => {
               const isPreMed = isPreMedRubric(r);
+              const isChemPhd = isChemPhdRubric(r);
               return (
               <div
                 key={r.id}
@@ -231,6 +242,8 @@ export function RubricsAssignmentsTab({
                 className={`rounded-xl border p-3 text-xs ${
                   isPreMed
                     ? "border-teal-500/45 bg-teal-950/15"
+                    : isChemPhd
+                    ? "border-orange-500/45 bg-orange-950/15"
                     : "border-slate-800 bg-slate-950"
                 }`}
               >
@@ -240,6 +253,11 @@ export function RubricsAssignmentsTab({
                     {isPreMed && (
                       <span className="rounded bg-teal-500/20 px-1.5 py-0.5 text-[10px] font-bold text-teal-200">
                         PRE-MED / MED SCHOOL
+                      </span>
+                    )}
+                    {isChemPhd && (
+                      <span className="rounded bg-orange-500/20 px-1.5 py-0.5 text-[10px] font-bold text-orange-200">
+                        CHEM PHD / RESEARCH
                       </span>
                     )}
                     <span className="rounded bg-purple-500/15 px-1.5 py-0.5 text-[10px] text-purple-300">
@@ -327,6 +345,7 @@ export function RubricsAssignmentsTab({
                 <option value="AP / IB Honors">AP / IB Honors</option>
                 <option value="College / University">College / University</option>
                 <option value="Pre-Med / Medical School Admissions">Pre-Med / Medical School Admissions</option>
+              <option value="Chem PhD / Graduate Research">Chem PhD / Graduate Research</option>
               </select>
             </div>
             <input
@@ -556,6 +575,15 @@ export function RubricsAssignmentsTab({
                     ))}
                   </optgroup>
                 )}
+                {chemPhdRubrics.length > 0 && (
+                  <optgroup label="Chem PhD & Graduate Research">
+                    {chemPhdRubrics.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
                 {customRubrics.length > 0 && (
                   <optgroup label="Custom Rubrics">
                     {customRubrics.map((r) => (
@@ -592,6 +620,7 @@ export function RubricsAssignmentsTab({
               <option value="AP / IB Honors">AP / IB Honors</option>
               <option value="College / University">College / University</option>
               <option value="Pre-Med / Medical School Admissions">Pre-Med / Medical School Admissions</option>
+              <option value="Chem PhD / Graduate Research">Chem PhD / Graduate Research</option>
             </select>
             <input
               type="text"

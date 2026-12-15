@@ -67,6 +67,7 @@ const GRADE_LEVELS = [
   "AP / IB Honors",
   "College / University",
   "Pre-Med / Medical School Admissions",
+  "Chem PhD / Graduate Research",
 ];
 
 const PREMED_RUBRIC_GUIDES: Record<string, string> = {
@@ -75,8 +76,18 @@ const PREMED_RUBRIC_GUIDES: Record<string, string> = {
   premed_research_abstract: "Target: 250-350 words · Structured Hypothesis -> Controls/Methods -> Effect Size -> Clinical Significance.",
 };
 
+const CHEMPHD_RUBRIC_GUIDES: Record<string, string> = {
+  chemphd_jacs_manuscript: "Target: JACS Communication / Article · Hypothesis gap, isotope/Hg(0) controls, HRMS/2D NMR proof & ACS style.",
+  chemphd_nsf_grfp: "Target: 2-Page Research Plan · Bold testable Aims, fallback plans, analytical milestones & Broader Impacts.",
+  chemphd_qual_proposal: "Target: 2nd-Year Candidacy / ORP · Original hypothesis outside PI lab, thermodynamic balancing & falsification experiments.",
+};
+
 function isPreMedRubric(r: InkwellRubric): boolean {
   return r.rubric_type === "Pre-Med & Medical School" || r.id.startsWith("premed_");
+}
+
+function isChemPhdRubric(r: InkwellRubric): boolean {
+  return r.rubric_type === "Chem PhD & Graduate Research" || r.id.startsWith("chemphd_");
 }
 
 export function GraderTab({
@@ -686,10 +697,12 @@ export function GraderTab({
           {/* Compact Rubric & Assignment Selectors (shared across Single & Batch) */}
           {(() => {
             const preMedRubrics = rubrics.filter(isPreMedRubric);
-            const generalRubrics = rubrics.filter((r) => !isPreMedRubric(r) && r.is_builtin);
-            const customRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !r.is_builtin);
+            const chemPhdRubrics = rubrics.filter(isChemPhdRubric);
+            const generalRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !isChemPhdRubric(r) && r.is_builtin);
+            const customRubrics = rubrics.filter((r) => !isPreMedRubric(r) && !isChemPhdRubric(r) && !r.is_builtin);
             const activeRubric = rubrics.find((r) => r.id === rubricId);
             const activeIsPreMed = activeRubric ? isPreMedRubric(activeRubric) : false;
+            const activeIsChemPhd = activeRubric ? isChemPhdRubric(activeRubric) : false;
             return (
               <>
                 <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
@@ -701,6 +714,8 @@ export function GraderTab({
                       const picked = rubrics.find((r) => r.id === nextId);
                       if (picked && isPreMedRubric(picked)) {
                         setGradeLevel("Pre-Med / Medical School Admissions");
+                      } else if (picked && isChemPhdRubric(picked)) {
+                        setGradeLevel("Chem PhD / Graduate Research");
                       }
                     }}
                     aria-label="Rubric"
@@ -718,6 +733,15 @@ export function GraderTab({
                     {preMedRubrics.length > 0 && (
                       <optgroup label="Pre-Med & Medical School Admissions">
                         {preMedRubrics.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.name} ({r.total_points} pts)
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {chemPhdRubrics.length > 0 && (
+                      <optgroup label="Chem PhD & Graduate Research">
+                        {chemPhdRubrics.map((r) => (
                           <option key={r.id} value={r.id}>
                             {r.name} ({r.total_points} pts)
                           </option>
@@ -770,6 +794,19 @@ export function GraderTab({
                     </span>
                     <span className="text-slate-200">
                       {PREMED_RUBRIC_GUIDES[activeRubric.id] || activeRubric.description}
+                    </span>
+                  </div>
+                )}
+                {activeIsChemPhd && activeRubric && (
+                  <div
+                    data-inkwell-chemphd-banner="true"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-500/40 bg-orange-950/25 px-3 py-2 text-[11px] text-orange-100"
+                  >
+                    <span className="inline-flex items-center gap-1.5 font-bold text-orange-300">
+                      CHEM PHD / GRADUATE RESEARCH
+                    </span>
+                    <span className="text-slate-200">
+                      {CHEMPHD_RUBRIC_GUIDES[activeRubric.id] || activeRubric.description}
                     </span>
                   </div>
                 )}

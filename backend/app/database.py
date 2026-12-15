@@ -74,6 +74,7 @@ def init_db() -> None:
     import app.factories.cissp.models  # noqa: F401
     import app.factories.mcat.models  # noqa: F401
     import app.factories.lsat.models  # noqa: F401
+    import app.factories.chemqual.models  # noqa: F401
     import app.factories.decision.models  # noqa: F401
     import app.factories.deepdive.models  # noqa: F401
     import app.factories.distiller.models  # noqa: F401

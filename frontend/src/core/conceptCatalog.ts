@@ -9,6 +9,39 @@ export interface CuratedConceptSeed {
 }
 
 export const CURATED_DEEP_CONCEPTS: CuratedConceptSeed[] = [
+  // ── Graduate PhysOrg & Chem PhD Quals (orgo / chemqual) ──
+  {
+    term: "Hammett Equation",
+    category: "Physical Organic",
+    explanation: "Linear free-energy relationship log(k_X / k_H) = rho * sigma quantifying transition-state charge sign and through-resonance (sigma+ for carbocations, sigma- for anions).",
+    factoryId: "orgo",
+    tab: "physorg-lab",
+    aliases: ["hammett rho", "sigma+"],
+  },
+  {
+    term: "Woodward-Hoffmann Rules",
+    category: "Pericyclic Chemistry",
+    explanation: "Orbital symmetry conservation rules dictating conrotatory vs disrotatory electrocyclizations and [4s+2s] vs [2s+2s] cycloadditions under thermal Delta vs photochemical h*nu.",
+    factoryId: "orgo",
+    tab: "physorg-lab",
+    aliases: ["woodward-hoffmann", "conrotatory disrotatory"],
+  },
+  {
+    term: "Curtin-Hammett Principle",
+    category: "Reaction Kinetics",
+    explanation: "When conformational isomers interconvert faster than irreversible product formation, product ratio depends strictly on transition-state barrier difference Delta Delta G‡ rather than ground-state K_eq.",
+    factoryId: "orgo",
+    tab: "physorg-lab",
+    aliases: ["curtin-hammett"],
+  },
+  {
+    term: "Kinetic Isotope Effect",
+    category: "Physical Organic",
+    explanation: "Rate ratio k_H/k_D arising from C-H vs C-D zero-point vibrational energy: Primary KIE (~2–7) proves bond breaking in RDS; inverse secondary KIE (<1) diagnoses sp2->sp3 stiffening.",
+    factoryId: "orgo",
+    tab: "physorg-lab",
+    aliases: ["primary kie", "secondary kie"],
+  },
   // ── Analytical Chemistry & Structure Elucidation (analyt) ──
   {
     term: "Van Deemter Equation",

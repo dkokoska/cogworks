@@ -36,6 +36,7 @@ export const PRESS_DISPLAY_ORDER: readonly string[] = [
 export const MISSIONS_DISPLAY_ORDER: readonly string[] = [
   "deepdive",
   "mcat",
+  "chemqual",
   "cissp",
   "lsat",
 ];
@@ -90,7 +91,7 @@ export const MISSION_CATEGORY_GROUPS: TaxonomyGroup<MissionCategoryId>[] = [
     label: "Exams & Certs",
     switcherTitle: "Missions · Exams & Certs",
     wing: "missions",
-    ids: ["mcat", "cissp", "lsat"],
+    ids: ["mcat", "chemqual", "cissp", "lsat"],
   },
 ];
 

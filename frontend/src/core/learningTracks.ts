@@ -683,7 +683,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
     title: "Chemistry PhD & Research Spine",
     subtitle: "ACS-to-Qualifying-Exam spine spanning Multivariable Math, Quantum Mechanics, Gen/Organic Synthesis, Physical Chemistry, Inorganic & Organometallics, Analytical 2D NMR/HRMS/CV, Biochem & Oral Defense.",
     accent: "#f97316",
-    estimatedLabel: "14 stops · Chem PhD Track",
+    estimatedLabel: "18 stops · Chem PhD Track",
     stops: [
       {
         factoryId: "calculus",
@@ -714,6 +714,12 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         tab: "reaction-lab",
         label: "Mechanisms, Stereochemistry & Spectroscopy",
         why: "Master curved-arrow reactivity, NMR/IR diagnostics & functional transformations.",
+      },
+      {
+        factoryId: "orgo",
+        tab: "physorg-lab",
+        label: "Advanced PhysOrg: Hammett, Woodward-Hoffmann & KIEs",
+        why: "Diagnose TS charge with sigma+/sigma-, orbital symmetry parity & Curtin-Hammett barriers.",
       },
       {
         factoryId: "pchem",
@@ -768,6 +774,24 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         tab: "teach",
         label: "Committee Defense: Feynman Teach-Back Audit",
         why: "Stress-test your mechanistic and thermodynamic explanations for a 2nd-year oral qual committee.",
+      },
+      {
+        factoryId: "chemqual",
+        tab: "exam",
+        label: "Chem PhD Written Quals (Broad Core & Track Mode)",
+        why: "Benchmark Div I–IV qualifying proficiency with trap notes & live Lore jumps.",
+      },
+      {
+        factoryId: "chemqual",
+        tab: "oral",
+        label: "2nd-Year Oral Committee Defense Arena",
+        why: "Defend poisoning controls, Marcus barriers & NMR proof under professor follow-ups.",
+      },
+      {
+        factoryId: "inkwell",
+        tab: "grader",
+        label: "Inkwell · Chem PhD Manuscript, NSF GRFP & ORP Calibration",
+        why: "Grade your JACS drafts, GRFP fellowship aims & 2nd-year proposals on dedicated PhD rubrics.",
       },
     ],
   },

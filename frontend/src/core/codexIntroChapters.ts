@@ -2092,4 +2092,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  chemqual: {
+    id: "chemqual-ch-0",
+    unitId: "org_physorg",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: Passing Chem PhD Quals & Surviving 2nd-Year Orals",
+    subtitle: "Broad ACS Core vs Divisional Tracks, Committee Poisoning Controls & JACS/GRFP Calibration",
+    accent: "#f97316",
+    readMinutes: 4,
+    hook: "Written qualifying exams test speed across mechanisms, thermodynamics, symmetry, and spectroscopy; 2nd-year oral committees test whether you can isolate a single variable and falsify alternative explanations cleanly at the whiteboard.",
+    keyTakeaway:
+      "Pair **Pick-Your-Track Written Quals** and **Rapid Chalk-Talks** with the **4-Pillar Oral Committee Defense Arena** (`Decisive Control` + `Step Isolation` + `Quantitative Diagnostic` + `Perturbation`), backed by dedicated **Inkwell Chem PhD Rubrics**.",
+    featuredDemoId: "chemqual-oral",
+    featuredDemoLabel: "Rehearse 2nd-Year Oral Defense",
+    labId: "oral",
+    labTitle: "Oral Committee Defense Arena",
+    prerequisites: [
+      { title: "Physical Chemistry", role: "helpful", factoryId: "pchem", why: "Statistical mechanics, Huckel MOs & Marcus electron transfer power Div II." },
+      { title: "Inorganic & Catalysis", role: "helpful", factoryId: "inorg", why: "Mutual exclusion, CFT & 18e- Suzuki/Wilkinson cycles anchor Div III." },
+      { title: "Analytical & Instrumentation", role: "helpful", factoryId: "analyt", why: "2D NMR, HRMS Cl/Br isotopes, Van Deemter & CV drive Div IV." },
+    ],
+    sections: [
+      {
+        id: "chemqual-0-roadmap",
+        heading: "1. Mission Studio Modes",
+        body: "- **Written Qual Simulator:** Take broad cumulative exams or specialize cleanly by chemistry division.\n- **2nd-Year Oral Defense:** Defend your catalysis, spectroscopy & photophysics claims against adversarial professor follow-ups.\n- **Chalk Talks & Inkwell Rubrics:** Sharpen 60-second whiteboarding and audit JACS/GRFP/ORP drafts.",
+        links: [{ label: "Open Qualifying Simulator", description: "Start a broad or track-specific PhD qual diagnostic", kind: "sandbox", action: { tab: "exam" } }],
+      },
+    ],
+  },
 };

@@ -1133,6 +1133,27 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "How does a slow follow-up chemical reaction (EC step) alter reverse/forward peak ratio i_pc/i_pa when CV scan rate nu drops 10x?",
   },
+  {
+    id: "orgo-pchem",
+    factoryA: "orgo",
+    factoryB: "pchem",
+    title: "PhysOrg LFERs, Pericyclics & Eyring/Huckel Quantum",
+    tagline: "Every curved-arrow selectivity rule reduces to Huckel MO symmetry and Eyring transition-state barriers.",
+    sharedPattern:
+      "Organic chemists infer charge and geometry from Hammett rho, Woodward-Hoffmann disrotation, and k_H/k_D isotope effects; Physical Chemistry derives those exact barriers from Huckel orbital nodes, ZPE wells, and Delta G‡.",
+    sharedFormula: "$\\log(k_X/k_H) = \\rho\\,\\sigma^+ \\quad|\\quad [P_B]/[P_A] = e^{\\Delta\\Delta G^\\ddagger / RT}$",
+    inA: {
+      heading: "PhysOrg & Pericyclics Lab",
+      detail: "Sweep Hammett sigma+/sigma-, flip thermal vs UV pericyclics & model Curtin-Hammett KIEs.",
+      tab: "physorg-lab",
+    },
+    inB: {
+      heading: "Huckel pi-MOs & Eyring TST",
+      detail: "Inspect Frost circles, vibronic Morse ZPE gaps & entropy of activation Delta S‡.",
+      tab: "quantum-mo-lab",
+    },
+    thoughtExperiment: "Why can an sp2->sp3 nucleophilic carbonyl addition yield an inverse secondary alpha-KIE (kH/kD = 0.85) even though no C-H bond breaks?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

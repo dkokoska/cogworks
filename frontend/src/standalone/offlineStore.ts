@@ -440,6 +440,53 @@ export const offlineStore = {
     const chosen = m.candidates.find((c) => c.id === candidateId);
     return { correct, chosen_name: chosen?.name || candidateId, correct_id: m.correct_id, walkthrough: correct ? m.walkthrough : m.hints[0] };
   },
+  analyzeOrgoPhysOrgOffline(payload?: { mode?: "hammett" | "pericyclic" | "kie_curtin" }): import("../core/types").OrgoPhysOrgResult {
+    return {
+      mode: payload?.mode || "hammett",
+      hammett: {
+        reactions: [{ id: "sn1_cumyl", label: "Cumyl Chloride Solvolysis (sigma+)", rho: -4.54 }],
+        substituents: [{ id: "p-OMe", label: "p-OMe", sigma: -0.27, sigma_plus: -0.78, sigma_minus: -0.26 }],
+        reaction_id: "sn1_cumyl",
+        reaction_label: "Cumyl Chloride Solvolysis (sigma+)",
+        rho: -4.54,
+        sigma_scale: "sigma_plus",
+        substituent_id: "p-OMe",
+        sigma_value: -0.78,
+        log_kx_kh: 3.541,
+        kx_kh_ratio: 3476.96,
+        charge_sign: "Strong positive benzylic carbocation buildup",
+        intuition: "Run live backend for interactive Hammett sigma+/sigma-, Woodward-Hoffmann & KIE plots.",
+        plot_points: [],
+      },
+      pericyclic: {
+        reactions: [{ id: "electro_6e", label: "6pi Electrocyclization", pi_electrons: 6 }],
+        reaction_id: "electro_6e",
+        label: "6pi Electrocyclization (1,3,5-Hexatriene <-> Cyclohexadiene)",
+        pi_electrons: 6,
+        huckel_class: "4n+2 (Aromatic TS thermally)",
+        condition: "thermal",
+        mode_result: "Disrotatory Allowed",
+        frontier_mo: "Psi3 HOMO (2 nodes)",
+        stereochem: "Thermal 6pi ring closure puts trans,trans ends cis.",
+        allowed: true,
+        explanation: "Run live backend for interactive Woodward-Hoffmann thermal vs UV flipping.",
+      },
+      kie_curtin: {
+        temp_k: 298.15,
+        ts_symmetry: "symmetric",
+        primary_kie: 6.95,
+        secondary_alpha_normal: 1.19,
+        secondary_alpha_inverse: 0.84,
+        dg_conf_kj: 7.0,
+        ddg_ts_kj: 9.0,
+        minor_conformer_pct: 5.6,
+        minor_path_product_pct: 97.4,
+        product_ratio: 37.7,
+        kie_note: "Symmetric linear H-transfer maximizes ZPE KIE (~6.9 at 298 K).",
+        curtin_note: "Minor conformer produces 97.4% of product when its TS barrier sits 9 kJ/mol lower.",
+      },
+    };
+  },
 
   // ── Quantum ──
   getQuantumCurriculum(): QuantumCurriculum { return embedded.quantum.curriculum; },
@@ -3588,5 +3635,30 @@ export const offlineStore = {
       cv: { n_electrons: 1, scan_rate_mv_s: 100, k0_cm_s: 0.05, conc_mm: 2.0, ip_ua: 32.3, ip_ratio: 1.0, delta_ep_nernst_mv: 59.2, delta_ep_mv: 59.2, e_pa_mv: 279.6, e_pc_mv: 220.4, psi: 21.8, regime: "Nernstian Reversible", cv_points: [], randles_sevcik_series: [] },
       calibration: { points: [], slope: 1.4, intercept: 0.08, r_squared: 0.999, s_yx: 0.09, lod_mm: 0.21, loq_mm: 0.64, replicates: [10.12, 10.18, 10.09, 10.15, 10.14], rep_mean: 10.136, rep_sd: 0.033, suspect_value: 10.09, grubbs_g_calc: 1.37, grubbs_g_crit: 1.715, outlier_rejected: false, grubbs_verdict: "Run live backend for interactive CV duck curve & Grubbs calculation." },
     };
+  },
+  getChemQualCurriculum(): import("../core/types").ChemQualCurriculum {
+    const emb = (embedded as Record<string, any>).chemqual?.curriculum;
+    if (emb) return emb as import("../core/types").ChemQualCurriculum;
+    return { factory_id: "chemqual", title: "Chem PhD Quals & Oral Committee Defense", subtitle: "", divisions: [], tracks: [], questions: [], question_count: 24, oral_cases: [], chalk_talks: [], srs_cards: [] };
+  },
+  getChemQualReadinessOffline(): import("../core/types").ChemQualReadinessResponse {
+    return { latest_score_pct: 0, latest_band: "Ready", attempts_count: 0, srs_due: 24, srs_total: 24, srs_mastery_pct: 0, divisions: {}, attempts: [] };
+  },
+  startChemQualExamOffline(payload: { track?: string; division_filter?: string }): import("../core/types").ChemQualExamAttempt {
+    const curr = this.getChemQualCurriculum();
+    return { id: 1, track: payload.track || "broad_core", division_filter: payload.division_filter || "", status: "active", target_questions: 6, questions_answered: 0, correct_count: 0, score_pct: 0, band: "In Progress", division_scores: {}, history: [], next_question: curr.questions[0] || null, created_at: null, completed_at: null };
+  },
+  answerChemQualQuestionOffline() {
+    const curr = this.getChemQualCurriculum();
+    return {
+      attempt: this.startChemQualExamOffline({}),
+      review: { question_id: "cq-01", is_correct: true, correct_index: 1, selected_index: 1, trap_note: "Run live server for persistent grading.", explanation: curr.questions[0]?.explanation || "", linked_factory: "orgo", linked_tab: "physorg-lab" },
+    };
+  },
+  evaluateChemQualOralOffline(payload: { case_id: string }): import("../core/types").ChemQualOralResult {
+    return { case_id: payload.case_id, score_100: 78, band: "Committee Pass", word_count: 60, pillars_covered: ["Experimental Controls"], pillars_missed: [], committee_feedback: "Run live server for full multi-pillar oral evaluation.", professor_followup: "Verify Hg(0) amalgamation vs Maitlis filtration.", ai_committee_note: "", rubric_criteria: [], model_defense: "", linked_factory: "inorg", linked_tab: "organomet-lab" };
+  },
+  checkChemQualChalkTalkOffline(payload: { drill_id: string; selected_index: number }): import("../core/types").ChemQualChalkResult {
+    return { drill_id: payload.drill_id, is_correct: true, correct_index: 0, chalkboard_steps: ["Run live server for chalk-talk grading."], linked_factory: "orgo", linked_tab: "physorg-lab" };
   },
 };

@@ -1157,6 +1157,20 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "cv-lab": { title: "Cyclic Voltammetry & Calibration Lab", detail: "Simulated 59/n mV CV duck waves, Randles-Sevcik scaling & Grubbs outlier tests" },
     },
   },
+  chemqual: {
+    whyItMatters:
+      "Unite all four PhD qualifying exam divisions (PhysOrg, P-Chem, Inorganic Catalysis, Analytical) alongside an interactive 2nd-year Oral Committee Defense arena and Inkwell JACS/GRFP rubrics.",
+    powers: ["4-Div Qual Simulator", "2nd-Year Oral Defense", "Rapid Chalk Talks", "JACS & GRFP Rubrics"],
+    featuredToy: { label: "Rehearse 2nd-Year Oral Defense", tab: "oral", demoId: "chemqual-oral", teaser: "Defend catalysis poisoning controls & Marcus lifetimes before committee." },
+    rabbitHoles: [
+      { title: "Run Pick-Your-Track Qual Diagnostic", why: "Switch seamlessly between Broad ACS Core & single-division PhD depth.", tab: "exam", demoId: "chemqual-exam" },
+    ],
+    sandboxLabels: {
+      exam: { title: "Written Qualifying Simulator", detail: "Drilled Div I–IV graduate qualifying exam questions with Lore cross-links" },
+      oral: { title: "Oral Committee Defense Arena", detail: "Evaluated experimental controls & mechanistic falsification before committee" },
+      chalk: { title: "Rapid Chalk-Talk Drills", detail: "Tested 60-second whiteboarding heuristics cleanly" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

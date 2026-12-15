@@ -512,4 +512,36 @@ So in **Electrophilic Aromatic Substitution (EAS)**, benzene temporarily lends a
       },
     ],
   },
+  {
+    id: "orgo-ch-7-physorg",
+    unitId: "u3-subst-elim",
+    chapterNum: 7,
+    code: "Chapter 7 · Graduate PhysOrg",
+    title: "Hammett LFER, Woodward-Hoffmann Pericyclics & Curtin-Hammett KIEs",
+    subtitle: "Reading Transition-State Charge, Orbital Symmetry Parity & Conformational Traps",
+    accent: "#8b5cf6",
+    readMinutes: 6,
+    hook: "A 2% minor axial cyclohexane conformer is 40x rarer than the equatorial chair—yet yields 97% of the eliminated product. Meanwhile, p-OMe speeds SN1 cumyl solvolysis by 3,400x. Physical organic equations turn kinetic puzzles into direct TS geometry pictures.",
+    keyTakeaway:
+      "**Hammett $\\rho$** reads charge sign & through-resonance ($\\sigma^+$ vs $\\sigma^-$), **Woodward-Hoffmann** conserves orbital symmetry across $4n$ vs $4n+2$ pericyclic rings, and **Curtin-Hammett + KIEs** distinguish bond breaking ($k_H/k_D \\sim 6.5$) from rehybridization ($k_H/k_D \\approx 0.85$).",
+    featuredDemoId: "orgo-spec",
+    featuredDemoLabel: "Test Hammett, Pericyclics & KIE",
+    labId: "lab-3-sne",
+    labTitle: "PhysOrg & Pericyclics Lab",
+    sections: [
+      {
+        id: "orgo-ch7-s1",
+        heading: "1. Probing Transition States Quantitatively",
+        body: "Explore all three graduate physical organic diagnostic engines side by side: sweep Hammett $\\rho$ and $\\sigma^+/\\sigma^-$, flip $\\Delta$ vs $h\\nu$ on $4\\pi/6\\pi/8\\pi$ electrocyclizations & $[4+2]/[2+2]$ cycloadditions, and watch Curtin-Hammett barriers override ground-state $K_{\\text{eq}}$.",
+        links: [
+          {
+            label: "Open PhysOrg & Pericyclics Workbench",
+            description: "Explore Hammett sigma+, Woodward-Hoffmann & KIE / Curtin-Hammett live",
+            kind: "sandbox",
+            action: { tab: "physorg-lab" },
+          },
+        ],
+      },
+    ],
+  },
 ];

@@ -484,6 +484,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["core-ideas"],
     summary: "120–180 LSAT Simulator, Comparative RC, Contrapositive Chains & Negation Test.",
   },
+  {
+    id: "chemqual",
+    title: "Chem PhD Quals & Defense",
+    shortTag: "Mission · Doctoral Qual",
+    col: 3,
+    row: 12,
+    accent: "#f97316",
+    wing: "missions",
+    tracks: ["chem-life"],
+    summary: "4-Div Written Quals, 2nd-Year Oral Committee Arena, Chalk-Talks & JACS/GRFP Rubrics.",
+  },
 ];
 
 export const MAP_EDGES: MapEdge[] = [
@@ -689,4 +700,8 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "inorg", to: "analyt", why: "Coordination redox, IR/Raman parity & XRD lattices require voltammetry and crystallographic probes" },
   { from: "probstats", to: "analyt", why: "OLS regression residuals, propagation of error & Grubbs G-tests enforce analytical confidence bounds" },
   { from: "analyt", to: "molbio", why: "HPLC/MS biomolecular separations, UV-Vis quantification & ICP-MS anchor quantitative bio-assays" },
+  { from: "orgo", to: "chemqual", why: "PhysOrg Hammett, Woodward-Hoffmann & stereochemistry form Div I qualifying exams" },
+  { from: "pchem", to: "chemqual", why: "Partition functions, Eyring TST, Huckel MOs & Marcus ET anchor Div II quals" },
+  { from: "inorg", to: "chemqual", why: "Mutual Exclusion, CFT spin & 18e- catalytic cycles drive Div III quals & committee defense" },
+  { from: "analyt", to: "chemqual", why: "2D NMR, HRMS isotopes, Van Deemter & CV diagnostics test Div IV analytical fluency" },
 ];

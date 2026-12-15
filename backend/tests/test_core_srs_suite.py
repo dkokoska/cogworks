@@ -76,7 +76,7 @@ def test_suite_all_active_lore_forge_and_missions_factories():
         assert "briefs" in by_id["distiller"]["metrics"]
         assert "cases" in by_id["decision"]["metrics"]
         assert by_id["mathlab"]["metrics"]["presets"] == 6
-        for fid in ("cissp", "deepdive", "mcat", "lsat"):
+        for fid in ("cissp", "deepdive", "mcat", "lsat", "chemqual"):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "missions"
         assert by_id["cissp"]["metrics"]["domains"] == 8

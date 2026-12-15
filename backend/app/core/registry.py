@@ -225,6 +225,15 @@ from app.factories.analyt.router import (
     router as analyt_router,
     seed_analyt_data,
 )
+from app.factories.chemqual.playbook import render_chemqual_playbook_html
+from app.factories.chemqual.router import (
+    export_chemqual_snapshot,
+    get_chemqual_summary_metrics,
+    import_chemqual_snapshot,
+    reset_chemqual_progress,
+    router as chemqual_router,
+    seed_chemqual_data,
+)
 from app.factories.economics.playbook import render_economics_playbook_html
 from app.factories.economics.router import (
     export_economics_snapshot,
@@ -2293,6 +2302,37 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_analyt_playbook_html,
         router=analyt_router,
         seed_fn=seed_analyt_data,
+    ),
+    FactorySpec(
+        id="chemqual",
+        name="Chem PhD Quals & Oral Defense",
+        subtitle="4-Division Written Quals, 2nd-Year Oral Committee Arena, Chalk-Talks & JACS/GRFP Link",
+        domain="Chem PhD · Qualifying Mission",
+        description=(
+            "Target-driven Doctoral Qualifying Exam Mission Studio uniting a 4-division ACS/PhD exam simulator "
+            "(Organic/PhysOrg, P-Chem/Quantum, Inorganic/Catalysis, Analytical/2D NMR), an interactive 2nd-Year Oral Committee Defense "
+            "evaluator with adversarial professor follow-ups, rapid 60-second chalk-talk drills, and 24 high-yield qual cards."
+        ),
+        accent_color="#f97316",
+        icon="flask",
+        wing="missions",
+        status="active",
+        tags=["4-Div Quals", "Oral Committee", "Chalk Talks", "Readiness Sync", "24 Qual Cards"],
+        highlights=[
+            "Pick-Your-Track & Broad ACS Qual Exam Simulator across Div I–IV with direct Lore deep-links",
+            "2nd-Year Oral Committee Defense Arena scoring experimental controls & thermodynamic defense + AI Pushback",
+            "8 Rapid Chalk-Talk Drills covering Woodward-Hoffmann, Franck-Condon, Vaska 16e- & Randles-Sevcik",
+            "Integrated PhD Readiness Tracker aggregating Lore SM-2 mastery alongside 24 Qualifying Cards & Playbook",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_chemqual_summary_metrics,
+        export_snapshot_fn=export_chemqual_snapshot,
+        import_snapshot_fn=import_chemqual_snapshot,
+        reset_progress_fn=reset_chemqual_progress,
+        render_playbook_fn=render_chemqual_playbook_html,
+        router=chemqual_router,
+        seed_fn=seed_chemqual_data,
     ),
 ]
 

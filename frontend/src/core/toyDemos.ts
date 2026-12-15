@@ -1947,6 +1947,22 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#10b981",
     beats: [{ id: "an-d3", badge: "Step 1 · Quasi-Reversible CV & Grubbs G", headline: "Sweep scan rate nu faster than heterogeneous k0 to watch Delta E_p pull past 59/n mV, then inject a suspect outlier into OLS calibration!", bubble: "Diffusing couples keep i_p proportional to sqrt(nu) while quasi-reversible kinetics pull oxidation/reduction peaks apart.", takeaway: "Always include the suspect replicate in mean and SD when running Grubbs test.", durationMs: 3600, action: { tab: "cv-lab", cvMode: "cv", cvScanRate: 250, cvK0: 0.002 } }],
   },
+  "chemqual-exam": {
+    id: "chemqual-exam",
+    factoryId: "chemqual",
+    tab: "exam",
+    title: "Launch 4-Division Chem PhD Quals",
+    accent: "#f97316",
+    beats: [{ id: "cq-d1", badge: "Step 1 · Cumulative & Divisional Tracks", headline: "Select Broad ACS Core or specialize in Organic/PhysOrg, P-Chem, Inorganic or Analytical quals with live trap reviews & Lore deep-links!", bubble: "Every missed qualifying question jumps straight into the exact interactive lab that models the underlying physics.", takeaway: "Turn written misses into visual mastery.", durationMs: 3600, action: { tab: "exam", track: "broad_core" } }],
+  },
+  "chemqual-oral": {
+    id: "chemqual-oral",
+    factoryId: "chemqual",
+    tab: "oral",
+    title: "Rehearse 2nd-Year Oral Defense",
+    accent: "#06b6d4",
+    beats: [{ id: "cq-d2", badge: "Step 1 · Committee Control Challenge", headline: "Defend homogeneous Pd cross-coupling against nanoparticle leaching challenges using Hg(0) amalgamation, Maitlis 3-phase & ICP-MS blanks!", bubble: "PhD oral committees score decisive falsification controls far above qualitative buzzwords.", takeaway: "Always name what opposing outcome proves you wrong.", durationMs: 3600, action: { tab: "oral", oralCaseId: "oral_suzuki_cat" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

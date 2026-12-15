@@ -14,6 +14,7 @@ from app.core.models import DrillAttempt, LabProgress, SrsCard, SrsReview
 from app.core.srs import get_due_summary
 from app.database import get_db
 from app.factories.orgo.chemistry import analyze_smiles, simulate_substitution_elimination
+from app.factories.orgo.physorg import evaluate_physorg
 from app.factories.orgo.data import (
     ORGO_GUIDED_LABS,
     ORGO_QUIZ_QUESTIONS,
@@ -43,6 +44,18 @@ class SpectroscopyCheckRequest(BaseModel):
 class QuizSubmitRequest(BaseModel):
     question_id: str
     selected_index: int
+
+
+class OrgoPhysOrgRequest(BaseModel):
+    mode: str = "hammett"
+    reaction_id: str = "sn1_cumyl"
+    substituent_id: str = "p-OMe"
+    pericyclic_id: str = "electro_6e"
+    condition: str = "thermal"
+    temp_k: float = 298.15
+    ts_symmetry: str = "symmetric"
+    dg_conf_kj: float = 7.0
+    ddg_ts_kj: float = 9.0
 
 
 def seed_orgo_data(db: Session, force: bool = False) -> None:
@@ -288,6 +301,22 @@ def check_spectroscopy_answer(
     return feedback
 
 
+@router.post("/analyze/physorg")
+def run_physorg_lab(payload: OrgoPhysOrgRequest):
+    """Evaluate Hammett LFER, Woodward-Hoffmann pericyclics, and KIE / Curtin-Hammett kinetics."""
+    return evaluate_physorg(
+        mode=payload.mode,
+        reaction_id=payload.reaction_id,
+        substituent_id=payload.substituent_id,
+        pericyclic_id=payload.pericyclic_id,
+        condition=payload.condition,
+        temp_k=payload.temp_k,
+        ts_symmetry=payload.ts_symmetry,
+        dg_conf_kj=payload.dg_conf_kj,
+        ddg_ts_kj=payload.ddg_ts_kj,
+    )
+
+
 @router.post("/quiz/submit")
 def submit_quiz_answer(payload: QuizSubmitRequest, db: Session = Depends(get_db)):
     """Grade a multiple-choice drill answer and log the attempt."""
@@ -317,3 +346,19 @@ def submit_quiz_answer(payload: QuizSubmitRequest, db: Session = Depends(get_db)
     )
     db.commit()
     return feedback
+
+
+@router.post("/analyze/physorg")
+def run_physorg_lab(payload: OrgoPhysOrgRequest):
+    """Evaluate Hammett LFER, Woodward-Hoffmann pericyclics, and KIE / Curtin-Hammett kinetics."""
+    return evaluate_physorg(
+        mode=payload.mode,
+        reaction_id=payload.reaction_id,
+        substituent_id=payload.substituent_id,
+        pericyclic_id=payload.pericyclic_id,
+        condition=payload.condition,
+        temp_k=payload.temp_k,
+        ts_symmetry=payload.ts_symmetry,
+        dg_conf_kj=payload.dg_conf_kj,
+        ddg_ts_kj=payload.ddg_ts_kj,
+    )

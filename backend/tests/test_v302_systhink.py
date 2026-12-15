@@ -26,7 +26,7 @@ def test_systhink_curriculum_labs_quiz_playbook_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
         assert suite["suite"]["version"] == "3.1.2"
-        assert len(suite["factories"]) == 59
+        assert len(suite["factories"]) == 60
         st_spec = next(f for f in suite["factories"] if f["id"] == "systhink")
         assert st_spec["wing"] == "lore"
         assert st_spec["icon"] == "workflow"

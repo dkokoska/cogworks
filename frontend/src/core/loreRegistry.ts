@@ -52,6 +52,7 @@ import { MOLBIO_CODEX_CHAPTERS } from "../factories/molbio/codexData";
 import { PCHEM_CODEX_CHAPTERS } from "../factories/pchem/codexData";
 import { INORG_CODEX_CHAPTERS } from "../factories/inorg/codexData";
 import { ANALYT_CODEX_CHAPTERS } from "../factories/analyt/codexData";
+import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
 export { FACTORY_META_MAP };
@@ -81,6 +82,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "pchem", chapters: [CODEX_INTRO_CHAPTERS.pchem, ...PCHEM_CODEX_CHAPTERS] },
   { factoryId: "inorg", chapters: [CODEX_INTRO_CHAPTERS.inorg, ...INORG_CODEX_CHAPTERS] },
   { factoryId: "analyt", chapters: [CODEX_INTRO_CHAPTERS.analyt, ...ANALYT_CODEX_CHAPTERS] },
+  { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -1027,5 +1029,19 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Inspect 59/n mV CV waves, Randles-Sevcik scaling, OLS LOD/LOQ & Grubbs G outliers",
     tab: "cv-lab",
     keywords: "analyt cyclic voltammetry randles sevcik nicholson lod loq grubbs outlier calibration",
+  },
+  {
+    factoryId: "orgo",
+    title: "PhysOrg LFER, Woodward-Hoffmann & Curtin-Hammett Lab",
+    subtitle: "Sweep Hammett rho/sigma+/sigma-, thermal vs photochemical pericyclics & KIEs",
+    tab: "physorg-lab",
+    keywords: "orgo physorg hammett woodward hoffmann pericyclic conrotatory disrotatory kie curtin",
+  },
+  {
+    factoryId: "chemqual",
+    title: "Chem PhD Quals & Oral Committee Defense",
+    subtitle: "Take 4-division PhD written quals & defend 2nd-year oral committee scenarios",
+    tab: "oral",
+    keywords: "chemqual phd qualifying exam oral defense chalk talk jacs grfp organic pchem inorg analyt",
   },
 ];
