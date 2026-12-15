@@ -1112,6 +1112,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "micro-lab": { title: "Microbiology & Lac Operon Lab", detail: "Tested antibiotic/antiviral targets and E. coli lac operon mutants" },
     },
   },
+  pchem: {
+    whyItMatters:
+      "Master the graduate physical chemistry toolkit uniting quantum molecular spectra with bulk thermodynamics, Frost circle aromaticity, phase lever rules, and Marcus kinetics.",
+    powers: ["Partition Functions Q", "Huckel Frost Circles", "Morse & Franck-Condon", "Marcus Inverted Region"],
+    featuredToy: { label: "Sweep Quantum Heat Capacity Freeze-Out", tab: "statmech-lab", demoId: "pchem-statmech", teaser: "Watch N2 vibrational Cv collapse at 300 K and unlock above 1000 K." },
+    rabbitHoles: [
+      { title: "Why Square Cyclobutadiene Is a Diradical", why: "Inscribe vertex-down polygons in Frost circles and contrast 4n vs 4n+2.", tab: "quantum-mo-lab", demoId: "pchem-huckel" },
+      { title: "Cross Into the Marcus Inverted Region", why: "Push -Delta G0 past reorganization energy lambda and watch rates invert.", tab: "phase-kinetics-lab", demoId: "pchem-phase" },
+    ],
+    sandboxLabels: {
+      "statmech-lab": { title: "Stat Mech & Eyring TST Lab", detail: "Simulated canonical Q(T), vibrational freeze-out & transition-state rates" },
+      "quantum-mo-lab": { title: "Huckel MOs & Morse Oscillator", detail: "Solved Frost circle aromaticity & anharmonic Franck-Condon vertical shifts" },
+      "phase-kinetics-lab": { title: "Phase Lever Rule & Marcus Lab", detail: "Measured binary T-x tie-line fractions and Marcus electron-transfer parabolas" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

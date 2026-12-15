@@ -5634,6 +5634,162 @@ export interface ScoopInkwellAssignment {
   class_period: string;
 }
 
+// ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
+
+export interface PchemLabAction {
+  tab: "overview" | "codex" | "labs" | "statmech-lab" | "quantum-mo-lab" | "phase-kinetics-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  moleculeId?: string;
+  tempK?: number;
+  quantumMode?: "huckel" | "morse";
+  systemId?: string;
+  phaseMode?: "phase" | "marcus";
+  phaseSystem?: string;
+}
+
+export interface PchemCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: PchemLabAction;
+    }[];
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; explanation: string }[];
+  equations: { name: string; formula: string; section: string; trap: string }[];
+  thinkers: { name: string; era: string; contribution: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface PchemStatMechResult {
+  molecule_id: string;
+  molecule_name: string;
+  temp_k: number;
+  pressure_atm: number;
+  q_trans_density_sci: string;
+  q_rot: number;
+  q_vib: number;
+  cv_trans_r: number;
+  cv_rot_r: number;
+  cv_vib_r: number;
+  cv_total_r: number;
+  classical_limit_r: number;
+  entropy_j_mol_k: number;
+  molar_volume_l: number;
+  lowest_theta_vib: number;
+  vib_populations: { v: number; energy_kj: number; pct: number }[];
+  cv_curve: { temp_k: number; cv_over_r: number; cv_no_vib: number }[];
+  activation_dh_kj: number;
+  activation_ds_j: number;
+  activation_dg_kj: number;
+  eyring_prefactor_sci: string;
+  k_eyring_sci: string;
+  eyring_curve: { inv_t_1000: number; temp_k: number; ln_k_over_t: number }[];
+  intuition: string;
+}
+
+export interface PchemQuantumMoResult {
+  mode: "huckel" | "morse";
+  // Huckel fields
+  system_id?: string;
+  system_name?: string;
+  n_atoms?: number;
+  n_electrons?: number;
+  cyclic?: boolean;
+  smiles?: string;
+  formula?: string;
+  exact_mass?: number | null;
+  svg_2d?: string;
+  aromaticity?: string;
+  total_pi_energy_beta?: number;
+  delocalization_beta?: number;
+  homo_lumo_gap_beta?: number;
+  unpaired_electrons?: number;
+  orbitals?: { label: string; beta_coeff: number; electrons: number; role: string; frost_x: number; frost_y: number }[];
+  // Morse fields
+  de_ev?: number;
+  alpha_a?: number;
+  r_eq_a?: number;
+  delta_r_a?: number;
+  omega_e_ev?: number;
+  anharmonicity_xe?: number;
+  zpe_ev?: number;
+  d0_ev?: number;
+  bound_levels?: { v: number; energy_ev: number; r_left: number; r_right: number }[];
+  potential_curve?: { r: number; v_morse: number; v_harm: number; v_excited: number }[];
+  fc_vertical_peak_v?: number;
+  intuition: string;
+}
+
+export interface PchemPhaseDynamicsResult {
+  mode: "phase" | "marcus";
+  // Phase fields
+  system_id?: string;
+  system_name?: string;
+  t_min?: number;
+  t_max?: number;
+  x_b?: number;
+  temp_k?: number;
+  region?: string;
+  tie_line_left?: number;
+  tie_line_right?: number;
+  frac_left_pct?: number;
+  frac_right_pct?: number;
+  left_phase?: string;
+  right_phase?: string;
+  curves?: { x: number; upper: number; lower: number }[];
+  // Marcus fields
+  dg0_ev?: number;
+  lambda_ev?: number;
+  temp_et_k?: number;
+  dg_act_ev?: number;
+  q_star?: number;
+  rel_log10_k?: number;
+  regime?: string;
+  parabolas?: { q: number; g_react: number; g_prod: number }[];
+  marcus_rate_curve?: { neg_dg0: number; log10_k_rel: number }[];
+  intuition: string;
+}
+
+
 export interface ScoopInkwellCandidate {
   id: number;
   title: string;

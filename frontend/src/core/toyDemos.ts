@@ -1875,6 +1875,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#22c55e",
     beats: [{ id: "mb-d3", badge: "Step 1 · Envelope Porin Exclusion", headline: "Pair Vancomycin with Gram-negative E. coli vs Gram-positive S. aureus, then flip Glucose LOW/HIGH on the Lac Operon Switchboard!", bubble: "Gram− outer LPS porins block bulky glycopeptides even though peptidoglycan exists underneath.", takeaway: "Match drug targets cleanly: bacterial 30S/50S, viral RT/NA, and CAP-cAMP positive operon control.", durationMs: 3600, action: { tab: "micro-lab", microMode: "pathogen", organismId: "e_coli", drugId: "vancomycin" } }],
   },
+  "pchem-statmech": {
+    id: "pchem-statmech",
+    factoryId: "pchem",
+    tab: "statmech-lab",
+    title: "Sweep N2 & CO2 Quantum Freeze-Out",
+    accent: "#f97316",
+    beats: [{ id: "pc-d1", badge: "Step 1 · Equipartition Breakdown", headline: "Compare N2 at 300 K (Cv ~ 2.50 R) vs 2200 K, or switch to CO2 to watch 954 K bending modes unlock near room temperature!", bubble: "Stiff triple bonds stay frozen in v = 0 at 298 K until thermal k_B T catches up with h*nu.", takeaway: "All bulk U, S, Cv, and Eyring rates derive straight from q_trans * q_rot * q_vib.", durationMs: 3600, action: { tab: "statmech-lab", moleculeId: "n2", tempK: 300 } }],
+  },
+  "pchem-huckel": {
+    id: "pchem-huckel",
+    factoryId: "pchem",
+    tab: "quantum-mo-lab",
+    title: "Solve Frost Circles & Morse Vibronics",
+    accent: "#a855f7",
+    beats: [{ id: "pc-d2", badge: "Step 1 · Vertex-Down Polygon", headline: "Contrast aromatic 6-pi Benzene against square Cyclobutadiene's triplet diradical at E = alpha, then probe Morse anharmonicity!", bubble: "A vertex-down Frost polygon puts degenerate non-bonding states at alpha whenever 4n pi electrons fill a ring.", takeaway: "Ring closure doubles pi stabilization only for closed-shell 4n+2 systems.", durationMs: 3600, action: { tab: "quantum-mo-lab", quantumMode: "huckel", systemId: "cyclobutadiene" } }],
+  },
+  "pchem-phase": {
+    id: "pchem-phase",
+    factoryId: "pchem",
+    tab: "phase-kinetics-lab",
+    title: "Lever Rule & Marcus Inverted Region",
+    accent: "#10b981",
+    beats: [{ id: "pc-d3", badge: "Step 1 · Tie-Lines & Inverted Kinetics", headline: "Measure two-phase tie-line mole fractions in Sn/Pb solder, then flip to Marcus Electron Transfer and drive -Delta G0 past lambda!", bubble: "Once -Delta G0 exceeds lambda, product and reactant parabolas cross ABOVE minimum—slowing electron transfer!", takeaway: "Lever segments measure opposite phase fractions; inverted Marcus protects photosynthetic charge separation.", durationMs: 3600, action: { tab: "phase-kinetics-lab", phaseMode: "marcus" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

@@ -49,6 +49,7 @@ import { SYSTEMS_CODEX_CHAPTERS } from "../factories/systems/codexData";
 import { SYSTHINK_CODEX_CHAPTERS } from "../factories/systhink/codexData";
 import { SOCPUB_CODEX_CHAPTERS } from "../factories/socpub/codexData";
 import { MOLBIO_CODEX_CHAPTERS } from "../factories/molbio/codexData";
+import { PCHEM_CODEX_CHAPTERS } from "../factories/pchem/codexData";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
 export { FACTORY_META_MAP };
@@ -75,6 +76,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "systhink", chapters: [CODEX_INTRO_CHAPTERS.systhink, ...SYSTHINK_CODEX_CHAPTERS] },
   { factoryId: "socpub", chapters: [CODEX_INTRO_CHAPTERS.socpub, ...SOCPUB_CODEX_CHAPTERS] },
   { factoryId: "molbio", chapters: [CODEX_INTRO_CHAPTERS.molbio, ...MOLBIO_CODEX_CHAPTERS] },
+  { factoryId: "pchem", chapters: [CODEX_INTRO_CHAPTERS.pchem, ...PCHEM_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -958,5 +960,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Test Gram+/− Vancomycin barriers, HIV RT blockers & Glucose/Lactose operon mutants",
     tab: "micro-lab",
     keywords: "molbio microbiology gram negative vancomycin virus retrovirus lac operon cap camp",
+  },
+  {
+    factoryId: "pchem",
+    title: "Stat Mech Partition Functions & Eyring TST Lab",
+    subtitle: "Sweep 50 K–2500 K quantum Cv freeze-out, Boltzmann populations & Eyring barriers",
+    tab: "statmech-lab",
+    keywords: "pchem statistical mechanics partition function entropy heat capacity freeze out eyring",
+  },
+  {
+    factoryId: "pchem",
+    title: "Huckel pi-MOs, Frost Circles & Morse Oscillator Lab",
+    subtitle: "Solve benzene vs cyclobutadiene pi orbitals & anharmonic Franck-Condon spectra",
+    tab: "quantum-mo-lab",
+    keywords: "pchem huckel frost circle aromatic antiaromatic morse oscillator franck condon spectroscopy",
+  },
+  {
+    factoryId: "pchem",
+    title: "Binary Phase Lever Rule & Marcus Electron Transfer Lab",
+    subtitle: "Walk Sn/Pb eutectics, EtOH/H2O azeotropes & the Marcus Inverted Region",
+    tab: "phase-kinetics-lab",
+    keywords: "pchem phase diagram eutectic azeotrope lever rule marcus inverted region electron transfer",
   },
 ];

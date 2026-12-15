@@ -2318,6 +2318,52 @@ export const cogworksApi = {
     return apiJson("/api/factories/molbio/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
+  async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getPchemCurriculum();
+    return apiJson("/api/factories/pchem/curriculum");
+  },
+  async analyzePchemStatMech(payload: {
+    molecule_id?: string;
+    temp_k?: number;
+    pressure_atm?: number;
+    activation_dh_kj?: number;
+    activation_ds_j?: number;
+  }): Promise<import("./types").PchemStatMechResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePchemStatMechOffline();
+    return apiJson("/api/factories/pchem/analyze/statmech", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzePchemQuantumMo(payload: {
+    mode?: "huckel" | "morse";
+    system_id?: string;
+    de_ev?: number;
+    alpha_a?: number;
+    r_eq_a?: number;
+    delta_r_a?: number;
+  }): Promise<import("./types").PchemQuantumMoResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePchemQuantumMoOffline(payload);
+    return apiJson("/api/factories/pchem/analyze/quantum-mo", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzePchemPhaseDynamics(payload: {
+    mode?: "phase" | "marcus";
+    system_id?: string;
+    x_b?: number;
+    temp_k?: number;
+    dg0_ev?: number;
+    lambda_ev?: number;
+    temp_et_k?: number;
+  }): Promise<import("./types").PchemPhaseDynamicsResult> {
+    if (IS_STANDALONE) return offlineStore.analyzePchemPhaseDynamicsOffline(payload);
+    return apiJson("/api/factories/pchem/analyze/phase-dynamics", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkPchemQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkSysthinkQuizOffline();
+    return apiJson("/api/factories/pchem/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Video Studio ──
   async listVideos(params?: {
     factory_id?: string;

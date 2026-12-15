@@ -198,6 +198,15 @@ from app.factories.molbio.router import (
     router as molbio_router,
     seed_molbio_data,
 )
+from app.factories.pchem.playbook import render_pchem_playbook_html
+from app.factories.pchem.router import (
+    export_pchem_snapshot,
+    get_pchem_summary_metrics,
+    import_pchem_snapshot,
+    reset_pchem_progress,
+    router as pchem_router,
+    seed_pchem_data,
+)
 from app.factories.economics.playbook import render_economics_playbook_html
 from app.factories.economics.router import (
     export_economics_snapshot,
@@ -2173,6 +2182,37 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_molbio_playbook_html,
         router=molbio_router,
         seed_fn=seed_molbio_data,
+    ),
+    FactorySpec(
+        id="pchem",
+        name="Physical Chemistry: Stat Mech, Quantum MOs & Dynamics",
+        subtitle="Partition Functions & Freeze-Out, Huckel pi-MOs & Frost Circles, Morse Spectroscopy, Phase Lever Rules & Marcus Theory",
+        domain="Chem & Bio · Physical Chemistry",
+        description=(
+            "Graduate & ACS physical chemistry studio uniting canonical partition functions Q and vibrational heat-capacity freeze-out, "
+            "Huckel pi-MO Frost circles with 2D structures, Morse anharmonicity & Franck-Condon shifts, "
+            "binary eutectic/azeotrope lever rules, Eyring TST & the Marcus Inverted Region."
+        ),
+        accent_color="#f97316",
+        icon="flame",
+        wing="lore",
+        status="active",
+        tags=["Partition Functions", "Huckel & Frost", "Morse & Franck-Condon", "Phase & Lever Rule", "Eyring & Marcus"],
+        highlights=[
+            "Partition Function & Eyring TST Lab sweeping 50 K–2500 K across H2, N2, CO2, H2O & CH4 to reveal quantum Cv freeze-out",
+            "Huckel pi-MO & Frost Circle Solver with 2D RDKit structure cards, plus Morse Anharmonic Oscillator & Franck-Condon shifts",
+            "Binary Phase T-x Lever-Rule Visualizer (eutectic Sn/Pb, azeotrope EtOH/H2O) & Marcus Inverted Region kinetics",
+            "6 Codex chapters, 10 PhD-qual MCQs, 4 rubric challenges, 24 SM-2 cards & Chem PhD Guided Track",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_pchem_summary_metrics,
+        export_snapshot_fn=export_pchem_snapshot,
+        import_snapshot_fn=import_pchem_snapshot,
+        reset_progress_fn=reset_pchem_progress,
+        render_playbook_fn=render_pchem_playbook_html,
+        router=pchem_router,
+        seed_fn=seed_pchem_data,
     ),
 ]
 

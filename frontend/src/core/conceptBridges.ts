@@ -1007,6 +1007,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does high glucose keep the lac operon low even when lactose is plentiful?",
   },
+  {
+    id: "pchem-quantum",
+    factoryA: "pchem",
+    factoryB: "quantum",
+    title: "Harmonic & Variational Eigenstates vs. Molecular Orbitals & Freeze-Out",
+    tagline: "Watch single-particle quantum energy ladders become partition sums Q and Hückel Frost circles.",
+    sharedPattern:
+      "Discrete quantum eigenvalues E_n dictate both single-bond anharmonic IR spectra and the Boltzmann thermal occupation threshold Theta = h*nu / k_B that freezes out heat capacity at 300 K.",
+    sharedFormula: "$q_{\\text{vib}} = \\frac{1}{1 - e^{-\\Theta_v/T}}, \\quad E_k = \\alpha + 2\\beta\\cos\\frac{2\\pi k}{N}$",
+    inA: {
+      heading: "Stat Mech & Hückel π-MO Lab",
+      detail: "Sweep 50 K–2500 K Cv freeze-out and test benzene vs cyclobutadiene Frost circles.",
+      tab: "statmech-lab",
+    },
+    inB: {
+      heading: "Harmonic Well & Wavefunctions",
+      detail: "Visualize stationary eigenstates, tunneling tails & variational ground bounds.",
+      tab: "wave-lab",
+    },
+    thoughtExperiment: "Why does cyclobutadiene have degenerate non-bonding electrons at alpha even though ethene does not?",
+  },
+  {
+    id: "pchem-orgo",
+    factoryA: "pchem",
+    factoryB: "orgo",
+    title: "Hückel Aromaticity & Eyring ΔS‡ vs. Organic Mechanisms & Spectra",
+    tagline: "Quantify why benzene gains 2 |β| stabilization while Diels-Alder pays negative ΔS‡.",
+    sharedPattern:
+      "Physical organic reactivity balances delocalized 4n+2 pi-orbital stabilization, transition-state entropy losses in concerted cycloadditions, and C-H/C-D zero-point kinetic isotope shifts.",
+    sharedFormula: "$\\Delta G^\\ddagger = \\Delta H^\\ddagger - T\\Delta S^\\ddagger, \\quad k_H/k_D \\approx 6.5$",
+    inA: {
+      heading: "Hückel Frost & Eyring Barrier Lab",
+      detail: "Compare planar 4n+2 vs 4n pi energy & tight bimolecular transition-state entropies.",
+      tab: "quantum-mo-lab",
+    },
+    inB: {
+      heading: "Reactions, Stereochem & IR/NMR",
+      detail: "Trace concerted arrows, enantiomer selectivity & carbonyl vibrational stretches.",
+      tab: "reaction-lab",
+    },
+    thoughtExperiment: "Why does losing one vibrational C-H stretching ZPE upon deuteration slow cleavage ~6.5x at 298 K?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

@@ -9,6 +9,71 @@ export interface CuratedConceptSeed {
 }
 
 export const CURATED_DEEP_CONCEPTS: CuratedConceptSeed[] = [
+  // ── Physical Chemistry (pchem) ──
+  {
+    term: "Partition Function",
+    category: "Statistical Mechanics",
+    explanation: "Boltzmann-weighted sum Q = sum exp(-beta E_i) encoding all thermodynamic potentials (U, S, Cv, F, K_eq) from microscopic energy spectra.",
+    factoryId: "pchem",
+    tab: "statmech-lab",
+    aliases: ["partition functions"],
+  },
+  {
+    term: "Frost Circle",
+    category: "Quantum Chemistry",
+    explanation: "Inscribing a vertex-down N-gon inside a circle of radius 2|beta| immediately reveals Huckel pi-orbital degeneracies and 4n+2 vs 4n aromaticity.",
+    factoryId: "pchem",
+    tab: "quantum-mo-lab",
+    aliases: ["frost circles"],
+  },
+  {
+    term: "Morse Potential",
+    category: "Molecular Spectroscopy",
+    explanation: "Anharmonic bond potential V(r) = D_e(1-e^-a(r-r_e))^2 producing converging vibrational levels up to dissociation D_0 = D_e - ZPE and overtones.",
+    factoryId: "pchem",
+    tab: "quantum-mo-lab",
+    aliases: ["morse oscillator"],
+  },
+  {
+    term: "Franck-Condon Principle",
+    category: "Molecular Spectroscopy",
+    explanation: "Electronic photon absorption happens vertically at fixed nuclear coordinate r_e, peaking into higher excited v' states when equilibrium bond length shifts.",
+    factoryId: "pchem",
+    tab: "quantum-mo-lab",
+    aliases: ["franck condon"],
+  },
+  {
+    term: "Eyring Equation",
+    category: "Reaction Dynamics",
+    explanation: "Transition-state rate law k = (k_B T/h) exp(-Delta G_ddagger / RT) separating enthalpic bond-breaking costs from entropic activation organization.",
+    factoryId: "pchem",
+    tab: "statmech-lab",
+    aliases: ["eyring tst"],
+  },
+  {
+    term: "Marcus Inverted Region",
+    category: "Electron Transfer",
+    explanation: "Past -Delta G^0 > reorganization energy lambda, crossing reactant & product parabolas climb back uphill, causing extreme driving forces to slow rates.",
+    factoryId: "pchem",
+    tab: "phase-kinetics-lab",
+    aliases: ["marcus theory"],
+  },
+  {
+    term: "Lever Rule",
+    category: "Phase Equilibria",
+    explanation: "Inside any binary T-x two-phase lens, phase mole fractions obey the opposite horizontal tie-line segment ratio across equilibrium boundaries.",
+    factoryId: "pchem",
+    tab: "phase-kinetics-lab",
+    aliases: ["tie-line"],
+  },
+  {
+    term: "Clausius-Clapeyron Equation",
+    category: "Phase Equilibria",
+    explanation: "Connects boiling vapor-pressure slope d(ln P)/dT directly to molar enthalpy of vaporization Delta H_vap / (RT^2).",
+    factoryId: "pchem",
+    tab: "phase-kinetics-lab",
+    aliases: ["clausius clapeyron"],
+  },
   // ── Molecular Genetics, Assays & Microbiology (molbio) ──
   {
     term: "SDS-PAGE",

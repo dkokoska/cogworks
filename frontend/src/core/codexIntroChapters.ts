@@ -2002,4 +2002,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  pchem: {
+    id: "pchem-ch-0",
+    unitId: "u0-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: How Microscopic Quantum States Rule Bulk Chemistry",
+    subtitle: "From Partition Functions & Frost Circles to Binary Phase Lenses & Marcus Electron Transfer",
+    accent: "#f97316",
+    readMinutes: 4,
+    hook: "How can one single partition sum Q predict both why N2 sits at 5/2 R heat capacity AND where a soldering alloy melts—and why making electron transfer MORE exergonic can paradoxically slow it down?",
+    keyTakeaway:
+      "Physical chemistry unites **statistical ensembles (Q)**, **quantum pi-orbitals & anharmonic wells**, and **free-energy landscape crossings (Eyring & Marcus)** into quantitative tools you can test interactively.",
+    featuredDemoId: "pchem-statmech",
+    featuredDemoLabel: "Sweep N2 & CO2 Quantum Freeze-Out",
+    labId: "statmech-lab",
+    labTitle: "Lab 1: Partition Functions & Eyring TST",
+    prerequisites: [
+      { title: "Visual Calculus & Change", role: "helpful", factoryId: "calculus", why: "Exact differentials and partial derivatives power Maxwell relations and thermodynamic derivatives." },
+      { title: "Quantum Mechanics", role: "helpful", factoryId: "quantum", why: "Particle-in-a-box & harmonic eigenstates generalize directly to molecular MOs & spectroscopy." },
+      { title: "General Chemistry", role: "helpful", factoryId: "genchem", why: "Phase equilibrium, enthalpy/entropy balance & chemical potentials build the foundation." },
+    ],
+    sections: [
+      {
+        id: "pchem-0-roadmap",
+        heading: "1. Three Graduate-Caliber Physical Chemistry Labs",
+        body: "- **Stat Mech & Eyring TST:** Sweep 50 K–2500 K to see quantum vibrational freeze-out break classical equipartition and test associative vs dissociative Delta S_ddagger.\n- **Huckel MOs & Morse Spectroscopy:** Draw Frost circles + 2D structures for 4n+2 vs 4n rings, or shift excited bond lengths on an anharmonic Morse potential.\n- **Phase Lever Rule & Marcus Theory:** Measure tie-line fractions across eutectic/azeotropic phase diagrams and push driving force past lambda into the Marcus Inverted Region.",
+        links: [{ label: "Launch Stat Mech & Eyring Lab", description: "Watch N2 vibrational heat capacity freeze out below 1000 K", kind: "sandbox", action: { tab: "statmech-lab" } }],
+      },
+    ],
+  },
 };

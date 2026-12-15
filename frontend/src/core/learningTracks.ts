@@ -678,6 +678,75 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "chem-phd-path",
+    title: "Chemistry PhD & Research Spine",
+    subtitle: "ACS-to-Qualifying-Exam spine spanning Multivariable Math, Quantum Mechanics, Gen/Organic Synthesis, Physical Chemistry (Stat Mech & Marcus), Biochem & Experimental Design.",
+    accent: "#f97316",
+    estimatedLabel: "10 stops · Chem PhD Track",
+    stops: [
+      {
+        factoryId: "calculus",
+        tab: "slope-lab",
+        label: "Multivariable Gradients & Exact Differentials",
+        why: "Master partial derivatives and chain rules powering Maxwell thermodynamic identities.",
+      },
+      {
+        factoryId: "linalg",
+        tab: "eigen-lab",
+        label: "Eigenvalues, Diagonalization & Secular Matrices",
+        why: "Diagonalize Huckel Hamiltonians and molecular normal-mode Hessians.",
+      },
+      {
+        factoryId: "quantum",
+        tab: "wave-lab",
+        label: "Wavefunctions, Harmonic Well & Variational Bound",
+        why: "Connect discrete stationary energy eigenbases to quantum molecular orbitals.",
+      },
+      {
+        factoryId: "genchem",
+        tab: "thermo-lab",
+        label: "Gas Laws, Delta G & Buffer Thermodynamics",
+        why: "Anchor fundamental equilibria and Nernst potentials cleanly.",
+      },
+      {
+        factoryId: "orgo",
+        tab: "reaction-lab",
+        label: "Mechanisms, Stereochemistry & Spectroscopy",
+        why: "Master curved-arrow reactivity, NMR/IR diagnostics & functional transformations.",
+      },
+      {
+        factoryId: "pchem",
+        tab: "statmech-lab",
+        label: "P-Chem I: Partition Functions & Eyring TST",
+        why: "Bridge q_rot/q_vib quantum freeze-out directly to macroscopic Cv, S & transition-state rates.",
+      },
+      {
+        factoryId: "pchem",
+        tab: "quantum-mo-lab",
+        label: "P-Chem II: Huckel pi-MOs & Morse Anharmonicity",
+        why: "Solve Frost circles (4n+2 vs 4n), Birge-Sponer dissociation & vertical Franck-Condon spectra.",
+      },
+      {
+        factoryId: "pchem",
+        tab: "phase-kinetics-lab",
+        label: "P-Chem III: Binary Phase Lever Rule & Marcus Theory",
+        why: "Analyze eutectic/azeotrope T-x tie-lines and cross into the Marcus Inverted Region.",
+      },
+      {
+        factoryId: "biochem",
+        tab: "enzyme-lab",
+        label: "Enzyme Kinetics & Bioinorganic Catalysis",
+        why: "Extend physical organic kinetics into biological allostery and active-site catalysis.",
+      },
+      {
+        factoryId: "feynman",
+        tab: "teach",
+        label: "Committee Defense: Feynman Teach-Back Audit",
+        why: "Stress-test your mechanistic and thermodynamic explanations for a 2nd-year oral qual committee.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

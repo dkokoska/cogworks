@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem",
 }
 
 
@@ -201,6 +201,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "finlit", "tab": "screener-lab", "title": "Financial Literacy & Equity", "reason": "Screen ROIC quality compounders, Form 4 & sizing"},
             {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Ground incentives, equilibria & real compounding"},
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify base rates, variance & fat-tail outcomes"},
+        ]
+    if any(w in low for w in ("partition function", "huckel", "marcus", "eyring", "clausius", "morse", "statistical mechanics", "phase diagram", "franck-condon", "fugacity", "lever rule")):
+        return [
+            {"factory_id": "pchem", "tab": "statmech-lab", "title": "Physical Chemistry: Stat Mech & Eyring TST", "reason": "Simulate canonical partition functions, Cv quantum freeze-out & transition-state kinetics"},
+            {"factory_id": "pchem", "tab": "quantum-mo-lab", "title": "Huckel pi-MOs & Morse Spectroscopy", "reason": "Solve Frost circles, conjugated stability & anharmonic Franck-Condon vertical shifts"},
+            {"factory_id": "quantum", "tab": "wave-lab", "title": "Quantum Mechanics", "reason": "Connect harmonic oscillators and variational stationary states"},
+            {"factory_id": "genchem", "tab": "thermo-lab", "title": "General Chemistry", "reason": "Ground fundamental enthalpy, entropy & Gibbs spontaneity"},
         ]
     if any(w in low for w in ("pcr", "blot", "sds-page", "crispr", "virolog", "microbiolog", "antibiotic", "pedigree", "plasmid")):
         return [

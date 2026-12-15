@@ -790,6 +790,13 @@ export const MOLBIO_TOUR_STEPS: TourStep<import("../types").MolbioLabAction>[] =
   { title: "4. Gram− Barriers, Antivirals & Lac Operon", body: "See why Vancomycin bounces off E. coli outer LPS porins, block HIV Reverse Transcriptase, or flip Glucose/Lactose operon switches.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "micro-lab", microMode: "pathogen", organismId: "e_coli", drugId: "vancomycin" } },
 ];
 
+export const PCHEM_TOUR_STEPS: TourStep<import("../types").PchemLabAction>[] = [
+  { title: "1. Physical Chemistry: Microstates to Macroscopic Kinetics", body: "Connect canonical partition functions Q, Huckel pi-MO Frost circles, Morse anharmonicity, binary phase lever rules & Marcus electron transfer.", hint: "Start in Stat Mech & Eyring Lab.", action: { tab: "overview" } },
+  { title: "2. Observe Quantum Heat-Capacity Freeze-Out", body: "Sweep temperature across H2, N2 & CO2 to watch frozen vibrational modes unlock toward classical equipartition and test Eyring Delta S_ddagger.", hint: "Check Huckel MOs & Morse next.", action: { tab: "statmech-lab", moleculeId: "n2", tempK: 300 } },
+  { title: "3. Solve Frost Circles & Morse Franck-Condon Shifts", body: "Compare closed-shell 4n+2 benzene against antiaromatic 4n cyclobutadiene diradicals, then test vertical vibronic excitation on a Morse well.", hint: "Explore Phase Lever Rule & Marcus Theory next.", action: { tab: "quantum-mo-lab", quantumMode: "huckel", systemId: "cyclobutadiene" } },
+  { title: "4. Cross Into the Marcus Inverted Region", body: "Measure binary eutectic solder lever fractions or sweep -Delta G0 past lambda to watch outer-sphere electron transfer slow down paradoxically.", hint: "Drill 24 SM-2 qual cards in Play & Refresh.", action: { tab: "phase-kinetics-lab", phaseMode: "marcus" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

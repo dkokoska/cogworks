@@ -69,7 +69,7 @@ def test_scoop_suite_registration_and_starter_issue():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
         assert suite["suite"]["version"] == "3.1.2"
-        assert len(suite["factories"]) == 56
+        assert len(suite["factories"]) == 57
         scoop_spec = next(f for f in suite["factories"] if f["id"] == "scoop")
         inkwell_spec = next(f for f in suite["factories"] if f["id"] == "inkwell")
         assert scoop_spec["wing"] == "press"

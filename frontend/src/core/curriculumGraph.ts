@@ -317,6 +317,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life"],
     summary: "SDS-PAGE & Blots, RT-qPCR/CRISPR, Pedigrees & cM maps, Lac Operon & Gram+/− Microbiology.",
   },
+  {
+    id: "pchem",
+    title: "Physical Chemistry: Stat Mech & Dynamics",
+    shortTag: "Chem PhD · P-Chem",
+    col: 2,
+    row: 19,
+    accent: "#f97316",
+    wing: "lore",
+    tracks: ["chem-life"],
+    summary: "Partition functions Q & Cv freeze-out, Huckel Frost circles, Morse spectra, binary Lever Rule & Marcus theory.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -644,4 +655,9 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "molbio", to: "mcat", why: "Wet-lab assays, pedigrees & microbiology drive high-yield MCAT BBLS passages" },
   { from: "molbio", to: "physiology", why: "Microbial cell walls & viral cycles frame clinical host immunity and infectious disease" },
   { from: "molbio", to: "deepdive", why: "CRISPR, folding and longevity genetics feed directly into Frontier research dossiers" },
+  { from: "genchem", to: "pchem", why: "Thermodynamics, ideal gas laws & phase boundaries scale into Maxwell relations and fugacity" },
+  { from: "calculus", to: "pchem", why: "Partial derivatives & exact differentials underpin Maxwell cross-derivatives & partition functions" },
+  { from: "quantum", to: "pchem", why: "Discrete quantum eigenstates & variational bounds drive Huckel MOs, Morse wells & Cv freeze-out" },
+  { from: "pchem", to: "orgo", why: "Huckel 4n+2 stability, Eyring ΔS‡ & zero-point KIEs explain physical organic mechanisms" },
+  { from: "pchem", to: "biochem", why: "Partition thermodynamics, Marcus electron transfer & Eyring TST illuminate cofactor catalysis" },
 ];

@@ -3423,4 +3423,49 @@ export const offlineStore = {
     const body = iss.stories.map((s) => `<h2>${s.headline}</h2><p><em>By ${s.byline}</em></p><p>${s.body}</p>`).join("<hr/>");
     return { filename: "scoop_email.html", html: `<div style="max-width:600px;margin:0 auto;font-family:Georgia,serif;"><h1>${iss.masthead}</h1>${body}</div>` };
   },
+  getPchemCurriculum(): import("../core/types").PchemCurriculum {
+    const emb = (embedded as Record<string, any>).pchem?.curriculum;
+    if (emb) return emb as import("../core/types").PchemCurriculum;
+    return { factory_id: "pchem", title: "Physical Chemistry: Stat Mech, Quantum MOs & Dynamics", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], equations: [], thinkers: [], library: [] };
+  },
+  analyzePchemStatMechOffline(): import("../core/types").PchemStatMechResult {
+    return {
+      molecule_id: "n2",
+      molecule_name: "Nitrogen (N2)",
+      temp_k: 300,
+      pressure_atm: 1,
+      q_trans_density_sci: "2.41e+25 m^-3",
+      q_rot: 52.1,
+      q_vib: 1.0,
+      cv_trans_r: 1.5,
+      cv_rot_r: 1.0,
+      cv_vib_r: 0.0,
+      cv_total_r: 2.5,
+      classical_limit_r: 3.5,
+      entropy_j_mol_k: 191.5,
+      molar_volume_l: 24.6,
+      lowest_theta_vib: 3374,
+      vib_populations: [{ v: 0, energy_kj: 0, pct: 100 }],
+      cv_curve: [],
+      activation_dh_kj: 65,
+      activation_ds_j: -45,
+      activation_dg_kj: 78.5,
+      eyring_prefactor_sci: "6.25e+12 s^-1",
+      k_eyring_sci: "1.34e-01 s^-1",
+      eyring_curve: [],
+      intuition: "Run live CogWorks backend for full canonical partition curves and Eyring sweeps.",
+    };
+  },
+  analyzePchemQuantumMoOffline(payload?: { mode?: "huckel" | "morse"; system_id?: string }): import("../core/types").PchemQuantumMoResult {
+    if (payload?.mode === "morse") {
+      return { mode: "morse", de_ev: 4.5, alpha_a: 1.9, r_eq_a: 1.13, delta_r_a: 0.16, omega_e_ev: 0.25, anharmonicity_xe: 0.014, zpe_ev: 0.12, d0_ev: 4.38, bound_levels: [], potential_curve: [], fc_vertical_peak_v: 1, intuition: "Run live CogWorks backend for interactive Morse anharmonic levels." };
+    }
+    return { mode: "huckel", system_id: payload?.system_id || "benzene", system_name: "Benzene (C6H6)", n_atoms: 6, n_electrons: 6, cyclic: true, smiles: "c1ccccc1", aromaticity: "Aromatic (4n+2 = 6 pi e-)", total_pi_energy_beta: 8.0, delocalization_beta: 2.0, homo_lumo_gap_beta: 2.0, unpaired_electrons: 0, orbitals: [], intuition: "Run live CogWorks backend for full Huckel Frost circles & 2D structures." };
+  },
+  analyzePchemPhaseDynamicsOffline(payload?: { mode?: "phase" | "marcus" }): import("../core/types").PchemPhaseDynamicsResult {
+    if (payload?.mode === "marcus") {
+      return { mode: "marcus", dg0_ev: -0.8, lambda_ev: 1.0, temp_et_k: 298, dg_act_ev: 0.01, q_star: 0.1, rel_log10_k: -0.17, regime: "Marcus Normal Region", parabolas: [], marcus_rate_curve: [], intuition: "Run live CogWorks backend for interactive Marcus parabola sweeps." };
+    }
+    return { mode: "phase", system_id: "eutectic_sn_pb", system_name: "Binary Eutectic Solder (Sn / Pb)", t_min: 410, t_max: 620, x_b: 0.65, temp_k: 490, region: "Two-Phase: Liquid + Solid beta", tie_line_left: 0.5, tie_line_right: 0.98, frac_left_pct: 68.8, frac_right_pct: 31.2, left_phase: "Liquid", right_phase: "Solid beta", curves: [], intuition: "Run live CogWorks backend for interactive binary phase tie-line computation." };
+  },
 };
