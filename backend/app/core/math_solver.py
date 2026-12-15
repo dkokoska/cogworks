@@ -649,6 +649,134 @@ def _build_steps(
     return steps
 
 
+def _split_top_level_comma(text: str) -> list[str]:
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    for idx, ch in enumerate(text):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}" and depth > 0:
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(text[start:idx].strip())
+            start = idx + 1
+    parts.append(text[start:].strip())
+    return [p for p in parts if p]
+
+
+def _extract_balanced_call(text: str, prefix_re: str) -> tuple[str, str] | None:
+    m = re.match(prefix_re, text, flags=re.IGNORECASE)
+    if not m:
+        return None
+    open_idx = m.end() - 1
+    if open_idx < 0 or text[open_idx] != "(":
+        return None
+    depth = 0
+    for idx in range(open_idx, len(text)):
+        if text[idx] == "(":
+            depth += 1
+        elif text[idx] == ")":
+            depth -= 1
+            if depth == 0:
+                if idx == len(text) - 1:
+                    return m.group(1) if m.lastindex else "", text[open_idx + 1 : idx].strip()
+                return None
+    return None
+
+
+def _parse_calculus_op(raw_text: str) -> tuple[str | None, str, str | None]:
+    """Recognize explicit diff / d/dx / integrate / ∫ syntax before generic SymPy parsing."""
+    s = _strip_delimiters(raw_text)
+    if not s:
+        return None, s, None
+
+    # d/dx(...) or d/dt(...)
+    m_call = _extract_balanced_call(s, r"^d\s*/\s*d([A-Za-z][A-Za-z0-9_]*)\s*\(")
+    if m_call:
+        var_name, inner = m_call
+        return ("diff", inner, var_name) if inner else (None, s, None)
+
+    # d/dx expr (no outer parens, single expression without another '=' or comma)
+    m_plain = re.match(r"^d\s*/\s*d([A-Za-z][A-Za-z0-9_]*)\s+(.+)$", s)
+    if m_plain and not m_plain.group(2).strip().startswith("("):
+        return "diff", m_plain.group(2).strip(), m_plain.group(1)
+
+    # diff(expr[, var]) or derivative(expr[, var])
+    m_diff = _extract_balanced_call(s, r"^(?:diff|derivative)\s*\(")
+    if m_diff:
+        parts = _split_top_level_comma(m_diff[1])
+        if len(parts) == 1:
+            return "diff", parts[0], None
+        if len(parts) == 2 and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", parts[1]):
+            return "diff", parts[0], parts[1]
+
+    # integrate(expr[, var]) or int(expr[, var])
+    m_int = _extract_balanced_call(s, r"^(?:integrate|int)\s*\(")
+    if m_int:
+        parts = _split_top_level_comma(m_int[1])
+        if len(parts) == 1:
+            return "integrate", parts[0], None
+        if len(parts) == 2 and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", parts[1]):
+            return "integrate", parts[0], parts[1]
+
+    # Unicode / LaTeX integral: ∫ (expr) dx or ∫ expr dx or \int expr dx
+    m_sym_int = re.match(r"^(?:∫|\\int)\s*(.+?)\s*d([A-Za-z][A-Za-z0-9_]*)$", s)
+    if m_sym_int:
+        inner = m_sym_int.group(1).strip()
+        if inner.startswith("(") and inner.endswith(")"):
+            depth = 0
+            balanced = True
+            for i, ch in enumerate(inner):
+                if ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                    if depth == 0 and i < len(inner) - 1:
+                        balanced = False
+                        break
+            if balanced:
+                inner = inner[1:-1].strip()
+        if inner:
+            return "integrate", inner, m_sym_int.group(2)
+
+    return None, s, None
+
+
+def _pick_calculus_var(expr: sp.Expr, requested_var: str | None) -> sp.Symbol:
+    if requested_var:
+        for sym in expr.free_symbols:
+            if sym.name == requested_var:
+                return sym
+        return sp.Symbol(requested_var)
+    if expr.free_symbols:
+        for preferred in ("x", "t", "u", "theta"):
+            match = next((s for s in expr.free_symbols if s.name == preferred), None)
+            if match is not None:
+                return match
+        return sorted(expr.free_symbols, key=lambda s: s.name)[0]
+    return sp.Symbol("x")
+
+
+def _evaluate_expr_values(expr: sp.Expr, values: dict[str, float] | None, eval_vars: list[sp.Symbol]) -> dict[str, str] | None:
+    if not values or not eval_vars:
+        return None
+    subs_map: dict[sp.Symbol, float] = {}
+    for sym in eval_vars:
+        if sym.name in values:
+            subs_map[sym] = float(values[sym.name])
+    if not subs_map or len(subs_map) != len(eval_vars):
+        return None
+    subbed = sp.simplify(expr.subs(subs_map))
+    num_val = complex(subbed.evalf())
+    numeric_str = (
+        f"{num_val.real:.8g}".rstrip(".")
+        if abs(num_val.imag) < 1e-10
+        else f"{num_val.real:.6g} + {num_val.imag:.6g}i"
+    )
+    return {"exact": _format_expr(subbed), "numeric": numeric_str}
+
+
 def analyze_formula(
     raw: str,
     values: dict[str, float] | None = None,
@@ -680,6 +808,96 @@ def analyze_formula(
         "error": None,
         "engine": "sympy",
     }
+
+    calc_op, calc_inner, calc_var_name = _parse_calculus_op(trimmed)
+    if calc_op in ("diff", "integrate"):
+        inner_sympy = _preprocess_for_sympy(calc_inner)
+        if _has_unsupported_syntax(inner_sympy):
+            base["error"] = "Unsupported inner syntax; enter an expression such as d/dx(sin(x)*x^2) or integrate(x^2, x)."
+            return base
+        try:
+            inner_expr = _safe_parse(inner_sympy)
+            target_var = _pick_calculus_var(inner_expr, calc_var_name)
+            inner_fmt = _format_expr(inner_expr)
+
+            if calc_op == "diff":
+                d_expr = sp.simplify(sp.diff(inner_expr, target_var))
+                d2_expr = sp.simplify(sp.diff(d_expr, target_var))
+                d_str = _format_expr(d_expr)
+                rule_steps = _derivative_rule_steps(inner_expr, target_var, f"d/d{target_var.name}")
+                sols: list[str] = []
+                if len(d_expr.free_symbols) == 1 and sp.count_ops(d_expr) <= 20:
+                    try:
+                        for root in sp.solve(d_expr, target_var)[:4]:
+                            sols.append(f"{target_var.name} = {_format_expr(root)}")
+                    except Exception:
+                        pass
+                res_vars = sorted(
+                    d_expr.free_symbols | inner_expr.free_symbols | {target_var},
+                    key=lambda s: (0 if s == target_var else 1, s.name),
+                )
+                return {
+                    **base,
+                    "parsed": True,
+                    "kind": "calculus_diff",
+                    "lhs": f"d/d{target_var.name}({inner_fmt})",
+                    "variables": [s.name for s in res_vars],
+                    "simplified": d_str,
+                    "derivatives": [
+                        {"variable": target_var.name, "label": f"d/d{target_var.name}", "expr": d_str},
+                        {"variable": target_var.name, "label": f"d²/d{target_var.name}²", "expr": _format_expr(d2_expr)},
+                    ],
+                    "solutions": sols,
+                    "steps": [
+                        f"Differentiate {inner_fmt} with respect to {target_var.name}",
+                        f"d/d{target_var.name}({inner_fmt}) = {d_str}",
+                    ],
+                    "rule_steps": rule_steps,
+                    "evaluated": _evaluate_expr_values(d_expr, values, sorted(d_expr.free_symbols, key=lambda s: s.name)),
+                    "error": None,
+                }
+
+            integ = sp.simplify(sp.integrate(inner_expr, target_var))
+            if integ.has(sp.Integral, sp.Piecewise, sp.meijerg, sp.hyper):
+                base["error"] = f"No elementary closed-form antiderivative found for ∫({inner_fmt}) d{target_var.name}."
+                return base
+            integ_str = f"{_format_expr(integ)} + C"
+            res_vars = sorted(
+                integ.free_symbols | inner_expr.free_symbols | {target_var},
+                key=lambda s: (0 if s == target_var else 1, s.name),
+            )
+            return {
+                **base,
+                "parsed": True,
+                "kind": "calculus_integral",
+                "lhs": f"∫({inner_fmt}) d{target_var.name}",
+                "variables": [s.name for s in res_vars],
+                "simplified": integ_str,
+                "integral": integ_str,
+                "derivatives": [
+                    {
+                        "variable": target_var.name,
+                        "label": f"Check d/d{target_var.name}",
+                        "expr": _format_expr(sp.simplify(sp.diff(integ, target_var))),
+                    }
+                ],
+                "steps": [
+                    f"Antidifferentiate {inner_fmt} with respect to {target_var.name}",
+                    f"∫({inner_fmt}) d{target_var.name} = {integ_str}",
+                ],
+                "rule_steps": [
+                    {
+                        "rule": "Antiderivative / Integral",
+                        "detail": f"Find a function whose derivative wrt {target_var.name} equals {inner_fmt}, then add constant + C.",
+                        "expression": f"∫({inner_fmt}) d{target_var.name} = {integ_str}",
+                    }
+                ],
+                "evaluated": _evaluate_expr_values(integ, values, sorted(integ.free_symbols, key=lambda s: s.name)),
+                "error": None,
+            }
+        except Exception:
+            base["error"] = "Could not parse calculus expression; try d/dx(sin(x)*x^2) or integrate(x^2, x)."
+            return base
 
     sympy_text = _preprocess_for_sympy(trimmed)
     if _has_unsupported_syntax(sympy_text):

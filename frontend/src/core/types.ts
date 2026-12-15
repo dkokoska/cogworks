@@ -2472,7 +2472,7 @@ export interface MathAnalyzeResponse {
   raw: string;
   normalized_latex: string;
   parsed: boolean;
-  kind: "function_def" | "equation" | "expression" | "symbolic_only";
+  kind: "function_def" | "equation" | "expression" | "calculus_diff" | "calculus_integral" | "symbolic_only";
   lhs: string | null;
   variables: string[];
   simplified: string | null;
@@ -2764,6 +2764,24 @@ export interface MathLabPreset {
   y_min: number;
   y_max: number;
   note: string;
+  params?: Record<string, number>;
+  extra_formulas?: string[];
+}
+
+export interface MathLabParameterSpec {
+  name: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+}
+
+export interface MathLabExtraSeries {
+  id: string;
+  formula: string;
+  label: string;
+  points: { x: number; y: number | null }[];
+  error?: string | null;
 }
 
 export interface MathLabPlotPayload {
@@ -2782,6 +2800,9 @@ export interface MathLabPlotPayload {
   z_min: number;
   z_max: number;
   vectors: { x: number; y: number; gx: number; gy: number }[];
+  parameters?: MathLabParameterSpec[];
+  extra_series?: MathLabExtraSeries[];
+  intersections?: { x: number; y: number; label: string }[];
 }
 
 export interface MathLabPlotResult {

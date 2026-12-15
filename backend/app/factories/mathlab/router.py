@@ -25,6 +25,8 @@ class MathPlotRequest(BaseModel):
     y_max: float = 6.0
     samples: int = 150
     grid_size: int = 34
+    params: dict[str, float] = Field(default_factory=dict)
+    extra_formulas: list[str] = Field(default_factory=list, max_length=4)
 
 
 class SaveWorksheetRequest(BaseModel):
@@ -53,6 +55,8 @@ def plot_formula_endpoint(payload: MathPlotRequest):
             y_max=payload.y_max,
             samples=payload.samples,
             grid_size=payload.grid_size,
+            params=payload.params,
+            extra_formulas=payload.extra_formulas,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

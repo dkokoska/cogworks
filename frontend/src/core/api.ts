@@ -1677,6 +1677,8 @@ export const cogworksApi = {
     y_max?: number;
     samples?: number;
     grid_size?: number;
+    params?: Record<string, number>;
+    extra_formulas?: string[];
   }): Promise<MathLabPlotResult> {
     if (IS_STANDALONE) return offlineStore.plotMathLabOffline(payload);
     return apiJson("/api/factories/mathlab/plot", { method: "POST", body: JSON.stringify(payload) });
