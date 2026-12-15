@@ -207,6 +207,15 @@ from app.factories.pchem.router import (
     router as pchem_router,
     seed_pchem_data,
 )
+from app.factories.inorg.playbook import render_inorg_playbook_html
+from app.factories.inorg.router import (
+    export_inorg_snapshot,
+    get_inorg_summary_metrics,
+    import_inorg_snapshot,
+    reset_inorg_progress,
+    router as inorg_router,
+    seed_inorg_data,
+)
 from app.factories.economics.playbook import render_economics_playbook_html
 from app.factories.economics.router import (
     export_economics_snapshot,
@@ -2213,6 +2222,37 @@ REGISTERED_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_pchem_playbook_html,
         router=pchem_router,
         seed_fn=seed_pchem_data,
+    ),
+    FactorySpec(
+        id="inorg",
+        name="Inorganic, Symmetry & Organometallic Chemistry",
+        subtitle="Point Groups & Character Tables, Crystal/Ligand Field Splitting & Magnetism, 18-Electron Counting & Catalytic Cycles",
+        domain="Chem & Bio · Inorganic & Catalysis",
+        description=(
+            "Graduate & ACS inorganic chemistry studio uniting point-group symmetry & character tables (IR/Raman Mutual Exclusion), "
+            "Crystal & Ligand Field d-orbital splitting with spin crossover, Jahn-Teller & color wheels, "
+            "and 18-electron organometallic counting alongside Suzuki, Wilkinson & Grubbs catalytic loops."
+        ),
+        accent_color="#06b6d4",
+        icon="atom",
+        wing="lore",
+        status="active",
+        tags=["Point Groups & CT", "Crystal Field & Spin", "Jahn-Teller & Color", "18-Electron Rule", "Suzuki & Wilkinson"],
+        highlights=[
+            "Symmetry Classifier & Character Table Viewer diagnosing polarity, chirality & IR/Raman Mutual Exclusion",
+            "Crystal Field Simulator sweeping Oh / Td / Square-Planar, d1–d10 & Spectrochemical Series ligands for CFSE, mu_eff & color",
+            "18-Electron Counter & Catalytic Cycle Stepper walking Suzuki-Miyaura, Wilkinson, Grubbs & Monsanto intermediates",
+            "6 Codex chapters, 10 PhD-qual MCQs, 4 rubric challenges, 24 SM-2 cards & Chem PhD Guided Track",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_inorg_summary_metrics,
+        export_snapshot_fn=export_inorg_snapshot,
+        import_snapshot_fn=import_inorg_snapshot,
+        reset_progress_fn=reset_inorg_progress,
+        render_playbook_fn=render_inorg_playbook_html,
+        router=inorg_router,
+        seed_fn=seed_inorg_data,
     ),
 ]
 

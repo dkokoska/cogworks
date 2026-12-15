@@ -2032,4 +2032,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  inorg: {
+    id: "inorg-ch-0",
+    unitId: "u0-intro",
+    chapterNum: 0,
+    code: "Chapter 0 · Start Here",
+    title: "Start Here: From Symmetry Groups & d-Orbital Color to Catalysis",
+    subtitle: "Point Groups, Crystal Field Spin Crossover, Jahn-Teller Distortions & 18-Electron Catalytic Loops",
+    accent: "#06b6d4",
+    readMinutes: 4,
+    hook: "How can one missing inversion center turn pale octahedral Co(II) vivid blue, one cyanide ligand switch magnetic iron diamagnetic, and a two-electron oxidation step power Suzuki cross-coupling?",
+    keyTakeaway:
+      "Modern inorganic and organometallic chemistry connects **molecular symmetry ($i$ & Mutual Exclusion)**, **d-orbital ligand-field splitting ($\\Delta_o$ vs $P$)**, and **14e⁻/16e⁻/18e⁻ organometallic reactivity** into predictive design rules.",
+    featuredDemoId: "inorg-symmetry",
+    featuredDemoLabel: "Classify Point Groups & Character Tables",
+    labId: "symmetry-lab",
+    labTitle: "Lab 1: Point Group Classifier",
+    prerequisites: [
+      { title: "Physical Chemistry", role: "helpful", factoryId: "pchem", why: "Quantum eigenstates and group-theoretic degeneracy generalize straight into crystal fields and character tables." },
+      { title: "Organic Chemistry", role: "helpful", factoryId: "orgo", why: "Stereochemistry, nucleophiles & alkene chemistry pair cleanly with Suzuki & Grubbs catalysis." },
+      { title: "Visual Linear Algebra", role: "helpful", factoryId: "linalg", why: "Symmetry operations act as transformation matrices whose traces build Character Tables." },
+    ],
+    sections: [
+      {
+        id: "inorg-0-roadmap",
+        heading: "1. Three Graduate Inorganic & Catalysis Labs",
+        body: "- **Symmetry & CT:** Assign point groups across H2O, NH3, XeF4, SF6 & benzene and check polarity, chirality & IR/Raman Mutual Exclusion.\n- **Crystal Field & Spin:** Sweep Oh / Td / Square-Planar, d1–d10 & Spectrochemical ligands for CFSE, mu_eff magnetism, Jahn-Teller & color complements.\n- **18e⁻ & Catalysis:** Count valence electrons on Ferrocene, Wilkinson & Vaska complexes, or walk Suzuki, Wilkinson, Grubbs & Monsanto loops.",
+        links: [{ label: "Open Symmetry & Character Table Lab", description: "Test XeF4 (D4h) Mutual Exclusion vs C3v NH3", kind: "sandbox", action: { tab: "symmetry-lab" } }],
+      },
+    ],
+  },
 };

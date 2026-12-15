@@ -9,6 +9,71 @@ export interface CuratedConceptSeed {
 }
 
 export const CURATED_DEEP_CONCEPTS: CuratedConceptSeed[] = [
+  // ── Inorganic, Symmetry & Organometallics (inorg) ──
+  {
+    term: "Point Group",
+    category: "Molecular Symmetry",
+    explanation: "Mathematical symmetry group (C2v, D3h, D4h, Td, Oh) built from principal rotation axes, mirror planes & inversion centers predicting IR/Raman activity and chirality.",
+    factoryId: "inorg",
+    tab: "symmetry-lab",
+    aliases: ["point groups"],
+  },
+  {
+    term: "Character Table",
+    category: "Group Theory",
+    explanation: "Compact table mapping irreducible representations across symmetry classes alongside linear (IR active) and quadratic (Raman active) basis functions.",
+    factoryId: "inorg",
+    tab: "symmetry-lab",
+    aliases: ["character tables"],
+  },
+  {
+    term: "Crystal Field Splitting",
+    category: "Coordination Chemistry",
+    explanation: "Degeneracy lifting of metal d-orbitals by surrounding ligand geometry (t2g vs eg in Oh, e vs t2 in Td) governing magnetism, CFSE & color.",
+    factoryId: "inorg",
+    tab: "cft-lab",
+    aliases: ["ligand field splitting"],
+  },
+  {
+    term: "Spectrochemical Series",
+    category: "Coordination Chemistry",
+    explanation: "Ordering of ligands from weak pi-donors (I- < Cl- < F- < H2O) to strong pi-acceptors (CO, CN-) determining spin crossover between Delta_o and P.",
+    factoryId: "inorg",
+    tab: "cft-lab",
+    aliases: ["pi-acceptor"],
+  },
+  {
+    term: "Jahn-Teller Distortion",
+    category: "Ligand Field Theory",
+    explanation: "Geometric bond elongation/compression eliminating orbital degeneracy whenever eg or t2g shells are unequally occupied (dramatic in Cu2+ d9).",
+    factoryId: "inorg",
+    tab: "cft-lab",
+    aliases: ["jahn teller"],
+  },
+  {
+    term: "18-Electron Rule",
+    category: "Organometallics",
+    explanation: "Closed-shell transition-metal stability analog of the main-group octet filling 1 s + 3 p + 5 d valence orbitals (classic in Ferrocene & Cr(CO)6).",
+    factoryId: "inorg",
+    tab: "organomet-lab",
+    aliases: ["18 electron rule"],
+  },
+  {
+    term: "Oxidative Addition",
+    category: "Organometallic Catalysis",
+    explanation: "Metal insertion into a covalent A-B bond raising formal oxidation state by +2, coordination number by +2, and total electron count by +2.",
+    factoryId: "inorg",
+    tab: "organomet-lab",
+    aliases: ["reductive elimination"],
+  },
+  {
+    term: "Suzuki-Miyaura Coupling",
+    category: "Catalytic Cycles",
+    explanation: "Pd(0)/Pd(II) cross-coupling joining aryl halides and base-activated boronic acids via Oxidative Addition, Transmetallation & Reductive Elimination.",
+    factoryId: "inorg",
+    tab: "organomet-lab",
+    aliases: ["suzuki coupling"],
+  },
   // ── Physical Chemistry (pchem) ──
   {
     term: "Partition Function",

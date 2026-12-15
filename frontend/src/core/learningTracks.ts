@@ -681,9 +681,9 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
   {
     id: "chem-phd-path",
     title: "Chemistry PhD & Research Spine",
-    subtitle: "ACS-to-Qualifying-Exam spine spanning Multivariable Math, Quantum Mechanics, Gen/Organic Synthesis, Physical Chemistry (Stat Mech & Marcus), Biochem & Experimental Design.",
+    subtitle: "ACS-to-Qualifying-Exam spine spanning Multivariable Math, Quantum Mechanics, Gen/Organic Synthesis, Physical Chemistry, Inorganic & Organometallics, Biochem & Oral Defense.",
     accent: "#f97316",
-    estimatedLabel: "10 stops · Chem PhD Track",
+    estimatedLabel: "12 stops · Chem PhD Track",
     stops: [
       {
         factoryId: "calculus",
@@ -732,6 +732,18 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         tab: "phase-kinetics-lab",
         label: "P-Chem III: Binary Phase Lever Rule & Marcus Theory",
         why: "Analyze eutectic/azeotrope T-x tie-lines and cross into the Marcus Inverted Region.",
+      },
+      {
+        factoryId: "inorg",
+        tab: "symmetry-lab",
+        label: "Inorganic I: Point Groups, Character Tables & CFT",
+        why: "Diagnose IR/Raman Mutual Exclusion, spin crossover & Jahn-Teller distortions.",
+      },
+      {
+        factoryId: "inorg",
+        tab: "organomet-lab",
+        label: "Inorganic II: 18-Electron Rule & Catalytic Cycles",
+        why: "Count valence electrons & step through Suzuki, Wilkinson & Grubbs catalytic loops.",
       },
       {
         factoryId: "biochem",

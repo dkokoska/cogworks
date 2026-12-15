@@ -2364,6 +2364,46 @@ export const cogworksApi = {
     return apiJson("/api/factories/pchem/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Inorganic, Symmetry & Organometallic Chemistry (inorg) ──
+  async getInorgCurriculum(): Promise<import("./types").InorgCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getInorgCurriculum();
+    return apiJson("/api/factories/inorg/curriculum");
+  },
+  async analyzeInorgSymmetry(payload: { molecule_id?: string }): Promise<import("./types").InorgSymmetryResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeInorgSymmetryOffline();
+    return apiJson("/api/factories/inorg/analyze/symmetry", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeInorgCft(payload: {
+    d_electrons?: number;
+    geometry?: "octahedral" | "tetrahedral" | "square_planar";
+    ligand_id?: string;
+    pairing_p_cm1?: number;
+  }): Promise<import("./types").InorgCftResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeInorgCftOffline();
+    return apiJson("/api/factories/inorg/analyze/cft", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async analyzeInorgOrganometallic(payload: {
+    mode?: "count" | "cycle";
+    preset_id?: string;
+    metal_group?: number;
+    oxidation_state?: number;
+    l_ligands?: number;
+    x_ligands?: number;
+    cp_ligands?: number;
+    cycle_id?: string;
+    step_index?: number;
+  }): Promise<import("./types").InorgOrganometResult> {
+    if (IS_STANDALONE) return offlineStore.analyzeInorgOrganometallicOffline(payload);
+    return apiJson("/api/factories/inorg/analyze/organometallic", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkInorgQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkSysthinkQuizOffline();
+    return apiJson("/api/factories/inorg/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Video Studio ──
   async listVideos(params?: {
     factory_id?: string;

@@ -1899,6 +1899,30 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#10b981",
     beats: [{ id: "pc-d3", badge: "Step 1 · Tie-Lines & Inverted Kinetics", headline: "Measure two-phase tie-line mole fractions in Sn/Pb solder, then flip to Marcus Electron Transfer and drive -Delta G0 past lambda!", bubble: "Once -Delta G0 exceeds lambda, product and reactant parabolas cross ABOVE minimum—slowing electron transfer!", takeaway: "Lever segments measure opposite phase fractions; inverted Marcus protects photosynthetic charge separation.", durationMs: 3600, action: { tab: "phase-kinetics-lab", phaseMode: "marcus" } }],
   },
+  "inorg-symmetry": {
+    id: "inorg-symmetry",
+    factoryId: "inorg",
+    tab: "symmetry-lab",
+    title: "Classify Point Groups & Character Tables",
+    accent: "#06b6d4",
+    beats: [{ id: "in-d1", badge: "Step 1 · Inversion & Mutual Exclusion", headline: "Compare centrosymmetric XeF4 (D4h) & SF6 (Oh) against polar NH3 (C3v) to see how inversion center i splits IR (u) and Raman (g) bands!", bubble: "If IR and Raman spectra share ZERO fundamental frequencies, inversion symmetry i is proven.", takeaway: "Dipole moments exist ONLY in {C1, Cs, Cn, Cnv} point groups.", durationMs: 3600, action: { tab: "symmetry-lab", symMolId: "xef4" } }],
+  },
+  "inorg-cft": {
+    id: "inorg-cft",
+    factoryId: "inorg",
+    tab: "cft-lab",
+    title: "Flip Iron Spin State & Jahn-Teller",
+    accent: "#a855f7",
+    beats: [{ id: "in-d2", badge: "Step 1 · Delta_o vs Pairing Energy P", headline: "Compare high-spin d6 [Fe(H2O)6]2+ (4.90 BM) with low-spin [Fe(CN)6]4- (0.00 BM), or test d9 Cu2+ for Strong Jahn-Teller elongation!", bubble: "pi-Acceptor CN- lifts Delta_o above pairing energy P (~18,000 cm^-1), forcing diamagnetic pairing.", takeaway: "Tetrahedral complexes obey Delta_t = 4/9 Delta_o and remain high-spin.", durationMs: 3600, action: { tab: "cft-lab", dCount: 6, geometry: "octahedral", ligandId: "cn" } }],
+  },
+  "inorg-organomet": {
+    id: "inorg-organomet",
+    factoryId: "inorg",
+    tab: "organomet-lab",
+    title: "Count 18e⁻ & Walk Suzuki Catalysis",
+    accent: "#10b981",
+    beats: [{ id: "in-d3", badge: "Step 1 · Pd(0) <-> Pd(II) Oxidative Addition", headline: "Contrast saturated 18e- Ferrocene with 16e- Wilkinson's catalyst, then step through Suzuki-Miyaura Oxidative Addition & Reductive Elimination!", bubble: "Active cross-coupling catalysts deliberately stay at 14e- or 16e- so they have an empty site for Oxidative Addition.", takeaway: "Oxidative Addition increases OS, CN & VE by +2; Transmetallation requires base.", durationMs: 3600, action: { tab: "organomet-lab", omMode: "cycle", cycleId: "suzuki" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

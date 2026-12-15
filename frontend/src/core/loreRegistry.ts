@@ -50,6 +50,7 @@ import { SYSTHINK_CODEX_CHAPTERS } from "../factories/systhink/codexData";
 import { SOCPUB_CODEX_CHAPTERS } from "../factories/socpub/codexData";
 import { MOLBIO_CODEX_CHAPTERS } from "../factories/molbio/codexData";
 import { PCHEM_CODEX_CHAPTERS } from "../factories/pchem/codexData";
+import { INORG_CODEX_CHAPTERS } from "../factories/inorg/codexData";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
 export { FACTORY_META_MAP };
@@ -77,6 +78,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "socpub", chapters: [CODEX_INTRO_CHAPTERS.socpub, ...SOCPUB_CODEX_CHAPTERS] },
   { factoryId: "molbio", chapters: [CODEX_INTRO_CHAPTERS.molbio, ...MOLBIO_CODEX_CHAPTERS] },
   { factoryId: "pchem", chapters: [CODEX_INTRO_CHAPTERS.pchem, ...PCHEM_CODEX_CHAPTERS] },
+  { factoryId: "inorg", chapters: [CODEX_INTRO_CHAPTERS.inorg, ...INORG_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
   { factoryId: "networking", chapters: [CODEX_INTRO_CHAPTERS.networking, ...NETWORKING_CODEX_CHAPTERS] },
@@ -981,5 +983,26 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Walk Sn/Pb eutectics, EtOH/H2O azeotropes & the Marcus Inverted Region",
     tab: "phase-kinetics-lab",
     keywords: "pchem phase diagram eutectic azeotrope lever rule marcus inverted region electron transfer",
+  },
+  {
+    factoryId: "inorg",
+    title: "Point Group & Character Table Lab",
+    subtitle: "Assign C2v, D3h, D4h, Td & Oh groups and verify IR/Raman Mutual Exclusion",
+    tab: "symmetry-lab",
+    keywords: "inorg symmetry point group character table ir raman mutual exclusion polarity chirality",
+  },
+  {
+    factoryId: "inorg",
+    title: "Crystal Field Splitting, Magnetism & Color Lab",
+    subtitle: "Sweep Oh/Td/Square-Planar d1-d10 counts & ligands for CFSE, mu_eff & Jahn-Teller",
+    tab: "cft-lab",
+    keywords: "inorg crystal field ligand field spectrochemical spin crossover jahn teller magnetism color",
+  },
+  {
+    factoryId: "inorg",
+    title: "18-Electron Counter & Catalytic Cycles Lab",
+    subtitle: "Count valence electrons on Ferrocene/Wilkinson & step through Suzuki/Grubbs loops",
+    tab: "organomet-lab",
+    keywords: "inorg organometallic 18 electron oxidative addition reductive elimination suzuki wilkinson grubbs",
   },
 ];

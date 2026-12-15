@@ -797,6 +797,13 @@ export const PCHEM_TOUR_STEPS: TourStep<import("../types").PchemLabAction>[] = [
   { title: "4. Cross Into the Marcus Inverted Region", body: "Measure binary eutectic solder lever fractions or sweep -Delta G0 past lambda to watch outer-sphere electron transfer slow down paradoxically.", hint: "Drill 24 SM-2 qual cards in Play & Refresh.", action: { tab: "phase-kinetics-lab", phaseMode: "marcus" } },
 ];
 
+export const INORG_TOUR_STEPS: TourStep<import("../types").InorgLabAction>[] = [
+  { title: "1. Inorganic, Symmetry & Organometallic Chemistry", body: "Bridge point-group character tables, Crystal Field spin crossover & color chemistry with 18-electron catalytic cycles.", hint: "Start in Symmetry & CT Lab.", action: { tab: "overview" } },
+  { title: "2. Prove Inversion Symmetry via Mutual Exclusion", body: "Compare centrosymmetric XeF4 (D4h) and SF6 (Oh) against polar NH3 (C3v) in full Character Tables.", hint: "Check Crystal Field & Spin next.", action: { tab: "symmetry-lab", symMolId: "xef4" } },
+  { title: "3. Flip High-Spin H2O vs Low-Spin CN- & Color", body: "Toggle coordination geometries (Oh, Td, Square Planar), d1–d10 counts, and ligands to observe CFSE, mu_eff & color shifts.", hint: "Walk Suzuki & Wilkinson catalytic cycles next.", action: { tab: "cft-lab", dCount: 6, geometry: "octahedral", ligandId: "cn" } },
+  { title: "4. Count 18e⁻ Complexes & Walk Catalytic Loops", body: "Contrast 18e⁻ Ferrocene against 16e⁻ Wilkinson's catalyst, then step through Oxidative Addition, Transmetallation & Reductive Elimination.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "organomet-lab", omMode: "cycle", cycleId: "suzuki" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

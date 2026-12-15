@@ -328,6 +328,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life"],
     summary: "Partition functions Q & Cv freeze-out, Huckel Frost circles, Morse spectra, binary Lever Rule & Marcus theory.",
   },
+  {
+    id: "inorg",
+    title: "Inorganic, Symmetry & Catalysis",
+    shortTag: "Chem PhD · Inorg & OM",
+    col: 2,
+    row: 20,
+    accent: "#06b6d4",
+    wing: "lore",
+    tracks: ["chem-life"],
+    summary: "Point groups & Character Tables, Crystal/Ligand Field spin/color, 18e- counting & Suzuki/Wilkinson catalysis.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -660,4 +671,7 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "quantum", to: "pchem", why: "Discrete quantum eigenstates & variational bounds drive Huckel MOs, Morse wells & Cv freeze-out" },
   { from: "pchem", to: "orgo", why: "Huckel 4n+2 stability, Eyring ΔS‡ & zero-point KIEs explain physical organic mechanisms" },
   { from: "pchem", to: "biochem", why: "Partition thermodynamics, Marcus electron transfer & Eyring TST illuminate cofactor catalysis" },
+  { from: "pchem", to: "inorg", why: "Group symmetry & quantum orbitals generalize directly to Character Tables & Ligand Field splitting" },
+  { from: "inorg", to: "orgo", why: "14e-/16e- oxidative addition & transmetallation unlock Pd-catalyzed C–C organic synthesis" },
+  { from: "inorg", to: "biochem", why: "Bioinorganic heme Fe(II) spin-crossover and metalloenzyme active sites bridge inorganic & life" },
 ];

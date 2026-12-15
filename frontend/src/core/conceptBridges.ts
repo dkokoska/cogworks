@@ -1049,6 +1049,48 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does losing one vibrational C-H stretching ZPE upon deuteration slow cleavage ~6.5x at 298 K?",
   },
+  {
+    id: "inorg-pchem",
+    factoryA: "inorg",
+    factoryB: "pchem",
+    title: "Character Tables & Symmetry Numbers vs. Spectroscopy & Entropy",
+    tagline: "Watch point-group symmetry govern BOTH IR/Raman selection rules and rotational Stat Mech entropy.",
+    sharedPattern:
+      "Molecular symmetry operations dictate degenerate IR/Raman vibrational irreps (A1g vs T1u Mutual Exclusion) as well as the rotational symmetry number sigma = 12 in benzene that shrinks q_rot.",
+    sharedFormula: "$q_{\\text{rot}} = \\frac{T}{\\sigma \\Theta_r}, \\quad \\Gamma_{\\text{IR}}(x,y,z) \\perp \\Gamma_{\\text{Raman}}(x^2,xy)$",
+    inA: {
+      heading: "Symmetry & Character Tables Lab",
+      detail: "Verify D4h XeF4, D6h benzene & Oh SF6 inversion rules and degeneracies.",
+      tab: "symmetry-lab",
+    },
+    inB: {
+      heading: "Partition Functions & Eyring Lab",
+      detail: "See rotational symmetry numbers sigma and vibrational modes drive molar entropy.",
+      tab: "statmech-lab",
+    },
+    thoughtExperiment: "Why does breaking centrosymmetry in cis-N2F2 vs trans-N2F2 instantly turn on overlapping IR & Raman peaks?",
+  },
+  {
+    id: "inorg-orgo",
+    factoryA: "inorg",
+    factoryB: "orgo",
+    title: "Suzuki / Grubbs Catalytic Loops vs. Organic C–C Bond Synthesis",
+    tagline: "Connect Pd(0)/Pd(II) oxidative addition and transmetallation directly to sp2–sp2 biaryl coupling.",
+    sharedPattern:
+      "Where classical organic chemistry struggles to displace strong aryl halides by SN2, organometallic Pd(0) executes Oxidative Addition, Base-Activated Transmetallation, and cis Reductive Elimination cleanly.",
+    sharedFormula: "$\\text{Pd}^0 (14e^-) + \\text{Ar–Br} \\xrightarrow{\\text{OA}} \\text{Ar–Pd}^{II}\\text{(Br)}L_2 \\xrightarrow{\\text{RE}} \\text{Ar–Ar'} + \\text{Pd}^0$",
+    inA: {
+      heading: "18e⁻ Counter & Catalytic Stepper",
+      detail: "Trace formal d-counts & electron swings across Suzuki, Wilkinson & Grubbs cycles.",
+      tab: "organomet-lab",
+    },
+    inB: {
+      heading: "Mechanisms & Curved Arrows",
+      detail: "Pair organometallic cross-coupling with organic stereochemistry & synthesis plans.",
+      tab: "reaction-lab",
+    },
+    thoughtExperiment: "Why does omitting aqueous base stop a Suzuki-Miyaura cross-coupling cold even when Ar-Pd(II)-Br has already formed?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

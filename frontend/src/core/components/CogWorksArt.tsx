@@ -136,6 +136,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   socpub: "chemlife",
   molbio: "chemlife",
   pchem: "chemlife",
+  inorg: "chemlife",
   algebra: "math",
   calculus: "math",
   linalg: "math",

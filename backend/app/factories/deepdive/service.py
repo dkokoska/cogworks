@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg",
 }
 
 
@@ -201,6 +201,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "finlit", "tab": "screener-lab", "title": "Financial Literacy & Equity", "reason": "Screen ROIC quality compounders, Form 4 & sizing"},
             {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Ground incentives, equilibria & real compounding"},
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify base rates, variance & fat-tail outcomes"},
+        ]
+    if any(w in low for w in ("point group", "character table", "crystal field", "ligand field", "jahn-teller", "18-electron", "organometallic", "suzuki", "wilkinson", "metathesis", "coordination", "backbonding")):
+        return [
+            {"factory_id": "inorg", "tab": "symmetry-lab", "title": "Molecular Symmetry & Character Tables", "reason": "Diagnose point groups, inversion centers & IR/Raman Mutual Exclusion"},
+            {"factory_id": "inorg", "tab": "cft-lab", "title": "Crystal Field Splitting & Magnetism", "reason": "Simulate high/low spin crossover, CFSE, mu_eff & Jahn-Teller distortions"},
+            {"factory_id": "inorg", "tab": "organomet-lab", "title": "18-Electron Rule & Catalytic Cycles", "reason": "Count metal valence electrons & walk Suzuki, Wilkinson & Grubbs catalytic steps"},
+            {"factory_id": "pchem", "tab": "quantum-mo-lab", "title": "Physical Chemistry: Quantum MOs", "reason": "Connect ligand-field orbital mixing cleanly to Hückel/quantum eigenstates"},
         ]
     if any(w in low for w in ("partition function", "huckel", "marcus", "eyring", "clausius", "morse", "statistical mechanics", "phase diagram", "franck-condon", "fugacity", "lever rule")):
         return [

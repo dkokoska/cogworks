@@ -1127,6 +1127,21 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "phase-kinetics-lab": { title: "Phase Lever Rule & Marcus Lab", detail: "Measured binary T-x tie-line fractions and Marcus electron-transfer parabolas" },
     },
   },
+  inorg: {
+    whyItMatters:
+      "Master molecular symmetry, ligand-field magnetism & color chemistry, and the 18-electron organometallic catalytic cycles driving modern chemical synthesis.",
+    powers: ["Point Groups & Mutual Exclusion", "CFT Spin Crossover", "Jahn-Teller & Colors", "Suzuki & Wilkinson Loops"],
+    featuredToy: { label: "Classify Point Groups & Mutual Exclusion", tab: "symmetry-lab", demoId: "inorg-symmetry", teaser: "Compare centrosymmetric XeF4 (D4h) vs polar NH3 (C3v) Character Tables." },
+    rabbitHoles: [
+      { title: "Flip Iron From Paramagnetic to Diamagnetic", why: "Swap weak H2O for pi-acceptor CN- in d6 Octahedral CFT.", tab: "cft-lab", demoId: "inorg-cft" },
+      { title: "Track Pd(0) <-> Pd(II) in Suzuki Catalysis", why: "Step through Oxidative Addition, Transmetallation & Reductive Elimination.", tab: "organomet-lab", demoId: "inorg-organomet" },
+    ],
+    sandboxLabels: {
+      "symmetry-lab": { title: "Point Group & Character Table Lab", detail: "Analyzed symmetry elements, polarity & IR/Raman Mutual Exclusion" },
+      "cft-lab": { title: "Crystal Field & Spin Lab", detail: "Simulated Oh/Td/Square-Planar d-splitting, CFSE, mu_eff & color shifts" },
+      "organomet-lab": { title: "18-Electron & Catalytic Cycles Lab", detail: "Counted metal valence electrons and stepped through catalytic intermediates" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {

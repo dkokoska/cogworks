@@ -3468,4 +3468,57 @@ export const offlineStore = {
     }
     return { mode: "phase", system_id: "eutectic_sn_pb", system_name: "Binary Eutectic Solder (Sn / Pb)", t_min: 410, t_max: 620, x_b: 0.65, temp_k: 490, region: "Two-Phase: Liquid + Solid beta", tie_line_left: 0.5, tie_line_right: 0.98, frac_left_pct: 68.8, frac_right_pct: 31.2, left_phase: "Liquid", right_phase: "Solid beta", curves: [], intuition: "Run live CogWorks backend for interactive binary phase tie-line computation." };
   },
+  getInorgCurriculum(): import("../core/types").InorgCurriculum {
+    const emb = (embedded as Record<string, any>).inorg?.curriculum;
+    if (emb) return emb as import("../core/types").InorgCurriculum;
+    return { factory_id: "inorg", title: "Inorganic, Symmetry & Organometallic Chemistry", subtitle: "", units: [], labs: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], glossary: [], equations: [], thinkers: [], library: [] };
+  },
+  analyzeInorgSymmetryOffline(): import("../core/types").InorgSymmetryResult {
+    return {
+      molecule_id: "h2o",
+      molecule_name: "Water (H2O)",
+      formula: "H2O",
+      point_group: "C2v",
+      order_h: 4,
+      elements: ["E", "C2(z)", "sigma_v(xz)", "sigma_v'(yz)"],
+      has_inversion: false,
+      is_polar: true,
+      is_chiral: false,
+      mutual_exclusion: false,
+      ir_active_modes: "3 (2 A1 + 1 B2)",
+      raman_active_modes: "3 (2 A1 + 1 B2)",
+      flow_path: ["Non-linear", "Principal C2", "2 sigma_v -> C2v"],
+      character_table: { classes: ["E", "C2", "sigma_v", "sigma_v'"], rows: [] },
+      intuition: "Run live CogWorks backend for full character table projections.",
+    };
+  },
+  analyzeInorgCftOffline(): import("../core/types").InorgCftResult {
+    return {
+      d_electrons: 6,
+      geometry: "octahedral",
+      ligand_id: "cn",
+      ligand_label: "CN- / CO (strong pi-acceptor)",
+      ligand_class: "Strong pi-Acceptor",
+      delta_cm1: 28500,
+      pairing_p_cm1: 18000,
+      spin_state: "Low-Spin (Delta_o > P)",
+      cfse_delta: -2.4,
+      cfse_kj_mol: -818.1,
+      unpaired_electrons: 0,
+      mu_eff_bm: 0,
+      jahn_teller: "None",
+      lambda_abs_nm: 351,
+      absorbed_color: "UV",
+      observed_color: "Pale Yellow",
+      observed_hex: "#fef08a",
+      levels: [],
+      intuition: "Run live CogWorks backend for interactive CFT orbital splitting & magnetism.",
+    };
+  },
+  analyzeInorgOrganometallicOffline(payload?: { mode?: "count" | "cycle" }): import("../core/types").InorgOrganometResult {
+    if (payload?.mode === "cycle") {
+      return { mode: "cycle", cycle_id: "suzuki", cycle_name: "Suzuki-Miyaura Coupling", summary: "Run live backend for interactive catalytic steps.", step_index: 0, total_steps: 4, steps: [] };
+    }
+    return { mode: "count", preset_id: "wilkinson", complex_name: "Wilkinson's Catalyst: RhCl(PPh3)3", metal_group: 9, oxidation_state: 1, d_count: 8, l_ligands: 3, x_ligands: 1, cp_ligands: 0, total_ve: 16, stability_class: "16e- Square Planar Active Catalyst", co_ir_shift_note: "Run live backend for interactive electron counting.", intuition: "" };
+  },
 };

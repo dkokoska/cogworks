@@ -5789,6 +5789,158 @@ export interface PchemPhaseDynamicsResult {
   intuition: string;
 }
 
+// ── Inorganic, Symmetry & Organometallic Chemistry (inorg) ──
+
+export interface InorgLabAction {
+  tab: "overview" | "codex" | "labs" | "symmetry-lab" | "cft-lab" | "organomet-lab" | "drills" | "atlas";
+  codexUnitId?: string;
+  labId?: string;
+  symMolId?: string;
+  dCount?: number;
+  geometry?: "octahedral" | "tetrahedral" | "square_planar";
+  ligandId?: string;
+  omMode?: "count" | "cycle";
+  omPreset?: string;
+  cycleId?: string;
+}
+
+export interface InorgCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: InorgLabAction;
+    }[];
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  glossary: { term: string; category: string; explanation: string }[];
+  equations: { name: string; formula: string; section: string; trap: string }[];
+  thinkers: { name: string; era: string; contribution: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+}
+
+export interface InorgSymmetryResult {
+  molecule_id: string;
+  molecule_name: string;
+  formula: string;
+  point_group: string;
+  order_h: number;
+  elements: string[];
+  has_inversion: boolean;
+  is_polar: boolean;
+  is_chiral: boolean;
+  mutual_exclusion: boolean;
+  ir_active_modes: string;
+  raman_active_modes: string;
+  flow_path: string[];
+  character_table: {
+    classes: string[];
+    rows: { irrep: string; values: (number | string)[]; linear: string; quadratic: string }[];
+  };
+  intuition: string;
+}
+
+export interface InorgCftResult {
+  d_electrons: number;
+  geometry: "octahedral" | "tetrahedral" | "square_planar";
+  ligand_id: string;
+  ligand_label: string;
+  ligand_class: string;
+  delta_cm1: number;
+  pairing_p_cm1: number;
+  spin_state: string;
+  cfse_delta: number;
+  cfse_kj_mol: number;
+  unpaired_electrons: number;
+  mu_eff_bm: number;
+  jahn_teller: string;
+  lambda_abs_nm: number;
+  absorbed_color: string;
+  observed_color: string;
+  observed_hex: string;
+  levels: { name: string; rel_energy: number; orbitals: number; electrons: number }[];
+  intuition: string;
+}
+
+export interface InorgOrganometResult {
+  mode: "count" | "cycle";
+  // Count mode
+  preset_id?: string;
+  complex_name?: string;
+  metal_group?: number;
+  oxidation_state?: number;
+  d_count?: number;
+  l_ligands?: number;
+  x_ligands?: number;
+  cp_ligands?: number;
+  total_ve?: number;
+  stability_class?: string;
+  co_ir_shift_note?: string;
+  intuition?: string;
+  // Cycle mode
+  cycle_id?: string;
+  cycle_name?: string;
+  summary?: string;
+  step_index?: number;
+  total_steps?: number;
+  steps?: {
+    step_num: number;
+    title: string;
+    species: string;
+    oxidation_state: string;
+    ve_count: string;
+    elementary_step: string;
+    explanation: string;
+    qual_trap: string;
+  }[];
+  active_step?: {
+    step_num: number;
+    title: string;
+    species: string;
+    oxidation_state: string;
+    ve_count: string;
+    elementary_step: string;
+    explanation: string;
+    qual_trap: string;
+  };
+}
+
 
 export interface ScoopInkwellCandidate {
   id: number;
