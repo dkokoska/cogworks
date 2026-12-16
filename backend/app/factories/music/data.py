@@ -117,7 +117,7 @@ MUSIC_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "ml4-s1", "title": "Inspect Modal Brightness Order", "instruction": "Open the Codex chapter on Modes & Key Signatures.", "intuition": "Raising degrees lifts brightness (Lydian #4); flatting deepens shadow (Phrygian b2).", "takeaway": "7 notes generate 7 distinct tonal centers without changing pitch set.", "action": {"tab": "codex", "codexUnitId": "mus4-scales"}},
             {"id": "ml4-s2", "title": "Contrast Pentatonic Safety", "instruction": "Review why removing half-step tritones leaves 5 safe improvising tones.", "intuition": "Without the 4th and 7th semitone clash, almost any melodic skip sounds smooth.", "takeaway": "Pentatonics dominate global folk and rock guitar for acoustic ease.", "action": {"tab": "atlas", "atlasSection": "chords"}},
-            {"id": "ml4-s3", "title": "Verify with Quick Refresh", "instruction": "Answer the Unit 4 mode quiz inside Play & Refresh.", "intuition": "Linking #4 / b6 ear markers builds instant modal recall.", "takeaway": "Ear cues + degree alterations beat rote key memorization.", "action": {"tab": "drills", "unitId": "mus4-scales"}},
+            {"id": "ml4-s3", "title": "Verify with Quick Refresh", "instruction": "Answer the Unit 4 mode quiz inside Proving Grounds.", "intuition": "Linking #4 / b6 ear markers builds instant modal recall.", "takeaway": "Ear cues + degree alterations beat rote key memorization.", "action": {"tab": "drills", "unitId": "mus4-scales"}},
         ],
     },
     {

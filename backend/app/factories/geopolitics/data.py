@@ -129,7 +129,7 @@ GEOPOLITICS_LABS: list[dict[str, Any]] = [
         "goal": "Tune Signaling Clarity and Diplomatic Off-Ramps while growth gaps remain high.",
         "steps": [
             {"id": "gl5-s1", "title": "Fix Clear Redlines", "instruction": "Raise Signaling Clarity from 30 to 85 while holding Growth Gap at 70.", "intuition": "Ambiguity invites miscalculation; clear verifiable limits reduce surprise fear.", "takeaway": "Deterrence works best when redlines are narrow, public, and credible.", "action": {"tab": "deterrence-lab", "deterrencePreset": "balanced"}},
-            {"id": "gl5-s2", "title": "Quiz on Thucydides Traps", "instruction": "Complete Unit 5 questions inside Play & Refresh.", "intuition": "Rapid power shifts raise fear—war is never automatic when diplomacy stays open.", "takeaway": "Structural pressure creates risk; leadership choices decide outcome.", "action": {"tab": "drills", "unitId": "geo5-deterrence"}},
+            {"id": "gl5-s2", "title": "Quiz on Thucydides Traps", "instruction": "Complete Unit 5 questions inside Proving Grounds.", "intuition": "Rapid power shifts raise fear—war is never automatic when diplomacy stays open.", "takeaway": "Structural pressure creates risk; leadership choices decide outcome.", "action": {"tab": "drills", "unitId": "geo5-deterrence"}},
             {"id": "gl5-s3", "title": "Explore Atlas Strategy Grid", "instruction": "Review Costly Signals vs Cheap Talk in Strategy Atlas.", "intuition": "Cheap words convince nobody; observable constraints prove restraint.", "takeaway": "Institutional verification turns promises into durable stability.", "action": {"tab": "atlas", "atlasSection": "strategy"}},
         ],
     },
@@ -143,7 +143,7 @@ GEOPOLITICS_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "gl6-s1", "title": "Read Ch. 6 on Semiconductor Bottlenecks", "instruction": "Open Codex Ch. 6 to map EUV, foundry, and mineral nodes.", "intuition": "One single cleanroom specialty factory can mimic an ancient mountain pass.", "takeaway": "Modern supply chains replaced geographic monopolies with precision-tech monopolies.", "action": {"tab": "codex", "codexUnitId": "geo6-supply"}},
             {"id": "gl6-s2", "title": "Audit Real Trade Decisions in Decision Forge", "instruction": "Consider how strategic stockpiles change expected utility.", "intuition": "Just-in-time maximizes calm-year ROI; just-in-case buys tail survival.", "takeaway": "Optimal resilience balances inventory holding cost against disruption exposure.", "action": {"tab": "atlas", "tutorTopic": "Semiconductor Geopolitics", "tutorPrompt": "Why do single-node industrial chokepoints behave like modern Straits of Malacca?"}},
-            {"id": "gl6-s3", "title": "Complete Systems History Drills", "instruction": "Finish the Unit 6 check in Play & Refresh.", "intuition": "Seeing history through logistics and incentives unifies eras seamlessly.", "takeaway": "Systems constraints endure even as technologies change completely.", "action": {"tab": "drills", "unitId": "geo6-supply"}},
+            {"id": "gl6-s3", "title": "Complete Systems History Drills", "instruction": "Finish the Unit 6 check in Proving Grounds.", "intuition": "Seeing history through logistics and incentives unifies eras seamlessly.", "takeaway": "Systems constraints endure even as technologies change completely.", "action": {"tab": "drills", "unitId": "geo6-supply"}},
         ],
     },
 ]

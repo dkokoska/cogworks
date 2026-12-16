@@ -168,7 +168,7 @@ PHILOSOPHY_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "pl7-s1", "title": "Watch Lakatosian Belt Strain Before Kuhn's Shift", "instruction": "Set Anomaly Rate = 50 and Paradigm Inertia = 80 in Science Shift Simulator.", "intuition": "Bayesian posterior decays smoothly while Kuhnian crisis waits until cumulative strain breaks inertia.", "takeaway": "Real physics resists quick abandonment so good theories aren't killed by noisy instruments.", "action": {"tab": "epistemology-lab", "epiMode": "science_shift"}},
             {"id": "pl7-s2", "title": "Crank Physical Determinism to 95% in Mind Matrix", "instruction": "Switch to Mind & Free Will Matrix and slide Physical Determinism to 95%.", "intuition": "Libertarian Free Will drops near floor while Compatibilism & Spinozan Hard Determinism compete.", "takeaway": "Compatibilists anchor accountability in endorsed values rather than uncaused miracles.", "action": {"tab": "contract-mind-lab", "cmMode": "mind_freewill"}},
-            {"id": "pl7-s3", "title": "Drill Practice & Rubric Synthesis", "instruction": "Run Play & Refresh flashcards + rubric checks across Units 5–7.", "intuition": "Active articulation locks the conceptual distinctions into durable memory.", "takeaway": "Philosophy sharpens every STEM and policy model by auditing its hidden axioms.", "action": {"tab": "drills"}},
+            {"id": "pl7-s3", "title": "Drill Practice & Rubric Synthesis", "instruction": "Run Proving Grounds flashcards + rubric checks across Units 5–7.", "intuition": "Active articulation locks the conceptual distinctions into durable memory.", "takeaway": "Philosophy sharpens every STEM and policy model by auditing its hidden axioms.", "action": {"tab": "drills"}},
         ],
     },
 ]

@@ -28,7 +28,7 @@ const TAB_LABELS: Record<ProbStatsTab, string> = {
   "bayes-lab": "Bayes Icon Grid",
   "clt-lab": "Central Limit Lab",
   "montecarlo-lab": "Monte Carlo π",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -161,7 +161,7 @@ export function ProbStatsFactoryApp({
       tagline: "Throw live π darts & bust Gambler's Fallacy runs",
       badge: "New · Canvas",
     },
-    { id: "drills" as ProbStatsTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as ProbStatsTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as ProbStatsTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

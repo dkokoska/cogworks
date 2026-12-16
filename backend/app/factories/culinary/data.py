@@ -140,7 +140,7 @@ CULINARY_GUIDED_LABS: list[dict[str, Any]] = [
             {
                 "id": "cu-l2-s3",
                 "title": "Rescue a Broken Sauce via Continuous-Phase Reset",
-                "instruction": "Inspect the broken mayo card in Play & Refresh—never keep whisking oil soup blindly; whisk broken mix drop-by-drop into 1 tsp warm water!",
+                "instruction": "Inspect the broken mayo card in Proving Grounds—never keep whisking oil soup blindly; whisk broken mix drop-by-drop into 1 tsp warm water!",
                 "intuition": "Whisking oil slowly INTO continuous water keeps water on the outside of droplets; dumping water into oil inverts phase into grease!",
                 "takeaway": "Phase continuity (oil droplets dispersed INSIDE water) determines creamy stability.",
                 "action": {"tab": "drills", "unitId": "cu-u3"},
@@ -276,7 +276,7 @@ CULINARY_GUIDED_LABS: list[dict[str, Any]] = [
             {
                 "id": "cu-l6-s3",
                 "title": "Lock In Fermentation & Salt Chemistry",
-                "instruction": "Review Unit 6 salt osmosis & lactic pH preservation flashcards in Play & Refresh.",
+                "instruction": "Review Unit 6 salt osmosis & lactic pH preservation flashcards in Proving Grounds.",
                 "intuition": "2% salt suppresses spoilage microbes while salt-tolerant Lactobacillus feasts on sugars and drops pH below 4.0 safely.",
                 "takeaway": "Salt + anaerobic brine + lactic acid builds tangy flavor and rock-solid food safety.",
                 "action": {"tab": "drills", "unitId": "cu-u6"},

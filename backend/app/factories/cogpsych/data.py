@@ -78,7 +78,7 @@ COGPSYCH_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "psy-l1-s1", "title": "Read Codex Ch. 1", "instruction": "Inspect why Cowan's ~4-slot buffer overflows on raw details.", "intuition": "A phone number `177614921969` collapses instantly once chunked into 3 historic years: `1776 · 1492 · 1969`!", "takeaway": "Long-term schema libraries let chunks hold massive info.", "action": {"tab": "codex", "codexUnitId": "psy1-workingmem"}},
             {"id": "psy-l1-s2", "title": "Test Chunking & Switch Tax", "instruction": "Toggle Chunking ON vs OFF and add Task Switches in Working Memory Lab.", "intuition": "Watch slot pressure plummet from 12 overloaded items down to 4 effortless chunks—then see multitasking eat half your slots!", "takeaway": "Single-task cleanly when building new mental chunks.", "action": {"tab": "chunking-lab"}},
-            {"id": "psy-l1-s3", "title": "Lock Memory Drills", "instruction": "Answer Unit 1 quizzes cleanly in Play & Refresh.", "intuition": "Cognitive Load Theory splits intrinsic, germane, and extraneous clutter load.", "takeaway": "Strip UI & lecture clutter to protect working memory.", "action": {"tab": "drills", "unitId": "psy1-workingmem"}},
+            {"id": "psy-l1-s3", "title": "Lock Memory Drills", "instruction": "Answer Unit 1 quizzes cleanly in Proving Grounds.", "intuition": "Cognitive Load Theory splits intrinsic, germane, and extraneous clutter load.", "takeaway": "Strip UI & lecture clutter to protect working memory.", "action": {"tab": "drills", "unitId": "psy1-workingmem"}},
         ],
     },
     {

@@ -28,7 +28,7 @@ const TAB_LABELS: Record<LogicTab, string> = {
   "truth-lab": "Truth & Contra",
   "simpson-lab": "Simpson Paradox",
   "causal-lab": "Causal DAGs",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -146,7 +146,7 @@ export function LogicFactoryApp({
     { id: "truth-lab" as LogicTab, label: "Truth & Contra", icon: <GitCommit className="h-4 w-4" />, tagline: "Test P->Q, Converse traps & De Morgan", badge: "New · Table" },
     { id: "simpson-lab" as LogicTab, label: "Simpson Paradox", icon: <Split className="h-4 w-4" />, tagline: "Flip pooled winners via subgroup severity", badge: "New · Lab" },
     { id: "causal-lab" as LogicTab, label: "Causal DAGs", icon: <Network className="h-4 w-4" />, tagline: "Compare Fork Confounders vs Colliders", badge: "New · DAG" },
-    { id: "drills" as LogicTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as LogicTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as LogicTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

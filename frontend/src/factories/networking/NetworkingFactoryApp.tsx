@@ -28,7 +28,7 @@ const TAB_LABELS: Record<NetworkingTab, string> = {
   "handshake-lab": "TCP & AIMD",
   "dns-lab": "DNS & HTTP/2",
   "subnet-lab": "CIDR & Routing",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -161,7 +161,7 @@ export function NetworkingFactoryApp({
       tagline: "Slice `/16–/30` binary masks & Longest-Prefix Match",
       badge: "New · Canvas",
     },
-    { id: "drills" as NetworkingTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as NetworkingTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as NetworkingTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

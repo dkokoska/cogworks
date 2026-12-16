@@ -40,7 +40,7 @@ export const COGPSYCH_CODEX_CHAPTERS: CodexChapter<CogPsychLabAction>[] = [
     chapterNum: 2,
     code: "Chapter 2 · Unit 2",
     title: "Forgetting Curves, Active Recall & Why CogWorks Uses SM-2",
-    subtitle: "The Science Inside Every Play & Refresh Flashcard",
+    subtitle: "The Science Inside Every Proving Grounds Flashcard",
     accent: "#06b6d4",
     readMinutes: 6,
     hook: "Reading a clear page twice feels effortless and convincing—yet two weeks later 85% evaporates. Why does spacing tricky 30-second self-quizzes defeat 2-hour cram sessions?",

@@ -265,7 +265,7 @@ GAMEENG_LABS: list[dict[str, Any]] = [
             {
                 "id": "ge-lab6-s3",
                 "title": "Drill UE5 Systems & Netcode Recall",
-                "instruction": "Test yourself on Unit 5 & Unit 6 cards in Play & Refresh to solidify C++/Blueprint boundaries and soft asset loading.",
+                "instruction": "Test yourself on Unit 5 & Unit 6 cards in Proving Grounds to solidify C++/Blueprint boundaries and soft asset loading.",
                 "intuition": "Catching Hard Pointer chains and Tick() polling early saves weeks of profiling before shipping.",
                 "takeaway": "Subscribe UI to delegates instead of polling Tick() across every actor.",
                 "action": {"tab": "drills", "unitId": "ge5-ue5-arch"},

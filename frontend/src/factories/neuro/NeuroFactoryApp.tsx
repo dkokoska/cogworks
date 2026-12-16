@@ -28,7 +28,7 @@ const TAB_LABELS: Record<NeuroTab, string> = {
   "neuron-lab": "Hodgkin-Huxley",
   "synapse-lab": "Synapse & LTP",
   "circuits-lab": "Sensory & Circuits",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -187,7 +187,7 @@ export function NeuroFactoryApp({
     { id: "neuron-lab" as NeuroTab, label: "Hodgkin-Huxley", icon: <Zap className="h-4 w-4" />, tagline: "Nernst rest, TTX/TEA & Myelin", badge: "Play · Axon" },
     { id: "synapse-lab" as NeuroTab, label: "Synapse & LTP", icon: <Sparkles className="h-4 w-4" />, tagline: "NMDA Mg²⁺ & Pharmacology", badge: "Play · LTP" },
     { id: "circuits-lab" as NeuroTab, label: "Sensory & Circuits", icon: <Eye className="h-4 w-4" />, tagline: "Retinal edges, H.M. & Sleep EEG", badge: "Play · Brain" },
-    { id: "drills" as NeuroTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as NeuroTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as NeuroTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

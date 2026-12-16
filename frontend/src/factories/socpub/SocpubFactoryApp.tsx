@@ -47,7 +47,7 @@ const TAB_LABELS: Record<SocpubTab, string> = {
   "biostats-lab": "Biostats & PPV",
   "epi-lab": "Epi & KM Survival",
   "lens-lab": "Sociology & DSM-5",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -191,7 +191,7 @@ export function SocpubFactoryApp({
     { id: "biostats-lab" as SocpubTab, label: "Biostats & PPV", icon: <FlaskConical className="h-4 w-4" />, tagline: "Bayes 2×2 + NNT", badge: "Play · Stats" },
     { id: "epi-lab" as SocpubTab, label: "Epi & KM Survival", icon: <Activity className="h-4 w-4" />, tagline: "Bias & Kaplan-Meier", badge: "Play · Epi" },
     { id: "lens-lab" as SocpubTab, label: "Sociology & DSM-5", icon: <Scale className="h-4 w-4" />, tagline: "Lenses & SDOH", badge: "Play · Soc/Psych" },
-    { id: "drills" as SocpubTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as SocpubTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as SocpubTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

@@ -30,7 +30,7 @@ const TAB_LABELS: Record<GenChemTab, string> = {
   "titration-lab": "Titration & Equilibrium",
   "gas-lab": "Gas Laws Piston",
   "periodic-lab": "Periodic Trends",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -166,7 +166,7 @@ export function GenChemFactoryApp({
       tagline: "Compare valence shells, EN & O vs S polarizability",
       badge: "New · Canvas",
     },
-    { id: "drills" as GenChemTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as GenChemTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as GenChemTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

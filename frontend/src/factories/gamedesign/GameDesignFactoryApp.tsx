@@ -28,7 +28,7 @@ const TAB_LABELS: Record<GameDesignTab, string> = {
   "feel-lab": "Game Feel Canvas",
   "economy-lab": "Combat & Economy",
   "pacing-lab": "Flow & Pacing Sketcher",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -218,7 +218,7 @@ export function GameDesignFactoryApp({
               tagline: "Paint intensity beats, trace flow band & playheat scanline",
               badge: "New · Canvas",
             },
-            { id: "drills", label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+            { id: "drills", label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
             { id: "atlas", label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
           ]}
           activeTab={activeTab}

@@ -62,7 +62,7 @@ const TAB_LABELS: Record<SysthinkTab, string> = {
   "archetype-lab": "Loops & Archetypes",
   "leverage-lab": "12 Leverage Points",
   "ripples-lab": "Ripple Mapper",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -230,7 +230,7 @@ export function SysthinkFactoryApp({
     { id: "archetype-lab" as SysthinkTab, label: "Loops & Archetypes", icon: <Workflow className="h-4 w-4" />, tagline: "4 traps + builder", badge: "Play · CLD" },
     { id: "leverage-lab" as SysthinkTab, label: "12 Leverage Points", icon: <TrendingUp className="h-4 w-4" />, tagline: "Meadows ladder", badge: "Play · Levers" },
     { id: "ripples-lab" as SysthinkTab, label: "Ripple Mapper", icon: <GitBranch className="h-4 w-4" />, tagline: "2nd/3rd-order", badge: "Play · Ripples" },
-    { id: "drills" as SysthinkTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as SysthinkTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as SysthinkTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

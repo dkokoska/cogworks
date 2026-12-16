@@ -28,7 +28,7 @@ const TAB_LABELS: Record<ComporgTab, string> = {
   "gates-lab": "CMOS & NAND Gates",
   "alu-lab": "4-Bit ALU",
   "pipeline-lab": "5-Stage Pipeline",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -180,7 +180,7 @@ export function ComporgFactoryApp({
     { id: "gates-lab" as ComporgTab, label: "CMOS & NAND Gates", icon: <Zap className="h-4 w-4" />, tagline: "PMOS/NMOS & P = αCV²f", badge: "Play · Silicon" },
     { id: "alu-lab" as ComporgTab, label: "4-Bit ALU", icon: <Binary className="h-4 w-4" />, tagline: "Ripple carry & Z/N/C/V", badge: "Play · Logic" },
     { id: "pipeline-lab" as ComporgTab, label: "5-Stage Pipeline", icon: <CircuitBoard className="h-4 w-4" />, tagline: "Hazards, bypass & BTB", badge: "Play · CPU" },
-    { id: "drills" as ComporgTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as ComporgTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as ComporgTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

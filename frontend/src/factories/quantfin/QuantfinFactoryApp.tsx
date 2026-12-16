@@ -28,7 +28,7 @@ const TAB_LABELS: Record<QuantfinTab, string> = {
   "dcf-lab": "3-Statement DCF",
   "options-lab": "Black–Scholes Greeks",
   "portfolio-lab": "Markowitz Frontier",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -174,7 +174,7 @@ export function QuantfinFactoryApp({
     { id: "dcf-lab" as QuantfinTab, label: "3-Statement DCF", icon: <ChartCandlestick className="h-4 w-4" />, tagline: "Cash bridge & EV", badge: "Play · Valuation" },
     { id: "options-lab" as QuantfinTab, label: "Black–Scholes Greeks", icon: <Sigma className="h-4 w-4" />, tagline: "Delta, Vega & Theta", badge: "Play · Convexity" },
     { id: "portfolio-lab" as QuantfinTab, label: "Markowitz Frontier", icon: <TrendingUp className="h-4 w-4" />, tagline: "Covariance & Sharpe", badge: "Play · Risk" },
-    { id: "drills" as QuantfinTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as QuantfinTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as QuantfinTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

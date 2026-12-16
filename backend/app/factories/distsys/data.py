@@ -109,7 +109,7 @@ DISTSYS_LABS: list[dict[str, Any]] = [
         "duration_min": 8,
         "goal": "Master Lamport clocks, CAP/PACELC, consistent rings & tail latency defense.",
         "steps": [
-            {"id": "ds4-s1", "title": "Complete Distributed Systems Diagnostics", "instruction": "Run Units 1–6 assessments in Play & Refresh.", "intuition": "Reliable distributed architectures assume failure everywhere and localize blast radius with quorums, rings & backpressure.", "takeaway": "Design for degradation, idempotency & bounded queues from day one.", "action": {"tab": "drills", "unitId": "ds1-fallacies"}},
+            {"id": "ds4-s1", "title": "Complete Distributed Systems Diagnostics", "instruction": "Run Units 1–6 assessments in Proving Grounds.", "intuition": "Reliable distributed architectures assume failure everywhere and localize blast radius with quorums, rings & backpressure.", "takeaway": "Design for degradation, idempotency & bounded queues from day one.", "action": {"tab": "drills", "unitId": "ds1-fallacies"}},
         ],
     },
 ]

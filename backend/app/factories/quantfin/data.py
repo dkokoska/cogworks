@@ -110,7 +110,7 @@ QUANTFIN_LABS: list[dict[str, Any]] = [
         "duration_min": 8,
         "goal": "Master 3-statement bridges, WACC, Black–Scholes Greeks & Duration.",
         "steps": [
-            {"id": "qf4-s1", "title": "Complete Quant Finance Drills", "instruction": "Solve Units 1–6 assessments in Play & Refresh.", "intuition": "Every valuation model connects cash timing, volatility dispersion, and correlation geometry cleanly.", "takeaway": "Follow cash flows, risk-adjusted discount rates, and convexity asymmetrically.", "action": {"tab": "drills", "unitId": "qf1-statements"}},
+            {"id": "qf4-s1", "title": "Complete Quant Finance Drills", "instruction": "Solve Units 1–6 assessments in Proving Grounds.", "intuition": "Every valuation model connects cash timing, volatility dispersion, and correlation geometry cleanly.", "takeaway": "Follow cash flows, risk-adjusted discount rates, and convexity asymmetrically.", "action": {"tab": "drills", "unitId": "qf1-statements"}},
         ],
     },
 ]

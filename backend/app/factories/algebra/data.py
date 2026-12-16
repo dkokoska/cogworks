@@ -95,7 +95,7 @@ ALGEBRA_LABS: list[dict[str, Any]] = [
             {
                 "id": "alg-l1-s3",
                 "title": "Verify Ratio Diagnostics",
-                "instruction": "Answer Unit 1 proportion & percentage reversal questions inside Play & Refresh cleanly.",
+                "instruction": "Answer Unit 1 proportion & percentage reversal questions inside Proving Grounds cleanly.",
                 "intuition": "A +25% gain multiplied by 1.25 needs ×0.80 (−20%, not −25%!) to return to exact starting value.",
                 "takeaway": "Always multiply factors (`1.25 × 0.80 = 1.00`) instead of subtracting raw percentages.",
                 "action": {"tab": "drills", "unitId": "alg1-ratios"},
@@ -197,7 +197,7 @@ ALGEBRA_LABS: list[dict[str, Any]] = [
             {
                 "id": "alg-l4-s3",
                 "title": "Test Exponential Quiz Drills",
-                "instruction": "Practice exponent rules cleanly inside Play & Refresh Unit 4.",
+                "instruction": "Practice exponent rules cleanly inside Proving Grounds Unit 4.",
                 "intuition": "Multiplying identical bases `(bᵃ)(bᶜ)` simply sums exponent step counts: `bᵃ⁺ᶜ`.",
                 "takeaway": "Exponents count repeated multiplicative steps cleanly.",
                 "action": {"tab": "drills", "unitId": "alg4-exponents"},

@@ -28,7 +28,7 @@ const TAB_LABELS: Record<AlgorithmsTab, string> = {
   "bigo-lab": "Big-O Race",
   "search-sort-lab": "Search & Hash",
   "dp-tree-lab": "Recursion & DP",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -146,7 +146,7 @@ export function AlgorithmsFactoryApp({
     { id: "bigo-lab" as AlgorithmsTab, label: "Big-O Race", icon: <TrendingUp className="h-4 w-4" />, tagline: "Sweep N to compare scaling curves", badge: "New · Canvas" },
     { id: "search-sort-lab" as AlgorithmsTab, label: "Search & Hash", icon: <Search className="h-4 w-4" />, tagline: "Step Binary halving vs Hash O(1)", badge: "New · Canvas" },
     { id: "dp-tree-lab" as AlgorithmsTab, label: "Recursion & DP", icon: <GitBranch className="h-4 w-4" />, tagline: "Prune duplicate trees with Memo Cache", badge: "New · Canvas" },
-    { id: "drills" as AlgorithmsTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as AlgorithmsTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as AlgorithmsTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

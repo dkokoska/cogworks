@@ -28,7 +28,7 @@ const AGENTS_TAB_LABELS: Record<AgentsTab, string> = {
   "rag-lab": "RAG & Retrieval",
   "eval-lab": "Traces & Evals",
   "injection-lab": "Injection Red-Team",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -155,7 +155,7 @@ export function AgentsFactoryApp({
       tagline: "Craft hostile RAG payloads & arm defense gates",
       badge: "New · Canvas",
     },
-    { id: "drills" as AgentsTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as AgentsTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as AgentsTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

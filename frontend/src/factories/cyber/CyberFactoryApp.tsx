@@ -28,7 +28,7 @@ const CYBER_TAB_LABELS: Record<CyberTab, string> = {
   "packet-lab": "Packet & Firewall Arena",
   "crypto-lab": "Protocol & Crypto",
   "defense-bench": "Defense Bench",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -149,7 +149,7 @@ export function CyberFactoryApp({
     { id: "packet-lab" as CyberTab, label: "Packet & Firewall Arena", badge: "New · Canvas", tagline: "Watch live packets & block SYN/SSH attacks", icon: <Shield className="h-4 w-4" /> },
     { id: "crypto-lab" as CyberTab, label: "Protocol & Crypto", tagline: "Inspect TLS 1.3 & tamper JWT tokens", icon: <Lock className="h-4 w-4" /> },
     { id: "defense-bench" as CyberTab, label: "Defense Bench", tagline: "Patch OWASP flaws & triage SOC logs", icon: <Terminal className="h-4 w-4" /> },
-    { id: "drills" as CyberTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as CyberTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as CyberTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

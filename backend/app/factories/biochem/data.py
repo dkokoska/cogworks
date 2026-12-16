@@ -234,7 +234,7 @@ BIOCHEM_GUIDED_LABS: list[dict[str, Any]] = [
             {
                 "id": "bc-l5-s2",
                 "title": "Compute Net ΔG of Coupled Hexokinase",
-                "instruction": "Review the Bioenergetics flashcards in Play & Refresh summing uphill glucose phosphorylation (+13.8) with ATP hydrolysis (−30.5 kJ/mol).",
+                "instruction": "Review the Bioenergetics flashcards in Proving Grounds summing uphill glucose phosphorylation (+13.8) with ATP hydrolysis (−30.5 kJ/mol).",
                 "intuition": "Linking both steps through the same enzyme active site traps glucose inside the cell at net ΔG = −16.7 kJ/mol.",
                 "takeaway": "Thermodynamics permits uphill steps whenever an enzyme couples them to downhill ATP cleavage.",
                 "action": {"tab": "drills", "unitId": "bc-u4"},

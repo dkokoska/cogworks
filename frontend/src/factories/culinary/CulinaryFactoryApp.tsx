@@ -28,7 +28,7 @@ const TAB_LABELS: Record<CulinaryTab, string> = {
   "steak-lab": "Steak & Pan Heat Sim",
   "heat-lab": "Maillard & Emulsions",
   "flavor-lab": "Flavor Explorer",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -149,7 +149,7 @@ export function CulinaryFactoryApp({
     { id: "steak-lab" as CulinaryTab, label: "Steak & Pan Heat Sim", badge: "New · Canvas", tagline: "2D heat diffusion, flipping & carryover rest", icon: <Flame className="h-4 w-4" /> },
     { id: "heat-lab" as CulinaryTab, label: "Maillard & Emulsions", tagline: "Browning kinetics & lecithin sauce stability", icon: <Flame className="h-4 w-4" /> },
     { id: "flavor-lab" as CulinaryTab, label: "Flavor Explorer", tagline: "3D aroma compounds & spice pairings", icon: <UtensilsCrossed className="h-4 w-4" /> },
-    { id: "drills" as CulinaryTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as CulinaryTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as CulinaryTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

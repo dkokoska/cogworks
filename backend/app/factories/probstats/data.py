@@ -95,7 +95,7 @@ PROBSTATS_LABS: list[dict[str, Any]] = [
             {
                 "id": "ps-l1-s3",
                 "title": "Contrast Pair Counting vs Single-Item Odds",
-                "instruction": "Review the Birthday Paradox card in Play & Refresh noting 23 guests create `23×22/2 = 253` distinct birthday pairs!",
+                "instruction": "Review the Birthday Paradox card in Proving Grounds noting 23 guests create `23×22/2 = 253` distinct birthday pairs!",
                 "intuition": "Pair combinations grow quadratically (`N²/2`), making collisions happen astonishingly fast.",
                 "takeaway": "Always count *pairs* rather than *individuals* for shared-match puzzles.",
                 "action": {"tab": "drills", "unitId": "ps1-spaces"},
@@ -163,7 +163,7 @@ PROBSTATS_LABS: list[dict[str, Any]] = [
             {
                 "id": "ps-l3-s3",
                 "title": "Practice EV & Geometric Cards",
-                "instruction": "Complete Unit 3 quizzes and flashcards inside Play & Refresh.",
+                "instruction": "Complete Unit 3 quizzes and flashcards inside Proving Grounds.",
                 "intuition": "Linearity of expectation `E[X + Y] = E[X] + E[Y]` holds even when variables correlate!",
                 "takeaway": "Expected Value sums cleanly without independence assumptions.",
                 "action": {"tab": "drills", "unitId": "ps3-ev"},

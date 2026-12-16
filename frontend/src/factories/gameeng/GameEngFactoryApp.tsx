@@ -28,7 +28,7 @@ const TAB_LABELS: Record<GameEngTab, string> = {
   "quadtree-lab": "Quadtree Collisions",
   "ai-lab": "AI & Pathfinding",
   "world-net-lab": "World & Netcode",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -215,7 +215,7 @@ export function GameEngFactoryApp({
             { id: "quadtree-lab", label: "Quadtree Collisions", badge: "New · Canvas", tagline: "Watch O(n²) drop 15× with spatial trees", icon: <Boxes className="h-4 w-4" /> },
             { id: "ai-lab", label: "AI & Pathfinding", tagline: "Paint mud walls for A* & stealth sight cones", icon: <Waypoints className="h-4 w-4" /> },
             { id: "world-net-lab", label: "World & Netcode", tagline: "Procedural seeds & 180ms lag rewind", icon: <Globe className="h-4 w-4" /> },
-            { id: "drills", label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+            { id: "drills", label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
             { id: "atlas", label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
           ]}
           activeTab={activeTab}

@@ -78,7 +78,7 @@ ECONOMICS_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "econ-l1-s1", "title": "Read Codex Ch. 1", "instruction": "Study why opportunity cost measures your best forgone path.", "intuition": "Even a 'free' 2-hour movie ticket still costs the 2 hours you couldn't spend sleeping, working, or studying.", "takeaway": "Ignore sunk costs; optimize forward marginal gain.", "action": {"tab": "codex", "codexUnitId": "econ1-scarcity"}},
             {"id": "econ-l1-s2", "title": "Check Micro Rules Atlas", "instruction": "Review Micro & Strategy summary tables in Atlas.", "intuition": "Comparative advantage means even if one person is faster at BOTH tasks, specializing by lowest opportunity cost still creates surplus.", "takeaway": "Specialization beats self-sufficiency.", "action": {"tab": "atlas", "atlasSection": "micro"}},
-            {"id": "econ-l1-s3", "title": "Drill Marginal Logic", "instruction": "Complete Unit 1 questions in Play & Refresh.", "intuition": "Only future avoidable costs belong inside next-step choices.", "takeaway": "Always ask: 'Compared to what else?'", "action": {"tab": "drills", "unitId": "econ1-scarcity"}},
+            {"id": "econ-l1-s3", "title": "Drill Marginal Logic", "instruction": "Complete Unit 1 questions in Proving Grounds.", "intuition": "Only future avoidable costs belong inside next-step choices.", "takeaway": "Always ask: 'Compared to what else?'", "action": {"tab": "drills", "unitId": "econ1-scarcity"}},
         ],
     },
     {
@@ -104,7 +104,7 @@ ECONOMICS_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "econ-l3-s1", "title": "Read Ch. 3 Incentives", "instruction": "Explore Cobra Effects, Commons & Externalities.", "intuition": "Paying bounties per dead cobra incentivized locals to breed cobras indoors for cash!", "takeaway": "When a metric becomes a target, it ceases to be a good metric.", "action": {"tab": "codex", "codexUnitId": "econ3-incentives"}},
             {"id": "econ-l3-s2", "title": "Spot Commons Collapse", "instruction": "Inspect Strategy Atlas notes on Commons & Externalities.", "intuition": "Unpriced shared pastures incentivize over-grazing because gains stay private while depletion spreads across everyone.", "takeaway": "Pricing negative spillovers aligns private & social costs.", "action": {"tab": "atlas", "atlasSection": "strategy"}},
-            {"id": "econ-l3-s3", "title": "Drill Incentive Traps", "instruction": "Test Unit 3 questions in Play & Refresh.", "intuition": "Look for hidden third-party costs outside the buyer-seller contract.", "takeaway": "Measure outcomes, not easy proxy counts.", "action": {"tab": "drills", "unitId": "econ3-incentives"}},
+            {"id": "econ-l3-s3", "title": "Drill Incentive Traps", "instruction": "Test Unit 3 questions in Proving Grounds.", "intuition": "Look for hidden third-party costs outside the buyer-seller contract.", "takeaway": "Measure outcomes, not easy proxy counts.", "action": {"tab": "drills", "unitId": "econ3-incentives"}},
         ],
     },
     {

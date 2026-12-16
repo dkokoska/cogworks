@@ -28,7 +28,7 @@ const TAB_LABELS: Record<SystemsTab, string> = {
   "memory-lab": "Stack & Heap",
   "cache-lab": "L1 Cache Race",
   "gc-lab": "RAII vs GC 60fps",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -170,7 +170,7 @@ export function SystemsFactoryApp({
       tagline: "Inspect 16.6ms vsync budget & Stop-the-World GC pause spikes",
       badge: "New · Canvas",
     },
-    { id: "drills" as SystemsTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as SystemsTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as SystemsTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

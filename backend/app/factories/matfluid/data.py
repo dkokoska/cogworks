@@ -109,7 +109,7 @@ MATFLUID_LABS: list[dict[str, Any]] = [
         "duration_min": 8,
         "goal": "Connect metallurgy, crack mechanics, boundary layers & heat engines cleanly.",
         "steps": [
-            {"id": "mf4-s1", "title": "Complete Materials & Fluids Diagnostics", "instruction": "Run Units 1–6 assessments in Play & Refresh.", "intuition": "Every turbine, aircraft wing, and spacecraft fuses atomic crystal mechanics with fluid dynamics cleanly.", "takeaway": "Structure at nanometer defects governs performance at 100-ton scale.", "action": {"tab": "drills", "unitId": "mf1-crystals"}},
+            {"id": "mf4-s1", "title": "Complete Materials & Fluids Diagnostics", "instruction": "Run Units 1–6 assessments in Proving Grounds.", "intuition": "Every turbine, aircraft wing, and spacecraft fuses atomic crystal mechanics with fluid dynamics cleanly.", "takeaway": "Structure at nanometer defects governs performance at 100-ton scale.", "action": {"tab": "drills", "unitId": "mf1-crystals"}},
         ],
     },
 ]

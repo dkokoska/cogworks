@@ -163,7 +163,7 @@ CALCULUS_LABS: list[dict[str, Any]] = [
             {
                 "id": "calc-l3-s3",
                 "title": "Test Chain Rule Diagnostics",
-                "instruction": "Solve Unit 3 quiz prompts in Play & Refresh connecting Chain Rule to deep backprop.",
+                "instruction": "Solve Unit 3 quiz prompts in Proving Grounds connecting Chain Rule to deep backprop.",
                 "intuition": "Multiplying 8 layers of slopes `≤ 0.25` shrinks gradients by `0.25⁸`, explaining Sigmoid vanishing!",
                 "takeaway": "Backpropagation is cleanly just automated Chain Rule over computation graphs.",
                 "action": {"tab": "drills", "unitId": "calc3-chain"},
@@ -231,7 +231,7 @@ CALCULUS_LABS: list[dict[str, Any]] = [
             {
                 "id": "calc-l5-s3",
                 "title": "Solve FTC Practice Drills",
-                "instruction": "Complete Unit 5 questions inside Play & Refresh cleanly.",
+                "instruction": "Complete Unit 5 questions inside Proving Grounds cleanly.",
                 "intuition": "Even constant-acceleration `v = gt` yields area `½gt²` from triangle height `gt` × base `t` ÷ 2!",
                 "takeaway": "Kinematics formulas fall straight out of integrating acceleration!",
                 "action": {"tab": "drills", "unitId": "calc5-ftc"},

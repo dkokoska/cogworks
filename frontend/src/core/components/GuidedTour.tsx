@@ -591,7 +591,7 @@ export const ALGORITHMS_TOUR_STEPS: TourStep<import("../types").AlgorithmsLabAct
   { title: "1. Pattern Intuition Over Memorized Proofs", body: "Connect Big-O curve exponents, O(1) Hash lookups, Binary halving, Graphs & Dynamic Programming.", hint: "Start in Big-O Race or pick any unit card.", action: { tab: "overview" } },
   { title: "2. Race Big-O Growth Curves & Flip Log10 View", body: "Watch exponential O(2ⁿ) explode past O(N log N) and compare Binary halving against linear scans.", hint: "Every Play Lab connects straight into Systems or Game Eng.", action: { tab: "bigo-lab" } },
   { title: "3. Collapse Exponential Call Trees With DP Memo", body: "Toggle Memoization Cache ON inside Fibonacci's call tree to see overlapping states turn instant.", hint: "Check Time-Space tradeoffs in Atlas anytime.", action: { tab: "dp-tree-lab" } },
-  { title: "4. 24 SM-2 Flashcards & Pattern Codex", body: "Reinforce binary midpoint bounds, DAG cycle guards & DP recurrence transitions.", hint: "Drill cleanly in Play & Refresh anytime.", action: { tab: "drills" } },
+  { title: "4. 24 SM-2 Flashcards & Pattern Codex", body: "Reinforce binary midpoint bounds, DAG cycle guards & DP recurrence transitions.", hint: "Drill cleanly in Proving Grounds anytime.", action: { tab: "drills" } },
 ];
 
 export const ECONOMICS_TOUR_STEPS: TourStep<import("../types").EconomicsLabAction>[] = [
@@ -619,35 +619,35 @@ export const LOGIC_TOUR_STEPS: TourStep<import("../types").LogicLabAction>[] = [
   { title: "1. Structure, Causality & Critical Calibration", body: "Spot Converse fallacies, invert pooled numbers in Simpson's Paradox & untangle Causal DAG colliders.", hint: "Jump directly into Simpson Paradox or Causal DAGs.", action: { tab: "overview" } },
   { title: "2. Verify Contrapositives & De Morgan Symmetry", body: "See why P->Q matches ~Q->~P identically across all 4 Boolean cases while Converse Q->P breaks!", hint: "Useful across code conditionals, proofs & everyday debate.", action: { tab: "truth-lab" } },
   { title: "3. Trigger Simpson's Paradox & Collider DAG Bias", body: "Slide hospital severity weights cleanly and observe why controlling Colliders creates fake bias.", hint: "Check Judea Pearl's Fork/Chain/Collider motifs.", action: { tab: "causal-lab" } },
-  { title: "4. 24 SM-2 Flashcards & Critical Reasoning Coach", body: "Practice Popper falsifiability, Fermi sanity checks & Pre-Mortem risk hygiene.", hint: "Complete all 12 diagnostics inside Play & Refresh.", action: { tab: "drills" } },
+  { title: "4. 24 SM-2 Flashcards & Critical Reasoning Coach", body: "Practice Popper falsifiability, Fermi sanity checks & Pre-Mortem risk hygiene.", hint: "Complete all 12 diagnostics inside Proving Grounds.", action: { tab: "drills" } },
 ];
 
 export const MUSIC_TOUR_STEPS: TourStep<import("../types").MusicLabAction>[] = [
   { title: "1. Harmonics, Ratios & World Rhythms", body: "Explore why instruments sound distinct at the same pitch, why 12-TET detunes thirds, and how Euclid powers rhythms.", hint: "Start in Harmonic Synth or Euclidean Wheel.", action: { tab: "overview" } },
   { title: "2. Sculpt 8 Overtones Live", body: "Flip between pure Sine, Clarinet odd harmonics, and Sawtooth recipes while watching Spectral Centroid climb.", hint: "Hit Hear Composite Sound to audition your wave.", action: { tab: "wave-lab", wavePreset: "saw" } },
   { title: "3. Catch 12-TET Beats vs Pure 5:4", body: "Compare Just 5:4 vs Equal Tempered Major 3rd (+13.7 cents error) and trigger V7 tritone tension.", hint: "Notice how beat frequency disappears at pure ratios.", action: { tab: "chord-lab", semitones: 4 } },
-  { title: "4. Spin Dual-Ring Euclidean Polyrhythms", body: "Watch Tresillo E(3,8) and 3:4 Hemiola rings realign at LCM steps.", hint: "Practice 24 SM-2 cards in Play & Refresh.", action: { tab: "rhythm-lab", rhythmPreset: "tresillo" } },
+  { title: "4. Spin Dual-Ring Euclidean Polyrhythms", body: "Watch Tresillo E(3,8) and 3:4 Hemiola rings realign at LCM steps.", hint: "Practice 24 SM-2 cards in Proving Grounds.", action: { tab: "rhythm-lab", rhythmPreset: "tresillo" } },
 ];
 
 export const ASTRO_TOUR_STEPS: TourStep<import("../types").AstroLabAction>[] = [
   { title: "1. Orbits, Stars & Spacetime", body: "Travel from Keplerian slingshots and Stellar H-R lifecycles to cosmic redshift and event horizons.", hint: "Jump directly into Kepler Orbits.", action: { tab: "overview" } },
   { title: "2. Stretch Eccentric Comets", body: "Raise eccentricity e to watch perihelion speed spike while equal-area sweeps hold steady.", hint: "Double star mass to see Period shrink!", action: { tab: "orbit-lab", orbitPreset: { mass_solar: 1.0, semi_major_au: 1.5, eccentricity: 0.7 } } },
   { title: "3. Forge Light vs Massive Stars", body: "Slide mass from 0.3 M☉ to 15 M☉ and watch lifetime drop from >200 Gyr down to ~11 Myr!", hint: "Inspect Wien peak color shift simultaneously.", action: { tab: "star-lab", massSolar: 12 } },
-  { title: "4. Stretch Redshift & Approach Horizons", body: "Slide galaxy distance to shift H-alpha into IR and bring probes near 1.08 Rs.", hint: "Verify insights in Play & Refresh.", action: { tab: "cosmos-lab" } },
+  { title: "4. Stretch Redshift & Approach Horizons", body: "Slide galaxy distance to shift H-alpha into IR and bring probes near 1.08 Rs.", hint: "Verify insights in Proving Grounds.", action: { tab: "cosmos-lab" } },
 ];
 
 export const GEOPOLITICS_TOUR_STEPS: TourStep<import("../types").GeopoliticsLabAction>[] = [
   { title: "1. Geography, Fiscal Cliffs & Deterrence", body: "See history through systems: narrow maritime straits, imperial logistics curves, and crisis stability.", hint: "Open Maritime Chokepoints Lab first.", action: { tab: "overview" } },
   { title: "2. Close Suez & Malacca Live", body: "Click strait nodes to inspect +14d Cape reroutes and supply-chain resilience drops.", hint: "Add tariff friction to stack shocks.", action: { tab: "trade-lab", blockedPoints: ["suez"] } },
   { title: "3. Cross the Overstretch Threshold", body: "Expand territorial reach past optimal radius until superlinear frontier costs flip surplus negative.", hint: "Test 1914 vs 1962 presets next!", action: { tab: "empire-lab" } },
-  { title: "4. Defuse Thucydides Escalation Spirals", body: "Raise signaling clarity and backchannel hotlines while growth gaps stay high.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "deterrence-lab" } },
+  { title: "4. Defuse Thucydides Escalation Spirals", body: "Raise signaling clarity and backchannel hotlines while growth gaps stay high.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "deterrence-lab" } },
 ];
 
 export const RELIGION_TOUR_STEPS: TourStep<import("../types").ReligionLabAction>[] = [
   { title: "1. Systems, Philology & Dialectics", body: "Explore 16 religious & secular worldviews (from Abrahamic, Dharmic & LDS Restorationism to Stoicism & Effective Altruism).", hint: "Begin with the Lineage & Schism Timeline.", action: { tab: "overview" } },
   { title: "2. Scrub 4,000 Years of Splits & Syncretism", body: "See why 70 CE Temple loss, 632 CE succession, and 1517 print drove major religious branching.", hint: "Switch to Dilemma Arena next.", action: { tab: "lineage-lab", eraYear: 1700, focusTrunk: "all" } },
   { title: "3. Pit Dialectical Thinkers Head-to-Head", body: "Overlay 3 traditions on a 6-axis topology radar and compare Aquinas vs Nāgārjuna or Pikuach Nefesh vs Darura.", hint: "Ask the AI Tutor to moderate any debate live.", action: { tab: "framework-lab", dilemmaId: "first_cause", traditions: ["christianity", "buddhism", "stoicism"] } },
-  { title: "4. Tune Kuramoto Ritual & 0.1 Hz Mind-Tech", body: "Simulate costly-signaling free-rider defense and watch 6 bpm breathing quiet Default Mode chatter.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "mindtech-lab" } },
+  { title: "4. Tune Kuramoto Ritual & 0.1 Hz Mind-Tech", body: "Simulate costly-signaling free-rider defense and watch 6 bpm breathing quiet Default Mode chatter.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "mindtech-lab" } },
 ];
 
 export const PHILOSOPHY_TOUR_STEPS: TourStep<import("../types").PhilosophyLabAction>[] = [
@@ -661,14 +661,14 @@ export const EM_TOUR_STEPS: TourStep<import("../types").EmLabAction>[] = [
   { title: "1. Fields, Circuits & Optical Waves", body: "Trace Coulomb vector fields, RC/RLC circuit phase resonance, Faraday AC coils & fiber-optic light.", hint: "Start in the 2D Electric Field Sandbox.", action: { tab: "overview" } },
   { title: "2. Map Dipoles & Gauss Flux", body: "Toggle +/− dipoles vs +/+ repulsion nulls and inspect closed Gaussian surface flux.", hint: "Next, time RC charging & spin Faraday generators.", action: { tab: "field-lab", preset: "dipole" } },
   { title: "3. Spin AC Coils & Hit RLC f₀", body: "Watch AC voltage lead magnetic flux by 90° and tune driving frequency onto RLC resonance.", hint: "Jump to the Optics Bench next.", action: { tab: "circuit-lab", circuitMode: "faraday" } },
-  { title: "4. Trap Fiber Lasers & Cancel Glare", body: "Cross the Snell critical angle for Total Internal Reflection and tune nanometer anti-glare thin films.", hint: "Lock concepts in Play & Refresh.", action: { tab: "optics-lab", opticsMode: "snell" } },
+  { title: "4. Trap Fiber Lasers & Cancel Glare", body: "Cross the Snell critical angle for Total Internal Reflection and tune nanometer anti-glare thin films.", hint: "Lock concepts in Proving Grounds.", action: { tab: "optics-lab", opticsMode: "snell" } },
 ];
 
 export const RELATIVITY_TOUR_STEPS: TourStep<import("../types").RelativityLabAction>[] = [
   { title: "1. Light Cones, Gravity & Fundamental Fields", body: "Bridge Einstein's Minkowski spacetime and GPS satellite relativity directly into nuclear binding and particle physics.", hint: "Start by pushing β toward 0.98c.", action: { tab: "overview" } },
   { title: "2. Break Twin Paradox Symmetry", body: "See how boosted x' planes of simultaneity tilt toward 45° and jump across Earth years at turnaround.", hint: "Check real satellite clocks next.", action: { tab: "spacetime-lab", beta: 0.85 } },
   { title: "3. Calibrate +38.7 μs/d GPS Drift", body: "Compare ISS 400 km vs GPS 20,200 km to see SR slowdown battle GR height speedup.", hint: "Climb the Iron-56 curve next.", action: { tab: "gravity-lab", altitudeKm: 20200 } },
-  { title: "4. Fe-56 Binding & 17 Standard Model Fields", body: "Contrast D-T fusion against U-235 fission and inspect quarks, leptons & gauge bosons.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "particles-lab", reactionId: "dt_fusion" } },
+  { title: "4. Fe-56 Binding & 17 Standard Model Fields", body: "Contrast D-T fusion against U-235 fission and inspect quarks, leptons & gauge bosons.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "particles-lab", reactionId: "dt_fusion" } },
 ];
 
 export const MCAT_TOUR_STEPS: TourStep<{ tab: "exam" | "cars" | "labs" | "codex" | "recall" }>[] = [
@@ -682,77 +682,77 @@ export const PHYSIOLOGY_TOUR_STEPS: TourStep<import("../types").PhysiologyLabAct
   { title: "1. Whole-Body Fluid & Feedback Engineering", body: "Connect cellular transport up into LV Pressure-Volume loops, Poiseuille r⁴ vascular control, Bohr O₂ unloading, nephron gradients & immune recall.", hint: "Open Cardio & PV Loops Lab next.", action: { tab: "overview" } },
   { title: "2. Pump LV PV Loops & Test Poiseuille 1/r⁴", body: "Toggle Exercise vs Vasoconstriction r = 0.5x to watch resistance jump 16x and Frank-Starling preload shift Stroke Volume.", hint: "Compare systolic vs diastolic changes live.", action: { tab: "cardio-lab", arterioleRadiusFactor: 0.5 } },
   { title: "3. Trigger Working-Muscle Bohr Right Shift & ABG", body: "Drop muscle pH to 7.15 for O₂ release, compare Fetal HbF, and test Winter's metabolic acidosis formula.", hint: "Check Endocrine & Immunity next.", action: { tab: "resp-renal-lab", ph: 7.15, paco2Mmhg: 60 } },
-  { title: "4. Contrast T1D/T2D & Secondary IgG Memory", body: "Simulate insulin resistance vs beta-cell failure, then compare 7-day naive lag against 48-hour secondary IgG recall.", hint: "Drill 24 MCAT-ready cards in Play & Refresh.", action: { tab: "endo-immune-lab", endoMode: "immune", exposureType: "secondary" } },
+  { title: "4. Contrast T1D/T2D & Secondary IgG Memory", body: "Simulate insulin resistance vs beta-cell failure, then compare 7-day naive lag against 48-hour secondary IgG recall.", hint: "Drill 24 MCAT-ready cards in Proving Grounds.", action: { tab: "endo-immune-lab", endoMode: "immune", exposureType: "secondary" } },
 ];
 
 export const NEURO_TOUR_STEPS: TourStep<import("../types").NeuroLabAction>[] = [
   { title: "1. From 5nm Ion Batteries to Mind & Lesions", body: "Simulate 4-ODE Hodgkin-Huxley spikes, NMDA Mg²⁺ synaptic plasticity, retinal edge amplification, Patient H.M. amnesia & Sleep EEG waves.", hint: "Start in Hodgkin-Huxley Neuron Lab.", action: { tab: "overview" } },
   { title: "2. Fire Spikes, Block With TTX & Test Hyperkalemia", body: "Watch fast Nav m-gates and h-inactivation drive spikes—then push blood K⁺ to 14 mM to trigger depolarization block.", hint: "Toggle Myelin OFF/ON to compare cable speeds.", action: { tab: "neuron-lab", stimUa: 15, kOutMm: 4.0 } },
   { title: "3. Eject NMDA Mg²⁺ for LTP or Clamp With Benzos", body: "Tighten EPSP intervals below membrane τ with postsynaptic pairing ON to unlock Ca²⁺ LTP weight gain.", hint: "Inspect Sensory & Clinical Circuits next.", action: { tab: "synapse-lab", epspCount: 4, isiMs: 6, pairedPostDepol: true } },
-  { title: "4. Retinal Lateral Inhibition & Lesion Syndromes", body: "Cancel uniform floodlighting via center-surround subtraction, toggle Patient H.M.'s hippocampal lesion, and inspect N3/REM EEGs.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "circuits-lab", circuitId: "hippocampus_memory", lesionNode: "lesion" } },
+  { title: "4. Retinal Lateral Inhibition & Lesion Syndromes", body: "Cancel uniform floodlighting via center-surround subtraction, toggle Patient H.M.'s hippocampal lesion, and inspect N3/REM EEGs.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "circuits-lab", circuitId: "hippocampus_memory", lesionNode: "lesion" } },
 ];
 
 export const DIFFEQ_TOUR_STEPS: TourStep<import("../types").DiffEqLabAction>[] = [
   { title: "1. Geometry of Time-Evolving Reality", body: "Move beyond static formulas: inspect 2D vector fields, SIR epidemic flattening, Lotka-Volterra cycles, and Lorenz butterfly chaos.", hint: "Open Phase Portraits Lab first.", action: { tab: "overview" } },
   { title: "2. Trace-Determinant Parabola Sweep", body: "Toggle Underdamped Spiral -> Critical Damping -> Saddle Point to see eigenvalues steer phase flow.", hint: "Test SIR vs Lotka-Volterra next.", action: { tab: "phase-lab", preset: "underdamped" } },
   { title: "3. Cross 1 − 1/R₀ Herd Immunity", body: "Slide initial vaccination past 66.7% for R₀ = 3.0 to knock R_eff < 1 immediately, then inspect predator-prey lag.", hint: "Enter Deterministic Chaos next.", action: { tab: "coupled-lab", coupledMode: "sir", beta: 0.45, gamma: 0.15, vaccinationPct: 70 } },
-  { title: "4. Feigenbaum Period-Doubling & Lorenz 3D", body: "Push growth r to 3.85 so twin curves separate wildly, then explore 3D Lorenz wings.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "chaos-lab", chaosMode: "logistic", r: 3.85 } },
+  { title: "4. Feigenbaum Period-Doubling & Lorenz 3D", body: "Push growth r to 3.85 so twin curves separate wildly, then explore 3D Lorenz wings.", hint: "Drill 24 SM-2 cards in Proving Grounds.", action: { tab: "chaos-lab", chaosMode: "logistic", r: 3.85 } },
 ];
 
 export const INFOTHEORY_TOUR_STEPS: TourStep<import("../types").InfoTheoryLabAction>[] = [
   { title: "1. Surprise, Loss & Noisy Wires", body: "Connect lossless Huffman compression, Transformer Cross-Entropy / Perplexity, Hamming (7,4) self-healing ECC & Birthday bounds.", hint: "Open Entropy & Huffman Lab first.", action: { tab: "overview" } },
   { title: "2. Build Optimal Prefix Trees Against H(X)", body: "Compress skewed streams below 2 bits/sym with zero separator commas and check uniform max entropy.", hint: "Explore KL Divergence & Perplexity next.", action: { tab: "entropy-lab", sampleText: "AAAAAAAAAABBBBCCDE" } },
   { title: "3. Compare Forward vs Reverse KL & Perplexity", body: "See zero-probability blindspots blow up H(P,Q) = H(P) + D_KL(P||Q) and watch Perplexity 2^H soar.", hint: "Corrupt a wire inside Channel & Hamming next.", action: { tab: "kl-lab", pWeights: [0.75, 0.15, 0.08, 0.02], qWeights: [0.04, 0.46, 0.3, 0.2] } },
-  { title: "4. Self-Repair Bits With Hamming (7,4) Syndrome", body: "Click any of the 7 wire bits to inject noise and watch binary parity syndrome point straight to the damaged wire.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "channel-lab", dataBits: "1011", flipPos: 5, bscP: 0.05 } },
+  { title: "4. Self-Repair Bits With Hamming (7,4) Syndrome", body: "Click any of the 7 wire bits to inject noise and watch binary parity syndrome point straight to the damaged wire.", hint: "Drill 24 SM-2 cards in Proving Grounds.", action: { tab: "channel-lab", dataBits: "1011", flipPos: 5, bscP: 0.05 } },
 ];
 
 export const COMPORG_TOUR_STEPS: TourStep<import("../types").ComporgLabAction>[] = [
   { title: "1. Silicon to Pipelined RISC CPUs", body: "Trace computation bottom-up: complementary CMOS FETs, universal NAND logic, two's complement ALUs, and 5-stage instruction pipelines.", hint: "Open CMOS & NAND Gates Lab first.", action: { tab: "overview" } },
   { title: "2. Probe CMOS Power V² & 4-NAND XOR", body: "Toggle input switches A/B, verify parallel PMOS vs series NMOS paths, and test why voltage Vdd scales dynamic power quadratically.", hint: "Switch to the 4-Bit Ripple ALU next.", action: { tab: "gates-lab", gate: "NAND_XOR", a: 1, b: 0, vdd: 1.4 } },
   { title: "3. Catch 4-Bit Signed Overflow (V = c3 ⊕ c4)", body: "Add 7 + 1 inside signed 4-bit mode to watch Flag V=1 light up while Flag C=0 distinguishes signed from unsigned arithmetic.", hint: "Enter the 5-Stage Pipeline simulator next.", action: { tab: "alu-lab", a: 7, b: 1, op: "ADD", signedMode: true } },
-  { title: "4. Eliminate RAW Stalls via Bypass Forwarding", body: "Turn EX→EX forwarding OFF then ON across dependent ALU instructions, and inspect why LW still requires 1 Load-Use bubble.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "pipeline-lab", programId: "raw_alu", forwarding: true, branchPredictor: "dynamic" } },
+  { title: "4. Eliminate RAW Stalls via Bypass Forwarding", body: "Turn EX→EX forwarding OFF then ON across dependent ALU instructions, and inspect why LW still requires 1 Load-Use bubble.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "pipeline-lab", programId: "raw_alu", forwarding: true, branchPredictor: "dynamic" } },
 ];
 
 export const EARTHLIFE_TOUR_STEPS: TourStep<import("../types").EarthlifeLabAction>[] = [
   { title: "1. Living World & Planetary Dynamics", body: "Unify population genetics, evolutionary game theory, trophic food webs, and Stefan–Boltzmann radiative climate equilibrium.", hint: "Start in PopGen & Wright–Fisher Drift.", action: { tab: "overview" } },
   { title: "2. Balance Sickle-Cell Selection vs Island Drift", body: "Run balancing heterozygote advantage at N=3000, then shrink N to 20 so 2Ns < 1 lets stochastic sampling drift swamp selection.", hint: "Open ESS & Trophic Web next.", action: { tab: "popgen-lab", p0: 0.15, wAa: 0.85, wAb: 1.0, wBb: 0.65, popSizeN: 3000 } },
   { title: "3. Solve Hawk–Dove V/C & Yellowstone Wolves", body: "Track replicators converging on p*_Hawk = V/C, then remove apex wolves to witness herbivores collapsing riparian willows.", hint: "Probe Planetary Climate Balance next.", action: { tab: "ecology-lab", mode: "trophic_cascade", apexRemoved: true } },
-  { title: "4. Measure Bare-Rock Earth, 2× CO₂ & Snowball Ice", body: "Compute −18.3°C Stefan–Boltzmann radiation balance, +3.71 W/m² CO₂ doubling forcing, and α = 0.62 Snowball Earth freeze.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "climate-lab", preset: "doubled_co2", sensitivity: 3.0 } },
+  { title: "4. Measure Bare-Rock Earth, 2× CO₂ & Snowball Ice", body: "Compute −18.3°C Stefan–Boltzmann radiation balance, +3.71 W/m² CO₂ doubling forcing, and α = 0.62 Snowball Earth freeze.", hint: "Drill 24 SM-2 cards in Proving Grounds.", action: { tab: "climate-lab", preset: "doubled_co2", sensitivity: 3.0 } },
 ];
 
 export const LAWHIST_TOUR_STEPS: TourStep<import("../types").LawhistLabAction>[] = [
   { title: "1. Rules, Parliaments & Institutional Wealth", body: "Bridge history, constitutional design, Arrow's Impossibility voting paradoxes & Coase transaction economics cleanly.", hint: "Start with Voting & Arrow's Paradox.", action: { tab: "overview" } },
   { title: "2. Expose Plurality Spoilers & Condorcet Cycles", body: "Evaluate identical ranked ballots simultaneously under Plurality, IRV, Borda & Condorcet pairwise matchups.", hint: "Test Constitutional Veto Checks next.", action: { tab: "voting-lab", preset: "condorcet_cycle" } },
   { title: "3. Defend Rights via Judicial Review", body: "Toggle Bicameral Senate and Independent Judiciary vetoes against rights-curtailment bills, then compare Autocracy.", hint: "Inspect Coase & 100-Yr Institutions next.", action: { tab: "checks-lab", systemType: "presidential", billType: "rights_curtailment", bicameral: true, judiciary: true } },
-  { title: "4. Coase Invariance & 100-Yr Inclusive Growth", body: "Contrast $0 vs $65 legal friction on pollution bargaining, then chart 100-year GDP divergence under inclusive vs extractive rules.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "institutions-lab", mode: "coase", txCost: 65, entitlement: "polluter_right" } },
+  { title: "4. Coase Invariance & 100-Yr Inclusive Growth", body: "Contrast $0 vs $65 legal friction on pollution bargaining, then chart 100-year GDP divergence under inclusive vs extractive rules.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "institutions-lab", mode: "coase", txCost: 65, entitlement: "polluter_right" } },
 ];
 
 export const LINGART_TOUR_STEPS: TourStep<import("../types").LingartLabAction>[] = [
   { title: "1. Spoken Acoustics, Parse Trees & Architecture", body: "Connect speech vowel formants (F1/F2) and Grimm's sound shifts straight into generative syntax trees & Gothic stone compression.", hint: "Start inside IPA Phonetics & Grimm's Lab.", action: { tab: "overview" } },
   { title: "2. Plot Vowels Across F1/F2 Acoustic Space", body: "Sweep jaw openness F1 and tongue frontness F2 between /i/ and /ɑ/, then inspect double Grimm shifts in *pṓds → foot.", hint: "Rewire Syntax Trees next.", action: { tab: "phonetics-lab", f1Hz: 760, f2Hz: 1100, cognateId: "ped" } },
   { title: "3. Split Constituency Ambiguity Trees", body: "Switch 'I saw the astronomer with the telescope' between VP-instrument and NP-modifier trees, plus Chomsky's Colorless Green Ideas.", hint: "Test Arch Statics & Perspective next.", action: { tab: "syntax-lab", sentenceId: "telescope", interpretation: "B" } },
-  { title: "4. Snap Lintels vs Raise Pointed Gothic Thrust", body: "Compare tensile cracks on flat 16m beams against steep compression arches, then open 1-point Linear Perspective & Color Harmonies.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "visual-lab", mode: "arch", structureType: "pointed_gothic", spanM: 16, riseM: 11 } },
+  { title: "4. Snap Lintels vs Raise Pointed Gothic Thrust", body: "Compare tensile cracks on flat 16m beams against steep compression arches, then open 1-point Linear Perspective & Color Harmonies.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "visual-lab", mode: "arch", structureType: "pointed_gothic", spanM: 16, riseM: 11 } },
 ];
 
 export const QUANTFIN_TOUR_STEPS: TourStep<import("../types").QuantfinLabAction>[] = [
   { title: "1. Cash Truth, Convexity & Frontier Math", body: "Link Income Statements, Balance Sheets & DCF cash bridges straight to Black–Scholes option Greeks and Markowitz portfolios.", hint: "Start in the 3-Statement DCF Waterfall.", action: { tab: "overview" } },
   { title: "2. Shock Growth & WACC Rate Duration", body: "Raise WACC from 9.5% to 12% to watch distant Terminal Value cash flows compress Implied Share Price cleanly.", hint: "Inspect Option Volatility Vega next.", action: { tab: "dcf-lab", growthPct: 22, waccPct: 12.0 } },
   { title: "3. Measure Option Vega & Daily Theta Decay", body: "Spike volatility σ to 50% at Spot = Strike ($100) to verify both Calls and Puts climb from asymmetric payoff floors.", hint: "Solve the Markowitz Efficient Frontier next.", action: { tab: "options-lab", spot: 100, strike: 100, volPct: 50 } },
-  { title: "4. Bend Portfolio Risk via Correlation ρ", body: "Drag correlation ρ down to −0.50 to see portfolio variance drop well below weighted asset risk and lock the Max-Sharpe tangency.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "portfolio-lab", corr: -0.5, weightA: 0.45 } },
+  { title: "4. Bend Portfolio Risk via Correlation ρ", body: "Drag correlation ρ down to −0.50 to see portfolio variance drop well below weighted asset risk and lock the Max-Sharpe tangency.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "portfolio-lab", corr: -0.5, weightA: 0.45 } },
 ];
 
 export const MATFLUID_TOUR_STEPS: TourStep<import("../types").MatfluidLabAction>[] = [
   { title: "1. Atomic Lattices, Airfoils & Jet Engines", body: "Connect crystal dislocation slip and fracture toughness straight into airfoil boundary-layer stall and Carnot/Brayton engines.", hint: "Start in the Stress–Strain Tensile Lab.", action: { tab: "overview" } },
   { title: "2. Trigger Brittle Snap vs Ductile Steel Yield", body: "Test Borosilicate Glass at 0.25% strain for instant brittle fracture, then compare ductile Steel 1045 plastic work hardening.", hint: "Stall an Airfoil past 14.5° next.", action: { tab: "stress-lab", material: "borosilicate_glass", strainPct: 0.25 } },
   { title: "3. Cross Critical Stall Angle α = 14.5°", body: "Raise Angle of Attack to 18° to separate boundary flow and toggle Air vs Water Reynolds regimes.", hint: "Push Brayton Jet Efficiency next.", action: { tab: "aero-lab", airspeed: 55, aoa: 18, fluid: "air" } },
-  { title: "4. Push Compression Ratio & T_hot Toward Carnot", body: "Compare Carnot ceilings against Otto, Brayton & Rankine P-V work loops.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "engine-lab", cycle: "brayton", tHot: 1700, compRatio: 24 } },
+  { title: "4. Push Compression Ratio & T_hot Toward Carnot", body: "Compare Carnot ceilings against Otto, Brayton & Rankine P-V work loops.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "engine-lab", cycle: "brayton", tHot: 1700, compRatio: 24 } },
 ];
 
 export const DISTSYS_TOUR_STEPS: TourStep<import("../types").DistsysLabAction>[] = [
   { title: "1. Quorums, Consistent Rings & Tail Budgets", body: "Inject real cluster splits, test virtual-node cache rebalancing, and tame M/M/1 queueing latency spikes cleanly.", hint: "Start in the Raft Consensus & CAP Lab.", action: { tab: "overview" } },
   { title: "2. Inject a 2–2–1 Quorum Partition", body: "Compare strict CP safely halting minority/quorum-less islands against AP divergent split-brain log writes.", hint: "Scale Consistent Hash Shards next.", action: { tab: "raft-lab", scenario: "split_2_2_1", capMode: "cp" } },
   { title: "3. Slash Shard Skew via Virtual Nodes", body: "Boost virtual nodes 1 → 32 during 4 → 5 scale-out to hold key churn near ~20% instead of ~80% Modulo churn.", hint: "Rescue overloaded queues next.", action: { tab: "sharding-lab", numServers: 4, vnodes: 32 } },
-  { title: "4. Turn Load Shedding ON at 98% Utilization", body: "Cut extreme tail amplification across k=20 parallel RPCs by failing fast with bounded queues.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "queue-lab", arrivalRps: 98, fanoutK: 20, backpressure: true } },
+  { title: "4. Turn Load Shedding ON at 98% Utilization", body: "Cut extreme tail amplification across k=20 parallel RPCs by failing fast with bounded queues.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "queue-lab", arrivalRps: 98, fanoutK: 20, backpressure: true } },
 ];
 
 export const LSAT_TOUR_STEPS: TourStep<{ tab: "exam" | "rc" | "labs" | "codex" | "recall" }>[] = [
@@ -766,49 +766,49 @@ export const FINLIT_TOUR_STEPS: TourStep<import("../types").FinlitLabAction>[] =
   { title: "1. Markets, Valuation & Risk Literacy", body: "Connect compounding fees, multi-factor quality screens, OHLCV tape, SEC Form 4 filings & strict position sizing cleanly.", hint: "Start in the Equity Screener Lab.", action: { tab: "overview" } },
   { title: "2. Expose Shrinking 6.5× P/E Value Traps", body: "Contrast 28% ROIC compounders against high-leverage Value Traps across 4 factor pillars.", hint: "Inspect Price Action & SEC Form 4s next.", action: { tab: "screener-lab", preset: "value_trap" } },
   { title: "3. Read S/R Breakouts & Insider Cluster Buys", body: "Pair 1.8× volume breakouts above resistance with discretionary Form 4 cash buys vs 10b5-1 autopilot noise.", hint: "Size trades & 30-Yr Compounding next.", action: { tab: "technicals-lab", regime: "breakout_accumulation" } },
-  { title: "4. Lock 1% Stop Sizing & Crush Fee Drag", body: "Plan multi-tranche entries off stop risk and compare 0.05% index compounding against 0.85% fee erosion.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "sizing-lab", mode: "sizing" } },
+  { title: "4. Lock 1% Stop Sizing & Crush Fee Drag", body: "Plan multi-tranche entries off stop risk and compare 0.05% index compounding against 0.85% fee erosion.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "sizing-lab", mode: "sizing" } },
 ];
 
 export const SYSTHINK_TOUR_STEPS: TourStep<import("../types").SysthinkLabAction>[] = [
   { title: "1. Systems Thinking & Mental Models", body: "Move beyond linear cause-and-effect: see stocks, delays, R/B loops, archetypes & 2nd/3rd-order cascades.", hint: "Start in the Stocks & Bullwhip Delay Lab.", action: { tab: "overview" } },
   { title: "2. Trigger Delay-Driven Bullwhip Swings", body: "Compare Delay = 0 vs Delay = 5 steps after a sudden shock to see how perception lag creates +30% overshoot.", hint: "Explore System Archetypes & Loop Builder next.", action: { tab: "stocks-lab", preset: "supply_bullwhip" } },
   { title: "3. Diagnose Traps & Climb Meadows' 12 Levers", body: "Test Shifting the Burden, wire custom R/B loops, and compare #12 parameter quotas vs #6 info flows & #3 goals.", hint: "Trace 2nd/3rd-order ripples next.", action: { tab: "leverage-lab", scenario: "product_team", level: 6 } },
-  { title: "4. Map Ripples & Weave to Decision Forge", body: "Audit Chesterton's Fence hazards and hand cases straight into Decision Forge Pre-Mortems or Feynman teach-backs.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "ripples-lab", scenario: "cobra_bounty" } },
+  { title: "4. Map Ripples & Weave to Decision Forge", body: "Audit Chesterton's Fence hazards and hand cases straight into Decision Forge Pre-Mortems or Feynman teach-backs.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "ripples-lab", scenario: "cobra_bounty" } },
 ];
 
 export const SOCPUB_TOUR_STEPS: TourStep<import("../types").SocpubLabAction>[] = [
   { title: "1. Pre-Med Biostatistics, Epi & Sociology", body: "Bridge Bayesian screening math, clinical trial design & Kaplan-Meier survival with sociology, SDOH equity & DSM-5 psychology.", hint: "Start in the Biostats & PPV Paradox Lab.", action: { tab: "overview" } },
   { title: "2. Expose the Low-Prevalence PPV Crash", body: "Watch why 99% Sensitivity + 98% Specificity yields <20% PPV at 0.5% prevalence—and compute NNT = 1 / ARR cleanly.", hint: "Explore Epidemiology & Kaplan-Meier next.", action: { tab: "biostats-lab", biostatsPreset: "hiv_elisa" } },
   { title: "3. Catch Confounding & Lead-Time Bias", body: "Contrast Randomized Trials vs Case-Control Odds Ratios and test how smoking confounders or early dx distort survival.", hint: "Inspect Sociology Lenses, SDOH & DSM-5 cases next.", action: { tab: "epi-lab", epiPreset: "coffee_confounder" } },
-  { title: "4. Reframe Clinics & Drill DSM-5 Vignettes", body: "Dial SDOH interventions or switch to the 8 Piaget/Erikson/Kohlberg/DSM-5 vignettes and 24 SM-2 flashcards.", hint: "Finish with Play & Refresh.", action: { tab: "lens-lab", lensMode: "sdoh", caseId: "uncontrolled_asthma", paradigm: "conflict" } },
+  { title: "4. Reframe Clinics & Drill DSM-5 Vignettes", body: "Dial SDOH interventions or switch to the 8 Piaget/Erikson/Kohlberg/DSM-5 vignettes and 24 SM-2 flashcards.", hint: "Finish with Proving Grounds.", action: { tab: "lens-lab", lensMode: "sdoh", caseId: "uncontrolled_asthma", paradigm: "conflict" } },
 ];
 
 export const MOLBIO_TOUR_STEPS: TourStep<import("../types").MolbioLabAction>[] = [
   { title: "1. Molecular Bench Methods & Microbiology", body: "Master SDS-PAGE reducing vs non-reducing gels, SNoW DRoP blots, circular/linear digests, clinical pedigrees & antimicrobial targets.", hint: "Start in Gels, Blots & PCR Lab.", action: { tab: "overview" } },
   { title: "2. Separate Covalent Disulfides on SDS-PAGE", body: "Toggle IgG Antibody between Native, Non-Reducing SDS (150 kDa), Reducing +DTT (50 + 25 kDa) and Western Blot detection.", hint: "Check Pedigree Solver & cM Linkage next.", action: { tab: "gel-lab", gelMode: "protein", proteinPreset: "igg_antibody" } },
   { title: "3. Solve Clinical Pedigrees in 5 Seconds", body: "Use father->son and affected-daughter rule-outs on 5 clinical pedigrees, or order 3 linked genes on the cM chromosome bar.", hint: "Explore Microbes & Lac Operon next.", action: { tab: "pedigree-lab", pedMode: "pedigree" } },
-  { title: "4. Gram− Barriers, Antivirals & Lac Operon", body: "See why Vancomycin bounces off E. coli outer LPS porins, block HIV Reverse Transcriptase, or flip Glucose/Lactose operon switches.", hint: "Review 24 SM-2 cards in Play & Refresh.", action: { tab: "micro-lab", microMode: "pathogen", organismId: "e_coli", drugId: "vancomycin" } },
+  { title: "4. Gram− Barriers, Antivirals & Lac Operon", body: "See why Vancomycin bounces off E. coli outer LPS porins, block HIV Reverse Transcriptase, or flip Glucose/Lactose operon switches.", hint: "Review 24 SM-2 cards in Proving Grounds.", action: { tab: "micro-lab", microMode: "pathogen", organismId: "e_coli", drugId: "vancomycin" } },
 ];
 
 export const PCHEM_TOUR_STEPS: TourStep<import("../types").PchemLabAction>[] = [
   { title: "1. Physical Chemistry: Microstates to Macroscopic Kinetics", body: "Connect canonical partition functions Q, Huckel pi-MO Frost circles, Morse anharmonicity, binary phase lever rules & Marcus electron transfer.", hint: "Start in Stat Mech & Eyring Lab.", action: { tab: "overview" } },
   { title: "2. Observe Quantum Heat-Capacity Freeze-Out", body: "Sweep temperature across H2, N2 & CO2 to watch frozen vibrational modes unlock toward classical equipartition and test Eyring Delta S_ddagger.", hint: "Check Huckel MOs & Morse next.", action: { tab: "statmech-lab", moleculeId: "n2", tempK: 300 } },
   { title: "3. Solve Frost Circles & Morse Franck-Condon Shifts", body: "Compare closed-shell 4n+2 benzene against antiaromatic 4n cyclobutadiene diradicals, then test vertical vibronic excitation on a Morse well.", hint: "Explore Phase Lever Rule & Marcus Theory next.", action: { tab: "quantum-mo-lab", quantumMode: "huckel", systemId: "cyclobutadiene" } },
-  { title: "4. Cross Into the Marcus Inverted Region", body: "Measure binary eutectic solder lever fractions or sweep -Delta G0 past lambda to watch outer-sphere electron transfer slow down paradoxically.", hint: "Drill 24 SM-2 qual cards in Play & Refresh.", action: { tab: "phase-kinetics-lab", phaseMode: "marcus" } },
+  { title: "4. Cross Into the Marcus Inverted Region", body: "Measure binary eutectic solder lever fractions or sweep -Delta G0 past lambda to watch outer-sphere electron transfer slow down paradoxically.", hint: "Drill 24 SM-2 qual cards in Proving Grounds.", action: { tab: "phase-kinetics-lab", phaseMode: "marcus" } },
 ];
 
 export const INORG_TOUR_STEPS: TourStep<import("../types").InorgLabAction>[] = [
   { title: "1. Inorganic, Symmetry & Organometallic Chemistry", body: "Bridge point-group character tables, Crystal Field spin crossover & color chemistry with 18-electron catalytic cycles.", hint: "Start in Symmetry & CT Lab.", action: { tab: "overview" } },
   { title: "2. Prove Inversion Symmetry via Mutual Exclusion", body: "Compare centrosymmetric XeF4 (D4h) and SF6 (Oh) against polar NH3 (C3v) in full Character Tables.", hint: "Check Crystal Field & Spin next.", action: { tab: "symmetry-lab", symMolId: "xef4" } },
   { title: "3. Flip High-Spin H2O vs Low-Spin CN- & Color", body: "Toggle coordination geometries (Oh, Td, Square Planar), d1–d10 counts, and ligands to observe CFSE, mu_eff & color shifts.", hint: "Walk Suzuki & Wilkinson catalytic cycles next.", action: { tab: "cft-lab", dCount: 6, geometry: "octahedral", ligandId: "cn" } },
-  { title: "4. Count 18e⁻ Complexes & Walk Catalytic Loops", body: "Contrast 18e⁻ Ferrocene against 16e⁻ Wilkinson's catalyst, then step through Oxidative Addition, Transmetallation & Reductive Elimination.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "organomet-lab", omMode: "cycle", cycleId: "suzuki" } },
+  { title: "4. Count 18e⁻ Complexes & Walk Catalytic Loops", body: "Contrast 18e⁻ Ferrocene against 16e⁻ Wilkinson's catalyst, then step through Oxidative Addition, Transmetallation & Reductive Elimination.", hint: "Drill 24 SM-2 cards in Proving Grounds.", action: { tab: "organomet-lab", omMode: "cycle", cycleId: "suzuki" } },
 ];
 
 export const ANALYT_TOUR_STEPS: TourStep<import("../types").AnalytLabAction>[] = [
   { title: "1. Analytical Chemistry & Structure Elucidation", body: "Unite 2D NMR, HRMS exact mass & binomial isotope patterns with Van Deemter separations, Cyclic Voltammetry & calibration statistics.", hint: "Start with 2D NMR & HRMS Unknown Detective.", action: { tab: "overview" } },
   { title: "2. Crack Unknowns with Isotopes & HMBC", body: "Catch 1:1 Br vs 3:1 Cl M+2 signatures and Nitrogen Rule odd masses, then confirm connectivity via HMBC cross-peaks and 2D structure reveals.", hint: "Compare UHPLC vs HPLC next.", action: { tab: "spec-lab", specMode: "unknown", specUnknownId: "4_bromoacetophenone" } },
   { title: "3. Flatten Van Deemter C-Term Loss in UHPLC", body: "Sweep mobile-phase velocity and selectivity alpha to observe sub-2 um C*u gains and Purnell baseline resolution.", hint: "Inspect CV duck curves & Grubbs outliers next.", action: { tab: "chrom-lab", chromColumn: "uhplc_1_7um", chromFlow: 0.7 } },
-  { title: "4. Diagnose CV Reversibility & Outlier Rejection", body: "Drive k0 down or scan rate nu up on the Cyclic Voltammetry duck curve, or inject an outlier into OLS calibration to verify Grubbs G.", hint: "Drill 24 SM-2 cards in Play & Refresh.", action: { tab: "cv-lab", cvMode: "cv", cvScanRate: 250, cvK0: 0.002 } },
+  { title: "4. Diagnose CV Reversibility & Outlier Rejection", body: "Drive k0 down or scan rate nu up on the Cyclic Voltammetry duck curve, or inject an outlier into OLS calibration to verify Grubbs G.", hint: "Drill 24 SM-2 cards in Proving Grounds.", action: { tab: "cv-lab", cvMode: "cv", cvScanRate: 250, cvK0: 0.002 } },
 ];
 
 export const CHEMQUAL_TOUR_STEPS: TourStep<import("../../factories/chemqual/chemqualCodex").ChemQualLabAction>[] = [

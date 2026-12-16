@@ -28,7 +28,7 @@ const LLM_TAB_LABELS: Record<LlmTab, string> = {
   "attn-lab": "Attention & Embeddings",
   "samp-lab": "Sampling & VRAM",
   "bpe-lab": "BPE Tokenizer & KV",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -159,7 +159,7 @@ export function LlmFactoryApp({
       tagline: "Watch BPE merges collapse tokens & fill KV cache",
       badge: "New · Canvas",
     },
-    { id: "drills" as LlmTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as LlmTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as LlmTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

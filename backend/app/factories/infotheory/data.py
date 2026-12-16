@@ -112,7 +112,7 @@ INFO_LABS: list[dict[str, Any]] = [
         "duration_min": 8,
         "goal": "Synthesize Birthday bounds, Pigeonhole proofs, Huffman inequalities & Hamming distances.",
         "steps": [
-            {"id": "info4-s1", "title": "Test Units 1–6 Diagnostics", "instruction": "Solve Info Theory & Discrete Math quizzes in Play & Refresh.", "intuition": "Entropy, cross-entropy, and syndrome geometry tie LLM scaling straight into error-free Wi-Fi and cryptography.", "takeaway": "Information is a physical, countable resource—never hand-wavy prose.", "action": {"tab": "drills", "unitId": "info1-entropy"}},
+            {"id": "info4-s1", "title": "Test Units 1–6 Diagnostics", "instruction": "Solve Info Theory & Discrete Math quizzes in Proving Grounds.", "intuition": "Entropy, cross-entropy, and syndrome geometry tie LLM scaling straight into error-free Wi-Fi and cryptography.", "takeaway": "Information is a physical, countable resource—never hand-wavy prose.", "action": {"tab": "drills", "unitId": "info1-entropy"}},
         ],
     },
 ]

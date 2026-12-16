@@ -95,7 +95,7 @@ CELLBIO_LABS: list[dict[str, Any]] = [
             {
                 "id": "bio-l1-s3",
                 "title": "Lock Organelle Roles in Drills",
-                "instruction": "Complete Unit 1 questions cleanly inside Play & Refresh.",
+                "instruction": "Complete Unit 1 questions cleanly inside Proving Grounds.",
                 "intuition": "Notice Ribosomes exist in ALL kingdoms of life—making them ancient universal machinery.",
                 "takeaway": "Ribosomes execute mRNA protein synthesis everywhere.",
                 "action": {"tab": "drills", "unitId": "bio1-organelles"},
@@ -197,7 +197,7 @@ CELLBIO_LABS: list[dict[str, Any]] = [
             {
                 "id": "bio-l4-s3",
                 "title": "Solve DNA Replication Drills",
-                "instruction": "Complete Unit 4 questions inside Play & Refresh cleanly.",
+                "instruction": "Complete Unit 4 questions inside Proving Grounds cleanly.",
                 "intuition": "Checking `%G == %C` and `%A == %T` immediately verifies double-stranded sample integrity.",
                 "takeaway": "Chargaff symmetry follows straight from base pairing.",
                 "action": {"tab": "drills", "unitId": "bio4-dna"},
@@ -231,7 +231,7 @@ CELLBIO_LABS: list[dict[str, Any]] = [
             {
                 "id": "bio-l5-s3",
                 "title": "Complete Central Dogma Drills",
-                "instruction": "Test Unit 5 questions inside Play & Refresh cleanly.",
+                "instruction": "Test Unit 5 questions inside Proving Grounds cleanly.",
                 "intuition": "Notice mRNA replaces Thymine (`T`) cleanly with Uracil (`U`) cleanly paired against DNA Adenine (`A`).",
                 "takeaway": "Every 3 mRNA nucleotides (`codon`) specifies 1 protein amino acid.",
                 "action": {"tab": "drills", "unitId": "bio5-expression"},
@@ -265,7 +265,7 @@ CELLBIO_LABS: list[dict[str, Any]] = [
             {
                 "id": "bio-l6-s3",
                 "title": "Test Carrier & Meiosis Drills",
-                "instruction": "Complete Unit 6 questions cleanly inside Play & Refresh.",
+                "instruction": "Complete Unit 6 questions cleanly inside Proving Grounds.",
                 "intuition": "Meiosis cuts chromosomes 2n -> n cleanly via two divisions so fertilization restores diploid count rather than doubling endlessly!",
                 "takeaway": "Crossing-over + random assortment shuffle parent chromosomes uniquely.",
                 "action": {"tab": "drills", "unitId": "bio6-genetics"},

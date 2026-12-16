@@ -47,7 +47,7 @@ const TAB_LABELS: Record<InorgTab, string> = {
   "symmetry-lab": "Symmetry & CT",
   "cft-lab": "Crystal Field & Spin",
   "organomet-lab": "18e⁻ & Catalysis",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -194,7 +194,7 @@ export function InorgFactoryApp({
     { id: "symmetry-lab" as InorgTab, label: "Symmetry & CT", icon: <Shapes className="h-4 w-4" />, tagline: "Point Groups + IR/Raman", badge: "Play · Group" },
     { id: "cft-lab" as InorgTab, label: "Crystal Field & Spin", icon: <Atom className="h-4 w-4" />, tagline: "CFSE + Magnetism + Color", badge: "Play · LFT" },
     { id: "organomet-lab" as InorgTab, label: "18e⁻ & Catalysis", icon: <RefreshCw className="h-4 w-4" />, tagline: "Counter + Cycles", badge: "Play · Cat" },
-    { id: "drills" as InorgTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as InorgTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as InorgTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

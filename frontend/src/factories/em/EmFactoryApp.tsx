@@ -28,7 +28,7 @@ const TAB_LABELS: Record<EmTab, string> = {
   "field-lab": "Electric Fields",
   "circuit-lab": "Circuits & Faraday",
   "optics-lab": "Optics Bench",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -158,7 +158,7 @@ export function EmFactoryApp({
     { id: "field-lab" as EmTab, label: "Electric Fields", icon: <Magnet className="h-4 w-4" />, tagline: "2D Coulomb fields & Gauss flux", badge: "Play · Field" },
     { id: "circuit-lab" as EmTab, label: "Circuits & Faraday", icon: <Zap className="h-4 w-4" />, tagline: "RC/RLC + AC coil EMF", badge: "Play · Sim" },
     { id: "optics-lab" as EmTab, label: "Optics Bench", icon: <Sparkles className="h-4 w-4" />, tagline: "Snell TIR, Lenses & Thin Films", badge: "Play · Light" },
-    { id: "drills" as EmTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as EmTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as EmTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

@@ -28,7 +28,7 @@ const TAB_LABELS: Record<InfoTab, string> = {
   "entropy-lab": "Entropy & Huffman",
   "kl-lab": "KL & Perplexity",
   "channel-lab": "Channel & Hamming",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -166,7 +166,7 @@ export function InfoTheoryFactoryApp({
     { id: "entropy-lab" as InfoTab, label: "Entropy & Huffman", icon: <Binary className="h-4 w-4" />, tagline: "H(X) & prefix bit trees", badge: "Play · Compress" },
     { id: "kl-lab" as InfoTab, label: "KL & Perplexity", icon: <Sparkles className="h-4 w-4" />, tagline: "Cross-entropy & LLM 2^H", badge: "Play · AI Math" },
     { id: "channel-lab" as InfoTab, label: "Channel & Hamming", icon: <RadioTower className="h-4 w-4" />, tagline: "Capacity C & (7,4) repair", badge: "Play · ECC" },
-    { id: "drills" as InfoTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as InfoTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as InfoTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

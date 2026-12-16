@@ -129,7 +129,7 @@ PHYSICS_LABS: list[dict[str, Any]] = [
             {
                 "id": "phys-lab2-s3",
                 "title": "Review Newton Pair Trap",
-                "instruction": "Test Unit 2 force-pair questions in Play & Refresh to lock why reaction forces act on separate bodies.",
+                "instruction": "Test Unit 2 force-pair questions in Proving Grounds to lock why reaction forces act on separate bodies.",
                 "intuition": "Action-reaction pairs never act on the same object—only forces acting ON a chosen body enter its ΣF = ma diagram.",
                 "takeaway": "Equal and opposite pairs push on two distinct bodies cleanly.",
                 "action": {"tab": "drills", "unitId": "phys2-newton"},
@@ -163,7 +163,7 @@ PHYSICS_LABS: list[dict[str, Any]] = [
             {
                 "id": "phys-lab3-s3",
                 "title": "Solve Work-Energy Reasoning Challenge",
-                "instruction": "Open Mechanics & Energy reference table and test Unit 3 quiz questions in Play & Refresh.",
+                "instruction": "Open Mechanics & Energy reference table and test Unit 3 quiz questions in Proving Grounds.",
                 "intuition": "Using ½mv² = F·d immediately reveals why doubling speed quadruples stopping distance.",
                 "takeaway": "Kinetic energy scales quadratically with velocity (½mv²).",
                 "action": {"tab": "drills", "unitId": "phys3-energy"},
@@ -265,7 +265,7 @@ PHYSICS_LABS: list[dict[str, Any]] = [
             {
                 "id": "phys-lab6-s3",
                 "title": "Lock Faraday Flux & EM Drills",
-                "instruction": "Complete Unit 6 quiz items in Play & Refresh distinguishing static flux from changing flux EMF.",
+                "instruction": "Complete Unit 6 quiz items in Proving Grounds distinguishing static flux from changing flux EMF.",
                 "intuition": "A stationary magnet sitting inside copper induces zero current—only CHANGING magnetic flux creates electric fields.",
                 "takeaway": "Generators convert turbine rotation continuously into −dΦ/dt voltage.",
                 "action": {"tab": "drills", "unitId": "phys6-em"},

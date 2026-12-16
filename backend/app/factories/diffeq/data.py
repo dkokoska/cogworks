@@ -113,9 +113,9 @@ DIFFEQ_LABS: list[dict[str, Any]] = [
         "title": "Lab 4 · Synthesize Attractors, Bifurcations & Complex Networks",
         "difficulty": "Core",
         "duration_min": 8,
-        "goal": "Test differential invariants, hysteresis loops, and emergence diagnostics in Play & Refresh.",
+        "goal": "Test differential invariants, hysteresis loops, and emergence diagnostics in Proving Grounds.",
         "steps": [
-            {"id": "de4-s1", "title": "Complete Dynamical Systems Quiz", "instruction": "Answer Units 1–6 questions inside Play & Refresh.", "intuition": "Connecting local Jacobian signs with global phase constraints turns nonlinear systems legible.", "takeaway": "Always check Equilibrium -> Eigenvalues -> Bifurcations -> Global bounds.", "action": {"tab": "drills", "unitId": "diffeq5-chaos"}},
+            {"id": "de4-s1", "title": "Complete Dynamical Systems Quiz", "instruction": "Answer Units 1–6 questions inside Proving Grounds.", "intuition": "Connecting local Jacobian signs with global phase constraints turns nonlinear systems legible.", "takeaway": "Always check Equilibrium -> Eigenvalues -> Bifurcations -> Global bounds.", "action": {"tab": "drills", "unitId": "diffeq5-chaos"}},
         ],
     },
 ]

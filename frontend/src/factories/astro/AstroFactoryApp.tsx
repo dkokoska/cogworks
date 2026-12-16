@@ -28,7 +28,7 @@ const TAB_LABELS: Record<AstroTab, string> = {
   "orbit-lab": "Kepler Orbits",
   "star-lab": "H-R Star Forge",
   "cosmos-lab": "Redshift & Horizons",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -158,7 +158,7 @@ export function AstroFactoryApp({
     { id: "orbit-lab" as AstroTab, label: "Kepler Orbits", icon: <Orbit className="h-4 w-4" />, tagline: "Equal-areas slingshots & escape speed", badge: "Play · Orbits" },
     { id: "star-lab" as AstroTab, label: "H-R Star Forge", icon: <Sparkles className="h-4 w-4" />, tagline: "M^3.5 burn rates, Wien color & remnants", badge: "Play · Stars" },
     { id: "cosmos-lab" as AstroTab, label: "Redshift & Horizons", icon: <Telescope className="h-4 w-4" />, tagline: "Hubble z shifter & time dilation", badge: "Play · Rel" },
-    { id: "drills" as AstroTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as AstroTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as AstroTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

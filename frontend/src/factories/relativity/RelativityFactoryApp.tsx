@@ -28,7 +28,7 @@ const TAB_LABELS: Record<RelativityTab, string> = {
   "spacetime-lab": "Minkowski & Twins",
   "gravity-lab": "GPS & Gravity",
   "particles-lab": "Nuclear & Particles",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -158,7 +158,7 @@ export function RelativityFactoryApp({
     { id: "spacetime-lab" as RelativityTab, label: "Minkowski & Twins", icon: <Clock className="h-4 w-4" />, tagline: "Light cones, β→0.98c & simultaneity", badge: "Play · SR" },
     { id: "gravity-lab" as RelativityTab, label: "GPS & Gravity", icon: <Globe className="h-4 w-4" />, tagline: "+38.7 μs/d clock drift & lensing", badge: "Play · GR" },
     { id: "particles-lab" as RelativityTab, label: "Nuclear & Particles", icon: <Atom className="h-4 w-4" />, tagline: "Fe-56 binding & 17 SM fields", badge: "Play · Matter" },
-    { id: "drills" as RelativityTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as RelativityTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as RelativityTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

@@ -102,7 +102,7 @@ FINLIT_LABS: list[dict[str, Any]] = [
         "unit_id": "fl5-filings",
         "goal": "Verify Units 1–6 concepts across diagnostics and open-ended rubric synthesis.",
         "steps": [
-            {"id": "fl4-s1", "title": "Complete Financial Analysis Drills", "instruction": "Pass Units 1–6 quiz & rubric scenarios in Play & Refresh.", "intuition": "Combining valuation quality, tape confirmation, clean filings & risk sizing builds durable investing discipline.", "takeaway": "Process repeatability beats isolated stock tips every time.", "action": {"tab": "drills", "unitId": "fl1-wealth"}},
+            {"id": "fl4-s1", "title": "Complete Financial Analysis Drills", "instruction": "Pass Units 1–6 quiz & rubric scenarios in Proving Grounds.", "intuition": "Combining valuation quality, tape confirmation, clean filings & risk sizing builds durable investing discipline.", "takeaway": "Process repeatability beats isolated stock tips every time.", "action": {"tab": "drills", "unitId": "fl1-wealth"}},
         ],
     },
 ]

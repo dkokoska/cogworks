@@ -115,7 +115,7 @@ NEURO_LABS: list[dict[str, Any]] = [
         "goal": "Connect macroscopic scalp EEG rhythms to sleep architecture and synaptic memory replay.",
         "steps": [
             {"id": "neuro4-s1", "title": "Contrast N3 Deep Slow-Wave vs REM Paradoxical EEG", "instruction": "Toggle Sleep EEG stages from Awake Beta through N2 Theta, N3 Delta, and REM.", "intuition": "During N3 slow waves, cortex synchronizes in huge <2 Hz Delta oscillations for glymphatic clearance and fact replay; REM switches to fast desynchronized Beta-like dreaming under spinal muscle atonia!", "takeaway": "Slow-wave sleep stabilizes declarative facts; REM integrates emotional & procedural schema.", "action": {"tab": "circuits-lab", "sleepStage": "n3_delta"}},
-            {"id": "neuro4-s2", "title": "Test Action Potentials & Neuro Quizzes", "instruction": "Complete high-yield neurobiology checks in Play & Refresh.", "intuition": "Mastery connects ion channels smoothly upward into behavior and subjective perception.", "takeaway": "Trace voltage -> synapse -> circuit -> mind.", "action": {"tab": "drills", "unitId": "neuro2-action-potential"}},
+            {"id": "neuro4-s2", "title": "Test Action Potentials & Neuro Quizzes", "instruction": "Complete high-yield neurobiology checks in Proving Grounds.", "intuition": "Mastery connects ion channels smoothly upward into behavior and subjective perception.", "takeaway": "Trace voltage -> synapse -> circuit -> mind.", "action": {"tab": "drills", "unitId": "neuro2-action-potential"}},
         ],
     },
 ]

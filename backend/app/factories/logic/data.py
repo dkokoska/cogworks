@@ -78,7 +78,7 @@ LOGIC_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "log-l1-s1", "title": "Read Codex Ch. 1", "instruction": "Inspect why `P -> Q` only fails when `P = True` and `Q = False`.", "intuition": "'If it's raining, streets get wet' NEVER breaks on a dry day when a fire hydrant sprays wet streets (`P=F, Q=T`)!", "takeaway": "Always match `P -> Q` strictly with `~Q -> ~P`.", "action": {"tab": "codex", "codexUnitId": "log1-propositions"}},
             {"id": "log-l1-s2", "title": "Test Truth Tables Live", "instruction": "Flip operators & check De Morgan `!(A && B) === (!A || !B)` inside Truth Gate Lab.", "intuition": "Notice `P -> Q` and its Contrapositive share 100% identical True/False rows across all 4 combinations.", "takeaway": "Never confuse Sufficient condition (`P`) with Necessary (`Q`).", "action": {"tab": "truth-lab"}},
-            {"id": "log-l1-s3", "title": "Lock Boolean Drills", "instruction": "Complete Unit 1 questions cleanly inside Play & Refresh.", "intuition": "Programmers use De Morgan negations daily to simplify tangled `if` guards.", "takeaway": "Invert AND <-> OR whenever distributing NOT.", "action": {"tab": "drills", "unitId": "log1-propositions"}},
+            {"id": "log-l1-s3", "title": "Lock Boolean Drills", "instruction": "Complete Unit 1 questions cleanly inside Proving Grounds.", "intuition": "Programmers use De Morgan negations daily to simplify tangled `if` guards.", "takeaway": "Invert AND <-> OR whenever distributing NOT.", "action": {"tab": "drills", "unitId": "log1-propositions"}},
         ],
     },
     {
@@ -104,7 +104,7 @@ LOGIC_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "log-l3-s1", "title": "Read Ch. 3 Causal DAGs", "instruction": "Learn Judea Pearl's 3 elementary graph motifs: Fork, Chain & Collider.", "intuition": "Controlling a **Fork** (`Summer Heat`) kills fake ice-cream-to-drowning bias—yet controlling a **Collider** (`Hollywood fame/acting-looks`) CREATES fake negative correlation cleanly!", "takeaway": "Never blindly throw every column into regression controls!", "action": {"tab": "codex", "codexUnitId": "log3-causation"}},
             {"id": "log-l3-s2", "title": "Toggle Control Inside Causal Lab", "instruction": "Switch Fork vs Collider and toggle 'Condition on Z' inside Causal DAG Lab.", "intuition": "Watch Fork bias turn GREEN when controlled while Collider bias flashes RED the instant you filter by Z!", "takeaway": "Selection bias IS hidden Collider conditioning.", "action": {"tab": "causal-lab"}},
-            {"id": "log-l3-s3", "title": "Test Causal Logic", "instruction": "Complete Unit 3 quizzes inside Play & Refresh.", "intuition": "Randomization breaks incoming confounder arrows cleanly (`RCT gold standard`).", "takeaway": "Draw causal arrows before trusting correlations.", "action": {"tab": "drills", "unitId": "log3-causation"}},
+            {"id": "log-l3-s3", "title": "Test Causal Logic", "instruction": "Complete Unit 3 quizzes inside Proving Grounds.", "intuition": "Randomization breaks incoming confounder arrows cleanly (`RCT gold standard`).", "takeaway": "Draw causal arrows before trusting correlations.", "action": {"tab": "drills", "unitId": "log3-causation"}},
         ],
     },
     {

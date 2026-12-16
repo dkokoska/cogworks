@@ -28,7 +28,7 @@ const TAB_LABELS: Record<EconomicsTab, string> = {
   "market-lab": "Supply & Demand",
   "gametheory-lab": "Game Theory",
   "compound-lab": "Real Compounding",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -146,7 +146,7 @@ export function EconomicsFactoryApp({
     { id: "market-lab" as EconomicsTab, label: "Supply & Demand", icon: <Scale className="h-4 w-4" />, tagline: "Shift curves & trigger shortages", badge: "New · Canvas" },
     { id: "gametheory-lab" as EconomicsTab, label: "Game Theory", icon: <Handshake className="h-4 w-4" />, tagline: "Pit Tit-for-Tat vs Always Defect", badge: "New · Arena" },
     { id: "compound-lab" as EconomicsTab, label: "Real Compounding", icon: <TrendingUp className="h-4 w-4" />, tagline: "Nominal vs Inflation real purchasing power", badge: "New · Canvas" },
-    { id: "drills" as EconomicsTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as EconomicsTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as EconomicsTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

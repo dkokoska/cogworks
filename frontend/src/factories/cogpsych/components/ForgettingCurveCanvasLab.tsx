@@ -123,7 +123,7 @@ export function ForgettingCurveCanvasLab() {
               Ebbinghaus Forgetting Curve vs. CogWorks SM-2 Spacing
             </div>
             <p className="text-xs text-slate-400">
-              See why CogWorks schedules Play &amp; Refresh flashcards at expanding intervals (<code>1d → 3d → 7d → 16d → 30d</code>).
+              See why CogWorks schedules Proving Grounds flashcards at expanding intervals (<code>1d → 3d → 7d → 16d → 30d</code>).
             </p>
           </div>
           <SimSpeedPill />

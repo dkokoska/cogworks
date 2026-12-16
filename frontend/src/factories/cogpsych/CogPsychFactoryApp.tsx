@@ -28,7 +28,7 @@ const TAB_LABELS: Record<CogPsychTab, string> = {
   "forgetting-lab": "Forgetting & SM-2",
   "chunking-lab": "Memory & Chunking",
   "bias-lab": "Bias & Framing",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -146,7 +146,7 @@ export function CogPsychFactoryApp({
     { id: "forgetting-lab" as CogPsychTab, label: "Forgetting & SM-2", icon: <Brain className="h-4 w-4" />, tagline: "Compare cramming decay vs SM-2 spacing", badge: "New · Canvas" },
     { id: "chunking-lab" as CogPsychTab, label: "Memory & Chunking", icon: <Layers className="h-4 w-4" />, tagline: "Fit 12 digits into ~4 slots & spot switch costs", badge: "New · Lab" },
     { id: "bias-lab" as CogPsychTab, label: "Bias & Framing", icon: <Sparkles className="h-4 w-4" />, tagline: "Flip high anchors & Prospect loss frames", badge: "New · Arena" },
-    { id: "drills" as CogPsychTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as CogPsychTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as CogPsychTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

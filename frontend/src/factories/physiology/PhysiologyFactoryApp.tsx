@@ -28,7 +28,7 @@ const TAB_LABELS: Record<PhysiologyTab, string> = {
   "cardio-lab": "Cardio & PV Loops",
   "resp-renal-lab": "Bohr O₂ & Nephron",
   "endo-immune-lab": "Endocrine & Immune",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -189,7 +189,7 @@ export function PhysiologyFactoryApp({
     { id: "cardio-lab" as PhysiologyTab, label: "Cardio & PV Loops", icon: <HeartPulse className="h-4 w-4" />, tagline: "Frank-Starling & Poiseuille r⁴", badge: "Play · Cardio" },
     { id: "resp-renal-lab" as PhysiologyTab, label: "Bohr O₂ & Nephron", icon: <Droplets className="h-4 w-4" />, tagline: "Hill curve & Winter's ABG", badge: "Play · Lung/Kidney" },
     { id: "endo-immune-lab" as PhysiologyTab, label: "Endocrine & Immune", icon: <Flame className="h-4 w-4" />, tagline: "Insulin/Glucagon & IgG Memory", badge: "Play · Systems" },
-    { id: "drills" as PhysiologyTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as PhysiologyTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as PhysiologyTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

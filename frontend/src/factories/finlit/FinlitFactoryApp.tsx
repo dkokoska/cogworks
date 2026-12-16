@@ -28,7 +28,7 @@ const TAB_LABELS: Record<FinlitTab, string> = {
   "screener-lab": "Equity Screener",
   "technicals-lab": "Technicals & Filings",
   "sizing-lab": "Sizing & Wealth",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -166,7 +166,7 @@ export function FinlitFactoryApp({
     { id: "screener-lab" as FinlitTab, label: "Equity Screener", icon: <Wallet className="h-4 w-4" />, tagline: "Value vs Quality traps", badge: "Play · Factors" },
     { id: "technicals-lab" as FinlitTab, label: "Technicals & Filings", icon: <Activity className="h-4 w-4" />, tagline: "OHLCV & SEC Form 4", badge: "Play · Tape" },
     { id: "sizing-lab" as FinlitTab, label: "Sizing & Wealth", icon: <ShieldCheck className="h-4 w-4" />, tagline: "Tranches & fee drag", badge: "Play · Risk" },
-    { id: "drills" as FinlitTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as FinlitTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as FinlitTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

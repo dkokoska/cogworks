@@ -265,7 +265,7 @@ GAMEDESIGN_LABS: list[dict[str, Any]] = [
             {
                 "id": "gd-lab6-s3",
                 "title": "Practice Unit 6 Architecture Recall",
-                "instruction": "Complete the Unit 6 quizzes & flashcards in Play & Refresh to cement GAS AttributeSets, Tags, and Conveyance.",
+                "instruction": "Complete the Unit 6 quizzes & flashcards in Proving Grounds to cement GAS AttributeSets, Tags, and Conveyance.",
                 "intuition": "Spaced recall turns GameplayEffects vs GameplayAbilities separation into automatic design instinct.",
                 "takeaway": "Keep data tuning in Effects/Tables and reusable verbs cleanly in Abilities.",
                 "action": {"tab": "drills", "unitId": "gd6-narrative"},

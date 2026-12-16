@@ -28,7 +28,7 @@ const TAB_LABELS: Record<AlgebraTab, string> = {
   "balance-lab": "Lines & Systems",
   "exp-log-lab": "Powers & Logs",
   "parabola-lab": "Parabola Vertex",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -170,7 +170,7 @@ export function AlgebraFactoryApp({
       tagline: "Move (h, k) vertex directly & sweep 2 -> 1 -> 0 roots",
       badge: "New · Canvas",
     },
-    { id: "drills" as AlgebraTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as AlgebraTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as AlgebraTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

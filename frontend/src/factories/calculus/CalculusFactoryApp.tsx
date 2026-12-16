@@ -28,7 +28,7 @@ const TAB_LABELS: Record<CalculusTab, string> = {
   "slope-lab": "Slope & Tangents",
   "area-lab": "Riemann Integrals",
   "gradient-lab": "2D Gradients ∇f",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -170,7 +170,7 @@ export function CalculusFactoryApp({
       tagline: "Drop hikers on contours & follow -∇f downhill past saddles",
       badge: "New · Canvas",
     },
-    { id: "drills" as CalculusTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as CalculusTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as CalculusTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

@@ -28,7 +28,7 @@ const TAB_LABELS: Record<BiochemTab, string> = {
   "enzyme-lab": "Enzyme & Drugs",
   "codon-lab": "DNA & Bio-Molecules",
   "fold-lab": "Protein Folder Toy",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -155,7 +155,7 @@ export function BiochemFactoryApp({
       tagline: "Click HP residues, turn heat up & bury hydrophobic cores",
       badge: "New · Canvas",
     },
-    { id: "drills" as BiochemTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as BiochemTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as BiochemTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

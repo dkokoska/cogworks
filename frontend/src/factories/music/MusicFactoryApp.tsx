@@ -28,7 +28,7 @@ const TAB_LABELS: Record<MusicTab, string> = {
   "wave-lab": "Harmonic Synth",
   "chord-lab": "Intervals & Chords",
   "rhythm-lab": "Euclidean Wheel",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -160,7 +160,7 @@ export function MusicFactoryApp({
     { id: "wave-lab" as MusicTab, label: "Harmonic Synth", icon: <AudioWaveform className="h-4 w-4" />, tagline: "8-partial WebAudio timbre & centroid", badge: "Play · Synth" },
     { id: "chord-lab" as MusicTab, label: "Intervals & Chords", icon: <Music2 className="h-4 w-4" />, tagline: "Hear Just 5:4 vs 12-TET beats & triads", badge: "Play · Ratios" },
     { id: "rhythm-lab" as MusicTab, label: "Euclidean Wheel", icon: <Disc className="h-4 w-4" />, tagline: "Spin Tresillo, 3:4 & Bembé cycles", badge: "Play · Wheel" },
-    { id: "drills" as MusicTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as MusicTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as MusicTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

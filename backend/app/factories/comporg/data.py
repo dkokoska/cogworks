@@ -112,7 +112,7 @@ COMPORG_LABS: list[dict[str, Any]] = [
         "duration_min": 8,
         "goal": "Unify transistor physics, two's complement math, pipeline CPI, and cache misses.",
         "steps": [
-            {"id": "co4-s1", "title": "Complete Units 1–6 Architecture Drills", "instruction": "Practice Units 1–6 in Play & Refresh and inspect Hardware Constants in the Atlas.", "intuition": "Every layer—from MOSFET channel doping up to speculative ROBs—trades area, latency, and energy per bit.", "takeaway": "Software speed lives inside memory hierarchy and hazard physics.", "action": {"tab": "drills", "unitId": "co1-silicon"}},
+            {"id": "co4-s1", "title": "Complete Units 1–6 Architecture Drills", "instruction": "Practice Units 1–6 in Proving Grounds and inspect Hardware Constants in the Atlas.", "intuition": "Every layer—from MOSFET channel doping up to speculative ROBs—trades area, latency, and energy per bit.", "takeaway": "Software speed lives inside memory hierarchy and hazard physics.", "action": {"tab": "drills", "unitId": "co1-silicon"}},
         ],
     },
 ]

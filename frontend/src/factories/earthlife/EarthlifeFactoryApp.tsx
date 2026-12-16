@@ -28,7 +28,7 @@ const TAB_LABELS: Record<EarthlifeTab, string> = {
   "popgen-lab": "PopGen & Drift",
   "ecology-lab": "ESS & Trophic Web",
   "climate-lab": "Climate Energy EBM",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -178,7 +178,7 @@ export function EarthlifeFactoryApp({
     { id: "popgen-lab" as EarthlifeTab, label: "PopGen & Drift", icon: <Dna className="h-4 w-4" />, tagline: "Selection & Wright–Fisher", badge: "Play · Evolution" },
     { id: "ecology-lab" as EarthlifeTab, label: "ESS & Trophic Web", icon: <GitFork className="h-4 w-4" />, tagline: "Hawk–Dove V/C & wolves", badge: "Play · Ecology" },
     { id: "climate-lab" as EarthlifeTab, label: "Climate Energy EBM", icon: <Globe className="h-4 w-4" />, tagline: "Stefan–Boltzmann & CO₂", badge: "Play · Earth" },
-    { id: "drills" as EarthlifeTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as EarthlifeTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as EarthlifeTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

@@ -28,7 +28,7 @@ const QUANTUM_TAB_LABELS: Record<QuantumTab, string> = {
   "double-slit": "Double-Slit Photons",
   "wave-lab": "Waves & Tunneling",
   "circuit-lab": "Bloch & Circuits",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -151,7 +151,7 @@ export function QuantumFactoryApp({
     { id: "double-slit" as QuantumTab, label: "Double-Slit Photons", badge: "New · Canvas", tagline: "Fire single photons & collapse interference", icon: <Atom className="h-4 w-4" /> },
     { id: "wave-lab" as QuantumTab, label: "Wave & Tunneling", tagline: "Standing wavefunctions & energy barriers", icon: <Waves className="h-4 w-4" /> },
     { id: "circuit-lab" as QuantumTab, label: "Bloch & Circuits", tagline: "Qubit rotations & Bell entanglement", icon: <Cpu className="h-4 w-4" /> },
-    { id: "drills" as QuantumTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as QuantumTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as QuantumTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

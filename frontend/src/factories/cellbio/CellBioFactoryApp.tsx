@@ -28,7 +28,7 @@ const TAB_LABELS: Record<CellBioTab, string> = {
   "membrane-lab": "Osmosis Lab",
   "atp-lab": "ATP Turbine",
   "punnett-lab": "Punnett Cross",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -163,7 +163,7 @@ export function CellBioFactoryApp({
       tagline: "Cross Aa × Aa alleles & simulate 100 Mendelian offspring",
       badge: "New · Canvas",
     },
-    { id: "drills" as CellBioTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as CellBioTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as CellBioTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

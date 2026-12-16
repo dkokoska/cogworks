@@ -30,7 +30,7 @@ const ORGO_TAB_LABELS: Record<OrgoTab, string> = {
   spectroscopy: "Spectroscopy",
   "physorg-lab": "PhysOrg & Pericyclics",
   "retro-lab": "Retrosynthesis Builder",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -191,7 +191,7 @@ export function OrgoFactoryApp({
       tagline: "Wire backward disconnections without competing reactivity",
       badge: "New · Canvas",
     },
-    { id: "drills", label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills", label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas", label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

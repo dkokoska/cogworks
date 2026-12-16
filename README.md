@@ -50,7 +50,7 @@
 
 ## Lore · University Disciplines (`42 Factories`)
 
-Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom domain SVG artwork, slimmed single-line studio chrome, and collapsible sidebar foundations, followed by **Ch. 1–6+ Codex** chapters with hover/tap **Mental-Model & Algorithm Concept Popovers** (with 1-click `Explore in <Studio> →` cross-studio jumps), **TTS Read-Aloud**, personal notes & reverse **High-Yield Mission** badges, a unified **Play Strip + Lab Brief** (`Start Here` routing & exact paired Codex chapter links) over **Interactive Play Labs**, focused **Play & Refresh** modes (*Flashcards / Quick Quiz / Written Challenge*), progress-tracked **Guided Labs**, **SM-2 Spaced Repetition**, and a sticky **Atlas & Saveable Socratic Coach**.
+Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom domain SVG artwork, slimmed single-line studio chrome, and collapsible sidebar foundations, followed by **Ch. 1–6+ Codex** chapters with hover/tap **Mental-Model & Algorithm Concept Popovers** (with 1-click `Explore in <Studio> →` cross-studio jumps), **TTS Read-Aloud**, personal notes & reverse **High-Yield Mission** badges, a unified **Play Strip + Lab Brief** (`Start Here` routing & exact paired Codex chapter links) over **Interactive Play Labs**, focused **Proving Grounds** modes (*Flashcards / Quick Quiz / Written Challenge*), progress-tracked **Guided Labs**, **SM-2 Spaced Repetition**, and a sticky **Atlas & Saveable Socratic Coach**.
 
 | Domain Wing | Active Factories | Interactive Play Labs & Capabilities |
 |---|---|---|

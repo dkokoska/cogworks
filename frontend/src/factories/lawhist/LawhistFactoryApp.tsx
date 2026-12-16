@@ -28,7 +28,7 @@ const TAB_LABELS: Record<LawhistTab, string> = {
   "voting-lab": "Voting & Arrow",
   "checks-lab": "Constitutional Checks",
   "institutions-lab": "Coase & Institutions",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -176,7 +176,7 @@ export function LawhistFactoryApp({
     { id: "voting-lab" as LawhistTab, label: "Voting & Arrow", icon: <Scale className="h-4 w-4" />, tagline: "Condorcet & Spoilers", badge: "Play · Choice" },
     { id: "checks-lab" as LawhistTab, label: "Constitutional Checks", icon: <Gavel className="h-4 w-4" />, tagline: "Veto gates & courts", badge: "Play · Law" },
     { id: "institutions-lab" as LawhistTab, label: "Coase & Institutions", icon: <Landmark className="h-4 w-4" />, tagline: "Tx cost & 100-yr GDP", badge: "Play · History" },
-    { id: "drills" as LawhistTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as LawhistTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as LawhistTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

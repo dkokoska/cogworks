@@ -78,7 +78,7 @@ ALGORITHMS_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "algo-l1-s1", "title": "Read Codex Ch. 1", "instruction": "Read why constants drop off at large N cleanly.", "intuition": "Doubling N doubles linear runtime cleanly, quadruples quadratic N², yet adds only 1 step to log2 N!", "takeaway": "Scaling exponent dominates hardware speed.", "action": {"tab": "codex", "codexUnitId": "algo1-bigo"}},
             {"id": "algo-l1-s2", "title": "Race Big-O Curves Live", "instruction": "Open Big-O Growth Lab and push N past 20 cleanly.", "intuition": "Notice O(2^n) explodes off the chart while O(log n) barely climbs past zero.", "takeaway": "Exponential algorithms die early even on fast CPUs.", "action": {"tab": "bigo-lab"}},
-            {"id": "algo-l1-s3", "title": "Lock Complexity Drills", "instruction": "Complete Unit 1 questions in Play & Refresh.", "intuition": "Every nested `for j in range(i)` pair scan signals quadratic O(N²).", "takeaway": "Identify loops & halving factors visually.", "action": {"tab": "drills", "unitId": "algo1-bigo"}},
+            {"id": "algo-l1-s3", "title": "Lock Complexity Drills", "instruction": "Complete Unit 1 questions in Proving Grounds.", "intuition": "Every nested `for j in range(i)` pair scan signals quadratic O(N²).", "takeaway": "Identify loops & halving factors visually.", "action": {"tab": "drills", "unitId": "algo1-bigo"}},
         ],
     },
     {
@@ -130,7 +130,7 @@ ALGORITHMS_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "algo-l5-s1", "title": "Read Ch. 5 Graphs", "instruction": "Compare Queue BFS vs Stack DFS cleanly.", "intuition": "Queues expand outward in equal hop rings; Stacks dive deep until blocked.", "takeaway": "Add `visited` sets so graph cycles never infinite-loop.", "action": {"tab": "codex", "codexUnitId": "algo5-graphs"}},
             {"id": "algo-l5-s2", "title": "Trace Call Tree Depth", "instruction": "Inspect recursive call expansion in Recursion/DP Lab.", "intuition": "Every DFS explores one entire branch before popping back up the call stack.", "takeaway": "DFS powers backtracking puzzles & topological builds.", "action": {"tab": "dp-tree-lab"}},
-            {"id": "algo-l5-s3", "title": "Bridge to UE5 AI", "instruction": "Complete Unit 5 Graph drills in Play & Refresh.", "intuition": "CogWorks' own Learning Map is a dependency DAG!", "takeaway": "DAGs order prerequisite builds safely.", "action": {"tab": "drills", "unitId": "algo5-graphs"}},
+            {"id": "algo-l5-s3", "title": "Bridge to UE5 AI", "instruction": "Complete Unit 5 Graph drills in Proving Grounds.", "intuition": "CogWorks' own Learning Map is a dependency DAG!", "takeaway": "DAGs order prerequisite builds safely.", "action": {"tab": "drills", "unitId": "algo5-graphs"}},
         ],
     },
     {

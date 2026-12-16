@@ -129,7 +129,7 @@ RELIGION_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "rl4-s1", "title": "Test 'Truth vs. Life' Override Protocols", "instruction": "Load Truth vs Life across Judaism, Islam, Confucianism & Stoicism.", "intuition": "Pikuach Nefesh, Darura, and Quan override formalism to save life, while Stoicism guards virtue.", "takeaway": "Inspecting hard edge cases exposes real ethical priorities fast.", "action": {"tab": "framework-lab", "dilemmaId": "truth_vs_life", "traditions": ["judaism", "islam", "stoicism"]}},
             {"id": "rl4-s2", "title": "Compare Zakāt, Dasvandh & EA's 10% Pledge", "instruction": "Switch to Wealth & Interest across Islam, Sikhism & Effective Altruism.", "intuition": "All three institutionalize disciplined systematic wealth sharing against self-indulgence.", "takeaway": "EA mirrors classic tithing ethics cleanly inside utilitarian economics.", "action": {"tab": "framework-lab", "dilemmaId": "wealth_and_interest", "traditions": ["islam", "sikhism", "effective_altruism"]}},
-            {"id": "rl4-s3", "title": "Practice Unit 4 Diagnostics", "instruction": "Answer ethics derivation checks in Play & Refresh.", "intuition": "Spot how deontological, karmic, Stoic, and utilitarian engines frame tradeoffs.", "takeaway": "Ethical coherence can be audited like formal logic.", "action": {"tab": "drills", "unitId": "rel4-ethics"}},
+            {"id": "rl4-s3", "title": "Practice Unit 4 Diagnostics", "instruction": "Answer ethics derivation checks in Proving Grounds.", "intuition": "Spot how deontological, karmic, Stoic, and utilitarian engines frame tradeoffs.", "takeaway": "Ethical coherence can be audited like formal logic.", "action": {"tab": "drills", "unitId": "rel4-ethics"}},
         ],
     },
     {

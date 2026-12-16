@@ -53,7 +53,7 @@ const TAB_LABELS: Record<PhilosophyTab, string> = {
   "intuition-lab": "Intuition Engine",
   "epistemology-lab": "Belief Web & Science",
   "contract-mind-lab": "Veil & Mind Matrix",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -191,7 +191,7 @@ export function PhilosophyFactoryApp({
     { id: "intuition-lab" as PhilosophyTab, label: "Intuition Engine", icon: <Scale className="h-4 w-4" />, tagline: "8 dilemmas & contradiction detector", badge: "Play · Ethics" },
     { id: "epistemology-lab" as PhilosophyTab, label: "Belief Web & Science", icon: <Network className="h-4 w-4" />, tagline: "Quine Web + Popper/Kuhn/Bayes", badge: "Play · Web" },
     { id: "contract-mind-lab" as PhilosophyTab, label: "Veil & Mind Matrix", icon: <Cpu className="h-4 w-4" />, tagline: "Rawls Veil + AI/Qualia/Free Will", badge: "Play · Mind" },
-    { id: "drills" as PhilosophyTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as PhilosophyTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as PhilosophyTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

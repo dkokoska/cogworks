@@ -32,7 +32,7 @@ const TAB_LABELS: Record<PhysicsTab, string> = {
   "waves-lab": "Waves & Harmonics",
   "thermo-lab": "Thermo Heat Race",
   "em-lab": "Circuits & Induction",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -188,7 +188,7 @@ export function PhysicsFactoryApp({
       tagline: "Series vs parallel Ohm loops & spinning-coil Faraday EMF",
       badge: "New · Sim",
     },
-    { id: "drills" as PhysicsTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as PhysicsTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as PhysicsTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

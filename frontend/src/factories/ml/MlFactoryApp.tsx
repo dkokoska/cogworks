@@ -28,7 +28,7 @@ const ML_TAB_LABELS: Record<MlTab, string> = {
   "nn-playground": "Neural Net Painter",
   "opt-lab": "Optimizer & Backprop",
   "gen-lab": "Bias-Variance & Metrics",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -151,7 +151,7 @@ export function MlFactoryApp({
     { id: "nn-playground" as MlTab, label: "Neural Net Painter", badge: "New · Canvas", tagline: "Paint 2D points & bend decision boundaries", icon: <Sparkles className="h-4 w-4" /> },
     { id: "opt-lab" as MlTab, label: "Optimizer & Backprop", tagline: "SGD vs. Adam valleys & vanishing gradients", icon: <Activity className="h-4 w-4" /> },
     { id: "gen-lab" as MlTab, label: "Bias-Variance & Metrics", tagline: "Overfitting curves & PR-AUC trade-offs", icon: <Sliders className="h-4 w-4" /> },
-    { id: "drills" as MlTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as MlTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as MlTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

@@ -72,7 +72,7 @@ export function OverviewTab({
       </div>
 
       <IntuitionCallout title="Pick Any Rabbit Hole">
-        Read a quick chapter in the <strong>Codex</strong>, jump straight into the <strong>Reaction Lab</strong> or <strong>Spectroscopy Bench</strong>, explore a <strong>Guided Lab</strong>, or lock in favorites inside <strong>Play &amp; Refresh</strong>.
+        Read a quick chapter in the <strong>Codex</strong>, jump straight into the <strong>Reaction Lab</strong> or <strong>Spectroscopy Bench</strong>, explore a <strong>Guided Lab</strong>, or lock in favorites inside <strong>Proving Grounds</strong>.
       </IntuitionCallout>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">

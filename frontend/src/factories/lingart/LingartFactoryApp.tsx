@@ -28,7 +28,7 @@ const TAB_LABELS: Record<LingartTab, string> = {
   "phonetics-lab": "IPA Phonetics & Grimm",
   "syntax-lab": "Syntax Parse Trees",
   "visual-lab": "Perspective & Arch Statics",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -176,7 +176,7 @@ export function LingartFactoryApp({
     { id: "phonetics-lab" as LingartTab, label: "IPA Phonetics & Grimm", icon: <Languages className="h-4 w-4" />, tagline: "F1/F2 & sound laws", badge: "Play · Sound" },
     { id: "syntax-lab" as LingartTab, label: "Syntax Parse Trees", icon: <GitBranch className="h-4 w-4" />, tagline: "Ambiguity & Merge", badge: "Play · Grammar" },
     { id: "visual-lab" as LingartTab, label: "Perspective & Arch Statics", icon: <Palette className="h-4 w-4" />, tagline: "Thrust H & φ space", badge: "Play · Form" },
-    { id: "drills" as LingartTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as LingartTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as LingartTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

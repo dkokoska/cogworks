@@ -163,7 +163,7 @@ LINALG_LABS: list[dict[str, Any]] = [
             {
                 "id": "la-l3-s3",
                 "title": "Check Invertibility Drills",
-                "instruction": "Complete Unit 3 flashcards in Play & Refresh connecting determinant = 0, rank deficiency, and redundant equations.",
+                "instruction": "Complete Unit 3 flashcards in Proving Grounds connecting determinant = 0, rank deficiency, and redundant equations.",
                 "intuition": "Linearly dependent rows or columns always zero out determinant area and drop matrix rank.",
                 "takeaway": "`rank(A) = 2` means full area span; `rank = 1` means collapsed line.",
                 "action": {"tab": "drills", "unitId": "la3-det"},

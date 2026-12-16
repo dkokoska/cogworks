@@ -28,7 +28,7 @@ const TAB_LABELS: Record<DistsysTab, string> = {
   "raft-lab": "Raft Quorum & CAP",
   "sharding-lab": "Consistent Hashing",
   "queue-lab": "Queues & Backpressure",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -174,7 +174,7 @@ export function DistsysFactoryApp({
     { id: "raft-lab" as DistsysTab, label: "Raft Quorum & CAP", icon: <ServerCog className="h-4 w-4" />, tagline: "Partitions & split-brain", badge: "Play · Consensus" },
     { id: "sharding-lab" as DistsysTab, label: "Consistent Hashing", icon: <GitBranch className="h-4 w-4" />, tagline: "Virtual node balance", badge: "Play · Sharding" },
     { id: "queue-lab" as DistsysTab, label: "Queues & Backpressure", icon: <Activity className="h-4 w-4" />, tagline: "Little's Law & p99", badge: "Play · Scale" },
-    { id: "drills" as DistsysTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as DistsysTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as DistsysTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

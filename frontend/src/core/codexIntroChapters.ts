@@ -1282,7 +1282,7 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
     subtitle: "How Working Memory Chunks Knowledge, Why SM-2 Works & How Biases Bend Intuition",
     accent: "#8b5cf6",
     readMinutes: 4,
-    hook: "Ever wonder WHY CogWorks schedules Play & Refresh flashcards on expanding intervals—or why `Bat + Ball = $1.10` tricks smart engineers instantly?",
+    hook: "Ever wonder WHY CogWorks schedules Proving Grounds flashcards on expanding intervals—or why `Bat + Ball = $1.10` tricks smart engineers instantly?",
     keyTakeaway: "Seeing your own cognitive machinery—`4±1` chunk ceilings, active recall consolidation, attention residue, and Loss Aversion—turns learning habits and decisions clear.",
     featuredDemoId: "cogpsych-forgetting",
     featuredDemoLabel: "Compare Cram vs SM-2",

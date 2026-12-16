@@ -47,7 +47,7 @@ const TAB_LABELS: Record<PchemTab, string> = {
   "statmech-lab": "Stat Mech & Eyring",
   "quantum-mo-lab": "Hückel MOs & Morse",
   "phase-kinetics-lab": "Phase & Marcus",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -192,7 +192,7 @@ export function PchemFactoryApp({
     { id: "statmech-lab" as PchemTab, label: "Stat Mech & Eyring", icon: <Flame className="h-4 w-4" />, tagline: "Q(T) Freeze-Out + TST", badge: "Play · Stat Mech" },
     { id: "quantum-mo-lab" as PchemTab, label: "Hückel MOs & Morse", icon: <Atom className="h-4 w-4" />, tagline: "Frost Circles + FC", badge: "Play · Quantum" },
     { id: "phase-kinetics-lab" as PchemTab, label: "Phase & Marcus", icon: <GitMerge className="h-4 w-4" />, tagline: "Lever Rule + Inverted", badge: "Play · Dynamics" },
-    { id: "drills" as PchemTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as PchemTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as PchemTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

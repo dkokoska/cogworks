@@ -533,7 +533,7 @@ SOCPUB_GUIDED_LABS: list[dict[str, Any]] = [
         "goal": "Differentiate Cluster A/B/C personality disorders, mania vs hypomania, and biopsychosocial stressors.",
         "steps": [
             {"id": "sl6-s1", "title": "Classify Cluster B splitting vs Bipolar I mania", "instruction": "Work through the Clinical DSM-5 vignettes in the Case Matcher and read every MCAT distractor note.", "intuition": "One single lifetime hospitalization or psychotic manic episode already defines Bipolar I.", "takeaway": "Sort personality traits cleanly into Weird (A), Wild (B), and Worried (C).", "action": {"tab": "lens-lab", "lensMode": "cases"}},
-            {"id": "sl6-s2", "title": "Drill all 24 SM-2 cards & 12 MCQs", "instruction": "Head to Play & Refresh to lock in biostats equations, biases, and DSM-5 thresholds.", "intuition": "Active recall + spaced repetition converts conceptual clarity into test-day speed.", "takeaway": "Mix quiz stems with 2×2 biostats math until PPV/NNT intuition is automatic.", "action": {"tab": "drills"}},
+            {"id": "sl6-s2", "title": "Drill all 24 SM-2 cards & 12 MCQs", "instruction": "Head to Proving Grounds to lock in biostats equations, biases, and DSM-5 thresholds.", "intuition": "Active recall + spaced repetition converts conceptual clarity into test-day speed.", "takeaway": "Mix quiz stems with 2×2 biostats math until PPV/NNT intuition is automatic.", "action": {"tab": "drills"}},
         ],
     },
 ]

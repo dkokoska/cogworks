@@ -78,7 +78,7 @@ RHETORIC_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "rhet-l1-s1", "title": "Read Codex Ch. 1", "instruction": "Contrast vague topic announcements against contestable theses.", "intuition": "If no reasonable human could disagree with your thesis, it isn't an argument yet—it's just a summary!", "takeaway": "Take a clear falsifiable stance + logical why.", "action": {"tab": "codex", "codexUnitId": "rhet1-thesis"}},
             {"id": "rhet-l1-s2", "title": "Build Argument Blueprint", "instruction": "Toggle Claim, Evidence, Warrant & Steelman inside Argument Builder.", "intuition": "Notice score stays incomplete whenever the logical Warrant bridge connecting Data -> Claim is missing!", "takeaway": "Evidence never speaks automatically without Warrant explanation.", "action": {"tab": "argument-lab"}},
-            {"id": "rhet-l1-s3", "title": "Lock Thesis Diagnostics", "instruction": "Complete Unit 1 questions in Play & Refresh.", "intuition": "Scoped claims ('Among urban high schools...') beat sweeping absolutes ('Always everywhere!').", "takeaway": "Sharpen scope to defend cleanly.", "action": {"tab": "drills", "unitId": "rhet1-thesis"}},
+            {"id": "rhet-l1-s3", "title": "Lock Thesis Diagnostics", "instruction": "Complete Unit 1 questions in Proving Grounds.", "intuition": "Scoped claims ('Among urban high schools...') beat sweeping absolutes ('Always everywhere!').", "takeaway": "Sharpen scope to defend cleanly.", "action": {"tab": "drills", "unitId": "rhet1-thesis"}},
         ],
     },
     {

@@ -28,7 +28,7 @@ const TAB_LABELS: Record<LinalgTab, string> = {
   "matrix-lab": "Matrix Warps",
   "dot-lab": "Dot & Cosine",
   "svd-lab": "PCA & SVD",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -161,7 +161,7 @@ export function LinalgFactoryApp({
       tagline: "Paint point clouds & watch PC1 rank compression",
       badge: "New · Canvas",
     },
-    { id: "drills" as LinalgTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as LinalgTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as LinalgTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

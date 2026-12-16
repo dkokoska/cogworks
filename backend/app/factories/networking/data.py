@@ -95,7 +95,7 @@ NETWORKING_LABS: list[dict[str, Any]] = [
             {
                 "id": "nw-l1-s3",
                 "title": "Drill Layer & Encapsulation Cards",
-                "instruction": "Complete Unit 1 flashcards on ARP lookups, MTU 1500 limits, and encapsulation inside Play & Refresh.",
+                "instruction": "Complete Unit 1 flashcards on ARP lookups, MTU 1500 limits, and encapsulation inside Proving Grounds.",
                 "intuition": "Oversized packets past MTU fragment or trigger Path MTU Discovery drops.",
                 "takeaway": "ARP maps local subnet L3 IP onto physical L2 MAC addresses cleanly.",
                 "action": {"tab": "drills", "unitId": "nw1-layers"},
@@ -265,7 +265,7 @@ NETWORKING_LABS: list[dict[str, Any]] = [
             {
                 "id": "nw-l6-s3",
                 "title": "Review TLS 1.3 1-RTT & QUIC Tradeoffs",
-                "instruction": "Compare TCP+TLS 1.3 vs HTTP/3 QUIC handshake latency inside Play & Refresh flashcards.",
+                "instruction": "Compare TCP+TLS 1.3 vs HTTP/3 QUIC handshake latency inside Proving Grounds flashcards.",
                 "intuition": "QUIC integrates TLS 1.3 directly atop UDP so streams restore cleanly without halting sibling streams on 1 dropped packet.",
                 "takeaway": "Understanding handshake RTT explains why every extra network hop directly taxes AI agent & game UX!",
                 "action": {"tab": "drills", "unitId": "nw6-http"},

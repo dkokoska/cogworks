@@ -116,7 +116,7 @@ ASTRO_LABS: list[dict[str, Any]] = [
         "goal": "Calculate why Jupiter transits are easy (1%) while Earth transits demand 0.008% precision.",
         "steps": [
             {"id": "al4-s1", "title": "Compare Transit Area Ratios", "instruction": "Read Ch. 4 on (R_p / R_*)^2 light curves.", "intuition": "Earth radius is ~1/109 Sun radius, blocking less than 1 part in 10,000.", "takeaway": "Small stars (M-dwarfs) make Earth-sized transits much deeper and easier.", "action": {"tab": "codex", "codexUnitId": "ast4-exoplanets"}},
-            {"id": "al4-s2", "title": "Test Transit Quizzes", "instruction": "Complete Unit 4 checks inside Play & Refresh.", "intuition": "Combining transit depth (radius) + radial wobble (mass) yields planet density!", "takeaway": "Density separates rocky super-Earths from puffy gas mini-Neptunes.", "action": {"tab": "drills", "unitId": "ast4-exoplanets"}},
+            {"id": "al4-s2", "title": "Test Transit Quizzes", "instruction": "Complete Unit 4 checks inside Proving Grounds.", "intuition": "Combining transit depth (radius) + radial wobble (mass) yields planet density!", "takeaway": "Density separates rocky super-Earths from puffy gas mini-Neptunes.", "action": {"tab": "drills", "unitId": "ast4-exoplanets"}},
             {"id": "al4-s3", "title": "Query Astro Coach on Biosignatures", "instruction": "Ask Coach how transmission spectra probe exoplanet air.", "intuition": "Starlight grazing the planet rim picks up CO2, CH4, and H2O dips.", "takeaway": "JWST reads alien atmospheres using the same spectroscopy from Unit 2.", "action": {"tab": "atlas", "tutorTopic": "Exoplanet Spectra", "tutorPrompt": "How does JWST measure gases in a distant exoplanet atmosphere during a transit?"}},
         ],
     },

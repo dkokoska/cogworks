@@ -28,7 +28,7 @@ const TAB_LABELS: Record<MatfluidTab, string> = {
   "stress-lab": "Stress–Strain Tensile",
   "aero-lab": "Airfoil & Reynolds",
   "engine-lab": "Heat Engine P-V",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -177,7 +177,7 @@ export function MatfluidFactoryApp({
     { id: "stress-lab" as MatfluidTab, label: "Stress–Strain Tensile", icon: <Gauge className="h-4 w-4" />, tagline: "Yield & fracture", badge: "Play · Solids" },
     { id: "aero-lab" as MatfluidTab, label: "Airfoil & Reynolds", icon: <Wind className="h-4 w-4" />, tagline: "Lift/drag & stall", badge: "Play · Fluids" },
     { id: "engine-lab" as MatfluidTab, label: "Heat Engine P-V", icon: <Flame className="h-4 w-4" />, tagline: "Carnot & Brayton", badge: "Play · Thermo" },
-    { id: "drills" as MatfluidTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as MatfluidTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as MatfluidTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

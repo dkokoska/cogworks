@@ -47,7 +47,7 @@ const TAB_LABELS: Record<AnalytTab, string> = {
   "spec-lab": "2D NMR & HRMS",
   "chrom-lab": "Chromatography",
   "cv-lab": "CV & Calibration",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -213,7 +213,7 @@ export function AnalytFactoryApp({
     { id: "spec-lab" as AnalytTab, label: "2D NMR & HRMS", icon: <Search className="h-4 w-4" />, tagline: "Unknowns + Isotopes", badge: "Play · Spec" },
     { id: "chrom-lab" as AnalytTab, label: "Chromatography", icon: <BarChart3 className="h-4 w-4" />, tagline: "Van Deemter + Purnell", badge: "Play · HPLC" },
     { id: "cv-lab" as AnalytTab, label: "CV & Calibration", icon: <Activity className="h-4 w-4" />, tagline: "Duck Curve + Grubbs", badge: "Play · Stats" },
-    { id: "drills" as AnalytTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as AnalytTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as AnalytTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

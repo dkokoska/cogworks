@@ -28,7 +28,7 @@ const TAB_LABELS: Record<RhetoricTab, string> = {
   "argument-lab": "Argument Builder",
   "clarity-lab": "Clarity Cuts",
   "rhythm-lab": "Rhythm & Burstiness",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -146,7 +146,7 @@ export function RhetoricFactoryApp({
     { id: "argument-lab" as RhetoricTab, label: "Argument Builder", icon: <Feather className="h-4 w-4" />, tagline: "Assemble Claim, Evidence, Warrant & Steelman", badge: "New · Builder" },
     { id: "clarity-lab" as RhetoricTab, label: "Clarity Cuts", icon: <Scissors className="h-4 w-4" />, tagline: "Cut zombie nouns & bloat past 60%", badge: "New · Lab" },
     { id: "rhythm-lab" as RhetoricTab, label: "Rhythm & Burstiness", icon: <Activity className="h-4 w-4" />, tagline: "Contrast robotic vs lively cadence waves", badge: "New · Canvas" },
-    { id: "drills" as RhetoricTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as RhetoricTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as RhetoricTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

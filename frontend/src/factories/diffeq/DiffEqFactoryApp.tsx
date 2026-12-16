@@ -28,7 +28,7 @@ const TAB_LABELS: Record<DiffEqTab, string> = {
   "phase-lab": "Phase Portraits",
   "coupled-lab": "SIR & Predator-Prey",
   "chaos-lab": "Bifurcations & Chaos",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -174,7 +174,7 @@ export function DiffEqFactoryApp({
     { id: "phase-lab" as DiffEqTab, label: "Phase Portraits", icon: <ChartSpline className="h-4 w-4" />, tagline: "Vector fields & Trace-Det plane", badge: "Play · 2D ODE" },
     { id: "coupled-lab" as DiffEqTab, label: "SIR & Predator-Prey", icon: <Activity className="h-4 w-4" />, tagline: "R₀ herd immunity & Volterra", badge: "Play · Coupled" },
     { id: "chaos-lab" as DiffEqTab, label: "Bifurcations & Chaos", icon: <Flame className="h-4 w-4" />, tagline: "Feigenbaum tree & Lorenz 3D", badge: "Play · Chaos" },
-    { id: "drills" as DiffEqTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as DiffEqTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as DiffEqTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

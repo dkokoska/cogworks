@@ -113,7 +113,7 @@ export function LorePracticeTab({
               className="text-[11px] font-bold uppercase tracking-wider"
               style={{ color: accentColor }}
             >
-              Play &amp; Refresh · Self-Paced Recall
+              Proving Grounds · Self-Paced Recall
             </div>
             <h2 className="mt-0.5 text-lg font-bold text-white">Pick One Way to Practice</h2>
             <p className="mt-0.5 text-xs text-slate-400">

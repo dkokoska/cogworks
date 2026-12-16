@@ -129,7 +129,7 @@ SYSTEMS_LABS: list[dict[str, Any]] = [
             {
                 "id": "sys-l2-s3",
                 "title": "Drill Stack vs Heap Questions",
-                "instruction": "Test Unit 2 questions inside Play & Refresh.",
+                "instruction": "Test Unit 2 questions inside Proving Grounds.",
                 "intuition": "Deep unbounded recursion blows past fixed ~1–8 MB stack limits cleanly into Stack Overflow.",
                 "takeaway": "Large buffers and dynamic arrays belong on Heap (wrapped safely by RAII).",
                 "action": {"tab": "drills", "unitId": "sys2-stack-heap"},
@@ -163,7 +163,7 @@ SYSTEMS_LABS: list[dict[str, Any]] = [
             {
                 "id": "sys-l3-s3",
                 "title": "Bridge to Cybersecurity Exploits",
-                "instruction": "Solve Unit 3 memory-safety prompts in Play & Refresh.",
+                "instruction": "Solve Unit 3 memory-safety prompts in Proving Grounds.",
                 "intuition": "~70% of severe systems CVEs stem from out-of-bounds buffers and Use-After-Free dangling pointers.",
                 "takeaway": "Memory safety prevents crashes AND critical security vulnerabilities simultaneously.",
                 "action": {"tab": "drills", "unitId": "sys3-pointers"},
@@ -231,7 +231,7 @@ SYSTEMS_LABS: list[dict[str, Any]] = [
             {
                 "id": "sys-l5-s3",
                 "title": "Connect GC Hitches to UE5 Blueprints",
-                "instruction": "Complete Unit 5 quiz questions cleanly inside Play & Refresh.",
+                "instruction": "Complete Unit 5 quiz questions cleanly inside Proving Grounds.",
                 "intuition": "UE5 marks UObjects garbage-collected periodically, so tight per-frame bullet pools should avoid `SpawnActor` churn.",
                 "takeaway": "Always pool high-frequency projectiles/particles cleanly.",
                 "action": {"tab": "drills", "unitId": "sys5-gc-raii"},
@@ -265,7 +265,7 @@ SYSTEMS_LABS: list[dict[str, Any]] = [
             {
                 "id": "sys-l6-s3",
                 "title": "Complete Systems Concurrency Drills",
-                "instruction": "Answer Unit 6 quizzes cleanly inside Play & Refresh.",
+                "instruction": "Answer Unit 6 quizzes cleanly inside Proving Grounds.",
                 "intuition": "Separating write-heavy data across distinct 64-byte cache lines prevents subtle multi-core 'false sharing' stalls too!",
                 "takeaway": "Keep shared mutable state minimal and lock scopes tiny.",
                 "action": {"tab": "drills", "unitId": "sys6-concurrency"},

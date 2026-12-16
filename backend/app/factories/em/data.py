@@ -91,7 +91,7 @@ EM_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "em2-s1", "title": "Sweep Probe Across Dipole Midplane", "instruction": "Set Test Probe X=0, Y=1.5 and check potential V vs field vector magnitude.", "intuition": "Along the perpendicular bisector of an equal dipole, V cancels strictly to 0 V while E points purely sideways!", "takeaway": "Electric field points perpendicular to equipotential contours.", "action": {"tab": "field-lab", "preset": "dipole"}},
             {"id": "em2-s2", "title": "Lock Gauss Shielding Intuition", "instruction": "Check Atlas -> Thinkers & Experiments on Faraday's Ice Pail and Cage.", "intuition": "Free metal electrons rearrange instantly until internal E = 0, shielding electronics inside cars or server racks.", "takeaway": "Conductor interiors carry zero static charge or net E-field.", "action": {"tab": "atlas", "atlasSection": "experiments"}},
-            {"id": "em2-s3", "title": "Verify Gauss Problems in Drills", "instruction": "Complete Unit 2 questions in Play & Refresh.", "intuition": "Gaussian symmetry collapses brutal 3D integrals into one-line surface area divides.", "takeaway": "Pick spheres, cylinders, or pillboxes matching the symmetry.", "action": {"tab": "drills", "unitId": "em2-gauss-potential"}},
+            {"id": "em2-s3", "title": "Verify Gauss Problems in Drills", "instruction": "Complete Unit 2 questions in Proving Grounds.", "intuition": "Gaussian symmetry collapses brutal 3D integrals into one-line surface area divides.", "takeaway": "Pick spheres, cylinders, or pillboxes matching the symmetry.", "action": {"tab": "drills", "unitId": "em2-gauss-potential"}},
         ],
     },
     {
@@ -130,7 +130,7 @@ EM_LABS: list[dict[str, Any]] = [
         "steps": [
             {"id": "em5-s1", "title": "Read Codex Ch. 5 on Displacement Current", "instruction": "Open Codex Ch. 5 to inspect why Ampère's Law broke inside charging capacitor gaps.", "intuition": "Without Maxwell's ε₀ dΦ_E/dt term, no loop current bridges empty space between capacitor plates!", "takeaway": "Changing electric flux acts just like real current to twist magnetic loops.", "action": {"tab": "codex", "codexUnitId": "em5-maxwell-waves"}},
             {"id": "em5-s2", "title": "Connect n = c / v Material Slowdown", "instruction": "Inspect high-index diamond (n=2.42) vs air (n=1.00) in Optics Bench -> Snell mode.", "intuition": "Dense electron clouds re-radiate out of phase, lowering effective wave speed v = c / n cleanly.", "takeaway": "Refractive index n is literally the slowdown factor of light in matter.", "action": {"tab": "optics-lab", "opticsMode": "snell"}},
-            {"id": "em5-s3", "title": "Test Maxwell Questions in Drills", "instruction": "Solve Unit 5 quiz items in Play & Refresh.", "intuition": "c = 1/√(μ₀ε₀) uses purely lab electricity & magnetism constants—proving optics IS electromagnetism.", "takeaway": "All EM radiation shares one universal vacuum speed c.", "action": {"tab": "drills", "unitId": "em5-maxwell-waves"}},
+            {"id": "em5-s3", "title": "Test Maxwell Questions in Drills", "instruction": "Solve Unit 5 quiz items in Proving Grounds.", "intuition": "c = 1/√(μ₀ε₀) uses purely lab electricity & magnetism constants—proving optics IS electromagnetism.", "takeaway": "All EM radiation shares one universal vacuum speed c.", "action": {"tab": "drills", "unitId": "em5-maxwell-waves"}},
         ],
     },
     {

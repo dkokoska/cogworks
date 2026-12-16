@@ -47,7 +47,7 @@ const TAB_LABELS: Record<MolbioTab, string> = {
   "gel-lab": "Gels, Blots & PCR",
   "pedigree-lab": "Pedigrees & Linkage",
   "micro-lab": "Micro & Lac Operon",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -193,7 +193,7 @@ export function MolbioFactoryApp({
     { id: "gel-lab" as MolbioTab, label: "Gels, Blots & PCR", icon: <Dna className="h-4 w-4" />, tagline: "SDS-PAGE + Digests", badge: "Play · Bench" },
     { id: "pedigree-lab" as MolbioTab, label: "Pedigrees & Linkage", icon: <Users className="h-4 w-4" />, tagline: "Rule-Outs + cM", badge: "Play · Genetics" },
     { id: "micro-lab" as MolbioTab, label: "Micro & Lac Operon", icon: <Bug className="h-4 w-4" />, tagline: "Gram−/Viral + Operon", badge: "Play · Micro" },
-    { id: "drills" as MolbioTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as MolbioTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as MolbioTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

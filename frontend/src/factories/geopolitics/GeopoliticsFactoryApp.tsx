@@ -28,7 +28,7 @@ const TAB_LABELS: Record<GeoTab, string> = {
   "trade-lab": "Chokepoints & Trade",
   "empire-lab": "Imperial Overstretch",
   "deterrence-lab": "Deterrence & Traps",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -160,7 +160,7 @@ export function GeopoliticsFactoryApp({
     { id: "trade-lab" as GeoTab, label: "Chokepoints & Trade", icon: <Anchor className="h-4 w-4" />, tagline: "Close Suez/Malacca & track freight detours", badge: "Play · Straits" },
     { id: "empire-lab" as GeoTab, label: "Imperial Overstretch", icon: <TrendingDown className="h-4 w-4" />, tagline: "Watch logistics outrun core taxes", badge: "Play · Curve" },
     { id: "deterrence-lab" as GeoTab, label: "Deterrence & Traps", icon: <ShieldAlert className="h-4 w-4" />, tagline: "1914 vs 1962 Security Dilemma", badge: "Play · Crisis" },
-    { id: "drills" as GeoTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as GeoTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as GeoTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 

@@ -29,7 +29,7 @@ const TAB_LABELS: Record<ReligionTab, string> = {
   "lineage-lab": "Lineage & Schisms",
   "framework-lab": "Dilemma Arena",
   "mindtech-lab": "Mind-Tech & Synchrony",
-  drills: "Play & Refresh",
+  drills: "Proving Grounds",
   atlas: "Atlas & Coach",
 };
 
@@ -164,7 +164,7 @@ export function ReligionFactoryApp({
     { id: "lineage-lab" as ReligionTab, label: "Lineage & Schisms", icon: <GitBranch className="h-4 w-4" />, tagline: "Scrub 4,000 yrs of splits & syntheses", badge: "Play · Tree" },
     { id: "framework-lab" as ReligionTab, label: "Dilemma Arena", icon: <Scale className="h-4 w-4" />, tagline: "6-Axis Radar + Dialectical Thinkers", badge: "Play · 16 Matrix" },
     { id: "mindtech-lab" as ReligionTab, label: "Mind-Tech & Synchrony", icon: <Activity className="h-4 w-4" />, tagline: "Kuramoto rituals & 0.1Hz DMN state-space", badge: "Play · Sim" },
-    { id: "drills" as ReligionTab, label: "Play & Refresh", icon: <Layers className="h-4 w-4" /> },
+    { id: "drills" as ReligionTab, label: "Proving Grounds", icon: <Layers className="h-4 w-4" /> },
     { id: "atlas" as ReligionTab, label: "Atlas & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 
