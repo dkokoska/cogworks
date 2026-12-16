@@ -16,7 +16,7 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
   - `forge` — *build & apply*: Applied craft, tools & reasoning workbenches (never "Wield" in new UI copy).
   - `press` — *write & publish*: Writing, grading & typesetting studios (`inkwell`, `scoop`).
   - `lore` — *learn & master*: University disciplines organized into the 8 academic fields (`Foundations`, `Math`, `Physics`, `Chemistry`, `Life & Mind`, `Computing & AI`, `Society & Arts`, `Philosophy & Religion`).
-  - `missions` — *deep dives & exams*: High-stakes exam & frontier deep-dive studios (CISSP, MCAT, LSAT, Frontier Deep Dives) cross-linked to relevant `lore` studios.
+  - `missions` — *deep dives & exams*: High-stakes exam & frontier deep-dive studios (CISSP, MCAT, LSAT, Chemistry PhD Quals, Frontier Deep Dives) cross-linked to relevant `lore` studios; default Missions to **Frontier Deep Dives** with a separate **Exams & Certs** tab (never an "All Missions" tab).
 - **Workspace isolation:** Keep `c:\stockpicker` untouched when working in `C:\cogworks`.
 
 ## Display, Calm Entry & Tablet UX Standards
@@ -25,6 +25,15 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
   - Codex-led studios default to **Chapter 0** (`defaultTab: "codex"`, `Codex` tab first) with domain SVG hero art, minimal top-right actions (`Videos`, `Listen 1x`, `Focus Reader`), collapsed `Before You Begin` sidebar foundations, and Section 1 readable above the fold.
   - Tools and practice views open on a calm, single-focus default (tuck presets into an `Examples` drawer; render one practice mode at a time rather than stacked walls).
   - Never leak raw markdown (`**bold**`) into React UI text; always route prose through inline emphasis/concept renderers.
+- **Hub & navigation layout:**
+  - Use an alphabetical **Jump-to-Studio** dropdown in the Hub header, a distraction-free **Daily Spark** pill (no streak/item count badge), wing tabs without noisy studio counts, and **3-column A→Z** whole-card clickable studio cards showing the **Chapter 0 curiosity hook**, quiet 1-line subtitle, and slim KPI strip (no tag lists or redundant open buttons).
+- **Lore studio chrome & Proving Grounds:**
+  - Label the practice tab **Proving Grounds** (never "Play & Refresh").
+  - Keep **Guided Labs** off the top tab bar — expose it via the minimized-by-default right-aligned **`Lab Guide`** toggle on `LoreTabBar` opening a top-right floating companion panel alongside Codex, Play Labs, and Proving Grounds.
+  - In Proving Grounds flashcards (`SrsDeckPanel`), never render `formula_or_smiles` on the front of a card (move strictly to the revealed Answer side and label `SMILES` only for valid chemistry strings, otherwise `Key Formula / Takeaway`), format inline backticks (`` `code` ``) cleanly (`splitInlineCode`), and keep Step 1/Step 2 cues + the optional scratchpad box.
+- **Concept popovers & Inkwell rubrics:**
+  - Require word-boundary matching and suppress bare ambiguous words (`prior`, `cent`, `limit`, `trace`) in `<ConceptText>` glossaries so normal prose never false-tags.
+  - Clearly label specialized Inkwell rubric suites by audience/track (e.g., `Pre-Med & Medical School`, `Chem PhD & Graduate Research`).
 - **Tablet-first touch & form ergonomics:**
   - Keep touch targets `>= 40px–44px` (`touch-manipulation`), include 1-tap `Clear (×)` buttons on text inputs, and provide compact quick-symbol bars/keypads whenever raw ASCII syntax is tedious on virtual keyboards.
   - Interactive canvases must use unified `PointerEvent` (`touch-action: none`) for tap/drag inspection & pan rather than mouse-only `onMouseMove`.
@@ -35,4 +44,6 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
 
 ## Backend Test & API Invariants
 - **Suite metadata route:** The backend suite info endpoint is `/api/suite/info` (not `/api/suite`).
+- **Backend LLM hook & route hygiene:** Call `app.core.ai_engine.generate_text` for backend LLM hooks (never nonexistent `app.core.ai.call_llm`), and maintain zero duplicate `(method, path)` FastAPI routes across routers (guarded by `test_v320_backend_hygiene.py`).
+- **Frontend shared types & launch contract:** Keep `frontend/src/core/types.ts` (`SrsCard`) and `launchFactory(factoryId, tour?, initialTab?)` positional signatures consistent.
 - **Isolated test databases:** Every new `backend/tests/test_*.py` file must set `os.environ["COGWORKS_DB_PATH"]` to a file under `tempfile.gettempdir()` and insert `BACKEND_DIR` into `sys.path` *before* importing `app.main`, so tests never touch `C:\cogworks\backend\cogworks.db` and run cleanly on Linux CI.

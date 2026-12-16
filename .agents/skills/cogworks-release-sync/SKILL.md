@@ -9,15 +9,20 @@ description: >-
 # CogWorks GitHub Release & Docs Sync
 
 ## 1. Verify Code, Tests & Build
-1. Run full backend pytest suite (confirm `0` failures and untouched `cogworks.db`):
+1. When bumping `SUITE_META["version"]` in `backend/app/core/registry.py`, run `git -C C:\cogworks grep -n "<old-version>"` to also update the fallback badge in `frontend/src/core/pages/SuiteHomePage.tsx` and the backend version-parity pytest assertions.
+2. Rebuild shareables *after* bumping `registry.py` and *before* `npm run build` so `frontend/src/standalone/embeddedData.json` carries the updated `vX.Y.Z` version and all active studios:
+   ```powershell
+   Set-Location C:\cogworks\backend; .\.venv\Scripts\python.exe scripts\build_shareables.py
+   ```
+3. Run full backend pytest suite (confirm `0` failures and untouched `cogworks.db`):
    ```powershell
    Set-Location C:\cogworks\backend; .\.venv\Scripts\python.exe -m pytest -v
    ```
-2. Run frontend unit tests & production build:
+4. Run frontend unit tests & production build:
    ```powershell
    Set-Location C:\cogworks\frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build
    ```
-3. Check whether the live server on `http://localhost:8050/` has already been restarted to serve the bumped `vX.Y.Z` version from `/api/suite/info`. If it still reports the previous version, **do not overwrite `docs/screenshots/01-hub.png` yet** — remind the user to restart first, then capture `01-hub.png`.
+5. Check whether the live server on `http://localhost:8050/` has already been restarted to serve the bumped `vX.Y.Z` version from `/api/suite/info`. If it still reports the previous version, **do not overwrite `docs/screenshots/01-hub.png` yet** — remind the user to restart first, then capture `01-hub.png`.
 
 ## 2. Secret, Local-Data & Proprietary Audit
 Run in `C:\cogworks`:

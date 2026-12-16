@@ -17,12 +17,12 @@ Follow this checklist whenever creating a new studio (`<id>`) so backend, fronte
    - `engine.py` — deterministic local simulation/computation functions (no external solver URLs).
    - `playbook.py` — practical playbooks/heuristics.
    - `router.py` — FastAPI `APIRouter` mounted under `/api/factories/<id>` plus curriculum, lab endpoints, quiz check, and playbook route.
-2. Register the studio in `backend/app/core/registry.py` (set `wing` to `"lore"`, `"forge"`, `"press"`, or `"missions"`, icon, accent, card counts, and bump suite version).
+2. Register the studio in the appropriate `backend/app/core/registry_wings/` module (`forge_press.py`, `missions.py`, `lore_stem.py`, or `lore_humanities.py`) rather than the 26-line `registry.py` facade (set `wing` to `"lore"`, `"forge"`, `"press"`, or `"missions"`, icon, accent, card counts), and use `app.core.ai_engine.generate_text` for optional backend AI hooks.
 3. If the studio connects to Frontier Deep Dives, Missions, or cross-studio thinking handoffs, wire links in `backend/app/factories/deepdive/service.py`, the relevant Mission router, or `frontend/src/core/thinkingHandoffs.ts`.
 
 ## 2. Frontend Studio & Core Wiring
 1. Create `frontend/src/factories/<id>/`:
-   - `<Name>FactoryApp.tsx` (lazy-loaded studio shell; for Codex-led studios set `defaultTab: "codex"` so Chapter 0 opens first)
+   - `<Name>FactoryApp.tsx` (lazy-loaded studio shell; for Codex-led studios set `defaultTab: "codex"` so Chapter 0 opens first, label the `drills` tab `"Proving Grounds"` — never `"Play & Refresh"` — and include `id: "labs"` in `navTabs` so `LoreTabBar` automatically exposes the right-aligned **`Lab Guide`** companion without adding a top-level Guided Labs tab)
    - `codexData.ts` (rich Codex chapters & formulas; ensure inline bold/math formatting renders cleanly)
    - `components/*.tsx` (interactive SVG/Canvas labs using unified `PointerEvent` + `touch-action: none`, `>= 40px–44px` tablet touch targets, no hover jitter, no popout clipping)
 2. Wire the studio across shared frontend registries:
@@ -42,9 +42,10 @@ Follow this checklist whenever creating a new studio (`<id>`) so backend, fronte
        _TMP_DB.unlink()
    os.environ["COGWORKS_DB_PATH"] = str(_TMP_DB)
    ```
-2. Update suite-count/version assertions in `backend/tests/test_core_srs_suite.py` and version-parity tests (verify via `GET /api/suite/info`).
-3. Run backend & frontend verification:
+2. Update suite-count/version assertions in `backend/tests/test_core_srs_suite.py`, `backend/tests/test_v320_backend_hygiene.py`, and version-parity tests (verify via `GET /api/suite/info`). If adding frontend unit tests (`frontend/tests/*.test.ts`), explicitly register the file in `entries` inside `frontend/scripts/run-tests.mjs`.
+3. Rebuild shareables and run backend & frontend verification:
    ```powershell
+   Set-Location C:\cogworks\backend; .\.venv\Scripts\python.exe scripts\build_shareables.py
    Set-Location C:\cogworks\backend; .\.venv\Scripts\python.exe -m pytest -v
    Set-Location C:\cogworks\frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build
    ```
