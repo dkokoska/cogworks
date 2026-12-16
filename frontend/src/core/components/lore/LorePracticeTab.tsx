@@ -68,6 +68,8 @@ export function LorePracticeTab({
   const filteredQuestions = quizQuestions.filter(
     (q) => normalizedUnit === "ALL" || q.unit_id === normalizedUnit
   );
+  const answeredCount = filteredQuestions.filter((q) => Boolean(quizAnswers[q.id])).length;
+  const correctCount = filteredQuestions.filter((q) => quizAnswers[q.id]?.correct).length;
   const hasRubric = rubricChallenges.length > 0;
   const activeRubric = rubricChallenges[rubricIdx] || rubricChallenges[0];
 
@@ -80,7 +82,7 @@ export function LorePracticeTab({
     {
       id: "flashcards",
       label: "Flashcards",
-      detail: "Flip cards & rate recall",
+      detail: "Jot or recall, flip & rate 1–4",
       icon: <Layers className="h-4 w-4" />,
     },
     {
@@ -198,36 +200,59 @@ export function LorePracticeTab({
           selectedUnitId={normalizedUnit}
           onSelectUnit={(id) => onSelectUnit(id || "ALL")}
           hideUnitSelector
+          compactHeader
         />
       )}
 
       {mode === "quiz" && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
-              style={{ color: accentColor }}
-            >
-              <HelpCircle className="h-4 w-4" />
-              {quizTitle} ({filteredQuestions.length})
-            </span>
-            <button
-              onClick={async () => {
-                const u = units.find((x) => x.id === normalizedUnit) || units[0];
-                if (!u) return;
-                setAiDrillPick(null);
-                const generated = await cogworksApi.generateDrill({
-                  factory_id: factoryId,
-                  unit_title: u.title,
-                  topic: u.key_concepts?.[0] || u.title,
-                });
-                setAiDrill(generated);
-              }}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
-            >
-              <Wand2 className="h-3.5 w-3.5" />
-              AI Custom Question
-            </button>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: accentColor }}
+                >
+                  <HelpCircle className="h-4 w-4" />
+                  {quizTitle} ({filteredQuestions.length})
+                </span>
+                <span className="rounded-full border border-slate-800 bg-slate-950 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                  Answered {answeredCount} / {filteredQuestions.length}
+                  {answeredCount > 0 ? ` · ${correctCount} correct` : ""}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {answeredCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setQuizAnswers({})}
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                  >
+                    Reset Quiz
+                  </button>
+                )}
+                <button
+                  onClick={async () => {
+                    const u = units.find((x) => x.id === normalizedUnit) || units[0];
+                    if (!u) return;
+                    setAiDrillPick(null);
+                    const generated = await cogworksApi.generateDrill({
+                      factory_id: factoryId,
+                      unit_title: u.title,
+                      topic: u.key_concepts?.[0] || u.title,
+                    });
+                    setAiDrill(generated);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                >
+                  <Wand2 className="h-3.5 w-3.5" />
+                  AI Custom Question
+                </button>
+              </div>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Click any option on a card below for instant feedback &amp; explanations — zero grades recorded.
+            </p>
           </div>
 
           {aiDrill && (
@@ -306,26 +331,31 @@ export function LorePracticeTab({
 
       {mode === "rubric" && activeRubric && (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-indigo-300">
-              <ClipboardCheck className="h-4 w-4" />
-              {rubricTitle}
-            </span>
-            <select
-              value={rubricIdx}
-              onChange={(e) => {
-                setRubricIdx(Number(e.target.value));
-                setGradeResult(null);
-                setUserEssay("");
-              }}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
-            >
-              {rubricChallenges.map((r, i) => (
-                <option key={r.id} value={i}>
-                  {r.topic}
-                </option>
-              ))}
-            </select>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-indigo-300">
+                <ClipboardCheck className="h-4 w-4" />
+                {rubricTitle}
+              </span>
+              <select
+                value={rubricIdx}
+                onChange={(e) => {
+                  setRubricIdx(Number(e.target.value));
+                  setGradeResult(null);
+                  setUserEssay("");
+                }}
+                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-white"
+              >
+                {rubricChallenges.map((r, i) => (
+                  <option key={r.id} value={i}>
+                    {r.topic}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="text-[11px] text-slate-400">
+              Write a 3–5 sentence explanation in your own words, then click Grade My Explanation to check it against the rubric criteria.
+            </p>
           </div>
 
           <p className="text-sm font-medium text-white">{activeRubric.prompt}</p>

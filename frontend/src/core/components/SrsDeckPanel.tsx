@@ -1,10 +1,40 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Eye, Layers, Plus, RotateCcw, Shuffle, Sparkles } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Eye, Layers, Plus, RotateCcw, Shuffle, Sparkles } from "lucide-react";
 import { cogworksApi } from "../api";
 import { ConceptText } from "./ConceptPopover";
 import { recordDiscovery } from "../loreCuriosity";
 import { FACTORY_META_MAP } from "../factoryTaxonomy";
+import { getCardFormulaLabel, splitInlineCode } from "../srsHelpers";
 import type { SrsCard, SrsSummary } from "../types";
+
+function FormattedCardText({
+  text,
+  conceptFactoryId,
+}: {
+  text: string;
+  conceptFactoryId?: string;
+}) {
+  const segments = splitInlineCode(text);
+  if (segments.length === 0) return null;
+  return (
+    <>
+      {segments.map((seg, i) =>
+        seg.type === "code" ? (
+          <code
+            key={i}
+            className="mx-0.5 rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[0.92em] text-cyan-200"
+          >
+            {seg.value}
+          </code>
+        ) : conceptFactoryId ? (
+          <ConceptText key={i} text={seg.value} factoryId={conceptFactoryId} />
+        ) : (
+          <span key={i}>{seg.value}</span>
+        )
+      )}
+    </>
+  );
+}
 
 export function SrsDeckPanel({
   factoryId = "orgo",
@@ -14,6 +44,7 @@ export function SrsDeckPanel({
   onSelectUnit,
   onSummaryChange,
   hideUnitSelector = false,
+  compactHeader = false,
 }: {
   factoryId?: string;
   extraFactoryIds?: string[];
@@ -22,6 +53,7 @@ export function SrsDeckPanel({
   onSelectUnit: (unitId: string) => void;
   onSummaryChange?: (summary: SrsSummary) => void;
   hideUnitSelector?: boolean;
+  compactHeader?: boolean;
 }) {
   const [cards, setCards] = useState<SrsCard[]>([]);
   const [summary, setSummary] = useState<SrsSummary | null>(null);
@@ -29,6 +61,7 @@ export function SrsDeckPanel({
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [draftAnswer, setDraftAnswer] = useState("");
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newCard, setNewCard] = useState({
@@ -54,6 +87,7 @@ export function SrsDeckPanel({
       setIndex(0);
       setFlipped(false);
       setShowHint(false);
+      setDraftAnswer("");
     } finally {
       setLoading(false);
     }
@@ -84,6 +118,7 @@ export function SrsDeckPanel({
       });
       setFlipped(false);
       setShowHint(false);
+      setDraftAnswer("");
       if (dueOnly && rating > 1) {
         setCards((prev) => {
           const next = prev.filter((c) => c.id !== currentCard.id);
@@ -142,17 +177,53 @@ export function SrsDeckPanel({
     setIndex(0);
     setFlipped(false);
     setShowHint(false);
+    setDraftAnswer("");
+  };
+
+  const goPrev = () => {
+    if (cards.length < 2) return;
+    setIndex((i) => (i - 1 + cards.length) % cards.length);
+    setFlipped(false);
+    setShowHint(false);
+    setDraftAnswer("");
+  };
+
+  const goNext = () => {
+    if (cards.length < 2) return;
+    setIndex((i) => (i + 1) % cards.length);
+    setFlipped(false);
+    setShowHint(false);
+    setDraftAnswer("");
   };
 
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            <Layers className="h-4 w-4" />
-            <span>Memory Gym · Optional Recall</span>
-          </div>
-          <h3 className="text-lg font-semibold text-white">Lock In What Sparked Your Interest</h3>
+      {!compactHeader && (
+        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+          <Layers className="h-4 w-4" />
+          <span>Memory Gym · Flashcards</span>
+        </div>
+      )}
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+          {summary ? (
+            <>
+              <span>
+                <strong className="text-white">{summary.total_cards}</strong> cards
+              </span>
+              <span className="text-slate-600">·</span>
+              <span>
+                <strong className="text-indigo-300">{summary.total_reviews}</strong> refreshed
+              </span>
+              <span className="text-slate-600">·</span>
+              <span>
+                <strong className="text-emerald-300">{summary.mastered_count}</strong> locked in
+              </span>
+            </>
+          ) : (
+            <span>Spaced-repetition deck</span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -172,17 +243,20 @@ export function SrsDeckPanel({
           )}
 
           <button
+            type="button"
             onClick={() => setDueOnly((v) => !v)}
+            title="Show only cards due for spaced-repetition review, or browse all cards"
             className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
               dueOnly
                 ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                : "border-slate-700 bg-slate-950 text-slate-300"
+                : "border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
             }`}
           >
-            {dueOnly ? "Smart Refresh Queue" : "Browsing All Cards"}
+            {dueOnly ? "Due Only" : "All Cards"}
           </button>
 
           <button
+            type="button"
             onClick={handleShuffleCards}
             disabled={cards.length < 2}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-40"
@@ -192,6 +266,7 @@ export function SrsDeckPanel({
           </button>
 
           <button
+            type="button"
             onClick={() => setShowAddModal((v) => !v)}
             className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-medium text-indigo-300 hover:bg-indigo-500/25"
           >
@@ -200,23 +275,6 @@ export function SrsDeckPanel({
           </button>
         </div>
       </div>
-
-      {summary && (
-        <div className="mb-4 grid grid-cols-3 gap-2.5">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
-            <div className="text-[11px] text-slate-400">Ideas in Deck</div>
-            <div className="text-lg font-bold text-white">{summary.total_cards}</div>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
-            <div className="text-[11px] text-slate-400">Refreshed</div>
-            <div className="text-lg font-bold text-indigo-300">{summary.total_reviews}</div>
-          </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
-            <div className="text-[11px] text-slate-400">Locked In</div>
-            <div className="text-lg font-bold text-emerald-300">{summary.mastered_count}</div>
-          </div>
-        </div>
-      )}
 
       {showAddModal && (
         <div className="mb-4 space-y-2.5 rounded-xl border border-indigo-500/30 bg-slate-950/80 p-3.5">
@@ -303,11 +361,33 @@ export function SrsDeckPanel({
             </span>
           </div>
 
-          <div className="min-h-[110px] py-2">
-            <div className="text-base font-medium leading-relaxed text-white">{currentCard.front}</div>
-            {currentCard.formula_or_smiles && (
-              <div className="mt-2 inline-block rounded bg-slate-900 px-2 py-0.5 font-mono text-xs text-cyan-300">
-                SMILES: {currentCard.formula_or_smiles}
+          <div className="mb-3 rounded-lg border border-slate-800/80 bg-slate-900/60 px-3 py-1.5 text-[11px] text-slate-300">
+            {!flipped
+              ? "Step 1: Recall the answer in your head or jot it below — then click Reveal Answer (Space)."
+              : "Step 2: Compare your recall, then rate 1–4 to schedule your next review."}
+          </div>
+
+          <div className="min-h-[88px] py-1">
+            <div className="text-base font-medium leading-relaxed text-white">
+              <FormattedCardText text={currentCard.front} />
+            </div>
+
+            {!flipped && (
+              <div className="mt-3">
+                <textarea
+                  rows={2}
+                  aria-label="Your scratchpad answer (optional)"
+                  value={draftAnswer}
+                  onChange={(e) => setDraftAnswer(e.target.value)}
+                  onKeyDown={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                      e.preventDefault();
+                      setFlipped(true);
+                    }
+                  }}
+                  placeholder="Jot your answer here (optional) — or just recall mentally, then press Ctrl+Enter or Reveal Answer..."
+                  className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500/50 focus:outline-none"
+                />
               </div>
             )}
           </div>
@@ -325,28 +405,97 @@ export function SrsDeckPanel({
                   </button>
                   {showHint && (
                     <span className="text-amber-200">
-                      <ConceptText text={currentCard.hint} factoryId={currentCard.factory_id || factoryId} />
+                      <FormattedCardText
+                        text={currentCard.hint}
+                        conceptFactoryId={currentCard.factory_id || factoryId}
+                      />
                     </span>
                   )}
                 </div>
               ) : (
                 <span />
               )}
-              <button
-                onClick={() => setFlipped(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
-              >
-                <Eye className="h-4 w-4" />
-                Reveal Answer
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {cards.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={goPrev}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      Prev
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNext}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                    >
+                      Next
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setFlipped(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                >
+                  <Eye className="h-4 w-4" />
+                  Reveal Answer
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="mt-4 border-t border-slate-800 pt-4">
+            <div className="mt-4 space-y-3 border-t border-slate-800 pt-4">
+              {draftAnswer.trim() && (
+                <div className="rounded-xl border border-indigo-500/35 bg-indigo-950/25 p-3 text-xs">
+                  <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                    Your Answer
+                  </div>
+                  <div className="whitespace-pre-wrap text-slate-200">{draftAnswer.trim()}</div>
+                </div>
+              )}
+
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3.5 text-sm leading-relaxed text-emerald-50">
-                <ConceptText text={currentCard.back} factoryId={currentCard.factory_id || factoryId} />
+                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  Answer
+                </div>
+                <FormattedCardText
+                  text={currentCard.back}
+                  conceptFactoryId={currentCard.factory_id || factoryId}
+                />
+                {currentCard.formula_or_smiles && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-emerald-500/20 pt-2 text-xs">
+                    <span className="font-semibold text-cyan-200">
+                      {getCardFormulaLabel(
+                        currentCard.factory_id || factoryId,
+                        currentCard.formula_or_smiles
+                      )}
+                      :
+                    </span>
+                    <code className="rounded bg-slate-950/80 px-2 py-0.5 font-mono text-cyan-300">
+                      {currentCard.formula_or_smiles}
+                    </code>
+                  </div>
+                )}
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span>How well did you recall it? Pick 1–4 to schedule next review:</span>
+                {cards.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={goNext}
+                    className="inline-flex items-center gap-1 font-medium text-slate-300 hover:text-white"
+                  >
+                    Next without rating
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <button
                   onClick={() => handleRate(1)}
                   className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-center hover:bg-rose-500/25"
