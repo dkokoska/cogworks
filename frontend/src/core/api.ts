@@ -1,4 +1,5 @@
 import { offlineStore } from "../standalone/offlineStore";
+import type { LoreGuidedLab } from "./components/lore/LoreGuidedLabsTab";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -1374,6 +1375,13 @@ export const cogworksApi = {
   async reviewSrsCard(cardId: string, rating: 1 | 2 | 3 | 4): Promise<{ card: SrsCard; summary: SrsSummary }> {
     if (IS_STANDALONE) return offlineStore.reviewSrsCard(cardId, rating);
     return apiJson(`/api/srs/cards/${encodeURIComponent(cardId)}/review`, { method: "POST", body: JSON.stringify({ rating }) });
+  },
+  async getFactoryLabs(factoryId: string): Promise<LoreGuidedLab<Record<string, any>>[]> {
+    if (IS_STANDALONE) return offlineStore.getFactoryLabs(factoryId);
+    const curr = await apiJson<{ labs?: LoreGuidedLab<Record<string, any>>[] }>(
+      `/api/factories/${encodeURIComponent(factoryId)}/curriculum`
+    );
+    return Array.isArray(curr?.labs) ? curr.labs : [];
   },
   async getLabProgress(factoryId = "orgo"): Promise<{ completed_steps: Record<string, boolean> }> {
     if (IS_STANDALONE) return { completed_steps: offlineStore.getLabProgress() };

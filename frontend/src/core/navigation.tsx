@@ -95,6 +95,40 @@ let navigatedWithinApp = false;
 
 const lastCodexChapterByFactory = new Map<string, { chapterId: string; initialUnit?: string }>();
 const pendingCodexDeepLinkByFactory = new Map<string, string>();
+const pendingPracticeUnitByFactory = new Map<string, string>();
+
+export function openLabGuide(factoryId: string, labId?: string): void {
+  if (!factoryId) return;
+  window.dispatchEvent(
+    new CustomEvent("cogworks:open-lab-guide", { detail: { factoryId, labId } })
+  );
+}
+
+export function selectPracticeUnit(factoryId: string, unitId: string): void {
+  if (!factoryId || !unitId) return;
+  pendingPracticeUnitByFactory.set(factoryId, unitId);
+  window.dispatchEvent(
+    new CustomEvent("cogworks:practice-select-unit", { detail: { factoryId, unitId } })
+  );
+}
+
+export function getPendingPracticeUnit(factoryId: string): string | undefined {
+  return pendingPracticeUnitByFactory.get(factoryId);
+}
+
+export function clearPendingPracticeUnit(factoryId: string): void {
+  pendingPracticeUnitByFactory.delete(factoryId);
+}
+
+export function notifyLabProgressUpdated(
+  factoryId: string,
+  completedSteps: Record<string, boolean>
+): void {
+  if (!factoryId) return;
+  window.dispatchEvent(
+    new CustomEvent("cogworks:lab-progress-updated", { detail: { factoryId, completedSteps } })
+  );
+}
 
 export function selectPendingCodexChapter(factoryId: string, chapterId: string): void {
   pendingCodexDeepLinkByFactory.set(factoryId, chapterId);

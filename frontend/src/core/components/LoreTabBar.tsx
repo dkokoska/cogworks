@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, ChevronUp, Gamepad2, Info, Play } from "lucide-react";
 import { getDiscoveries, LORE_FACTORY_CURIOSITY } from "../loreCuriosity";
-import { selectPendingCodexChapter, useNavigation } from "../navigation";
+import { openLabGuide, selectPendingCodexChapter, useNavigation } from "../navigation";
 import { resolveStartPlayTab } from "../playLabContext";
+import { LabGuideBubble } from "./lore/LabGuideBubble";
 import { PlayLabBrief } from "./PlayLabBrief";
 
 export interface LoreTabItem<T extends string> {
@@ -57,7 +58,7 @@ export function LoreTabBar<T extends string>({
   const curiosity = resolvedFactoryId ? LORE_FACTORY_CURIOSITY[resolvedFactoryId] : undefined;
 
   const learnTabs = tabs
-    .filter((t) => LEARN_IDS.has(t.id))
+    .filter((t) => LEARN_IDS.has(t.id) && t.id !== "labs")
     .sort((a, b) => (LEARN_ORDER[a.id] ?? 99) - (LEARN_ORDER[b.id] ?? 99));
   const playTabs = tabs.filter((t) => !LEARN_IDS.has(t.id) && !PRACTICE_IDS.has(t.id));
   const practiceTabs = tabs.filter((t) => PRACTICE_IDS.has(t.id));
@@ -108,6 +109,27 @@ export function LoreTabBar<T extends string>({
   const hasCodexTab = tabs.some((t) => t.id === "codex");
   const hasLabsTab = tabs.some((t) => t.id === "labs");
 
+  const prevNonLabsTabRef = useRef<T>("codex" as T);
+  useEffect(() => {
+    if (activeTab && (activeTab as string) !== "labs") {
+      prevNonLabsTabRef.current = activeTab;
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if ((activeTab as string) === "labs") {
+      const fallbackTab = tabs.some((t) => t.id === prevNonLabsTabRef.current)
+        ? prevNonLabsTabRef.current
+        : (tabs.find((t) => t.id === "codex")?.id || tabs[0]?.id || ("codex" as T));
+      if (resolvedFactoryId) {
+        openLabGuide(resolvedFactoryId);
+      }
+      if ((fallbackTab as string) !== "labs") {
+        onSelectTab(fallbackTab);
+      }
+    }
+  }, [activeTab, resolvedFactoryId, tabs, onSelectTab]);
+
   const handleSelectCodexFromBrief = (chapterId?: string) => {
     if (chapterId && resolvedFactoryId) {
       selectPendingCodexChapter(resolvedFactoryId, chapterId);
@@ -117,7 +139,11 @@ export function LoreTabBar<T extends string>({
     }
   };
 
-  const handleSelectLabsFromBrief = () => {
+  const handleSelectLabsFromBrief = (labId?: string) => {
+    if (resolvedFactoryId) {
+      openLabGuide(resolvedFactoryId, labId);
+      return;
+    }
     if (hasLabsTab) {
       onSelectTab("labs" as T);
     }
@@ -343,6 +369,16 @@ export function LoreTabBar<T extends string>({
             />
           )}
         </div>
+      )}
+
+      {hasLabsTab && resolvedFactoryId && (
+        <LabGuideBubble
+          factoryId={resolvedFactoryId}
+          accentColor={accentColor}
+          tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
+          activeTab={activeTab}
+          onSelectTab={(tab) => onSelectTab(tab as T)}
+        />
       )}
     </div>
   );

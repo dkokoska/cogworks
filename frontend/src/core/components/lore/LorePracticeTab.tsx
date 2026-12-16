@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, ClipboardCheck, HelpCircle, Layers, Wand2, XCircle } from "lucide-react";
 import { cogworksApi } from "../../api";
+import { clearPendingPracticeUnit, getPendingPracticeUnit } from "../../navigation";
 import type { CustomDrillQuestion, RubricGradeResult } from "../../types";
 import { SrsDeckPanel } from "../SrsDeckPanel";
 
@@ -64,6 +65,23 @@ export function LorePracticeTab({
   const [rubricIdx, setRubricIdx] = useState(0);
   const [userEssay, setUserEssay] = useState("");
   const [gradeResult, setGradeResult] = useState<RubricGradeResult | null>(null);
+
+  useEffect(() => {
+    const pending = getPendingPracticeUnit(factoryId);
+    if (pending) {
+      clearPendingPracticeUnit(factoryId);
+      onSelectUnit(pending);
+    }
+    const onSelect = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ factoryId?: string; unitId?: string }>).detail;
+      if (detail?.factoryId === factoryId && detail.unitId) {
+        clearPendingPracticeUnit(factoryId);
+        onSelectUnit(detail.unitId);
+      }
+    };
+    window.addEventListener("cogworks:practice-select-unit", onSelect);
+    return () => window.removeEventListener("cogworks:practice-select-unit", onSelect);
+  }, [factoryId, onSelectUnit]);
 
   const filteredQuestions = quizQuestions.filter(
     (q) => normalizedUnit === "ALL" || q.unit_id === normalizedUnit

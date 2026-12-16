@@ -7,7 +7,13 @@ import { build } from "esbuild";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(rootDir, ".test-dist");
-const entries = ["press.test.tsx", "playLabContext.test.ts", "conceptGlossary.test.ts", "srsHelpers.test.ts"];
+const entries = [
+  "press.test.tsx",
+  "playLabContext.test.ts",
+  "conceptGlossary.test.ts",
+  "srsHelpers.test.ts",
+  "labGuideHelpers.test.ts",
+];
 
 async function main() {
   fs.rmSync(outDir, { recursive: true, force: true });

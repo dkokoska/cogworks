@@ -32,6 +32,7 @@ import {
   clearPendingCodexChapter,
   getLastCodexChapter,
   getPendingCodexChapter,
+  openLabGuide,
   selectPendingCodexChapter,
   setLastCodexChapter,
   useNavigation,
@@ -156,8 +157,9 @@ export function LoreCodexTab<TAction = Record<string, any>>({
 
   const [activeId, setActiveId] = useState<string>(() => {
     const pendingId = getPendingCodexChapter(factoryId);
-    if (pendingId && allChapters.some((c) => c.id === pendingId)) {
-      return pendingId;
+    if (pendingId) {
+      const pendingHit = allChapters.find((c) => c.id === pendingId || c.unitId === pendingId);
+      if (pendingHit) return pendingHit.id;
     }
     const saved = getLastCodexChapter(factoryId);
     if (initialUnitId && saved?.initialUnit === initialUnitId && allChapters.some((c) => c.id === saved.chapterId)) {
@@ -231,9 +233,12 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   useEffect(() => {
     const onSelect = (ev: Event) => {
       const detail = (ev as CustomEvent<{ factoryId?: string; chapterId?: string }>).detail;
-      if (detail?.factoryId === factoryId && detail.chapterId && allChapters.some((c) => c.id === detail.chapterId)) {
-        clearPendingCodexChapter(factoryId);
-        setActiveId(detail.chapterId);
+      if (detail?.factoryId === factoryId && detail.chapterId) {
+        const hit = allChapters.find((c) => c.id === detail.chapterId || c.unitId === detail.chapterId);
+        if (hit) {
+          clearPendingCodexChapter(factoryId);
+          setActiveId(hit.id);
+        }
       }
     };
     window.addEventListener("cogworks:codex-select", onSelect);
@@ -420,6 +425,10 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   const handleLinkClick = (link: CodexActionLink<TAction>) => {
     if (link.kind === "demo" && link.demoId) {
       onStartDemo(link.demoId);
+      return;
+    }
+    if (link.action && (link.action as Record<string, any>).tab === "labs") {
+      openLabGuide(factoryId, (link.action as Record<string, any>).labId);
       return;
     }
     if (link.action) {
@@ -913,9 +922,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                 )}
                 {activeChapter.labId && (
                   <button
-                    onClick={() =>
-                      onNavigate({ tab: "labs", labId: activeChapter.labId } as unknown as TAction)
-                    }
+                    onClick={() => openLabGuide(factoryId, activeChapter.labId)}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/90 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
                   >
                     <Sparkles className="h-3.5 w-3.5" style={{ color: activeChapter.accent }} />

@@ -1808,6 +1808,9 @@ export const offlineStore = {
     const card: SrsCard = { ...payload, id: `${payload.factory_id}-custom-${Date.now().toString(36)}`, difficulty: "core", card_type: "custom", ease_factor: 2.5, interval_days: 0, repetitions: 0, lapses: 0, state: "new", is_due: true, due_at: new Date().toISOString(), last_reviewed_at: null, next_intervals: { "1": "10m", "2": "1d", "3": "1d", "4": "4d" } };
     state.cards.unshift(card); saveState(state); return card;
   },
+  getFactoryLabs(factoryId: string): any[] {
+    return (embedded as any)[factoryId]?.curriculum?.labs || [];
+  },
   getLabProgress(): Record<string, boolean> { return loadState().lab_steps; },
   toggleLabProgress(stepId: string, completed: boolean): Record<string, boolean> {
     const state = loadState(); state.lab_steps[stepId] = completed; saveState(state); return { ...state.lab_steps };

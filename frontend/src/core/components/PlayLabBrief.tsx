@@ -65,7 +65,7 @@ export function PlayLabBrief({
   hasCodexTab: boolean;
   hasLabsTab: boolean;
   onSelectCodex: (chapterId?: string) => void;
-  onSelectLabs: () => void;
+  onSelectLabs: (labId?: string) => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
   embedded?: boolean;
@@ -206,7 +206,7 @@ export function PlayLabBrief({
           {hasLabsTab && (
             <button
               type="button"
-              onClick={onSelectLabs}
+              onClick={() => onSelectLabs(pairedChapter?.labId)}
               data-play-brief-labs="true"
               title={pairedChapter?.labTitle || "Open step-by-step Guided Lab"}
               className="touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-950/80 px-2.5 text-xs font-semibold text-slate-200 hover:border-indigo-500/50 hover:text-white transition"

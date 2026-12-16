@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Clock, Layers, Sparkles } from "lucide-react";
 import { UNIT_CURIOSITY_HOOKS } from "../../loreCuriosity";
+import { openLabGuide, useNavigation } from "../../navigation";
 
 export interface LoreUnitSummary {
   id: string;
@@ -49,6 +50,28 @@ export function LoreExploreMapTab({
   onOpenLab,
   onOpenSandboxUnit,
 }: LoreExploreMapTabProps) {
+  const { activeFactoryId } = useNavigation();
+  const [liveExploredCount, setLiveExploredCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    setLiveExploredCount(null);
+  }, [activeFactoryId, exploredCount]);
+
+  useEffect(() => {
+    const onProgressUpdated = (ev: Event) => {
+      const detail = (
+        ev as CustomEvent<{ factoryId?: string; completedSteps?: Record<string, boolean> }>
+      ).detail;
+      if (detail?.factoryId === activeFactoryId && detail.completedSteps) {
+        setLiveExploredCount(Object.values(detail.completedSteps).filter(Boolean).length);
+      }
+    };
+    window.addEventListener("cogworks:lab-progress-updated", onProgressUpdated);
+    return () => window.removeEventListener("cogworks:lab-progress-updated", onProgressUpdated);
+  }, [activeFactoryId]);
+
+  const displayedExploredCount = liveExploredCount !== null ? liveExploredCount : exploredCount;
+
   return (
     <div className="space-y-6">
       <div
@@ -69,7 +92,7 @@ export function LoreExploreMapTab({
             </div>
             <h2 className="mt-1 text-2xl font-bold text-white">{headline}</h2>
             <p className="mt-1 text-sm text-slate-300">{description}</p>
-            {exploredCount > 0 && (
+            {displayedExploredCount > 0 && (
               <div
                 className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-semibold"
                 style={{
@@ -79,7 +102,7 @@ export function LoreExploreMapTab({
                 }}
               >
                 <Sparkles className="h-3.5 w-3.5" style={{ color: accentColor }} />
-                {exploredCount} lab {exploredCount === 1 ? "moment" : "moments"} explored
+                {displayedExploredCount} lab {displayedExploredCount === 1 ? "moment" : "moments"} explored
               </div>
             )}
           </div>
@@ -193,9 +216,15 @@ export function LoreExploreMapTab({
                     <BookOpen className="h-3 w-3" />
                     Read Codex
                   </button>
-                  {matchingLab && onOpenLab && (
+                  {matchingLab && (activeFactoryId || onOpenLab) && (
                     <button
-                      onClick={() => onOpenLab(matchingLab.id)}
+                      onClick={() => {
+                        if (activeFactoryId) {
+                          openLabGuide(activeFactoryId, matchingLab.id);
+                        } else {
+                          onOpenLab?.(matchingLab.id);
+                        }
+                      }}
                       className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-800"
                     >
                       <Layers className="h-3 w-3" />
