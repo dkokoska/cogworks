@@ -306,7 +306,7 @@ export const offlineStore = {
         (f as FactoryInfo).wing ||
         (f.id === "inkwell" || f.id === "scoop"
           ? "press"
-          : f.id === "cissp" || f.id === "mcat" || f.id === "deepdive" || f.id === "lsat"
+          : f.id === "cissp" || f.id === "mcat" || f.id === "deepdive" || f.id === "lsat" || f.id === "chemqual"
           ? "missions"
           : "lore");
       if (f.status !== "active") {

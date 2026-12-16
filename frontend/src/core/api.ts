@@ -99,6 +99,7 @@ import type {
 } from "./types";
 
 export const IS_STANDALONE = import.meta.env.VITE_STANDALONE === "true";
+export const IS_PAGES_DEMO = import.meta.env.VITE_PAGES_DEMO === "true";
 
 async function downscaleLargeImageIfNeeded(file: File, maxDim = 1600): Promise<File> {
   if (typeof document === "undefined" || !file.type.startsWith("image/") || file.size <= 900_000) {

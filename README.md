@@ -1,11 +1,14 @@
 # CogWorks
 
+[![Live Demo](https://img.shields.io/badge/Demo-Live_on_GitHub_Pages-4f46e5.svg)](https://dkokoska.github.io/cogworks/)
 [![CI](https://github.com/dkokoska/cogworks/actions/workflows/ci.yml/badge.svg)](https://github.com/dkokoska/cogworks/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](backend/requirements.txt)
 [![React 18 + Vite](https://img.shields.io/badge/React-18-61DAFB.svg)](frontend/package.json)
 
 **CogWorks (`v3.2.0`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Sixty active workspaces — organized across **11 Forge** studios (*build, test & apply*), **2 Press** studios (*write, grade & publish* — **Inkwell Writing Studio** + **Scoop Publishing Studio**), **42 Lore** university disciplines (*explore & master core ideas*), and **5 Missions** (*deep-dive frontiers & exams* — **Target Deep Dive Zone**, **MCAT**, **CISSP**, **LSAT**, and **Chemistry PhD Quals** in a Deep Dives-first Hub with a balanced 4-up Exams & Certs row) — run keyless out of the box with zero cloud accounts, zero telemetry, dedicated **Pre-Med** (`socpub`, `molbio`, MCAT Mental Math / Bioethics MMI / Passage Generator & labeled Pre-Med Inkwell rubrics) and **Chemistry PhD** (`pchem`, `inorg`, `analyt`, Orgo PhysOrg, `chemqual` & labeled Chem PhD Inkwell rubrics) learning avenues, streamlined 3-column A→Z clickable Hub cards with **Chapter 0** hooks + **Jump-to-Studio** dropdown, **Unified Video Studio**, **Chapter 0 Codex onboarding**, redesigned **Formula & Graph Workbench**, unified **Play Strip + Lab Brief** onboarding, precision **Mental-Model Concept Popovers** (`<ConceptText>` across Codex, SRS flashcards, Feynman coach, Deep Dive dossiers & Inkwell Rhetoric Atlas) with 1-click cross-studio jumps, smart **Custom Deep Dive** Lore Lab linking & inline equation builders, **Multi-Lens Thinking Pipeline**, **Scoop Longform Book/EPUB 3 Finishing**, tablet/calm-UX ergonomics across Press, Forge & Missions, **60-studio offline shareable parity**, **9 switchable dark themes** inside a unified **Preferences** menu, and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** AI coaching.
+
+> **Try the Live Browser Demo:** Launch all 60 interactive studios directly in your browser at **[dkokoska.github.io/cogworks](https://dkokoska.github.io/cogworks/)** with zero setup (progress saved to `localStorage`; self-host locally below for SQLite persistence, Ollama/Gemini AI, Video Studio & full SymPy/RDKit engines).
 
 ---
 
@@ -67,7 +70,7 @@ Every Lore factory opens on a **Chapter 0 Codex** editorial hero with custom dom
 - **Unified Video Studio & Pop-Out PiP:** Pin YouTube study videos with timestamped bookmarks & SM-2 card minting, render **Narrated Chapter Explainers** (Gemini TTS + ffmpeg 1080p MP4 with live playback & chapter scrubbing), generate **Omni Visual Clips**, and pop out videos into an in-app Picture-in-Picture player.
 - **Cross-Cutting Study Tools:** Code-split `Ctrl+K` **Quick Jump**, redesigned **Learning Path Map** (prerequisite DAG across all 60 workspaces with right inspector rail, sticky columns, auto-compact filtering & multi-stop **Guided Tracks** including **Pre-Med & Clinical Science** and **Chemistry PhD & Research** + slim Hub pinned track ribbon), **Concept Bridges Studio**, **Daily Spark** streaks, **Save/Restore Socratic Tutor Discussions**, and clickable math links into **Formula Lab**.
 - **Bidirectional Mission ↔ Lore Hooks:** MCAT, CISSP, LSAT, and Chemistry PhD Quals drills deep-link directly to exact Lore Play Labs & Codex chapters; Lore chapters show clickable Mission badges (`⚡ MCAT`, `⚡ CISSP`, `⚡ LSAT`); and MCAT's Recall tab pools linked Lore SM-2 cards in one shared SQLite schedule.
-- **Portable Offline Exports (`build-shareables.ps1`):** Standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files) and printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import.
+- **Portable Offline Exports (`build-shareables.ps1`) & GitHub Pages Demo:** Standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files), printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import, and a code-split **GitHub Pages Live Demo** built via `npm run build:pages` & [deploy-pages.yml](.github/workflows/deploy-pages.yml).
 
 ---
 
@@ -216,7 +219,7 @@ cogworks/
 │   ├── tests/                   # Frontend unit tests (Scoop Pre-Flight, Rich Text & Flatplan + Play Lab Context & Concept Glossary)
 │   └── package.json
 ├── docs/screenshots/            # README UI screenshots
-├── .github/workflows/ci.yml     # GitHub Actions CI (pytest + npm test + TypeScript/Vite build)
+├── .github/workflows/           # GitHub Actions CI (pytest + npm test + build) & GitHub Pages demo deploy
 ├── .githooks/pre-push           # Secret & local-data guard
 ├── manage.ps1 / start.ps1       # Windows launcher, tray script & rebuild helper
 └── start.sh                     # macOS/Linux launcher
@@ -228,10 +231,11 @@ Run the backend test suite, frontend unit tests, and production build locally:
 cd backend
 pytest -v
 
-# Frontend unit tests (23 tests) + typecheck & production build
+# Frontend unit tests (30 tests), production build & optional GitHub Pages demo build
 cd ../frontend
 npm test
 npm run build
+npm run build:pages
 ```
 
 ---

@@ -68,7 +68,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { cogworksApi, IS_STANDALONE } from "../api";
+import { cogworksApi, IS_PAGES_DEMO, IS_STANDALONE } from "../api";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import {
   CogWorksBrandEmblem,
@@ -221,6 +221,7 @@ export function SuiteHomePage({
   const [studioMenuOpen, setStudioMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
+  const [demoBannerDismissed, setDemoBannerDismissed] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const pageRef = useRef<HTMLDivElement | null>(null);
 
@@ -803,13 +804,41 @@ export function SuiteHomePage({
   return (
     <div ref={pageRef} className="min-h-screen bg-[#090d16] text-slate-100">
       <div className="mx-auto max-w-[1680px] px-4 py-4 sm:px-6">
+        {IS_PAGES_DEMO && !demoBannerDismissed && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs text-slate-200">
+            <div className="flex flex-wrap items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
+              <span>
+                <strong className="text-white">Live Browser Demo:</strong> All 60 studios run locally in your browser (progress saved to <code className="rounded bg-slate-900/80 px-1 py-0.5 text-[11px] text-cyan-200">localStorage</code>). Self-host{" "}
+                <a
+                  href="https://github.com/dkokoska/cogworks"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-cyan-300 underline decoration-cyan-500/40 underline-offset-2 hover:text-cyan-200"
+                >
+                  dkokoska/cogworks
+                </a>{" "}
+                for SQLite persistence, Ollama/Gemini AI, Video Studio &amp; full SymPy/RDKit.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDemoBannerDismissed(true)}
+              aria-label="Dismiss demo banner"
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-800/80 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
           <div className="flex items-center gap-3">
             <CogWorksBrandEmblem className="h-10 w-10" />
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
               <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                v{info?.suite.version || "3.2.0"} {IS_STANDALONE ? "• Offline" : "• Studio"}
+                v{info?.suite.version || "3.2.0"} {IS_PAGES_DEMO ? "• Live Demo" : IS_STANDALONE ? "• Offline" : "• Studio"}
               </span>
             </div>
           </div>

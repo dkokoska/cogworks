@@ -3,6 +3,7 @@
 interface ImportMetaEnv {
   readonly VITE_STANDALONE?: string;
   readonly VITE_SINGLE_APP?: string;
+  readonly VITE_PAGES_DEMO?: string;
 }
 
 interface ImportMeta {

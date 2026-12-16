@@ -18,7 +18,8 @@ import {
   Waypoints,
   Wrench,
 } from "lucide-react";
-import { IS_STANDALONE } from "../api";
+import { IS_PAGES_DEMO, IS_STANDALONE } from "../api";
+const IS_SINGLE_APP = Boolean((import.meta.env.VITE_SINGLE_APP || "").trim());
 import { type ShowMePace, type SimSpeed, useLearningMode } from "../LearningModeContext";
 import { COGWORKS_THEMES, type CogWorksTheme, useTheme } from "../ThemeContext";
 import {
@@ -155,7 +156,7 @@ export function FactorySwitcher({
                     : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
                 }`}
               >
-                {IS_STANDALONE
+                {IS_STANDALONE && !IS_PAGES_DEMO
                   ? wing === "lore"
                     ? "Portable Offline"
                     : "Portable Studio"
@@ -170,7 +171,7 @@ export function FactorySwitcher({
               <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-white" />
             </button>
 
-            {openMenu === "switcher" && !IS_STANDALONE && (
+            {openMenu === "switcher" && !IS_SINGLE_APP && (
               <div className="absolute left-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[75vh] overflow-y-auto space-y-3">
                 {DOMAIN_GROUPS.map((grp) => {
                   const items = grp.ids.map((id) => factoryMap.get(id)).filter((x): x is FactoryInfo => Boolean(x));
