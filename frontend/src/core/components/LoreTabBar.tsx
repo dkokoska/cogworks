@@ -239,15 +239,27 @@ export function LoreTabBar<T extends string>({
           })}
         </nav>
 
-        {!isPlayActive && showMe?.visible && (
-          <button
-            onClick={showMe.onClick}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
-          >
-            <Play className="h-3.5 w-3.5" />
-            {showMe.label || "Show Me"}
-          </button>
-        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {!isPlayActive && showMe?.visible && (
+            <button
+              onClick={showMe.onClick}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+            >
+              <Play className="h-3.5 w-3.5" />
+              {showMe.label || "Show Me"}
+            </button>
+          )}
+
+          {hasLabsTab && resolvedFactoryId && (
+            <LabGuideBubble
+              factoryId={resolvedFactoryId}
+              accentColor={accentColor}
+              tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
+              activeTab={activeTab}
+              onSelectTab={(tab) => onSelectTab(tab as T)}
+            />
+          )}
+        </div>
       </div>
 
       {/* Unified Quiet Play Strip + Embedded Brief */}
@@ -369,16 +381,6 @@ export function LoreTabBar<T extends string>({
             />
           )}
         </div>
-      )}
-
-      {hasLabsTab && resolvedFactoryId && (
-        <LabGuideBubble
-          factoryId={resolvedFactoryId}
-          accentColor={accentColor}
-          tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
-          activeTab={activeTab}
-          onSelectTab={(tab) => onSelectTab(tab as T)}
-        />
       )}
     </div>
   );

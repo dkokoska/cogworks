@@ -151,7 +151,11 @@ export function LabGuideBubble({
     activeLab.steps.length > 0 ? Math.round((activeDone / activeLab.steps.length) * 100) : 0;
   const focusStepIdx = findFirstIncompleteStepIndex(activeLab.steps, completedSteps);
 
-  const handleOpenMinimized = () => {
+  const handleToggleTrigger = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
     if (!hasExplicitLabSelection) {
       const contextual = findLabForContext(labs, { activeTab });
       if (contextual) setActiveLabId(contextual);
@@ -181,24 +185,10 @@ export function LabGuideBubble({
     onSelectTab("codex");
   };
 
-  const content = !open ? (
-    <button
-      type="button"
-      onClick={handleOpenMinimized}
-      data-lab-guide-trigger="true"
-      title="Open step-by-step Lab Guide companion"
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full border border-slate-700/90 bg-[#0b1222]/95 px-3.5 py-2 text-xs font-semibold text-white shadow-xl backdrop-blur-md transition hover:border-slate-500"
-    >
-      <Compass className="h-4 w-4 shrink-0" style={{ color: accentColor }} />
-      <span>Lab Guide</span>
-      <span className="rounded-full bg-slate-800/90 px-2 py-0.5 text-[10px] font-bold text-slate-200">
-        {totalDone}/{totalSteps}
-      </span>
-    </button>
-  ) : (
+  const panel = open ? (
     <div
       data-lab-guide-panel="true"
-      className="fixed bottom-5 right-5 z-40 flex max-h-[78vh] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-700/90 bg-[#0b1222]/98 shadow-2xl backdrop-blur-md"
+      className="fixed top-28 right-5 z-40 flex max-h-[calc(100vh-8.5rem)] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-700/90 bg-[#0b1222]/98 shadow-2xl backdrop-blur-md"
     >
       {/* Header */}
       <div className="shrink-0 space-y-2.5 border-b border-slate-800/80 bg-slate-900/60 px-4 py-3">
@@ -430,7 +420,39 @@ export function LabGuideBubble({
         </button>
       </div>
     </div>
-  );
+  ) : null;
 
-  return createPortal(content, document.body);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleToggleTrigger}
+        data-lab-guide-trigger="true"
+        aria-expanded={open}
+        title={open ? "Minimize Lab Guide" : "Open step-by-step Lab Guide companion"}
+        style={
+          open
+            ? {
+                borderColor: `${accentColor}88`,
+                backgroundColor: `${accentColor}22`,
+                color: "#ffffff",
+              }
+            : undefined
+        }
+        className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
+          open
+            ? "shadow-sm"
+            : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
+        }`}
+      >
+        <Compass className="h-3.5 w-3.5 shrink-0" style={{ color: accentColor }} />
+        <span>Lab Guide</span>
+        <span className="rounded-full bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
+          {totalDone}/{totalSteps}
+        </span>
+      </button>
+
+      {panel && createPortal(panel, document.body)}
+    </>
+  );
 }
