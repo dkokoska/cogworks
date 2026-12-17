@@ -12,7 +12,14 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.factories.feynman.data import AUDIENCE_PERSONAS, CONCEPT_PROMPTS
 from app.factories.feynman.playbook import build_feynman_playbook_html
-from app.factories.feynman.service import audit_teachback, delete_session, list_sessions
+from app.factories.feynman.service import (
+    audit_teachback,
+    delete_session,
+    list_sessions,
+    mint_feynman_srs_cards,
+    send_feynman_to_codex,
+    send_feynman_to_inkwell,
+)
 
 router = APIRouter(prefix="/api/factories/feynman", tags=["feynman"])
 
@@ -23,6 +30,15 @@ class FeynmanAuditRequest(BaseModel):
     audience_persona: str = "curious_kid"
     source_factory_id: str = ""
     session_id: Optional[int] = None
+
+
+class FeynmanMintSrsRequest(BaseModel):
+    factory_id: str = ""
+
+
+class FeynmanSendCodexRequest(BaseModel):
+    factory_id: str = ""
+    chapter_id: str = ""
 
 
 @router.get("/meta")
@@ -55,6 +71,47 @@ def remove_feynman_session(session_id: int, db: Session = Depends(get_db)):
     try:
         delete_session(db, session_id)
         return {"ok": True, "deleted_id": session_id}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/sessions/{session_id}/mint-srs")
+def post_feynman_mint_srs(
+    session_id: int,
+    payload: FeynmanMintSrsRequest | None = None,
+    db: Session = Depends(get_db),
+):
+    try:
+        return mint_feynman_srs_cards(
+            db,
+            session_id=session_id,
+            factory_id=(payload.factory_id if payload else ""),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/sessions/{session_id}/send-codex")
+def post_feynman_send_codex(
+    session_id: int,
+    payload: FeynmanSendCodexRequest | None = None,
+    db: Session = Depends(get_db),
+):
+    try:
+        return send_feynman_to_codex(
+            db,
+            session_id=session_id,
+            factory_id=(payload.factory_id if payload else ""),
+            chapter_id=(payload.chapter_id if payload else ""),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/sessions/{session_id}/send-inkwell")
+def post_feynman_send_inkwell(session_id: int, db: Session = Depends(get_db)):
+    try:
+        return send_feynman_to_inkwell(db, session_id=session_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

@@ -162,3 +162,12 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE decision_cases ADD COLUMN journal_json TEXT NOT NULL DEFAULT '{}'")
             if "ev_model_json" not in decision_cols:
                 conn.exec_driver_sql("ALTER TABLE decision_cases ADD COLUMN ev_model_json TEXT NOT NULL DEFAULT '{}'")
+
+        feynman_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(feynman_sessions)").fetchall()}
+        if feynman_cols:
+            if "minted_srs_count" not in feynman_cols:
+                conn.exec_driver_sql("ALTER TABLE feynman_sessions ADD COLUMN minted_srs_count INTEGER NOT NULL DEFAULT 0")
+            if "sent_to_codex_chapter" not in feynman_cols:
+                conn.exec_driver_sql("ALTER TABLE feynman_sessions ADD COLUMN sent_to_codex_chapter TEXT NOT NULL DEFAULT ''")
+            if "sent_to_inkwell_id" not in feynman_cols:
+                conn.exec_driver_sql("ALTER TABLE feynman_sessions ADD COLUMN sent_to_inkwell_id INTEGER NOT NULL DEFAULT 0")

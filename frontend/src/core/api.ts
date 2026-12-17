@@ -1870,6 +1870,48 @@ export const cogworksApi = {
     }
     await apiJson(`/api/factories/feynman/sessions/${sessionId}`, { method: "DELETE" });
   },
+  async mintFeynmanSrs(
+    sessionId: number,
+    payload: { factory_id?: string } = {}
+  ): Promise<{
+    ok: boolean;
+    minted_ids: string[];
+    minted_now: number;
+    factory_id: string;
+    session: import("./types").FeynmanSession;
+  }> {
+    if (IS_STANDALONE) return offlineStore.mintFeynmanSrsOffline(sessionId, payload);
+    return apiJson(`/api/factories/feynman/sessions/${sessionId}/mint-srs`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async sendFeynmanToCodex(
+    sessionId: number,
+    payload: { factory_id?: string; chapter_id?: string } = {}
+  ): Promise<{
+    ok: boolean;
+    codex_note_id: number;
+    factory_id: string;
+    chapter_id: string;
+    session: import("./types").FeynmanSession;
+  }> {
+    if (IS_STANDALONE) return offlineStore.sendFeynmanToCodexOffline(sessionId, payload);
+    return apiJson(`/api/factories/feynman/sessions/${sessionId}/send-codex`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async sendFeynmanToInkwell(sessionId: number): Promise<{
+    ok: boolean;
+    submission_id: number;
+    title: string;
+    rubric_name: string;
+    session: import("./types").FeynmanSession;
+  }> {
+    if (IS_STANDALONE) return offlineStore.sendFeynmanToInkwellOffline(sessionId);
+    return apiJson(`/api/factories/feynman/sessions/${sessionId}/send-inkwell`, { method: "POST" });
+  },
   async listCodexNotes(factoryId: string, chapterId: string): Promise<CodexNoteItem[]> {
     if (IS_STANDALONE) return offlineStore.listCodexNotesOffline(factoryId, chapterId);
     const res = await apiJson<{ notes: CodexNoteItem[] }>(

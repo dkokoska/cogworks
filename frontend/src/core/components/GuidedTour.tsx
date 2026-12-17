@@ -182,6 +182,33 @@ export const DECISION_TOUR_STEPS: TourStep<{ tab: "forge" | "pipeline" | "ev-lab
   },
 ];
 
+export const FEYNMAN_TOUR_STEPS: TourStep<{ tab: "teach" | "log" | "coach" }>[] = [
+  {
+    title: "1. Pick a Concept & Audience Persona",
+    body: "Choose from all 18 curated concept prompts across domains, enter your own topic, or hit Surprise Concept, then select who you are explaining it to (12-Year-Old, Skeptical Engineer, Socratic Peer, or Executive).",
+    hint: "Use the Prompts drawer to filter curated starters by AI Stack, Foundations, Chem & Bio, or Core Ideas.",
+    action: { tab: "teach" },
+  },
+  {
+    title: "2. Zero-Grade Clarity Audit & Next Pass",
+    body: "Spot vague filler, undefined jargon, and hidden assumptions with zero numeric grades; click any follow-up question to load it into Pass #2 or stress-test against another persona.",
+    hint: "Use Stress-Test vs. Persona to test how a completely different listener challenges your explanation.",
+    action: { tab: "teach" },
+  },
+  {
+    title: "3. In-Character Persona Sparring",
+    body: "Spar live in character with the active persona loaded with your exact draft and audit gaps, switch personas on the fly, or fire 1-click gap starter chips directly into the Coach.",
+    hint: "Each persona maintains its own sparring thread so you can compare tough follow-up questions side by side.",
+    action: { tab: "coach" },
+  },
+  {
+    title: "4. Clarity Log & Cross-Studio Bridges",
+    body: "Search and filter past teach-backs, expand Pass #1 → #N history to restore any earlier draft, and mint SM-2 Flashcards, save Lore Codex study notes, or graduate drafts into Inkwell.",
+    hint: "Use Send / Route ▾ on the Teach-Back banner anytime you finish a clean pass.",
+    action: { tab: "log" },
+  },
+];
+
 export const ML_TOUR_STEPS: TourStep<MlLabAction>[] = [
   {
     title: "1. ML & Deep Learning Path",

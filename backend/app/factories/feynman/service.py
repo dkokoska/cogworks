@@ -87,6 +87,9 @@ def serialize_session(row: FeynmanSession) -> dict[str, Any]:
         "audit": _loads_json(row.audit_json, {}),
         "history": _loads_json(row.history_json, []),
         "model_used": row.model_used,
+        "minted_srs_count": int(getattr(row, "minted_srs_count", 0) or 0),
+        "sent_to_codex_chapter": str(getattr(row, "sent_to_codex_chapter", "") or ""),
+        "sent_to_inkwell_id": int(getattr(row, "sent_to_inkwell_id", 0) or 0),
         "is_builtin": row.is_builtin,
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
@@ -136,10 +139,33 @@ def list_sessions(db: Session) -> list[dict[str, Any]]:
     return [serialize_session(r) for r in rows]
 
 
+def _resolve_lore_jump_entry(fid: str) -> tuple[str, str, str] | None:
+    """Resolve title, default tab, and reason for any active Lore factory across the suite."""
+    clean_fid = (fid or "").strip().lower()
+    if not clean_fid:
+        return None
+    if clean_fid in VALID_LORE_JUMPS:
+        return VALID_LORE_JUMPS[clean_fid]
+    from app.core.registry import FACTORIES_BY_ID
+
+    spec = FACTORIES_BY_ID.get(clean_fid)
+    if spec and (spec.wing or "lore") == "lore" and spec.status == "active":
+        return (
+            f"{spec.name} · Codex & Play Labs",
+            "codex",
+            (spec.subtitle or spec.description or f"Explore {spec.name} intuition, Codex, and interactive labs")[:200],
+        )
+    return None
+
+
 def _pick_lore_jumps(concept_title: str, explanation: str, source_factory_id: str) -> list[dict[str, str]]:
+    from app.factories.distiller.service import _FACTORY_KEYWORD_HINTS
+
     picks: list[str] = []
-    if source_factory_id in VALID_LORE_JUMPS:
-        picks.append(source_factory_id)
+    clean_source = (source_factory_id or "").strip().lower()
+    if _resolve_lore_jump_entry(clean_source):
+        picks.append(clean_source)
+
     text = f"{concept_title} {explanation}".lower()
     keyword_map: list[tuple[tuple[str, ...], str]] = [
         (("gradient", "loss", "optimizer", "neural", "backprop", "overfit"), "ml"),
@@ -165,11 +191,36 @@ def _pick_lore_jumps(concept_title: str, explanation: str, source_factory_id: st
         (("kepler", "orbit", "redshift", "schwarzschild", "supernova", "exoplanet", "hubble"), "astro"),
         (("chokepoint", "suez", "malacca", "overstretch", "thucydides", "deterrence", "alliance"), "geopolitics"),
     ]
+
+    # Combine Feynman's tailored keyword hints with Distiller's full 49-studio Lore hints
+    scored: list[tuple[int, str]] = []
+    seen_candidates: set[str] = set()
+    for fid, kws in _FACTORY_KEYWORD_HINTS:
+        hits = sum(1 for kw in kws if kw in text)
+        if hits > 0 and fid not in picks and _resolve_lore_jump_entry(fid):
+            scored.append((hits, fid))
+            seen_candidates.add(fid)
     for kws, fid in keyword_map:
-        if any(kw in text for kw in kws) and fid not in picks:
+        hits = sum(1 for kw in kws if kw in text)
+        if hits > 0 and fid not in picks and fid not in seen_candidates and _resolve_lore_jump_entry(fid):
+            scored.append((hits, fid))
+            seen_candidates.add(fid)
+
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    for _, fid in scored:
+        if fid not in picks:
             picks.append(fid)
         if len(picks) >= 3:
             break
+
+    # If exact phrase list didn't fire via Distiller scoring, retain sequential keyword scan fallback
+    if len(picks) < 3:
+        for kws, fid in keyword_map:
+            if any(kw in text for kw in kws) and fid not in picks:
+                picks.append(fid)
+            if len(picks) >= 3:
+                break
+
     for fallback in ("logic", "calculus", "ml"):
         if len(picks) >= 2:
             break
@@ -177,7 +228,10 @@ def _pick_lore_jumps(concept_title: str, explanation: str, source_factory_id: st
             picks.append(fallback)
     out = []
     for fid in picks[:3]:
-        title, tab, reason = VALID_LORE_JUMPS[fid]
+        entry = _resolve_lore_jump_entry(fid)
+        if not entry:
+            continue
+        title, tab, reason = entry
         out.append({"factory_id": fid, "tab": tab, "title": title, "reason": reason})
     return out
 
@@ -302,9 +356,10 @@ def _sanitize_lore_jumps(raw_jumps: Any, concept_title: str, explanation: str, s
         for item in raw_jumps:
             if not isinstance(item, dict):
                 continue
-            fid = str(item.get("factory_id") or "").strip()
-            if fid in VALID_LORE_JUMPS:
-                title, default_tab, default_reason = VALID_LORE_JUMPS[fid]
+            fid = str(item.get("factory_id") or "").strip().lower()
+            entry = _resolve_lore_jump_entry(fid)
+            if entry:
+                title, default_tab, default_reason = entry
                 cleaned.append(
                     {
                         "factory_id": fid,
@@ -457,6 +512,220 @@ def delete_session(db: Session, session_id: int) -> None:
         raise ValueError("Built-in starter session cannot be deleted.")
     db.delete(row)
     db.commit()
+
+
+def mint_feynman_srs_cards(
+    db: Session,
+    session_id: int,
+    factory_id: str = "",
+) -> dict[str, Any]:
+    """Mint plain-language teach-back cards and follow-up probes into real SM-2 SrsCard rows."""
+    from app.core.models import SrsCard
+    from app.core.registry import FACTORIES_BY_ID
+
+    row = db.get(FeynmanSession, session_id)
+    if not row:
+        raise ValueError(f"Feynman session #{session_id} not found")
+
+    target_fid = (factory_id or row.source_factory_id or "ml").strip().lower()
+    if target_fid not in FACTORIES_BY_ID:
+        raise ValueError(f"Unknown factory '{target_fid}'")
+
+    audit = _loads_json(row.audit_json, {})
+    clarity_summary = str(audit.get("clarity_summary") or "").strip()
+    what_landed = [str(x).strip() for x in (audit.get("what_landed") or []) if str(x).strip()]
+    next_challenge = str(audit.get("next_challenge") or "").strip()
+
+    cards_spec: list[tuple[str, str, str]] = [
+        (
+            f"Explain in plain words (no jargon): {row.concept_title}",
+            row.user_explanation.strip()[:900],
+            (clarity_summary or "Anchor in an everyday mental picture before abstractions.")[:240],
+        )
+    ]
+
+    anchor_parts = [p for p in (clarity_summary, what_landed[0] if what_landed else "", next_challenge) if p]
+    anchor_back = " ".join(anchor_parts).strip()[:700] or row.user_explanation.strip()[:700]
+
+    follow_ups = [str(q).strip() for q in (audit.get("follow_up_questions") or []) if str(q).strip()]
+    hand_waves = [
+        str(hw.get("probe") or "").strip()
+        for hw in (audit.get("hand_waving") or [])
+        if isinstance(hw, dict) and str(hw.get("probe") or "").strip()
+    ]
+    probe_prompts = (follow_ups + hand_waves)[:2]
+    for probe in probe_prompts:
+        cards_spec.append(
+            (
+                probe[:400],
+                anchor_back,
+                f"Feynman Teach-Back ({row.concept_title})"[:240],
+            )
+        )
+
+    minted_ids: list[str] = []
+    for front, back, hint in cards_spec:
+        card_id = f"feynman-{row.id}-{uuid.uuid4().hex[:6]}"
+        db.add(
+            SrsCard(
+                id=card_id,
+                factory_id=target_fid,
+                unit_id=f"{target_fid}-feynman",
+                topic=row.concept_title[:150],
+                difficulty="core",
+                card_type="feynman",
+                front=front,
+                back=back,
+                hint=hint,
+                formula_or_smiles="",
+            )
+        )
+        minted_ids.append(card_id)
+
+    row.minted_srs_count = int(getattr(row, "minted_srs_count", 0) or 0) + len(minted_ids)
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    return {
+        "ok": True,
+        "minted_ids": minted_ids,
+        "minted_now": len(minted_ids),
+        "factory_id": target_fid,
+        "session": serialize_session(row),
+    }
+
+
+def send_feynman_to_codex(
+    db: Session,
+    session_id: int,
+    factory_id: str = "",
+    chapter_id: str = "",
+) -> dict[str, Any]:
+    """Append a Feynman teach-back explanation as a personal Study Note on a Lore Codex chapter."""
+    from app.core.models import CodexNote
+    from app.core.registry import FACTORIES_BY_ID
+
+    row = db.get(FeynmanSession, session_id)
+    if not row:
+        raise ValueError(f"Feynman session #{session_id} not found")
+
+    target_fid = (factory_id or row.source_factory_id or "ml").strip().lower()
+    if target_fid not in FACTORIES_BY_ID:
+        raise ValueError(f"Unknown factory '{target_fid}'")
+
+    raw_chapter = (chapter_id or "").strip()
+    if not raw_chapter or raw_chapter == "ch-0":
+        clean_chapter_id = f"{target_fid}-ch-0"
+    else:
+        clean_chapter_id = raw_chapter[:110]
+
+    audit = _loads_json(row.audit_json, {})
+    what_landed = [str(x).strip() for x in (audit.get("what_landed") or []) if str(x).strip()]
+    assumptions = [str(x).strip() for x in (audit.get("hidden_assumptions") or []) if str(x).strip()]
+    follow_ups = [str(x).strip() for x in (audit.get("follow_up_questions") or []) if str(x).strip()]
+
+    lines = [row.user_explanation.strip(), ""]
+    if what_landed:
+        lines.append("**What Landed Clearly:**")
+        lines.extend(f"- {item}" for item in what_landed[:4])
+    if assumptions or follow_ups:
+        lines.append("")
+        lines.append("**Open Probes & Assumptions to Watch:**")
+        lines.extend(f"- {item}" for item in (assumptions[:2] + follow_ups[:2]))
+
+    note = CodexNote(
+        factory_id=target_fid,
+        chapter_id=clean_chapter_id,
+        source_type="manual",
+        lens="feynman",
+        heading=f"Feynman Teach-Back: {row.concept_title}"[:190],
+        body="\n".join(lines).strip(),
+        callout_kind="intuition",
+        callout_title="Plain-Language Anchor",
+        callout_body=(str(audit.get("clarity_summary") or row.user_explanation))[:400],
+        model_used=row.model_used,
+    )
+    db.add(note)
+    row.sent_to_codex_chapter = clean_chapter_id
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    db.refresh(note)
+    return {
+        "ok": True,
+        "codex_note_id": note.id,
+        "factory_id": target_fid,
+        "chapter_id": clean_chapter_id,
+        "session": serialize_session(row),
+    }
+
+
+def send_feynman_to_inkwell(db: Session, session_id: int) -> dict[str, Any]:
+    """Graduate a Feynman teach-back explanation into an Inkwell essay draft."""
+    from app.factories.inkwell.models import InkwellRubric, InkwellSubmission
+    from app.factories.inkwell.router import seed_inkwell_data
+
+    row = db.get(FeynmanSession, session_id)
+    if not row:
+        raise ValueError(f"Feynman session #{session_id} not found")
+
+    seed_inkwell_data(db)
+    rubrics = db.scalars(select(InkwellRubric)).all()
+    rubric = next(
+        (r for r in rubrics if "expository" in r.id.lower() or "expository" in r.rubric_type.lower()),
+        rubrics[0] if rubrics else None,
+    )
+    rubric_id = rubric.id if rubric else "expository"
+    rubric_name = rubric.name if rubric else "Expository Clarity Rubric"
+    grade_level = rubric.grade_level if rubric else "College / University"
+
+    persona_meta = next((p for p in AUDIENCE_PERSONAS if p["id"] == row.audience_persona), AUDIENCE_PERSONAS[0])
+    audit = _loads_json(row.audit_json, {})
+    what_landed = [str(x).strip() for x in (audit.get("what_landed") or []) if str(x).strip()]
+    assumptions = [str(x).strip() for x in (audit.get("hidden_assumptions") or []) if str(x).strip()]
+    follow_ups = [str(x).strip() for x in (audit.get("follow_up_questions") or []) if str(x).strip()]
+
+    parts = [f"# {row.concept_title}", "", row.user_explanation.strip()]
+    if what_landed:
+        parts.extend(["", "## Core Intuitive Anchors", *[f"- {item}" for item in what_landed[:4]]])
+    if assumptions or follow_ups:
+        parts.extend(
+            [
+                "",
+                "## Open Questions to Deepen in Revision",
+                *[f"- {item}" for item in (follow_ups[:3] + assumptions[:2])],
+            ]
+        )
+
+    body = "\n".join(parts).strip()
+    words = len(re.findall(r"\b[\w'-]+\b", body))
+    sub = InkwellSubmission(
+        title=row.concept_title[:240],
+        student_name="Feynman Teach-Back Studio",
+        assignment_name="Plain-Language Explainer Draft",
+        grade_level=grade_level,
+        rubric_id=rubric_id,
+        rubric_name=rubric_name,
+        prompt_text=f"Explain '{row.concept_title}' clearly in plain language for a {persona_meta['label']}."[:2000],
+        essay_text=body,
+        word_count=words,
+        summary=(str(audit.get("clarity_summary") or ""))[:500],
+        model_used=row.model_used,
+    )
+    db.add(sub)
+    db.flush()
+    row.sent_to_inkwell_id = sub.id
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(row)
+    db.refresh(sub)
+    return {
+        "ok": True,
+        "submission_id": sub.id,
+        "title": sub.title,
+        "rubric_name": rubric_name,
+        "session": serialize_session(row),
+    }
 
 
 def get_feynman_summary_metrics(db: Session) -> dict[str, Any]:

@@ -2927,6 +2927,9 @@ export interface FeynmanSession {
   audit: FeynmanAuditPayload;
   history: FeynmanRevisionEntry[];
   model_used: string;
+  minted_srs_count?: number;
+  sent_to_codex_chapter?: string;
+  sent_to_inkwell_id?: number;
   is_builtin: boolean;
   created_at?: string | null;
   updated_at?: string | null;

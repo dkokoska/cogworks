@@ -2606,6 +2606,168 @@ export const offlineStore = {
     state.feynman_sessions = (state.feynman_sessions || []).filter((s) => s.id !== sessionId || s.is_builtin);
     saveState(state);
   },
+  mintFeynmanSrsOffline(
+    sessionId: number,
+    payload: { factory_id?: string } = {}
+  ): { ok: boolean; minted_ids: string[]; minted_now: number; factory_id: string; session: FeynmanSession } {
+    const sessions = this.listFeynmanSessionsOffline();
+    const state = loadState();
+    const idx = sessions.findIndex((s) => s.id === sessionId);
+    if (idx < 0) throw new Error(`Feynman session #${sessionId} not found`);
+    const sess = sessions[idx];
+    const targetFid = (payload.factory_id || sess.source_factory_id || "ml").trim().toLowerCase();
+    const probes = (sess.audit?.follow_up_questions || []).slice(0, 1);
+    const cardSpecs = [
+      {
+        front: `Explain in plain words (no jargon): ${sess.concept_title}`,
+        back: sess.user_explanation.slice(0, 900),
+        hint: sess.audit?.clarity_summary || "Anchor in an everyday mental picture.",
+      },
+      {
+        front: probes[0] || `When does this intuition for '${sess.concept_title}' break down?`,
+        back: sess.audit?.clarity_summary || sess.user_explanation.slice(0, 700),
+        hint: `Feynman Teach-Back (${sess.concept_title})`,
+      },
+    ];
+    const minted_ids: string[] = [];
+    cardSpecs.forEach((spec, cIdx) => {
+      const cid = `feynman-${sess.id}-${cIdx}-${Date.now()}`;
+      minted_ids.push(cid);
+      state.cards.unshift({
+        id: cid,
+        factory_id: targetFid,
+        unit_id: `${targetFid}-feynman`,
+        topic: sess.concept_title.slice(0, 150),
+        difficulty: "core",
+        card_type: "feynman",
+        front: spec.front,
+        back: spec.back,
+        hint: spec.hint,
+        formula_or_smiles: "",
+        ease_factor: 2.5,
+        interval_days: 0,
+        repetitions: 0,
+        lapses: 0,
+        state: "new",
+        due_at: new Date().toISOString(),
+        last_reviewed_at: null,
+        is_due: true,
+        next_intervals: { 1: "<1m", 2: "1d", 3: "1d", 4: "4d" },
+      });
+    });
+    const updated: FeynmanSession = {
+      ...sess,
+      minted_srs_count: (sess.minted_srs_count || 0) + minted_ids.length,
+      updated_at: new Date().toISOString(),
+    };
+    sessions[idx] = updated;
+    state.feynman_sessions = sessions;
+    saveState(state);
+    return { ok: true, minted_ids, minted_now: minted_ids.length, factory_id: targetFid, session: updated };
+  },
+  sendFeynmanToCodexOffline(
+    sessionId: number,
+    payload: { factory_id?: string; chapter_id?: string } = {}
+  ): { ok: boolean; codex_note_id: number; factory_id: string; chapter_id: string; session: FeynmanSession } {
+    const sessions = this.listFeynmanSessionsOffline();
+    const state = loadState();
+    const idx = sessions.findIndex((s) => s.id === sessionId);
+    if (idx < 0) throw new Error(`Feynman session #${sessionId} not found`);
+    const sess = sessions[idx];
+    const targetFid = (payload.factory_id || sess.source_factory_id || "ml").trim().toLowerCase();
+    const rawChapter = (payload.chapter_id || "").trim();
+    const chapterId = !rawChapter || rawChapter === "ch-0" ? `${targetFid}-ch-0` : rawChapter;
+    const noteId = Date.now();
+    const note: CodexNoteItem = {
+      id: noteId,
+      factory_id: targetFid,
+      chapter_id: chapterId,
+      source_type: "manual",
+      lens: "feynman",
+      heading: `Feynman Teach-Back: ${sess.concept_title}`.slice(0, 190),
+      body: sess.user_explanation,
+      callout_kind: "intuition",
+      callout_title: "Plain-Language Anchor",
+      callout_body: (sess.audit?.clarity_summary || sess.user_explanation).slice(0, 400),
+      model_used: sess.model_used || "offline-feynman",
+      created_at: new Date().toISOString(),
+    };
+    state.codex_notes = [...(state.codex_notes || []), note];
+    const updated: FeynmanSession = {
+      ...sess,
+      sent_to_codex_chapter: chapterId,
+      updated_at: new Date().toISOString(),
+    };
+    sessions[idx] = updated;
+    state.feynman_sessions = sessions;
+    saveState(state);
+    return { ok: true, codex_note_id: noteId, factory_id: targetFid, chapter_id: chapterId, session: updated };
+  },
+  sendFeynmanToInkwellOffline(sessionId: number): {
+    ok: boolean;
+    submission_id: number;
+    title: string;
+    rubric_name: string;
+    session: FeynmanSession;
+  } {
+    const sessions = this.listFeynmanSessionsOffline();
+    const state = loadState();
+    const idx = sessions.findIndex((s) => s.id === sessionId);
+    if (idx < 0) throw new Error(`Feynman session #${sessionId} not found`);
+    const sess = sessions[idx];
+    const subId = Date.now();
+    const words = sess.user_explanation.trim().split(/\s+/).filter(Boolean).length;
+    const rubric = state.inkwell_rubrics.find((r) => r.id.includes("expository")) || state.inkwell_rubrics[0];
+    const sub: InkwellSubmission = {
+      id: subId,
+      title: sess.concept_title,
+      student_name: "Feynman Teach-Back Studio",
+      class_period: "",
+      assignment_id: null,
+      assignment_name: "Plain-Language Explainer Draft",
+      grade_level: rubric?.grade_level || "College / University",
+      rubric_id: rubric?.id || "expository",
+      rubric_name: rubric?.name || "Expository Clarity Rubric",
+      prompt_text: `Explain '${sess.concept_title}' clearly in plain language.`,
+      essay_text: `# ${sess.concept_title}\n\n${sess.user_explanation}`,
+      word_count: words,
+      overall_score: 0,
+      earned_points: 0,
+      max_points: 100,
+      scoring_mode: "points",
+      letter_grade: "Draft",
+      summary: sess.audit?.clarity_summary || "",
+      criteria_scores: [],
+      strengths: sess.audit?.what_landed || [],
+      improvements: sess.audit?.hidden_assumptions || [],
+      line_edits: [],
+      sample_rewrite: "",
+      ai_risk_level: "Low",
+      ai_risk_score: 0,
+      ai_check: undefined,
+      dual_judge: undefined,
+      teacher_notes: "",
+      is_reviewed: false,
+      model_used: sess.model_used || "offline-feynman",
+      created_at: new Date().toISOString(),
+    };
+    state.inkwell_submissions = [sub, ...(state.inkwell_submissions || [])];
+    const updated: FeynmanSession = {
+      ...sess,
+      sent_to_inkwell_id: subId,
+      updated_at: new Date().toISOString(),
+    };
+    sessions[idx] = updated;
+    state.feynman_sessions = sessions;
+    saveState(state);
+    return {
+      ok: true,
+      submission_id: subId,
+      title: sub.title,
+      rubric_name: sub.rubric_name,
+      session: updated,
+    };
+  },
   listCodexNotesOffline(factoryId: string, chapterId: string): CodexNoteItem[] {
     const notes = loadState().codex_notes || [];
     return notes.filter((n) => n.factory_id === factoryId && n.chapter_id === chapterId);
