@@ -8,6 +8,7 @@ html[data-theme="midnight"] {
   --cw-shell-header-bg: rgba(9, 13, 22, 0.95);
   --cw-deep-bg: #060b16;
   --cw-popover-bg: #0c1220;
+  --cw-tab-active-bg: #141c2f;
   --cw-accent-rgb: 6 182 212;
   --cw-slate-50: 248 250 252;
   --cw-slate-100: 241 245 249;
@@ -27,6 +28,7 @@ html[data-theme="oled"] {
   --cw-shell-header-bg: rgba(3, 3, 4, 0.95);
   --cw-deep-bg: #030304;
   --cw-popover-bg: #0a0a0c;
+  --cw-tab-active-bg: #141418;
   --cw-accent-rgb: 56 189 248;
   --cw-slate-50: 255 255 255;
   --cw-slate-100: 244 244 245;
@@ -46,6 +48,7 @@ html[data-theme="amber"] {
   --cw-shell-header-bg: rgba(12, 9, 6, 0.95);
   --cw-deep-bg: #090704;
   --cw-popover-bg: #17110a;
+  --cw-tab-active-bg: #22190f;
   --cw-accent-rgb: 245 158 11;
   --cw-slate-50: 255 251 242;
   --cw-slate-100: 254 243 224;
@@ -65,6 +68,7 @@ html[data-theme="emerald"] {
   --cw-shell-header-bg: rgba(4, 13, 10, 0.95);
   --cw-deep-bg: #030a07;
   --cw-popover-bg: #081a14;
+  --cw-tab-active-bg: #0d261d;
   --cw-accent-rgb: 52 211 153;
   --cw-slate-50: 245 255 250;
   --cw-slate-100: 236 253 245;
@@ -84,6 +88,7 @@ html[data-theme="crimson"] {
   --cw-shell-header-bg: rgba(9, 6, 8, 0.95);
   --cw-deep-bg: #070406;
   --cw-popover-bg: #160d12;
+  --cw-tab-active-bg: #21121a;
   --cw-accent-rgb: 244 63 94;
   --cw-slate-50: 255 248 250;
   --cw-slate-100: 255 241 244;
@@ -103,6 +108,7 @@ html[data-theme="tokyo"] {
   --cw-shell-header-bg: rgba(17, 19, 31, 0.95);
   --cw-deep-bg: #0d0f18;
   --cw-popover-bg: #1a1e30;
+  --cw-tab-active-bg: #22273e;
   --cw-accent-rgb: 122 162 247;
   --cw-slate-50: 240 245 255;
   --cw-slate-100: 224 232 252;
@@ -122,6 +128,7 @@ html[data-theme="nordic"] {
   --cw-shell-header-bg: rgba(19, 23, 32, 0.95);
   --cw-deep-bg: #10141c;
   --cw-popover-bg: #1f2636;
+  --cw-tab-active-bg: #262f42;
   --cw-accent-rgb: 136 192 208;
   --cw-slate-50: 245 248 252;
   --cw-slate-100: 236 239 244;
@@ -141,6 +148,7 @@ html[data-theme="gruvbox"] {
   --cw-shell-header-bg: rgba(20, 18, 16, 0.95);
   --cw-deep-bg: #0f0e0c;
   --cw-popover-bg: #221e1a;
+  --cw-tab-active-bg: #2c2722;
   --cw-accent-rgb: 254 128 25;
   --cw-slate-50: 254 248 225;
   --cw-slate-100: 251 241 199;
@@ -160,6 +168,7 @@ html[data-theme="monochrome"] {
   --cw-shell-header-bg: rgba(13, 13, 14, 0.95);
   --cw-deep-bg: #080809;
   --cw-popover-bg: #19191c;
+  --cw-tab-active-bg: #222226;
   --cw-accent-rgb: 212 212 216;
   --cw-slate-50: 255 255 255;
   --cw-slate-100: 246 246 248;
@@ -172,6 +181,126 @@ html[data-theme="monochrome"] {
   --cw-slate-800: 42 42 46;
   --cw-slate-900: 25 25 28;
   --cw-slate-950: 11 11 12;
+}
+
+html[data-theme="catppuccin"] {
+  --cw-shell-bg: #11111b;
+  --cw-shell-header-bg: rgba(17, 17, 27, 0.95);
+  --cw-deep-bg: #0c0c14;
+  --cw-popover-bg: #1e1e2e;
+  --cw-tab-active-bg: #26263a;
+  --cw-accent-rgb: 203 166 247;
+  --cw-slate-50: 245 245 255;
+  --cw-slate-100: 230 233 250;
+  --cw-slate-200: 205 214 244;
+  --cw-slate-300: 186 194 222;
+  --cw-slate-400: 166 173 200;
+  --cw-slate-500: 127 132 156;
+  --cw-slate-600: 108 112 134;
+  --cw-slate-700: 69 71 90;
+  --cw-slate-800: 49 50 68;
+  --cw-slate-900: 30 30 46;
+  --cw-slate-950: 17 17 27;
+}
+
+html[data-theme="rosepine"] {
+  --cw-shell-bg: #12101b;
+  --cw-shell-header-bg: rgba(18, 16, 27, 0.95);
+  --cw-deep-bg: #0d0b14;
+  --cw-popover-bg: #1f1d2e;
+  --cw-tab-active-bg: #28253a;
+  --cw-accent-rgb: 235 188 186;
+  --cw-slate-50: 250 244 248;
+  --cw-slate-100: 238 235 248;
+  --cw-slate-200: 224 222 244;
+  --cw-slate-300: 196 192 220;
+  --cw-slate-400: 158 154 186;
+  --cw-slate-500: 124 118 152;
+  --cw-slate-600: 94 89 124;
+  --cw-slate-700: 68 65 92;
+  --cw-slate-800: 46 43 66;
+  --cw-slate-900: 31 29 46;
+  --cw-slate-950: 20 18 30;
+}
+
+html[data-theme="dracula"] {
+  --cw-shell-bg: #12131c;
+  --cw-shell-header-bg: rgba(18, 19, 28, 0.95);
+  --cw-deep-bg: #0c0d14;
+  --cw-popover-bg: #212230;
+  --cw-tab-active-bg: #2c2e42;
+  --cw-accent-rgb: 189 147 249;
+  --cw-slate-50: 248 248 252;
+  --cw-slate-100: 240 240 248;
+  --cw-slate-200: 226 226 240;
+  --cw-slate-300: 196 200 226;
+  --cw-slate-400: 152 160 198;
+  --cw-slate-500: 118 128 168;
+  --cw-slate-600: 98 114 164;
+  --cw-slate-700: 68 71 90;
+  --cw-slate-800: 48 50 68;
+  --cw-slate-900: 33 34 48;
+  --cw-slate-950: 19 20 29;
+}
+
+html[data-theme="solarized"] {
+  --cw-shell-bg: #001920;
+  --cw-shell-header-bg: rgba(0, 25, 32, 0.95);
+  --cw-deep-bg: #001218;
+  --cw-popover-bg: #052832;
+  --cw-tab-active-bg: #0a3643;
+  --cw-accent-rgb: 42 161 152;
+  --cw-slate-50: 244 248 246;
+  --cw-slate-100: 226 236 234;
+  --cw-slate-200: 194 214 214;
+  --cw-slate-300: 162 188 190;
+  --cw-slate-400: 131 158 162;
+  --cw-slate-500: 101 130 136;
+  --cw-slate-600: 64 98 108;
+  --cw-slate-700: 28 72 84;
+  --cw-slate-800: 12 56 68;
+  --cw-slate-900: 4 38 48;
+  --cw-slate-950: 0 22 29;
+}
+
+html[data-theme="copper"] {
+  --cw-shell-bg: #110b09;
+  --cw-shell-header-bg: rgba(17, 11, 9, 0.95);
+  --cw-deep-bg: #0b0706;
+  --cw-popover-bg: #201511;
+  --cw-tab-active-bg: #2d1e18;
+  --cw-accent-rgb: 224 122 95;
+  --cw-slate-50: 255 247 242;
+  --cw-slate-100: 248 234 226;
+  --cw-slate-200: 234 214 202;
+  --cw-slate-300: 210 186 172;
+  --cw-slate-400: 174 146 132;
+  --cw-slate-500: 140 112 98;
+  --cw-slate-600: 106 80 68;
+  --cw-slate-700: 76 54 44;
+  --cw-slate-800: 52 36 29;
+  --cw-slate-900: 30 20 16;
+  --cw-slate-950: 15 10 8;
+}
+
+html[data-theme="everforest"] {
+  --cw-shell-bg: #141917;
+  --cw-shell-header-bg: rgba(20, 25, 23, 0.95);
+  --cw-deep-bg: #0f1311;
+  --cw-popover-bg: #212825;
+  --cw-tab-active-bg: #2b3430;
+  --cw-accent-rgb: 167 192 128;
+  --cw-slate-50: 246 248 242;
+  --cw-slate-100: 234 238 226;
+  --cw-slate-200: 211 198 170;
+  --cw-slate-300: 186 192 174;
+  --cw-slate-400: 148 160 144;
+  --cw-slate-500: 118 132 118;
+  --cw-slate-600: 88 102 92;
+  --cw-slate-700: 66 78 71;
+  --cw-slate-800: 48 58 53;
+  --cw-slate-900: 32 40 36;
+  --cw-slate-950: 18 23 20;
 }
 
 @layer base {
@@ -204,15 +333,27 @@ html[data-theme="monochrome"] {
 }
 
 /* Harmonize hardcoded hex surface backgrounds with the active theme */
-.bg-\[\#090d16\] {
+.bg-\[\#090d16\],
+.bg-\[\#0a0f1c\] {
   background-color: var(--cw-shell-bg) !important;
 }
 .bg-\[\#090d16\]\/95 {
   background-color: var(--cw-shell-header-bg) !important;
 }
-.bg-\[\#0c1220\] {
+.bg-\[\#0c1220\],
+.bg-\[\#0d1424\] {
   background-color: var(--cw-popover-bg) !important;
 }
+.bg-\[\#141c2f\] {
+  background-color: var(--cw-tab-active-bg) !important;
+}
+.bg-\[\#0b1222\]\/98,
+.bg-\[\#0b1222\]\/95,
+.bg-\[\#070b14\]\/95 {
+  background-color: rgb(var(--cw-slate-900) / 0.97) !important;
+}
+.bg-\[\#050811\],
+.bg-\[\#080d17\],
 .bg-\[\#060b16\],
 .bg-\[\#060b14\],
 .bg-\[\#0b1120\],

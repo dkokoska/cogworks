@@ -113,7 +113,7 @@ export function LoreExploreMapTab({
         className="rounded-2xl border bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5"
         style={{
           borderColor: `${accentColor}4d`,
-          backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.92), ${accentColor}1c)`,
+          backgroundImage: `linear-gradient(135deg, rgb(var(--cw-slate-900) / 0.96), rgb(var(--cw-slate-950) / 0.94), ${accentColor}1c)`,
         }}
       >
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">

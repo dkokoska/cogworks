@@ -10,7 +10,13 @@ export type CogWorksThemeId =
   | "tokyo"
   | "nordic"
   | "gruvbox"
-  | "monochrome";
+  | "monochrome"
+  | "catppuccin"
+  | "rosepine"
+  | "dracula"
+  | "solarized"
+  | "copper"
+  | "everforest";
 
 export interface CogWorksTheme {
   id: CogWorksThemeId;
@@ -73,6 +79,42 @@ export const COGWORKS_THEMES: Record<CogWorksThemeId, CogWorksTheme> = {
     name: "Monochrome Graphite",
     swatchCls: "bg-gradient-to-br from-neutral-900 to-neutral-300",
     chromeColor: "#0d0d0e",
+  },
+  catppuccin: {
+    id: "catppuccin",
+    name: "Catppuccin Mocha",
+    swatchCls: "bg-gradient-to-br from-[#1e1e2e] to-purple-300",
+    chromeColor: "#11111b",
+  },
+  rosepine: {
+    id: "rosepine",
+    name: "Rosé Pine",
+    swatchCls: "bg-gradient-to-br from-[#1f1d2e] to-rose-300",
+    chromeColor: "#12101b",
+  },
+  dracula: {
+    id: "dracula",
+    name: "Dracula Violet",
+    swatchCls: "bg-gradient-to-br from-[#282a36] to-violet-400",
+    chromeColor: "#12131c",
+  },
+  solarized: {
+    id: "solarized",
+    name: "Solarized Abyss",
+    swatchCls: "bg-gradient-to-br from-[#002b36] to-teal-400",
+    chromeColor: "#001920",
+  },
+  copper: {
+    id: "copper",
+    name: "Copper Study",
+    swatchCls: "bg-gradient-to-br from-[#2b1812] to-orange-300",
+    chromeColor: "#110b09",
+  },
+  everforest: {
+    id: "everforest",
+    name: "Everforest Moss",
+    swatchCls: "bg-gradient-to-br from-[#232a2e] to-lime-300",
+    chromeColor: "#141917",
   },
 };
 
