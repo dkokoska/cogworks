@@ -228,18 +228,16 @@ export function DecisionEvMatrixLab({
     () =>
       EV_BET_PRESETS.find(
         (p) =>
-          p.reversible === reversible &&
           p.upsidePayoff === upsidePayoff &&
           p.basePayoff === basePayoff &&
           p.downPayoff === downPayoff
       )?.id || "",
-    [reversible, upsidePayoff, basePayoff, downPayoff]
+    [upsidePayoff, basePayoff, downPayoff]
   );
 
   const applyPreset = (presetId: string) => {
     const p = EV_BET_PRESETS.find((x) => x.id === presetId);
     if (!p) return;
-    setReversible(p.reversible);
     setUpsideProb(p.upsideProb);
     setUpsidePayoff(p.upsidePayoff);
     setBaseProb(p.baseProb);
@@ -386,7 +384,7 @@ export function DecisionEvMatrixLab({
           <div>
             <div className="font-bold text-rose-200">Payoff Shape Presets</div>
             <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
-              The <strong>Option A Payoff Shapes</strong> below only load example Upside/Base/Downside payoffs and Door type for Option A—they never overwrite your Prior base rate, Evidence LR, or Option B.
+              The <strong>Option A Payoff Shapes</strong> below only shape Step 2&apos;s Upside/Base/Downside payoffs—they never alter your Step 1 Odds, Step 3 Door/Regret, or Option B.
             </p>
           </div>
         </div>
@@ -408,7 +406,7 @@ export function DecisionEvMatrixLab({
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <span
             className="text-[11px] font-semibold text-slate-400 mr-0.5"
-            title="Loads example Option A payoffs & reversibility without changing Prior, LR, or Option B"
+            title="Shapes Step 2 Option A payoffs without altering Step 1 Odds, Step 3 Door/Regret, or Option B"
           >
             Option A Payoff Shapes:
           </span>
@@ -419,7 +417,7 @@ export function DecisionEvMatrixLab({
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p.id)}
-                title={`Sets Option A payoffs & ${p.reversible ? "Two-Way" : "One-Way"} Door without altering your Prior or Option B`}
+                title="Shapes Step 2 Option A payoffs without altering Step 1 Odds, Step 3 Door/Regret, or Option B"
                 className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                   isActive
                     ? "border-rose-400 bg-rose-500/20 text-white"

@@ -204,7 +204,6 @@ export interface EvBetPreset {
   id: string;
   label: string;
   summary: string;
-  reversible: boolean;
   upsideProb: number;
   upsidePayoff: number;
   baseProb: number;
@@ -217,8 +216,7 @@ export const EV_BET_PRESETS: EvBetPreset[] = [
   {
     id: "asymmetric",
     label: "Asymmetric Bet",
-    summary: "+120/-20 · 2-Way",
-    reversible: true,
+    summary: "+120 / -20",
     upsideProb: 45,
     upsidePayoff: 120,
     baseProb: 55,
@@ -229,8 +227,7 @@ export const EV_BET_PRESETS: EvBetPreset[] = [
   {
     id: "balanced",
     label: "Balanced Move",
-    summary: "+80/-45 · 2-Way",
-    reversible: true,
+    summary: "+80 / -45",
     upsideProb: 35,
     upsidePayoff: 80,
     baseProb: 65,
@@ -241,8 +238,7 @@ export const EV_BET_PRESETS: EvBetPreset[] = [
   {
     id: "tail-risk",
     label: "Tail-Risk Trap",
-    summary: "+60/-110 · 1-Way",
-    reversible: false,
+    summary: "+60 / -110",
     upsideProb: 25,
     upsidePayoff: 60,
     baseProb: 75,
