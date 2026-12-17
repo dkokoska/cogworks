@@ -12,7 +12,7 @@ SUITE_META: dict[str, str] = {
     "id": "cogworks",
     "name": "CogWorks",
     "tagline": "Forge (Tools & Craft), Press (Writing & Publishing), Lore (University Disciplines) & Missions (Deep Dives & Exams)",
-    "version": "3.3.0",
+    "version": "3.4.0",
 }
 
 REGISTERED_FACTORIES: list[FactorySpec] = [
