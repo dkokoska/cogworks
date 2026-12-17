@@ -132,7 +132,10 @@ describe("DecisionEvMatrixLab Option A vs B render", () => {
     assert.match(html, /Comparing Option A vs\. B/);
     assert.match(html, /Save EV Model to Case/);
     assert.match(html, /Option A Payoff Shapes:/);
-    assert.match(html, /Linked to Posterior/);
+    assert.match(html, /Feeds Step 2:/);
+    assert.match(html, /Linked to Step 1/);
+    assert.match(html, /Upside vs\. Base Split/);
+    assert.match(html, /Step 3 · Downside Guardrails/);
     assert.match(html, /What Flips This Decision\?/);
     assert.match(html, /Reference Class:/);
     assert.match(html, /Comparator/);

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowDown,
   ArrowRight,
   Check,
   Columns2,
@@ -25,6 +26,9 @@ import {
   EV_BET_PRESETS,
   formatEvValue,
 } from "../helpers";
+
+const CLEAN_NUM_INPUT =
+  "w-20 min-h-[32px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-right font-mono text-xs text-white focus:border-cyan-400 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
 
 function defaultOptionALabel(activeCase?: DecisionCase | null, savedLabel?: string): string {
   if (savedLabel && savedLabel.trim()) return savedLabel;
@@ -292,6 +296,12 @@ export function DecisionEvMatrixLab({
   const deltaBelief = result ? result.posterior_pct - result.prior_pct : livePostA - priorPct;
   const regretDragCost = result ? Math.max(0, result.expected_value - result.regret_adjusted_utility) : 0;
   const evaluatedMoveLabel = (activeCase?.proposed_action || "").trim() || optionALabel;
+  const winOddsA = result?.posterior_pct ?? livePostA;
+  const missOddsA = Math.max(0, 100 - winOddsA);
+  const upSharePctA = Math.round((upsideProb / Math.max(1, upsideProb + baseProb)) * 100);
+  const winOddsB = resultB?.posterior_pct ?? livePostB;
+  const missOddsB = Math.max(0, 100 - winOddsB);
+  const upSharePctB = Math.round((optBUpsideProb / Math.max(1, optBUpsideProb + optBBaseProb)) * 100);
 
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
@@ -303,7 +313,7 @@ export function DecisionEvMatrixLab({
             <span>Bayesian Base-Rate &amp; Expected Value Matrix</span>
           </div>
           <p className="mt-0.5 text-xs text-slate-400">
-            1. Set odds &amp; door for Option A → 2. Shape scenario payoffs → 3. Compare vs. Alternative or Save.
+            1. Estimate Win Odds → 2. Price Outcomes → 3. Set Downside Guardrails.
           </p>
         </div>
 
@@ -735,28 +745,15 @@ export function DecisionEvMatrixLab({
           )}
         </div>
 
-        {/* RIGHT COLUMN: Contextual Step 1 & Step 2 Cards + Optional Option B */}
+        {/* RIGHT COLUMN: Causal 1 -> 2 -> 3 Pipeline + Optional Option B */}
         <div className="space-y-3 xl:col-span-5">
-          {/* STEP 1 CARD: Odds & Reversibility Door */}
+          {/* STEP 1 CARD: Estimate Win Odds */}
           <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                Step 1 · Option A Odds &amp; Door
+                Step 1 · Estimate Win Odds
               </span>
-              <button
-                type="button"
-                onClick={() => setReversible((r) => !r)}
-                data-decision-door-toggle="true"
-                title="Two-Way Doors are easy to reverse (1× regret drag); One-Way Doors are costly to undo (1.5× regret drag)"
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                  reversible
-                    ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-200"
-                    : "border-rose-500/45 bg-rose-500/15 text-rose-200"
-                }`}
-              >
-                <ShieldAlert className="h-3 w-3" />
-                <span>{reversible ? "Two-Way Door (1× Regret)" : "One-Way Door (1.5× Regret)"}</span>
-              </button>
+              <span className="text-[11px] font-mono text-slate-400">Prior + Evidence</span>
             </div>
 
             <label className="block">
@@ -794,6 +791,217 @@ export function DecisionEvMatrixLab({
               />
             </label>
 
+            {/* Step 1 -> Step 2 Handoff Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-cyan-500/30 bg-cyan-950/20 px-3 py-2 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-cyan-200">
+                <ArrowDown className="h-3.5 w-3.5 text-cyan-400" />
+                <span>{syncToPosterior ? "Feeds Step 2:" : "Step 1 Posterior:"}</span>
+              </span>
+              <span className="font-mono font-bold">
+                <span className="text-emerald-300">{winOddsA.toFixed(1)}% Win Odds</span>
+                <span className="mx-1.5 text-slate-500">·</span>
+                <span className="text-rose-300">{missOddsA.toFixed(1)}% Downside Risk</span>
+              </span>
+            </div>
+          </div>
+
+          {/* STEP 2 CARD: Price the Outcomes */}
+          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                Step 2 · Price the Outcomes
+              </span>
+              <button
+                type="button"
+                onClick={() => setSyncToPosterior((v) => !v)}
+                data-decision-sync-toggle="true"
+                title="Linked: Upside + Base share Step 1 Win Odds, Downside uses Remaining Risk. Manual: 3 independent weights."
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  syncToPosterior
+                    ? "border-teal-500/50 bg-teal-500/15 text-teal-200"
+                    : "border-slate-700 bg-slate-900 text-slate-300 hover:border-teal-500/40"
+                }`}
+              >
+                {syncToPosterior ? <Link2 className="h-3 w-3" /> : <Link2Off className="h-3 w-3" />}
+                <span>{syncToPosterior ? "Linked to Step 1 ✓" : "Manual % Weights"}</span>
+              </button>
+            </div>
+
+            {syncToPosterior ? (
+              <div className="space-y-2.5">
+                {/* IF IT WORKS group */}
+                <div className="rounded-lg border border-emerald-500/25 bg-emerald-950/10 p-3 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-emerald-300">If it Works ({winOddsA.toFixed(1)}% win odds)</span>
+                    <span className="font-mono text-slate-300">
+                      Split: {upSharePctA}% Upside / {100 - upSharePctA}% Base
+                    </span>
+                  </div>
+
+                  <label className="block">
+                    <div className="mb-1 flex justify-between text-[11px] text-slate-400">
+                      <span>Upside vs. Base Split</span>
+                      <span className="font-mono text-emerald-200">
+                        {effectiveScenA[0]?.prob.toFixed(1)}% / {effectiveScenA[1]?.prob.toFixed(1)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={upSharePctA}
+                      onChange={(e) => {
+                        const next = Number(e.target.value);
+                        setUpsideProb(next);
+                        setBaseProb(100 - next);
+                      }}
+                      className="w-full accent-emerald-400"
+                    />
+                  </label>
+
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-28 shrink-0 font-semibold text-slate-200">
+                        Upside <span className="font-mono text-[10px] text-emerald-300">({effectiveScenA[0]?.prob.toFixed(1)}%)</span>
+                      </span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={200}
+                        step={5}
+                        value={Math.max(0, Math.min(200, upsidePayoff))}
+                        onChange={(e) => setUpsidePayoff(Number(e.target.value))}
+                        aria-label="Upside payoff slider"
+                        className="flex-1 accent-emerald-400"
+                      />
+                      <input
+                        type="number"
+                        aria-label="Upside payoff"
+                        value={upsidePayoff}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => setUpsidePayoff(Number(e.target.value))}
+                        className={CLEAN_NUM_INPUT}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-28 shrink-0 font-semibold text-slate-200">
+                        Base <span className="font-mono text-[10px] text-cyan-300">({effectiveScenA[1]?.prob.toFixed(1)}%)</span>
+                      </span>
+                      <input
+                        type="range"
+                        min={-50}
+                        max={150}
+                        step={5}
+                        value={Math.max(-50, Math.min(150, basePayoff))}
+                        onChange={(e) => setBasePayoff(Number(e.target.value))}
+                        aria-label="Base payoff slider"
+                        className="flex-1 accent-cyan-400"
+                      />
+                      <input
+                        type="number"
+                        aria-label="Base payoff"
+                        value={basePayoff}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => setBasePayoff(Number(e.target.value))}
+                        className={CLEAN_NUM_INPUT}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* IF IT MISSES group */}
+                <div className="rounded-lg border border-rose-500/25 bg-rose-950/10 p-3 space-y-2">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-rose-300">If it Misses ({missOddsA.toFixed(1)}% from Step 1)</span>
+                    <span className="text-[10px] text-slate-400">Auto-calculated</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="w-28 shrink-0 font-semibold text-slate-200">
+                      Downside <span className="font-mono text-[10px] text-rose-300">({missOddsA.toFixed(1)}%)</span>
+                    </span>
+                    <input
+                      type="range"
+                      min={-200}
+                      max={0}
+                      step={5}
+                      value={Math.max(-200, Math.min(0, downPayoff))}
+                      onChange={(e) => setDownPayoff(Number(e.target.value))}
+                      aria-label="Downside payoff slider"
+                      className="flex-1 accent-rose-400"
+                    />
+                    <input
+                      type="number"
+                      aria-label="Downside payoff"
+                      value={downPayoff}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => setDownPayoff(Number(e.target.value))}
+                      className={CLEAN_NUM_INPUT}
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="text-[11px] text-slate-400">
+                  Manual: set independent weights (auto-normalized to 100%) and scenario payoffs.
+                </div>
+                {[
+                  { lbl: "Upside", p: upsideProb, setP: setUpsideProb, v: upsidePayoff, setV: setUpsidePayoff },
+                  { lbl: "Base", p: baseProb, setP: setBaseProb, v: basePayoff, setV: setBasePayoff },
+                  { lbl: "Downside", p: downProb, setP: setDownProb, v: downPayoff, setV: setDownPayoff },
+                ].map((row) => (
+                  <div key={row.lbl} className="grid grid-cols-12 items-center gap-2">
+                    <span className="col-span-4 font-semibold text-slate-200">{row.lbl}</span>
+                    <label className="col-span-4 flex items-center justify-end gap-1.5 text-[11px] text-slate-400">
+                      <span>W:</span>
+                      <input
+                        type="number"
+                        value={row.p}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => row.setP(Number(e.target.value))}
+                        className={CLEAN_NUM_INPUT}
+                      />
+                    </label>
+                    <label className="col-span-4 flex items-center justify-end gap-1.5 text-[11px] text-slate-400">
+                      <span>Pay:</span>
+                      <input
+                        type="number"
+                        value={row.v}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => row.setV(Number(e.target.value))}
+                        className={CLEAN_NUM_INPUT}
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* STEP 3 CARD: Downside Guardrails (Reversibility & Regret) */}
+          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                Step 3 · Downside Guardrails
+              </span>
+              <button
+                type="button"
+                onClick={() => setReversible((r) => !r)}
+                data-decision-door-toggle="true"
+                title="Two-Way Doors are easy to reverse (1× regret drag); One-Way Doors are costly to undo (1.5× regret drag)"
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  reversible
+                    ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-200"
+                    : "border-rose-500/45 bg-rose-500/15 text-rose-200"
+                }`}
+              >
+                <ShieldAlert className="h-3 w-3" />
+                <span>{reversible ? "Two-Way Door (1× Regret)" : "One-Way Door (1.5× Regret)"}</span>
+              </button>
+            </div>
+
             <label className="block">
               <div className="mb-1 flex justify-between gap-2">
                 <span className="font-semibold text-slate-200">Regret Aversion</span>
@@ -811,100 +1019,20 @@ export function DecisionEvMatrixLab({
                 className="w-full accent-rose-400"
               />
             </label>
-          </div>
 
-          {/* STEP 2 CARD: Scenarios & Posterior Sync Toggle */}
-          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2.5 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                Step 2 · Option A Scenarios
+            <div className="flex items-center justify-between rounded-lg border border-slate-800/90 bg-slate-900/70 px-3 py-1.5 text-[11px]">
+              <span className="text-slate-400">Applied Regret Drag on Score</span>
+              <span className="font-mono font-bold text-amber-300">
+                −{formatEvValue(regretDragCost, unitLabel, false)} ({regretWeight.toFixed(2)} × {reversible ? "1×" : "1.5×"})
               </span>
-              <button
-                type="button"
-                onClick={() => setSyncToPosterior((v) => !v)}
-                data-decision-sync-toggle="true"
-                title="Linked: Upside + Base % track your Bayesian Posterior, Downside = 100% − Posterior. Manual: independent weights."
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                  syncToPosterior
-                    ? "border-teal-500/50 bg-teal-500/15 text-teal-200"
-                    : "border-slate-700 bg-slate-900 text-slate-300 hover:border-teal-500/40"
-                }`}
-              >
-                {syncToPosterior ? <Link2 className="h-3 w-3" /> : <Link2Off className="h-3 w-3" />}
-                <span>{syncToPosterior ? "Linked to Posterior ✓" : "Manual % Weights"}</span>
-              </button>
             </div>
-
-            <div className="text-[11px] text-slate-400">
-              {syncToPosterior
-                ? "Linked: Upside + Base split your Posterior win odds; Downside is auto-set to 100% − Posterior%."
-                : "Manual: set three independent scenario weights (auto-normalized to 100%)."}
-            </div>
-
-            {[
-              {
-                lbl: "Upside",
-                p: upsideProb,
-                setP: setUpsideProb,
-                v: upsidePayoff,
-                setV: setUpsidePayoff,
-                effectivePct: effectiveScenA[0]?.prob,
-                locked: false,
-              },
-              {
-                lbl: "Base",
-                p: baseProb,
-                setP: setBaseProb,
-                v: basePayoff,
-                setV: setBasePayoff,
-                effectivePct: effectiveScenA[1]?.prob,
-                locked: false,
-              },
-              {
-                lbl: "Downside",
-                p: downProb,
-                setP: setDownProb,
-                v: downPayoff,
-                setV: setDownPayoff,
-                effectivePct: effectiveScenA[2]?.prob,
-                locked: syncToPosterior,
-              },
-            ].map((row) => (
-              <div key={row.lbl} className="grid grid-cols-12 items-center gap-2">
-                <div className="col-span-4">
-                  <div className="font-semibold text-slate-200">{row.lbl}</div>
-                  {syncToPosterior && row.effectivePct !== undefined && (
-                    <div className="text-[10px] font-mono text-cyan-300">Live: {row.effectivePct.toFixed(1)}%</div>
-                  )}
-                </div>
-                <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
-                  {syncToPosterior ? "Mix:" : "W:"}
-                  <input
-                    type="number"
-                    disabled={row.locked}
-                    value={row.locked ? Math.round(row.effectivePct || 0) : row.p}
-                    onChange={(e) => row.setP(Number(e.target.value))}
-                    className="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white disabled:opacity-50"
-                  />
-                </label>
-                <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
-                  Pay:
-                  <input
-                    type="number"
-                    value={row.v}
-                    onChange={(e) => row.setV(Number(e.target.value))}
-                    className="w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white"
-                  />
-                </label>
-              </div>
-            ))}
           </div>
 
           {compareEnabled && (
             <div className="rounded-xl border border-cyan-500/35 bg-slate-950/85 p-3.5 space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                  Step 3 · {optionBLabel} Comparator
+                  {optionBLabel} Comparator
                 </span>
                 <button
                   type="button"
@@ -939,32 +1067,60 @@ export function DecisionEvMatrixLab({
                   />
                 </label>
               </div>
+
+              {syncToPosterior && (
+                <label className="block text-[11px] text-slate-400">
+                  <div className="mb-1 flex justify-between">
+                    <span>Win Odds ({winOddsB.toFixed(1)}%) · Upside/Base Split</span>
+                    <span className="font-mono text-cyan-300">
+                      {upSharePctB}% / {100 - upSharePctB}% · Miss {missOddsB.toFixed(1)}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={5}
+                    value={upSharePctB}
+                    onChange={(e) => {
+                      const next = Number(e.target.value);
+                      setOptBUpsideProb(next);
+                      setOptBBaseProb(100 - next);
+                    }}
+                    className="w-full accent-cyan-400"
+                  />
+                </label>
+              )}
+
               {[
-                { lbl: "Upside", p: optBUpsideProb, setP: setOptBUpsideProb, v: optBUpsidePayoff, setV: setOptBUpsidePayoff, eff: effectiveScenB[0]?.prob, locked: false },
-                { lbl: "Base", p: optBBaseProb, setP: setOptBBaseProb, v: optBBasePayoff, setV: setOptBBasePayoff, eff: effectiveScenB[1]?.prob, locked: false },
-                { lbl: "Downside", p: optBDownProb, setP: setOptBDownProb, v: optBDownPayoff, setV: setOptBDownPayoff, eff: effectiveScenB[2]?.prob, locked: syncToPosterior },
+                { lbl: "Upside", p: optBUpsideProb, setP: setOptBUpsideProb, v: optBUpsidePayoff, setV: setOptBUpsidePayoff, eff: effectiveScenB[0]?.prob },
+                { lbl: "Base", p: optBBaseProb, setP: setOptBBaseProb, v: optBBasePayoff, setV: setOptBBasePayoff, eff: effectiveScenB[1]?.prob },
+                { lbl: "Downside", p: optBDownProb, setP: setOptBDownProb, v: optBDownPayoff, setV: setOptBDownPayoff, eff: effectiveScenB[2]?.prob },
               ].map((row) => (
-                <div key={row.lbl} className="grid grid-cols-12 items-center gap-2">
-                  <span className="col-span-4 font-semibold text-slate-300">
-                    {row.lbl} {syncToPosterior && row.eff !== undefined ? `(${row.eff.toFixed(0)}%)` : ""}
+                <div key={row.lbl} className="flex items-center justify-between gap-2">
+                  <span className="w-28 shrink-0 font-semibold text-slate-300">
+                    {row.lbl} {syncToPosterior && row.eff !== undefined ? <span className="font-mono text-[10px] text-cyan-300">({row.eff.toFixed(1)}%)</span> : ""}
                   </span>
-                  <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
-                    {syncToPosterior ? "Mix:" : "W:"}
-                    <input
-                      type="number"
-                      disabled={row.locked}
-                      value={row.locked ? Math.round(row.eff || 0) : row.p}
-                      onChange={(e) => row.setP(Number(e.target.value))}
-                      className="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white disabled:opacity-50"
-                    />
-                  </label>
-                  <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
-                    Pay:
+                  {!syncToPosterior && (
+                    <label className="flex items-center gap-1 text-[11px] text-slate-400">
+                      <span>W:</span>
+                      <input
+                        type="number"
+                        value={row.p}
+                        onFocus={(e) => e.currentTarget.select()}
+                        onChange={(e) => row.setP(Number(e.target.value))}
+                        className={CLEAN_NUM_INPUT}
+                      />
+                    </label>
+                  )}
+                  <label className="flex flex-1 items-center justify-end gap-1.5 text-[11px] text-slate-400">
+                    <span>Payoff:</span>
                     <input
                       type="number"
                       value={row.v}
+                      onFocus={(e) => e.currentTarget.select()}
                       onChange={(e) => row.setV(Number(e.target.value))}
-                      className="w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white"
+                      className={CLEAN_NUM_INPUT}
                     />
                   </label>
                 </div>
