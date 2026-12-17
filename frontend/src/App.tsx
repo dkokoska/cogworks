@@ -11,7 +11,7 @@ import { VideoStudioDrawer } from "./core/components/VideoStudioDrawer";
 import { LearningModeProvider } from "./core/LearningModeContext";
 import { VideoStudioProvider } from "./core/VideoStudioContext";
 import { ThemeProvider } from "./core/ThemeContext";
-import { buildHubHash, markInternalNavigation, NavigationProvider, readHubFilter } from "./core/navigation";
+import { buildHubHash, markInternalNavigation, NavigationProvider, writeHubFilter } from "./core/navigation";
 import { SuiteHomePage } from "./core/pages/SuiteHomePage";
 import type { FactoryInfo } from "./core/types";
 
@@ -241,7 +241,9 @@ export function App() {
   const goHome = () => {
     if (SINGLE_APP) return;
     markInternalNavigation();
-    window.location.hash = buildHubHash(readHubFilter());
+    const target = { wing: "lore" as const, domain: "all" as const };
+    writeHubFilter(target);
+    window.location.hash = buildHubHash(target);
     setNavState({ factoryId: null, tour: false, tab: undefined, demo: undefined });
   };
 

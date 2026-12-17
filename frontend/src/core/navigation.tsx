@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { getFactoryWing } from "./factoryTaxonomy";
 import type { FactoryInfo } from "./types";
 
-export type HubWingFilter = "forge" | "press" | "lore" | "missions" | "all";
+export type HubWingFilter = "lore" | "forge" | "press" | "missions";
 export type HubDomainFilter =
   | "all"
   | "math"
@@ -30,7 +30,7 @@ export interface RecentVisit {
 
 const HUB_FILTER_STORAGE_KEY = "cogworks_hub_filter_v1";
 const RECENT_VISITS_STORAGE_KEY = "cogworks_recent_visits_v1";
-const VALID_WINGS: HubWingFilter[] = ["forge", "press", "lore", "missions", "all"];
+const VALID_WINGS: HubWingFilter[] = ["lore", "forge", "press", "missions"];
 const VALID_DOMAINS: HubDomainFilter[] = [
   "all",
   "math",
@@ -49,9 +49,10 @@ const LEGACY_DOMAIN_MAP: Record<string, HubDomainFilter> = {
 };
 
 function normalizeWing(raw: string | null | undefined): HubWingFilter {
-  if (!raw || raw === "wield") return "forge";
+  if (!raw || raw === "all") return "lore";
+  if (raw === "wield") return "forge";
   if ((VALID_WINGS as string[]).includes(raw)) return raw as HubWingFilter;
-  return "forge";
+  return "lore";
 }
 
 function normalizeDomain(raw: string | null | undefined): HubDomainFilter {
@@ -169,7 +170,7 @@ export function markInternalNavigation(): void {
 export function buildHubHash(state?: Partial<HubFilterState>): string {
   const wing = normalizeWing(state?.wing);
   const domain = normalizeDomain(state?.domain);
-  if (wing === "forge" && domain === "all") return "#/";
+  if (wing === "lore" && domain === "all") return "#/";
   const params = new URLSearchParams();
   params.set("wing", wing);
   if (domain !== "all") params.set("domain", domain);
@@ -198,7 +199,7 @@ export function readHubFilter(): HubFilterState {
   } catch {
     // ignore storage errors
   }
-  return { wing: "forge", domain: "all" };
+  return { wing: "lore", domain: "all" };
 }
 
 export function writeHubFilter(state: HubFilterState): void {

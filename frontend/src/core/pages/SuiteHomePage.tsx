@@ -340,8 +340,8 @@ export function SuiteHomePage({
   const filteredFactories = useMemo(() => {
     return factories.filter((f) => {
       const wing = getWing(f);
-      if (wingFilter !== "all" && wing !== wingFilter) return false;
-      if (wing === "missions" && wingFilter === "missions" && getMissionCategory(f.id) !== missionCategory) return false;
+      if (wing !== wingFilter) return false;
+      if (wing === "missions" && getMissionCategory(f.id) !== missionCategory) return false;
       if (wing === "lore" && loreDomain !== "all" && getLoreDomain(f.id) !== loreDomain) return false;
       return true;
     });
@@ -830,15 +830,25 @@ export function SuiteHomePage({
         )}
 
         <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
-          <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setWingFilter("lore");
+              setLoreDomain("all");
+            }}
+            title="Go to Lore Home"
+            className="flex items-center gap-3 text-left transition hover:opacity-90"
+          >
             <CogWorksBrandEmblem className="h-10 w-10" />
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">CogWorks</h1>
-              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                v{info?.suite.version || "3.2.0"} {IS_PAGES_DEMO ? "• Live Demo" : IS_STANDALONE ? "• Offline" : "• Studio"}
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                CogWorks Curiosity Studio
+              </h1>
+              <span className="font-mono text-[10px] font-medium text-slate-500">
+                v{info?.suite.version || "3.2.0"}
               </span>
             </div>
-          </div>
+          </button>
 
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
@@ -1063,6 +1073,17 @@ export function SuiteHomePage({
             <button
               type="button"
               role="tab"
+              aria-selected={wingFilter === "lore"}
+              onClick={() => setWingFilter("lore")}
+              className={folderTabClass(wingFilter === "lore", "emerald")}
+            >
+              <LoreWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <span>Lore</span>
+              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">learn &amp; master</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={wingFilter === "forge"}
               onClick={() => setWingFilter("forge")}
               className={folderTabClass(wingFilter === "forge", "purple")}
@@ -1085,17 +1106,6 @@ export function SuiteHomePage({
             <button
               type="button"
               role="tab"
-              aria-selected={wingFilter === "lore"}
-              onClick={() => setWingFilter("lore")}
-              className={folderTabClass(wingFilter === "lore", "emerald")}
-            >
-              <LoreWingEmblem className="h-3.5 w-3.5 shrink-0" />
-              <span>Lore</span>
-              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">learn &amp; master</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
               aria-selected={wingFilter === "missions"}
               onClick={() => setWingFilter("missions")}
               className={folderTabClass(wingFilter === "missions", "amber")}
@@ -1103,15 +1113,6 @@ export function SuiteHomePage({
               <MissionsWingEmblem className="h-3.5 w-3.5 shrink-0" />
               <span>Missions</span>
               <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">deep dives &amp; exams</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={wingFilter === "all"}
-              onClick={() => setWingFilter("all")}
-              className={folderTabClass(wingFilter === "all", "indigo")}
-            >
-              <span>All</span>
             </button>
           </div>
 
@@ -1282,7 +1283,7 @@ export function SuiteHomePage({
 
         <div className="space-y-8">
           {/* Wing 1: Forge · 4 Focused Workbenches */}
-          {(wingFilter === "forge" || wingFilter === "all") && allForge.length > 0 && forgeStudios.length > 0 && (
+          {wingFilter === "forge" && allForge.length > 0 && forgeStudios.length > 0 && (
             <section className="space-y-3">
               <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
                 <div className="flex shrink-0 items-center gap-2.5">
@@ -1303,7 +1304,7 @@ export function SuiteHomePage({
           )}
 
           {/* Wing 2: Press · Writing & Publishing */}
-          {(wingFilter === "press" || wingFilter === "all") && allPress.length > 0 && pressStudios.length > 0 && (
+          {wingFilter === "press" && allPress.length > 0 && pressStudios.length > 0 && (
             <section className="space-y-3" data-wing-section="press">
               <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
                 <div className="flex shrink-0 items-center gap-2.5">
@@ -1324,7 +1325,7 @@ export function SuiteHomePage({
           )}
 
           {/* Wing 3: Missions · Frontier Deep Dives, Exams & Certs */}
-          {(wingFilter === "missions" || wingFilter === "all") && allMissions.length > 0 && (
+          {wingFilter === "missions" && allMissions.length > 0 && (
             <section className="space-y-5">
               <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
                 <div className="flex shrink-0 items-center gap-2.5">
@@ -1356,7 +1357,7 @@ export function SuiteHomePage({
               </div>
 
               {/* Band 1 (Top): Frontier Deep Dives */}
-              {(wingFilter === "all" || missionCategory === "deep-dives") &&
+              {missionCategory === "deep-dives" &&
                 (visibleDossiers.length > 0 || dossiers.length > 0) && (
                   <div className="rounded-2xl border border-cyan-500/25 bg-slate-900/60 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1467,7 +1468,7 @@ export function SuiteHomePage({
                 )}
 
               {/* Offline/Standalone Fallback if dossier list wasn't fetched */}
-              {(wingFilter === "all" || missionCategory === "deep-dives") &&
+              {missionCategory === "deep-dives" &&
                 dossiers.length === 0 &&
                 deepDiveFactory &&
                 missionStudios.some((f) => f.id === "deepdive") && (
@@ -1477,18 +1478,8 @@ export function SuiteHomePage({
                 )}
 
               {/* Band 2: Exams & Certs (MCAT, CISSP, LSAT) */}
-              {(wingFilter === "all" || missionCategory === "exams") && examMissionStudios.length > 0 && (
+              {missionCategory === "exams" && examMissionStudios.length > 0 && (
                 <div className="space-y-3">
-                  {wingFilter === "all" && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg border border-amber-500/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
-                        Exams &amp; Certs ({examMissionStudios.length})
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        Scored simulators with trap diagnostics, readiness radars &amp; Lore bridges
-                      </span>
-                    </div>
-                  )}
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {examMissionStudios.map(renderCard)}
                   </div>
@@ -1498,7 +1489,7 @@ export function SuiteHomePage({
           )}
 
           {/* Wing 2: Lore · Interactive Learning Factories */}
-          {(wingFilter === "lore" || wingFilter === "all") && allLore.length > 0 && (
+          {wingFilter === "lore" && allLore.length > 0 && (
             <section className="space-y-3">
               <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
                 <div className="flex shrink-0 items-center gap-2.5">
