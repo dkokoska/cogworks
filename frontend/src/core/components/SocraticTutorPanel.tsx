@@ -442,6 +442,12 @@ export function SocraticTutorPanel({
   contextText = "",
   pendingPrompt = "",
   onConsumedPrompt,
+  customChips,
+  customEmptyText,
+  customPlaceholder,
+  defaultRevealAnswer = false,
+  compact = false,
+  headerTitle,
 }: {
   factoryId?: string;
   contextKey?: string;
@@ -449,6 +455,12 @@ export function SocraticTutorPanel({
   contextText?: string;
   pendingPrompt?: string;
   onConsumedPrompt?: () => void;
+  customChips?: string[];
+  customEmptyText?: string;
+  customPlaceholder?: string;
+  defaultRevealAnswer?: boolean;
+  compact?: boolean;
+  headerTitle?: string;
 }) {
   const [messages, setMessages] = useState<TutorChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -470,6 +482,10 @@ export function SocraticTutorPanel({
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const promptCfg = TUTOR_PROMPTS[factoryId] || DEFAULT_TUTOR_PROMPT;
+  const activeChips = customChips && customChips.length > 0 ? customChips : promptCfg.chips;
+  const activeEmptyText = customEmptyText || promptCfg.emptyText;
+  const activePlaceholder = customPlaceholder || promptCfg.placeholder;
+  const activeHeaderTitle = headerTitle || "Socratic AI Tutor (Ollama Gemma 4 / Gemini)";
 
   const flashNotice = useCallback((msg: string) => {
     setStatusNotice(msg);
@@ -675,12 +691,16 @@ export function SocraticTutorPanel({
   };
 
   return (
-    <div className="flex h-full min-h-[420px] flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+    <div
+      className={`flex h-full flex-col rounded-2xl border border-slate-800 bg-slate-900/80 ${
+        compact ? "min-h-[340px] p-3" : "min-h-[420px] p-4"
+      }`}
+    >
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
             <Bot className="h-4 w-4 shrink-0" />
-            <span>Socratic AI Tutor (Ollama Gemma 4 / Gemini)</span>
+            <span>{activeHeaderTitle}</span>
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
             <span>
@@ -954,10 +974,10 @@ export function SocraticTutorPanel({
       )}
 
       <div className="mb-3 flex flex-wrap gap-1.5">
-        {promptCfg.chips.map((chip) => (
+        {activeChips.map((chip) => (
           <button
             key={chip}
-            onClick={() => sendMessage(chip, false)}
+            onClick={() => sendMessage(chip, defaultRevealAnswer)}
             className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] text-indigo-200 hover:bg-indigo-500/20"
           >
             {chip}
@@ -968,7 +988,7 @@ export function SocraticTutorPanel({
       <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
         {messages.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 p-5 text-center text-xs text-slate-400">
-            {promptCfg.emptyText}
+            {activeEmptyText}
           </div>
         ) : (
           messages.map((m, idx) => (
@@ -1025,28 +1045,30 @@ export function SocraticTutorPanel({
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
-              sendMessage(input, false);
+              sendMessage(input, defaultRevealAnswer);
             }
           }}
-          placeholder={promptCfg.placeholder}
+          placeholder={activePlaceholder}
           className="min-w-[200px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
         />
         <button
-          onClick={() => sendMessage(input, false)}
+          onClick={() => sendMessage(input, defaultRevealAnswer)}
           disabled={busy || !input.trim()}
           className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />
-          Hint
+          {defaultRevealAnswer ? "Ask Coach" : "Hint"}
         </button>
-        <button
-          onClick={() => sendMessage(input || `Explain ${topic} completely step-by-step.`, true)}
-          disabled={busy}
-          className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          Full Explain
-        </button>
+        {!defaultRevealAnswer && (
+          <button
+            onClick={() => sendMessage(input || `Explain ${topic} completely step-by-step.`, true)}
+            disabled={busy}
+            className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            Full Explain
+          </button>
+        )}
       </div>
     </div>
   );

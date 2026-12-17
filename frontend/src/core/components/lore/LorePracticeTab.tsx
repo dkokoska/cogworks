@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, ClipboardCheck, HelpCircle, Layers, Wand2, XCircle } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, HelpCircle, Layers, Sparkles, Wand2, XCircle } from "lucide-react";
 import { cogworksApi } from "../../api";
 import { clearPendingPracticeUnit, getPendingPracticeUnit } from "../../navigation";
+import type { ProvingShowMeItem } from "../../provingShowMe";
 import type { CustomDrillQuestion, RubricGradeResult } from "../../types";
+import { ProvingShowMeModal } from "../ProvingShowMeModal";
 import { SrsDeckPanel } from "../SrsDeckPanel";
 
 export interface LorePracticeUnit {
@@ -65,6 +67,7 @@ export function LorePracticeTab({
   const [rubricIdx, setRubricIdx] = useState(0);
   const [userEssay, setUserEssay] = useState("");
   const [gradeResult, setGradeResult] = useState<RubricGradeResult | null>(null);
+  const [showMeItem, setShowMeItem] = useState<ProvingShowMeItem | null>(null);
 
   useEffect(() => {
     const pending = getPendingPracticeUnit(factoryId);
@@ -280,7 +283,32 @@ export function LorePracticeTab({
                   </button>
                 ))}
               </div>
-              {aiDrillPick !== null && <p className="text-slate-300">{aiDrill.explanation}</p>}
+              {aiDrillPick !== null && (
+                <div className="space-y-2 pt-1">
+                  <p className="text-slate-300">{aiDrill.explanation}</p>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowMeItem({
+                          id: `ai-drill-${factoryId}-${normalizedUnit}`,
+                          source: "quiz",
+                          factoryId,
+                          unitId: normalizedUnit !== "ALL" ? normalizedUnit : undefined,
+                          topic: aiDrill.question.slice(0, 60),
+                          question: aiDrill.question,
+                          answer: `${aiDrill.options[aiDrill.correct_index] || ""} — ${aiDrill.explanation}`,
+                          userAttempt: aiDrill.options[aiDrillPick],
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/12 px-2 py-0.5 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                    >
+                      <Sparkles className="h-3 w-3" />
+                      Show Me
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -312,17 +340,42 @@ export function LorePracticeTab({
                     </button>
                   ))}
                   {ans && (
-                    <div
-                      className={`flex items-start gap-1.5 pt-1 ${
-                        ans.correct ? "text-emerald-300" : "text-rose-300"
-                      }`}
-                    >
-                      {ans.correct ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                      ) : (
-                        <XCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                      )}
-                      <span>{ans.explanation}</span>
+                    <div className="space-y-1.5 pt-1">
+                      <div
+                        className={`flex items-start gap-1.5 ${
+                          ans.correct ? "text-emerald-300" : "text-rose-300"
+                        }`}
+                      >
+                        {ans.correct ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                        ) : (
+                          <XCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                        )}
+                        <span>{ans.explanation}</span>
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const unitTitle = units.find((u) => u.id === q.unit_id)?.title;
+                            const correctOpt = rightIdx !== undefined ? q.options[rightIdx] || "" : "";
+                            setShowMeItem({
+                              id: q.id,
+                              source: "quiz",
+                              factoryId,
+                              unitId: q.unit_id,
+                              topic: unitTitle || q.question.slice(0, 60),
+                              question: q.question,
+                              answer: correctOpt ? `${correctOpt} — ${ans.explanation}` : ans.explanation,
+                              userAttempt: q.options[ans.selected],
+                            });
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/12 px-2 py-0.5 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          Show Me
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -390,9 +443,30 @@ export function LorePracticeTab({
 
           {gradeResult && (
             <div className="rounded-xl border border-indigo-500/35 bg-slate-950 p-3.5 text-xs space-y-2">
-              <div className="font-bold text-white">
-                Score: <span className="text-emerald-300">{gradeResult.score}/100</span> —{" "}
-                {gradeResult.verdict}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold text-white">
+                  Score: <span className="text-emerald-300">{gradeResult.score}/100</span> —{" "}
+                  {gradeResult.verdict}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowMeItem({
+                      id: activeRubric.id,
+                      source: "rubric",
+                      factoryId,
+                      unitId: normalizedUnit !== "ALL" ? normalizedUnit : undefined,
+                      topic: activeRubric.topic,
+                      question: activeRubric.prompt,
+                      answer: gradeResult.model_answer || activeRubric.model_answer,
+                      userAttempt: userEssay.trim() || undefined,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/12 px-2 py-0.5 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  Show Me
+                </button>
               </div>
               {gradeResult.criteria_scores.map((cs, i) => (
                 <div key={i} className="flex items-start gap-1.5">
@@ -415,6 +489,8 @@ export function LorePracticeTab({
           )}
         </div>
       )}
+
+      <ProvingShowMeModal item={showMeItem} onClose={() => setShowMeItem(null)} />
     </div>
   );
 }

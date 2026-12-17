@@ -278,7 +278,7 @@ export function App() {
               }
             >
               <ActiveFactoryApp
-                key={fid}
+                key={`${fid}-${navState.nonce || 0}`}
                 factory={activeFactory}
                 showHomeButton={!SINGLE_APP}
                 initialTour={navState.tour}

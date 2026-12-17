@@ -4,8 +4,10 @@ import { cogworksApi } from "../api";
 import { ConceptText } from "./ConceptPopover";
 import { recordDiscovery } from "../loreCuriosity";
 import { FACTORY_META_MAP } from "../factoryTaxonomy";
+import type { ProvingShowMeItem } from "../provingShowMe";
 import { getCardFormulaLabel, splitInlineCode } from "../srsHelpers";
 import type { SrsCard, SrsSummary } from "../types";
+import { ProvingShowMeModal } from "./ProvingShowMeModal";
 
 function FormattedCardText({
   text,
@@ -64,6 +66,7 @@ export function SrsDeckPanel({
   const [draftAnswer, setDraftAnswer] = useState("");
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showMeItem, setShowMeItem] = useState<ProvingShowMeItem | null>(null);
   const [newCard, setNewCard] = useState({
     unit_id: units[0]?.id || "u1-structure",
     topic: "",
@@ -134,6 +137,7 @@ export function SrsDeckPanel({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (showMeItem || showAddModal) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (!currentCard) return;
@@ -147,7 +151,7 @@ export function SrsDeckPanel({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [currentCard, flipped, handleRate]);
+  }, [currentCard, flipped, handleRate, showMeItem, showAddModal]);
 
   const handleAddCard = async () => {
     if (!newCard.front.trim() || !newCard.back.trim()) return;
@@ -458,8 +462,32 @@ export function SrsDeckPanel({
               )}
 
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3.5 text-sm leading-relaxed text-emerald-50">
-                <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                  Answer
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                    Answer
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowMeItem({
+                        id: String(currentCard.id),
+                        source: "flashcard",
+                        factoryId: currentCard.factory_id || factoryId,
+                        unitId: currentCard.unit_id,
+                        topic: currentCard.topic,
+                        question: currentCard.front,
+                        answer: currentCard.back,
+                        hint: currentCard.hint,
+                        formulaOrSmiles: currentCard.formula_or_smiles,
+                        userAttempt: draftAnswer.trim() || undefined,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
+                    title="Open visual walkthrough, Coach dialog, and live lab links for this answer"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Show Me
+                  </button>
                 </div>
                 <FormattedCardText
                   text={currentCard.back}
@@ -529,6 +557,8 @@ export function SrsDeckPanel({
           )}
         </div>
       )}
+
+      <ProvingShowMeModal item={showMeItem} onClose={() => setShowMeItem(null)} />
     </div>
   );
 }
