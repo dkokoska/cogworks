@@ -133,17 +133,38 @@ export function ScoopFlatplanView({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Perfect-Bound Spine
+        {flatplan.paddedPages < 36 ? (
+          <div
+            data-scoop-binding-mode="saddle_stitch"
+            className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3"
+          >
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Saddle-Stitch Binding
+            </div>
+            <div className="mt-1 text-xs font-bold text-cyan-200">
+              Folded Signatures · {Math.max(1, Math.ceil(flatplan.paddedPages / 4))}{" "}
+              {Math.max(1, Math.ceil(flatplan.paddedPages / 4)) === 1 ? "sheet" : "sheets"}
+            </div>
+            <div className="mt-0.5 text-[11px] text-slate-400">
+              Perfect-bound spine begins at ~36+ pp
+            </div>
           </div>
-          <div className="mt-1 text-xs font-bold text-cyan-200">
-            {flatplan.spineMmCream.toFixed(2)} mm <span className="font-normal text-slate-400">(60lb cream)</span>
+        ) : (
+          <div
+            data-scoop-binding-mode="perfect_bound"
+            className="rounded-2xl border border-slate-800 bg-slate-900/80 p-3"
+          >
+            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Perfect-Bound Spine
+            </div>
+            <div className="mt-1 text-xs font-bold text-cyan-200">
+              {flatplan.spineMmCream.toFixed(2)} mm <span className="font-normal text-slate-400">(60lb cream)</span>
+            </div>
+            <div className="mt-0.5 text-[11px] text-slate-300">
+              {flatplan.spineMmWhite.toFixed(2)} mm <span className="text-slate-500">(50lb white · {flatplan.spineInchesCream}&quot;)</span>
+            </div>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-300">
-            {flatplan.spineMmWhite.toFixed(2)} mm <span className="text-slate-500">(50lb white · {flatplan.spineInchesCream}&quot;)</span>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Section Manager */}

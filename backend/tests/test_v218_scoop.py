@@ -1356,3 +1356,146 @@ def test_scoop_inkwell_import_hygiene_and_magazine_dateline_dropcap(monkeypatch,
         assert '<div class="story-body"><p><span class="dateline">' not in html_out
 
         assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+
+
+def test_scoop_auto_layout_keep_lead_parity_dividers_and_undo(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_autolayout"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+    png_bytes = _make_png_bytes()
+
+    with TestClient(app) as client:
+        iss = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Auto Layout Review", "format_style": "magazine", "paper_theme": "cream"},
+        ).json()
+        issue_id = iss["id"]
+
+        sec1 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/sections",
+            json={"title": "Science", "kicker": "SCIENCE"},
+        ).json()["section"]
+        sec2 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/sections",
+            json={"title": "Voices", "kicker": "VOICES"},
+        ).json()["section"]
+
+        # Odd-count section (sec1: 1 divider + 3 stories -> 1 anchor promoted to col_span=2)
+        s_f1 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "feature",
+                "section_id": sec1["id"],
+                "headline": "Short Feature",
+                "body": "Short text body.",
+                "pull_quote": "Concise insight.",
+            },
+        ).json()["stories"][-1]
+        s_f2 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "feature",
+                "section_id": sec1["id"],
+                "headline": "Deep Illustrated Science Feature",
+                "body": " ".join(["science"] * 120),
+            },
+        ).json()["stories"][-1]
+        s_f3 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "column",
+                "section_id": sec1["id"],
+                "headline": "Side Column",
+                "body": " ".join(["notes"] * 60),
+            },
+        ).json()["stories"][-1]
+        # Stranded divider added AFTER stories in sec1
+        s_div = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "section", "section_id": sec1["id"], "kicker": "SCIENCE", "headline": "SCIENCE"},
+        ).json()["stories"][-1]
+
+        # Even-count section (sec2: 2 stories -> col_span=1 each)
+        s_v1 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "feature", "section_id": sec2["id"], "headline": "Voices One", "body": "First essay text."},
+        ).json()["stories"][-1]
+        s_v2 = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={"slot": "feature", "section_id": sec2["id"], "headline": "Voices Two", "body": "Second essay text."},
+        ).json()["stories"][-1]
+
+        # Intentional Cover Lead placed LATER in lineup to prove keep_current_lead=True preserves it & moves to #0
+        s_lead = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "lead",
+                "headline": "Pinned Cover Story",
+                "body": "Editorial cover prose.",
+                "pull_quote": "Deliberate reading builds lasting insight.",
+            },
+        ).json()["stories"][-1]
+
+        # Attach artwork to Lead, Deep Science Anchor (2-col), and Side Column (1-col floated wrongly)
+        for st_obj in (s_lead, s_f2, s_f3):
+            assert (
+                client.post(
+                    f"/api/factories/scoop/stories/{st_obj['id']}/image",
+                    files={"file": ("art.png", png_bytes, "image/png")},
+                ).status_code
+                == 200
+            )
+        client.patch(f"/api/factories/scoop/stories/{s_lead['id']}", json={"image_layout": "bottom"})
+        client.patch(f"/api/factories/scoop/stories/{s_f3['id']}", json={"image_layout": "float_right"})
+
+        orig_order = [
+            s["id"]
+            for s in client.get(f"/api/factories/scoop/issues/{issue_id}").json()["stories"]
+        ]
+        assert orig_order[-1] == s_lead["id"]
+
+        res = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/auto-layout",
+            json={"keep_current_lead": True},
+        )
+        assert res.status_code == 200
+        payload = res.json()
+        assert payload["changed_count"] > 0
+        stories_after = payload["issue"]["stories"]
+        by_id = {s["id"]: s for s in stories_after}
+
+        # Lead pinned to position 0 with banner artwork
+        assert stories_after[0]["id"] == s_lead["id"]
+        assert stories_after[0]["slot"] == "lead"
+        assert stories_after[0]["image_layout"] == "banner"
+
+        # Section divider pinned immediately before sec1's stories
+        sec1_stories = [s for s in stories_after if s["section_id"] == sec1["id"]]
+        assert sec1_stories[0]["id"] == s_div["id"]
+        assert sec1_stories[1]["id"] == s_f2["id"]
+        assert sec1_stories[1]["col_span"] == 2
+        assert by_id[s_f3["id"]]["col_span"] == 1
+        assert by_id[s_f3["id"]]["image_layout"] == "banner"
+        assert by_id[s_f1["id"]]["col_span"] == 1
+
+        # Even section stays 1-col symmetric
+        assert by_id[s_v1["id"]]["col_span"] == 1
+        assert by_id[s_v2["id"]]["col_span"] == 1
+
+        # Magazine HTML export has distinct rule-top/bottom pull quote rule
+        exp_html = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
+        assert ".edition-magazine .pull-quote {" in exp_html
+
+        # Restore exact layout via undo endpoint
+        restored = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/restore-layout",
+            json={"stories": payload["previous_snapshot"]},
+        )
+        assert restored.status_code == 200
+        restored_order = [s["id"] for s in restored.json()["stories"]]
+        assert restored_order == orig_order
+        restored_by_id = {s["id"]: s for s in restored.json()["stories"]}
+        assert restored_by_id[s_lead["id"]]["image_layout"] == "bottom"
+        assert restored_by_id[s_f3["id"]]["image_layout"] == "float_right"
+        assert restored_by_id[s_f2["id"]]["col_span"] == 1
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200

@@ -69,6 +69,7 @@ from app.factories.scoop.schemas import (
     AiDraftStoryRequest,
     AiPolishRequest,
     ApplyMediaRequest,
+    AutoLayoutRequest,
     DetachImageRequest,
     GenerateArtRequest,
     GenerateLogoRequest,
@@ -79,6 +80,7 @@ from app.factories.scoop.schemas import (
     MediaToPhotoBoxRequest,
     ReorderSectionsRequest,
     ReorderStoriesRequest,
+    RestoreLayoutRequest,
     SectionCreateRequest,
     SectionUpdateRequest,
     StoryCreateRequest,
@@ -87,11 +89,13 @@ from app.factories.scoop.schemas import (
     VideoBriefingRequest,
 )
 from app.factories.scoop.service import (
+    auto_layout_issue,
     clean_classroom_header,
     duplicate_issue_record,
     import_inkwell_submissions,
     list_inkwell_candidates,
     normalize_byline,
+    restore_issue_layout,
     seed_scoop_starter_issue,
     serialize_issue,
     serialize_section,
@@ -284,6 +288,32 @@ def reorder_issue_sections(issue_id: int, payload: ReorderSectionsRequest, db: S
     db.commit()
     db.refresh(issue)
     return serialize_issue(issue, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/auto-layout")
+def auto_layout_issue_endpoint(
+    issue_id: int,
+    payload: Optional[AutoLayoutRequest] = None,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    keep_lead = True if payload is None else bool(payload.keep_current_lead)
+    return auto_layout_issue(db, issue, keep_current_lead=keep_lead)
+
+
+@router.post("/issues/{issue_id}/restore-layout")
+def restore_layout_endpoint(
+    issue_id: int,
+    payload: RestoreLayoutRequest,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    updated = restore_issue_layout(db, issue, [item.model_dump() for item in payload.stories])
+    return serialize_issue(updated, include_stories=True)
 
 
 @router.patch("/issues/{issue_id}")
@@ -596,6 +626,32 @@ def create_external_story(issue_id: int, payload: StoryCreateRequest, db: Sessio
     db.commit()
     db.refresh(issue)
     return serialize_issue(issue, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/auto-layout")
+def auto_layout_issue_endpoint(
+    issue_id: int,
+    payload: Optional[AutoLayoutRequest] = None,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    keep_lead = True if payload is None else bool(payload.keep_current_lead)
+    return auto_layout_issue(db, issue, keep_current_lead=keep_lead)
+
+
+@router.post("/issues/{issue_id}/restore-layout")
+def restore_layout_endpoint(
+    issue_id: int,
+    payload: RestoreLayoutRequest,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    updated = restore_issue_layout(db, issue, [item.model_dump() for item in payload.stories])
+    return serialize_issue(updated, include_stories=True)
 
 
 @router.post("/issues/{issue_id}/documents/import-bulk")
@@ -940,6 +996,32 @@ async def upload_external_text_story(
     return serialize_issue(issue, include_stories=True)
 
 
+@router.post("/issues/{issue_id}/auto-layout")
+def auto_layout_issue_endpoint(
+    issue_id: int,
+    payload: Optional[AutoLayoutRequest] = None,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    keep_lead = True if payload is None else bool(payload.keep_current_lead)
+    return auto_layout_issue(db, issue, keep_current_lead=keep_lead)
+
+
+@router.post("/issues/{issue_id}/restore-layout")
+def restore_layout_endpoint(
+    issue_id: int,
+    payload: RestoreLayoutRequest,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    updated = restore_issue_layout(db, issue, [item.model_dump() for item in payload.stories])
+    return serialize_issue(updated, include_stories=True)
+
+
 @router.patch("/stories/{story_id}")
 def update_story(story_id: int, payload: StoryUpdateRequest, db: Session = Depends(get_db)):
     row = db.get(ScoopStory, story_id)
@@ -1031,6 +1113,32 @@ def reorder_issue_stories(issue_id: int, payload: ReorderStoriesRequest, db: Ses
     db.commit()
     db.refresh(issue)
     return serialize_issue(issue, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/auto-layout")
+def auto_layout_issue_endpoint(
+    issue_id: int,
+    payload: Optional[AutoLayoutRequest] = None,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    keep_lead = True if payload is None else bool(payload.keep_current_lead)
+    return auto_layout_issue(db, issue, keep_current_lead=keep_lead)
+
+
+@router.post("/issues/{issue_id}/restore-layout")
+def restore_layout_endpoint(
+    issue_id: int,
+    payload: RestoreLayoutRequest,
+    db: Session = Depends(get_db),
+):
+    issue = db.get(ScoopIssue, issue_id)
+    if not issue:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    updated = restore_issue_layout(db, issue, [item.model_dump() for item in payload.stories])
+    return serialize_issue(updated, include_stories=True)
 
 
 @router.delete("/stories/{story_id}")

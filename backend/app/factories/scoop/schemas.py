@@ -156,3 +156,21 @@ class MediaToPhotoBoxRequest(BaseModel):
 class AiPolishRequest(BaseModel):
     mode: str = Field(default="headline_pack", max_length=32)
     apply: bool = False
+
+
+class AutoLayoutRequest(BaseModel):
+    keep_current_lead: bool = True
+
+
+class LayoutSnapshotItem(BaseModel):
+    id: int
+    position: int
+    slot: str
+    col_span: int = Field(default=1, ge=1, le=2)
+    image_layout: str = Field(default="banner", max_length=16)
+    section_id: Optional[int] = None
+    page_break_before: bool = False
+
+
+class RestoreLayoutRequest(BaseModel):
+    stories: list[LayoutSnapshotItem] = Field(..., min_length=1)

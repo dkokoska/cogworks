@@ -5992,6 +5992,24 @@ export interface ScoopAiStoryDraftResponse {
   model_used: string;
 }
 
+export interface ScoopLayoutSnapshotItem {
+  id: number;
+  position: number;
+  slot: string;
+  col_span: number;
+  image_layout: string;
+  section_id: number | null;
+  page_break_before: boolean;
+}
+
+export interface ScoopAutoLayoutResponse {
+  issue: ScoopIssue;
+  summary: string;
+  changed_count: number;
+  changes: string[];
+  previous_snapshot: ScoopLayoutSnapshotItem[];
+}
+
 // ── Analytical Chemistry & Structure Elucidation Studio Types ──
 
 export interface AnalytLabAction {

@@ -544,14 +544,42 @@ export function StoryBlock({
 
               {story.pull_quote && (
                 <blockquote
-                  className="my-3 rounded-r px-3.5 py-2.5 font-serif text-sm italic"
-                  style={{
-                    backgroundColor: palette.card,
-                    borderLeft: `3px solid ${accent}`,
-                    color: palette.ink,
-                  }}
+                  data-scoop-pull-quote="true"
+                  className={
+                    isMagazine
+                      ? "my-4 border-t-2 border-b px-2 py-3 font-serif text-base sm:text-[17px] font-semibold italic leading-snug"
+                      : "my-3 rounded-r px-3.5 py-2.5 font-serif text-sm italic"
+                  }
+                  style={
+                    isMagazine
+                      ? {
+                          borderTopColor: accent,
+                          borderBottomColor: palette.border,
+                          color: palette.ink,
+                        }
+                      : {
+                          backgroundColor: palette.card,
+                          borderLeft: `3px solid ${accent}`,
+                          color: palette.ink,
+                        }
+                  }
                 >
-                  &ldquo;{story.pull_quote}&rdquo;
+                  {isMagazine && (
+                    <span
+                      aria-hidden="true"
+                      className="mr-1.5 font-serif text-xl font-black not-italic leading-none"
+                      style={{ color: accent }}
+                    >
+                      &ldquo;
+                    </span>
+                  )}
+                  {isMagazine ? (
+                    <>
+                      {story.pull_quote}&rdquo;
+                    </>
+                  ) : (
+                    <>&ldquo;{story.pull_quote}&rdquo;</>
+                  )}
                 </blockquote>
               )}
 

@@ -1,18 +1,25 @@
 import React, { useRef } from "react";
 import {
+  Bold,
   BookOpen,
   Camera,
   Files,
+  Heading2,
   ImagePlus,
+  Italic,
   Layers,
+  List,
   Loader2,
+  Minus,
   PenTool,
+  Quote,
   Sparkles,
   Upload,
   Wand2,
 } from "lucide-react";
 import { IS_STANDALONE } from "../../../core/api";
 import type { ScoopIssue, ScoopStory } from "../../../core/types";
+import { applyMarkdownFormat, type RichFormatKind } from "../utils/richText";
 import { ScoopMediaTray } from "./ScoopMediaTray";
 
 export function ScoopAddContentTab({
@@ -91,6 +98,8 @@ export function ScoopAddContentTab({
   setSectionTitle,
   sectionSubhead,
   setSectionSubhead,
+  sectionDividerTargetId,
+  setSectionDividerTargetId,
   addingSection,
   onInsertSectionDivider,
   // Media tray props
@@ -172,6 +181,8 @@ export function ScoopAddContentTab({
   setSectionTitle: (v: string) => void;
   sectionSubhead: string;
   setSectionSubhead: (v: string) => void;
+  sectionDividerTargetId?: number | "";
+  setSectionDividerTargetId?: (v: number | "") => void;
   addingSection: boolean;
   onInsertSectionDivider: (e: React.FormEvent) => void;
   uploadingMediaTray: boolean;
@@ -183,6 +194,19 @@ export function ScoopAddContentTab({
 }) {
   const txtInputRef = useRef<HTMLInputElement | null>(null);
   const bulkInputRef = useRef<HTMLInputElement | null>(null);
+  const extBodyRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const handleFormatExtBody = (kind: RichFormatKind) => {
+    const { nextValue, selStart, selEnd } = applyMarkdownFormat(extBodyRef.current, extBody || "", kind);
+    setExtBody(nextValue);
+    window.requestAnimationFrame(() => {
+      const el = extBodyRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(selStart, selEnd);
+      }
+    });
+  };
   const insertPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   const toggleIntakePanel = (panel: "bulk" | "ext" | "photo" | "section") => {
@@ -506,14 +530,40 @@ export function ScoopAddContentTab({
               <option value="brief">Brief</option>
             </select>
           </div>
-          <textarea
-            rows={5}
-            required
-            value={extBody}
-            onChange={(e) => setExtBody(e.target.value)}
-            placeholder="Paste, write, or click AI Write above to draft story paragraphs..."
-            className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
-          />
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/90 p-1">
+              {(
+                [
+                  { kind: "bold", label: "Bold", icon: <Bold className="h-3 w-3" /> },
+                  { kind: "italic", label: "Italic", icon: <Italic className="h-3 w-3" /> },
+                  { kind: "heading", label: "H2", icon: <Heading2 className="h-3 w-3" /> },
+                  { kind: "bullets", label: "List", icon: <List className="h-3 w-3" /> },
+                  { kind: "quote", label: "Quote", icon: <Quote className="h-3 w-3" /> },
+                  { kind: "rule", label: "Rule", icon: <Minus className="h-3 w-3" /> },
+                ] as { kind: RichFormatKind; label: string; icon: React.ReactNode }[]
+              ).map((tool) => (
+                <button
+                  key={tool.kind}
+                  type="button"
+                  data-scoop-ext-format={tool.kind}
+                  onClick={() => handleFormatExtBody(tool.kind)}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
+                >
+                  {tool.icon}
+                  <span>{tool.label}</span>
+                </button>
+              ))}
+            </div>
+            <textarea
+              ref={extBodyRef}
+              rows={5}
+              required
+              value={extBody}
+              onChange={(e) => setExtBody(e.target.value)}
+              placeholder="Paste, write, or click AI Write above to draft story paragraphs..."
+              className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+            />
+          </div>
           <div className="flex gap-2">
             <button
               type="submit"
@@ -819,6 +869,24 @@ export function ScoopAddContentTab({
             placeholder="Optional section subtitle..."
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
           />
+          {(activeIssue.sections?.length || 0) > 0 && setSectionDividerTargetId && (
+            <label className="block space-y-1">
+              <span className="text-[10px] font-bold uppercase text-slate-400">Target Section</span>
+              <select
+                aria-label="Divider target section"
+                value={sectionDividerTargetId ?? ""}
+                onChange={(e) => setSectionDividerTargetId(e.target.value ? Number(e.target.value) : "")}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-white"
+              >
+                <option value="">Auto-match by title (or Front Matter)</option>
+                {(activeIssue.sections || []).map((sec) => (
+                  <option key={sec.id} value={sec.id}>
+                    {sec.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="flex gap-2">
             <button
               type="submit"

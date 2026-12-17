@@ -12,6 +12,8 @@ import {
   Newspaper,
   Plus,
   Printer,
+  RotateCcw,
+  Sparkles,
   X,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../../core/api";
@@ -25,6 +27,7 @@ import type {
   ScoopInkwellAssignment,
   ScoopInkwellCandidate,
   ScoopIssue,
+  ScoopLayoutSnapshotItem,
   ScoopSection,
   ScoopSidebarWidget,
   ScoopStory,
@@ -184,6 +187,7 @@ export function ScoopFactoryApp({
   const [sectionKicker, setSectionKicker] = useState("SECTION");
   const [sectionTitle, setSectionTitle] = useState("");
   const [sectionSubhead, setSectionSubhead] = useState("");
+  const [sectionDividerTargetId, setSectionDividerTargetId] = useState<number | "">("");
   const [addingSection, setAddingSection] = useState(false);
   const [bulkPanelOpen, setBulkPanelOpen] = useState(false);
   const [bulkFiles, setBulkFiles] = useState<File[]>([]);
@@ -197,11 +201,14 @@ export function ScoopFactoryApp({
   const [polishingMode, setPolishingMode] = useState<"headline_pack" | "copy_edit" | null>(null);
   const [mdCopied, setMdCopied] = useState(false);
 
-  // Per-story & Editor's Letter undo stacks
+  // Per-story, Editor's Letter & Auto-Layout undo stacks
   const [storyUndoMap, setStoryUndoMap] = useState<Record<number, StoryUndoEntry[]>>({});
   const [letterUndoMap, setLetterUndoMap] = useState<Record<number, string[]>>({});
+  const [layoutUndoMap, setLayoutUndoMap] = useState<Record<number, ScoopLayoutSnapshotItem[][]>>({});
   const [undoingStory, setUndoingStory] = useState(false);
   const [undoingLetter, setUndoingLetter] = useState(false);
+  const [autoLayoutRunning, setAutoLayoutRunning] = useState(false);
+  const [restoringLayout, setRestoringLayout] = useState(false);
 
   const bodyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const storyDraftRef = useRef<ScoopStory | null>(null);
@@ -1373,19 +1380,39 @@ export function ScoopFactoryApp({
     setAddingSection(true);
     setErrorMsg("");
     try {
-      const updated = await cogworksApi.createScoopStory(activeIssue.id, {
+      const normalizedTitle = sectionTitle.trim().toLowerCase();
+      const matchedSecId =
+        sectionDividerTargetId !== ""
+          ? Number(sectionDividerTargetId)
+          : (activeIssue.sections || []).find((s) => s.title.trim().toLowerCase() === normalizedTitle)?.id;
+
+      let updated = await cogworksApi.createScoopStory(activeIssue.id, {
         slot: "section",
+        section_id: matchedSecId ?? undefined,
         kicker: sectionKicker.trim() || "SECTION",
         headline: sectionTitle.trim(),
         subhead: sectionSubhead.trim(),
         byline: "",
         body: "",
       });
-      replaceIssueInList(updated);
       const added = updated.stories[updated.stories.length - 1];
+      if (added && matchedSecId) {
+        const ordered = [...updated.stories].sort((a, b) => a.position - b.position || a.id - b.id);
+        const firstIdx = ordered.findIndex((s) => s.id !== added.id && s.section_id === matchedSecId);
+        if (firstIdx >= 0) {
+          const reordered = ordered.filter((s) => s.id !== added.id);
+          reordered.splice(firstIdx, 0, added);
+          updated = await cogworksApi.reorderScoopStories(
+            activeIssue.id,
+            reordered.map((s) => s.id)
+          );
+        }
+      }
+      replaceIssueInList(updated);
       if (added) setSelectedStoryId(added.id);
       setSectionTitle("");
       setSectionSubhead("");
+      setSectionDividerTargetId("");
       setSectionPanelOpen(false);
       setDeskTab("stories");
       setStatusMsg("Inserted Section Divider into edition.");
@@ -1393,6 +1420,51 @@ export function ScoopFactoryApp({
       setErrorMsg((err as Error).message);
     } finally {
       setAddingSection(false);
+    }
+  };
+
+  const handleAutoLayout = async () => {
+    if (!activeIssue || IS_STANDALONE) return;
+    flushPendingEdits();
+    setAutoLayoutRunning(true);
+    setErrorMsg("");
+    try {
+      const res = await cogworksApi.autoLayoutScoopIssue(activeIssue.id, true);
+      replaceIssueInList(res.issue);
+      if (res.changed_count > 0 && res.previous_snapshot.length > 0) {
+        setLayoutUndoMap((prev) => ({
+          ...prev,
+          [activeIssue.id]: [...(prev[activeIssue.id] || []), res.previous_snapshot].slice(-5),
+        }));
+      }
+      setStatusMsg(res.summary);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setAutoLayoutRunning(false);
+    }
+  };
+
+  const handleUndoAutoLayout = async () => {
+    if (!activeIssue || IS_STANDALONE) return;
+    const stack = layoutUndoMap[activeIssue.id] || [];
+    const lastSnapshot = stack[stack.length - 1];
+    if (!lastSnapshot) return;
+    flushPendingEdits();
+    setRestoringLayout(true);
+    setErrorMsg("");
+    try {
+      const restored = await cogworksApi.restoreScoopLayout(activeIssue.id, lastSnapshot);
+      replaceIssueInList(restored);
+      setLayoutUndoMap((prev) => ({
+        ...prev,
+        [activeIssue.id]: stack.slice(0, -1),
+      }));
+      setStatusMsg("Restored previous edition layout.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setRestoringLayout(false);
     }
   };
 
@@ -1931,6 +2003,8 @@ export function ScoopFactoryApp({
                         setSectionTitle={setSectionTitle}
                         sectionSubhead={sectionSubhead}
                         setSectionSubhead={setSectionSubhead}
+                        sectionDividerTargetId={sectionDividerTargetId}
+                        setSectionDividerTargetId={setSectionDividerTargetId}
                         addingSection={addingSection}
                         onInsertSectionDivider={handleInsertSectionDivider}
                         uploadingMediaTray={uploadingMediaTray}
@@ -2033,6 +2107,42 @@ export function ScoopFactoryApp({
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      {!IS_STANDALONE && activeIssue.stories.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            data-scoop-auto-layout="true"
+                            disabled={autoLayoutRunning || restoringLayout}
+                            onClick={() => void handleAutoLayout()}
+                            title="Organize section grouping, pin dividers, balance 2-col parity, and vary artwork while keeping your Cover Lead"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 disabled:opacity-45"
+                          >
+                            {autoLayoutRunning ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-3.5 w-3.5" />
+                            )}
+                            <span>{autoLayoutRunning ? "Organizing..." : "Auto-Layout"}</span>
+                          </button>
+                          {(layoutUndoMap[activeIssue.id]?.length || 0) > 0 && (
+                            <button
+                              type="button"
+                              data-scoop-undo-layout="true"
+                              disabled={restoringLayout || autoLayoutRunning}
+                              onClick={() => void handleUndoAutoLayout()}
+                              title="Undo last Auto-Layout change"
+                              className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/50 disabled:opacity-45"
+                            >
+                              {restoringLayout ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <RotateCcw className="h-3 w-3 text-amber-300" />
+                              )}
+                              <span>Undo Layout</span>
+                            </button>
+                          )}
+                        </>
+                      )}
                       {previewViewMode === "proof" && (
                         <>
                           <button

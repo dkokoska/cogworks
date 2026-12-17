@@ -98,8 +98,8 @@ import type {
   TutorChatMessage,
 } from "./types";
 
-export const IS_STANDALONE = import.meta.env.VITE_STANDALONE === "true";
-export const IS_PAGES_DEMO = import.meta.env.VITE_PAGES_DEMO === "true";
+export const IS_STANDALONE = import.meta.env?.VITE_STANDALONE === "true";
+export const IS_PAGES_DEMO = import.meta.env?.VITE_PAGES_DEMO === "true";
 
 async function downscaleLargeImageIfNeeded(file: File, maxDim = 1600): Promise<File> {
   if (typeof document === "undefined" || !file.type.startsWith("image/") || file.size <= 900_000) {
@@ -2973,6 +2973,26 @@ export const cogworksApi = {
     return apiJson(`/api/factories/scoop/issues/${issueId}/reorder`, {
       method: "POST",
       body: JSON.stringify({ story_ids: storyIds }),
+    });
+  },
+  async autoLayoutScoopIssue(
+    issueId: number,
+    keepCurrentLead = true
+  ): Promise<import("./types").ScoopAutoLayoutResponse> {
+    if (IS_STANDALONE) throw new Error("Auto-Layout requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/auto-layout`, {
+      method: "POST",
+      body: JSON.stringify({ keep_current_lead: keepCurrentLead }),
+    });
+  },
+  async restoreScoopLayout(
+    issueId: number,
+    stories: import("./types").ScoopLayoutSnapshotItem[]
+  ): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Restoring layout requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/restore-layout`, {
+      method: "POST",
+      body: JSON.stringify({ stories }),
     });
   },
   async deleteScoopStory(storyId: number): Promise<{ ok: boolean }> {

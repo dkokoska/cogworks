@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ScoopIssue, ScoopStory } from "../src/core/types";
 import { IssuePreviewCanvas } from "../src/factories/scoop/components/IssuePreviewCanvas";
+import { ScoopFlatplanView } from "../src/factories/scoop/components/ScoopFlatplanView";
 import { computeFlatplan } from "../src/factories/scoop/flatplan";
 import { computeScoopPreflight } from "../src/factories/scoop/preflight";
 import { applyMarkdownFormat, RichArticleBody } from "../src/factories/scoop/utils/richText";
@@ -391,5 +392,92 @@ describe("IssuePreviewCanvas section boundaries & scoped order", () => {
     const story3Pos = html.indexOf('data-scoop-story-id="3"');
     assert.ok(sec1Hdr !== -1 && story2Pos !== -1 && sec2Hdr !== -1 && story3Pos !== -1);
     assert.ok(sec1Hdr < story2Pos && story2Pos < sec2Hdr && sec2Hdr < story3Pos);
+  });
+});
+
+describe("Scoop Print Craft: Discrete Sheets, Magazine TOC, Distinct Pull Quotes & Binding Mode", () => {
+  it("renders discrete US Letter sheet cards with running headers/folios and no overlay line", () => {
+    const issue = makeIssue({
+      format_style: "magazine",
+      paper_theme: "cream",
+      editors_letter: "Welcome to our test edition.",
+      sidebar_widgets: [{ id: "w1", kind: "facts", title: "Fast Facts", items: ["Item 1", "Item 2"] }],
+      stories: [
+        makeStory({ id: 1, slot: "lead", position: 0, headline: "Cover Essay", word_count: 300 }),
+        makeStory({
+          id: 2,
+          slot: "feature",
+          position: 1,
+          headline: "Second Sheet Feature",
+          page_break_before: true,
+          word_count: 600,
+        }),
+      ],
+    });
+    const html = renderToStaticMarkup(<IssuePreviewCanvas issue={issue} sheetMode />);
+    assert.ok(html.includes('data-scoop-sheet-page="1"'));
+    assert.ok(html.includes('data-scoop-sheet-page="2"'));
+    assert.ok(html.includes('data-scoop-sheet-running-header="2"'));
+    assert.ok(html.includes("Page 1 of 2"));
+    assert.ok(html.includes("Page 2 of 2"));
+    assert.ok(!html.includes("Page 1 End"));
+  });
+
+  it("renders in-proof Magazine Contents TOC and rule-styled pull quotes", () => {
+    const issue = makeIssue({
+      format_style: "magazine",
+      paper_theme: "cream",
+      stories: [
+        makeStory({ id: 1, slot: "lead", position: 0, headline: "Cover Essay", pull_quote: "Lead quote text." }),
+        makeStory({ id: 2, slot: "feature", position: 1, headline: "Feature Two", pull_quote: "Second quote." }),
+        makeStory({ id: 3, slot: "feature", position: 2, headline: "Feature Three", pull_quote: "" }),
+      ],
+    });
+    const html = renderToStaticMarkup(<IssuePreviewCanvas issue={issue} />);
+    assert.ok(html.includes('data-scoop-mag-toc="true"'));
+    assert.ok(html.includes('data-scoop-pull-quote="true"'));
+    assert.ok(html.includes("border-t-2 border-b"));
+  });
+
+  it("switches Flatplan binding mode between Saddle-Stitch (<36 pp) and Perfect-Bound (>=36 pp)", () => {
+    const noopAsync = async () => {};
+    const noop = () => {};
+    const thinIssue = makeIssue({
+      total_words: 1500,
+      stories: [makeStory({ id: 1, slot: "lead", word_count: 1500 })],
+    });
+    const thinHtml = renderToStaticMarkup(
+      <ScoopFlatplanView
+        issue={thinIssue}
+        onOpenSectionProof={noop}
+        onSelectStoryInProof={noop}
+        onCreateSection={noopAsync}
+        onMoveSection={noopAsync}
+        onDeleteSection={noopAsync}
+        onToggleSectionRecto={noopAsync}
+        onMoveStoryToSection={noopAsync}
+      />
+    );
+    assert.ok(thinHtml.includes('data-scoop-binding-mode="saddle_stitch"'));
+    assert.ok(thinHtml.includes("Saddle-Stitch Binding"));
+
+    const thickStories = Array.from({ length: 20 }, (_, i) =>
+      makeStory({ id: i + 1, slot: i === 0 ? "lead" : "feature", position: i, word_count: 900 })
+    );
+    const thickIssue = makeIssue({ total_words: 18000, stories: thickStories });
+    const thickHtml = renderToStaticMarkup(
+      <ScoopFlatplanView
+        issue={thickIssue}
+        onOpenSectionProof={noop}
+        onSelectStoryInProof={noop}
+        onCreateSection={noopAsync}
+        onMoveSection={noopAsync}
+        onDeleteSection={noopAsync}
+        onToggleSectionRecto={noopAsync}
+        onMoveStoryToSection={noopAsync}
+      />
+    );
+    assert.ok(thickHtml.includes('data-scoop-binding-mode="perfect_bound"'));
+    assert.ok(thickHtml.includes("Perfect-Bound Spine"));
   });
 });

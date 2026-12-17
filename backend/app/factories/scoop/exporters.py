@@ -656,6 +656,17 @@ def render_issue_html(
       background: var(--card);
       break-inside: avoid;
     }}
+    .edition-magazine .pull-quote {{
+      margin: 16px 0;
+      padding: 12px 6px;
+      background: transparent;
+      border-left: none;
+      border-top: 2px solid var(--accent);
+      border-bottom: 1px solid var(--rule);
+      font-size: 1.15em;
+      font-weight: 600;
+      line-height: 1.38;
+    }}
     .story-fig {{ margin: 12px 0; break-inside: avoid; }}
     .story-fig img {{ width: 100%; max-height: 360px; object-fit: cover; border-radius: 5px; display: block; }}
     .slot-photo .photo-title {{ font-size: 1.05rem; margin: 2px 0 6px; }}
