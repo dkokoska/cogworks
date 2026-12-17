@@ -128,9 +128,11 @@ describe("DecisionEvMatrixLab Option A vs B render", () => {
     const html = renderToStaticMarkup(
       <DecisionEvMatrixLab activeCase={makeCase()} onSaveEvModel={async () => {}} />
     );
-    assert.match(html, /Compare Option A vs\. Option B/);
+    assert.match(html, /How it works/);
+    assert.match(html, /Comparing A vs\. B/);
     assert.match(html, /Save EV Model to Case/);
-    assert.match(html, /Sync Scenarios to Posterior/);
+    assert.match(html, /Option A Payoff Shapes:/);
+    assert.match(html, /Linked to Posterior/);
     assert.match(html, /What Flips This Decision\?/);
     assert.match(html, /Reference Class:/);
     assert.match(html, /Comparator/);

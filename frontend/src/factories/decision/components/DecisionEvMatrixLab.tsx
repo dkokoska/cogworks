@@ -4,6 +4,7 @@ import {
   Check,
   Columns2,
   Compass,
+  HelpCircle,
   Link2,
   Link2Off,
   Loader2,
@@ -25,6 +26,15 @@ import {
   formatEvValue,
 } from "../helpers";
 
+function defaultOptionALabel(activeCase?: DecisionCase | null, savedLabel?: string): string {
+  if (savedLabel && savedLabel.trim()) return savedLabel;
+  const proposed = (activeCase?.proposed_action || "").trim();
+  if (proposed) {
+    return proposed.length > 44 ? `Option A: ${proposed.slice(0, 44)}…` : `Option A: ${proposed}`;
+  }
+  return "Option A (Proposed Move)";
+}
+
 export function DecisionEvMatrixLab({
   initialPrior = 58,
   initialLr = 1.75,
@@ -39,6 +49,7 @@ export function DecisionEvMatrixLab({
   const saved = activeCase?.ev_model;
   const savedScens = saved?.scenarios || [];
 
+  const [guideOpen, setGuideOpen] = useState(false);
   const [priorPct, setPriorPct] = useState<number>(saved?.prior_pct ?? initialPrior);
   const [evidenceLr, setEvidenceLr] = useState<number>(saved?.evidence_lr ?? initialLr);
   const [regretWeight, setRegretWeight] = useState<number>(saved?.regret_weight ?? 0.35);
@@ -58,8 +69,12 @@ export function DecisionEvMatrixLab({
   const savedOptB = saved?.option_b;
   const savedBScens = savedOptB?.scenarios || [];
   const [compareEnabled, setCompareEnabled] = useState<boolean>(Boolean(saved?.compare_enabled));
-  const [optionALabel, setOptionALabel] = useState<string>(saved?.option_a_label || "Option A (Proposed)");
-  const [optionBLabel, setOptionBLabel] = useState<string>(saved?.option_b_label || "Option B (Status Quo / Alt)");
+  const [optionALabel, setOptionALabel] = useState<string>(() =>
+    defaultOptionALabel(activeCase, saved?.option_a_label)
+  );
+  const [optionBLabel, setOptionBLabel] = useState<string>(
+    saved?.option_b_label || "Option B (Status Quo / Alt)"
+  );
   const [optBPrior, setOptBPrior] = useState<number>(savedOptB?.prior_pct ?? 55);
   const [optBLr, setOptBLr] = useState<number>(savedOptB?.evidence_lr ?? 1.1);
   const [optBReversible, setOptBReversible] = useState<boolean>(savedOptB?.reversible ?? true);
@@ -94,7 +109,7 @@ export function DecisionEvMatrixLab({
     const ob = evm?.option_b;
     const scB = ob?.scenarios || [];
     setCompareEnabled(Boolean(evm?.compare_enabled));
-    setOptionALabel(evm?.option_a_label || "Option A (Proposed)");
+    setOptionALabel(defaultOptionALabel(activeCase, evm?.option_a_label));
     setOptionBLabel(evm?.option_b_label || "Option B (Status Quo / Alt)");
     setOptBPrior(ob?.prior_pct ?? 55);
     setOptBLr(ob?.evidence_lr ?? 1.1);
@@ -205,6 +220,18 @@ export function DecisionEvMatrixLab({
     });
   }, [result?.posterior_pct, livePostA, upsideProb, baseProb, upsidePayoff, basePayoff, downPayoff, regretWeight, reversible]);
 
+  const activePresetId = useMemo(
+    () =>
+      EV_BET_PRESETS.find(
+        (p) =>
+          p.reversible === reversible &&
+          p.upsidePayoff === upsidePayoff &&
+          p.basePayoff === basePayoff &&
+          p.downPayoff === downPayoff
+      )?.id || "",
+    [reversible, upsidePayoff, basePayoff, downPayoff]
+  );
+
   const applyPreset = (presetId: string) => {
     const p = EV_BET_PRESETS.find((x) => x.id === presetId);
     if (!p) return;
@@ -267,7 +294,7 @@ export function DecisionEvMatrixLab({
 
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
-      {/* Header Toolbar */}
+      {/* Decluttered Header Toolbar */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-sm font-bold text-white">
@@ -275,30 +302,29 @@ export function DecisionEvMatrixLab({
             <span>Bayesian Base-Rate &amp; Expected Value Matrix</span>
           </div>
           <p className="mt-0.5 text-xs text-slate-400">
-            Anchor outside-view base rates, sync payoffs to live Bayesian odds, and see exactly what flips the decision.
+            1. Set odds &amp; door for Option A → 2. Shape scenario payoffs → 3. Compare vs. Alternative or Save.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setSyncToPosterior((v) => !v)}
-            data-decision-sync-toggle="true"
+            onClick={() => setGuideOpen((v) => !v)}
             className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-              syncToPosterior
-                ? "border-teal-500/50 bg-teal-500/15 text-teal-200"
-                : "border-slate-700 bg-slate-950 text-slate-300 hover:border-teal-500/40"
+              guideOpen
+                ? "border-amber-500/50 bg-amber-500/15 text-amber-200"
+                : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500 hover:text-white"
             }`}
-            title="Drive Upside/Base vs Downside odds directly from your live Bayesian Posterior"
           >
-            {syncToPosterior ? <Link2 className="h-3.5 w-3.5" /> : <Link2Off className="h-3.5 w-3.5" />}
-            <span>{syncToPosterior ? "Sync Scenarios to Posterior ✓" : "Manual Scenario Weights"}</span>
+            <HelpCircle className="h-3.5 w-3.5" />
+            <span>How it works</span>
           </button>
 
           <button
             type="button"
             onClick={() => setCompareEnabled((v) => !v)}
             data-decision-compare-toggle="true"
+            title="Pit Option A (your proposed move) head-to-head against Option B (status quo or alternative)"
             className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
               compareEnabled
                 ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-200"
@@ -306,21 +332,7 @@ export function DecisionEvMatrixLab({
             }`}
           >
             <Columns2 className="h-3.5 w-3.5" />
-            <span>Compare Option A vs. Option B</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setReversible((r) => !r)}
-            data-decision-door-toggle="true"
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-              reversible
-                ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-200"
-                : "border-rose-500/45 bg-rose-500/15 text-rose-200"
-            }`}
-          >
-            <ShieldAlert className="h-3.5 w-3.5" />
-            <span>{reversible ? "Two-Way Door (1× Regret)" : "One-Way Door (1.5× Regret)"}</span>
+            <span>{compareEnabled ? "Comparing A vs. B ✓" : "Compare vs. Alternative"}</span>
           </button>
 
           {activeCase && onSaveEvModel && (
@@ -344,7 +356,32 @@ export function DecisionEvMatrixLab({
         </div>
       </div>
 
-      {/* Reference Class Context Banner + Presets / Unit Strip */}
+      {/* Collapsible 3-Step Plain-English Guide */}
+      {guideOpen && (
+        <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-amber-500/35 bg-amber-950/15 p-3.5 text-xs md:grid-cols-3">
+          <div>
+            <div className="font-bold text-amber-200">Option A vs. Option B</div>
+            <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
+              <strong>Option A</strong> is the proposed move you are evaluating in this case. Toggle{" "}
+              <strong>Compare vs. Alternative</strong> to add <strong>Option B</strong> (usually keeping the status quo or picking another path) so you test relative upside—not just Option A in a vacuum.
+            </p>
+          </div>
+          <div>
+            <div className="font-bold text-cyan-200">Posterior Link &amp; Door Type</div>
+            <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
+              When <strong>Linked to Posterior</strong> is ON inside Scenarios, your Base-Rate Prior + Evidence LR automatically set your win odds vs. downside odds. Flip between <strong>Two-Way</strong> (easy undo, 1× downside drag) and <strong>One-Way Door</strong> (hard to reverse, 1.5× drag).
+            </p>
+          </div>
+          <div>
+            <div className="font-bold text-rose-200">Payoff Shape Presets</div>
+            <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
+              The <strong>Option A Payoff Shapes</strong> below only load example Upside/Base/Downside payoffs and Door type for Option A—they never overwrite your Prior base rate, Evidence LR, or Option B.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Reference Class Context Banner + Self-Labeling Option A Payoff Shapes */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-800/90 bg-slate-950/75 px-3.5 py-2.5 text-xs">
         <div className="flex items-start gap-2 min-w-0 flex-1">
           <Compass className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
@@ -358,17 +395,31 @@ export function DecisionEvMatrixLab({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          <span className="text-[11px] font-semibold text-slate-500 mr-0.5">Presets:</span>
-          {EV_BET_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => applyPreset(p.id)}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:border-rose-400/50 hover:text-white"
-            >
-              {p.label}
-            </button>
-          ))}
+          <span
+            className="text-[11px] font-semibold text-slate-400 mr-0.5"
+            title="Loads example Option A payoffs & reversibility without changing Prior, LR, or Option B"
+          >
+            Option A Payoff Shapes:
+          </span>
+          {EV_BET_PRESETS.map((p) => {
+            const isActive = activePresetId === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyPreset(p.id)}
+                title={`Sets Option A payoffs & ${p.reversible ? "Two-Way" : "One-Way"} Door without altering your Prior or Option B`}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                  isActive
+                    ? "border-rose-400 bg-rose-500/20 text-white"
+                    : "border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-400/50 hover:text-white"
+                }`}
+              >
+                <span>{p.label}</span>{" "}
+                <span className="text-[10px] text-slate-400 font-mono">({p.summary})</span>
+              </button>
+            );
+          })}
           <select
             aria-label="Payoff Unit"
             value={unitLabel}
@@ -418,7 +469,7 @@ export function DecisionEvMatrixLab({
       )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* LEFT COLUMN: Crisp SVG/HTML Charts, KPIs, Sensitivity & Transparent Stance */}
+        {/* LEFT COLUMN: Visuals, KPIs, Sensitivity & Transparent Stance */}
         <div className="space-y-3 xl:col-span-7">
           {compareEnabled && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -440,7 +491,7 @@ export function DecisionEvMatrixLab({
             </div>
           )}
 
-          {/* Razor-Sharp Belief Shift Card */}
+          {/* Belief Shift + Scenario Contribution Card */}
           <div className="rounded-xl border border-slate-800 bg-[#060b16] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-bold uppercase tracking-wider text-slate-300">
@@ -457,7 +508,6 @@ export function DecisionEvMatrixLab({
             </div>
 
             <div className="space-y-2.5 text-xs">
-              {/* Prior Row */}
               <div className="grid grid-cols-12 items-center gap-2">
                 <span className="col-span-4 sm:col-span-3 font-medium text-slate-400">Prior Base Rate</span>
                 <div className="col-span-6 sm:col-span-7 relative h-4 rounded-md bg-slate-900 overflow-hidden">
@@ -471,7 +521,6 @@ export function DecisionEvMatrixLab({
                 </span>
               </div>
 
-              {/* Posterior Row with Breakeven & Strong Go ticks */}
               <div className="grid grid-cols-12 items-center gap-2">
                 <span className="col-span-4 sm:col-span-3 font-medium text-slate-200">Bayesian Posterior</span>
                 <div className="col-span-6 sm:col-span-7 relative h-4 rounded-md bg-slate-900">
@@ -519,11 +568,10 @@ export function DecisionEvMatrixLab({
               </div>
             </div>
 
-            {/* Scenario EV Waterfall */}
             <div className="border-t border-slate-800/80 pt-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold uppercase tracking-wider text-slate-300">
-                  2. Weighted Scenario Contributions ({syncToPosterior ? "Synced to Posterior" : "Manual Weights"})
+                  2. Weighted Scenario Contributions ({syncToPosterior ? "Linked to Posterior" : "Manual Weights"})
                 </span>
                 <span className="text-[11px] font-mono text-slate-400">prob × payoff</span>
               </div>
@@ -604,7 +652,7 @@ export function DecisionEvMatrixLab({
             </div>
           )}
 
-          {/* What Flips This Decision? Sensitivity Panel */}
+          {/* What Flips This Decision? */}
           <div className="rounded-xl border border-amber-500/30 bg-amber-950/15 p-3.5 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
@@ -658,7 +706,6 @@ export function DecisionEvMatrixLab({
             </div>
           </div>
 
-          {/* Transparent Stance Pill */}
           {result && (
             <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/25 px-3.5 py-2.5 text-xs text-indigo-100 space-y-0.5">
               <div className="flex items-center gap-2 font-semibold">
@@ -677,12 +724,30 @@ export function DecisionEvMatrixLab({
           )}
         </div>
 
-        {/* RIGHT COLUMN: Controls */}
+        {/* RIGHT COLUMN: Contextual Step 1 & Step 2 Cards + Optional Option B */}
         <div className="space-y-3 xl:col-span-5">
+          {/* STEP 1 CARD: Odds & Reversibility Door */}
           <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-3 text-xs">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
-              {compareEnabled ? optionALabel : "Bayesian Base Rate & Regret"}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                Step 1 · {optionALabel} Odds &amp; Door
+              </span>
+              <button
+                type="button"
+                onClick={() => setReversible((r) => !r)}
+                data-decision-door-toggle="true"
+                title="Two-Way Doors are easy to reverse (1× regret drag); One-Way Doors are costly to undo (1.5× regret drag)"
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  reversible
+                    ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-200"
+                    : "border-rose-500/45 bg-rose-500/15 text-rose-200"
+                }`}
+              >
+                <ShieldAlert className="h-3 w-3" />
+                <span>{reversible ? "Two-Way Door (1× Regret)" : "One-Way Door (1.5× Regret)"}</span>
+              </button>
             </div>
+
             <label className="block">
               <div className="mb-1 flex justify-between gap-2">
                 <span className="font-semibold text-slate-200">Base-Rate Prior (%)</span>
@@ -737,14 +802,32 @@ export function DecisionEvMatrixLab({
             </label>
           </div>
 
+          {/* STEP 2 CARD: Scenarios & Posterior Sync Toggle */}
           <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {compareEnabled ? `${optionALabel} Scenarios` : "Scenario Mix & Payoffs"}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
+                Step 2 · {optionALabel} Scenarios
               </span>
-              <span className="text-[10px] text-teal-300 font-medium">
-                {syncToPosterior ? "Success = Posterior% · Downside = 100−Post%" : "Manual weights"}
-              </span>
+              <button
+                type="button"
+                onClick={() => setSyncToPosterior((v) => !v)}
+                data-decision-sync-toggle="true"
+                title="Linked: Upside + Base % track your Bayesian Posterior, Downside = 100% − Posterior. Manual: independent weights."
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  syncToPosterior
+                    ? "border-teal-500/50 bg-teal-500/15 text-teal-200"
+                    : "border-slate-700 bg-slate-900 text-slate-300 hover:border-teal-500/40"
+                }`}
+              >
+                {syncToPosterior ? <Link2 className="h-3 w-3" /> : <Link2Off className="h-3 w-3" />}
+                <span>{syncToPosterior ? "Linked to Posterior ✓" : "Manual % Weights"}</span>
+              </button>
+            </div>
+
+            <div className="text-[11px] text-slate-400">
+              {syncToPosterior
+                ? "Linked: Upside + Base split your Posterior win odds; Downside is auto-set to 100% − Posterior%."
+                : "Manual: set three independent scenario weights (auto-normalized to 100%)."}
             </div>
 
             {[
@@ -810,7 +893,7 @@ export function DecisionEvMatrixLab({
             <div className="rounded-xl border border-cyan-500/35 bg-slate-950/85 p-3.5 space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                  {optionBLabel} Comparator
+                  Step 3 · {optionBLabel} Comparator
                 </span>
                 <button
                   type="button"

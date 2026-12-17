@@ -203,6 +203,7 @@ export function buildPrintableDecisionMemoHtml(c: DecisionCase): string {
 export interface EvBetPreset {
   id: string;
   label: string;
+  summary: string;
   reversible: boolean;
   upsideProb: number;
   upsidePayoff: number;
@@ -216,6 +217,7 @@ export const EV_BET_PRESETS: EvBetPreset[] = [
   {
     id: "asymmetric",
     label: "Asymmetric Bet",
+    summary: "+120/-20 · 2-Way",
     reversible: true,
     upsideProb: 45,
     upsidePayoff: 120,
@@ -227,6 +229,7 @@ export const EV_BET_PRESETS: EvBetPreset[] = [
   {
     id: "balanced",
     label: "Balanced Move",
+    summary: "+80/-45 · 2-Way",
     reversible: true,
     upsideProb: 35,
     upsidePayoff: 80,
@@ -238,6 +241,7 @@ export const EV_BET_PRESETS: EvBetPreset[] = [
   {
     id: "tail-risk",
     label: "Tail-Risk Trap",
+    summary: "+60/-110 · 1-Way",
     reversible: false,
     upsideProb: 25,
     upsidePayoff: 60,
