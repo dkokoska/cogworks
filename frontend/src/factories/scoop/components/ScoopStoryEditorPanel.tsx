@@ -49,6 +49,7 @@ export function ScoopStoryEditorPanel({
   // Formatting
   bodyTextareaRef,
   onFormatBody,
+  onExtractPullQuote,
   // Photos & Artwork
   hasGeminiKey,
   uploadingImg,
@@ -89,6 +90,7 @@ export function ScoopStoryEditorPanel({
   onQuickAddStory: () => void;
   bodyTextareaRef: React.RefObject<HTMLTextAreaElement>;
   onFormatBody: (kind: RichFormatKind) => void;
+  onExtractPullQuote?: () => void;
   hasGeminiKey: boolean;
   uploadingImg: boolean;
   generatingArt: boolean;
@@ -501,6 +503,18 @@ export function ScoopStoryEditorPanel({
                           <span>{label}</span>
                         </button>
                       ))}
+                      {onExtractPullQuote && (
+                        <button
+                          type="button"
+                          data-scoop-extract-pq-btn="true"
+                          onClick={onExtractPullQuote}
+                          title="Set selected body text (or lead sentence) as the story Pull Quote"
+                          className="ml-auto inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-amber-500/35 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/20"
+                        >
+                          <Quote className="h-3 w-3 text-amber-300" />
+                          <span>→ Pull Quote</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                   <textarea

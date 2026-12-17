@@ -547,4 +547,35 @@ describe("Scoop Print Craft: Discrete Sheets, Magazine TOC, Distinct Pull Quotes
     assert.ok(html.includes("Drag any story or photo box from Lineup"));
     assert.ok(!html.includes("No stories in this edition yet"));
   });
+
+  it("shifts flatplan pages by +1 and renders dedicated Front Cover in Proof & Discrete Sheet Mode", () => {
+    const issue = makeIssue({
+      format_style: "magazine",
+      paper_theme: "cream",
+      cover_page_enabled: true,
+      cover_teasers: [
+        { kicker: "SCIENCE", headline: "Quantum Mirrors" },
+        { kicker: "VOICES", headline: "Notes on Craft" },
+      ],
+      stories: [
+        makeStory({ id: 101, slot: "lead", headline: "Lead Cover Story" }),
+        makeStory({ id: 102, slot: "feature", headline: "Inside Feature" }),
+        makeStory({ id: 103, slot: "column", headline: "Back Column" }),
+      ],
+    });
+    const fp = computeFlatplan(issue);
+    assert.equal(fp.spreads[0].rightPage?.sectionTitle, "Front Cover");
+    assert.equal(fp.spreads[1].leftPage?.items[0].headline, "Lead Cover Story");
+
+    const continuousHtml = renderToStaticMarkup(<IssuePreviewCanvas issue={issue} />);
+    assert.ok(continuousHtml.includes('data-scoop-cover-page="true"'));
+    assert.ok(continuousHtml.includes("Quantum Mirrors"));
+    assert.ok(continuousHtml.includes("Inside Edition"));
+
+    const sheetHtml = renderToStaticMarkup(<IssuePreviewCanvas issue={issue} sheetMode />);
+    assert.ok(sheetHtml.includes('data-scoop-sheet-page="1"'));
+    assert.ok(sheetHtml.includes('data-scoop-sheet-page="2"'));
+    assert.ok(sheetHtml.includes('data-scoop-cover-page="true"'));
+    assert.ok(sheetHtml.includes('data-scoop-mag-toc="true"'));
+  });
 });

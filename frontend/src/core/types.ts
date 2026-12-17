@@ -5601,6 +5601,11 @@ export interface ScoopMediaAsset {
   created_at: string | null;
 }
 
+export interface ScoopCoverTeaser {
+  kicker: string;
+  headline: string;
+}
+
 export interface ScoopIssue {
   id: number;
   masthead: string;
@@ -5614,6 +5619,9 @@ export interface ScoopIssue {
   editors_letter: string;
   logo_url?: string;
   colophon?: string;
+  cover_page_enabled?: boolean;
+  cover_image_url?: string;
+  cover_teasers?: ScoopCoverTeaser[];
   sidebar_widgets: ScoopSidebarWidget[];
   media_assets?: ScoopMediaAsset[];
   sections?: ScoopSection[];

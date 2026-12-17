@@ -14,6 +14,7 @@ from app.factories.scoop.constants import (
     ALLOWED_PRINT_INKS,
     DEFAULT_COLOPHON,
     _count_words,
+    parse_cover_teasers,
     parse_sidebar_widgets,
 )
 from app.factories.scoop.export_common import (
@@ -69,6 +70,25 @@ def render_issue_booklet_html(
             }
         )
 
+    booklet_cover_enabled = bool(getattr(issue, "cover_page_enabled", False))
+    lead_story = next(
+        (s for s in ordered if s.slot == "lead"),
+        next((s for s in ordered if s.slot not in {"photo", "section"}), ordered[0] if ordered else None),
+    )
+    cover_rel = (getattr(issue, "cover_image_rel_path", "") or "").strip() or (
+        lead_story.image_rel_path if (booklet_cover_enabled and lead_story and lead_story.image_rel_path) else ""
+    )
+    booklet_cover_src = _image_to_data_uri(cover_rel) if (booklet_cover_enabled and cover_rel) else ""
+    custom_teasers = parse_cover_teasers(getattr(issue, "cover_teasers_json", "[]") or "[]")
+    teaser_pool = [
+        s for s in ordered if s.slot not in {"section", "photo"} and (lead_story is None or s.id != lead_story.id)
+    ]
+    if not teaser_pool:
+        teaser_pool = [s for s in ordered if s.slot not in {"section", "photo"}]
+    booklet_cover_teasers = custom_teasers or [
+        {"kicker": s.kicker or s.slot.upper(), "headline": s.headline}
+        for s in teaser_pool[:4]
+    ]
     booklet_colophon = (getattr(issue, "colophon", "") or "").strip() or DEFAULT_COLOPHON
     booklet_logo_src = _image_to_data_uri(issue.logo_rel_path) if getattr(issue, "logo_rel_path", "") else ""
     booklet_payload = {
@@ -78,6 +98,14 @@ def render_issue_booklet_html(
         "publish_date": issue.publish_date,
         "logo_src": booklet_logo_src,
         "colophon": booklet_colophon,
+        "cover_page_enabled": booklet_cover_enabled,
+        "cover_image_src": booklet_cover_src,
+        "cover_lead": (
+            {"kicker": lead_story.kicker or "COVER STORY", "headline": lead_story.headline, "subhead": lead_story.subhead}
+            if lead_story
+            else None
+        ),
+        "cover_teasers": booklet_cover_teasers,
         "editors_letter": [p.strip() for p in re.split(r"\n\s*\n", issue.editors_letter or "") if p.strip()],
         "widgets": widgets,
         "stories": stories_payload,
@@ -281,6 +309,39 @@ def render_issue_booklet_html(
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }}
+    .booklet-cover {{
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 4px solid var(--accent);
+      padding-top: 8px;
+    }}
+    .bk-cover-art {{
+      width: 100%;
+      max-height: 2.35in;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--rule);
+      display: block;
+    }}
+    .bk-cover-lead {{
+      border-left: 3px solid var(--accent);
+      background: var(--card);
+      padding: 6px 8px;
+      border-radius: 3px;
+    }}
+    .bk-cover-teasers {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }}
+    .bk-cover-teaser {{
+      border-top: 1.5px solid var(--accent);
+      padding-top: 3px;
+      font-size: 8pt;
+    }}
     .b-box {{
       background: var(--card);
       border-left: 3px solid var(--accent);
@@ -459,12 +520,14 @@ def render_issue_booklet_html(
         var coverLogo = data.logo_src
           ? '<div style="margin-bottom:6px;"><img src="' + data.logo_src + '" alt="Logo" style="max-height:42px;max-width:120px;object-fit:contain;" /></div>'
           : '';
-        tokens.push({{
-          type: "masthead",
-          html: '<div class="cover-masthead">' + coverLogo + '<h1>' + esc(data.masthead) + '</h1>' +
-                (data.tagline ? '<div class="cover-tagline">' + esc(data.tagline) + '</div>' : '') +
-                '<div class="cover-meta"><span>' + esc(data.issue_label) + '</span><span>' + esc(data.publish_date) + '</span></div></div>'
-        }});
+        if (!data.cover_page_enabled) {{
+          tokens.push({{
+            type: "masthead",
+            html: '<div class="cover-masthead">' + coverLogo + '<h1>' + esc(data.masthead) + '</h1>' +
+                  (data.tagline ? '<div class="cover-tagline">' + esc(data.tagline) + '</div>' : '') +
+                  '<div class="cover-meta"><span>' + esc(data.issue_label) + '</span><span>' + esc(data.publish_date) + '</span></div></div>'
+          }});
+        }}
         if ((data.editors_letter || []).length) {{
           var lhtml = '<div class="b-box"><div class="b-kicker">From the Editor</div>' +
             data.editors_letter.map(function(p) {{ return '<p class="b-p">' + esc(p) + '</p>'; }}).join("") + '</div>';
@@ -515,6 +578,30 @@ def render_issue_booklet_html(
         return tokens;
       }}
 
+      function makeCoverPageHtml() {{
+        var coverLogo = data.logo_src
+          ? '<div style="margin-bottom:4px;"><img src="' + data.logo_src + '" alt="Logo" style="max-height:38px;max-width:110px;object-fit:contain;" /></div>'
+          : '';
+        var artHtml = data.cover_image_src
+          ? '<img class="bk-cover-art" src="' + data.cover_image_src + '" alt="' + esc(data.masthead) + ' cover" />'
+          : '';
+        var leadHtml = data.cover_lead
+          ? '<div class="bk-cover-lead"><div class="b-kicker">' + esc(data.cover_lead.kicker || "COVER STORY") + '</div><div style="font-weight:800;font-size:11pt;line-height:1.15;">' + esc(data.cover_lead.headline) + '</div></div>'
+          : '';
+        var teasersHtml = (data.cover_teasers || []).slice(0, 4).map(function(t) {{
+          return '<div class="bk-cover-teaser"><div class="b-kicker">' + esc(t.kicker || "INSIDE") + '</div><div style="font-weight:700;line-height:1.2;">' + esc(t.headline || "") + '</div></div>';
+        }}).join("");
+        return '<div class="booklet-cover" data-scoop-cover-page="true">' +
+          '<div class="cover-meta"><span>' + esc(data.issue_label) + '</span><span>' + esc(data.publish_date) + '</span></div>' +
+          '<div style="text-align:center;">' + coverLogo + '<h1 style="margin:0;font-size:22pt;line-height:1.04;">' + esc(data.masthead) + '</h1>' +
+          (data.tagline ? '<div class="cover-tagline">' + esc(data.tagline) + '</div>' : '') + '</div>' +
+          artHtml +
+          '<div style="display:flex;flex-direction:column;gap:8px;">' + leadHtml +
+          (teasersHtml ? '<div class="bk-cover-teasers">' + teasersHtml + '</div>' : '') +
+          '</div>' +
+          '</div>';
+      }}
+
       function paginate() {{
         measureShell.innerHTML = '<div id="m-body" class="half-page-body"></div><div class="page-folio"><span>Page</span><span>0</span></div>';
         var mBody = document.getElementById("m-body");
@@ -523,7 +610,7 @@ def render_issue_booklet_html(
         mBody.style.maxHeight = "none";
 
         var tokens = buildTokens();
-        var pages = [[]];
+        var pages = data.cover_page_enabled ? [[makeCoverPageHtml()], []] : [[]];
         var safety = 0;
 
         for (var i = 0; i < tokens.length && safety < 240; i++) {{

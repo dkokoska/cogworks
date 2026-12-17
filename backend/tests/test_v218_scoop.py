@@ -1509,3 +1509,103 @@ def test_scoop_auto_layout_keep_lead_parity_dividers_and_undo(monkeypatch, tmp_p
         assert restored_by_id[s_f2["id"]]["col_span"] == 1
 
         assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
+
+
+def test_scoop_magazine_cover_mode_upload_flatplan_and_exports():
+    with TestClient(app) as client:
+        created = client.post(
+            "/api/factories/scoop/issues",
+            json={
+                "masthead": "The Winter Review",
+                "tagline": "Cover Mode Dispatch",
+                "issue_label": "No. 4",
+                "format_style": "magazine",
+                "paper_theme": "cream",
+            },
+        )
+        assert created.status_code == 200
+        issue_id = created.json()["id"]
+
+        client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "lead",
+                "kicker": "COVER FEATURE",
+                "headline": "Slow Optics in a Hurried Century",
+                "subhead": "Long-exposure thinking across craft and science.",
+                "body": "Paragraph one explores deep focus.\n\nParagraph two tests cover page layout.",
+            },
+        )
+        client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories",
+            json={
+                "slot": "feature",
+                "kicker": "FIELD NOTE",
+                "headline": "Glassblowing at Midnight",
+                "body": "Inside the furnace studio.",
+            },
+        )
+
+        # Baseline outline without cover starts first story on Page 1
+        base_outline = client.get(f"/api/factories/scoop/issues/{issue_id}/outline").json()
+        assert base_outline["cover_page_enabled"] is False
+        assert base_outline["sections"][0]["stories"][0]["start_page"] == 1
+
+        # Enable cover mode and save custom teaser lines
+        patched = client.patch(
+            f"/api/factories/scoop/issues/{issue_id}",
+            json={
+                "cover_page_enabled": True,
+                "cover_teasers": [
+                    {"kicker": "FEATURE", "headline": "Glassblowing at Midnight"},
+                    {"kicker": "ARCHIVE", "headline": "Letters from 1928"},
+                ],
+            },
+        )
+        assert patched.status_code == 200
+        issue_data = patched.json()
+        assert issue_data["cover_page_enabled"] is True
+        assert len(issue_data["cover_teasers"]) == 2
+        assert issue_data["cover_teasers"][1]["headline"] == "Letters from 1928"
+
+        # Upload dedicated front cover art
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 48), color=(42, 95, 130)).save(buf, format="PNG")
+        up = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/cover-image",
+            files={"file": ("cover.png", buf.getvalue(), "image/png")},
+        )
+        assert up.status_code == 200
+        assert up.json()["cover_image_url"].startswith("/api/factories/scoop/media/")
+
+        # Outline now reserves Page 1 for Front Cover and shifts stories to Page 2+
+        cover_outline = client.get(f"/api/factories/scoop/issues/{issue_id}/outline").json()
+        assert cover_outline["cover_page_enabled"] is True
+        assert cover_outline["sections"][0]["stories"][0]["start_page"] >= 2
+
+        # HTML print export includes full cover section & custom teaser lines
+        exp_html = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html?embed_images=false").text
+        assert 'data-scoop-cover-page="true"' in exp_html
+        assert "Letters from 1928" in exp_html
+        assert "inside-masthead" in exp_html
+
+        # 2-up booklet export embeds cover_page_enabled payload
+        bk_html = client.get(f"/api/factories/scoop/issues/{issue_id}/export/booklet").text
+        assert '"cover_page_enabled": true' in bk_html
+        assert "Letters from 1928" in bk_html
+
+        # Duplicating preserves cover settings and clones dedicated cover art
+        dup = client.post(f"/api/factories/scoop/issues/{issue_id}/duplicate")
+        assert dup.status_code == 200
+        dup_data = dup.json()
+        assert dup_data["cover_page_enabled"] is True
+        assert dup_data["cover_image_url"].startswith("/api/factories/scoop/media/")
+        assert dup_data["cover_image_url"] != up.json()["cover_image_url"]
+
+        # Remove dedicated cover image cleanly
+        rem = client.delete(f"/api/factories/scoop/issues/{issue_id}/cover-image")
+        assert rem.status_code == 200
+        assert rem.json()["cover_image_url"] == ""
+
+        assert client.delete(f"/api/factories/scoop/issues/{dup_data['id']}").status_code == 200
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200

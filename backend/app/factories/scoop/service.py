@@ -42,7 +42,9 @@ from app.factories.scoop.constants import (
     IMAGE_MODEL,
     _count_words,
     extract_starter_pull_quote,
+    parse_cover_teasers,
     parse_sidebar_widgets,
+    sanitize_cover_teasers,
     sanitize_sidebar_widgets,
 )
 from app.factories.scoop.documents import build_issue_outline
@@ -69,6 +71,7 @@ from app.factories.scoop.media import (
     ensure_issue_media_asset,
     get_scoop_media_dir,
     safe_delete_scoop_image_file,
+    save_issue_cover_bytes,
     save_issue_logo_bytes,
     save_media_asset_bytes,
     save_story_image_bytes,
@@ -422,6 +425,9 @@ def serialize_issue(
     logo_rel = getattr(row, "logo_rel_path", "") or ""
     logo_file = Path(logo_rel).name if logo_rel else ""
     has_logo = bool(logo_rel and resolve_media_file(logo_rel))
+    cover_rel = getattr(row, "cover_image_rel_path", "") or ""
+    cover_file = Path(cover_rel).name if cover_rel else ""
+    has_cover = bool(cover_rel and resolve_media_file(cover_rel))
     used_paths = {s.image_rel_path for s in ordered_stories if s.image_rel_path}
     media_assets = (
         [
@@ -446,6 +452,9 @@ def serialize_issue(
         "editors_letter": row.editors_letter,
         "logo_url": f"/api/factories/scoop/media/{logo_file}" if has_logo else "",
         "colophon": getattr(row, "colophon", "") or "",
+        "cover_page_enabled": bool(getattr(row, "cover_page_enabled", False)),
+        "cover_image_url": f"/api/factories/scoop/media/{cover_file}" if has_cover else "",
+        "cover_teasers": parse_cover_teasers(getattr(row, "cover_teasers_json", "[]") or "[]"),
         "sidebar_widgets": parse_sidebar_widgets(row.sidebar_widgets_json),
         "media_assets": media_assets,
         "sections": [serialize_section(sec) for sec in ordered_sections],
@@ -681,6 +690,8 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
         editors_letter=source.editors_letter,
         sidebar_widgets_json=source.sidebar_widgets_json or "[]",
         colophon=getattr(source, "colophon", "") or "",
+        cover_page_enabled=bool(getattr(source, "cover_page_enabled", False)),
+        cover_teasers_json=getattr(source, "cover_teasers_json", "[]") or "[]",
         is_builtin=False,
     )
     db.add(clone)
@@ -692,6 +703,13 @@ def duplicate_issue_record(db: Session, source: ScoopIssue) -> ScoopIssue:
                 clone.logo_rel_path = save_issue_logo_bytes(clone.id, logo_src.read_bytes())
             except Exception:
                 clone.logo_rel_path = ""
+    if getattr(source, "cover_image_rel_path", ""):
+        cover_src = resolve_media_file(source.cover_image_rel_path)
+        if cover_src and cover_src.is_file():
+            try:
+                clone.cover_image_rel_path = save_issue_cover_bytes(clone.id, cover_src.read_bytes())
+            except Exception:
+                clone.cover_image_rel_path = ""
 
     ordered_sections = sorted(getattr(source, "sections", None) or [], key=lambda s: (s.position, s.id))
     section_map: dict[int, int] = {}

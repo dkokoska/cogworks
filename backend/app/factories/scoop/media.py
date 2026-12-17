@@ -98,8 +98,13 @@ def save_media_asset_bytes(issue_id: int, raw_bytes: bytes) -> str:
     return _normalize_jpeg_bytes(raw_bytes, f"asset_{issue_id}")
 
 
+def save_issue_cover_bytes(issue_id: int, raw_bytes: bytes) -> str:
+    """Save a dedicated magazine front-cover photo normalized to JPEG."""
+    return _normalize_jpeg_bytes(raw_bytes, f"cover_{issue_id}")
+
+
 def safe_delete_scoop_image_file(db: Session, rel_path: str) -> None:
-    """Delete a Scoop image file only when no story, logo, or Media Tray row references it."""
+    """Delete a Scoop image file only when no story, logo, cover, or Media Tray row references it."""
     if not rel_path:
         return
     story_ref = db.scalars(select(ScoopStory.id).where(ScoopStory.image_rel_path == rel_path).limit(1)).first()
@@ -107,6 +112,9 @@ def safe_delete_scoop_image_file(db: Session, rel_path: str) -> None:
         return
     logo_ref = db.scalars(select(ScoopIssue.id).where(ScoopIssue.logo_rel_path == rel_path).limit(1)).first()
     if logo_ref is not None:
+        return
+    cover_ref = db.scalars(select(ScoopIssue.id).where(ScoopIssue.cover_image_rel_path == rel_path).limit(1)).first()
+    if cover_ref is not None:
         return
     asset_ref = db.scalars(select(ScoopMediaAsset.id).where(ScoopMediaAsset.rel_path == rel_path).limit(1)).first()
     if asset_ref is not None:

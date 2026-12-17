@@ -338,7 +338,8 @@ def build_issue_outline(issue: ScoopIssue) -> dict[str, Any]:
         sid = st.section_id if getattr(st, "section_id", None) in valid_section_ids else None
         stories_by_section[sid].append(st)
 
-    pages_used = 0.0
+    cover_page_enabled = bool(getattr(issue, "cover_page_enabled", False))
+    pages_used = 1.0 if cover_page_enabled else 0.0
     if (issue.editors_letter or "").strip():
         pages_used += 0.35
 
@@ -443,6 +444,7 @@ def build_issue_outline(issue: ScoopIssue) -> dict[str, Any]:
 
     return {
         "issue_id": issue.id,
+        "cover_page_enabled": cover_page_enabled,
         "est_pages": total_est_pages,
         "padded_pages": padded_pages,
         "spine_mm_60lb_cream": spine_mm_cream,

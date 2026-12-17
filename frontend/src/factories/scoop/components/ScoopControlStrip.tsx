@@ -339,6 +339,31 @@ export function ScoopControlStrip({
                       ))}
                     </div>
                   </div>
+
+                  <button
+                    type="button"
+                    data-scoop-style-cover-toggle="true"
+                    onClick={() => onIssuePatch({ cover_page_enabled: !activeIssue.cover_page_enabled })}
+                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+                      activeIssue.cover_page_enabled
+                        ? "border-amber-400/55 bg-amber-500/15 text-amber-100"
+                        : "border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600"
+                    }`}
+                  >
+                    <div>
+                      <div className="text-[11px] font-bold">Dedicated Front Cover (p. 1)</div>
+                      <div className="text-[10px] text-slate-400">Full-bleed cover + inside Contents on p. 2</div>
+                    </div>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        activeIssue.cover_page_enabled
+                          ? "bg-amber-400 text-slate-950"
+                          : "bg-slate-800 text-slate-400"
+                      }`}
+                    >
+                      {activeIssue.cover_page_enabled ? "ON" : "OFF"}
+                    </span>
+                  </button>
                 </div>
               )}
             </div>

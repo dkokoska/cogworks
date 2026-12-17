@@ -30,6 +30,8 @@ class IssueUpdateRequest(BaseModel):
     editors_letter: Optional[str] = Field(default=None, max_length=8000)
     colophon: Optional[str] = Field(default=None, max_length=240)
     sidebar_widgets: Optional[list[dict[str, Any]]] = None
+    cover_page_enabled: Optional[bool] = None
+    cover_teasers: Optional[list[dict[str, Any]]] = None
 
 
 class ImportInkwellRequest(BaseModel):

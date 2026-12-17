@@ -10,6 +10,8 @@ import {
 
 interface SheetBucket {
   pageNumber: number;
+  isCoverSheet?: boolean;
+  includeFrontMatter?: boolean;
   sectionTitle: string;
   prevSectionId: number | null;
   includeCoverLead: boolean;
@@ -82,6 +84,21 @@ export function IssuePreviewCanvas({
   const widgets = issue.sidebar_widgets || [];
   const hasEditorsLetter = Boolean(issue.editors_letter.trim());
   const showMagToc = issue.format_style === "magazine" && !sectionScoped && contentStories.length >= 3;
+  const coverEnabled = Boolean(issue.cover_page_enabled) && !sectionScoped;
+  const coverImageUrl = (issue.cover_image_url || "").trim() || (lead?.image_url || "").trim();
+  const resolvedCoverTeasers: Array<{ kicker: string; headline: string; storyId?: number }> = (() => {
+    const custom = (issue.cover_teasers || []).filter((t) => (t.headline || "").trim() || (t.kicker || "").trim());
+    if (custom.length > 0) {
+      return custom.slice(0, 4).map((t) => ({ kicker: t.kicker || "INSIDE", headline: t.headline }));
+    }
+    const pool = contentStories.filter((s) => !lead || s.id !== lead.id);
+    const chosen = (pool.length > 0 ? pool : contentStories).slice(0, 4);
+    return chosen.map((s) => ({
+      kicker: s.kicker || s.slot.toUpperCase(),
+      headline: s.headline,
+      storyId: s.id,
+    }));
+  })();
   const widgetsGridCols =
     widgets.length <= 1
       ? "grid-cols-1"
@@ -160,14 +177,18 @@ export function IssuePreviewCanvas({
     };
   };
 
-  const renderMasthead = () => (
+  const renderMasthead = (compactInside = false) => (
     <header
-      className={`pb-3.5 mb-5 ${
-        issue.format_style === "magazine" ? "border-b-4 text-left" : "border-b-4 border-double text-center"
+      className={`${compactInside ? "pb-2.5 mb-4 border-b-2" : "pb-3.5 mb-5 border-b-4"} ${
+        issue.format_style === "magazine"
+          ? "text-left"
+          : compactInside
+          ? "text-left"
+          : "border-double text-center"
       }`}
-      style={{ borderColor: issue.format_style === "magazine" ? accent : palette.ink }}
+      style={{ borderColor: issue.format_style === "magazine" || compactInside ? accent : palette.ink }}
     >
-      {issue.logo_url && (
+      {!compactInside && issue.logo_url && (
         <div className={`mb-2 ${issue.format_style === "magazine" ? "" : "flex justify-center"}`}>
           <img
             src={issue.logo_url}
@@ -177,23 +198,30 @@ export function IssuePreviewCanvas({
           />
         </div>
       )}
-      <div className="font-sans text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: accent }}>
-        {issue.format_style === "newspaper"
-          ? "Broadsheet Edition"
-          : issue.format_style === "magazine"
-          ? "Feature Magazine"
-          : "Reader Newsletter Digest"}
-      </div>
-      <h1 className="mt-1 font-serif text-3xl sm:text-4xl font-black tracking-tight" style={{ color: palette.ink }}>
+      {!compactInside && (
+        <div className="font-sans text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: accent }}>
+          {issue.format_style === "newspaper"
+            ? "Broadsheet Edition"
+            : issue.format_style === "magazine"
+            ? "Feature Magazine"
+            : "Reader Newsletter Digest"}
+        </div>
+      )}
+      <h1
+        className={`mt-1 font-serif font-black tracking-tight ${
+          compactInside ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"
+        }`}
+        style={{ color: palette.ink }}
+      >
         {issue.masthead}
       </h1>
-      {issue.tagline && (
+      {!compactInside && issue.tagline && (
         <p className="mt-1 font-serif text-sm italic" style={{ color: palette.muted }}>
           {issue.tagline}
         </p>
       )}
       <div
-        className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-2 font-sans text-[10px] font-semibold uppercase tracking-wider"
+        className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t pt-2 font-sans text-[10px] font-semibold uppercase tracking-wider"
         style={{ borderColor: palette.border, color: palette.muted }}
       >
         <span>{issue.issue_label}</span>
@@ -204,6 +232,130 @@ export function IssuePreviewCanvas({
         </span>
       </div>
     </header>
+  );
+
+  const renderCoverPage = (inSheet = false) => (
+    <section
+      data-scoop-cover-page="true"
+      className={`flex flex-col justify-between gap-4 rounded-xl border p-5 sm:p-7 ${
+        inSheet ? "min-h-[960px]" : "min-h-[760px] mb-7"
+      }`}
+      style={{
+        backgroundColor: palette.card,
+        borderColor: palette.border,
+        borderTop: `6px solid ${accent}`,
+        color: palette.ink,
+      }}
+    >
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 font-sans text-[10px] font-bold uppercase tracking-[0.16em]"
+        style={{ borderColor: palette.border, color: palette.muted }}
+      >
+        <span>{issue.issue_label}</span>
+        <span>{issue.publish_date}</span>
+      </div>
+
+      <div className="text-center space-y-1.5">
+        {issue.logo_url && (
+          <div className="flex justify-center mb-1.5">
+            <img
+              src={issue.logo_url}
+              alt={`${issue.masthead} emblem`}
+              className="max-h-12 max-w-[140px] object-contain"
+            />
+          </div>
+        )}
+        <div className="font-sans text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: accent }}>
+          {issue.format_style === "magazine" ? "Feature Magazine" : issue.format_style === "newsletter" ? "Special Digest" : "Front Cover Edition"}
+        </div>
+        <h1 className="font-serif text-4xl sm:text-5xl font-black tracking-tight leading-none" style={{ color: palette.ink }}>
+          {issue.masthead}
+        </h1>
+        {issue.tagline && (
+          <p className="font-serif text-sm sm:text-base italic" style={{ color: palette.muted }}>
+            {issue.tagline}
+          </p>
+        )}
+      </div>
+
+      {coverImageUrl ? (
+        <div className="overflow-hidden rounded-lg border" style={{ borderColor: palette.border }}>
+          <img
+            src={coverImageUrl}
+            alt={`${issue.masthead} cover artwork`}
+            className="w-full h-72 sm:h-80 object-cover block"
+          />
+        </div>
+      ) : (
+        <div
+          className="flex h-44 items-center justify-center rounded-lg border text-center px-6"
+          style={{
+            borderColor: palette.border,
+            background: `linear-gradient(135deg, ${accent}22 0%, ${palette.bg} 70%)`,
+          }}
+        >
+          <div className="space-y-1">
+            <div className="font-sans text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: accent }}>
+              Cover Artwork Slot
+            </div>
+            <p className="font-serif text-xs italic" style={{ color: palette.muted }}>
+              Upload a cover image in Masthead &rarr; Magazine Cover Page, or add art to your Cover Story.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {lead && (
+          <button
+            type="button"
+            onClick={() => onSelectStory?.(lead.id)}
+            className="block w-full rounded-lg border-l-4 px-4 py-3 text-left transition hover:opacity-95"
+            style={{ backgroundColor: palette.bg, borderColor: accent }}
+          >
+            <div className="font-sans text-[10px] font-extrabold uppercase tracking-[0.16em]" style={{ color: accent }}>
+              {lead.kicker || "COVER STORY"}
+            </div>
+            <div className="mt-0.5 font-serif text-xl sm:text-2xl font-black leading-tight" style={{ color: palette.ink }}>
+              {lead.headline}
+            </div>
+            {lead.subhead && (
+              <p className="mt-1 font-serif text-xs sm:text-sm italic line-clamp-2" style={{ color: palette.muted }}>
+                {lead.subhead}
+              </p>
+            )}
+          </button>
+        )}
+
+        {resolvedCoverTeasers.length > 0 && (
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {resolvedCoverTeasers.map((t, idx) => (
+              <div
+                key={idx}
+                onClick={t.storyId ? () => onSelectStory?.(t.storyId!) : undefined}
+                className={`rounded-md border-t-2 px-3 py-2 ${t.storyId ? "cursor-pointer hover:opacity-90" : ""}`}
+                style={{ backgroundColor: palette.bg, borderColor: accent }}
+              >
+                <div className="font-sans text-[9px] font-extrabold uppercase tracking-[0.14em]" style={{ color: accent }}>
+                  {t.kicker || "INSIDE"}
+                </div>
+                <div className="mt-0.5 font-serif text-xs font-bold leading-snug line-clamp-2" style={{ color: palette.ink }}>
+                  {t.headline}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 font-sans text-[10px] uppercase tracking-widest"
+        style={{ borderColor: palette.border, color: palette.muted }}
+      >
+        <span>{(issue.colophon || "").trim() || "Typeset with Scoop Publishing Studio · CogWorks"}</span>
+        <span>~{flatplan.estPages} pp</span>
+      </div>
+    </section>
   );
 
   const renderWidgetCard = (w: (typeof widgets)[number]) => (
@@ -548,7 +700,20 @@ export function IssuePreviewCanvas({
         }}
       >
         <div className={issue.format_style === "newsletter" ? "mx-auto max-w-2xl" : ""}>
-          {renderMasthead()}
+          {coverEnabled && (
+            <>
+              {renderCoverPage(false)}
+              <div
+                className="mb-5 flex items-center gap-3 font-sans text-[10px] font-bold uppercase tracking-[0.16em]"
+                style={{ color: palette.muted }}
+              >
+                <span className="h-px flex-1" style={{ backgroundColor: palette.border }} />
+                <span>Inside Edition · Pages 2+</span>
+                <span className="h-px flex-1" style={{ backgroundColor: palette.border }} />
+              </div>
+            </>
+          )}
+          {renderMasthead(coverEnabled)}
           {renderFrontMatter()}
           {ordered.length === 0 ? (
             renderEmptyDropZone()
@@ -592,23 +757,39 @@ export function IssuePreviewCanvas({
     0.22 + (hasEditorsLetter ? 0.22 : 0) + (widgets.length > 0 ? 0.14 : 0) + (showMagToc ? 0.16 : 0);
   const leadEst = lead ? estimateStoryPagesClient(lead, issue.font_scale) : 0;
 
-  const sheetOne: SheetBucket = {
-    pageNumber: 1,
+  if (coverEnabled) {
+    sheetList.push({
+      pageNumber: 1,
+      isCoverSheet: true,
+      includeFrontMatter: false,
+      sectionTitle: "Front Cover",
+      prevSectionId: null,
+      includeCoverLead: false,
+      stories: [],
+      estPagesSum: 1,
+    });
+  }
+
+  const frontSheetNum = coverEnabled ? 2 : 1;
+  const frontSheet: SheetBucket = {
+    pageNumber: frontSheetNum,
+    isCoverSheet: false,
+    includeFrontMatter: true,
     sectionTitle: leadSecId ? sectionById.get(leadSecId)?.title || issue.issue_label : issue.issue_label,
     prevSectionId: leadSecId,
     includeCoverLead: Boolean(lead),
     stories: [],
     estPagesSum: frontMatterEst + leadEst,
   };
-  sheetList.push(sheetOne);
+  sheetList.push(frontSheet);
 
   const flowStories = issue.format_style === "newsletter" ? ordered : others;
-  let currentSheet = sheetOne;
+  let currentSheet = frontSheet;
   let runningPrevSecId: number | null = issue.format_style === "newsletter" ? null : leadSecId;
 
   for (let i = 0; i < flowStories.length; i++) {
     const st = flowStories[i];
-    if (issue.format_style === "newsletter" && st.id === lead?.id && i === 0 && sheetOne.includeCoverLead) {
+    if (issue.format_style === "newsletter" && st.id === lead?.id && i === 0 && frontSheet.includeCoverLead) {
       continue;
     }
     const stSecId = st.section_id && sectionById.has(st.section_id) ? st.section_id : null;
@@ -624,12 +805,14 @@ export function IssuePreviewCanvas({
       Boolean(st.page_break_before) ||
       Boolean(st.slot === "section" && nextStory?.page_break_before) ||
       (sectionChanged && Boolean(stSec?.start_on_recto)) ||
-      (currentSheet.pageNumber === 1 && currentSheet.estPagesSum >= 0.72) ||
+      (currentSheet.pageNumber === frontSheetNum && currentSheet.estPagesSum >= 0.72) ||
       (currentSheet.stories.length > 0 && currentSheet.estPagesSum + lookaheadEst > 1.05);
 
-    if (wantsNewPage && (sheetHasBody || currentSheet.pageNumber === 1)) {
+    if (wantsNewPage && (sheetHasBody || currentSheet.pageNumber === frontSheetNum)) {
       currentSheet = {
         pageNumber: sheetList.length + 1,
+        isCoverSheet: false,
+        includeFrontMatter: false,
         sectionTitle: stSec?.title || issue.issue_label,
         prevSectionId: runningPrevSecId,
         includeCoverLead: false,
@@ -672,19 +855,19 @@ export function IssuePreviewCanvas({
             <div
               key={sheet.pageNumber}
               data-scoop-sheet-page={sheet.pageNumber}
-              onDragOver={sheet.pageNumber === 1 ? handleCanvasDragOver : undefined}
-              onDragLeave={sheet.pageNumber === 1 ? handleCanvasDragLeave : undefined}
-              onDrop={sheet.pageNumber === 1 ? handleCanvasDrop : undefined}
+              onDragOver={sheet.includeFrontMatter ? handleCanvasDragOver : undefined}
+              onDragLeave={sheet.includeFrontMatter ? handleCanvasDragLeave : undefined}
+              onDrop={sheet.includeFrontMatter ? handleCanvasDrop : undefined}
               className={`relative mx-auto flex w-[816px] max-w-full min-h-[1056px] flex-col rounded border px-10 py-9 shadow-2xl transition-colors ${
-                sheet.pageNumber === 1 && canvasDropActive ? "ring-2" : ""
+                sheet.includeFrontMatter && canvasDropActive ? "ring-2" : ""
               }`}
               style={{
                 backgroundColor: palette.bg,
-                borderColor: sheet.pageNumber === 1 && canvasDropActive ? accent : palette.border,
+                borderColor: sheet.includeFrontMatter && canvasDropActive ? accent : palette.border,
                 color: palette.ink,
               }}
             >
-              {sheet.pageNumber > 1 && (
+              {sheet.pageNumber > frontSheetNum && (
                 <div
                   data-scoop-sheet-running-header={sheet.pageNumber}
                   className="mb-5 flex items-center justify-between gap-3 border-b pb-2 font-sans text-[10px] font-bold uppercase tracking-[0.14em]"
@@ -696,9 +879,11 @@ export function IssuePreviewCanvas({
               )}
 
               <div className={`flex-1 ${issue.format_style === "newsletter" ? "mx-auto w-full max-w-2xl" : ""}`}>
-                {sheet.pageNumber === 1 ? (
+                {sheet.isCoverSheet ? (
+                  renderCoverPage(true)
+                ) : sheet.includeFrontMatter ? (
                   <>
-                    {renderMasthead()}
+                    {renderMasthead(coverEnabled)}
                     {renderFrontMatter()}
                     {ordered.length === 0 ? (
                       renderEmptyDropZone()

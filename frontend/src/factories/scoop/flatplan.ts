@@ -129,7 +129,8 @@ export function computeFlatplan(issue: ScoopIssue | null): FlatplanSummary {
     groups.push({ sec, stories: grouped.get(sec.id) || [] });
   }
 
-  let pagesUsed = (issue.editors_letter || "").trim() ? 0.35 : 0;
+  const coverEnabled = Boolean(issue.cover_page_enabled);
+  let pagesUsed = (coverEnabled ? 1 : 0) + ((issue.editors_letter || "").trim() ? 0.35 : 0);
   const statusCounts: Record<ScoopEditorialStatus, number> = {
     draft: 0,
     review: 0,
@@ -163,6 +164,14 @@ export function computeFlatplan(issue: ScoopIssue | null): FlatplanSummary {
     pageMap.set(pageNum, page);
     return page;
   };
+
+  if (coverEnabled) {
+    ensurePage(1, {
+      sectionId: null,
+      sectionTitle: "Front Cover",
+      accentColor: issue.accent_color || "#b91c1c",
+    });
+  }
 
   for (const { sec, stories } of groups) {
     const secId = sec ? sec.id : null;

@@ -77,3 +77,26 @@ def parse_sidebar_widgets(raw_json: str) -> list[dict[str, Any]]:
         return sanitize_sidebar_widgets(json.loads(raw_json or "[]"))
     except Exception:
         return []
+
+
+def sanitize_cover_teasers(raw: Any) -> list[dict[str, str]]:
+    """Validate and normalize up to 4 magazine cover teaser lines."""
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, str]] = []
+    for item in raw[:4]:
+        if not isinstance(item, dict):
+            continue
+        kicker = str(item.get("kicker") or "").strip()[:60]
+        headline = str(item.get("headline") or "").strip()[:180]
+        if not kicker and not headline:
+            continue
+        out.append({"kicker": kicker, "headline": headline})
+    return out
+
+
+def parse_cover_teasers(raw_json: str) -> list[dict[str, str]]:
+    try:
+        return sanitize_cover_teasers(json.loads(raw_json or "[]"))
+    except Exception:
+        return []

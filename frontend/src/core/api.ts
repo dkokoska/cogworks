@@ -2758,6 +2758,8 @@ export const cogworksApi = {
       font_scale?: "compact" | "standard" | "large";
       editors_letter?: string;
       colophon?: string;
+      cover_page_enabled?: boolean;
+      cover_teasers?: import("./types").ScoopCoverTeaser[];
       sidebar_widgets?: import("./types").ScoopSidebarWidget[];
     }
   ): Promise<import("./types").ScoopIssue> {
@@ -2771,6 +2773,18 @@ export const cogworksApi = {
     const resp = await fetch(`/api/factories/scoop/issues/${issueId}/logo`, { method: "POST", body: fd });
     if (!resp.ok) throw new Error(`Logo upload failed (HTTP ${resp.status})`);
     return (await resp.json()) as import("./types").ScoopIssue;
+  },
+  async uploadScoopIssueCover(issueId: number, file: File): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Cover image upload requires the local CogWorks server.");
+    const fd = new FormData();
+    fd.append("file", file);
+    const resp = await fetch(`/api/factories/scoop/issues/${issueId}/cover-image`, { method: "POST", body: fd });
+    if (!resp.ok) throw new Error(`Cover upload failed (HTTP ${resp.status})`);
+    return (await resp.json()) as import("./types").ScoopIssue;
+  },
+  async deleteScoopIssueCover(issueId: number): Promise<import("./types").ScoopIssue> {
+    if (IS_STANDALONE) throw new Error("Cover removal requires the local CogWorks server.");
+    return apiJson(`/api/factories/scoop/issues/${issueId}/cover-image`, { method: "DELETE" });
   },
   async generateScoopIssueLogo(issueId: number, customPrompt = ""): Promise<import("./types").ScoopIssue> {
     if (IS_STANDALONE) throw new Error("Gemini crest generation requires the local CogWorks server.");

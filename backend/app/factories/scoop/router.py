@@ -39,6 +39,7 @@ from app.factories.scoop.constants import (
     IMAGE_MODEL,
     _count_words,
     extract_starter_pull_quote,
+    sanitize_cover_teasers,
     sanitize_sidebar_widgets,
 )
 from app.factories.scoop.documents import (
@@ -58,6 +59,7 @@ from app.factories.scoop.media import (
     detach_story_image_to_photo_box,
     ensure_issue_media_asset,
     safe_delete_scoop_image_file,
+    save_issue_cover_bytes,
     save_issue_logo_bytes,
     save_media_asset_bytes,
     save_story_image_bytes,
@@ -321,6 +323,10 @@ def update_issue(issue_id: int, payload: IssueUpdateRequest, db: Session = Depen
         row.editors_letter = payload.editors_letter.strip()
     if payload.colophon is not None:
         row.colophon = payload.colophon.strip()[:240]
+    if payload.cover_page_enabled is not None:
+        row.cover_page_enabled = bool(payload.cover_page_enabled)
+    if payload.cover_teasers is not None:
+        row.cover_teasers_json = json.dumps(sanitize_cover_teasers(payload.cover_teasers))
     if payload.sidebar_widgets is not None:
         row.sidebar_widgets_json = json.dumps(sanitize_sidebar_widgets(payload.sidebar_widgets))
     row.updated_at = datetime.now(timezone.utc)
@@ -347,6 +353,7 @@ def delete_issue(issue_id: int, db: Session = Depends(get_db)):
         [st.image_rel_path for st in (row.stories or []) if st.image_rel_path]
         + [a.rel_path for a in (row.media_assets or []) if a.rel_path]
         + ([row.logo_rel_path] if getattr(row, "logo_rel_path", "") else [])
+        + ([row.cover_image_rel_path] if getattr(row, "cover_image_rel_path", "") else [])
     )
     db.delete(row)
     db.commit()
@@ -410,6 +417,45 @@ def remove_issue_logo(issue_id: int, db: Session = Depends(get_db)):
     row.updated_at = datetime.now(timezone.utc)
     db.commit()
     safe_delete_scoop_image_file(db, old_logo)
+    db.refresh(row)
+    return serialize_issue(row, include_stories=True)
+
+
+@router.post("/issues/{issue_id}/cover-image")
+async def upload_issue_cover_image(
+    issue_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    raw = await file.read()
+    if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
+        raise HTTPException(status_code=400, detail="Cover image must be non-empty and under 15 MB.")
+    old_cover = getattr(row, "cover_image_rel_path", "") or ""
+    try:
+        row.cover_image_rel_path = save_issue_cover_bytes(row.id, raw)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid cover image: {exc}") from exc
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    if old_cover and old_cover != row.cover_image_rel_path:
+        safe_delete_scoop_image_file(db, old_cover)
+    db.refresh(row)
+    return serialize_issue(row, include_stories=True)
+
+
+@router.delete("/issues/{issue_id}/cover-image")
+def remove_issue_cover_image(issue_id: int, db: Session = Depends(get_db)):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    old_cover = getattr(row, "cover_image_rel_path", "") or ""
+    row.cover_image_rel_path = ""
+    row.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    safe_delete_scoop_image_file(db, old_cover)
     db.refresh(row)
     return serialize_issue(row, include_stories=True)
 

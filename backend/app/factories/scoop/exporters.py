@@ -17,6 +17,7 @@ from app.factories.scoop.constants import (
     ALLOWED_PRINT_PAPERS,
     DEFAULT_COLOPHON,
     _count_words,
+    parse_cover_teasers,
     parse_sidebar_widgets,
 )
 from app.factories.scoop.export_booklet import render_issue_booklet_html
@@ -322,6 +323,71 @@ def render_issue_html(
     print_masthead = html.escape(issue.masthead.replace('"', "'"))
     print_label = html.escape(issue.issue_label.replace('"', "'"))
 
+    cover_enabled = bool(getattr(issue, "cover_page_enabled", False)) and section_id is None
+    cover_rel = (getattr(issue, "cover_image_rel_path", "") or "").strip() or (
+        lead.image_rel_path if (cover_enabled and lead and lead.image_rel_path) else ""
+    )
+    cover_src = _resolve_img_src(cover_rel, use_embed) if (cover_enabled and cover_rel) else ""
+    custom_teasers = parse_cover_teasers(getattr(issue, "cover_teasers_json", "[]") or "[]")
+    auto_teaser_pool = [
+        s for s in ordered if s.slot not in {"section", "photo"} and (lead is None or s.id != lead.id)
+    ]
+    if not auto_teaser_pool:
+        auto_teaser_pool = [s for s in ordered if s.slot not in {"section", "photo"}]
+    resolved_teasers = custom_teasers or [
+        {"kicker": s.kicker or s.slot.upper(), "headline": s.headline}
+        for s in auto_teaser_pool[:4]
+    ]
+    cover_html = ""
+    if cover_enabled:
+        cover_art_html = (
+            f'<div class="cover-art-wrap"><img src="{cover_src}" alt="{html.escape(issue.masthead)} cover" /></div>'
+            if cover_src
+            else '<div class="cover-art-fallback"></div>'
+        )
+        cover_lead_html = ""
+        if lead:
+            lead_sub = f'<p class="cover-lead-sub">{html.escape(lead.subhead)}</p>' if lead.subhead else ""
+            cover_lead_html = (
+                f'<div class="cover-lead-block">'
+                f'<div class="kicker">{html.escape(lead.kicker or "COVER STORY")}</div>'
+                f'<div class="cover-lead-title">{html.escape(lead.headline)}</div>'
+                f'{lead_sub}'
+                f'<div class="cover-lead-by">By {html.escape(lead.byline)}</div>'
+                f'</div>'
+            )
+        teaser_items_html = "".join(
+            f'<div class="cover-teaser-item">'
+            f'<div class="cover-teaser-kicker">{html.escape(t.get("kicker") or "INSIDE")}</div>'
+            f'<div class="cover-teaser-head">{html.escape(t.get("headline") or "")}</div>'
+            f'</div>'
+            for t in resolved_teasers[:4]
+            if (t.get("headline") or t.get("kicker"))
+        )
+        teasers_grid_html = f'<div class="cover-teasers-grid">{teaser_items_html}</div>' if teaser_items_html else ""
+        cover_html = f"""
+        <section class="scoop-cover-page" data-scoop-cover-page="true">
+          <div class="cover-top-strip">
+            <span>{html.escape(issue.issue_label)}</span>
+            <span>{html.escape(issue.publish_date)}</span>
+          </div>
+          <div class="cover-brand">
+            {logo_html}
+            <h1 class="cover-title">{html.escape(issue.masthead)}</h1>
+            {f'<p class="cover-tagline">{html.escape(issue.tagline)}</p>' if issue.tagline else ''}
+          </div>
+          {cover_art_html}
+          <div class="cover-bottom-deck">
+            {cover_lead_html}
+            {teasers_grid_html}
+          </div>
+          <div class="cover-foot-strip">
+            <span>{html.escape(colophon_text)}</span>
+            <span>{len([s for s in ordered if s.slot != 'section'])} Entries</span>
+          </div>
+        </section>
+        """
+
     if book_mode:
         initial_page_rule = f"""
     @page {{
@@ -359,13 +425,16 @@ def render_issue_html(
         font-weight: 700;
         color: #475569;
       }}
-    }}
+    }}"""
+        first_page_rule = """
     @page :first {{
       @top-left {{ content: none; }}
       @top-right {{ content: none; }}
       @bottom-left {{ content: none; }}
       @bottom-right {{ content: none; }}
+      @bottom-center {{ content: none; }}
     }}"""
+        initial_page_rule += first_page_rule
     else:
         initial_page_rule = f"""
     @page {{
@@ -389,6 +458,13 @@ def render_issue_html(
         font-size: 8.5pt;
         color: #64748b;
       }}
+    }}"""
+        if cover_enabled:
+            initial_page_rule += """
+    @page :first {{
+      @top-left {{ content: none; }}
+      @top-right {{ content: none; }}
+      @bottom-center {{ content: none; }}
     }}"""
 
     booklet_href = f"/api/factories/scoop/issues/{issue.id}/export/booklet"
@@ -519,6 +595,100 @@ def render_issue_html(
     body[data-paper="a4"] .edition {{ width: 210mm; min-height: 297mm; }}
     body[data-paper="letter_landscape"] .edition {{ width: 11in; min-height: 8.5in; }}
     .edition-newsletter {{ max-width: 720px; }}
+    .scoop-cover-page {{
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 9.4in;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      border: 1px solid var(--rule);
+      border-top: 6px solid var(--accent);
+      background: linear-gradient(165deg, var(--bg) 0%, var(--card) 100%);
+      border-radius: 6px;
+      break-inside: avoid;
+      break-after: page;
+      page-break-after: always;
+    }}
+    .cover-top-strip, .cover-foot-strip {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 6px;
+    }}
+    .cover-foot-strip {{
+      border-bottom: 0;
+      border-top: 1px solid var(--rule);
+      padding-bottom: 0;
+      padding-top: 8px;
+      font-size: 9.5px;
+    }}
+    .cover-brand {{ text-align: center; }}
+    .cover-title {{
+      margin: 4px 0 0;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+    }}
+    .cover-tagline {{ color: var(--muted); font-style: italic; margin: 6px 0 0; font-size: 1.05rem; }}
+    .cover-art-wrap {{
+      width: 100%;
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+    }}
+    .cover-art-wrap img {{
+      width: 100%;
+      height: 3.7in;
+      object-fit: cover;
+      display: block;
+    }}
+    .cover-art-fallback {{
+      width: 100%;
+      height: 2.3in;
+      border-radius: 6px;
+      border: 1px solid var(--rule);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--card) 75%);
+      opacity: 0.28;
+    }}
+    .cover-bottom-deck {{ display: flex; flex-direction: column; gap: 12px; }}
+    .cover-lead-block {{
+      border-left: 4px solid var(--accent);
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 4px;
+    }}
+    .cover-lead-title {{ font-size: 1.55rem; font-weight: 800; line-height: 1.12; margin: 2px 0 4px; }}
+    .cover-lead-sub {{ margin: 0 0 4px; font-style: italic; color: var(--muted); font-size: 0.96rem; }}
+    .cover-lead-by {{ font-family: system-ui, sans-serif; font-size: 10.5px; color: var(--muted); }}
+    .cover-teasers-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }}
+    .cover-teaser-item {{
+      border-top: 2px solid var(--accent);
+      background: var(--bg);
+      padding: 7px 10px;
+      border-radius: 4px;
+    }}
+    .cover-teaser-kicker {{
+      font-family: system-ui, sans-serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }}
+    .cover-teaser-head {{ font-size: 0.92rem; font-weight: 700; line-height: 1.25; margin-top: 2px; }}
     .masthead {{
       text-align: center;
       border-bottom: 4px double var(--ink);
@@ -527,6 +697,8 @@ def render_issue_html(
       break-inside: avoid;
       break-after: avoid;
     }}
+    .inside-masthead {{ padding-bottom: 8px; margin-bottom: 14px; border-bottom-width: 2px; }}
+    .inside-masthead h1 {{ font-size: 1.35rem; }}
     .edition-magazine .masthead {{ border-bottom: 3px solid var(--accent); text-align: left; }}
     .masthead-logo-wrap {{ margin-bottom: 8px; }}
     .masthead-logo {{ max-height: 64px; max-width: 180px; object-fit: contain; display: inline-block; }}
@@ -817,10 +989,11 @@ def render_issue_html(
     </div>
   </div>
   <main class="{wrap_cls}">
-    <header class="masthead">
-      {logo_html}
+    {cover_html}
+    <header class="masthead{' inside-masthead' if cover_enabled else ''}">
+      {'' if cover_enabled else logo_html}
       <h1>{html.escape(issue.masthead)}</h1>
-      <div class="tagline">{html.escape(issue.tagline)}</div>
+      {'' if cover_enabled else f'<div class="tagline">{html.escape(issue.tagline)}</div>'}
       <div class="folio">
         <span>{html.escape(issue.issue_label)}</span>
         {f'<span>Section: {html.escape(scoped_section_title)}</span>' if scoped_section_title else ''}
@@ -839,6 +1012,7 @@ def render_issue_html(
       var marginSizes = {{ narrow: "0.4in", standard: "0.6in", wide: "0.85in" }};
       var mastheadStr = {json.dumps(issue.masthead.replace('"', "'"))};
       var labelStr = {json.dumps(issue.issue_label.replace('"', "'"))};
+      var hasCoverPage = {json.dumps(bool(cover_enabled))};
       var paperSel = document.getElementById("scoop-paper-sel");
       var inkSel = document.getElementById("scoop-ink-sel");
       var marginsSel = document.getElementById("scoop-margins-sel");
@@ -861,7 +1035,8 @@ def render_issue_html(
             "@page {{ size: " + sz + "; margin: " + mg + "; " +
             "@top-left {{ content: \\"" + mastheadStr + "\\"; font-family: system-ui, sans-serif; font-size: 8.5pt; color: #64748b; }} " +
             "@top-right {{ content: \\"" + labelStr + "\\"; font-family: system-ui, sans-serif; font-size: 8.5pt; color: #64748b; }} " +
-            "@bottom-center {{ content: \\"Page \\" counter(page) \\" of \\" counter(pages); font-family: system-ui, sans-serif; font-size: 8.5pt; color: #64748b; }} }}";
+            "@bottom-center {{ content: \\"Page \\" counter(page) \\" of \\" counter(pages); font-family: system-ui, sans-serif; font-size: 8.5pt; color: #64748b; }} }}" +
+            (hasCoverPage ? " @page :first {{ @top-left {{ content: none; }} @top-right {{ content: none; }} @bottom-center {{ content: none; }} }}" : "");
         }}
       }}
       [paperSel, inkSel, marginsSel, flowSel].forEach(function(el) {{

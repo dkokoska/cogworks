@@ -24,6 +24,7 @@ import { useFactoryTab } from "../../core/navigation";
 import { useVideoStudio } from "../../core/VideoStudioContext";
 import type {
   FactoryInfo,
+  ScoopCoverTeaser,
   ScoopInkwellAssignment,
   ScoopInkwellCandidate,
   ScoopIssue,
@@ -128,6 +129,7 @@ export function ScoopFactoryApp({
   const [draftingLetter, setDraftingLetter] = useState(false);
   const [logoPrompt, setLogoPrompt] = useState("");
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [generatingLogo, setGeneratingLogo] = useState(false);
 
   const [widgetsDraft, setWidgetsDraft] = useState<ScoopSidebarWidget[]>([]);
@@ -1486,6 +1488,35 @@ export function ScoopFactoryApp({
     });
   };
 
+  const handleExtractPullQuote = () => {
+    if (!storyDraft) return;
+    const el = bodyTextareaRef.current;
+    const bodyText = storyDraft.body || "";
+    let picked = "";
+    if (el && el.selectionEnd > el.selectionStart) {
+      picked = bodyText.slice(el.selectionStart, el.selectionEnd).replace(/\s+/g, " ").trim();
+    }
+    if (!picked) {
+      const cleaned = bodyText.replace(/^#{1,3}\s+/gm, "").replace(/^>\s?/gm, "").replace(/\s+/g, " ").trim();
+      const sentences = cleaned.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 24);
+      picked =
+        sentences.find((s) => {
+          const wc = s.trim().split(/\s+/).length;
+          return wc >= 10 && wc <= 28;
+        }) ||
+        sentences[0] ||
+        cleaned;
+    }
+    const cleanQuote = picked.trim().slice(0, 300);
+    if (!cleanQuote) {
+      setErrorMsg("Write a few sentences in Body Copy before extracting a pull quote.");
+      return;
+    }
+    setErrorMsg("");
+    setStoryDraft({ ...storyDraft, pull_quote: cleanQuote });
+    setStatusMsg("Updated Pull Quote from body copy.");
+  };
+
   const handleUploadLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !activeIssue) return;
@@ -1526,6 +1557,47 @@ export function ScoopFactoryApp({
       const updated = await cogworksApi.deleteScoopIssueLogo(activeIssue.id);
       replaceIssueInList(updated);
       setStatusMsg("Removed publication logo.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleUploadCoverImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !activeIssue) return;
+    setUploadingCover(true);
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.uploadScoopIssueCover(activeIssue.id, file);
+      replaceIssueInList(updated);
+      setStatusMsg("Uploaded magazine front cover artwork.");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setUploadingCover(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleRemoveCoverImage = async () => {
+    if (!activeIssue) return;
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.deleteScoopIssueCover(activeIssue.id);
+      replaceIssueInList(updated);
+      setStatusMsg("Removed custom cover artwork (using Lead Story art if present).");
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleSaveCoverTeasers = async (teasers: ScoopCoverTeaser[]) => {
+    if (!activeIssue) return;
+    setErrorMsg("");
+    try {
+      const updated = await cogworksApi.updateScoopIssue(activeIssue.id, { cover_teasers: teasers });
+      replaceIssueInList(updated);
+      setStatusMsg("Saved magazine cover teaser lines.");
     } catch (err) {
       setErrorMsg((err as Error).message);
     }
@@ -2092,6 +2164,13 @@ export function ScoopFactoryApp({
                         savingWidgets={savingWidgets}
                         onAddWidget={handleAddWidget}
                         onSaveWidgets={(next) => void handleSaveWidgets(next)}
+                        uploadingCover={uploadingCover}
+                        onToggleCoverPage={() =>
+                          void handleIssuePatch({ cover_page_enabled: !activeIssue.cover_page_enabled })
+                        }
+                        onUploadCoverImage={handleUploadCoverImage}
+                        onRemoveCoverImage={() => void handleRemoveCoverImage()}
+                        onSaveCoverTeasers={(nextTeasers) => void handleSaveCoverTeasers(nextTeasers)}
                       />
                     )}
 
@@ -2203,6 +2282,7 @@ export function ScoopFactoryApp({
                         }}
                         bodyTextareaRef={bodyTextareaRef}
                         onFormatBody={handleFormatBody}
+                        onExtractPullQuote={handleExtractPullQuote}
                         hasGeminiKey={hasGeminiKey}
                         uploadingImg={uploadingImg}
                         generatingArt={generatingArt}

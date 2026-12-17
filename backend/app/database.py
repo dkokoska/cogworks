@@ -111,6 +111,12 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN logo_rel_path TEXT NOT NULL DEFAULT ''")
             if "colophon" not in scoop_issue_cols:
                 conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN colophon TEXT NOT NULL DEFAULT ''")
+            if "cover_page_enabled" not in scoop_issue_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN cover_page_enabled INTEGER NOT NULL DEFAULT 0")
+            if "cover_image_rel_path" not in scoop_issue_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN cover_image_rel_path TEXT NOT NULL DEFAULT ''")
+            if "cover_teasers_json" not in scoop_issue_cols:
+                conn.exec_driver_sql("ALTER TABLE scoop_issues ADD COLUMN cover_teasers_json TEXT NOT NULL DEFAULT '[]'")
 
         scoop_story_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(scoop_stories)").fetchall()}
         if scoop_story_cols:
