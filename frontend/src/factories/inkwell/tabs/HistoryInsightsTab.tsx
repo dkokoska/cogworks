@@ -4,11 +4,14 @@ import {
   BookOpenCheck,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   ClipboardCopy,
   Download,
   Printer,
   RotateCcw,
+  Save,
   Search,
   Trash2,
 } from "lucide-react";
@@ -20,8 +23,10 @@ import type {
   InkwellSubmission,
 } from "../../../core/types";
 import AiUsageOddsCard from "../components/AiUsageOddsCard";
+import { AnnotatedEssayView } from "../components/AnnotatedEssayView";
 import DualJudgeCard from "../components/DualJudgeCard";
 import { SendToScoopButton } from "../components/SendToScoopButton";
+import type { InkwellReviewHandoff } from "../InkwellFactoryApp";
 import {
   downloadCanvasGradebookCsv,
   formatStudentFeedbackText,
@@ -33,17 +38,26 @@ export function HistoryInsightsTab({
   assignments = [],
   onRefresh,
   onReviseDraft,
+  reviewHandoff,
+  onReviewHandoffConsumed,
 }: {
   submissions: InkwellSubmission[];
   assignments?: InkwellAssignment[];
   onRefresh: () => void;
   onReviseDraft: (sub: InkwellSubmission) => void;
+  reviewHandoff?: InkwellReviewHandoff | null;
+  onReviewHandoffConsumed?: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [aiFlagFilter, setAiFlagFilter] = useState(false);
+  const [unreviewedOnly, setUnreviewedOnly] = useState(false);
   const [selected, setSelected] = useState<InkwellSubmission | null>(null);
+  const [detailTab, setDetailTab] = useState<"rubric" | "essay" | "ai">("rubric");
+  const [editingScores, setEditingScores] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState("");
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [savingReview, setSavingReview] = useState(false);
+  const [reviewFeedbackMsg, setReviewFeedbackMsg] = useState("");
 
   const [scope, setScope] = useState<"class" | "assignment" | "student">("class");
   const [scopePeriod, setScopePeriod] = useState("");
@@ -73,11 +87,39 @@ export function HistoryInsightsTab({
     loadInsights();
   }, [loadInsights, submissions]);
 
-  const handleSelect = async (id: number) => {
-    const detail = await cogworksApi.getInkwellSubmission(id);
+  const syncSelectedDetail = useCallback((detail: InkwellSubmission) => {
     setSelected(detail);
     setNotes(detail.teacher_notes || "");
-  };
+    const scoreMap: Record<string, number> = {};
+    for (const c of detail.criteria_scores || []) {
+      scoreMap[c.name] = c.score;
+    }
+    setEditingScores(scoreMap);
+    setReviewFeedbackMsg("");
+  }, []);
+
+  const handleSelect = useCallback(
+    async (id: number) => {
+      const detail = await cogworksApi.getInkwellSubmission(id);
+      syncSelectedDetail(detail);
+    },
+    [syncSelectedDetail]
+  );
+
+  useEffect(() => {
+    if (!reviewHandoff) return;
+    if (reviewHandoff.unreviewedOnly) {
+      setUnreviewedOnly(true);
+    }
+    if (reviewHandoff.assignmentId) {
+      setScope("assignment");
+      setScopeAssignmentId(reviewHandoff.assignmentId);
+    }
+    if (reviewHandoff.focusSubmissionId) {
+      void handleSelect(reviewHandoff.focusSubmissionId);
+    }
+    onReviewHandoffConsumed?.();
+  }, [reviewHandoff, handleSelect, onReviewHandoffConsumed]);
 
   const handleGenerateLesson = async () => {
     setPlanning(true);
@@ -116,10 +158,18 @@ export function HistoryInsightsTab({
     onRefresh();
   };
 
-  const visible = submissions.filter((s) => {
+  const scopedPool = submissions.filter((s) => {
     if (scope === "assignment" && scopeAssignmentId && String(s.assignment_id) !== scopeAssignmentId) return false;
     if (scope === "class" && scopePeriod && s.class_period !== scopePeriod) return false;
     if (scope === "student" && scopeStudent && s.student_name !== scopeStudent) return false;
+    return true;
+  });
+
+  const reviewedInPool = scopedPool.filter((s) => s.is_reviewed).length;
+  const remainingInPool = scopedPool.length - reviewedInPool;
+
+  const visible = scopedPool.filter((s) => {
+    if (unreviewedOnly && s.is_reviewed) return false;
     if (aiFlagFilter && s.ai_risk_level !== "High" && s.ai_risk_level !== "Elevated") return false;
     if (
       query.trim() &&
@@ -131,6 +181,59 @@ export function HistoryInsightsTab({
     }
     return true;
   });
+
+  const currentIdx = selected ? visible.findIndex((s) => s.id === selected.id) : -1;
+
+  const handleSaveApprove = async (advanceNext: boolean) => {
+    if (!selected || savingReview) return;
+    setSavingReview(true);
+    setReviewFeedbackMsg("");
+    try {
+      const nextCandidate =
+        advanceNext && currentIdx >= 0
+          ? visible[currentIdx + 1] || visible[currentIdx - 1] || null
+          : null;
+
+      let latest = selected;
+      if (latest.criteria_scores && latest.criteria_scores.length > 0) {
+        const changed = latest.criteria_scores.some(
+          (c) => (editingScores[c.name] ?? c.score) !== c.score
+        );
+        if (changed) {
+          const updatedCriteria = latest.criteria_scores.map((c) => ({
+            ...c,
+            score: editingScores[c.name] ?? c.score,
+          }));
+          latest = await cogworksApi.overrideInkwellScores(latest.id, updatedCriteria);
+        }
+      }
+      const reviewed = await cogworksApi.updateInkwellMeta(latest.id, {
+        teacher_notes: notes,
+        is_reviewed: true,
+      });
+      syncSelectedDetail(reviewed);
+      onRefresh();
+      if (advanceNext && nextCandidate && nextCandidate.id !== reviewed.id) {
+        await handleSelect(nextCandidate.id);
+      } else {
+        setReviewFeedbackMsg("Saved overrides, notes & marked reviewed.");
+      }
+    } finally {
+      setSavingReview(false);
+    }
+  };
+
+  const scoresModified = Boolean(
+    selected?.criteria_scores?.some((c) => (editingScores[c.name] ?? c.score) !== c.score)
+  );
+  const draftEarnedTotal = (selected?.criteria_scores || []).reduce(
+    (acc, c) => acc + Number(editingScores[c.name] ?? c.score),
+    0
+  );
+  const draftMaxTotal = (selected?.criteria_scores || []).reduce(
+    (acc, c) => acc + Number(c.max_points || 0),
+    0
+  );
 
   const distMax = Math.max(1, ...(insights?.distribution?.map((d) => d.count) || [1]));
 
@@ -206,25 +309,28 @@ export function HistoryInsightsTab({
               {visible.length > 0 && (
                 <>
                   <button
+                    type="button"
                     onClick={() => openPrintableStudentReports(visible, insights.scope_label)}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-700/90 bg-slate-950 px-3 py-1 text-xs font-semibold text-slate-200 hover:border-slate-500"
                   >
-                    <Printer className="h-3.5 w-3.5" />
+                    <Printer className="h-3.5 w-3.5 text-slate-400" />
                     Print Scope ({visible.length})
                   </button>
                   <button
+                    type="button"
                     onClick={() => downloadCanvasGradebookCsv(visible, insights.scope_label)}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-700/90 bg-slate-950 px-3 py-1 text-xs font-semibold text-slate-200 hover:border-slate-500"
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-3.5 w-3.5 text-slate-400" />
                     Canvas CSV
                   </button>
                 </>
               )}
               <button
+                type="button"
                 onClick={handleGenerateLesson}
                 disabled={planning}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-purple-400 disabled:opacity-50"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-purple-500 px-3.5 py-1 text-xs font-semibold text-white hover:bg-purple-400 disabled:opacity-50"
               >
                 <BookOpenCheck className="h-3.5 w-3.5" />
                 {planning ? "Drafting Plan..." : "Remediation Plan"}
@@ -233,7 +339,7 @@ export function HistoryInsightsTab({
                 type="button"
                 data-inkwell-toggle-analytics="true"
                 onClick={() => setShowAnalytics((v) => !v)}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:border-cyan-400/60"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-700/90 bg-slate-950 px-3 py-1 text-xs font-semibold text-cyan-200 hover:border-cyan-400/50"
               >
                 <span>{showAnalytics ? "Hide Charts" : "Charts & Patterns"}</span>
                 {showAnalytics ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -470,49 +576,97 @@ export function HistoryInsightsTab({
         </div>
       )}
 
-      {/* Submission Archive + Detail Inspector */}
+      {/* Review Queue + Grading Triage Desk */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3 lg:col-span-5">
+          {/* Review Progress Strip */}
+          <div
+            data-inkwell-review-progress="true"
+            className="rounded-xl border border-slate-800 bg-slate-950/85 px-3 py-2 space-y-1.5 text-xs"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-slate-200">
+                Review Progress: <strong className="text-emerald-300">{reviewedInPool}</strong> / {scopedPool.length}
+              </span>
+              <span className={`text-[11px] font-semibold ${remainingInPool > 0 ? "text-amber-300" : "text-emerald-300"}`}>
+                {remainingInPool > 0 ? `${remainingInPool} pending` : "All reviewed ✓"}
+              </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="h-full bg-emerald-400 transition-all"
+                style={{
+                  width: `${scopedPool.length > 0 ? Math.round((reviewedInPool / scopedPool.length) * 100) : 0}%`,
+                }}
+              />
+            </div>
+          </div>
+
           <div className="flex flex-wrap gap-2 items-center">
-            <div className="relative min-w-[180px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
+            <div className="relative min-w-[160px] flex-1">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter title, student, rubric..."
-                className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white"
+                className="min-h-[34px] w-full rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-9 pr-3 text-xs text-white"
               />
             </div>
-            <label className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs text-amber-300 whitespace-nowrap cursor-pointer">
+            <button
+              type="button"
+              data-inkwell-unreviewed-filter="true"
+              onClick={() => setUnreviewedOnly((v) => !v)}
+              className={`min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition ${
+                unreviewedOnly
+                  ? "border-amber-400/55 bg-amber-500/20 text-amber-100"
+                  : "border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600"
+              }`}
+            >
+              Unreviewed ({remainingInPool})
+            </button>
+            <label className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 px-2.5 text-xs text-amber-300 whitespace-nowrap cursor-pointer">
               <input
                 type="checkbox"
                 checked={aiFlagFilter}
                 onChange={(e) => setAiFlagFilter(e.target.checked)}
-                className="h-4 w-4 accent-amber-500"
+                className="h-3.5 w-3.5 accent-amber-500"
               />
               <span>AI Flagged</span>
             </label>
           </div>
-          <div className="max-h-[580px] space-y-2 overflow-y-auto pr-1">
+          <div className="max-h-[600px] space-y-2 overflow-y-auto pr-1">
             {visible.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500">No submissions match your filter.</div>
+              <div className="py-10 text-center text-xs text-slate-500">
+                {unreviewedOnly && scopedPool.length > 0
+                  ? "No unreviewed submissions left in this filter!"
+                  : "No submissions match your filter."}
+              </div>
             ) : (
               visible.map((s) => (
                 <div
                   key={s.id}
-                  onClick={() => handleSelect(s.id)}
+                  onClick={() => void handleSelect(s.id)}
                   className={`cursor-pointer rounded-xl border p-3 text-xs transition ${
                     selected?.id === s.id
-                      ? "border-purple-500/50 bg-purple-950/25"
+                      ? "border-purple-400/60 bg-purple-950/30 shadow-sm"
                       : "border-slate-800 bg-slate-950 hover:border-slate-700"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-white truncate">{s.title}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          s.is_reviewed
+                            ? "bg-emerald-500/15 text-emerald-300"
+                            : "bg-amber-500/15 text-amber-200"
+                        }`}
+                      >
+                        {s.is_reviewed ? "✓ Reviewed" : "Pending"}
+                      </span>
                       {(s.ai_risk_level === "High" || s.ai_risk_level === "Elevated") && (
-                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                        <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200">
                           AI {Math.round(s.ai_risk_score)}%
                         </span>
                       )}
@@ -533,117 +687,313 @@ export function HistoryInsightsTab({
 
         <div className="min-w-0 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-7">
           {!selected ? (
-            <div className="py-16 text-center text-xs text-slate-500">
-              Select a submission on the left to inspect rubric breakdown, AI Usage Odds, Dual-Judge calibration, export feedback, or revise the draft.
+            <div className="py-16 text-center text-xs text-slate-500 space-y-3">
+              <div>
+                Select a submission on the left to inspect rubric overrides, annotated essay highlights, AI Usage Odds, Dual-Judge calibration, or approve &amp; advance.
+              </div>
+              {visible.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void handleSelect(visible[0].id)}
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-amber-400/55 bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-100 hover:bg-amber-500/30"
+                >
+                  Start Reviewing ({visible.length}) →
+                </button>
+              )}
             </div>
           ) : (
             <div className="space-y-4 text-xs">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-lg font-bold text-white">{selected.title}</h3>
-                  <div className="text-slate-400">
+              {/* Top Triage Header & Prev / Next Stepper */}
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-lg font-bold text-white truncate">{selected.title}</h3>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        selected.is_reviewed
+                          ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                          : "border border-amber-400/45 bg-amber-500/15 text-amber-200"
+                      }`}
+                    >
+                      {selected.is_reviewed ? "Reviewed" : "Pending Review"}
+                    </span>
+                  </div>
+                  <div className="text-slate-400 mt-0.5">
                     {selected.student_name || "Self-Study"}
                     {selected.class_period ? ` (${selected.class_period})` : ""} • {selected.rubric_name} •{" "}
-                    {selected.earned_points}/{selected.max_points} pts ({selected.overall_score}% ·{" "}
-                    {selected.letter_grade})
+                    <span className="text-emerald-300 font-semibold">
+                      {selected.earned_points}/{selected.max_points} pts ({selected.overall_score}% · {selected.letter_grade})
+                    </span>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+                    <button
+                      type="button"
+                      data-inkwell-review-prev="true"
+                      disabled={currentIdx <= 0}
+                      onClick={() => currentIdx > 0 && void handleSelect(visible[currentIdx - 1].id)}
+                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold text-amber-100 hover:bg-slate-800 disabled:opacity-35"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      Prev
+                    </button>
+                    <span className="px-1.5 font-mono text-[10px] text-slate-400">
+                      {currentIdx >= 0 ? `${currentIdx + 1}/${visible.length}` : `—/${visible.length}`}
+                    </span>
+                    <button
+                      type="button"
+                      data-inkwell-review-next="true"
+                      disabled={currentIdx < 0 || currentIdx >= visible.length - 1}
+                      onClick={() =>
+                        currentIdx >= 0 && currentIdx < visible.length - 1 && void handleSelect(visible[currentIdx + 1].id)
+                      }
+                      className="inline-flex min-h-[30px] items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold text-amber-100 hover:bg-slate-800 disabled:opacity-35"
+                    >
+                      Next
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
                   <button
+                    type="button"
                     onClick={async () => {
                       await navigator.clipboard.writeText(formatStudentFeedbackText(selected));
                       setCopiedId(selected.id);
                       setTimeout(() => setCopiedId(null), 1800);
                     }}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 font-semibold text-cyan-200"
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-semibold text-cyan-200 hover:border-cyan-400/50"
                   >
-                    {copiedId === selected.id ? <Check className="h-3.5 w-3.5" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+                    {copiedId === selected.id ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <ClipboardCopy className="h-3.5 w-3.5 text-cyan-400" />}
                     {copiedId === selected.id ? "Copied!" : "SpeedGrader"}
                   </button>
                   <button
+                    type="button"
                     onClick={() => openPrintableStudentReports([selected])}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-semibold text-slate-200 hover:border-slate-500"
                   >
-                    <Printer className="h-3.5 w-3.5" />
+                    <Printer className="h-3.5 w-3.5 text-slate-400" />
                     Print
                   </button>
                   <button
+                    type="button"
                     onClick={() => onReviseDraft(selected)}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 font-semibold text-white hover:bg-purple-400"
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 font-semibold text-purple-200 hover:border-purple-400/50"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Revise Draft
+                    <RotateCcw className="h-3.5 w-3.5 text-purple-300" />
+                    Revise
                   </button>
                   <SendToScoopButton submissionId={selected.id} />
                   <button
+                    type="button"
                     onClick={async () => {
                       await cogworksApi.deleteInkwellSubmission(selected.id);
                       setSelected(null);
                       onRefresh();
                     }}
                     aria-label="Delete submission"
-                    className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/10 p-1.5 text-rose-300"
+                    className="inline-flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg border border-rose-500/35 bg-rose-500/10 p-1.5 text-rose-300 hover:bg-rose-500/20"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-slate-300">{selected.summary}</div>
+              {/* Detail Sub-Tabs */}
+              <div
+                data-inkwell-review-tabs="true"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/90 p-1"
+              >
+                <div className="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setDetailTab("rubric")}
+                    className={`min-h-[30px] rounded-lg border px-3 py-1 font-semibold transition ${
+                      detailTab === "rubric"
+                        ? "border-purple-400/55 bg-purple-500/20 text-purple-100"
+                        : "border-transparent text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    Rubric &amp; Edits
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDetailTab("essay")}
+                    className={`min-h-[30px] rounded-lg border px-3 py-1 font-semibold transition ${
+                      detailTab === "essay"
+                        ? "border-amber-400/55 bg-amber-500/20 text-amber-100"
+                        : "border-transparent text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    Annotated Essay
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDetailTab("ai")}
+                    className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border px-3 py-1 font-semibold transition ${
+                      detailTab === "ai"
+                        ? "border-cyan-400/55 bg-cyan-500/20 text-cyan-100"
+                        : "border-transparent text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    <span>AI &amp; Judge</span>
+                    {(selected.ai_risk_level === "High" || selected.ai_risk_level === "Elevated") && (
+                      <span className="rounded bg-rose-500/25 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
+                        {Math.round(selected.ai_risk_score)}%
+                      </span>
+                    )}
+                  </button>
+                </div>
+                {scoresModified && (
+                  <span className="px-2 font-mono text-[11px] font-semibold text-amber-200">
+                    Draft Score: {draftEarnedTotal}/{draftMaxTotal} pts
+                  </span>
+                )}
+              </div>
 
-              {selected.criteria_scores && selected.criteria_scores.length > 0 && (
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {selected.criteria_scores.map((c) => (
-                    <div key={c.name} className="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
-                      <div className="flex justify-between font-semibold text-white">
-                        <span>{c.name}</span>
-                        <span className="font-mono text-emerald-300">
-                          {c.score}/{c.max_points}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-400">{c.feedback}</p>
+              {detailTab === "rubric" && (
+                <div className="space-y-3">
+                  <div className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-slate-300">{selected.summary}</div>
+
+                  {selected.criteria_scores && selected.criteria_scores.length > 0 && (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {selected.criteria_scores.map((c) => (
+                        <div key={c.name} className="rounded-xl border border-slate-800 bg-slate-950 p-3">
+                          <div className="flex items-center justify-between gap-2 font-semibold text-white">
+                            <span className="truncate">{c.name}</span>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <input
+                                type="number"
+                                step="0.5"
+                                min={0}
+                                max={c.max_points}
+                                aria-label={`${c.name} score`}
+                                value={editingScores[c.name] ?? c.score}
+                                onChange={(e) =>
+                                  setEditingScores((p) => ({ ...p, [c.name]: Number(e.target.value) }))
+                                }
+                                className="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-right font-mono text-emerald-300"
+                              />
+                              <span className="font-mono text-slate-400">/{c.max_points}</span>
+                            </div>
+                          </div>
+                          <p className="mt-1 text-[11px] text-slate-400">{c.feedback}</p>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
+
+                  {((selected.strengths?.length || 0) > 0 || (selected.improvements?.length || 0) > 0) && (
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {(selected.strengths?.length || 0) > 0 && (
+                        <div className="rounded-xl border border-emerald-500/25 bg-slate-950 p-3 space-y-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Strengths</div>
+                          <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-300">
+                            {selected.strengths!.map((s, i) => (
+                              <li key={i}>{s}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {(selected.improvements?.length || 0) > 0 && (
+                        <div className="rounded-xl border border-amber-500/25 bg-slate-950 p-3 space-y-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Revision Moves</div>
+                          <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-300">
+                            {selected.improvements!.map((imp, i) => (
+                              <li key={i}>{imp}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {(selected.line_edits?.length || 0) > 0 && (
+                    <div className="rounded-xl border border-slate-800 bg-slate-950 p-3 space-y-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                        Line Edits ({selected.line_edits!.length})
+                      </div>
+                      {selected.line_edits!.map((le, i) => (
+                        <div key={i} className="rounded-lg border border-slate-800 bg-slate-900/70 p-2 space-y-0.5 text-[11px]">
+                          <div className="text-rose-300/90 line-through">{le.original}</div>
+                          <div className="text-emerald-300">→ {le.suggestion}</div>
+                          <div className="text-slate-400">Why: {le.reason}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {selected.sample_rewrite && (
+                    <div className="rounded-xl border border-purple-500/30 bg-purple-950/15 p-3 space-y-1 text-[11px]">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                        Sample Revision Model
+                      </div>
+                      <p className="text-slate-200 leading-relaxed whitespace-pre-wrap">{selected.sample_rewrite}</p>
+                    </div>
+                  )}
                 </div>
               )}
 
-              <AiUsageOddsCard
-                aiCheck={selected.ai_check}
-                aiRiskLevel={selected.ai_risk_level}
-                aiRiskScore={selected.ai_risk_score}
-                onRerun={handleRerunSelectedAi}
-              />
+              {detailTab === "essay" && (
+                <AnnotatedEssayView
+                  essayText={selected.essay_text || ""}
+                  lineEdits={selected.line_edits}
+                  flaggedExcerpts={selected.ai_check?.flagged_excerpts}
+                />
+              )}
 
-              <DualJudgeCard
-                report={selected.dual_judge}
-                onRun={!IS_STANDALONE ? handleRunSelectedDualJudge : undefined}
-              />
+              {detailTab === "ai" && (
+                <div className="space-y-3">
+                  <AiUsageOddsCard
+                    aiCheck={selected.ai_check}
+                    aiRiskLevel={selected.ai_risk_level}
+                    aiRiskScore={selected.ai_risk_score}
+                    onRerun={handleRerunSelectedAi}
+                  />
+                  <DualJudgeCard
+                    report={selected.dual_judge}
+                    onRun={!IS_STANDALONE ? handleRunSelectedDualJudge : undefined}
+                  />
+                </div>
+              )}
 
-              <div className="max-h-[180px] overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950 p-3 text-slate-200">
-                {selected.essay_text}
-              </div>
-
-              <div className="space-y-2">
-                <label className="block font-semibold text-slate-300">Teacher Notes</label>
+              {/* Teacher Triage Action Footer */}
+              <div className="space-y-2 border-t border-slate-800 pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-semibold text-slate-300">Teacher Notes</label>
+                  {reviewFeedbackMsg && (
+                    <span className="text-[11px] font-medium text-emerald-300">{reviewFeedbackMsg}</span>
+                  )}
+                </div>
                 <textarea
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Optional private grading notes or conference reminders..."
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2.5 text-white"
                 />
-                <button
-                  onClick={async () => {
-                    const up = await cogworksApi.updateInkwellMeta(selected.id, {
-                      teacher_notes: notes,
-                      is_reviewed: true,
-                    });
-                    setSelected(up);
-                    onRefresh();
-                  }}
-                  className="min-h-[38px] rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 font-semibold text-emerald-200"
-                >
-                  Save Notes &amp; Mark Reviewed
-                </button>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={savingReview}
+                    onClick={() => void handleSaveApprove(false)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-3.5 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-50"
+                  >
+                    <Save className="h-3.5 w-3.5" />
+                    Save &amp; Approve
+                  </button>
+                  <button
+                    type="button"
+                    data-inkwell-approve-next="true"
+                    disabled={savingReview}
+                    onClick={() => void handleSaveApprove(true)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-purple-500 px-4 py-1.5 font-bold text-white hover:bg-purple-400 disabled:opacity-50"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    <span>{savingReview ? "Saving..." : "Save, Approve & Next →"}</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}

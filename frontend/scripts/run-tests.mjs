@@ -9,6 +9,7 @@ const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(rootDir, ".test-dist");
 const entries = [
   "press.test.tsx",
+  "inkwell.test.tsx",
   "playLabContext.test.ts",
   "conceptGlossary.test.ts",
   "srsHelpers.test.ts",

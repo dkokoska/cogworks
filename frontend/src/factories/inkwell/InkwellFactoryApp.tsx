@@ -18,12 +18,18 @@ import { GraderTab } from "./tabs/GraderTab";
 import { HistoryInsightsTab } from "./tabs/HistoryInsightsTab";
 import { RubricsAssignmentsTab } from "./tabs/RubricsAssignmentsTab";
 
+export type InkwellReviewHandoff = {
+  unreviewedOnly?: boolean;
+  assignmentId?: string;
+  focusSubmissionId?: number;
+};
+
 type InkwellTab = "grader" | "rubrics" | "history" | "coach";
-const VALID_INKWELL_TABS: InkwellTab[] = ["grader", "rubrics", "history", "coach"];
+const VALID_INKWELL_TABS: InkwellTab[] = ["grader", "history", "rubrics", "coach"];
 const INKWELL_TAB_LABELS: Record<InkwellTab, string> = {
   grader: "Essay Grader",
+  history: "Review Queue",
   rubrics: "Rubrics & Assignments",
-  history: "History & Insights",
   coach: "Rhetoric & Coach",
 };
 
@@ -67,6 +73,7 @@ export function InkwellFactoryApp({
   const [atlasSection, setAtlasSection] = useState<"moves" | "transitions" | "fallacies" | "glossary">("moves");
   const tutorTopic = "Writing & Rhetoric";
   const [pendingPrompt, setPendingPrompt] = useState("");
+  const [reviewHandoff, setReviewHandoff] = useState<InkwellReviewHandoff | null>(null);
 
   const refreshInkwellData = useCallback(async () => {
     const [curr, rubs, asgns, subs] = await Promise.all([
@@ -91,10 +98,29 @@ export function InkwellFactoryApp({
     if (step?.action?.tab) setActiveTab(step.action.tab);
   }, []);
 
-  const navTabs: { id: InkwellTab; label: string; icon: React.ReactNode; badge?: number }[] = [
+  const unreviewedCount = submissions.filter((s) => !s.is_reviewed).length;
+  const navTabs: {
+    id: InkwellTab;
+    label: string;
+    icon: React.ReactNode;
+    badgeText?: string;
+    badgeTone?: "amber" | "purple";
+  }[] = [
     { id: "grader", label: "Essay Grader", icon: <PenTool className="h-4 w-4" /> },
-    { id: "rubrics", label: "Rubrics & Assignments", icon: <ListChecks className="h-4 w-4" />, badge: rubrics.length },
-    { id: "history", label: "History & Insights", icon: <BarChart3 className="h-4 w-4" />, badge: submissions.length },
+    {
+      id: "history",
+      label: "Review Queue",
+      icon: <BarChart3 className="h-4 w-4" />,
+      badgeText: unreviewedCount > 0 ? `${unreviewedCount} to review` : submissions.length > 0 ? String(submissions.length) : undefined,
+      badgeTone: unreviewedCount > 0 ? "amber" : "purple",
+    },
+    {
+      id: "rubrics",
+      label: "Rubrics & Assignments",
+      icon: <ListChecks className="h-4 w-4" />,
+      badgeText: rubrics.length > 0 ? String(rubrics.length) : undefined,
+      badgeTone: "purple",
+    },
     { id: "coach", label: "Rhetoric & Coach", icon: <BookOpen className="h-4 w-4" /> },
   ];
 
@@ -113,13 +139,22 @@ export function InkwellFactoryApp({
           {navTabs.map((t) => (
             <button
               key={t.id}
+              data-inkwell-tab={t.id}
               onClick={() => setActiveTab(t.id)}
               className={folderTabClass(activeTab === t.id, "purple")}
             >
               {t.icon}
               <span>{t.label}</span>
-              {typeof t.badge === "number" && t.badge > 0 && (
-                <span className="rounded-full bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-200">{t.badge}</span>
+              {t.badgeText && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                    t.badgeTone === "amber"
+                      ? "bg-amber-500/20 text-amber-200 border border-amber-400/40"
+                      : "bg-purple-500/20 text-purple-200"
+                  }`}
+                >
+                  {t.badgeText}
+                </span>
               )}
             </button>
           ))}
@@ -139,6 +174,30 @@ export function InkwellFactoryApp({
                 draftSeed={draftSeed}
                 onDraftConsumed={() => setDraftSeed(null)}
                 onSubmissionCreated={refreshInkwellData}
+                onOpenReviewQueue={(handoff) => {
+                  setReviewHandoff(handoff);
+                  setActiveTab("history");
+                }}
+              />
+            )}
+
+            {activeTab === "history" && (
+              <HistoryInsightsTab
+                submissions={submissions}
+                assignments={assignments}
+                onRefresh={refreshInkwellData}
+                reviewHandoff={reviewHandoff}
+                onReviewHandoffConsumed={() => setReviewHandoff(null)}
+                onReviseDraft={(sub) => {
+                  setDraftSeed({
+                    title: sub.title,
+                    grade_level: sub.grade_level,
+                    rubric_id: sub.rubric_id,
+                    prompt_text: sub.prompt_text || "",
+                    essay_text: sub.essay_text || "",
+                  });
+                  setActiveTab("grader");
+                }}
               />
             )}
 
@@ -160,35 +219,28 @@ export function InkwellFactoryApp({
               />
             )}
 
-            {activeTab === "history" && (
-              <HistoryInsightsTab
-                submissions={submissions}
-                assignments={assignments}
-                onRefresh={refreshInkwellData}
-                onReviseDraft={(sub) => {
-                  setDraftSeed({
-                    title: sub.title,
-                    grade_level: sub.grade_level,
-                    rubric_id: sub.rubric_id,
-                    prompt_text: sub.prompt_text || "",
-                    essay_text: sub.essay_text || "",
-                  });
-                  setActiveTab("grader");
-                }}
-              />
-            )}
-
             {activeTab === "coach" && (
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 <div className="min-w-0 space-y-4 lg:col-span-7">
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 p-1.5">
                     {[
                       { id: "moves", label: "Rhetorical Moves" },
                       { id: "transitions", label: "High-Precision Transitions" },
                       { id: "fallacies", label: "Logical Fallacies" },
                       { id: "glossary", label: `Glossary (${curriculum.glossary.length})` },
                     ].map((s) => (
-                      <button key={s.id} onClick={() => setAtlasSection(s.id as any)} className={`min-h-[36px] rounded-xl border px-3 py-1.5 text-xs font-semibold ${atlasSection === s.id ? "border-purple-500/50 bg-purple-500/15 text-purple-200" : "border-slate-800 bg-slate-900 text-slate-300"}`}>{s.label}</button>
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setAtlasSection(s.id as any)}
+                        className={`min-h-[34px] rounded-lg border px-3 py-1 text-xs font-semibold transition ${
+                          atlasSection === s.id
+                            ? "border-purple-400/55 bg-purple-500/20 text-purple-100 shadow-sm"
+                            : "border-transparent text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                        }`}
+                      >
+                        {s.label}
+                      </button>
                     ))}
                   </div>
 

@@ -103,22 +103,22 @@ export const CYBER_TOUR_STEPS: TourStep<CyberLabAction>[] = [
 
 export const INKWELL_TOUR_STEPS: TourStep<{ tab: "grader" | "rubrics" | "history" | "coach" }>[] = [
   {
-    title: "1. Analytic Essay Grader & AI Usage Odds",
-    body: "Paste an essay or upload .txt/.md/.docx/.pdf/images, pick a rubric, grade single or batch drafts, and inspect AI Usage Odds + Dual-Judge calibration.",
-    hint: "Click 'Sample Essay' to test trait scoring, stylometrics & SpeedGrader export in 1 click!",
+    title: "1. Essay Grader & Batch Queue",
+    body: "Paste or drop .txt/.md/.docx/.pdf/images, pick a rubric, grade single or batch drafts with inline Student/Period tagging, and inspect annotated line edits.",
+    hint: "Click 'Sample' to test trait scoring, stylometrics, Annotated Essay & SpeedGrader export in 1 click!",
     action: { tab: "grader" },
   },
   {
-    title: "2. Rubrics, File Extraction & Assignments",
-    body: "Import rubric documents directly, clone or customize analytic matrices, organize classroom assignments, and track period KPIs.",
-    hint: "Use 'Import Rubric File' to parse criteria automatically from .docx or PDF rubrics.",
-    action: { tab: "rubrics" },
+    title: "2. Review Queue, Triage & Class Insights",
+    body: "Triage unreviewed student submissions with Prev/Next steppers, inline rubric score overrides, annotated essays, Save & Approve + Next, and 10-bucket error taxonomies.",
+    hint: "Use 'Review Batch in Queue →' right after grading a stack to triage pending papers in sequence.",
+    action: { tab: "history" },
   },
   {
-    title: "3. Scoped History, Insights & Lesson Plans",
-    body: "Switch between Class, Assignment, or Student scopes, inspect 10-bucket score distributions & error taxonomies, and generate targeted remediation plans.",
-    hint: "Use 'Revise Draft' on any submission to iterate directly in the Grader.",
-    action: { tab: "history" },
+    title: "3. Rubrics, File Extraction & Assignments",
+    body: "Import rubric documents directly, clone or customize analytic matrices across General, Pre-Med & Chem PhD tracks, and organize classroom assignments.",
+    hint: "Use 'Import Rubric File' to parse criteria automatically from .docx or PDF rubrics.",
+    action: { tab: "rubrics" },
   },
   {
     title: "4. Rhetoric Atlas & Writing Coach",
