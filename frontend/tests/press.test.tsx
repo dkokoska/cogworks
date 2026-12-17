@@ -578,4 +578,33 @@ describe("Scoop Print Craft: Discrete Sheets, Magazine TOC, Distinct Pull Quotes
     assert.ok(sheetHtml.includes('data-scoop-cover-page="true"'));
     assert.ok(sheetHtml.includes('data-scoop-mag-toc="true"'));
   });
+
+  it("renders a dedicated Front Cover card on Spread Ladder Page 1 instead of Padding / Open Folio when Cover Mode is enabled", () => {
+    const noopAsync = async () => {};
+    const noop = () => {};
+    const issue = makeIssue({
+      format_style: "magazine",
+      cover_page_enabled: true,
+      stories: [
+        makeStory({ id: 201, slot: "lead", headline: "Winter Cover Essay" }),
+        makeStory({ id: 202, slot: "feature", headline: "Second Feature" }),
+      ],
+    });
+    const html = renderToStaticMarkup(
+      <ScoopFlatplanView
+        issue={issue}
+        onOpenSectionProof={noop}
+        onSelectStoryInProof={noop}
+        onCreateSection={noopAsync}
+        onMoveSection={noopAsync}
+        onDeleteSection={noopAsync}
+        onToggleSectionRecto={noopAsync}
+        onMoveStoryToSection={noopAsync}
+        onDropStoryInFlatplan={noopAsync}
+      />
+    );
+    assert.ok(html.includes('data-scoop-flatplan-cover-card="true"'));
+    assert.ok(html.includes("Winter Cover Essay"));
+    assert.ok(html.includes("Drop any story here to set Cover Lead"));
+  });
 });

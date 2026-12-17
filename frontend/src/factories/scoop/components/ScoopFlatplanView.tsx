@@ -48,7 +48,7 @@ export function ScoopFlatplanView({
   onMoveStoryToSection: (storyId: number, targetSectionId: number | null) => Promise<void>;
   onDropStoryInFlatplan?: (
     draggedStoryId: number,
-    target: { targetStoryId?: number | null; targetSectionId: number | null }
+    target: { targetStoryId?: number | null; targetSectionId: number | null; promoteToCover?: boolean }
   ) => Promise<void>;
 }) {
   const flatplan = useMemo(() => computeFlatplan(issue), [issue]);
@@ -71,6 +71,20 @@ export function ScoopFlatplanView({
     setDropTargetPageNum(null);
   };
 
+  const isStoryDrag = (e: React.DragEvent) =>
+    draggedStoryId !== null ||
+    e.dataTransfer.types.includes("application/x-scoop-story") ||
+    e.dataTransfer.types.includes("text/plain");
+
+  const extractDroppedStoryId = (e: React.DragEvent): number => {
+    const raw =
+      e.dataTransfer.getData("application/x-scoop-story") ||
+      e.dataTransfer.getData("text/plain");
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    return draggedStoryId ?? NaN;
+  };
+
   const orderedSections = useMemo(
     () => [...(issue.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id),
     [issue.sections]
@@ -79,6 +93,10 @@ export function ScoopFlatplanView({
     () => flatplan.sections.some((sec) => sec.id === null),
     [flatplan.sections]
   );
+  const coverLeadStory = useMemo(() => {
+    const ordered = [...(issue.stories || [])].sort((a, b) => a.position - b.position || a.id - b.id);
+    return ordered.find((s) => s.slot === "lead") || ordered.find((s) => s.slot !== "photo" && s.slot !== "section") || null;
+  }, [issue.stories]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -301,7 +319,7 @@ export function ScoopFlatplanView({
                 key={secSummary.id ?? "front-matter"}
                 data-scoop-section-drop={secDropKey}
                 onDragOver={(e) => {
-                  if (draggedStoryId === null && !e.dataTransfer.types.includes("text/plain")) return;
+                  if (!isStoryDrag(e)) return;
                   e.preventDefault();
                   e.dataTransfer.dropEffect = "move";
                   if (dropTargetSecKey !== secDropKey) setDropTargetSecKey(secDropKey);
@@ -311,8 +329,7 @@ export function ScoopFlatplanView({
                 }}
                 onDrop={async (e) => {
                   e.preventDefault();
-                  const rawId = e.dataTransfer.getData("text/plain");
-                  const droppedId = draggedStoryId ?? (rawId ? Number(rawId) : NaN);
+                  const droppedId = extractDroppedStoryId(e);
                   clearDragState();
                   if (!Number.isFinite(droppedId) || droppedId <= 0) return;
                   await onMoveStoryToSection(droppedId, secSummary.id);
@@ -498,17 +515,19 @@ export function ScoopFlatplanView({
                       </div>
                     );
                   }
-                  const pageTargetSectionId =
-                    page.side === "back" && orderedSections.length > 0
-                      ? orderedSections[orderedSections.length - 1].id
-                      : page.sectionId;
+                  const isFrontCoverPage = page.side === "cover" || page.pageNumber === 1;
+                  const pageTargetSectionId = isFrontCoverPage
+                    ? null
+                    : page.side === "back" && orderedSections.length > 0
+                    ? orderedSections[orderedSections.length - 1].id
+                    : page.sectionId;
                   const isPageDropActive = dropTargetPageNum === page.pageNumber && dropTargetStoryId === null;
                   return (
                     <div
                       key={page.pageNumber}
                       data-scoop-flatplan-page={page.pageNumber}
                       onDragOver={(e) => {
-                        if (draggedStoryId === null && !e.dataTransfer.types.includes("text/plain")) return;
+                        if (!isStoryDrag(e)) return;
                         e.preventDefault();
                         e.dataTransfer.dropEffect = "move";
                         if (dropTargetPageNum !== page.pageNumber) setDropTargetPageNum(page.pageNumber);
@@ -518,16 +537,23 @@ export function ScoopFlatplanView({
                       }}
                       onDrop={async (e) => {
                         e.preventDefault();
-                        const rawId = e.dataTransfer.getData("text/plain");
-                        const droppedId = draggedStoryId ?? (rawId ? Number(rawId) : NaN);
+                        const droppedId = extractDroppedStoryId(e);
                         clearDragState();
                         if (!Number.isFinite(droppedId) || droppedId <= 0) return;
                         const lastItemId = page.items.length > 0 ? page.items[page.items.length - 1].storyId : null;
                         if (onDropStoryInFlatplan) {
-                          await onDropStoryInFlatplan(droppedId, {
-                            targetStoryId: lastItemId,
-                            targetSectionId: pageTargetSectionId,
-                          });
+                          if (isFrontCoverPage) {
+                            await onDropStoryInFlatplan(droppedId, {
+                              targetStoryId: page.items[0]?.storyId ?? null,
+                              targetSectionId: null,
+                              promoteToCover: true,
+                            });
+                          } else {
+                            await onDropStoryInFlatplan(droppedId, {
+                              targetStoryId: lastItemId,
+                              targetSectionId: pageTargetSectionId,
+                            });
+                          }
                         } else {
                           await onMoveStoryToSection(droppedId, pageTargetSectionId);
                         }
@@ -556,6 +582,40 @@ export function ScoopFlatplanView({
                           <div className="pt-4 text-center text-[10px] italic text-amber-300/80">
                             Intentional Blank Verso (Recto Start)
                           </div>
+                        ) : page.side === "cover" && Boolean(issue.cover_page_enabled) && page.items.length === 0 ? (
+                          <div data-scoop-flatplan-cover-card="true" className="space-y-1.5 pt-0.5">
+                            <div className="flex items-center justify-between gap-1 text-[9px]">
+                              <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-bold uppercase tracking-wider text-amber-200">
+                                Dedicated Cover
+                              </span>
+                              <span className="text-slate-400">
+                                {issue.cover_image_url
+                                  ? "Custom Art"
+                                  : coverLeadStory?.image_url
+                                  ? "Lead Art"
+                                  : "Text Cover"}
+                              </span>
+                            </div>
+                            {coverLeadStory && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onSelectStoryInProof(coverLeadStory.id, coverLeadStory.section_id ?? null)
+                                }
+                                className="w-full rounded border border-amber-500/35 bg-slate-950/90 px-1.5 py-1 text-left hover:border-amber-400"
+                              >
+                                <div className="text-[8px] font-bold uppercase tracking-wider text-amber-300">
+                                  ★ Cover Lead
+                                </div>
+                                <div className="truncate text-[10px] font-semibold text-white">
+                                  {coverLeadStory.headline}
+                                </div>
+                              </button>
+                            )}
+                            <div className="text-[9px] text-slate-400">
+                              Drop any story here to set Cover Lead
+                            </div>
+                          </div>
                         ) : page.items.length === 0 ? (
                           <div className="pt-4 text-center text-[10px] text-slate-400">
                             Padding / Open Folio
@@ -565,7 +625,6 @@ export function ScoopFlatplanView({
                             {page.items.slice(0, 3).map((item) => {
                               const isTileDropActive =
                                 dropTargetStoryId === item.storyId &&
-                                draggedStoryId !== null &&
                                 draggedStoryId !== item.storyId;
                               return (
                                 <div
@@ -578,10 +637,11 @@ export function ScoopFlatplanView({
                                   onDragStart={(e) => {
                                     setDraggedStoryId(item.storyId);
                                     e.dataTransfer.setData("text/plain", String(item.storyId));
+                                    e.dataTransfer.setData("application/x-scoop-story", String(item.storyId));
                                     e.dataTransfer.effectAllowed = "move";
                                   }}
                                   onDragOver={(e) => {
-                                    if (draggedStoryId === null && !e.dataTransfer.types.includes("text/plain")) return;
+                                    if (!isStoryDrag(e)) return;
                                     e.preventDefault();
                                     e.stopPropagation();
                                     e.dataTransfer.dropEffect = "move";
@@ -594,14 +654,14 @@ export function ScoopFlatplanView({
                                   onDrop={async (e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    const rawId = e.dataTransfer.getData("text/plain");
-                                    const droppedId = draggedStoryId ?? (rawId ? Number(rawId) : NaN);
+                                    const droppedId = extractDroppedStoryId(e);
                                     clearDragState();
                                     if (!Number.isFinite(droppedId) || droppedId <= 0 || droppedId === item.storyId) return;
                                     if (onDropStoryInFlatplan) {
                                       await onDropStoryInFlatplan(droppedId, {
                                         targetStoryId: item.storyId,
                                         targetSectionId: item.sectionId,
+                                        promoteToCover: page.side === "cover" && page.items[0]?.storyId === item.storyId,
                                       });
                                     } else {
                                       await onMoveStoryToSection(droppedId, item.sectionId);

@@ -935,7 +935,7 @@ export function ScoopFactoryApp({
 
   const handleDropStoryInFlatplan = async (
     draggedStoryId: number,
-    target: { targetStoryId?: number | null; targetSectionId: number | null }
+    target: { targetStoryId?: number | null; targetSectionId: number | null; promoteToCover?: boolean }
   ) => {
     if (!activeIssue) return;
     const dragged = activeIssue.stories.find((s) => s.id === draggedStoryId);
@@ -947,6 +947,33 @@ export function ScoopFactoryApp({
     const nextSecId = target.targetSectionId ?? null;
 
     try {
+      if (target.promoteToCover) {
+        const ordered = [...activeIssue.stories].sort((a, b) => a.position - b.position || a.id - b.id);
+        const isEditorialStory = dragged.slot !== "photo" && dragged.slot !== "section";
+        if (isEditorialStory) {
+          for (const s of ordered) {
+            if (s.slot === "lead" && s.id !== draggedStoryId) {
+              await cogworksApi.updateScoopStory(s.id, { slot: "feature" });
+            }
+          }
+          const promotePatch: Parameters<typeof cogworksApi.updateScoopStory>[1] =
+            currentSecId !== null ? { slot: "lead", clear_section: true } : { slot: "lead" };
+          await cogworksApi.updateScoopStory(draggedStoryId, promotePatch);
+        } else if (currentSecId !== null) {
+          await cogworksApi.updateScoopStory(draggedStoryId, { clear_section: true });
+        }
+
+        const nextIds = [draggedStoryId, ...ordered.filter((s) => s.id !== draggedStoryId).map((s) => s.id)];
+        const reorderedIssue = await cogworksApi.reorderScoopStories(activeIssue.id, nextIds);
+        replaceIssueInList(reorderedIssue);
+        setStatusMsg(
+          isEditorialStory
+            ? `Set "${dragged.headline}" as Front Cover lead.`
+            : `Moved "${dragged.headline}" to Front Cover.`
+        );
+        return;
+      }
+
       if (currentSecId !== nextSecId) {
         const updatedStory = await cogworksApi.updateScoopStory(
           draggedStoryId,
