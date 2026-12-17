@@ -153,3 +153,12 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE distiller_briefs ADD COLUMN sent_to_codex_chapter TEXT NOT NULL DEFAULT ''")
             if "sent_to_scoop_issue_id" not in distiller_cols:
                 conn.exec_driver_sql("ALTER TABLE distiller_briefs ADD COLUMN sent_to_scoop_issue_id INTEGER NOT NULL DEFAULT 0")
+
+        decision_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(decision_cases)").fetchall()}
+        if decision_cols:
+            if "decision_status" not in decision_cols:
+                conn.exec_driver_sql("ALTER TABLE decision_cases ADD COLUMN decision_status TEXT NOT NULL DEFAULT 'open'")
+            if "journal_json" not in decision_cols:
+                conn.exec_driver_sql("ALTER TABLE decision_cases ADD COLUMN journal_json TEXT NOT NULL DEFAULT '{}'")
+            if "ev_model_json" not in decision_cols:
+                conn.exec_driver_sql("ALTER TABLE decision_cases ADD COLUMN ev_model_json TEXT NOT NULL DEFAULT '{}'")

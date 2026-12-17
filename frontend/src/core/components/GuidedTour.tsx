@@ -155,6 +155,33 @@ export const DISTILLER_TOUR_STEPS: TourStep<{ tab: "workbench" | "library" | "co
   },
 ];
 
+export const DECISION_TOUR_STEPS: TourStep<{ tab: "forge" | "pipeline" | "ev-lab" | "coach" }>[] = [
+  {
+    title: "1. Focused Case Intake, Steelman & Bias Radar",
+    body: "Stress-test life decisions, debates, or articles using 1-click Starter Templates or file uploads, inspect the Steelman For/Against/Crux, and audit cognitive biases & pre-mortem failure modes.",
+    hint: "Click Edit Case to refine the Verdict, Confidence %, or Steelman directly in SQLite.",
+    action: { tab: "forge" },
+  },
+  {
+    title: "2. Decision Journal & Multi-Studio Exports",
+    body: "Track each case from Open → Decided → Reviewed with your chosen action, reversal trigger, and later outcome retrospective — or Copy Markdown, Print Memo, Teach Back in Feynman, and Draft in Scoop.",
+    hint: "Click Promote to 4-Lens Pipeline to graduate any case into full Systems → Bias → Steelman → Feynman analysis.",
+    action: { tab: "forge" },
+  },
+  {
+    title: "3. 4-Lens Thinking Pipeline",
+    body: "Walk complex decisions sequentially through Systems Loops & Delays, Bias/Falsifier checks, Steelman/Pre-Mortem, and a 1-page Feynman Executive Brief.",
+    hint: "Export completed pipelines straight into Scoop or Inkwell anytime.",
+    action: { tab: "pipeline" },
+  },
+  {
+    title: "4. Bayesian EV Lab & Option A vs. B Compare",
+    body: "Update base rates with likelihood ratios, toggle Two-Way vs One-Way Door regret weights, run Option A vs. Option B head-to-head, and save the calibrated model back to your active case.",
+    hint: "Use Save EV Model to Case so your tuned Prior & LR travel with the case.",
+    action: { tab: "ev-lab" },
+  },
+];
+
 export const ML_TOUR_STEPS: TourStep<MlLabAction>[] = [
   {
     title: "1. ML & Deep Learning Path",

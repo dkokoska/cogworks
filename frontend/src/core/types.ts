@@ -2654,6 +2654,41 @@ export interface DecisionPremortemItem {
   mitigation: string;
 }
 
+export interface DecisionJournal {
+  chosen_action?: string;
+  reversal_trigger?: string;
+  review_date?: string;
+  outcome_notes?: string;
+  outcome_rating?: string;
+}
+
+export interface DecisionEvScenarioInput {
+  label: string;
+  prob: number;
+  payoff: number;
+}
+
+export interface DecisionEvOptionModel {
+  label?: string;
+  prior_pct?: number;
+  evidence_lr?: number;
+  regret_weight?: number;
+  reversible?: boolean;
+  scenarios?: DecisionEvScenarioInput[];
+}
+
+export interface DecisionEvModel {
+  prior_pct?: number;
+  evidence_lr?: number;
+  regret_weight?: number;
+  reversible?: boolean;
+  scenarios?: DecisionEvScenarioInput[];
+  compare_enabled?: boolean;
+  option_a_label?: string;
+  option_b_label?: string;
+  option_b?: DecisionEvOptionModel;
+}
+
 export interface DecisionCase {
   id: number;
   slug: string;
@@ -2677,6 +2712,9 @@ export interface DecisionCase {
   };
   verdict: string;
   confidence_pct: number;
+  decision_status?: "open" | "decided" | "reviewed" | string;
+  journal?: DecisionJournal;
+  ev_model?: DecisionEvModel;
   model_used: string;
   created_at?: string | null;
   updated_at?: string | null;

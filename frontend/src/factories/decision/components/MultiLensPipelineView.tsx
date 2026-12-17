@@ -35,9 +35,13 @@ const STEP_META = [
 export function MultiLensPipelineView({
   launchFactory,
   onJumpEvLab,
+  pendingPipelineId,
+  onConsumedPendingPipeline,
 }: {
   launchFactory: LaunchFactoryFn;
   onJumpEvLab: () => void;
+  pendingPipelineId?: number | null;
+  onConsumedPendingPipeline?: () => void;
 }) {
   const [pipelines, setPipelines] = useState<ThinkingPipelineDossier[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -97,8 +101,10 @@ export function MultiLensPipelineView({
   }, [activeId]);
 
   useEffect(() => {
-    loadPipelines();
-  }, []);
+    loadPipelines(pendingPipelineId ?? undefined).then(() => {
+      if (pendingPipelineId) onConsumedPendingPipeline?.();
+    });
+  }, [pendingPipelineId]);
 
   const selectDossier = (p: ThinkingPipelineDossier) => {
     setActiveId(p.id);

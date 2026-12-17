@@ -1668,6 +1668,15 @@ export const cogworksApi = {
     const res = await apiJson<{ cases: DecisionCase[] }>("/api/factories/decision/cases");
     return res.cases || [];
   },
+  async extractDecisionFiles(files: File[]): Promise<{ filename: string; text: string; word_count: number; detected_title?: string }> {
+    if (IS_STANDALONE) throw new Error("Document OCR/upload extraction requires the local CogWorks server.");
+    const prepared = await Promise.all(files.map((f) => downscaleLargeImageIfNeeded(f)));
+    const form = new FormData();
+    for (const f of prepared) form.append("files", f);
+    const resp = await fetch("/api/factories/decision/extract-upload", { method: "POST", body: form });
+    if (!resp.ok) throw new Error((await resp.json().catch(() => ({})))?.detail || `Upload error ${resp.status}`);
+    return resp.json();
+  },
   async forgeDecisionCase(payload: {
     title: string;
     case_type?: string;
@@ -1676,6 +1685,36 @@ export const cogworksApi = {
   }): Promise<DecisionCase> {
     if (IS_STANDALONE) return offlineStore.forgeDecisionCaseOffline(payload);
     return apiJson("/api/factories/decision/cases/forge", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async updateDecisionCase(
+    caseId: number,
+    payload: {
+      title?: string;
+      proposed_action?: string;
+      verdict?: string;
+      confidence_pct?: number;
+      steelman?: { for_case: string; against_case: string; crux: string };
+      decision_status?: string;
+      journal?: import("./types").DecisionJournal;
+      ev_model?: import("./types").DecisionEvModel;
+    }
+  ): Promise<DecisionCase> {
+    if (IS_STANDALONE) return offlineStore.updateDecisionCaseOffline(caseId, payload);
+    return apiJson(`/api/factories/decision/cases/${caseId}`, { method: "PATCH", body: JSON.stringify(payload) });
+  },
+  async promoteDecisionCaseToPipeline(caseId: number): Promise<ThinkingPipelineDossier> {
+    if (IS_STANDALONE) throw new Error("Multi-Lens Pipeline requires the local CogWorks server.");
+    return apiJson(`/api/factories/decision/cases/${caseId}/promote-pipeline`, { method: "POST" });
+  },
+  async sendDecisionCaseToScoop(
+    caseId: number,
+    issueId?: number
+  ): Promise<{ ok: boolean; issue_id: number; story_id: number; headline: string; masthead: string }> {
+    if (IS_STANDALONE) return offlineStore.sendDecisionCaseToScoopOffline(caseId, issueId);
+    return apiJson(`/api/factories/decision/cases/${caseId}/send-scoop`, {
+      method: "POST",
+      body: JSON.stringify({ issue_id: issueId ?? null }),
+    });
   },
   async deleteDecisionCase(caseId: number): Promise<void> {
     if (IS_STANDALONE) {

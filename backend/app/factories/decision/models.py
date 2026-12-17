@@ -32,6 +32,9 @@ class DecisionCase(Base):
 
     verdict: Mapped[str] = mapped_column(Text, nullable=False, default="")
     confidence_pct: Mapped[int] = mapped_column(Integer, nullable=False, default=65)
+    decision_status: Mapped[str] = mapped_column(String(24), nullable=False, default="open")
+    journal_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    ev_model_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
     model_used: Mapped[str] = mapped_column(String(120), nullable=False, default="curated-forge")
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

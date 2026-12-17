@@ -2371,11 +2371,65 @@ export const offlineStore = {
       base_rate: { reference_class: "Comparable family/technical decisions", prior_pct: 55, evidence_lr: 1.4, notes: "Connect live CogWorks server for AI-synthesized critiques." },
       verdict: "Run a reversible probe before locking in full commitment.",
       confidence_pct: 64,
+      decision_status: "open",
+      journal: {},
+      ev_model: {},
       model_used: "offline-forge",
     };
     state.decision_cases = [created, ...cases];
     saveState(state);
     return created;
+  },
+  updateDecisionCaseOffline(caseId: number, payload: Partial<DecisionCase>): DecisionCase {
+    const cases = this.listDecisionCasesOffline();
+    const state = loadState();
+    const idx = cases.findIndex((c) => c.id === caseId);
+    if (idx < 0) throw new Error("Decision case not found");
+    const updated: DecisionCase = {
+      ...cases[idx],
+      ...(payload.title !== undefined ? { title: payload.title } : {}),
+      ...(payload.proposed_action !== undefined ? { proposed_action: payload.proposed_action } : {}),
+      ...(payload.verdict !== undefined ? { verdict: payload.verdict } : {}),
+      ...(payload.confidence_pct !== undefined ? { confidence_pct: payload.confidence_pct } : {}),
+      ...(payload.steelman !== undefined ? { steelman: payload.steelman } : {}),
+      ...(payload.decision_status !== undefined ? { decision_status: payload.decision_status } : {}),
+      ...(payload.journal !== undefined ? { journal: { ...(cases[idx].journal || {}), ...payload.journal } } : {}),
+      ...(payload.ev_model !== undefined ? { ev_model: payload.ev_model } : {}),
+      updated_at: new Date().toISOString(),
+    };
+    cases[idx] = updated;
+    state.decision_cases = cases;
+    saveState(state);
+    return updated;
+  },
+  sendDecisionCaseToScoopOffline(
+    caseId: number,
+    issueId?: number
+  ): { ok: boolean; issue_id: number; story_id: number; headline: string; masthead: string } {
+    const cases = this.listDecisionCasesOffline();
+    const target = cases.find((c) => c.id === caseId);
+    if (!target) throw new Error("Decision case not found");
+    const issues = this.listScoopIssuesOffline().issues;
+    const iss = (issueId ? issues.find((i) => i.id === issueId) : undefined) || issues[0];
+    if (!iss) throw new Error("No Scoop issue available");
+    const body = `${target.context_text}\n\n**Verdict:** ${target.verdict}\n\n**Crux:** ${target.steelman?.crux || ""}`;
+    const updated = this.createScoopStoryOffline(iss.id, {
+      slot: "feature",
+      kicker: "DECISION MEMO",
+      headline: target.title,
+      subhead: target.verdict,
+      byline: "Decision & Argument Forge",
+      pull_quote: target.steelman?.crux || target.verdict,
+      body,
+    });
+    const last = updated.stories[updated.stories.length - 1];
+    return {
+      ok: true,
+      issue_id: updated.id,
+      story_id: last?.id || Date.now(),
+      headline: target.title,
+      masthead: updated.masthead,
+    };
   },
   deleteDecisionCaseOffline(caseId: number): void {
     const state = loadState();

@@ -42,6 +42,9 @@ def serialize_case(row: DecisionCase) -> dict[str, Any]:
         "base_rate": _loads_json(row.base_rate_json, {}),
         "verdict": row.verdict,
         "confidence_pct": row.confidence_pct,
+        "decision_status": getattr(row, "decision_status", "open") or "open",
+        "journal": _loads_json(getattr(row, "journal_json", "{}"), {}),
+        "ev_model": _loads_json(getattr(row, "ev_model_json", "{}"), {}),
         "model_used": row.model_used,
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
@@ -344,6 +347,197 @@ def delete_case(db: Session, case_id: int) -> None:
         raise ValueError("Built-in starter case cannot be deleted.")
     db.delete(row)
     db.commit()
+
+
+def update_case(db: Session, case_id: int, updates: dict[str, Any]) -> dict[str, Any]:
+    """Update editable fields, decision status, Decision Journal, or persisted EV model."""
+    row = db.get(DecisionCase, case_id)
+    if not row:
+        raise ValueError(f"Decision case #{case_id} not found")
+
+    if "title" in updates and str(updates["title"] or "").strip():
+        row.title = str(updates["title"]).strip()[:180]
+    if "proposed_action" in updates and updates["proposed_action"] is not None:
+        row.proposed_action = str(updates["proposed_action"]).strip()[:260]
+    if "verdict" in updates and updates["verdict"] is not None:
+        row.verdict = str(updates["verdict"]).strip()
+    if "confidence_pct" in updates and updates["confidence_pct"] is not None:
+        row.confidence_pct = max(1, min(99, int(updates["confidence_pct"])))
+
+    if isinstance(updates.get("steelman"), dict):
+        cur_sm = _loads_json(row.steelman_json, {})
+        incoming = updates["steelman"]
+        next_sm = {
+            "for_case": str(incoming.get("for_case", cur_sm.get("for_case", ""))).strip(),
+            "against_case": str(incoming.get("against_case", cur_sm.get("against_case", ""))).strip(),
+            "crux": str(incoming.get("crux", cur_sm.get("crux", ""))).strip(),
+        }
+        row.steelman_json = json.dumps(next_sm)
+
+    if isinstance(updates.get("base_rate"), dict):
+        cur_br = _loads_json(row.base_rate_json, {})
+        row.base_rate_json = json.dumps({**cur_br, **updates["base_rate"]})
+
+    if "decision_status" in updates and updates["decision_status"] in {"open", "decided", "reviewed"}:
+        row.decision_status = str(updates["decision_status"])
+
+    if isinstance(updates.get("journal"), dict):
+        cur_j = _loads_json(getattr(row, "journal_json", "{}"), {})
+        inc_j = updates["journal"]
+        next_j = {
+            "chosen_action": str(inc_j.get("chosen_action", cur_j.get("chosen_action", ""))).strip()[:400],
+            "reversal_trigger": str(inc_j.get("reversal_trigger", cur_j.get("reversal_trigger", ""))).strip()[:400],
+            "review_date": str(inc_j.get("review_date", cur_j.get("review_date", ""))).strip()[:32],
+            "outcome_notes": str(inc_j.get("outcome_notes", cur_j.get("outcome_notes", ""))).strip()[:4000],
+            "outcome_rating": str(inc_j.get("outcome_rating", cur_j.get("outcome_rating", ""))).strip()[:32],
+        }
+        row.journal_json = json.dumps(next_j)
+
+    if isinstance(updates.get("ev_model"), dict):
+        ev_inc = updates["ev_model"]
+        row.ev_model_json = json.dumps(ev_inc)
+        cur_br = _loads_json(row.base_rate_json, {})
+        if ev_inc.get("prior_pct") is not None:
+            cur_br["prior_pct"] = float(ev_inc["prior_pct"])
+        if ev_inc.get("evidence_lr") is not None:
+            cur_br["evidence_lr"] = float(ev_inc["evidence_lr"])
+        row.base_rate_json = json.dumps(cur_br)
+
+    db.commit()
+    db.refresh(row)
+    return serialize_case(row)
+
+
+def promote_case_to_pipeline(db: Session, case_id: int) -> dict[str, Any]:
+    """Promote a forged DecisionCase into a seeded 4-Lens ThinkingPipelineDossier."""
+    row = db.get(DecisionCase, case_id)
+    if not row:
+        raise ValueError(f"Decision case #{case_id} not found")
+
+    slug_base = _slugify(row.title)
+    slug = slug_base
+    if db.scalar(select(ThinkingPipelineDossier).where(ThinkingPipelineDossier.slug == slug)):
+        slug = f"{slug_base}-{uuid.uuid4().hex[:4]}"
+
+    seeded = _heuristic_pipeline_lenses(row.title, row.context_text, row.proposed_action, row.case_type or "general")
+    biases_raw = _loads_json(row.biases_json, [])
+    steelman_raw = _loads_json(row.steelman_json, {})
+    premortem_raw = _loads_json(row.premortem_json, [])
+
+    if biases_raw:
+        seeded["lens2_biases"]["biases"] = [
+            f"{b.get('name', 'Bias')}: {b.get('evidence', '')}".strip(": ")
+            for b in biases_raw[:5]
+            if isinstance(b, dict)
+        ] or seeded["lens2_biases"]["biases"]
+
+    if isinstance(steelman_raw, dict):
+        for key in ("for_case", "against_case", "crux"):
+            if steelman_raw.get(key):
+                seeded["lens3_steelman"][key] = str(steelman_raw[key])
+    if row.verdict:
+        seeded["lens3_steelman"]["verdict"] = row.verdict
+        seeded["lens4_feynman"]["plain_summary"] = row.verdict
+    if premortem_raw and isinstance(premortem_raw[0], dict):
+        p0 = premortem_raw[0]
+        seeded["lens3_steelman"]["premortem"] = (
+            f"{p0.get('failure_mode', '')} ({p0.get('probability_pct', '')}%): {p0.get('mitigation', '')}"
+        ).strip()
+
+    pipeline = ThinkingPipelineDossier(
+        slug=slug,
+        title=row.title[:200],
+        problem_statement=row.context_text[:12000],
+        proposed_action=row.proposed_action[:280],
+        domain=(row.case_type or "decision")[:64],
+        is_builtin=False,
+        current_step=1,
+        status="in_progress",
+        lens1_systems_json=json.dumps(seeded["lens1_systems"]),
+        lens2_biases_json=json.dumps(seeded["lens2_biases"]),
+        lens3_steelman_json=json.dumps(seeded["lens3_steelman"]),
+        lens4_feynman_json=json.dumps(seeded["lens4_feynman"]),
+        model_used=row.model_used or "promoted-forge",
+    )
+    db.add(pipeline)
+    db.commit()
+    db.refresh(pipeline)
+    return serialize_pipeline(pipeline)
+
+
+def send_case_to_scoop(db: Session, case_id: int, issue_id: int | None = None) -> dict[str, Any]:
+    """Export a forged DecisionCase into Scoop Publishing Studio as a draft Decision Memo story."""
+    from app.factories.scoop.constants import _count_words
+    from app.factories.scoop.models import ScoopIssue, ScoopStory
+    from app.factories.scoop.service import seed_scoop_starter_issue
+
+    row = db.get(DecisionCase, case_id)
+    if not row:
+        raise ValueError(f"Decision case #{case_id} not found")
+    seed_scoop_starter_issue(db)
+
+    target_issue = db.get(ScoopIssue, issue_id) if issue_id else None
+    if not target_issue:
+        target_issue = db.scalar(select(ScoopIssue).order_by(ScoopIssue.updated_at.desc(), ScoopIssue.id.desc()))
+    if not target_issue:
+        raise ValueError("No Scoop issue available to receive memo.")
+
+    sm = _loads_json(row.steelman_json, {})
+    biases = _loads_json(row.biases_json, [])
+    premortem = _loads_json(row.premortem_json, [])
+    journal = _loads_json(getattr(row, "journal_json", "{}"), {})
+
+    sections = [
+        f"## Context & Proposed Action\n\n{row.context_text}\n\n**Proposed Action:** {row.proposed_action or 'Under evaluation'}",
+        f"## Verdict & Calibration\n\n**Status:** {(getattr(row, 'decision_status', 'open') or 'open').title()} · **Confidence:** {row.confidence_pct}%\n\n{row.verdict}",
+        f"## Steelman & Decisive Crux\n\n- **Best Case For:** {sm.get('for_case', '')}\n- **Best Case Against:** {sm.get('against_case', '')}\n- **Decisive Crux:** {sm.get('crux', '')}",
+    ]
+    if biases:
+        sections.append(
+            "## Bias & Fallacy Radar\n\n"
+            + "\n".join(f"- **{b.get('name', '')} ({b.get('severity', '')}):** {b.get('evidence', '')}" for b in biases if isinstance(b, dict))
+        )
+    if premortem:
+        sections.append(
+            "## Pre-Mortem Failure Matrix\n\n"
+            + "\n".join(
+                f"- **{p.get('failure_mode', '')} ({p.get('probability_pct', '')}% · {p.get('impact', '')}):** {p.get('mitigation', '')}"
+                for p in premortem
+                if isinstance(p, dict)
+            )
+        )
+    if isinstance(journal, dict) and any(journal.get(k) for k in ("chosen_action", "reversal_trigger", "outcome_notes")):
+        sections.append(
+            f"## Decision Journal\n\n- **Chosen Action:** {journal.get('chosen_action', '—')}\n- **Reversal Trigger:** {journal.get('reversal_trigger', '—')}\n- **Review Date:** {journal.get('review_date', '—')}\n- **Outcome Retrospective:** {journal.get('outcome_notes', 'Pending review')}"
+        )
+
+    body = "\n\n".join(sections).strip()
+    next_pos = len(target_issue.stories or [])
+    story = ScoopStory(
+        issue_id=target_issue.id,
+        section_id=None,
+        source_kind="external",
+        slot="feature",
+        position=next_pos,
+        kicker="DECISION MEMO",
+        headline=row.title[:240],
+        subhead=(row.verdict or row.proposed_action or sm.get("crux") or "")[:320],
+        byline="Decision & Argument Forge",
+        pull_quote=str(sm.get("crux") or row.verdict or "")[:320],
+        body=body,
+        editorial_status="draft",
+        word_count=_count_words(body),
+    )
+    db.add(story)
+    db.commit()
+    db.refresh(story)
+    return {
+        "ok": True,
+        "issue_id": target_issue.id,
+        "story_id": story.id,
+        "headline": story.headline,
+        "masthead": target_issue.masthead,
+    }
 
 
 def get_decision_summary_metrics(db: Session) -> dict[str, Any]:
