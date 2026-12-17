@@ -160,39 +160,198 @@ export function buildPrintableDecisionMemoHtml(c: DecisionCase): string {
       </div>`
     : "";
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>${safeTitle} — Decision Memo</title>
-<style>
-  body { font-family: Georgia, "Times New Roman", serif; color: #111827; max-width: 780px; margin: 32px auto; padding: 0 24px; line-height: 1.55; }
-  h1 { font-size: 24px; margin: 0 0 6px; }
-  .meta { font-family: system-ui, sans-serif; font-size: 12px; color: #4b5563; border-bottom: 2px solid #be123c; padding-bottom: 10px; margin-bottom: 18px; }
-  h2 { font-family: system-ui, sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #be123c; margin: 20px 0 8px; }
-  p, li { font-size: 14px; }
-  .box { border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; background: #f9fafb; break-inside: avoid; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
-  @media print { body { margin: 12px; } }
-</style>
-</head>
-<body>
-  <h1>${safeTitle}</h1>
-  <div class="meta">${escapeHtml(c.case_type)} · Status: ${statusLabel} · Confidence: ${c.confidence_pct}% · ${escapeHtml(c.model_used)}</div>
-  <h2>Context &amp; Proposed Action</h2>
-  <p>${escapeHtml(c.context_text)}</p>
-  ${c.proposed_action ? `<p><strong>Proposed Action:</strong> ${escapeHtml(c.proposed_action)}</p>` : ""}
-  <h2>Verdict</h2>
-  <div class="box">${escapeHtml(c.verdict)}</div>
-  <h2>Steelman &amp; Decisive Crux</h2>
-  <div class="grid">
-    <div class="box"><strong>Best Case For:</strong><p>${escapeHtml(c.steelman?.for_case || "—")}</p></div>
-    <div class="box"><strong>Best Case Against:</strong><p>${escapeHtml(c.steelman?.against_case || "—")}</p></div>
-  </div>
-  <div class="box" style="margin-top:10px"><strong>Decisive Crux:</strong> ${escapeHtml(c.steelman?.crux || "—")}</div>
-  ${biasHtml}
-  ${premortemHtml}
-  ${journalHtml}
-</body>
-</html>`;
+  const htmlLines = [
+    `<!doctype html>`,
+    `<html lang="en">`,
+    `<head>`,
+    `<meta charset="utf-8" />`,
+    `<title>${safeTitle} — Decision Memo</title>`,
+    `<style>`,
+    `  body { font-family: Georgia, "Times New Roman", serif; color: #111827; max-width: 780px; margin: 32px auto; padding: 0 24px; line-height: 1.55; }`,
+    `  h1 { font-size: 24px; margin: 0 0 6px; }`,
+    `  .meta { font-family: system-ui, sans-serif; font-size: 12px; color: #4b5563; border-bottom: 2px solid #be123c; padding-bottom: 10px; margin-bottom: 18px; }`,
+    `  h2 { font-family: system-ui, sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #be123c; margin: 20px 0 8px; }`,
+    `  p, li { font-size: 14px; }`,
+    `  .box { border: 1px solid #d1d5db; border-radius: 8px; padding: 12px 14px; background: #f9fafb; break-inside: avoid; }`,
+    `  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }`,
+    `  @media print { body { margin: 12px; } }`,
+    `</style>`,
+    `</head>`,
+    `<body>`,
+    `  <h1>${safeTitle}</h1>`,
+    `  <div class="meta">${escapeHtml(c.case_type)} · Status: ${statusLabel} · Confidence: ${c.confidence_pct}% · ${escapeHtml(c.model_used)}</div>`,
+    `  <h2>Context &amp; Proposed Action</h2>`,
+    `  <p>${escapeHtml(c.context_text)}</p>`,
+    c.proposed_action ? `  <p><strong>Proposed Action:</strong> ${escapeHtml(c.proposed_action)}</p>` : "",
+    `  <h2>Verdict</h2>`,
+    `  <div class="box">${escapeHtml(c.verdict)}</div>`,
+    `  <h2>Steelman &amp; Decisive Crux</h2>`,
+    `  <div class="grid">`,
+    `    <div class="box"><strong>Best Case For:</strong><p>${escapeHtml(c.steelman?.for_case || "—")}</p></div>`,
+    `    <div class="box"><strong>Best Case Against:</strong><p>${escapeHtml(c.steelman?.against_case || "—")}</p></div>`,
+    `  </div>`,
+    `  <div class="box" style="margin-top:10px"><strong>Decisive Crux:</strong> ${escapeHtml(c.steelman?.crux || "—")}</div>`,
+    biasHtml,
+    premortemHtml,
+    journalHtml,
+    `</body>`,
+    `</html>`,
+  ];
+  return htmlLines.filter(Boolean).join("\n");
+}
+
+export interface EvBetPreset {
+  id: string;
+  label: string;
+  reversible: boolean;
+  upsideProb: number;
+  upsidePayoff: number;
+  baseProb: number;
+  basePayoff: number;
+  downProb: number;
+  downPayoff: number;
+}
+
+export const EV_BET_PRESETS: EvBetPreset[] = [
+  {
+    id: "asymmetric",
+    label: "Asymmetric Bet",
+    reversible: true,
+    upsideProb: 45,
+    upsidePayoff: 120,
+    baseProb: 55,
+    basePayoff: 35,
+    downProb: 20,
+    downPayoff: -20,
+  },
+  {
+    id: "balanced",
+    label: "Balanced Move",
+    reversible: true,
+    upsideProb: 35,
+    upsidePayoff: 80,
+    baseProb: 65,
+    basePayoff: 30,
+    downProb: 20,
+    downPayoff: -45,
+  },
+  {
+    id: "tail-risk",
+    label: "Tail-Risk Trap",
+    reversible: false,
+    upsideProb: 25,
+    upsidePayoff: 60,
+    baseProb: 75,
+    basePayoff: 20,
+    downProb: 25,
+    downPayoff: -110,
+  },
+];
+
+export function describeLikelihoodRatio(lr: number): string {
+  if (lr <= 0.45) return "Strong disconfirming evidence";
+  if (lr < 0.9) return "Mild contradicting signal";
+  if (lr <= 1.15) return "Neutral / noisy evidence";
+  if (lr < 1.8) return "Weak positive signal";
+  if (lr < 3.0) return "Moderate supporting evidence";
+  return "Strong decisive proof";
+}
+
+export function describeRegretWeight(w: number): string {
+  if (w <= 0.15) return "Risk-neutral";
+  if (w <= 0.45) return "Balanced downside caution";
+  if (w <= 0.75) return "Conservative / loss-averse";
+  return "Heavy tail-risk protection";
+}
+
+export function formatEvValue(val: number, unit: string, showPlus = true): string {
+  const num = Number(val || 0);
+  const absFixed = Math.abs(num).toFixed(1);
+  const sign = num > 0 && showPlus ? "+" : num < 0 ? "-" : "";
+  if (unit === "$k") return `${sign}$${absFixed}k`;
+  if (unit === "hrs") return `${sign}${absFixed} hrs`;
+  return `${sign}${absFixed} pts`;
+}
+
+export function computePosteriorPct(priorPct: number, evidenceLr: number): number {
+  const p = Math.max(0.01, Math.min(0.99, Number(priorPct || 50) / 100));
+  const lr = Math.max(0.1, Math.min(10, Number(evidenceLr || 1)));
+  const postOdds = (p / (1 - p)) * lr;
+  return Number(((postOdds / (1 + postOdds)) * 100).toFixed(2));
+}
+
+export function computeSyncedScenarioWeights(
+  posteriorPct: number,
+  upsideWeight: number,
+  baseWeight: number
+): { upside: number; base: number; downside: number } {
+  const post = Math.max(1, Math.min(99, Number(posteriorPct || 50)));
+  const up = Math.max(0, Number(upsideWeight || 0));
+  const bs = Math.max(0, Number(baseWeight || 0));
+  const sum = up + bs;
+  const upShare = sum > 0 ? up / sum : 0.4;
+  const upside = Number((post * upShare).toFixed(1));
+  const base = Number((post * (1 - upShare)).toFixed(1));
+  const downside = Number(Math.max(0, 100 - post).toFixed(1));
+  return { upside, base, downside };
+}
+
+export function computeEvSensitivity(params: {
+  posteriorPct: number;
+  upsideShare: number;
+  upsidePayoff: number;
+  basePayoff: number;
+  downPayoff: number;
+  regretWeight: number;
+  reversible: boolean;
+}): {
+  breakevenPct: number | null;
+  cushionPts: number | null;
+  lrToBreakeven: number | null;
+  lrToStrongGo: number | null;
+  doorMultiplier: number;
+  effectiveLoss: number;
+} {
+  const postP = Math.max(0.01, Math.min(0.99, params.posteriorPct / 100));
+  const postOdds = postP / (1 - postP);
+  const upShare = Math.max(0, Math.min(1, params.upsideShare));
+  const expectedWin = upShare * params.upsidePayoff + (1 - upShare) * params.basePayoff;
+  const doorMultiplier = params.reversible ? 1.0 : 1.5;
+  const effectiveLoss =
+    params.downPayoff < 0
+      ? Math.abs(params.downPayoff) * (1 + Math.max(0, params.regretWeight) * doorMultiplier)
+      : -params.downPayoff;
+
+  let breakevenPct: number | null = null;
+  if (expectedWin > 0 && effectiveLoss <= 0) {
+    breakevenPct = 0;
+  } else if (expectedWin > 0 && effectiveLoss > 0) {
+    breakevenPct = Number(((effectiveLoss / (expectedWin + effectiveLoss)) * 100).toFixed(1));
+  }
+
+  const cushionPts = breakevenPct !== null ? Number((params.posteriorPct - breakevenPct).toFixed(1)) : null;
+
+  let lrToBreakeven: number | null = null;
+  if (breakevenPct !== null) {
+    if (params.posteriorPct >= breakevenPct) {
+      lrToBreakeven = 1.0;
+    } else if (breakevenPct < 99) {
+      const bp = Math.max(0.01, Math.min(0.99, breakevenPct / 100));
+      lrToBreakeven = Number(((bp / (1 - bp)) / postOdds).toFixed(2));
+    }
+  }
+
+  const lrToStrongGo =
+    params.posteriorPct >= 65
+      ? 1.0
+      : Number((((0.65 / 0.35) / postOdds)).toFixed(2));
+
+  return {
+    breakevenPct,
+    cushionPts,
+    lrToBreakeven,
+    lrToStrongGo,
+    doorMultiplier,
+    effectiveLoss: Number(effectiveLoss.toFixed(1)),
+  };
 }

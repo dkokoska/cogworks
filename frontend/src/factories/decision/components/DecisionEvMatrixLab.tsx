@@ -1,10 +1,29 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Columns2, Loader2, Save, Scale, ShieldAlert } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  Columns2,
+  Compass,
+  Link2,
+  Link2Off,
+  Loader2,
+  Save,
+  Scale,
+  ShieldAlert,
+  Sparkles,
+  Target,
+} from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import type { DecisionCase, DecisionEvModel, DecisionEvResult } from "../../../core/types";
-
-const EV_W = 620;
-const EV_H = 260;
+import {
+  computeEvSensitivity,
+  computePosteriorPct,
+  computeSyncedScenarioWeights,
+  describeLikelihoodRatio,
+  describeRegretWeight,
+  EV_BET_PRESETS,
+  formatEvValue,
+} from "../helpers";
 
 export function DecisionEvMatrixLab({
   initialPrior = 58,
@@ -24,9 +43,12 @@ export function DecisionEvMatrixLab({
   const [evidenceLr, setEvidenceLr] = useState<number>(saved?.evidence_lr ?? initialLr);
   const [regretWeight, setRegretWeight] = useState<number>(saved?.regret_weight ?? 0.35);
   const [reversible, setReversible] = useState<boolean>(saved?.reversible ?? true);
+  const [syncToPosterior, setSyncToPosterior] = useState<boolean>(saved?.sync_to_posterior ?? true);
+  const [unitLabel, setUnitLabel] = useState<string>(saved?.unit_label || "pts");
+
   const [upsideProb, setUpsideProb] = useState<number>(savedScens[0]?.prob ?? 35);
   const [upsidePayoff, setUpsidePayoff] = useState<number>(savedScens[0]?.payoff ?? 80);
-  const [baseProb, setBaseProb] = useState<number>(savedScens[1]?.prob ?? 45);
+  const [baseProb, setBaseProb] = useState<number>(savedScens[1]?.prob ?? 65);
   const [basePayoff, setBasePayoff] = useState<number>(savedScens[1]?.payoff ?? 30);
   const [downProb, setDownProb] = useState<number>(savedScens[2]?.prob ?? 20);
   const [downPayoff, setDownPayoff] = useState<number>(savedScens[2]?.payoff ?? -45);
@@ -43,7 +65,7 @@ export function DecisionEvMatrixLab({
   const [optBReversible, setOptBReversible] = useState<boolean>(savedOptB?.reversible ?? true);
   const [optBUpsideProb, setOptBUpsideProb] = useState<number>(savedBScens[0]?.prob ?? 25);
   const [optBUpsidePayoff, setOptBUpsidePayoff] = useState<number>(savedBScens[0]?.payoff ?? 45);
-  const [optBBaseProb, setOptBBaseProb] = useState<number>(savedBScens[1]?.prob ?? 60);
+  const [optBBaseProb, setOptBBaseProb] = useState<number>(savedBScens[1]?.prob ?? 75);
   const [optBBasePayoff, setOptBBasePayoff] = useState<number>(savedBScens[1]?.payoff ?? 20);
   const [optBDownProb, setOptBDownProb] = useState<number>(savedBScens[2]?.prob ?? 15);
   const [optBDownPayoff, setOptBDownPayoff] = useState<number>(savedBScens[2]?.payoff ?? -15);
@@ -51,8 +73,6 @@ export function DecisionEvMatrixLab({
 
   const [saving, setSaving] = useState(false);
   const [savedBanner, setSavedBanner] = useState(false);
-
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Hydrate when switching active case
   useEffect(() => {
@@ -62,9 +82,11 @@ export function DecisionEvMatrixLab({
     setEvidenceLr(evm?.evidence_lr ?? initialLr);
     setRegretWeight(evm?.regret_weight ?? 0.35);
     setReversible(evm?.reversible ?? true);
+    setSyncToPosterior(evm?.sync_to_posterior ?? true);
+    setUnitLabel(evm?.unit_label || "pts");
     setUpsideProb(scA[0]?.prob ?? 35);
     setUpsidePayoff(scA[0]?.payoff ?? 80);
-    setBaseProb(scA[1]?.prob ?? 45);
+    setBaseProb(scA[1]?.prob ?? 65);
     setBasePayoff(scA[1]?.payoff ?? 30);
     setDownProb(scA[2]?.prob ?? 20);
     setDownPayoff(scA[2]?.payoff ?? -45);
@@ -79,12 +101,56 @@ export function DecisionEvMatrixLab({
     setOptBReversible(ob?.reversible ?? true);
     setOptBUpsideProb(scB[0]?.prob ?? 25);
     setOptBUpsidePayoff(scB[0]?.payoff ?? 45);
-    setOptBBaseProb(scB[1]?.prob ?? 60);
+    setOptBBaseProb(scB[1]?.prob ?? 75);
     setOptBBasePayoff(scB[1]?.payoff ?? 20);
     setOptBDownProb(scB[2]?.prob ?? 15);
     setOptBDownPayoff(scB[2]?.payoff ?? -15);
     setSavedBanner(false);
   }, [activeCase?.id, initialPrior, initialLr]);
+
+  const livePostA = useMemo(() => computePosteriorPct(priorPct, evidenceLr), [priorPct, evidenceLr]);
+  const livePostB = useMemo(() => computePosteriorPct(optBPrior, optBLr), [optBPrior, optBLr]);
+
+  const effectiveScenA = useMemo(() => {
+    if (syncToPosterior) {
+      const w = computeSyncedScenarioWeights(livePostA, upsideProb, baseProb);
+      return [
+        { label: "Upside", prob: w.upside, payoff: upsidePayoff },
+        { label: "Base Case", prob: w.base, payoff: basePayoff },
+        { label: "Downside", prob: w.downside, payoff: downPayoff },
+      ];
+    }
+    return [
+      { label: "Upside", prob: upsideProb, payoff: upsidePayoff },
+      { label: "Base Case", prob: baseProb, payoff: basePayoff },
+      { label: "Downside", prob: downProb, payoff: downPayoff },
+    ];
+  }, [syncToPosterior, livePostA, upsideProb, upsidePayoff, baseProb, basePayoff, downProb, downPayoff]);
+
+  const effectiveScenB = useMemo(() => {
+    if (syncToPosterior) {
+      const w = computeSyncedScenarioWeights(livePostB, optBUpsideProb, optBBaseProb);
+      return [
+        { label: "Upside", prob: w.upside, payoff: optBUpsidePayoff },
+        { label: "Base Case", prob: w.base, payoff: optBBasePayoff },
+        { label: "Downside", prob: w.downside, payoff: optBDownPayoff },
+      ];
+    }
+    return [
+      { label: "Upside", prob: optBUpsideProb, payoff: optBUpsidePayoff },
+      { label: "Base Case", prob: optBBaseProb, payoff: optBBasePayoff },
+      { label: "Downside", prob: optBDownProb, payoff: optBDownPayoff },
+    ];
+  }, [
+    syncToPosterior,
+    livePostB,
+    optBUpsideProb,
+    optBUpsidePayoff,
+    optBBaseProb,
+    optBBasePayoff,
+    optBDownProb,
+    optBDownPayoff,
+  ]);
 
   useEffect(() => {
     let alive = true;
@@ -94,11 +160,7 @@ export function DecisionEvMatrixLab({
         evidence_lr: evidenceLr,
         regret_weight: regretWeight,
         reversible,
-        scenarios: [
-          { label: "Upside", prob: upsideProb, payoff: upsidePayoff },
-          { label: "Base Case", prob: baseProb, payoff: basePayoff },
-          { label: "Downside", prob: downProb, payoff: downPayoff },
-        ],
+        scenarios: effectiveScenA,
       })
       .then((res) => {
         if (alive) setResult(res);
@@ -106,7 +168,7 @@ export function DecisionEvMatrixLab({
     return () => {
       alive = false;
     };
-  }, [priorPct, evidenceLr, regretWeight, reversible, upsideProb, upsidePayoff, baseProb, basePayoff, downProb, downPayoff]);
+  }, [priorPct, evidenceLr, regretWeight, reversible, effectiveScenA]);
 
   useEffect(() => {
     if (!compareEnabled) {
@@ -120,11 +182,7 @@ export function DecisionEvMatrixLab({
         evidence_lr: optBLr,
         regret_weight: regretWeight,
         reversible: optBReversible,
-        scenarios: [
-          { label: "Upside", prob: optBUpsideProb, payoff: optBUpsidePayoff },
-          { label: "Base Case", prob: optBBaseProb, payoff: optBBasePayoff },
-          { label: "Downside", prob: optBDownProb, payoff: optBDownPayoff },
-        ],
+        scenarios: effectiveScenB,
       })
       .then((res) => {
         if (alive) setResultB(res);
@@ -132,86 +190,32 @@ export function DecisionEvMatrixLab({
     return () => {
       alive = false;
     };
-  }, [
-    compareEnabled,
-    optBPrior,
-    optBLr,
-    regretWeight,
-    optBReversible,
-    optBUpsideProb,
-    optBUpsidePayoff,
-    optBBaseProb,
-    optBBasePayoff,
-    optBDownProb,
-    optBDownPayoff,
-  ]);
+  }, [compareEnabled, optBPrior, optBLr, regretWeight, optBReversible, effectiveScenB]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !result) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.fillStyle = "#060b16";
-    ctx.fillRect(0, 0, EV_W, EV_H);
-
-    const barX = 140;
-    const barW = EV_W - 180;
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "bold 11px sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("Prior Base Rate", 20, 36);
-    ctx.fillText("Bayesian Posterior", 20, 70);
-
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(barX, 22, barW, 18);
-    ctx.fillRect(barX, 56, barW, 18);
-
-    ctx.fillStyle = "#64748b";
-    ctx.fillRect(barX, 22, (result.prior_pct / 100) * barW, 18);
-
-    ctx.fillStyle = result.posterior_pct >= 65 ? "#10b981" : result.posterior_pct >= 45 ? "#38bdf8" : "#f59e0b";
-    ctx.fillRect(barX, 56, (result.posterior_pct / 100) * barW, 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 11px monospace";
-    ctx.textAlign = "right";
-    ctx.fillText(`${result.prior_pct.toFixed(1)}%`, EV_W - 16, 35);
-    ctx.fillText(`${result.posterior_pct.toFixed(1)}%`, EV_W - 16, 69);
-
-    ctx.strokeStyle = "rgba(148,163,184,0.22)";
-    ctx.beginPath();
-    ctx.moveTo(20, 96);
-    ctx.lineTo(EV_W - 16, 96);
-    ctx.stroke();
-
-    const midX = 330;
-    const scale = 1.9;
-    ctx.strokeStyle = "rgba(226,232,240,0.3)";
-    ctx.beginPath();
-    ctx.moveTo(midX, 108);
-    ctx.lineTo(midX, EV_H - 18);
-    ctx.stroke();
-
-    result.scenarios.forEach((sc, idx) => {
-      const y = 126 + idx * 42;
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "11px sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(`${sc.label} (${sc.prob_pct}%)`, 20, y + 4);
-
-      const w = Math.max(-180, Math.min(220, sc.contribution * scale));
-      ctx.fillStyle = w >= 0 ? "#10b981" : "#f43f5e";
-      if (w >= 0) ctx.fillRect(midX, y - 10, w, 20);
-      else ctx.fillRect(midX + w, y - 10, -w, 20);
-
-      ctx.fillStyle = w >= 0 ? "#a7f3d0" : "#fecdd3";
-      ctx.font = "bold 11px monospace";
-      ctx.textAlign = w >= 0 ? "left" : "right";
-      const lblX = w >= 0 ? midX + w + 8 : midX + w - 8;
-      ctx.fillText(`${sc.contribution >= 0 ? "+" : ""}${sc.contribution.toFixed(1)}`, lblX, y + 4);
+  const sensitivityA = useMemo(() => {
+    const mixSum = Math.max(0.01, upsideProb + baseProb);
+    return computeEvSensitivity({
+      posteriorPct: result?.posterior_pct ?? livePostA,
+      upsideShare: upsideProb / mixSum,
+      upsidePayoff,
+      basePayoff,
+      downPayoff,
+      regretWeight,
+      reversible,
     });
-  }, [result]);
+  }, [result?.posterior_pct, livePostA, upsideProb, baseProb, upsidePayoff, basePayoff, downPayoff, regretWeight, reversible]);
+
+  const applyPreset = (presetId: string) => {
+    const p = EV_BET_PRESETS.find((x) => x.id === presetId);
+    if (!p) return;
+    setReversible(p.reversible);
+    setUpsideProb(p.upsideProb);
+    setUpsidePayoff(p.upsidePayoff);
+    setBaseProb(p.baseProb);
+    setBasePayoff(p.basePayoff);
+    setDownProb(p.downProb);
+    setDownPayoff(p.downPayoff);
+  };
 
   const handleSave = async () => {
     if (!onSaveEvModel) return;
@@ -222,6 +226,8 @@ export function DecisionEvMatrixLab({
         evidence_lr: evidenceLr,
         regret_weight: regretWeight,
         reversible,
+        sync_to_posterior: syncToPosterior,
+        unit_label: unitLabel,
         scenarios: [
           { label: "Upside", prob: upsideProb, payoff: upsidePayoff },
           { label: "Base Case", prob: baseProb, payoff: basePayoff },
@@ -252,21 +258,43 @@ export function DecisionEvMatrixLab({
 
   const utilDiff =
     result && resultB ? result.regret_adjusted_utility - resultB.regret_adjusted_utility : null;
+  const maxContrib = Math.max(
+    10,
+    ...(result?.scenarios || []).map((s) => Math.abs(s.contribution))
+  );
+  const deltaBelief = result ? result.posterior_pct - result.prior_pct : livePostA - priorPct;
+  const regretDragCost = result ? Math.max(0, result.expected_value - result.regret_adjusted_utility) : 0;
 
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
+      {/* Header Toolbar */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <Scale className="h-4 w-4 text-rose-400" />
-            Bayesian Base-Rate &amp; Expected Value Matrix
+            <span>Bayesian Base-Rate &amp; Expected Value Matrix</span>
           </div>
-          <p className="text-xs text-slate-400">
-            Update outside-view base rates with evidence, compare options side by side, and save directly back to the active case.
+          <p className="mt-0.5 text-xs text-slate-400">
+            Anchor outside-view base rates, sync payoffs to live Bayesian odds, and see exactly what flips the decision.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSyncToPosterior((v) => !v)}
+            data-decision-sync-toggle="true"
+            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+              syncToPosterior
+                ? "border-teal-500/50 bg-teal-500/15 text-teal-200"
+                : "border-slate-700 bg-slate-950 text-slate-300 hover:border-teal-500/40"
+            }`}
+            title="Drive Upside/Base vs Downside odds directly from your live Bayesian Posterior"
+          >
+            {syncToPosterior ? <Link2 className="h-3.5 w-3.5" /> : <Link2Off className="h-3.5 w-3.5" />}
+            <span>{syncToPosterior ? "Sync Scenarios to Posterior ✓" : "Manual Scenario Weights"}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setCompareEnabled((v) => !v)}
@@ -292,7 +320,7 @@ export function DecisionEvMatrixLab({
             }`}
           >
             <ShieldAlert className="h-3.5 w-3.5" />
-            {reversible ? "Two-Way Door (Reversible)" : "One-Way Door (1.5× Regret)"}
+            <span>{reversible ? "Two-Way Door (1× Regret)" : "One-Way Door (1.5× Regret)"}</span>
           </button>
 
           {activeCase && onSaveEvModel && (
@@ -316,32 +344,81 @@ export function DecisionEvMatrixLab({
         </div>
       </div>
 
+      {/* Reference Class Context Banner + Presets / Unit Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-800/90 bg-slate-950/75 px-3.5 py-2.5 text-xs">
+        <div className="flex items-start gap-2 min-w-0 flex-1">
+          <Compass className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+          <div className="min-w-0">
+            <span className="font-semibold text-cyan-200">Reference Class: </span>
+            <span className="text-slate-300">
+              {activeCase?.base_rate?.reference_class ||
+                "Outside-view historical success rate for comparable choices."}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <span className="text-[11px] font-semibold text-slate-500 mr-0.5">Presets:</span>
+          {EV_BET_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => applyPreset(p.id)}
+              className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:border-rose-400/50 hover:text-white"
+            >
+              {p.label}
+            </button>
+          ))}
+          <select
+            aria-label="Payoff Unit"
+            value={unitLabel}
+            onChange={(e) => setUnitLabel(e.target.value)}
+            className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-200"
+          >
+            <option value="pts">Unit: Points</option>
+            <option value="$k">Unit: $k</option>
+            <option value="hrs">Unit: Hours</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Head-to-Head Compare Banner */}
       {compareEnabled && result && resultB && utilDiff !== null && (
         <div className="rounded-xl border border-cyan-500/35 bg-cyan-950/20 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="space-y-0.5">
             <div className="font-bold text-cyan-200">Head-to-Head Regret-Adjusted Utility Verdict</div>
             <div className="text-slate-300">
               {Math.abs(utilDiff) < 0.5
-                ? `${optionALabel} and ${optionBLabel} are roughly tied (${result.regret_adjusted_utility.toFixed(1)} vs ${resultB.regret_adjusted_utility.toFixed(1)}). Check reversibility.`
+                ? `${optionALabel} and ${optionBLabel} are virtually tied (${formatEvValue(
+                    result.regret_adjusted_utility,
+                    unitLabel
+                  )} vs ${formatEvValue(resultB.regret_adjusted_utility, unitLabel)}). Prefer the more reversible door.`
                 : utilDiff > 0
-                ? `${optionALabel} leads ${optionBLabel} by +${utilDiff.toFixed(1)} utility points (${result.regret_adjusted_utility.toFixed(1)} vs ${resultB.regret_adjusted_utility.toFixed(1)}).`
-                : `${optionBLabel} leads ${optionALabel} by +${Math.abs(utilDiff).toFixed(1)} utility points (${resultB.regret_adjusted_utility.toFixed(1)} vs ${result.regret_adjusted_utility.toFixed(1)}).`}
+                ? `${optionALabel} leads ${optionBLabel} by ${formatEvValue(utilDiff, unitLabel)} (${formatEvValue(
+                    result.regret_adjusted_utility,
+                    unitLabel
+                  )} vs ${formatEvValue(resultB.regret_adjusted_utility, unitLabel)}).`
+                : `${optionBLabel} leads ${optionALabel} by ${formatEvValue(Math.abs(utilDiff), unitLabel)} (${formatEvValue(
+                    resultB.regret_adjusted_utility,
+                    unitLabel
+                  )} vs ${formatEvValue(result.regret_adjusted_utility, unitLabel)}).`}
             </div>
           </div>
           <div className="flex items-center gap-3 font-mono">
             <div className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">Opt A EV</div>
-              <div className="font-bold text-white">{result.expected_value.toFixed(1)}</div>
+              <div className="text-[10px] text-slate-400">Opt A Score</div>
+              <div className="font-bold text-white">{formatEvValue(result.regret_adjusted_utility, unitLabel)}</div>
             </div>
             <div className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5">
-              <div className="text-[10px] text-slate-400">Opt B EV</div>
-              <div className="font-bold text-cyan-300">{resultB.expected_value.toFixed(1)}</div>
+              <div className="text-[10px] text-slate-400">Opt B Score</div>
+              <div className="font-bold text-cyan-300">{formatEvValue(resultB.regret_adjusted_utility, unitLabel)}</div>
             </div>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        {/* LEFT COLUMN: Crisp SVG/HTML Charts, KPIs, Sensitivity & Transparent Stance */}
         <div className="space-y-3 xl:col-span-7">
           {compareEnabled && (
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -363,8 +440,137 @@ export function DecisionEvMatrixLab({
             </div>
           )}
 
-          <canvas ref={canvasRef} width={EV_W} height={EV_H} className="w-full rounded-xl border border-slate-800 bg-[#060b16]" />
+          {/* Razor-Sharp Belief Shift Card */}
+          <div className="rounded-xl border border-slate-800 bg-[#060b16] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold uppercase tracking-wider text-slate-300">
+                1. Bayesian Belief Shift
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
+                  deltaBelief >= 0 ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"
+                }`}
+              >
+                {deltaBelief >= 0 ? "+" : ""}
+                {deltaBelief.toFixed(1)} pts shift · {describeLikelihoodRatio(evidenceLr)}
+              </span>
+            </div>
 
+            <div className="space-y-2.5 text-xs">
+              {/* Prior Row */}
+              <div className="grid grid-cols-12 items-center gap-2">
+                <span className="col-span-4 sm:col-span-3 font-medium text-slate-400">Prior Base Rate</span>
+                <div className="col-span-6 sm:col-span-7 relative h-4 rounded-md bg-slate-900 overflow-hidden">
+                  <div
+                    className="h-full rounded-md bg-slate-500 transition-all duration-200"
+                    style={{ width: `${Math.min(100, Math.max(1, priorPct))}%` }}
+                  />
+                </div>
+                <span className="col-span-2 text-right font-mono font-bold text-slate-200">
+                  {priorPct.toFixed(1)}%
+                </span>
+              </div>
+
+              {/* Posterior Row with Breakeven & Strong Go ticks */}
+              <div className="grid grid-cols-12 items-center gap-2">
+                <span className="col-span-4 sm:col-span-3 font-medium text-slate-200">Bayesian Posterior</span>
+                <div className="col-span-6 sm:col-span-7 relative h-4 rounded-md bg-slate-900">
+                  <div
+                    className={`h-full rounded-md transition-all duration-200 ${
+                      (result?.posterior_pct ?? livePostA) >= 65
+                        ? "bg-emerald-500"
+                        : (result?.posterior_pct ?? livePostA) >= (sensitivityA.breakevenPct ?? 45)
+                        ? "bg-cyan-400"
+                        : "bg-amber-500"
+                    }`}
+                    style={{ width: `${Math.min(100, Math.max(1, result?.posterior_pct ?? livePostA))}%` }}
+                  />
+                  {sensitivityA.breakevenPct !== null &&
+                    sensitivityA.breakevenPct > 0 &&
+                    sensitivityA.breakevenPct < 100 && (
+                      <div
+                        title={`Breakeven p* = ${sensitivityA.breakevenPct}%`}
+                        className="absolute -top-1 -bottom-1 w-0.5 bg-amber-300"
+                        style={{ left: `${sensitivityA.breakevenPct}%` }}
+                      />
+                    )}
+                  <div
+                    title="Strong Go Threshold (65%)"
+                    className="absolute top-0 bottom-0 w-px border-r border-dashed border-emerald-300/70"
+                    style={{ left: "65%" }}
+                  />
+                </div>
+                <span className="col-span-2 text-right font-mono font-bold text-white">
+                  {(result?.posterior_pct ?? livePostA).toFixed(1)}%
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-4 pt-0.5 text-[10px] text-slate-400">
+                {sensitivityA.breakevenPct !== null && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-2.5 w-0.5 bg-amber-300" />
+                    <span>Breakeven p* ({sensitivityA.breakevenPct.toFixed(1)}%)</span>
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block h-2.5 w-px border-r border-dashed border-emerald-300/80" />
+                  <span>Strong Go (65%)</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Scenario EV Waterfall */}
+            <div className="border-t border-slate-800/80 pt-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold uppercase tracking-wider text-slate-300">
+                  2. Weighted Scenario Contributions ({syncToPosterior ? "Synced to Posterior" : "Manual Weights"})
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">prob × payoff</span>
+              </div>
+
+              {(result?.scenarios || []).map((sc) => {
+                const pctBar = Math.min(100, (Math.abs(sc.contribution) / maxContrib) * 100);
+                const isPos = sc.contribution >= 0;
+                return (
+                  <div key={sc.label} className="grid grid-cols-12 items-center gap-2 text-xs">
+                    <div className="col-span-5 sm:col-span-4 truncate">
+                      <span className="font-medium text-slate-200">{sc.label}</span>{" "}
+                      <span className="font-mono text-[11px] text-slate-400">
+                        ({sc.prob_pct}% × {formatEvValue(sc.payoff, unitLabel)})
+                      </span>
+                    </div>
+                    <div className="col-span-5 sm:col-span-6 grid grid-cols-2 items-center gap-0 h-4 bg-slate-900/80 rounded-md overflow-hidden relative">
+                      <div className="flex justify-end pr-px h-full items-center border-r border-slate-600/80">
+                        {!isPos && (
+                          <div
+                            className="h-3 rounded-l bg-rose-500 transition-all duration-200"
+                            style={{ width: `${pctBar}%` }}
+                          />
+                        )}
+                      </div>
+                      <div className="flex justify-start pl-px h-full items-center">
+                        {isPos && (
+                          <div
+                            className="h-3 rounded-r bg-emerald-500 transition-all duration-200"
+                            style={{ width: `${pctBar}%` }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                    <div
+                      className={`col-span-2 text-right font-mono font-bold ${
+                        isPos ? "text-emerald-300" : "text-rose-300"
+                      }`}
+                    >
+                      {formatEvValue(sc.contribution, unitLabel)}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 4 Metric Tiles */}
           {result && (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 font-mono text-xs">
               <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
@@ -376,7 +582,7 @@ export function DecisionEvMatrixLab({
               <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
                 <div className="text-[10px] font-sans uppercase text-slate-400">Expected Value</div>
                 <div className="text-base font-bold text-white" data-decision-ev="true">
-                  {result.expected_value >= 0 ? `+${result.expected_value.toFixed(1)}` : result.expected_value.toFixed(1)}
+                  {formatEvValue(result.expected_value, unitLabel)}
                 </div>
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
@@ -386,35 +592,99 @@ export function DecisionEvMatrixLab({
                     result.regret_adjusted_utility >= 0 ? "text-emerald-300" : "text-rose-300"
                   }`}
                 >
-                  {result.regret_adjusted_utility >= 0
-                    ? `+${result.regret_adjusted_utility.toFixed(1)}`
-                    : result.regret_adjusted_utility.toFixed(1)}
+                  {formatEvValue(result.regret_adjusted_utility, unitLabel)}
                 </div>
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-950/85 p-2.5">
                 <div className="text-[10px] font-sans uppercase text-slate-400">Downside Drag</div>
-                <div className="text-base font-bold text-amber-300">-{result.downside_exposure.toFixed(1)}</div>
+                <div className="text-base font-bold text-amber-300">
+                  -{formatEvValue(result.downside_exposure, unitLabel, false)}
+                </div>
               </div>
             </div>
           )}
 
+          {/* What Flips This Decision? Sensitivity Panel */}
+          <div className="rounded-xl border border-amber-500/30 bg-amber-950/15 p-3.5 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>What Flips This Decision?</span>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
+              <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-300 inline-flex items-center gap-1">
+                    <Target className="h-3.5 w-3.5 text-amber-300" />
+                    Breakeven Odds (p*)
+                  </span>
+                  <span className="font-mono font-bold text-amber-300">
+                    {sensitivityA.breakevenPct !== null ? `${sensitivityA.breakevenPct.toFixed(1)}%` : "N/A"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  {sensitivityA.breakevenPct === null
+                    ? "Positive payoff scenarios are ≤ 0 — improve upside payoffs first."
+                    : sensitivityA.cushionPts !== null && sensitivityA.cushionPts >= 0
+                    ? `Your ${(result?.posterior_pct ?? livePostA).toFixed(1)}% Posterior clears breakeven with a +${sensitivityA.cushionPts.toFixed(
+                        1
+                      )} pt safety cushion.`
+                    : `Needs ${Math.abs(sensitivityA.cushionPts || 0).toFixed(
+                        1
+                      )} more pts of success odds to break even after regret.`}
+                </p>
+              </div>
+
+              <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-300">Evidence Needed</span>
+                  <span className="font-mono font-bold text-cyan-300">
+                    {sensitivityA.lrToStrongGo && sensitivityA.lrToStrongGo > 1
+                      ? `${sensitivityA.lrToStrongGo.toFixed(2)}× LR`
+                      : "Target Met ✓"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">
+                  {sensitivityA.lrToBreakeven && sensitivityA.lrToBreakeven > 1
+                    ? `Find ${sensitivityA.lrToBreakeven.toFixed(2)}× signal to break even, or ${
+                        sensitivityA.lrToStrongGo?.toFixed(2) || "—"
+                      }× (pilot / reference check) for Strong Go (65%).`
+                    : sensitivityA.lrToStrongGo && sensitivityA.lrToStrongGo > 1
+                    ? `Positive EV now — a ${sensitivityA.lrToStrongGo.toFixed(
+                        2
+                      )}× stronger proof pushes Posterior to 65% Strong Go.`
+                    : "Posterior already meets the 65% Strong Go threshold."}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Transparent Stance Pill */}
           {result && (
-            <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-950/25 px-3 py-2 text-xs text-indigo-100">
-              <ArrowRight className="h-4 w-4 shrink-0 text-indigo-300" />
-              <span>
-                <strong>{compareEnabled ? `${optionALabel} Stance:` : "Model Stance:"}</strong> {result.stance}
-              </span>
+            <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/25 px-3.5 py-2.5 text-xs text-indigo-100 space-y-0.5">
+              <div className="flex items-center gap-2 font-semibold">
+                <ArrowRight className="h-4 w-4 shrink-0 text-indigo-300" />
+                <span>
+                  {compareEnabled ? `${optionALabel} Stance:` : "Model Stance:"} {result.stance}
+                </span>
+              </div>
+              <div className="pl-6 text-[11px] font-mono text-indigo-200/80">
+                EV {formatEvValue(result.expected_value, unitLabel)} − Regret Drag{" "}
+                {formatEvValue(regretDragCost, unitLabel, false)} ({regretWeight.toFixed(2)} ×{" "}
+                {reversible ? "1×" : "1.5×"} door) = {formatEvValue(result.regret_adjusted_utility, unitLabel)} ·
+                Posterior {result.posterior_pct.toFixed(1)}% vs 65% Strong Go
+              </div>
             </div>
           )}
         </div>
 
+        {/* RIGHT COLUMN: Controls */}
         <div className="space-y-3 xl:col-span-5">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3 space-y-2.5 text-xs">
+          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-3 text-xs">
             <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
               {compareEnabled ? optionALabel : "Bayesian Base Rate & Regret"}
             </div>
             <label className="block">
-              <div className="mb-1 flex justify-between">
+              <div className="mb-1 flex justify-between gap-2">
                 <span className="font-semibold text-slate-200">Base-Rate Prior (%)</span>
                 <span className="font-mono text-cyan-300">{priorPct}%</span>
               </div>
@@ -430,9 +700,11 @@ export function DecisionEvMatrixLab({
             </label>
 
             <label className="block">
-              <div className="mb-1 flex justify-between">
-                <span className="font-semibold text-slate-200">Evidence Likelihood Ratio (LR)</span>
-                <span className="font-mono text-emerald-300">{evidenceLr.toFixed(2)}×</span>
+              <div className="mb-1 flex justify-between gap-2">
+                <span className="font-semibold text-slate-200">Evidence Strength (LR)</span>
+                <span className="font-mono text-emerald-300">
+                  {evidenceLr.toFixed(2)}× · <span className="font-sans text-slate-400">{describeLikelihoodRatio(evidenceLr)}</span>
+                </span>
               </div>
               <input
                 type="range"
@@ -447,9 +719,11 @@ export function DecisionEvMatrixLab({
             </label>
 
             <label className="block">
-              <div className="mb-1 flex justify-between">
-                <span className="font-semibold text-slate-200">Regret Aversion Weight</span>
-                <span className="font-mono text-rose-300">{regretWeight.toFixed(2)}</span>
+              <div className="mb-1 flex justify-between gap-2">
+                <span className="font-semibold text-slate-200">Regret Aversion</span>
+                <span className="font-mono text-rose-300">
+                  {regretWeight.toFixed(2)} · <span className="font-sans text-slate-400">{describeRegretWeight(regretWeight)}</span>
+                </span>
               </div>
               <input
                 type="range"
@@ -463,28 +737,64 @@ export function DecisionEvMatrixLab({
             </label>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3 space-y-2 text-xs">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              {compareEnabled ? `${optionALabel} Scenarios` : "Scenario Weights & Payoffs (auto-normalized)"}
+          <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {compareEnabled ? `${optionALabel} Scenarios` : "Scenario Mix & Payoffs"}
+              </span>
+              <span className="text-[10px] text-teal-300 font-medium">
+                {syncToPosterior ? "Success = Posterior% · Downside = 100−Post%" : "Manual weights"}
+              </span>
             </div>
+
             {[
-              { lbl: "Upside", p: upsideProb, setP: setUpsideProb, v: upsidePayoff, setV: setUpsidePayoff },
-              { lbl: "Base", p: baseProb, setP: setBaseProb, v: basePayoff, setV: setBasePayoff },
-              { lbl: "Downside", p: downProb, setP: setDownProb, v: downPayoff, setV: setDownPayoff },
+              {
+                lbl: "Upside",
+                p: upsideProb,
+                setP: setUpsideProb,
+                v: upsidePayoff,
+                setV: setUpsidePayoff,
+                effectivePct: effectiveScenA[0]?.prob,
+                locked: false,
+              },
+              {
+                lbl: "Base",
+                p: baseProb,
+                setP: setBaseProb,
+                v: basePayoff,
+                setV: setBasePayoff,
+                effectivePct: effectiveScenA[1]?.prob,
+                locked: false,
+              },
+              {
+                lbl: "Downside",
+                p: downProb,
+                setP: setDownProb,
+                v: downPayoff,
+                setV: setDownPayoff,
+                effectivePct: effectiveScenA[2]?.prob,
+                locked: syncToPosterior,
+              },
             ].map((row) => (
               <div key={row.lbl} className="grid grid-cols-12 items-center gap-2">
-                <span className="col-span-3 font-semibold text-slate-300">{row.lbl}</span>
+                <div className="col-span-4">
+                  <div className="font-semibold text-slate-200">{row.lbl}</div>
+                  {syncToPosterior && row.effectivePct !== undefined && (
+                    <div className="text-[10px] font-mono text-cyan-300">Live: {row.effectivePct.toFixed(1)}%</div>
+                  )}
+                </div>
                 <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
-                  W:
+                  {syncToPosterior ? "Mix:" : "W:"}
                   <input
                     type="number"
-                    value={row.p}
+                    disabled={row.locked}
+                    value={row.locked ? Math.round(row.effectivePct || 0) : row.p}
                     onChange={(e) => row.setP(Number(e.target.value))}
-                    className="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white"
+                    className="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white disabled:opacity-50"
                   />
                 </label>
-                <label className="col-span-5 flex items-center gap-1 text-[11px] text-slate-400">
-                  Payoff:
+                <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
+                  Pay:
                   <input
                     type="number"
                     value={row.v}
@@ -497,7 +807,7 @@ export function DecisionEvMatrixLab({
           </div>
 
           {compareEnabled && (
-            <div className="rounded-xl border border-cyan-500/35 bg-slate-950/85 p-3 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-cyan-500/35 bg-slate-950/85 p-3.5 space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
                   {optionBLabel} Comparator
@@ -536,23 +846,26 @@ export function DecisionEvMatrixLab({
                 </label>
               </div>
               {[
-                { lbl: "Upside", p: optBUpsideProb, setP: setOptBUpsideProb, v: optBUpsidePayoff, setV: setOptBUpsidePayoff },
-                { lbl: "Base", p: optBBaseProb, setP: setOptBBaseProb, v: optBBasePayoff, setV: setOptBBasePayoff },
-                { lbl: "Downside", p: optBDownProb, setP: setOptBDownProb, v: optBDownPayoff, setV: setOptBDownPayoff },
+                { lbl: "Upside", p: optBUpsideProb, setP: setOptBUpsideProb, v: optBUpsidePayoff, setV: setOptBUpsidePayoff, eff: effectiveScenB[0]?.prob, locked: false },
+                { lbl: "Base", p: optBBaseProb, setP: setOptBBaseProb, v: optBBasePayoff, setV: setOptBBasePayoff, eff: effectiveScenB[1]?.prob, locked: false },
+                { lbl: "Downside", p: optBDownProb, setP: setOptBDownProb, v: optBDownPayoff, setV: setOptBDownPayoff, eff: effectiveScenB[2]?.prob, locked: syncToPosterior },
               ].map((row) => (
                 <div key={row.lbl} className="grid grid-cols-12 items-center gap-2">
-                  <span className="col-span-3 font-semibold text-slate-300">{row.lbl}</span>
+                  <span className="col-span-4 font-semibold text-slate-300">
+                    {row.lbl} {syncToPosterior && row.eff !== undefined ? `(${row.eff.toFixed(0)}%)` : ""}
+                  </span>
                   <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
-                    W:
+                    {syncToPosterior ? "Mix:" : "W:"}
                     <input
                       type="number"
-                      value={row.p}
+                      disabled={row.locked}
+                      value={row.locked ? Math.round(row.eff || 0) : row.p}
                       onChange={(e) => row.setP(Number(e.target.value))}
-                      className="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white"
+                      className="w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-0.5 font-mono text-white disabled:opacity-50"
                     />
                   </label>
-                  <label className="col-span-5 flex items-center gap-1 text-[11px] text-slate-400">
-                    Payoff:
+                  <label className="col-span-4 flex items-center gap-1 text-[11px] text-slate-400">
+                    Pay:
                     <input
                       type="number"
                       value={row.v}
@@ -564,9 +877,11 @@ export function DecisionEvMatrixLab({
               ))}
               {resultB && (
                 <div className="flex items-center justify-between border-t border-slate-800 pt-2 font-mono text-[11px]">
-                  <span className="text-slate-400">Post {resultB.posterior_pct.toFixed(1)}% · EV {resultB.expected_value.toFixed(1)}</span>
+                  <span className="text-slate-400">
+                    Post {resultB.posterior_pct.toFixed(1)}% · EV {formatEvValue(resultB.expected_value, unitLabel)}
+                  </span>
                   <span className={resultB.regret_adjusted_utility >= 0 ? "font-bold text-cyan-300" : "font-bold text-rose-300"}>
-                    Regret-Adj {resultB.regret_adjusted_utility.toFixed(1)}
+                    Score {formatEvValue(resultB.regret_adjusted_utility, unitLabel)}
                   </span>
                 </div>
               )}

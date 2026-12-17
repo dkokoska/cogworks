@@ -2682,6 +2682,8 @@ export interface DecisionEvModel {
   evidence_lr?: number;
   regret_weight?: number;
   reversible?: boolean;
+  sync_to_posterior?: boolean;
+  unit_label?: "pts" | "$k" | "hrs" | string;
   scenarios?: DecisionEvScenarioInput[];
   compare_enabled?: boolean;
   option_a_label?: string;

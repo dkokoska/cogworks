@@ -6,8 +6,13 @@ import { DecisionEvMatrixLab } from "../src/factories/decision/components/Decisi
 import {
   buildDecisionMemoMarkdown,
   buildPrintableDecisionMemoHtml,
+  computeEvSensitivity,
+  computeSyncedScenarioWeights,
   DECISION_TEMPLATES,
+  describeLikelihoodRatio,
+  describeRegretWeight,
   filterDecisionCases,
+  formatEvValue,
 } from "../src/factories/decision/helpers";
 
 function makeCase(overrides: Partial<DecisionCase> = {}): DecisionCase {
@@ -93,15 +98,41 @@ describe("Decision Forge helpers", () => {
     assert.match(html, /Monolith &lt;SQLite&gt; vs Microservices/);
     assert.ok(!html.includes("<SQLite>"));
   });
+  it("computes posterior-synced weights, EV sensitivity thresholds & plain-English labels", () => {
+    const synced = computeSyncedScenarioWeights(70, 30, 70);
+    assert.equal(synced.upside, 21);
+    assert.equal(synced.base, 49);
+    assert.equal(synced.downside, 30);
+
+    const sens = computeEvSensitivity({
+      posteriorPct: 50,
+      upsideShare: 0.4,
+      upsidePayoff: 100,
+      basePayoff: 50,
+      downPayoff: -50,
+      regretWeight: 0.5,
+      reversible: true,
+    });
+    assert.ok(sens.breakevenPct !== null && sens.breakevenPct > 40 && sens.breakevenPct < 55);
+    assert.ok(sens.lrToStrongGo !== null && sens.lrToStrongGo > 1.8 && sens.lrToStrongGo < 1.9);
+
+    assert.equal(describeLikelihoodRatio(3.5), "Strong decisive proof");
+    assert.equal(describeRegretWeight(0.85), "Heavy tail-risk protection");
+    assert.equal(formatEvValue(24.5, "$k"), "+$24.5k");
+    assert.equal(formatEvValue(-12, "hrs"), "-12.0 hrs");
+  });
 });
 
 describe("DecisionEvMatrixLab Option A vs B render", () => {
-  it("renders Option A vs Option B comparison & Save EV Model controls", () => {
+  it("renders Option A vs Option B comparison, Sensitivity, Sync & Save EV Model controls", () => {
     const html = renderToStaticMarkup(
       <DecisionEvMatrixLab activeCase={makeCase()} onSaveEvModel={async () => {}} />
     );
     assert.match(html, /Compare Option A vs\. Option B/);
     assert.match(html, /Save EV Model to Case/);
+    assert.match(html, /Sync Scenarios to Posterior/);
+    assert.match(html, /What Flips This Decision\?/);
+    assert.match(html, /Reference Class:/);
     assert.match(html, /Comparator/);
   });
 });
