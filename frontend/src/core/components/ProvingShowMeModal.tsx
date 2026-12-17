@@ -189,7 +189,7 @@ export function ProvingShowMeModal({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
-                    Open Full Coach Tab
+                    Open Atlas &amp; Athena
                   </button>
                 )}
               </div>
@@ -205,11 +205,11 @@ export function ProvingShowMeModal({
               contextText={showMeCtx.contextText}
               pendingPrompt={showMeCtx.defaultPrompt}
               customChips={showMeCtx.chips}
-              customEmptyText="Click any prompt above or press Ask Coach to get a visual, step-by-step walkthrough from the Coach—your place in Proving Grounds stays saved."
-              customPlaceholder="Ask a follow-up (e.g., 'draw it with numbers' or 'why does Δx -> 0 work?')..."
+              customEmptyText="Click any prompt above or press Ask Athena for a visual, step-by-step walkthrough—your place in Proving Grounds stays saved."
+              customPlaceholder="Ask Athena a follow-up (e.g., 'draw it with numbers' or 'why does Δx -> 0 work?')..."
               defaultRevealAnswer
               compact
-              headerTitle="Socratic Coach · Visual Walkthrough"
+              headerTitle="Athena · Visual Walkthrough"
             />
           </div>
         </div>

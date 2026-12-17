@@ -20,6 +20,10 @@ const LEARN_ORDER: Record<string, number> = { overview: 0, codex: 1, labs: 2 };
 const PRACTICE_IDS = new Set(["drills", "atlas"]);
 const BRIEF_HIDDEN_STORAGE_KEY = "cogworks_play_brief_hidden_v1";
 
+function displayTabLabel(t: { id: string; label: string }): string {
+  return t.id === "atlas" && t.label === "Atlas & Coach" ? "Atlas & Athena" : t.label;
+}
+
 function loadHiddenBriefKeys(): Set<string> {
   try {
     const raw = window.localStorage.getItem(BRIEF_HIDDEN_STORAGE_KEY);
@@ -220,7 +224,7 @@ export function LoreTabBar<T extends string>({
                       className={folderTabClass(active, "cyan")}
                     >
                       <span className={active ? "text-cyan-300" : "text-slate-400"}>{t.icon}</span>
-                      <span>{t.label}</span>
+                      <span>{displayTabLabel(t)}</span>
                     </button>
                   );
                 })}
@@ -244,7 +248,7 @@ export function LoreTabBar<T extends string>({
             <LabGuideBubble
               factoryId={resolvedFactoryId}
               accentColor={accentColor}
-              tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
+              tabs={tabs.map((t) => ({ id: t.id, label: displayTabLabel(t) }))}
               activeTab={activeTab}
               onSelectTab={(tab) => onSelectTab(tab as T)}
             />

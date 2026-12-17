@@ -146,7 +146,7 @@ function ConceptCardContent({
             className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25"
           >
             <Sparkles className="h-3 w-3" />
-            <span>Ask Coach for an analogy</span>
+            <span>Ask Athena for an analogy</span>
             <ArrowRight className="h-3 w-3" />
           </button>
         </div>

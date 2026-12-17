@@ -191,7 +191,7 @@ export function FormulaSpan({
         steps: [],
         rule_steps: [],
         evaluated: null,
-        error: "Symbolic service unavailable right now; try Explain Locally or Ask Coach below.",
+        error: "Symbolic service unavailable right now; try Explain Locally or Ask Athena below.",
         engine: "fallback",
       });
     } finally {
@@ -515,7 +515,7 @@ export function FormulaSpan({
               </div>
             ) : (
               <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2.5 text-xs leading-relaxed text-slate-300">
-                {analysis?.error || "Conceptual notation — click Explain Locally or Ask Coach for a guided intuition walkthrough."}
+                {analysis?.error || "Conceptual notation — click Explain Locally or Ask Athena for a guided intuition walkthrough."}
               </div>
             )}
 
@@ -587,7 +587,7 @@ export function FormulaSpan({
                 className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25"
               >
                 <Sparkles className="h-3 w-3" />
-                <span>Ask Coach</span>
+                <span>Ask Athena</span>
               </button>
 
               {activeFactoryId !== "mathlab" && (

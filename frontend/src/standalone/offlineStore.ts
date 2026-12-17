@@ -1975,14 +1975,14 @@ export const offlineStore = {
       steps: [],
       rule_steps: [],
       evaluated: null,
-      error: "Offline portable mode: click Ask Coach or connect to the local CogWorks server for SymPy rule steps + local Ollama tutoring.",
+      error: "Offline portable mode: click Ask Athena or connect to the local CogWorks server for SymPy rule steps + local Ollama tutoring.",
       engine: "offline-fallback",
     };
   },
   narrateFormulaOffline(formula: string): MathNarrateResponse {
     return {
       formula: formula.trim(),
-      narration: `Offline portable mode: open the CogWorks server with local Ollama or click Ask Coach to walk through \`${formula.trim()}\` interactively.`,
+      narration: `Offline portable mode: open the CogWorks server with local Ollama or click Ask Athena to walk through \`${formula.trim()}\` interactively.`,
       model_used: "offline-fallback",
       used_local: true,
       verified_by_sympy: false,

@@ -77,7 +77,7 @@ export function LoreAtlasCoachTab({
               <span>Reference Atlas &amp; Glossary</span>
             </div>
             <p className="mt-0.5 text-xs text-slate-400">
-              Explore structured reference sheets or search key terms while chatting with the Socratic Coach.
+              Explore structured reference sheets or search key terms while chatting with Athena, your Socratic Coach.
             </p>
           </div>
 

@@ -1282,7 +1282,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
 
           <div className="border-t border-slate-800/80 pt-3">
             <div className="mb-2 text-[11px] font-semibold text-slate-400">
-              Ask the AI Tutor to remix this unit for whoever is reading:
+              Ask Athena to remix this unit for whoever is reading:
             </div>
             <div className="flex flex-wrap gap-2">
               <button

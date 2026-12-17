@@ -420,7 +420,7 @@ function downloadDiscussionMarkdown(
   ].join("\n");
   const body = messages
     .map((m) => {
-      const speaker = m.role === "user" ? "### You" : `### CogWorks Tutor${m.model_used ? ` (${m.model_used})` : ""}`;
+      const speaker = m.role === "user" ? "### You" : `### Athena${m.model_used ? ` (${m.model_used})` : ""}`;
       return `${speaker}\n\n${m.content.trim()}`;
     })
     .join("\n\n---\n\n");
@@ -428,7 +428,7 @@ function downloadDiscussionMarkdown(
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `cogworks-tutor-${factoryLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${safeSlug}.md`;
+  link.download = `cogworks-athena-${factoryLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${safeSlug}.md`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -485,7 +485,7 @@ export function SocraticTutorPanel({
   const activeChips = customChips && customChips.length > 0 ? customChips : promptCfg.chips;
   const activeEmptyText = customEmptyText || promptCfg.emptyText;
   const activePlaceholder = customPlaceholder || promptCfg.placeholder;
-  const activeHeaderTitle = headerTitle || "Socratic AI Tutor (Ollama Gemma 4 / Gemini)";
+  const activeHeaderTitle = headerTitle || "Athena · Socratic Coach (Ollama Gemma 4 / Gemini)";
 
   const flashNotice = useCallback((msg: string) => {
     setStatusNotice(msg);
@@ -954,7 +954,7 @@ export function SocraticTutorPanel({
                         {item.messages.map((msg, mIdx) => (
                           <div key={mIdx} className="text-xs">
                             <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                              {msg.role === "user" ? "You" : `CogWorks Tutor${msg.model_used ? ` · ${msg.model_used}` : ""}`}
+                              {msg.role === "user" ? "You" : `Athena${msg.model_used ? ` · ${msg.model_used}` : ""}`}
                             </div>
                             {msg.role === "assistant" ? (
                               <RichTutorText content={msg.content} conceptFactoryId={item.factory_id} />
@@ -1001,7 +1001,7 @@ export function SocraticTutorPanel({
               }`}
             >
               <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                <span>{m.role === "user" ? "You" : "CogWorks Tutor"}</span>
+                <span>{m.role === "user" ? "You" : "Athena"}</span>
                 <div className="flex items-center gap-2">
                   {m.model_used && <span className="text-emerald-400">{m.model_used}</span>}
                   {m.role === "assistant" && (
@@ -1057,7 +1057,7 @@ export function SocraticTutorPanel({
           className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />
-          {defaultRevealAnswer ? "Ask Coach" : "Hint"}
+          {defaultRevealAnswer ? "Ask Athena" : "Hint"}
         </button>
         {!defaultRevealAnswer && (
           <button

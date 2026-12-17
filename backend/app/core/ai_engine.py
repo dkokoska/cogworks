@@ -518,7 +518,7 @@ def socratic_tutor_reply(
         else "Coach Socratically: validate any correct intuition first, give one sharp physical/chemical clue, and end with ONE targeted check-question so the learner figures out the next step instead of reading a spoiler."
     )
     system_prompt = (
-        f"You are the CogWorks {factory_name} Socratic Tutor. Focus topic: {topic}. "
+        f"You are Athena, CogWorks' {factory_name} Socratic Coach. Focus topic: {topic}. "
         f"Context: {context_text}. {style_rule} Keep answers tight, concrete, and structured."
     )
     try:
@@ -526,13 +526,13 @@ def socratic_tutor_reply(
     except AiUnavailableError:
         if reveal_answer:
             reply = (
-                f"**Offline Tutor Guide ({topic})**\n\n"
+                f"**Athena · Offline Guide ({topic})**\n\n"
                 f"Local Ollama (`gemma4:e4b`) and Gemini are not reachable right now, so here is the core principle:\n"
                 f"{context_text or 'Trace electron density from electron-rich (HOMO / nucleophile / base) toward electron-poor (LUMO / electrophile / acidic H), checking sterics, stability of intermediates, and solvent.'}"
             )
         else:
             reply = (
-                f"**Socratic Hint ({topic} — Offline Mode)**\n\n"
+                f"**Athena · Socratic Hint ({topic} — Offline Mode)**\n\n"
                 f"Local AI isn't running yet, so let's reason step-by-step using first principles:\n"
                 f"1. Identify the highest-energy electron pair (nucleophile or base) and the lowest-energy sink (electrophile or acidic proton).\n"
                 f"2. Ask yourself: *Which species best stabilizes charge in the conjugate base or transition state (Atom, Resonance, Induction, Orbital)?*\n\n"

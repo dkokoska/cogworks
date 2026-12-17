@@ -483,7 +483,7 @@ export function SrsDeckPanel({
                       })
                     }
                     className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
-                    title="Open visual walkthrough, Coach dialog, and live lab links for this answer"
+                    title="Open visual walkthrough, Athena dialog, and live lab links for this answer"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     Show Me
