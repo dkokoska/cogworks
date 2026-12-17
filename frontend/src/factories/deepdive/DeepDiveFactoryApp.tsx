@@ -326,57 +326,29 @@ export function DeepDiveFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-        {/* Top Target Selector Strip */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-800/90 bg-slate-900/70 px-3.5 py-2.5">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
-              <Target className="h-4 w-4" />
-              <span>Dossier</span>
-            </span>
-            <select
-              aria-label="Select Deep Dive Dossier"
-              value={activeDossier?.slug || selectedSlug}
-              onChange={(e) => setSelectedSlug(e.target.value)}
-              className="min-h-[38px] min-w-0 flex-1 max-w-xl rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none"
-            >
-              {dossiers.map((d) => (
-                <option key={d.slug} value={d.slug}>
-                  {d.title} {d.is_builtin ? "· Flagship" : "· Custom"}
-                </option>
-              ))}
-            </select>
-            {activeDossier && !activeDossier.is_builtin && (
-              <button
-                type="button"
-                onClick={() => handleDeleteDossier(activeDossier)}
-                title={`Delete ${activeDossier.title}`}
-                aria-label={`Delete ${activeDossier.title}`}
-                className="inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-rose-500/50 hover:text-rose-300"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setNewOpen((v) => !v)}
-            data-deepdive-launch-btn="true"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>New Deep Dive</span>
-          </button>
-        </div>
-
-        {newOpen && (
+        {newOpen ? (
           <form
             onSubmit={handleLaunchTopic}
-            className="mb-5 rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-4 space-y-3"
+            className="mx-auto my-4 max-w-4xl rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-5 sm:p-6 space-y-4 shadow-xl"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-sm font-bold text-white">Launch a New Target Deep Dive Dossier</div>
-              <span className="text-[11px] text-slate-400">Generates 3-tier ladder, formulas &amp; live Lore Lab links</span>
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Custom Deep Dive</span>
+                </div>
+                <h2 className="mt-1 text-base font-bold text-white">Launch a New Target Deep Dive Dossier</h2>
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  Generates a 3-tier ladder (Intuition → College → Frontier), key equations &amp; live Lore Lab links
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNewOpen(false)}
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-white"
+              >
+                <span>Browse Existing Dossiers ({dossiers.length})</span>
+              </button>
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <input
@@ -420,7 +392,7 @@ export function DeepDiveFactoryApp({
             </div>
             {showSourceNotes && (
               <textarea
-                rows={3}
+                rows={4}
                 value={newSourceText}
                 onChange={(e) => setNewSourceText(e.target.value)}
                 placeholder="Paste optional paper excerpt, Wikipedia intro, or notes to ground this custom dossier..."
@@ -428,7 +400,7 @@ export function DeepDiveFactoryApp({
               />
             )}
             {createErr && <div className="text-xs text-rose-300">{createErr}</div>}
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => setNewOpen(false)}
@@ -446,10 +418,53 @@ export function DeepDiveFactoryApp({
               </button>
             </div>
           </form>
-        )}
+        ) : (
+          <>
+            {/* Top Target Selector Strip */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-800/90 bg-slate-900/70 px-3.5 py-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  <Target className="h-4 w-4" />
+                  <span>Dossier</span>
+                </span>
+                <select
+                  aria-label="Select Deep Dive Dossier"
+                  value={activeDossier?.slug || selectedSlug}
+                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  className="min-h-[38px] min-w-0 flex-1 max-w-xl rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white focus:border-cyan-400 focus:outline-none"
+                >
+                  {dossiers.map((d) => (
+                    <option key={d.slug} value={d.slug}>
+                      {d.title} {d.is_builtin ? "· Flagship" : "· Custom"}
+                    </option>
+                  ))}
+                </select>
+                {activeDossier && !activeDossier.is_builtin && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteDossier(activeDossier)}
+                    title={`Delete ${activeDossier.title}`}
+                    aria-label={`Delete ${activeDossier.title}`}
+                    className="inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-rose-500/50 hover:text-rose-300"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
 
-        {/* Navigation Tabs */}
-        <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+              <button
+                type="button"
+                onClick={() => setNewOpen(true)}
+                data-deepdive-launch-btn="true"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>New Deep Dive</span>
+              </button>
+            </div>
+
+            {/* Navigation Tabs */}
+            <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
           {navTabs
             .filter((t) => t.show)
             .map((t) => (
@@ -893,6 +908,8 @@ export function DeepDiveFactoryApp({
                 />
               </div>
             )}
+          </>
+        )}
           </>
         )}
       </div>
