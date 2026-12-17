@@ -129,7 +129,7 @@ export function ScoopControlStrip({
 
   return (
     <div ref={stripRef} className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/80 px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <select
             aria-label="Select Scoop Edition"
@@ -140,7 +140,7 @@ export function ScoopControlStrip({
             }
             value={activeIssue?.id || ""}
             onChange={(e) => onSelectIssue(Number(e.target.value))}
-            className="h-[38px] min-w-[220px] max-w-[280px] sm:max-w-[380px] xl:max-w-[460px] truncate rounded-xl border border-slate-700 bg-slate-950 pl-3 pr-8 py-1.5 text-xs font-bold text-white"
+            className="h-[34px] min-w-[220px] max-w-[280px] sm:max-w-[380px] xl:max-w-[460px] truncate rounded-lg border border-slate-700/90 bg-slate-950 pl-3 pr-8 py-1 text-xs font-bold text-white"
           >
             {issues.map((iss) => (
               <option key={iss.id} value={iss.id}>
@@ -155,9 +155,9 @@ export function ScoopControlStrip({
               setPreflightOpen(false);
               setNewIssueOpen((v) => !v);
             }}
-            className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-amber-500/45 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+            className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-700/90 bg-slate-950 px-2.5 py-1 text-xs font-semibold text-amber-200 hover:border-amber-400/50 hover:bg-slate-900 transition"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-3.5 w-3.5 text-amber-400" />
             <span>New</span>
             <span className="hidden sm:inline">Edition</span>
           </button>
@@ -168,10 +168,10 @@ export function ScoopControlStrip({
                 data-scoop-issue-menu="true"
                 onClick={() => toggleMenu("issue")}
                 title="Duplicate or delete this edition"
-                className={`inline-flex min-h-[38px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   openMenu === "issue"
                     ? "border-amber-400/60 bg-slate-800 text-white"
-                    : "border-slate-700 bg-slate-950 text-slate-200 hover:border-amber-400/40"
+                    : "border-slate-700/90 bg-slate-950 text-slate-200 hover:border-slate-500"
                 }`}
               >
                 <MoreHorizontal className="h-4 w-4 text-slate-300" />
@@ -229,10 +229,10 @@ export function ScoopControlStrip({
                 type="button"
                 data-scoop-style-menu="true"
                 onClick={() => toggleMenu("style")}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   openMenu === "style"
                     ? "border-amber-400/60 bg-slate-800 text-white"
-                    : "border-slate-700 bg-slate-950 text-slate-200 hover:border-amber-400/45"
+                    : "border-slate-700/90 bg-slate-950 text-slate-200 hover:border-slate-500"
                 }`}
               >
                 <span
@@ -352,10 +352,10 @@ export function ScoopControlStrip({
                   setOpenMenu(null);
                   setPreflightOpen((v) => !v);
                 }}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   preflightCheck.warnings.length === 0
-                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
-                    : "border-amber-500/40 bg-amber-500/15 text-amber-200"
+                    ? "border-slate-700/90 bg-slate-950 text-slate-200 hover:border-emerald-400/50"
+                    : "border-slate-700/90 bg-slate-950 text-amber-100 hover:border-amber-400/50"
                 }`}
               >
                 {preflightCheck.warnings.length === 0 ? (
@@ -415,7 +415,7 @@ export function ScoopControlStrip({
                 }`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-1 text-xs font-bold text-slate-950 shadow-sm hover:bg-amber-300 transition"
               >
                 <Printer className="h-3.5 w-3.5" />
                 <span>Print / PDF</span>
@@ -427,10 +427,10 @@ export function ScoopControlStrip({
                 type="button"
                 data-scoop-export-menu="true"
                 onClick={() => toggleMenu("export")}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   openMenu === "export"
                     ? "border-sky-400/60 bg-slate-800 text-white"
-                    : "border-slate-700 bg-slate-950 text-slate-200 hover:border-sky-400/50"
+                    : "border-slate-700/90 bg-slate-950 text-slate-200 hover:border-sky-400/50"
                 }`}
               >
                 <Share2 className="h-3.5 w-3.5 text-sky-400" />

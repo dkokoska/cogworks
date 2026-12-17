@@ -2011,7 +2011,7 @@ export function ScoopFactoryApp({
                       {/* 3-Tab Editorial Desk Switcher */}
                       <div
                         data-scoop-desk-tabs="true"
-                        className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1 text-[11px] font-bold"
+                        className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1.5 text-[11px] font-bold"
                       >
                         <button
                           type="button"
@@ -2020,10 +2020,10 @@ export function ScoopFactoryApp({
                             flushPendingEdits();
                             setDeskTab("stories");
                           }}
-                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 transition ${
+                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg border px-2 py-1 transition ${
                             deskTab === "stories"
-                              ? "bg-amber-400 text-slate-950 shadow-sm"
-                              : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                              ? "border-amber-400/55 bg-amber-500/20 text-amber-100 shadow-sm"
+                              : "border-transparent text-slate-300 hover:bg-slate-800/80 hover:text-white"
                           }`}
                         >
                           <FileText className="h-3.5 w-3.5" />
@@ -2036,10 +2036,10 @@ export function ScoopFactoryApp({
                             flushPendingEdits();
                             setDeskTab("add");
                           }}
-                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 transition ${
+                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg border px-2 py-1 transition ${
                             deskTab === "add"
-                              ? "bg-emerald-400 text-slate-950 shadow-sm"
-                              : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                              ? "border-emerald-400/55 bg-emerald-500/20 text-emerald-100 shadow-sm"
+                              : "border-transparent text-slate-300 hover:bg-slate-800/80 hover:text-white"
                           }`}
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -2052,10 +2052,10 @@ export function ScoopFactoryApp({
                             flushPendingEdits();
                             setDeskTab("masthead");
                           }}
-                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 transition ${
+                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg border px-2 py-1 transition ${
                             deskTab === "masthead"
-                              ? "bg-cyan-400 text-slate-950 shadow-sm"
-                              : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                              ? "border-cyan-400/55 bg-cyan-500/20 text-cyan-100 shadow-sm"
+                              : "border-transparent text-slate-300 hover:bg-slate-800/80 hover:text-white"
                           }`}
                         >
                           <Newspaper className="h-3.5 w-3.5" />
@@ -2270,24 +2270,25 @@ export function ScoopFactoryApp({
                 >
                   <div
                     data-scoop-sticky-proof-bar="true"
-                    className={`sticky z-20 -mx-1 space-y-2 bg-[#090d16]/95 px-1 pb-2 pt-0.5 backdrop-blur-sm ${
+                    className={`sticky z-20 -mx-1 bg-[#090d16]/95 px-1 pb-2 pt-0 backdrop-blur-sm ${
                       focusPreview ? "top-[106px]" : "top-0"
                     }`}
                   >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="rounded-xl border border-slate-800 bg-slate-900/90 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <div
                         data-scoop-view-mode="true"
-                        className="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-0.5 text-xs"
+                        className="inline-flex items-center gap-0.5 rounded-lg border border-slate-800 bg-slate-950/90 p-0.5 text-xs"
                       >
                         <button
                           type="button"
                           data-scoop-mode-btn="proof"
                           onClick={() => setPreviewViewMode("proof")}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-bold transition ${
+                          className={`inline-flex min-h-[26px] items-center gap-1.5 rounded-md border px-2.5 py-0.5 font-semibold transition ${
                             previewViewMode === "proof"
-                              ? "bg-amber-400 text-slate-950"
-                              : "text-slate-300 hover:text-white"
+                              ? "border-amber-400/55 bg-amber-500/20 text-amber-100"
+                              : "border-transparent text-slate-300 hover:text-white"
                           }`}
                         >
                           <FileText className="h-3.5 w-3.5" />
@@ -2297,23 +2298,18 @@ export function ScoopFactoryApp({
                           type="button"
                           data-scoop-mode-btn="flatplan"
                           onClick={() => setPreviewViewMode("flatplan")}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-bold transition ${
+                          className={`inline-flex min-h-[26px] items-center gap-1.5 rounded-md border px-2.5 py-0.5 font-semibold transition ${
                             previewViewMode === "flatplan"
-                              ? "bg-amber-400 text-slate-950"
-                              : "text-slate-300 hover:text-white"
+                              ? "border-amber-400/55 bg-amber-500/20 text-amber-100"
+                              : "border-transparent text-slate-300 hover:text-white"
                           }`}
                         >
                           <LayoutGrid className="h-3.5 w-3.5" />
                           <span>Flatplan ({flatplanSummary.estPages} pp)</span>
                         </button>
                       </div>
-                      {previewViewMode === "proof" && (
-                        <span className="hidden sm:inline text-[11px] text-slate-500">
-                          Drag stories on page to reorder
-                        </span>
-                      )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {!IS_STANDALONE && activeIssue.stories.length > 1 && (
                         <>
                           <button
@@ -2322,12 +2318,12 @@ export function ScoopFactoryApp({
                             disabled={autoLayoutRunning || restoringLayout}
                             onClick={() => void handleAutoLayout()}
                             title="Organize section grouping, pin dividers, balance 2-col parity, and vary artwork while keeping your Cover Lead"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/45 bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 disabled:opacity-45"
+                            className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/55 hover:text-amber-100 disabled:opacity-45 transition"
                           >
                             {autoLayoutRunning ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-300" />
                             ) : (
-                              <Sparkles className="h-3.5 w-3.5" />
+                              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
                             )}
                             <span>{autoLayoutRunning ? "Organizing..." : "Auto-Layout"}</span>
                           </button>
@@ -2338,7 +2334,7 @@ export function ScoopFactoryApp({
                               disabled={restoringLayout || autoLayoutRunning}
                               onClick={() => void handleUndoAutoLayout()}
                               title="Undo last Auto-Layout change"
-                              className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/50 disabled:opacity-45"
+                              className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/55 disabled:opacity-45 transition"
                             >
                               {restoringLayout ? (
                                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -2356,10 +2352,10 @@ export function ScoopFactoryApp({
                             type="button"
                             data-scoop-sheet-mode="true"
                             onClick={() => setSheetMode((v) => !v)}
-                            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition ${
+                            className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                               sheetMode
-                                ? "border-sky-400/60 bg-sky-500/20 text-sky-100"
-                                : "border-slate-700 bg-slate-900 text-slate-200 hover:border-sky-400/50"
+                                ? "border-sky-400/55 bg-sky-500/20 text-sky-100"
+                                : "border-slate-700/80 bg-slate-950/85 text-slate-200 hover:border-sky-400/50"
                             }`}
                           >
                             <FileText className="h-3.5 w-3.5 text-sky-400" />
@@ -2370,10 +2366,10 @@ export function ScoopFactoryApp({
                               type="button"
                               data-scoop-ink-saver="true"
                               onClick={() => setInkSaverPreview((v) => !v)}
-                              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${
+                              className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                                 inkSaverPreview
-                                  ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-100"
-                                  : "border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400/50"
+                                  ? "border-emerald-400/55 bg-emerald-500/20 text-emerald-100"
+                                  : "border-slate-700/80 bg-slate-950/85 text-slate-300 hover:border-emerald-400/50"
                               }`}
                             >
                               <Printer className="h-3.5 w-3.5 text-emerald-400" />
@@ -2385,7 +2381,7 @@ export function ScoopFactoryApp({
                       <button
                         type="button"
                         onClick={() => setFocusPreview((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-200 hover:border-amber-400/50"
+                        className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:border-slate-500 hover:text-white transition"
                       >
                         {focusPreview ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                         <span>{focusPreview ? "Show Desk" : "Full-Width Proof"}</span>
@@ -2399,16 +2395,16 @@ export function ScoopFactoryApp({
                     (orderedSections.length > 0 || (previewIssue.story_count ?? previewIssue.stories.length) > 8) && (
                       <div
                         data-scoop-section-scope-strip="true"
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900/75 px-3 py-2 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 px-2.5 py-1.5 text-xs"
                       >
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleSelectSectionScope("all")}
-                            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                            className={`min-h-[28px] rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
                               activeSectionScope === "all"
-                                ? "bg-amber-400 text-slate-950"
-                                : "border border-slate-700 bg-slate-950 text-slate-300 hover:text-white"
+                                ? "border-amber-400/55 bg-amber-500/20 text-amber-100"
+                                : "border-slate-800 bg-slate-950/85 text-slate-300 hover:border-slate-600 hover:text-white"
                             }`}
                           >
                             All ({previewIssue.story_count ?? previewIssue.stories.length})
@@ -2449,12 +2445,12 @@ export function ScoopFactoryApp({
                                   e.preventDefault();
                                   void handleMoveStoryToSection(droppedId, sec.id);
                                 }}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                                className={`inline-flex min-h-[28px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                                   isDropHover
-                                    ? "border border-amber-400 bg-amber-500/35 text-white ring-1 ring-amber-400"
+                                    ? "border-amber-400 bg-amber-500/35 text-white ring-1 ring-amber-400"
                                     : isActive
-                                    ? "bg-amber-500/25 text-amber-100 border border-amber-400/60"
-                                    : "border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600"
+                                    ? "border-amber-400/55 bg-amber-500/20 text-amber-100"
+                                    : "border-slate-800 bg-slate-950/85 text-slate-300 hover:border-slate-600 hover:text-white"
                                 }`}
                               >
                                 <span
@@ -2484,7 +2480,7 @@ export function ScoopFactoryApp({
                                   const idx = activeSectionScope === "all" ? 0 : scopes.indexOf(activeSectionScope);
                                   handleSelectSectionScope(scopes[Math.max(0, idx - 1)]);
                                 }}
-                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-100 shadow-sm hover:bg-amber-500/30"
+                                className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-amber-400/55 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-100 shadow-sm hover:bg-amber-500/25 transition"
                               >
                                 <ChevronLeft className="h-4 w-4" />
                                 <span>Prev</span>
@@ -2501,7 +2497,7 @@ export function ScoopFactoryApp({
                                   const idx = activeSectionScope === "all" ? -1 : scopes.indexOf(activeSectionScope);
                                   handleSelectSectionScope(scopes[Math.min(scopes.length - 1, idx + 1)]);
                                 }}
-                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-100 shadow-sm hover:bg-amber-500/30"
+                                className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-amber-400/55 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-100 shadow-sm hover:bg-amber-500/25 transition"
                               >
                                 <span>Next</span>
                                 <ChevronRight className="h-4 w-4" />
@@ -2513,7 +2509,7 @@ export function ScoopFactoryApp({
                               href={`/api/factories/scoop/issues/${previewIssue.id}/export/html?section_id=${activeSectionScope}&embed_images=false`}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200 hover:bg-sky-500/25"
+                              className="inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-950/85 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:border-sky-400/55 hover:text-sky-100 transition"
                             >
                               <Printer className="h-3 w-3" />
                               <span>Print Section</span>
@@ -2522,6 +2518,7 @@ export function ScoopFactoryApp({
                         </div>
                       </div>
                     )}
+                  </div>
                   </div>
 
                   <div className="relative isolate z-0 space-y-3">
