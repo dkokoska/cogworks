@@ -227,12 +227,6 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   }, [factoryId]);
 
   useEffect(() => {
-    if (activeId) {
-      setLastCodexChapter(factoryId, { chapterId: activeId, initialUnit: initialUnitId });
-    }
-  }, [factoryId, activeId, initialUnitId]);
-
-  useEffect(() => {
     const onSelect = (ev: Event) => {
       const detail = (ev as CustomEvent<{ factoryId?: string; chapterId?: string }>).detail;
       if (detail?.factoryId === factoryId && detail.chapterId) {
@@ -264,6 +258,16 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   const activeChapter =
     allChapters.find((c) => c.id === activeId) || filteredChapters[0] || allChapters[0];
 
+  useEffect(() => {
+    if (activeId) {
+      setLastCodexChapter(factoryId, {
+        chapterId: activeId,
+        chapterTitle: activeChapter?.title,
+        initialUnit: initialUnitId,
+      });
+    }
+  }, [factoryId, activeId, activeChapter?.title, initialUnitId]);
+
   const studioFoundations = useMemo(() => {
     const ch0 = allChapters.find((c) => c.chapterNum === 0);
     return ch0?.prerequisites?.length ? ch0.prerequisites : activeChapter.prerequisites || [];
@@ -283,6 +287,8 @@ export function LoreCodexTab<TAction = Record<string, any>>({
         extraContext ||
         `Codex Unit (${factoryName}): ${activeChapter.title}\nTakeaway: ${activeChapter.keyTakeaway}`,
       revealAnswer: true,
+      codexChapterId: activeChapter.id,
+      codexChapterTitle: activeChapter.title,
     });
   };
 
@@ -974,16 +980,18 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   type="button"
                   data-codex-section-athena={section.id}
                   onClick={() =>
-                    openAthena(
-                      buildCodexSectionAthenaRequest({
+                    openAthena({
+                      ...buildCodexSectionAthenaRequest({
                         factoryId,
                         factoryName,
                         chapterTitle: activeChapter.title,
                         sectionHeading: section.heading,
                         sectionBody: section.body,
                         keyTakeaway: activeChapter.keyTakeaway,
-                      })
-                    )
+                      }),
+                      codexChapterId: activeChapter.id,
+                      codexChapterTitle: activeChapter.title,
+                    })
                   }
                   title="Ask Athena to walk through this section in place"
                   className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
@@ -1338,6 +1346,8 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                         prompt: item.prompt,
                         contextText: item.contextText,
                         revealAnswer: true,
+                        codexChapterId: activeChapter.id,
+                        codexChapterTitle: activeChapter.title,
                       })
                     }
                     className={

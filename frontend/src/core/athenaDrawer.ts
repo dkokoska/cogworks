@@ -1,12 +1,86 @@
 import { FACTORY_META_MAP, getFactoryWing } from "./factoryTaxonomy";
 import type { FactoryInfo } from "./types";
 
+export interface CodexNoteTarget {
+  chapterId: string;
+  chapterTitle: string;
+}
+
 export interface AthenaDrawerRequest {
   factoryId?: string;
   topic?: string;
   prompt?: string;
   contextText?: string;
   revealAnswer?: boolean;
+  codexChapterId?: string;
+  codexChapterTitle?: string;
+}
+
+/**
+ * Build a concise, readable Codex section heading from an Athena reply's prompt/topic context.
+ */
+export function buildAthenaNoteHeading(params: {
+  topic?: string;
+  userQuestion?: string;
+  chapterTitle?: string;
+}): string {
+  const cleanSingleLine = (raw?: string) => (raw || "").replace(/\s+/g, " ").trim();
+  const q = cleanSingleLine(params.userQuestion);
+  const t = cleanSingleLine(params.topic);
+  const ch = cleanSingleLine(params.chapterTitle);
+
+  let raw = "Athena Study Note";
+  if (q && q.length <= 96) {
+    raw = `Athena Note: ${q}`;
+  } else if (t) {
+    raw = `Athena Note: ${t}`;
+  } else if (ch) {
+    raw = `Athena Note: ${ch}`;
+  }
+  return raw.slice(0, 140);
+}
+
+/**
+ * Format an Athena conversation into clean Markdown turns capped safely for Living Codex distillation.
+ */
+export function buildAthenaTranscriptForCodex(
+  messages: { role: string; content: string }[],
+  topic?: string
+): string {
+  const blocks: string[] = [];
+  for (const m of messages) {
+    const content = (m.content || "").trim();
+    if (!content) continue;
+    const role = (m.role || "").trim().toLowerCase();
+    if (role === "user") {
+      blocks.push(`**Question:** ${content}`);
+    } else if (role === "assistant") {
+      blocks.push(`**Athena:** ${content}`);
+    }
+  }
+  if (blocks.length === 0) return "";
+
+  const header = topic?.trim() ? `### Topic: ${topic.trim()}\n\n` : "";
+  const separator = "\n\n---\n\n";
+  const maxLen = 11500 - header.length;
+
+  // Keep the most recent turns when transcripts exceed the safe distill budget.
+  const kept: string[] = [];
+  let used = 0;
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const block = blocks[i];
+    const addition = kept.length === 0 ? block.length : block.length + separator.length;
+    if (used + addition > maxLen) {
+      if (kept.length === 0) {
+        kept.unshift(block.slice(0, Math.max(0, maxLen)));
+      }
+      break;
+    }
+    kept.unshift(block);
+    used += addition;
+  }
+
+  return `${header}${kept.join(separator)}`.slice(0, 11500);
 }
 
 /**

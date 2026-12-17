@@ -9,8 +9,10 @@ import {
   Copy,
   Download,
   FolderOpen,
+  Loader2,
   MessageSquare,
   Pencil,
+  PlusCircle,
   Search,
   Send,
   Sparkles,
@@ -18,6 +20,11 @@ import {
   X,
 } from "lucide-react";
 import { cogworksApi } from "../api";
+import {
+  buildAthenaNoteHeading,
+  buildAthenaTranscriptForCodex,
+  type CodexNoteTarget,
+} from "../athenaDrawer";
 import type { SavedTutorDiscussion, TutorChatMessage } from "../types";
 import { RichTutorText } from "./RichTutorText";
 
@@ -448,6 +455,7 @@ export function SocraticTutorPanel({
   defaultRevealAnswer = false,
   compact = false,
   headerTitle,
+  codexTarget,
 }: {
   factoryId?: string;
   contextKey?: string;
@@ -461,6 +469,7 @@ export function SocraticTutorPanel({
   defaultRevealAnswer?: boolean;
   compact?: boolean;
   headerTitle?: string;
+  codexTarget?: CodexNoteTarget | null;
 }) {
   const [messages, setMessages] = useState<TutorChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -479,6 +488,9 @@ export function SocraticTutorPanel({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [addingReplyIdx, setAddingReplyIdx] = useState<number | null>(null);
+  const [addedReplyIdxs, setAddedReplyIdxs] = useState<Record<number, boolean>>({});
+  const [growingUnit, setGrowingUnit] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const promptCfg = TUTOR_PROMPTS[factoryId] || DEFAULT_TUTOR_PROMPT;
@@ -512,8 +524,9 @@ export function SocraticTutorPanel({
   useEffect(() => {
     setActiveSavedId(null);
     setShowSaveForm(false);
+    setAddedReplyIdxs({});
     cogworksApi.getTutorHistory(factoryId, contextKey).then(setMessages).catch(() => {});
-  }, [factoryId, contextKey]);
+  }, [factoryId, contextKey, codexTarget?.chapterId]);
 
   useEffect(() => {
     refreshSavedDiscussions();
@@ -588,6 +601,7 @@ export function SocraticTutorPanel({
     await cogworksApi.clearTutorHistory(factoryId, contextKey);
     setMessages([]);
     setActiveSavedId(null);
+    setAddedReplyIdxs({});
   };
 
   const suggestSaveTitle = () => {
@@ -687,6 +701,72 @@ export function SocraticTutorPanel({
       }, 1500);
     } catch {
       // ignore clipboard restrictions
+    }
+  };
+
+  const handleAddReplyToUnit = async (msgIdx: number, content: string) => {
+    if (!codexTarget || addingReplyIdx !== null || !content.trim()) return;
+    setAddingReplyIdx(msgIdx);
+    try {
+      let userQuestion: string | undefined;
+      for (let i = msgIdx - 1; i >= 0; i--) {
+        if (messages[i]?.role === "user") {
+          userQuestion = messages[i].content;
+          break;
+        }
+      }
+      const heading = buildAthenaNoteHeading({
+        topic,
+        userQuestion,
+        chapterTitle: codexTarget.chapterTitle,
+      });
+      await cogworksApi.distillCodexMaterial({
+        factory_id: factoryId,
+        chapter_id: codexTarget.chapterId,
+        chapter_title: codexTarget.chapterTitle,
+        source_text: content.trim(),
+        custom_heading: heading,
+        save_raw: true,
+      });
+      window.dispatchEvent(
+        new CustomEvent("cogworks:codex-notes-refresh", {
+          detail: { factoryId, chapterId: codexTarget.chapterId },
+        })
+      );
+      setAddedReplyIdxs((prev) => ({ ...prev, [msgIdx]: true }));
+      flashNotice("Added to Living Codex unit");
+    } catch (err) {
+      flashNotice((err as Error).message || "Could not add reply to unit");
+    } finally {
+      setAddingReplyIdx(null);
+    }
+  };
+
+  const handleGrowUnitFromChat = async () => {
+    if (!codexTarget || messages.length === 0 || growingUnit) return;
+    const transcript = buildAthenaTranscriptForCodex(messages, topic);
+    if (!transcript) return;
+    setGrowingUnit(true);
+    try {
+      await cogworksApi.distillCodexMaterial({
+        factory_id: factoryId,
+        chapter_id: codexTarget.chapterId,
+        chapter_title: codexTarget.chapterTitle,
+        source_text: transcript,
+        custom_heading: saveTitle.trim() || undefined,
+        save_raw: false,
+      });
+      window.dispatchEvent(
+        new CustomEvent("cogworks:codex-notes-refresh", {
+          detail: { factoryId, chapterId: codexTarget.chapterId },
+        })
+      );
+      setShowSaveForm(false);
+      flashNotice("Grew unit in Living Codex!");
+    } catch (err) {
+      flashNotice((err as Error).message || "Could not grow Codex unit");
+    } finally {
+      setGrowingUnit(false);
     }
   };
 
@@ -796,7 +876,29 @@ export function SocraticTutorPanel({
             >
               {activeSavedId ? "Save Copy" : "Save Discussion"}
             </button>
+            {codexTarget && (
+              <button
+                type="button"
+                data-athena-grow-unit="true"
+                onClick={handleGrowUnitFromChat}
+                disabled={growingUnit}
+                title={`Distill this Athena chat directly into "${codexTarget.chapterTitle}" (+ Grow This Unit)`}
+                className="inline-flex items-center gap-1 rounded-lg border border-sky-500/45 bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+              >
+                {growingUnit ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                <span>{growingUnit ? "Distilling..." : "Grow Unit (Distill Chat)"}</span>
+              </button>
+            )}
           </div>
+          {codexTarget && (
+            <div className="mt-1.5 text-[10.5px] text-sky-200/80">
+              Also grow unit: <span className="font-semibold text-sky-200">{codexTarget.chapterTitle}</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -1005,23 +1107,48 @@ export function SocraticTutorPanel({
                 <div className="flex items-center gap-2">
                   {m.model_used && <span className="text-emerald-400">{m.model_used}</span>}
                   {m.role === "assistant" && (
-                    <button
-                      onClick={() => handleCopy(m.content, idx)}
-                      title="Copy reply"
-                      className="inline-flex items-center gap-1 rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium normal-case text-slate-400 hover:border-slate-700 hover:text-white"
-                    >
-                      {copiedIdx === idx ? (
-                        <>
-                          <Check className="h-3 w-3 text-emerald-400" />
-                          <span className="text-emerald-300">Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3 w-3" />
-                          <span>Copy</span>
-                        </>
+                    <div className="flex items-center gap-1.5">
+                      {codexTarget && (
+                        <button
+                          type="button"
+                          data-athena-add-to-unit={idx}
+                          disabled={addingReplyIdx !== null}
+                          onClick={() => handleAddReplyToUnit(idx, m.content)}
+                          title={`Save this reply directly into "${codexTarget.chapterTitle}"`}
+                          className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium normal-case transition ${
+                            addedReplyIdxs[idx]
+                              ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-200"
+                              : "border-sky-500/35 bg-sky-500/12 text-sky-200 hover:bg-sky-500/22"
+                          } disabled:opacity-60`}
+                        >
+                          {addingReplyIdx === idx ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : addedReplyIdxs[idx] ? (
+                            <Check className="h-3 w-3" />
+                          ) : (
+                            <PlusCircle className="h-3 w-3" />
+                          )}
+                          <span>{addedReplyIdxs[idx] ? "Added" : "Add to Unit"}</span>
+                        </button>
                       )}
-                    </button>
+                      <button
+                        onClick={() => handleCopy(m.content, idx)}
+                        title="Copy reply"
+                        className="inline-flex items-center gap-1 rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium normal-case text-slate-400 hover:border-slate-700 hover:text-white"
+                      >
+                        {copiedIdx === idx ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-400" />
+                            <span className="text-emerald-300">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

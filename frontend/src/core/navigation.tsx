@@ -97,7 +97,10 @@ export function recordRecentVisit(visit: Omit<RecentVisit, "visitedAt">): Recent
 
 let navigatedWithinApp = false;
 
-const lastCodexChapterByFactory = new Map<string, { chapterId: string; initialUnit?: string }>();
+const lastCodexChapterByFactory = new Map<
+  string,
+  { chapterId: string; chapterTitle?: string; initialUnit?: string }
+>();
 const pendingCodexDeepLinkByFactory = new Map<string, string>();
 const pendingPracticeUnitByFactory = new Map<string, string>();
 
@@ -151,13 +154,13 @@ export function clearPendingCodexChapter(factoryId: string): void {
 
 export function getLastCodexChapter(
   factoryId: string
-): { chapterId: string; initialUnit?: string } | undefined {
+): { chapterId: string; chapterTitle?: string; initialUnit?: string } | undefined {
   return lastCodexChapterByFactory.get(factoryId);
 }
 
 export function setLastCodexChapter(
   factoryId: string,
-  state: { chapterId: string; initialUnit?: string }
+  state: { chapterId: string; chapterTitle?: string; initialUnit?: string }
 ): void {
   lastCodexChapterByFactory.set(factoryId, state);
 }

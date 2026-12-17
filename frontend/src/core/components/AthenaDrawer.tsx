@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Sparkles, X } from "lucide-react";
-import { buildAthenaDrawerContext, type AthenaDrawerRequest } from "../athenaDrawer";
-import { useNavigation } from "../navigation";
+import { buildAthenaDrawerContext, type AthenaDrawerRequest, type CodexNoteTarget } from "../athenaDrawer";
+import { getLastCodexChapter, useNavigation } from "../navigation";
 import type { FactoryInfo } from "../types";
 import { SocraticTutorPanel } from "./SocraticTutorPanel";
 
@@ -56,6 +56,25 @@ export function AthenaDrawer({
       }),
     [activeFactory, activeTabLabel, request]
   );
+
+  const codexTarget: CodexNoteTarget | null = useMemo(() => {
+    if (request?.codexChapterId) {
+      return {
+        chapterId: request.codexChapterId,
+        chapterTitle: request.codexChapterTitle || "Current Unit",
+      };
+    }
+    if (drawerCtx.canOpenFullTab) {
+      const last = getLastCodexChapter(drawerCtx.factoryId);
+      if (last?.chapterId) {
+        return {
+          chapterId: last.chapterId,
+          chapterTitle: last.chapterTitle || "Current Unit",
+        };
+      }
+    }
+    return null;
+  }, [request?.codexChapterId, request?.codexChapterTitle, drawerCtx.canOpenFullTab, drawerCtx.factoryId]);
 
   if (!open || typeof document === "undefined") {
     return null;
@@ -170,6 +189,7 @@ export function AthenaDrawer({
             defaultRevealAnswer={directMode}
             compact
             headerTitle={directMode ? "Athena · Direct Walkthrough" : "Athena · Socratic Coach"}
+            codexTarget={codexTarget}
           />
         </div>
       </aside>
