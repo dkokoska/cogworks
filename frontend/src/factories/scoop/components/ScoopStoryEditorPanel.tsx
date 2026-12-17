@@ -113,7 +113,7 @@ export function ScoopStoryEditorPanel({
   onUndoStoryAi: () => void;
 }) {
   const [lineupDragId, setLineupDragId] = useState<number | null>(null);
-  const [lineupExpanded, setLineupExpanded] = useState(false);
+  const [lineupExpanded, setLineupExpanded] = useState(true);
   const [editorSection, setEditorSection] = useState<"copy" | "media" | "layout">("copy");
   const [lineupSectionFilter, setLineupSectionFilter] = useState<string>("all");
   const [lineupSearch, setLineupSearch] = useState("");
@@ -172,7 +172,7 @@ export function ScoopStoryEditorPanel({
                 · {activeStory.headline}
               </span>
             )}
-            <span className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/70 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+            <span className="ml-auto inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/70 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
               <span>{lineupExpanded ? "Collapse" : "Reorder / Switch"}</span>
               {lineupExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </span>
@@ -373,7 +373,7 @@ export function ScoopStoryEditorPanel({
               [
                 ["copy", "Copy"],
                 ["media", "Photos & Art"],
-                ["layout", "Layout & AI"],
+                ["layout", "Layout"],
               ] as const
             ).map(([sid, lbl]) => (
               <button
@@ -673,73 +673,6 @@ export function ScoopStoryEditorPanel({
                 />
                 <span>Start this story on a new printed page</span>
               </label>
-
-              {/* AI Managing Editor inside Layout & AI */}
-              {!IS_STANDALONE && storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
-                <div className="space-y-2.5 border-t border-slate-800 pt-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                      AI Managing Editor
-                    </div>
-                    {storyUndoStack.length > 0 && (
-                      <button
-                        type="button"
-                        data-scoop-undo-ai="true"
-                        disabled={undoingStory}
-                        onClick={onUndoStoryAi}
-                        className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/15"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                        <span>
-                          Undo {storyUndoStack[storyUndoStack.length - 1].label} ({storyUndoStack.length})
-                        </span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2">
-                    <button
-                      type="button"
-                      data-scoop-ai-polish="headline_pack"
-                      disabled={polishingMode !== null}
-                      onClick={() => onAiPolish("headline_pack")}
-                      className="flex flex-col items-start rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left transition hover:bg-amber-500/20 disabled:opacity-50"
-                    >
-                      <div className="flex items-center gap-1.5 font-semibold text-amber-200">
-                        {polishingMode === "headline_pack" ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Sparkles className="h-3.5 w-3.5" />
-                        )}
-                        <span>Polish Headline &amp; Pull Quote</span>
-                      </div>
-                      <span className="mt-0.5 text-[11px] font-normal text-slate-300">
-                        Rewrites kicker, headline, subhead &amp; pull quote for print impact. Leaves the author&apos;s essay body untouched.
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      data-scoop-ai-polish="copy_edit"
-                      disabled={polishingMode !== null}
-                      onClick={() => onAiPolish("copy_edit")}
-                      className="flex flex-col items-start rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-left transition hover:bg-cyan-500/20 disabled:opacity-50"
-                    >
-                      <div className="flex items-center gap-1.5 font-semibold text-cyan-200">
-                        {polishingMode === "copy_edit" ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <FileText className="h-3.5 w-3.5" />
-                        )}
-                        <span>Copy-Edit Prose</span>
-                      </div>
-                      <span className="mt-0.5 text-[11px] font-normal text-slate-300">
-                        Tightens grammar, pacing &amp; sentence clarity while preserving the author&apos;s voice, plus refreshes headline &amp; pull quote.
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
@@ -1116,6 +1049,76 @@ export function ScoopStoryEditorPanel({
               Section dividers render typographic chapter banners only — photos aren&apos;t attached to dividers.
             </div>
           )}
+        </div>
+      )}
+
+      {/* AI Managing Editor docked at bottom of left desk */}
+      {storyDraft && !IS_STANDALONE && storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
+        <div
+          data-scoop-ai-managing-editor="true"
+          className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+              AI Managing Editor
+            </div>
+            {storyUndoStack.length > 0 && (
+              <button
+                type="button"
+                data-scoop-undo-ai="true"
+                disabled={undoingStory}
+                onClick={onUndoStoryAi}
+                className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/15"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>
+                  Undo {storyUndoStack[storyUndoStack.length - 1].label} ({storyUndoStack.length})
+                </span>
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-2">
+            <button
+              type="button"
+              data-scoop-ai-polish="headline_pack"
+              disabled={polishingMode !== null}
+              onClick={() => onAiPolish("headline_pack")}
+              className="flex flex-col items-start rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left transition hover:bg-amber-500/20 disabled:opacity-50"
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-amber-200">
+                {polishingMode === "headline_pack" ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                <span>Polish Headline &amp; Pull Quote</span>
+              </div>
+              <span className="mt-0.5 text-[11px] font-normal text-slate-300">
+                Rewrites kicker, headline, subhead &amp; pull quote for print impact. Leaves the author&apos;s essay body untouched.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-scoop-ai-polish="copy_edit"
+              disabled={polishingMode !== null}
+              onClick={() => onAiPolish("copy_edit")}
+              className="flex flex-col items-start rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-left transition hover:bg-cyan-500/20 disabled:opacity-50"
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-cyan-200">
+                {polishingMode === "copy_edit" ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <FileText className="h-3.5 w-3.5" />
+                )}
+                <span>Copy-Edit Prose</span>
+              </div>
+              <span className="mt-0.5 text-[11px] font-normal text-slate-300">
+                Tightens grammar, pacing &amp; sentence clarity while preserving the author&apos;s voice, plus refreshes headline &amp; pull quote.
+              </span>
+            </button>
+          </div>
         </div>
       )}
     </>

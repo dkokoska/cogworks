@@ -2004,14 +2004,14 @@ export function ScoopFactoryApp({
                   {!focusPreview && (
                     <div
                       style={{ ["--scoop-desk-w" as string]: `${deskWidthPct}%` }}
-                      className={`space-y-4 lg:w-[var(--scoop-desk-w)] lg:shrink-0 lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${
+                      className={`space-y-3 lg:w-[var(--scoop-desk-w)] lg:shrink-0 lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${
                         mobilePane === "proof" ? "hidden lg:block" : ""
                       }`}
                     >
                       {/* 3-Tab Editorial Desk Switcher */}
                       <div
                         data-scoop-desk-tabs="true"
-                        className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-800 bg-slate-900/90 p-1 text-[11px] font-bold"
+                        className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-900/90 p-1 text-[11px] font-bold"
                       >
                         <button
                           type="button"
@@ -2020,7 +2020,7 @@ export function ScoopFactoryApp({
                             flushPendingEdits();
                             setDeskTab("stories");
                           }}
-                          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 transition ${
                             deskTab === "stories"
                               ? "bg-amber-400 text-slate-950 shadow-sm"
                               : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
@@ -2036,7 +2036,7 @@ export function ScoopFactoryApp({
                             flushPendingEdits();
                             setDeskTab("add");
                           }}
-                          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 transition ${
                             deskTab === "add"
                               ? "bg-emerald-400 text-slate-950 shadow-sm"
                               : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
@@ -2052,7 +2052,7 @@ export function ScoopFactoryApp({
                             flushPendingEdits();
                             setDeskTab("masthead");
                           }}
-                          className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
+                          className={`flex min-h-[30px] items-center justify-center gap-1.5 rounded-lg px-2 py-1 transition ${
                             deskTab === "masthead"
                               ? "bg-cyan-400 text-slate-950 shadow-sm"
                               : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
