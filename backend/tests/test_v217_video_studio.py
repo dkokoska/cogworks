@@ -358,4 +358,4 @@ def test_omni_clip_guardrails_and_sync_generation(monkeypatch, tmp_path):
             assert clip["media_url"] == f"/api/videos/{clip['id']}/media"
 
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.2.0"
+        assert suite["suite"]["version"] == "3.3.0"
