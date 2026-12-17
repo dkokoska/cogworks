@@ -45,6 +45,7 @@ class StoryCreateRequest(BaseModel):
     section_id: Optional[int] = None
     editorial_status: str = Field(default="draft", max_length=24)
     target_pages: int = Field(default=0, ge=0, le=200)
+    text_columns: int = Field(default=0, ge=0, le=3)
     kicker: str = Field(default="FEATURE", max_length=80)
     headline: str = Field(..., min_length=1, max_length=240)
     subhead: str = Field(default="", max_length=320)
@@ -87,6 +88,7 @@ class StoryUpdateRequest(BaseModel):
     image_position: Optional[str] = Field(default=None, max_length=16)
     image_height: Optional[int] = Field(default=None, ge=0, le=560)
     col_span: Optional[int] = Field(default=None, ge=1, le=2)
+    text_columns: Optional[int] = Field(default=None, ge=0, le=3)
     box_height: Optional[int] = Field(default=None, ge=0, le=1400)
     page_break_before: Optional[bool] = None
     section_id: Optional[int] = None

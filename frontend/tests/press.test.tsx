@@ -506,4 +506,25 @@ describe("Scoop Print Craft: Discrete Sheets, Magazine TOC, Distinct Pull Quotes
     assert.ok(html.includes('data-scoop-flatplan-story="77"'));
     assert.ok(!html.includes('<button type="button" draggable="true"'));
   });
+
+  it("renders per-story 2-column and 3-column prose CSS classes in Magazine Page Proof", () => {
+    const issue = makeIssue({
+      format_style: "magazine",
+      paper_theme: "cream",
+      editors_letter: "",
+      stories: [
+        makeStory({ id: 10, slot: "lead", text_columns: 2, headline: "Two-Col Magazine Lead" }),
+        makeStory({ id: 11, slot: "feature", col_span: 2, text_columns: 3, headline: "Three-Col Feature" }),
+      ],
+    });
+    const html = renderToStaticMarkup(
+      <IssuePreviewCanvas issue={issue} onDropStory={() => {}} onResizeStory={() => {}} />
+    );
+    assert.ok(html.includes('data-text-cols="2"'));
+    assert.ok(html.includes("md:columns-2"));
+    assert.ok(html.includes('data-text-cols="3"'));
+    assert.ok(html.includes("md:columns-3"));
+    assert.ok(html.includes("Text: 2c"));
+    assert.ok(html.includes("Text: 3c"));
+  });
 });

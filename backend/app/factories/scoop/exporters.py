@@ -149,6 +149,9 @@ def render_issue_html(
         cls = "story lead-story" if is_lead else f"story slot-{html.escape(story.slot)}"
         if not is_lead and int(getattr(story, "col_span", 1) or 1) >= 2:
             cls += " story-span-2"
+        tcols = max(0, min(3, int(getattr(story, "text_columns", 0) or 0)))
+        if tcols in {1, 2, 3}:
+            cls += f" text-cols-{tcols}"
         if fig_layout in {"float_left", "float_right"}:
             cls += " has-float-fig"
         box_h = max(0, min(1400, int(getattr(story, "box_height", 0) or 0)))
@@ -679,6 +682,13 @@ def render_issue_html(
     .img-credit {{ font-style: italic; opacity: 0.9; }}
     .edition-newspaper .lead-story:not(.has-float-fig) .story-body {{ column-count: 2; column-gap: 24px; column-rule: 1px solid var(--rule); }}
     body[data-paper="letter_landscape"] .edition-newspaper .lead-story:not(.has-float-fig) .story-body {{ column-count: 3; }}
+    .story.text-cols-1 .story-body {{ column-count: 1 !important; column-rule: none !important; }}
+    .story.text-cols-2:not(.has-float-fig) .story-body {{ column-count: 2; column-gap: 24px; column-rule: 1px solid var(--rule); }}
+    .story.text-cols-3:not(.has-float-fig) .story-body {{ column-count: 3; column-gap: 20px; column-rule: 1px solid var(--rule); }}
+    @media (max-width: 680px) {{
+      .story.text-cols-2:not(.has-float-fig) .story-body,
+      .story.text-cols-3:not(.has-float-fig) .story-body {{ column-count: 1; column-rule: none; }}
+    }}
     .edition-magazine .lead-story .story-body p:first-of-type::first-letter {{
       float: left;
       font-size: 3.1rem;

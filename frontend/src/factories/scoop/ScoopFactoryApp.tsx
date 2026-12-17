@@ -210,6 +210,17 @@ export function ScoopFactoryApp({
   const [autoLayoutRunning, setAutoLayoutRunning] = useState(false);
   const [restoringLayout, setRestoringLayout] = useState(false);
 
+  const [deskWidthPct, setDeskWidthPct] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem("cogworks_scoop_desk_width_pct"));
+      if (Number.isFinite(saved) && saved >= 26 && saved <= 62) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 41;
+  });
+  const [resizingPanes, setResizingPanes] = useState(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const bodyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const storyDraftRef = useRef<ScoopStory | null>(null);
   const storyDirtyRef = useRef(false);
@@ -468,6 +479,7 @@ export function ScoopFactoryApp({
       (storyDraft.image_fit || "cover") !== (activeStory.image_fit || "cover") ||
       (storyDraft.image_position || "center") !== (activeStory.image_position || "center") ||
       (storyDraft.image_height || 0) !== (activeStory.image_height || 0) ||
+      (storyDraft.text_columns || 0) !== (activeStory.text_columns || 0) ||
       Boolean(storyDraft.page_break_before) !== Boolean(activeStory.page_break_before)
     );
   }, [storyDraft, activeStory]);
@@ -992,6 +1004,7 @@ export function ScoopFactoryApp({
           image_position: draft.image_position || "center",
           image_height: draft.image_height || 0,
           page_break_before: Boolean(draft.page_break_before),
+          text_columns: draft.text_columns || 0,
           editorial_status: draft.editorial_status || "draft",
           target_pages: draft.target_pages || 0,
         };
@@ -1170,7 +1183,10 @@ export function ScoopFactoryApp({
     }
   };
 
-  const handleResizeStory = async (storyId: number, patch: { col_span?: number; box_height?: number }) => {
+  const handleResizeStory = async (
+    storyId: number,
+    patch: { col_span?: number; box_height?: number; text_columns?: number }
+  ) => {
     if (!activeIssue) return;
     const existing = activeIssue.stories.find((s) => s.id === storyId);
     if (existing) {
@@ -1183,14 +1199,49 @@ export function ScoopFactoryApp({
       const updated = await cogworksApi.updateScoopStory(storyId, patch);
       replaceStoryInIssue(updated);
       setStatusMsg(
-        patch.box_height === 0 && (patch.col_span === undefined || patch.col_span === 1)
-          ? "Reset article box to Auto size."
+        patch.box_height === 0 &&
+          (patch.col_span === undefined || patch.col_span === 1) &&
+          (patch.text_columns === undefined || patch.text_columns === 0)
+          ? "Reset article box to Auto layout."
+          : patch.text_columns !== undefined
+          ? `Set story prose to ${patch.text_columns === 0 ? "Auto" : `${patch.text_columns} column${patch.text_columns === 1 ? "" : "s"}`}.`
           : "Updated article box size."
       );
     } catch (err) {
       setErrorMsg((err as Error).message);
       if (existing) replaceStoryInIssue(existing);
     }
+  };
+
+  const startPaneResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    const container = splitContainerRef.current;
+    if (!container) return;
+    e.preventDefault();
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    setResizingPanes(true);
+    let latestPct = deskWidthPct;
+
+    const onMove = (ev: PointerEvent) => {
+      const rawPct = ((ev.clientX - rect.left) / rect.width) * 100;
+      const clamped = Math.round(Math.max(26, Math.min(62, rawPct)) * 10) / 10;
+      latestPct = clamped;
+      setDeskWidthPct(clamped);
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      setResizingPanes(false);
+      try {
+        window.localStorage.setItem("cogworks_scoop_desk_width_pct", String(latestPct));
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   };
 
   const handleDeleteStory = async (storyId: number) => {
@@ -1896,10 +1947,18 @@ export function ScoopFactoryApp({
                     </button>
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div
+                  ref={splitContainerRef}
+                  className="flex flex-col gap-5 lg:flex-row lg:gap-0"
+                >
                   {/* Left: Editorial Desk */}
                   {!focusPreview && (
-                    <div className={`space-y-4 lg:col-span-5 lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "proof" ? "hidden lg:block" : ""}`}>
+                    <div
+                      style={{ ["--scoop-desk-w" as string]: `${deskWidthPct}%` }}
+                      className={`space-y-4 lg:w-[var(--scoop-desk-w)] lg:shrink-0 lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${
+                        mobilePane === "proof" ? "hidden lg:block" : ""
+                      }`}
+                    >
                       {/* 3-Tab Editorial Desk Switcher */}
                       <div
                         data-scoop-desk-tabs="true"
@@ -2122,8 +2181,50 @@ export function ScoopFactoryApp({
                   </div>
                 )}
 
+                {!focusPreview && (
+                  <div
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Resize Editorial Desk and Live Canvas panes"
+                    data-scoop-pane-resizer="true"
+                    title="Drag to resize window split (double-click to reset)"
+                    onPointerDown={startPaneResize}
+                    onDoubleClick={() => {
+                      setDeskWidthPct(41);
+                      try {
+                        window.localStorage.setItem("cogworks_scoop_desk_width_pct", "41");
+                      } catch {
+                        // ignore storage errors
+                      }
+                    }}
+                    className={`hidden lg:flex w-4 shrink-0 cursor-col-resize items-center justify-center group select-none ${
+                      mobilePane === "desk" || mobilePane === "proof" ? "" : ""
+                    }`}
+                  >
+                    <div
+                      className={`h-24 w-1.5 rounded-full transition ${
+                        resizingPanes
+                          ? "bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.65)]"
+                          : "bg-slate-700/85 group-hover:bg-amber-400/90"
+                      }`}
+                    />
+                  </div>
+                )}
+
                 {/* Right: Live Publication Canvas / Flatplan Ladder */}
-                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : `lg:col-span-7 lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "desk" ? "hidden lg:block" : ""}`}`}>
+                <div
+                  className={`min-w-0 flex-1 space-y-3 ${
+                    focusPreview
+                      ? "w-full"
+                      : `lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "desk" ? "hidden lg:block" : ""}`
+                  }`}
+                >
+                  <div
+                    data-scoop-sticky-proof-bar="true"
+                    className={`sticky z-20 -mx-1 space-y-2 bg-[#090d16]/95 px-1 pb-2 pt-0.5 backdrop-blur-sm ${
+                      focusPreview ? "top-[106px]" : "top-0"
+                    }`}
+                  >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <div
@@ -2294,6 +2395,7 @@ export function ScoopFactoryApp({
                             <>
                               <button
                                 type="button"
+                                data-scoop-section-prev="true"
                                 title="Previous Section"
                                 onClick={() => {
                                   const scopes: Array<"unassigned" | number> = flatplanSummary.sections.map((s) =>
@@ -2303,12 +2405,14 @@ export function ScoopFactoryApp({
                                   const idx = activeSectionScope === "all" ? 0 : scopes.indexOf(activeSectionScope);
                                   handleSelectSectionScope(scopes[Math.max(0, idx - 1)]);
                                 }}
-                                className="rounded-lg border border-slate-700 bg-slate-950 p-1 text-slate-300 hover:border-amber-400/50"
+                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-100 shadow-sm hover:bg-amber-500/30"
                               >
-                                <ChevronLeft className="h-3.5 w-3.5" />
+                                <ChevronLeft className="h-4 w-4" />
+                                <span>Prev</span>
                               </button>
                               <button
                                 type="button"
+                                data-scoop-section-next="true"
                                 title="Next Section"
                                 onClick={() => {
                                   const scopes: Array<"unassigned" | number> = flatplanSummary.sections.map((s) =>
@@ -2318,9 +2422,10 @@ export function ScoopFactoryApp({
                                   const idx = activeSectionScope === "all" ? -1 : scopes.indexOf(activeSectionScope);
                                   handleSelectSectionScope(scopes[Math.min(scopes.length - 1, idx + 1)]);
                                 }}
-                                className="rounded-lg border border-slate-700 bg-slate-950 p-1 text-slate-300 hover:border-amber-400/50"
+                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-amber-400/60 bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-100 shadow-sm hover:bg-amber-500/30"
                               >
-                                <ChevronRight className="h-3.5 w-3.5" />
+                                <span>Next</span>
+                                <ChevronRight className="h-4 w-4" />
                               </button>
                             </>
                           )}
@@ -2338,7 +2443,9 @@ export function ScoopFactoryApp({
                         </div>
                       </div>
                     )}
+                  </div>
 
+                  <div className="relative isolate z-0 space-y-3">
                   {previewIssue && previewViewMode === "flatplan" && (
                     <ScoopFlatplanView
                       issue={previewIssue}
@@ -2379,6 +2486,7 @@ export function ScoopFactoryApp({
                       onTransferPhoto={handleTransferPhoto}
                     />
                   )}
+                  </div>
                 </div>
               </div>
               </>

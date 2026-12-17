@@ -610,6 +610,48 @@ export function ScoopStoryEditorPanel({
                 </label>
               </div>
 
+              {storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span>Text Columns</span>
+                    <span className="font-normal normal-case text-slate-500">Prose columns inside box</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1 text-[11px]">
+                    {(
+                      [
+                        [0, "Auto"],
+                        [1, "1 Col"],
+                        [2, "2 Col"],
+                        [3, "3 Col"],
+                      ] as const
+                    ).map(([colsVal, colsLabel]) => (
+                      <button
+                        key={colsVal}
+                        type="button"
+                        data-scoop-text-cols-btn={colsVal}
+                        onClick={() =>
+                          setStoryDraft({
+                            ...storyDraft,
+                            text_columns: colsVal,
+                            col_span:
+                              colsVal > 1 && storyDraft.slot !== "lead"
+                                ? 2
+                                : storyDraft.col_span,
+                          })
+                        }
+                        className={`rounded-lg px-2 py-1 font-semibold transition ${
+                          (storyDraft.text_columns || 0) === colsVal
+                            ? "bg-amber-500/25 text-amber-100"
+                            : "text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {colsLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2 text-[11px] text-slate-300">
                 <input
                   type="checkbox"

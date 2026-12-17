@@ -2957,6 +2957,7 @@ export const cogworksApi = {
       image_position?: "top" | "center" | "bottom";
       image_height?: number;
       col_span?: number;
+      text_columns?: number;
       box_height?: number;
       page_break_before?: boolean;
       section_id?: number | null;

@@ -116,6 +116,7 @@ class ScoopStory(Base):
     image_position: Mapped[str] = mapped_column(String(16), default="center", nullable=False)
     image_height: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     col_span: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    text_columns: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     box_height: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     page_break_before: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     editorial_status: Mapped[str] = mapped_column(String(24), default="draft", nullable=False)

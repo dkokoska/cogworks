@@ -1481,9 +1481,19 @@ def test_scoop_auto_layout_keep_lead_parity_dividers_and_undo(monkeypatch, tmp_p
         assert by_id[s_v1["id"]]["col_span"] == 1
         assert by_id[s_v2["id"]]["col_span"] == 1
 
-        # Magazine HTML export has distinct rule-top/bottom pull quote rule
+        # Text columns persistence (2-col and 3-col prose flow) & HTML export CSS
+        p2 = client.patch(f"/api/factories/scoop/stories/{s_lead['id']}", json={"text_columns": 2})
+        assert p2.status_code == 200 and p2.json()["text_columns"] == 2
+        p3 = client.patch(f"/api/factories/scoop/stories/{s_v1['id']}", json={"text_columns": 3})
+        assert p3.status_code == 200 and p3.json()["text_columns"] == 3
+
+        # Magazine HTML export has distinct rule-top/bottom pull quote rule + text-cols CSS
         exp_html = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html").text
         assert ".edition-magazine .pull-quote {" in exp_html
+        assert ".story.text-cols-2:not(.has-float-fig) .story-body" in exp_html
+        assert ".story.text-cols-3:not(.has-float-fig) .story-body" in exp_html
+        assert "text-cols-2" in exp_html
+        assert "text-cols-3" in exp_html
 
         # Restore exact layout via undo endpoint
         restored = client.post(

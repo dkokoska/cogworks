@@ -85,7 +85,7 @@ export function StoryBlock({
   canMoveUp?: boolean;
   canMoveDown?: boolean;
   onPromoteToLead?: (storyId: number) => void;
-  onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number }) => void;
+  onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number; text_columns?: number }) => void;
   hasPhotoTransfer?: boolean;
   onPhotoDragStart?: (storyId: number) => void;
   onPhotoDragEnd?: () => void;
@@ -112,6 +112,16 @@ export function StoryBlock({
   const canSpanColumns = !isLead && !isSectionDivider && issue.format_style !== "newsletter";
   const effectiveColSpan = isSectionDivider ? 2 : canSpanColumns ? (liveColSpan ?? story.col_span ?? 1) : 1;
   const effectiveHeight = isSectionDivider ? 0 : (liveHeight ?? story.box_height ?? 0);
+  const explicitTextCols =
+    story.text_columns && story.text_columns >= 1 && story.text_columns <= 3 ? story.text_columns : 0;
+  const rawTextCols =
+    explicitTextCols > 0
+      ? explicitTextCols
+      : isLead && isNewspaper && (imgLayout === "banner" || imgLayout === "bottom")
+      ? 2
+      : 1;
+  const supportsMultiTextCols = !story.image_url || imgLayout === "banner" || imgLayout === "bottom";
+  const effectiveTextCols = supportsMultiTextCols ? rawTextCols : 1;
 
   useEffect(() => {
     const el = articleRef.current;
@@ -311,6 +321,7 @@ export function StoryBlock({
       data-scoop-story-id={story.id}
       data-scoop-slot={story.slot}
       data-col-span={effectiveColSpan}
+      data-text-cols={effectiveTextCols}
       data-box-height={effectiveHeight}
       style={{
         borderColor: isPhotoDragOver || isDragOver || selected || resizingMode ? accent : palette.border,
@@ -385,14 +396,37 @@ export function StoryBlock({
                 <span>{effectiveColSpan === 2 ? "Full Width" : "1-Col"}</span>
               </button>
             )}
-            {onResizeStory && !isSectionDivider && (effectiveHeight > 0 || effectiveColSpan === 2) && (
+            {!isPhotoBox && !isSectionDivider && issue.format_style !== "newsletter" && onResizeStory && (
+              <button
+                type="button"
+                data-scoop-text-cols-toggle={story.id}
+                onClick={() => {
+                  const nextCols = effectiveTextCols === 1 ? 2 : effectiveTextCols === 2 ? 3 : 1;
+                  const patch: { col_span?: number; text_columns: number } = { text_columns: nextCols };
+                  if (canSpanColumns && nextCols > 1 && effectiveColSpan < 2) {
+                    patch.col_span = 2;
+                  }
+                  onResizeStory(story.id, patch);
+                }}
+                className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-bold hover:brightness-110"
+                style={{
+                  borderColor: effectiveTextCols > 1 ? accent : palette.border,
+                  backgroundColor: effectiveTextCols > 1 ? `${accent}1a` : palette.card,
+                  color: effectiveTextCols > 1 ? accent : palette.ink,
+                }}
+                title="Cycle prose text columns inside story (1, 2, or 3 columns)"
+              >
+                <span>Text: {effectiveTextCols}c</span>
+              </button>
+            )}
+            {onResizeStory && !isSectionDivider && (effectiveHeight > 0 || effectiveColSpan === 2 || (story.text_columns || 0) > 0) && (
               <button
                 type="button"
                 data-scoop-reset-size={story.id}
-                onClick={() => onResizeStory(story.id, { col_span: 1, box_height: 0 })}
+                onClick={() => onResizeStory(story.id, { col_span: 1, box_height: 0, text_columns: 0 })}
                 className="inline-flex items-center gap-0.5 rounded border px-1.5 py-0.5 font-semibold hover:brightness-110"
                 style={{ borderColor: palette.border, backgroundColor: palette.card }}
-                title="Reset article box size to Auto"
+                title="Reset article box size & text columns to Auto"
               >
                 <RotateCcw className="h-2.5 w-2.5" />
                 <span>Auto</span>
@@ -585,9 +619,16 @@ export function StoryBlock({
 
               <div
                 className={`mt-3 flow-root space-y-2.5 font-serif ${bodySizeCls} ${
-                  isLead && isNewspaper && (imgLayout === "banner" || imgLayout === "bottom") ? "md:columns-2 md:gap-6" : ""
+                  effectiveTextCols === 3
+                    ? "md:columns-3 md:gap-5"
+                    : effectiveTextCols === 2
+                    ? "md:columns-2 md:gap-6"
+                    : ""
                 }`}
-                style={{ color: palette.ink }}
+                style={{
+                  color: palette.ink,
+                  columnRule: effectiveTextCols > 1 ? `1px solid ${palette.border}` : undefined,
+                }}
               >
                 {(imgLayout === "float_left" || imgLayout === "float_right") && renderFigure()}
                 <RichArticleBody

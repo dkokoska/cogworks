@@ -39,7 +39,7 @@ export function IssuePreviewCanvas({
   onDropStory?: (draggedId: number, targetId: number, promoteToLead?: boolean) => void;
   onMoveStory?: (storyId: number, dir: -1 | 1) => void;
   onPromoteToLead?: (storyId: number) => void;
-  onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number }) => void;
+  onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number; text_columns?: number }) => void;
   onTransferPhoto?: (sourceStoryId: number, targetStoryId: number, mode: "move" | "copy" | "swap") => void;
 }) {
   const [draggingId, setDraggingId] = useState<number | null>(null);
