@@ -235,8 +235,8 @@ export function FactorySwitcher({
               openQuickJump();
             }}
             className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
-            title="Search apps, sandboxes & Codex chapters (Ctrl+K)"
-            aria-label="Search studios and Codex chapters"
+            title="Search apps, sandboxes & Codex units (Ctrl+K)"
+            aria-label="Search studios and Codex units"
           >
             <Search className="h-3.5 w-3.5 shrink-0 text-sky-400" />
             <span className="hidden lg:inline">Search</span>

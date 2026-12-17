@@ -4,7 +4,6 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Compass,
   GraduationCap,
   Layers,
   Sparkles,
@@ -12,8 +11,29 @@ import {
 import { CODEX_INTRO_CHAPTERS } from "../../codexIntroChapters";
 import { UNIT_CURIOSITY_HOOKS } from "../../loreCuriosity";
 import { openLabGuide, selectPendingCodexChapter, useNavigation } from "../../navigation";
+import { splitInlineCode } from "../../srsHelpers";
 import { CodexHeroArt } from "../CogWorksArt";
 import { UnitZeroFoundationsDrawer } from "./ChapterZeroMapPanel";
+
+function InlineFormattedText({ text }: { text: string }) {
+  const segments = splitInlineCode(text);
+  return (
+    <>
+      {segments.map((seg, i) =>
+        seg.type === "code" ? (
+          <code
+            key={i}
+            className="mx-0.5 rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[0.92em] text-cyan-200"
+          >
+            {seg.value}
+          </code>
+        ) : (
+          <React.Fragment key={i}>{seg.value}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
 
 export interface LoreUnitSummary {
   id: string;
@@ -96,7 +116,7 @@ export function LoreExploreMapTab({
           backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.92), ${accentColor}1c)`,
         }}
       >
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_310px]">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center">
           {/* Left: Unified Headline, Unit 0 Hook & Action Strip */}
           <div className="min-w-0 space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -161,27 +181,14 @@ export function LoreExploreMapTab({
                 <span>Start Unit</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
-
-              {unit0?.labId && activeFactoryId && (
-                <button
-                  type="button"
-                  onClick={() => openLabGuide(activeFactoryId, unit0.labId)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white"
-                >
-                  <Compass className="h-3.5 w-3.5 text-cyan-300" />
-                  <span>Lab Guide</span>
-                </button>
-              )}
             </div>
           </div>
 
           {/* Right: Compact Domain Visual + Jump Straight Into a Toy */}
           <div className="space-y-2.5">
             {activeFactoryId && (
-              <div className="hidden sm:flex items-center justify-center rounded-xl border border-slate-800/80 bg-slate-950/60 p-2.5">
-                <div className="max-h-[116px] overflow-hidden flex items-center justify-center">
-                  <CodexHeroArt factoryId={activeFactoryId} accent={accentColor} />
-                </div>
+              <div className="hidden sm:flex items-center justify-center rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-2">
+                <CodexHeroArt factoryId={activeFactoryId} accent={accentColor} className="h-[92px] w-auto" />
               </div>
             )}
 
@@ -192,7 +199,7 @@ export function LoreExploreMapTab({
               >
                 Jump Straight Into a Toy
               </div>
-              {heroActions.map((act) => (
+              {heroActions.slice(0, 2).map((act) => (
                 <button
                   key={act.title}
                   onClick={act.onClick}
@@ -209,8 +216,8 @@ export function LoreExploreMapTab({
                   className="flex w-full items-center justify-between gap-3 rounded-xl border bg-slate-950/80 px-3 py-2 text-left transition hover:bg-slate-900"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-white">{act.title}</div>
-                    {act.subtitle && <div className="truncate text-[11px] text-slate-400">{act.subtitle}</div>}
+                    <div className="text-xs font-bold leading-snug text-white">{act.title}</div>
+                    {act.subtitle && <div className="line-clamp-2 text-[11px] leading-snug text-slate-400">{act.subtitle}</div>}
                   </div>
                   <ArrowRight className="h-4 w-4 shrink-0" style={{ color: accentColor }} />
                 </button>
@@ -282,7 +289,7 @@ export function LoreExploreMapTab({
                       <Sparkles className="h-3 w-3" />
                       Why it&apos;s cool:
                     </span>{" "}
-                    {hook.spark}
+                    <InlineFormattedText text={hook.spark} />
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">
