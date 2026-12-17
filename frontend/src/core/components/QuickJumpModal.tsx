@@ -9,7 +9,7 @@ type JumpCategory = "all" | "app" | "toy" | "codex";
 
 interface JumpItem {
   id: string;
-  kind: "recent" | "app" | "toy" | "codex";
+  kind: "recent" | "app" | "toy" | "codex" | "athena";
   title: string;
   subtitle: string;
   factoryId: string;
@@ -31,8 +31,13 @@ const STUDIO_SHORTCUTS: { factoryId: string; title: string; subtitle: string; ta
   { factoryId: "cissp", title: "Adaptive CAT Practice Exam", subtitle: "Domain-weighted IRT adaptive exam simulation", tab: "cat", keywords: "cissp cat exam test isc2" },
   { factoryId: "cissp", title: "Security Manager Lens Arena", subtitle: "Think like a Risk Advisor across real-world security dilemmas", tab: "dilemmas", keywords: "cissp manager lens scenarios dilemmas" },
   { factoryId: "cissp", title: "Interactive Security Model Labs", subtitle: "Bell-LaPadula, Biba, BIA/ALE, BCP/DRP & RMF workshops", tab: "labs", keywords: "cissp labs biba bell lapadula rmf ale" },
-  { factoryId: "deepdive", title: "Target Deep Dive: 4 Flagship Frontiers", subtitle: "Riemann Hypothesis, P vs NP, Protein Folding & Quantum QEC/Shor", tab: "brief", keywords: "deep dive riemann p vs np protein folding quantum qec shor frontier" },
-  { factoryId: "deepdive", title: "Deep Dive Interactive Visualizer Labs", subtitle: "Zeta Zeros, 3-Coloring Backtracker, HP Folding Funnel & QFT Spectrum", tab: "lab", keywords: "riemann zeta prime p vs np 3-coloring protein folding hp lattice shor qft qec" },
+  { factoryId: "lsat", title: "LSAT 120–180 Logical Reasoning Simulator", subtitle: "Timed LR sections, trap tags & flaw pattern breakdown", tab: "exam", keywords: "lsat logical reasoning 120 180 simulator flaw assumption" },
+  { factoryId: "lsat", title: "LSAT Comparative Reading Comprehension", subtitle: "Multi-passage highlights & structure-mapping drills", tab: "rc", keywords: "lsat rc reading comprehension comparative passages" },
+  { factoryId: "lsat", title: "LSAT Contrapositive & Negation Labs", subtitle: "Interactive formal logic truth-builder & indicator drills", tab: "labs", keywords: "lsat contrapositive negation unless only if logic labs" },
+  { factoryId: "chemqual", title: "Chem PhD 4-Division Written Quals", subtitle: "Organic, P-Chem, Inorganic & Analytical cumulative qualifiers", tab: "exam", keywords: "chemqual chemistry phd quals organic pchem inorganic analytical" },
+  { factoryId: "chemqual", title: "2nd-Year Oral Defense Committee Arena", subtitle: "Defend catalysis & mechanism proposals against probing controls", tab: "oral", keywords: "chemqual oral defense committee candidacy catalysis controls" },
+  { factoryId: "deepdive", title: "Target Deep Dive: 9 Flagship Frontiers", subtitle: "Riemann, P vs NP, Folding, QEC, Consciousness, Abiogenesis, Fusion, AI Interp & Aging", tab: "brief", keywords: "deep dive riemann p vs np protein folding quantum qec shor consciousness abiogenesis fusion mechinterp aging frontier" },
+  { factoryId: "deepdive", title: "Deep Dive Interactive Visualizer Labs", subtitle: "Zeta Zeros, 3-Coloring, HP Funnel, QFT, IIT Φ, Eigen Cliff, Lawson Fusion & SAE Steering", tab: "lab", keywords: "riemann zeta prime p vs np 3-coloring protein folding hp lattice shor qft qec consciousness iit eigen fusion lawson sae aging" },
   { factoryId: "distiller", title: "Source Distiller Workbench", subtitle: "Ingest papers, PDFs & photos into claims, Formula Lab & SM-2 flashcards", tab: "workbench", keywords: "distill pdf ocr flashcards srs summary" },
   { factoryId: "decision", title: "Decision & Argument Forge", subtitle: "Steelman For/Against, Bias Radar, Pre-Mortems & Bayesian EV matrix", tab: "forge", keywords: "decision steelman bias fallacy premortem bayesian ev" },
   { factoryId: "mathlab", title: "Formula & Graph Workbench", subtitle: "1D curves/derivatives, 2D contours/gradients & local SymPy + Ollama tutor", tab: "workbench", keywords: "formula graph plot contour derivative sympy math" },
@@ -40,7 +45,7 @@ const STUDIO_SHORTCUTS: { factoryId: string; title: string; subtitle: string; ta
 ];
 
 export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { factories, launchFactory, recentVisits } = useNavigation();
+  const { factories, activeFactoryId, launchFactory, openAthena, recentVisits } = useNavigation();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<JumpCategory>("all");
   const [highlightIdx, setHighlightIdx] = useState(0);
@@ -146,7 +151,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
         list.push({
           id: `codex-${src.factoryId}-${ch.id}`,
           kind: "codex",
-          title: `Ch. ${ch.chapterNum}: ${ch.title}`,
+          title: `Unit ${ch.chapterNum}: ${ch.title}`,
           subtitle: `${ch.subtitle} · ${fname}`,
           factoryId: src.factoryId,
           factoryName: fname,
@@ -165,7 +170,8 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
   }, [factories, factoryMap, launchFactory, onClose]);
 
   const results = useMemo<JumpItem[]>(() => {
-    const q = query.trim().toLowerCase();
+    const rawQ = query.trim();
+    const q = rawQ.toLowerCase();
     if (!q && category === "all") {
       const recents: JumpItem[] = recentVisits.map((v) => ({
         id: `recent-${v.factoryId}`,
@@ -186,13 +192,41 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
     }
 
     const terms = q.split(/\s+/).filter(Boolean);
-    return allItems
+    const matched = allItems
       .filter((item) => {
         if (category !== "all" && item.kind !== category) return false;
         return terms.every((t) => item.keywords.includes(t) || item.title.toLowerCase().includes(t));
       })
-      .slice(0, 24);
-  }, [allItems, category, launchFactory, onClose, query, recentVisits]);
+      .slice(0, rawQ.length >= 2 ? 23 : 24);
+
+    if (rawQ.length >= 2) {
+      const activeStudio = activeFactoryId ? factoryMap.get(activeFactoryId) : undefined;
+      const athenaItem: JumpItem = {
+        id: `athena-query-${q}`,
+        kind: "athena",
+        title: `Ask Athena: "${rawQ}"`,
+        subtitle: activeStudio
+          ? `Ask directly inside ${activeStudio.name}`
+          : "Ask Athena across CogWorks Curiosity Studio",
+        factoryId: activeFactoryId || "hub",
+        factoryName: "Athena",
+        accent: "#818cf8",
+        keywords: rawQ.toLowerCase(),
+        onSelect: () => {
+          onClose();
+          openAthena({
+            factoryId: activeFactoryId || undefined,
+            topic: rawQ.slice(0, 60),
+            prompt: rawQ,
+            revealAnswer: true,
+          });
+        },
+      };
+      return [...matched, athenaItem];
+    }
+
+    return matched;
+  }, [activeFactoryId, allItems, category, factoryMap, launchFactory, onClose, openAthena, query, recentVisits]);
 
   useEffect(() => {
     setHighlightIdx(0);
@@ -225,6 +259,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
     if (kind === "recent") return <Clock className="h-3.5 w-3.5 text-amber-300" />;
     if (kind === "app") return <Compass className="h-3.5 w-3.5 text-emerald-300" />;
     if (kind === "toy") return <Sparkles className="h-3.5 w-3.5 text-sky-300" />;
+    if (kind === "athena") return <Sparkles className="h-3.5 w-3.5 text-indigo-300" />;
     return <BookMarked className="h-3.5 w-3.5 text-purple-300" />;
   };
 
@@ -232,6 +267,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
     if (kind === "recent") return "Recent";
     if (kind === "app") return "App";
     if (kind === "toy") return "Sandbox";
+    if (kind === "athena") return "Athena";
     return "Codex";
   };
 
@@ -252,7 +288,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to any app, sandbox toy (e.g. netcode, pity, sn2), or Codex chapter..."
+            placeholder="Jump to any studio, Play Lab, Codex unit, or type a question for Athena..."
             className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
           />
           <button
@@ -294,7 +330,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
         <div className="max-h-96 overflow-y-auto p-2 space-y-1">
           {results.length === 0 ? (
             <div className="py-10 text-center text-xs text-slate-400">
-              No matching apps, sandboxes, or Codex chapters for "{query}".
+              No matching studios, Play Labs, or Codex units for &ldquo;{query}&rdquo;.
             </div>
           ) : (
             results.map((item, idx) => {
@@ -302,6 +338,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
               return (
                 <button
                   key={item.id}
+                  data-quickjump-athena={item.kind === "athena" ? "true" : undefined}
                   onMouseEnter={() => setHighlightIdx(idx)}
                   onClick={item.onSelect}
                   className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
