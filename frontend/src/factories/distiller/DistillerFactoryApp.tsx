@@ -41,7 +41,7 @@ const VALID_TABS: DistillerTab[] = ["workbench", "library", "coach"];
 const TAB_LABELS: Record<DistillerTab, string> = {
   workbench: "Distill Workbench",
   library: "Saved Briefs",
-  coach: "Distiller Coach",
+  coach: "Athena · Distiller",
 };
 
 const MAX_SOURCE_CHARS = 14000;
@@ -290,7 +290,7 @@ export function DistillerFactoryApp({
   const navTabs: { id: DistillerTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     { id: "workbench", label: "Distill Workbench", icon: <FileSearch className="h-4 w-4" /> },
     { id: "library", label: "Saved Briefs", icon: <BookMarked className="h-4 w-4" />, badge: briefs.length },
-    { id: "coach", label: "Distiller Coach", icon: <MessageSquare className="h-4 w-4" /> },
+    { id: "coach", label: "Athena · Distiller", icon: <MessageSquare className="h-4 w-4" /> },
   ];
 
   return (

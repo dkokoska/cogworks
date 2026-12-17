@@ -49,7 +49,7 @@ const TAB_LABELS: Record<DecisionTab, string> = {
   forge: "Steelman & Bias Forge",
   pipeline: "Multi-Lens Pipeline",
   "ev-lab": "EV & Base-Rate Lab",
-  coach: "Decision Coach",
+  coach: "Athena · Decision",
 };
 
 const STATUS_BADGE: Record<string, string> = {
@@ -388,7 +388,7 @@ export function DecisionFactoryApp({
               ["forge", "Steelman & Bias Forge", <ShieldCheck className="h-4 w-4" />],
               ["pipeline", "Multi-Lens Pipeline", <Layers className="h-4 w-4" />],
               ["ev-lab", "EV & Base-Rate Lab", <Scale className="h-4 w-4" />],
-              ["coach", "Decision Coach", <MessageSquare className="h-4 w-4" />],
+              ["coach", "Athena · Decision", <MessageSquare className="h-4 w-4" />],
             ] as [DecisionTab, string, React.ReactNode][]
           ).map(([id, lbl, icon]) => (
             <button

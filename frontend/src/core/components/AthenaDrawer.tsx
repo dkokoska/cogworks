@@ -1,0 +1,179 @@
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowRight, Sparkles, X } from "lucide-react";
+import { buildAthenaDrawerContext, type AthenaDrawerRequest } from "../athenaDrawer";
+import { useNavigation } from "../navigation";
+import type { FactoryInfo } from "../types";
+import { SocraticTutorPanel } from "./SocraticTutorPanel";
+
+/**
+ * Global right-hand slide-over Athena drawer aware of the user's active studio and tab.
+ */
+export function AthenaDrawer({
+  open,
+  request,
+  activeFactory,
+  onClearRequestPrompt,
+  onClose,
+}: {
+  open: boolean;
+  request: AthenaDrawerRequest | null;
+  activeFactory: FactoryInfo | null;
+  onClearRequestPrompt: () => void;
+  onClose: () => void;
+}) {
+  const { activeFactoryId, recentVisits, launchFactory } = useNavigation();
+  const [directMode, setDirectMode] = useState<boolean>(() => Boolean(request?.revealAnswer));
+
+  useEffect(() => {
+    setDirectMode(Boolean(request?.revealAnswer));
+  }, [request]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [open, onClose]);
+
+  const activeTabLabel =
+    recentVisits[0]?.factoryId && recentVisits[0].factoryId === activeFactoryId
+      ? recentVisits[0].tabLabel
+      : undefined;
+
+  const drawerCtx = useMemo(
+    () =>
+      buildAthenaDrawerContext({
+        activeFactory,
+        activeTabLabel,
+        request,
+      }),
+    [activeFactory, activeTabLabel, request]
+  );
+
+  if (!open || typeof document === "undefined") {
+    return null;
+  }
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[85] bg-slate-950/45 backdrop-blur-[1px]"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Athena Coach Drawer"
+    >
+      <aside
+        data-athena-drawer="true"
+        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-y-0 right-0 flex w-full max-w-[460px] flex-col border-l border-indigo-500/35 bg-[#0b1222] shadow-2xl"
+      >
+        {/* Header bar */}
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/85 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-indigo-500/45 bg-indigo-500/15 text-indigo-200">
+              <Sparkles className="h-3.5 w-3.5" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-bold text-white">Athena</span>
+                <span
+                  className="max-w-[190px] truncate rounded-full border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-cyan-200"
+                  title={drawerCtx.scopeLabel}
+                >
+                  {drawerCtx.scopeLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div
+              className="inline-flex items-center rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-[11px]"
+              role="group"
+              aria-label="Athena coaching style"
+            >
+              <button
+                type="button"
+                onClick={() => setDirectMode(false)}
+                className={`rounded-md px-2 py-0.5 font-semibold transition ${
+                  !directMode
+                    ? "bg-indigo-500/30 text-indigo-100"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+                title="Socratic Hints — clues and targeted check-questions first"
+              >
+                Hints
+              </button>
+              <button
+                type="button"
+                onClick={() => setDirectMode(true)}
+                className={`rounded-md px-2 py-0.5 font-semibold transition ${
+                  directMode
+                    ? "bg-emerald-500/25 text-emerald-100"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+                title="Direct Walkthrough — clear complete explanation right away"
+              >
+                Direct
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+              aria-label="Close Athena drawer"
+            >
+              <span className="text-[10px] text-slate-400">Esc</span>
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Optional quick jump to full Atlas & Athena tab for Lore studios */}
+        {drawerCtx.canOpenFullTab && (
+          <div className="flex shrink-0 items-center justify-between border-b border-slate-800/70 bg-slate-900/50 px-4 py-1.5 text-[11px] text-slate-400">
+            <span>Thread saved for this studio</span>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                launchFactory(drawerCtx.factoryId, false, "atlas");
+              }}
+              className="inline-flex items-center gap-1 font-semibold text-cyan-300 hover:text-cyan-200"
+            >
+              <span>Open Atlas &amp; Athena</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+
+        {/* Embedded SocraticTutorPanel */}
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <SocraticTutorPanel
+            factoryId={drawerCtx.factoryId}
+            contextKey={drawerCtx.contextKey}
+            topic={drawerCtx.topic}
+            contextText={drawerCtx.contextText}
+            pendingPrompt={request?.prompt || ""}
+            onConsumedPrompt={onClearRequestPrompt}
+            customChips={drawerCtx.chips}
+            customEmptyText={drawerCtx.emptyText}
+            customPlaceholder={drawerCtx.placeholder}
+            defaultRevealAnswer={directMode}
+            compact
+            headerTitle={directMode ? "Athena · Direct Walkthrough" : "Athena · Socratic Coach"}
+          />
+        </div>
+      </aside>
+    </div>,
+    document.body
+  );
+}

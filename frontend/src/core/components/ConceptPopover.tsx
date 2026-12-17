@@ -166,7 +166,7 @@ function ConceptTermSpan({
   factoryId?: string;
   onAskCoach?: (topic: string, prompt: string) => void;
 }) {
-  const { activeFactoryId, factories, launchFactory } = useNavigation();
+  const { activeFactoryId, factories, launchFactory, openAthena } = useNavigation();
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
@@ -371,7 +371,7 @@ export function ConceptText({
 
 export function SelectionExplainLayer() {
   const { conceptHints } = useLearningMode();
-  const { activeFactoryId, factories, launchFactory } = useNavigation();
+  const { activeFactoryId, factories, launchFactory, openAthena } = useNavigation();
   const [selectionState, setSelectionState] = useState<{
     text: string;
     contextText: string;
@@ -486,7 +486,7 @@ export function SelectionExplainLayer() {
               ...prev,
               openPopover: true,
               loading: false,
-              category: "AI Quick Explain",
+              category: "Athena Quick Explain",
               explanation: res.explanation,
               modelUsed: res.model_used,
             }
@@ -521,7 +521,7 @@ export function SelectionExplainLayer() {
           className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/60 bg-[#0b1222]/95 px-3 py-1 text-xs font-semibold text-sky-100 shadow-xl hover:bg-sky-500/25"
         >
           <Sparkles className="h-3 w-3 text-sky-300" />
-          <span>Explain "{selectionState.text.slice(0, 20)}{selectionState.text.length > 20 ? "…" : ""}"</span>
+          <span>Ask Athena: "{selectionState.text.slice(0, 20)}{selectionState.text.length > 20 ? "…" : ""}"</span>
         </button>
       </div>,
       document.body
@@ -559,13 +559,15 @@ export function SelectionExplainLayer() {
         onClose={() => setSelectionState(null)}
         onAskCoach={() => {
           const term = selectionState.text;
+          const ctx = selectionState.contextText;
           setSelectionState(null);
-          dispatchAskCoach(
-            activeFactoryId,
-            term,
-            `Explain "${term}" simply with an everyday analogy and how it fits into what I'm studying.`,
-            launchFactory
-          );
+          openAthena({
+            factoryId: activeFactoryId,
+            topic: term,
+            prompt: `Explain "${term}" simply with an everyday analogy and how it fits into what I'm studying.`,
+            contextText: ctx ? `Highlighted excerpt: "${term}"\nSurrounding context: ${ctx}` : undefined,
+            revealAnswer: true,
+          });
         }}
       />
     </div>,

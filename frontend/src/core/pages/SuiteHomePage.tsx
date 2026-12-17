@@ -201,7 +201,7 @@ export function SuiteHomePage({
 }) {
   const { openServerControl } = useServerControl();
   const { themeId, theme, setThemeId } = useTheme();
-  const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, recentVisits } = useNavigation();
+  const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, openAthena, recentVisits } = useNavigation();
   const { openVideoStudio, totalCount } = useVideoStudio();
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
@@ -868,6 +868,16 @@ export function SuiteHomePage({
             >
               <Waypoints className="h-4 w-4 text-purple-300" />
               <span>Concept Bridges</span>
+            </button>
+
+            <button
+              onClick={() => openAthena()}
+              data-hub-athena="true"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 sm:px-3 text-xs font-semibold text-indigo-200 transition hover:border-indigo-400/70 hover:bg-indigo-500/25 hover:text-white"
+              title="Ask Athena — slide-over Socratic Coach across CogWorks"
+            >
+              <Sparkles className="h-4 w-4 text-indigo-300" />
+              <span>Ask Athena</span>
             </button>
 
             <button

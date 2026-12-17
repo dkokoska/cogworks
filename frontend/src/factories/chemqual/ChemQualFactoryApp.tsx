@@ -37,7 +37,7 @@ const TAB_LABELS: Record<ChemQualTab, string> = {
   oral: "Oral Committee",
   chalk: "Chalk Talks",
   codex: "Strategy Codex",
-  recall: "24 Cards & Coach",
+  recall: "24 Cards & Athena",
 };
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -238,7 +238,7 @@ export function ChemQualFactoryApp({
                 { id: "oral", label: "2nd-Year Oral Defense", icon: <MessageSquare className="h-4 w-4" /> },
                 { id: "chalk", label: "Chalk-Talk Drills", icon: <Sparkles className="h-4 w-4" /> },
                 { id: "codex", label: "Qual Strategy Codex", icon: <BookMarked className="h-4 w-4" /> },
-                { id: "recall", label: "24 Cards & Coach", icon: <Layers className="h-4 w-4" /> },
+                { id: "recall", label: "24 Cards & Athena", icon: <Layers className="h-4 w-4" /> },
               ] as { id: ChemQualTab; label: string; icon: JSX.Element }[]
             ).map((t) => (
               <button

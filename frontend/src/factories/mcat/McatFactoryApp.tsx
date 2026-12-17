@@ -22,7 +22,7 @@ const MCAT_TAB_LABELS: Record<McatTab, string> = {
   labs: "Peptide pI & Kinetics Labs",
   mmi: "Bioethics & MMI",
   codex: "4-Section Codex",
-  recall: "32 Flashcards & Coach",
+  recall: "Flashcards & Athena",
 };
 
 export function McatFactoryApp({
@@ -115,7 +115,7 @@ export function McatFactoryApp({
     { id: "labs", label: "Peptide pI, Kinetics & Math", icon: <FlaskConical className="h-4 w-4" /> },
     { id: "mmi", label: "Bioethics & MMI", icon: <Scale className="h-4 w-4" />, badge: curriculum?.mmi_cases?.length },
     { id: "codex", label: "4-Section Codex", icon: <BookOpen className="h-4 w-4" />, badge: 4 },
-    { id: "recall", label: "Flashcards & Coach", icon: <Layers className="h-4 w-4" />, badge: curriculum?.srs_count },
+    { id: "recall", label: "Flashcards & Athena", icon: <Layers className="h-4 w-4" />, badge: curriculum?.srs_count },
   ];
 
   return (

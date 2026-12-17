@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { AthenaDrawerRequest } from "./athenaDrawer";
 import { getFactoryWing } from "./factoryTaxonomy";
 import type { FactoryInfo } from "./types";
+
+export type { AthenaDrawerRequest };
 
 export type HubWingFilter = "lore" | "forge" | "press" | "missions";
 export type HubDomainFilter =
@@ -232,6 +235,7 @@ const NavigationContext = createContext<{
   openDailySpark: () => void;
   openCurriculumMap: () => void;
   openConceptBridges: (initialFactoryId?: string) => void;
+  openAthena: (req?: AthenaDrawerRequest) => void;
   sparkStreak: { current: number; best: number };
   recentVisits: RecentVisit[];
   trackVisit: (visit: Omit<RecentVisit, "visitedAt">) => void;
@@ -245,6 +249,7 @@ const NavigationContext = createContext<{
   openDailySpark: () => {},
   openCurriculumMap: () => {},
   openConceptBridges: () => {},
+  openAthena: () => {},
   sparkStreak: { current: 0, best: 0 },
   recentVisits: [],
   trackVisit: () => {},
@@ -262,6 +267,7 @@ export function NavigationProvider({
   onOpenDailySpark = () => {},
   onOpenCurriculumMap = () => {},
   onOpenConceptBridges = () => {},
+  onOpenAthena = () => {},
   sparkStreak = { current: 0, best: 0 },
   children,
 }: {
@@ -272,6 +278,7 @@ export function NavigationProvider({
   onOpenDailySpark?: () => void;
   onOpenCurriculumMap?: () => void;
   onOpenConceptBridges?: (initialFactoryId?: string) => void;
+  onOpenAthena?: (req?: AthenaDrawerRequest) => void;
   sparkStreak?: { current: number; best: number };
   children: React.ReactNode;
 }) {
@@ -305,6 +312,7 @@ export function NavigationProvider({
         openDailySpark: onOpenDailySpark,
         openCurriculumMap: onOpenCurriculumMap,
         openConceptBridges: onOpenConceptBridges,
+        openAthena: onOpenAthena,
         sparkStreak,
         recentVisits,
         trackVisit,

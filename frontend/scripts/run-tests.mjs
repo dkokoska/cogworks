@@ -16,6 +16,7 @@ const entries = [
   "press.test.tsx",
   "inkwell.test.tsx",
   "provingShowMe.test.ts",
+  "athenaDrawer.test.ts",
   "playLabContext.test.ts",
   "conceptGlossary.test.ts",
   "srsHelpers.test.ts",

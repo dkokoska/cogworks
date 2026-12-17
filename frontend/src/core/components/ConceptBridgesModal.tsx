@@ -167,7 +167,7 @@ export function ConceptBridgesModal({
               <Waypoints className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-white">Concept Bridges · Cross-Factory Synthesis</h2>
+              <h2 className="text-sm font-bold text-white">Athena&apos;s Concept Bridges · Cross-Studio Synthesis</h2>
               <p className="text-[11px] text-slate-400">
                 Pick any two subjects to uncover shared mathematical skeletons, laws, and side-by-side play labs
               </p>
@@ -420,7 +420,7 @@ export function ConceptBridgesModal({
                       className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-purple-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:brightness-110 disabled:opacity-50"
                     >
                       {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                      <span>{aiBusy ? "Synthesizing..." : "Synthesize Deep Bridge with AI"}</span>
+                      <span>{aiBusy ? "Athena is synthesizing..." : "Ask Athena to Synthesize Deep Bridge"}</span>
                     </button>
 
                     <button

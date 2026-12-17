@@ -64,7 +64,7 @@ export function FactorySwitcher({
   const { learningMode, toggleLearningMode, conceptHints, toggleConceptHints, simSpeed, setSimSpeed, showMePace, setShowMePace } = useLearningMode();
   const { themeId, theme, setThemeId } = useTheme();
   const { openServerControl } = useServerControl();
-  const { backInfo, factories, launchFactory, openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges } = useNavigation();
+  const { backInfo, factories, launchFactory, openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, openAthena } = useNavigation();
   const { openVideoStudio, countsByFactory } = useVideoStudio();
   const factoryVideoCount = countsByFactory[factory.id] || 0;
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
@@ -229,6 +229,20 @@ export function FactorySwitcher({
 
         {/* Right: Quick Search + Study Popover + Tools Dropdown */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            onClick={() => {
+              setOpenMenu(null);
+              openAthena();
+            }}
+            data-topbar-athena="true"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 sm:px-3 text-xs font-semibold text-indigo-200 transition hover:border-indigo-400/70 hover:bg-indigo-500/25 hover:text-white"
+            title="Ask Athena — slide-over Socratic Coach (stays on your current tab)"
+            aria-label="Ask Athena"
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
+            <span>Athena</span>
+          </button>
+
           <button
             onClick={() => {
               setOpenMenu(null);

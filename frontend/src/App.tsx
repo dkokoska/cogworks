@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { cogworksApi } from "./core/api";
+import { type AthenaDrawerRequest } from "./core/athenaDrawer";
 import { AiSettingsModal } from "./core/components/AiSettingsModal";
+import { AthenaDrawer } from "./core/components/AthenaDrawer";
 import { ConceptBridgesModal } from "./core/components/ConceptBridgesModal";
 import { SelectionExplainLayer } from "./core/components/ConceptPopover";
 import { CurriculumMapModal } from "./core/components/CurriculumMapModal";
@@ -190,6 +192,8 @@ export function App() {
   const [mapOpen, setMapOpen] = useState(false);
   const [bridgesOpen, setBridgesOpen] = useState(false);
   const [bridgesSeedFactoryId, setBridgesSeedFactoryId] = useState<string | undefined>(undefined);
+  const [athenaOpen, setAthenaOpen] = useState(false);
+  const [athenaRequest, setAthenaRequest] = useState<AthenaDrawerRequest | null>(null);
   const [sparkStreak, setSparkStreak] = useState(loadSparkStreak);
 
   useEffect(() => {
@@ -265,6 +269,10 @@ export function App() {
           setBridgesSeedFactoryId(seedId || fid || undefined);
           setBridgesOpen(true);
         }}
+        onOpenAthena={(req) => {
+          setAthenaRequest(req ?? null);
+          setAthenaOpen(true);
+        }}
         sparkStreak={sparkStreak}
       >
         <LearningModeProvider>
@@ -325,6 +333,15 @@ export function App() {
             }}
           />
           <SelectionExplainLayer />
+          <AthenaDrawer
+            open={athenaOpen}
+            request={athenaRequest}
+            activeFactory={fid ? activeFactory : null}
+            onClearRequestPrompt={() =>
+              setAthenaRequest((prev) => (prev ? { ...prev, prompt: undefined } : null))
+            }
+            onClose={() => setAthenaOpen(false)}
+          />
           <VideoStudioDrawer />
           <VideoPipPlayer />
           </VideoStudioProvider>

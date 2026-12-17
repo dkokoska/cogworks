@@ -39,7 +39,7 @@ const LSAT_TAB_LABELS: Record<LsatTab, string> = {
   rc: "RC Passages",
   labs: "Logic Labs",
   codex: "Strategy Codex",
-  recall: "24 Flashcards & Coach",
+  recall: "24 Flashcards & Athena",
 };
 
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -184,7 +184,7 @@ export function LsatFactoryApp({
     { id: "rc", label: "RC Passages", icon: <Highlighter className="h-4 w-4" />, badge: curriculum?.rc_passages.length },
     { id: "labs", label: "Logic Labs", icon: <FlaskConical className="h-4 w-4" /> },
     { id: "codex", label: "Strategy Codex", icon: <BookOpen className="h-4 w-4" />, badge: 4 },
-    { id: "recall", label: "24 Flashcards & Coach", icon: <Layers className="h-4 w-4" />, badge: curriculum?.srs_cards.length || 24 },
+    { id: "recall", label: "24 Flashcards & Athena", icon: <Layers className="h-4 w-4" />, badge: curriculum?.srs_cards.length || 24 },
   ];
 
   return (

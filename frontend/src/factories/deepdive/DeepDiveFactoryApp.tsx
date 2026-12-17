@@ -52,7 +52,7 @@ const TAB_LABELS: Record<DeepDiveTab, string> = {
   brief: "Dossier Brief",
   lab: "Interactive Visualizer Lab",
   distill: "Distill Drop",
-  coach: "Frontier Coach",
+  coach: "Athena · Frontier",
 };
 
 const VISUALIZER_LAB_META: Record<string, { tabLabel: string; ctaLabel: string }> = {
@@ -314,7 +314,7 @@ export function DeepDiveFactoryApp({
       show: hasLab,
     },
     { id: "distill", label: "Distill Drop", icon: <FilePlus2 className="h-4 w-4" />, show: true },
-    { id: "coach", label: "Frontier Coach", icon: <MessageSquare className="h-4 w-4" />, show: true },
+    { id: "coach", label: "Athena · Frontier", icon: <MessageSquare className="h-4 w-4" />, show: true },
   ];
 
   const handleTeachBackInFeynman = () => {

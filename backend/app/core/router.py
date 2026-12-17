@@ -547,7 +547,11 @@ def clear_tutor_history(
 @router.post("/ai/tutor")
 def ask_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
     spec = FACTORIES_BY_ID.get(payload.factory_id)
-    factory_name = spec.name if spec else payload.factory_id
+    factory_name = (
+        spec.name
+        if spec
+        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+    )
 
     prior_rows = db.scalars(
         select(TutorMessage)
@@ -678,7 +682,11 @@ def save_tutor_discussion(payload: SaveTutorDiscussionRequest, db: Session = Dep
         raise HTTPException(status_code=400, detail="No tutor messages to save yet.")
 
     spec = FACTORIES_BY_ID.get(payload.factory_id)
-    factory_name = spec.name if spec else payload.factory_id
+    factory_name = (
+        spec.name
+        if spec
+        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+    )
     topic_clean = (payload.topic or "").strip() or factory_name
 
     title_clean = (payload.title or "").strip()[:200]
@@ -814,7 +822,11 @@ def delete_saved_tutor_discussion(discussion_id: int, db: Session = Depends(get_
 @router.post("/ai/grade-answer")
 def grade_learner_answer(payload: GradeAnswerRequest, db: Session = Depends(get_db)):
     spec = FACTORIES_BY_ID.get(payload.factory_id)
-    factory_name = spec.name if spec else payload.factory_id
+    factory_name = (
+        spec.name
+        if spec
+        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+    )
     result = grade_open_answer(
         db=db,
         factory_name=factory_name,
@@ -841,7 +853,11 @@ def grade_learner_answer(payload: GradeAnswerRequest, db: Session = Depends(get_
 @router.post("/ai/generate-drill")
 def create_ai_drill(payload: GenerateDrillRequest, db: Session = Depends(get_db)):
     spec = FACTORIES_BY_ID.get(payload.factory_id)
-    factory_name = spec.name if spec else payload.factory_id
+    factory_name = (
+        spec.name
+        if spec
+        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+    )
     return generate_custom_drill(
         db=db,
         factory_name=factory_name,
@@ -854,7 +870,11 @@ def create_ai_drill(payload: GenerateDrillRequest, db: Session = Depends(get_db)
 @router.post("/ai/explain")
 def explain_selected_concept(payload: ExplainConceptRequest, db: Session = Depends(get_db)):
     spec = FACTORIES_BY_ID.get(payload.factory_id)
-    factory_name = spec.name if spec else payload.factory_id
+    factory_name = (
+        spec.name
+        if spec
+        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+    )
     explanation, model_used = explain_concept_briefly(
         db=db,
         factory_name=factory_name,
@@ -903,7 +923,11 @@ def list_codex_notes(
 @router.post("/codex/notes/generate")
 def create_codex_deep_dive(payload: CodexDeepDiveRequest, db: Session = Depends(get_db)):
     spec = FACTORIES_BY_ID.get(payload.factory_id)
-    factory_name = spec.name if spec else payload.factory_id
+    factory_name = (
+        spec.name
+        if spec
+        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+    )
     res = generate_codex_deep_dive(
         db=db,
         factory_name=factory_name,

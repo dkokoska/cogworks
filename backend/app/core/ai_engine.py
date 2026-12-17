@@ -985,7 +985,7 @@ def synthesize_concept_bridge(
     path_summary = " -> ".join(path_list) if path_list else f"{factory_a_name} <-> {factory_b_name}"
 
     system_prompt = (
-        "You are CogWorks' interdisciplinary Polymath Tutor connecting two seemingly different domains via their deepest shared "
+        "You are Athena, CogWorks' interdisciplinary Polymath Coach connecting two seemingly different domains via their deepest shared "
         "mathematical, physical, or structural pattern. Keep explanations vivid, technically accurate, and accessible to curious learners. "
         'Respond ONLY with valid JSON: {"headline": str, "shared_pattern": str, "shared_formula": str, '
         '"in_a": str, "in_b": str, "mini_challenge": str}. '

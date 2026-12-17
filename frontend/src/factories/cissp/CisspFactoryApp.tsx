@@ -20,7 +20,7 @@ const CISSP_TAB_LABELS: Record<CisspTab, string> = {
   dilemmas: "Manager Arena",
   labs: "Risk & Security Labs",
   codex: "8-Domain Codex",
-  recall: "Flashcards & CISO Coach",
+  recall: "Flashcards & Athena",
 };
 
 export function CisspFactoryApp({
@@ -122,7 +122,7 @@ export function CisspFactoryApp({
     },
     { id: "labs", label: "Risk & Security Labs", icon: <Calculator className="h-4 w-4" /> },
     { id: "codex", label: "8-Domain Codex", icon: <BookOpen className="h-4 w-4" />, badge: 8 },
-    { id: "recall", label: "Flashcards & CISO Coach", icon: <Layers className="h-4 w-4" />, badge: curriculum?.srs_count },
+    { id: "recall", label: "Flashcards & Athena", icon: <Layers className="h-4 w-4" />, badge: curriculum?.srs_count },
   ];
 
   return (

@@ -67,7 +67,7 @@ const VALID_TABS: MathLabTab[] = ["workbench", "saved", "coach"];
 const TAB_LABELS: Record<MathLabTab, string> = {
   workbench: "Graph & Symbolic Solver",
   saved: "Saved Worksheets",
-  coach: "Math Coach",
+  coach: "Athena · Math",
 };
 
 const DEFAULT_FORMULA = "f(x) = x^3 - 3x";
@@ -771,7 +771,7 @@ export function MathLabFactoryApp({
             [
               ["workbench", "Graph & Symbolic Solver", <Sigma className="h-4 w-4" />],
               ["saved", `Saved Worksheets (${worksheets.length})`, <FolderOpen className="h-4 w-4" />],
-              ["coach", "Math Coach", <MessageSquare className="h-4 w-4" />],
+              ["coach", "Athena · Math", <MessageSquare className="h-4 w-4" />],
             ] as [MathLabTab, string, React.ReactNode][]
           ).map(([id, lbl, icon]) => (
             <button
