@@ -20,6 +20,8 @@ export interface VideoPipState {
   video: StudioVideoItem;
   startSeconds: number;
   minimized: boolean;
+  dockLeft?: boolean;
+  wide?: boolean;
 }
 
 export interface OpenVideoStudioOpts {
@@ -54,9 +56,11 @@ const VideoStudioContext = createContext<{
   openVideoStudio: (opts?: OpenVideoStudioOpts) => void;
   closeVideoStudio: () => void;
   setLibraryMode: (enabled: boolean) => void;
-  openPiP: (video: StudioVideoItem, startSeconds?: number) => void;
+  openPiP: (video: StudioVideoItem, startSeconds?: number, opts?: { dockLeft?: boolean }) => void;
   closePiP: () => void;
   togglePipMinimized: () => void;
+  togglePipWide: () => void;
+  seekPiP: (seconds: number) => void;
   refreshVideoCounts: () => Promise<void>;
 }>({
   drawerOpen: false,
@@ -70,6 +74,8 @@ const VideoStudioContext = createContext<{
   openPiP: () => {},
   closePiP: () => {},
   togglePipMinimized: () => {},
+  togglePipWide: () => {},
+  seekPiP: () => {},
   refreshVideoCounts: async () => {},
 });
 
@@ -121,10 +127,19 @@ export function VideoStudioProvider({ children }: { children: React.ReactNode })
     setScope((prev) => ({ ...prev, libraryMode: enabled }));
   }, []);
 
-  const openPiP = useCallback((video: StudioVideoItem, startSeconds = 0) => {
-    setPipState({ video, startSeconds: Math.max(0, startSeconds || 0), minimized: false });
-    setDrawerOpen(false);
-  }, []);
+  const openPiP = useCallback(
+    (video: StudioVideoItem, startSeconds = 0, opts?: { dockLeft?: boolean }) => {
+      setPipState({
+        video,
+        startSeconds: Math.max(0, startSeconds || 0),
+        minimized: false,
+        dockLeft: Boolean(opts?.dockLeft),
+        wide: false,
+      });
+      setDrawerOpen(false);
+    },
+    []
+  );
 
   const closePiP = useCallback(() => {
     setPipState(null);
@@ -132,6 +147,15 @@ export function VideoStudioProvider({ children }: { children: React.ReactNode })
 
   const togglePipMinimized = useCallback(() => {
     setPipState((prev) => (prev ? { ...prev, minimized: !prev.minimized } : null));
+  }, []);
+
+  const togglePipWide = useCallback(() => {
+    setPipState((prev) => (prev ? { ...prev, wide: !prev.wide } : null));
+  }, []);
+
+  const seekPiP = useCallback((seconds: number) => {
+    const clamped = Math.max(0, Math.round(seconds || 0));
+    setPipState((prev) => (prev ? { ...prev, startSeconds: clamped } : null));
   }, []);
 
   return (
@@ -148,6 +172,8 @@ export function VideoStudioProvider({ children }: { children: React.ReactNode })
         openPiP,
         closePiP,
         togglePipMinimized,
+        togglePipWide,
+        seekPiP,
         refreshVideoCounts,
       }}
     >

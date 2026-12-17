@@ -18,6 +18,7 @@ const entries = [
   "provingShowMe.test.ts",
   "athenaDrawer.test.ts",
   "loreAthenaHelpers.test.ts",
+  "videoStudioHelpers.test.ts",
   "playLabContext.test.ts",
   "conceptGlossary.test.ts",
   "srsHelpers.test.ts",

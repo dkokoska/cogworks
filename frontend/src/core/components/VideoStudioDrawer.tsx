@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   BookmarkPlus,
   BookOpen,
   Check,
@@ -28,14 +30,36 @@ import {
   Youtube,
 } from "lucide-react";
 import { cogworksApi } from "../api";
+import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
+import { FACTORY_META_MAP } from "../factoryTaxonomy";
+import { useNavigation } from "../navigation";
 import type {
   ExplainerSlide,
   StudioVideoItem,
   VideoCapabilities,
   YouTubeUploadMeta,
 } from "../types";
+import {
+  buildVideoAthenaRequest,
+  deleteExplainerSlide,
+  filterStudioVideos,
+  reorderExplainerSlides,
+} from "../videoStudioHelpers";
 import { useVideoStudio, type VideoDrawerTab } from "../VideoStudioContext";
 import { RichTutorText } from "./RichTutorText";
+
+type CodexSourceEntry = {
+  factoryId: string;
+  chapters: { id: string; unitId?: string; chapterNum: number; title: string }[];
+};
+
+let cachedCodexSourcesPromise: Promise<CodexSourceEntry[]> | null = null;
+function loadCodexSources(): Promise<CodexSourceEntry[]> {
+  if (!cachedCodexSourcesPromise) {
+    cachedCodexSourcesPromise = import("../loreRegistry").then((m) => m.ALL_CODEX_SOURCES);
+  }
+  return cachedCodexSourcesPromise;
+}
 
 function parseTimestampInput(raw: string): number {
   const text = raw.trim().toLowerCase();
@@ -81,6 +105,7 @@ function parseYoutubePreview(raw: string): { id: string; start: number } | null 
 
 export function VideoStudioDrawer() {
   const { drawerOpen, scope, setLibraryMode, closeVideoStudio, openPiP, refreshVideoCounts } = useVideoStudio();
+  const { openAthena, launchFactory } = useNavigation();
 
   const [tab, setTab] = useState<VideoDrawerTab>("shelf");
   const [videos, setVideos] = useState<StudioVideoItem[]>([]);
@@ -95,6 +120,10 @@ export function VideoStudioDrawer() {
   const [loading, setLoading] = useState(false);
   const [searchQ, setSearchQ] = useState("");
   const [kindFilter, setKindFilter] = useState<string>("all");
+  const [studioFilter, setStudioFilter] = useState<string>("all");
+  const [codexSources, setCodexSources] = useState<CodexSourceEntry[]>([]);
+  const [codexTargetFactoryId, setCodexTargetFactoryId] = useState<string>("calculus");
+  const [codexTargetChapterId, setCodexTargetChapterId] = useState<string>("");
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -148,10 +177,50 @@ export function VideoStudioDrawer() {
   const [omniConfirmed, setOmniConfirmed] = useState(false);
   const [omniDispatching, setOmniDispatching] = useState(false);
 
-  const selectedVideo = useMemo(
-    () => videos.find((v) => v.id === selectedId) || videos[0] || null,
-    [videos, selectedId]
+  const visibleVideos = useMemo(
+    () =>
+      filterStudioVideos(videos, {
+        query: searchQ,
+        kind: kindFilter,
+        studioId: scope.libraryMode ? studioFilter : "all",
+      }),
+    [videos, searchQ, kindFilter, scope.libraryMode, studioFilter]
   );
+
+  const selectedVideo = useMemo(
+    () => visibleVideos.find((v) => v.id === selectedId) || visibleVideos[0] || null,
+    [visibleVideos, selectedId]
+  );
+
+  const studioFilterOptions = useMemo(() => {
+    const counts = new Map<string, { id: string; name: string; count: number }>();
+    for (const v of videos) {
+      const existing = counts.get(v.factory_id);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        counts.set(v.factory_id, {
+          id: v.factory_id,
+          name: v.factory_name || FACTORY_META_MAP[v.factory_id]?.name || v.factory_id,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(counts.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [videos]);
+
+  const codexChapterOptions = useMemo(() => {
+    const src = codexSources.find((s) => s.factoryId === codexTargetFactoryId);
+    const chapters = src?.chapters || [];
+    const intro = CODEX_INTRO_CHAPTERS[codexTargetFactoryId];
+    if (intro && !chapters.some((c) => c.chapterNum === 0)) {
+      return [
+        { id: intro.id, unitId: intro.unitId, chapterNum: intro.chapterNum, title: intro.title },
+        ...chapters,
+      ];
+    }
+    return chapters;
+  }, [codexSources, codexTargetFactoryId]);
 
   const loadVideos = useCallback(async () => {
     if (!drawerOpen) return;
@@ -160,8 +229,6 @@ export function VideoStudioDrawer() {
     try {
       const res = await cogworksApi.listVideos({
         factory_id: scope.libraryMode ? undefined : scope.factoryId,
-        kind: kindFilter === "all" ? undefined : kindFilter,
-        q: scope.libraryMode && searchQ.trim() ? searchQ.trim() : undefined,
       });
       setVideos(res.videos || []);
       if (res.capabilities) setCapabilities(res.capabilities);
@@ -181,7 +248,47 @@ export function VideoStudioDrawer() {
     } finally {
       setLoading(false);
     }
-  }, [drawerOpen, scope.libraryMode, scope.factoryId, scope.contextKey, scope.initialVideoId, kindFilter, searchQ]);
+  }, [drawerOpen, scope.libraryMode, scope.factoryId, scope.contextKey, scope.initialVideoId]);
+
+  useEffect(() => {
+    if (!drawerOpen || codexSources.length > 0) return;
+    let cancelled = false;
+    loadCodexSources().then((sources) => {
+      if (!cancelled) setCodexSources(sources);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [drawerOpen, codexSources.length]);
+
+  useEffect(() => {
+    if (!scope.libraryMode) {
+      setStudioFilter("all");
+    }
+  }, [scope.libraryMode]);
+
+  useEffect(() => {
+    if (!selectedVideo || codexSources.length === 0) return;
+    const vidStudio = selectedVideo.factory_id;
+    const hasStudioCodex =
+      vidStudio !== "global" && codexSources.some((s) => s.factoryId === vidStudio);
+    const nextFactory = hasStudioCodex ? vidStudio : codexSources[0]?.factoryId || "calculus";
+    setCodexTargetFactoryId(nextFactory);
+  }, [selectedVideo?.id, selectedVideo?.factory_id, codexSources]);
+
+  useEffect(() => {
+    if (codexChapterOptions.length === 0) {
+      setCodexTargetChapterId("");
+      return;
+    }
+    const ctxKey = (selectedVideo?.context_key || "").trim();
+    const matched = ctxKey
+      ? codexChapterOptions.find((c) => c.id === ctxKey || c.unitId === ctxKey)
+      : undefined;
+    const preferred =
+      matched || codexChapterOptions.find((c) => c.chapterNum === 1) || codexChapterOptions[0];
+    setCodexTargetChapterId(preferred.id);
+  }, [codexChapterOptions, selectedVideo?.id, selectedVideo?.context_key]);
 
   useEffect(() => {
     if (!drawerOpen) {
@@ -443,20 +550,57 @@ export function VideoStudioDrawer() {
     setErrorMsg("");
     setStatusMsg("");
     try {
+      const targetFactory = codexTargetFactoryId || undefined;
+      const targetChapter =
+        codexTargetChapterId || selectedVideo.context_key || scope.contextKey || "general";
       const res = await cogworksApi.promoteVideoToCodex(selectedVideo.id, {
-        chapter_id: selectedVideo.context_key || scope.contextKey || "general",
+        factory_id: targetFactory,
+        chapter_id: targetChapter,
       });
       window.dispatchEvent(
         new CustomEvent("cogworks:codex-notes-refresh", {
           detail: { factoryId: res.note.factory_id, chapterId: res.note.chapter_id },
         })
       );
-      setStatusMsg(`Added "${res.note.heading}" to Codex chapter notes!`);
+      const studioName =
+        FACTORY_META_MAP[res.note.factory_id]?.name || res.note.factory_id;
+      setStatusMsg(`Added "${res.note.heading}" to ${studioName} Living Codex!`);
     } catch (err) {
       setErrorMsg((err as Error).message);
     } finally {
       setPromoting(false);
     }
+  };
+
+  const handleTeachFeynmanVideo = () => {
+    if (!selectedVideo) return;
+    const sourceFactory =
+      selectedVideo.factory_id !== "global"
+        ? selectedVideo.factory_id
+        : codexTargetFactoryId || "calculus";
+    const payload = {
+      concept_title: selectedVideo.title,
+      source_factory_id: sourceFactory,
+    };
+    try {
+      window.sessionStorage.setItem("cogworks_pending_feynman_topic_v1", JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent("cogworks:feynman-load", { detail: payload }));
+    closeVideoStudio();
+    launchFactory("feynman", false, "teach");
+  };
+
+  const handleAskAthenaSideBySide = () => {
+    if (!selectedVideo) return;
+    const slideCtx = selectedVideo.kind === "explainer" ? activeSlide : null;
+    if (selectedVideo.kind === "youtube" || selectedVideo.media_url) {
+      openPiP(selectedVideo, seekSeconds, { dockLeft: true });
+    } else {
+      closeVideoStudio();
+    }
+    openAthena(buildVideoAthenaRequest(selectedVideo, slideCtx));
   };
 
   const handleMintSrs = async () => {
@@ -546,6 +690,37 @@ export function VideoStudioDrawer() {
     try {
       const updated = await cogworksApi.updateVideo(selectedVideo.id, { storyboard: nextStoryboard });
       setVideos((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleReorderSlide = async (delta: -1 | 1) => {
+    if (!selectedVideo) return;
+    const targetIdx = slideIdx + delta;
+    if (targetIdx < 0 || targetIdx >= slides.length) return;
+    const nextSlides = reorderExplainerSlides(slides, slideIdx, targetIdx);
+    const nextStoryboard = { ...(selectedVideo.storyboard || {}), slides: nextSlides };
+    try {
+      const updated = await cogworksApi.updateVideo(selectedVideo.id, { storyboard: nextStoryboard });
+      setVideos((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
+      setSlideIdx(targetIdx);
+      setStatusMsg(`Moved slide to position ${targetIdx + 1}.`);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  };
+
+  const handleDeleteSlide = async () => {
+    if (!selectedVideo || slides.length <= 1) return;
+    const nextSlides = deleteExplainerSlide(slides, slideIdx);
+    const nextIdx = Math.min(slideIdx, nextSlides.length - 1);
+    const nextStoryboard = { ...(selectedVideo.storyboard || {}), slides: nextSlides };
+    try {
+      const updated = await cogworksApi.updateVideo(selectedVideo.id, { storyboard: nextStoryboard });
+      setVideos((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
+      setSlideIdx(nextIdx);
+      setStatusMsg("Removed slide from storyboard.");
     } catch (err) {
       setErrorMsg((err as Error).message);
     }
@@ -714,21 +889,22 @@ export function VideoStudioDrawer() {
           {/* ── TAB 1: WATCH & SHELF ── */}
           {tab === "shelf" && (
             <>
-              {scope.libraryMode && (
+              {videos.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative flex-1 min-w-[180px]">
+                  <div className="relative flex-1 min-w-[160px]">
                     <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
                     <input
                       type="text"
                       value={searchQ}
                       onChange={(e) => setSearchQ(e.target.value)}
-                      placeholder="Filter Media Library..."
+                      placeholder={scope.libraryMode ? "Filter Media Library..." : "Filter studio videos..."}
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
                     />
                   </div>
                   <select
                     value={kindFilter}
                     onChange={(e) => setKindFilter(e.target.value)}
+                    aria-label="Filter by video type"
                     className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
                   >
                     <option value="all">All Types</option>
@@ -736,6 +912,39 @@ export function VideoStudioDrawer() {
                     <option value="explainer">Explainers</option>
                     <option value="omni_clip">Omni Clips</option>
                   </select>
+                  {scope.libraryMode && studioFilterOptions.length > 1 && (
+                    <select
+                      value={studioFilter}
+                      onChange={(e) => setStudioFilter(e.target.value)}
+                      aria-label="Filter by studio"
+                      data-video-studio-filter="true"
+                      className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+                    >
+                      <option value="all">All Studios ({videos.length})</option>
+                      {studioFilterOptions.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.name} ({opt.count})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
+
+              {videos.length > 0 && visibleVideos.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-5 text-center space-y-2.5 text-xs">
+                  <div className="font-semibold text-slate-200">No videos match the current filters</div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQ("");
+                      setKindFilter("all");
+                      setStudioFilter("all");
+                    }}
+                    className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 font-semibold text-cyan-200 hover:border-cyan-500/50"
+                  >
+                    Reset Filters
+                  </button>
                 </div>
               )}
 
@@ -808,6 +1017,20 @@ export function VideoStudioDrawer() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-video-ask-athena="true"
+                        onClick={handleAskAthenaSideBySide}
+                        title={
+                          selectedVideo.kind === "youtube" || selectedVideo.media_url
+                            ? "Pop video into floating PiP and open Athena side-by-side"
+                            : "Ask Athena about this video"
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>Ask Athena</span>
+                      </button>
                       {(selectedVideo.kind === "youtube" || selectedVideo.media_url) && (
                         <button
                           type="button"
@@ -817,6 +1040,21 @@ export function VideoStudioDrawer() {
                         >
                           <PictureInPicture2 className="h-3.5 w-3.5" />
                           <span>Pop-Out PiP</span>
+                        </button>
+                      )}
+                      {scope.libraryMode && selectedVideo.factory_id !== "global" && (
+                        <button
+                          type="button"
+                          data-video-open-studio="true"
+                          onClick={() => {
+                            closeVideoStudio();
+                            launchFactory(selectedVideo.factory_id);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/22"
+                          title={`Open ${selectedVideo.factory_name}`}
+                        >
+                          <span>Open Studio</span>
+                          <ArrowRight className="h-3 w-3" />
                         </button>
                       )}
                       {selectedVideo.kind === "youtube" && selectedVideo.source_url && (
@@ -1007,7 +1245,7 @@ export function VideoStudioDrawer() {
                               <button
                                 type="button"
                                 onClick={() => setSlidePlaying((p) => !p)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-1 text-xs font-bold text-slate-950 hover:bg-cyan-400"
+                                className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/45 bg-cyan-500/15 px-3 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
                               >
                                 {slidePlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                                 <span>{slidePlaying ? "Pause" : "Play Slides"}</span>
@@ -1024,13 +1262,42 @@ export function VideoStudioDrawer() {
                                 <ChevronRight className="h-3.5 w-3.5" />
                               </button>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => setEditingSlide((v) => !v)}
-                              className="text-[11px] font-semibold text-cyan-300 hover:underline"
-                            >
-                              {editingSlide ? "Done Editing" : "Edit Slide Script"}
-                            </button>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleReorderSlide(-1)}
+                                disabled={slideIdx === 0}
+                                title="Move slide earlier"
+                                className="rounded-lg border border-slate-700 bg-slate-900 p-1 text-slate-300 hover:text-white disabled:opacity-35"
+                              >
+                                <ArrowLeft className="h-3 w-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleReorderSlide(1)}
+                                disabled={slideIdx >= slides.length - 1}
+                                title="Move slide later"
+                                className="rounded-lg border border-slate-700 bg-slate-900 p-1 text-slate-300 hover:text-white disabled:opacity-35"
+                              >
+                                <ArrowRight className="h-3 w-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleDeleteSlide}
+                                disabled={slides.length <= 1}
+                                title="Delete current slide"
+                                className="rounded-lg border border-slate-700 bg-slate-900 p-1 text-slate-400 hover:border-rose-500/45 hover:text-rose-300 disabled:opacity-35"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingSlide((v) => !v)}
+                                className="ml-1 text-[11px] font-semibold text-cyan-300 hover:underline"
+                              >
+                                {editingSlide ? "Done Editing" : "Edit Slide Script"}
+                              </button>
+                            </div>
                           </div>
 
                           {editingSlide && (
@@ -1056,6 +1323,15 @@ export function VideoStudioDrawer() {
 
                       {selectedVideo.media_url && (
                         <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={handleTeachFeynmanVideo}
+                            data-video-teach-feynman="true"
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/22"
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>Teach Back in Feynman</span>
+                          </button>
                           <a
                             href={`${selectedVideo.media_url}?download=true`}
                             className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/20"
@@ -1154,7 +1430,7 @@ export function VideoStudioDrawer() {
                               ? "Generate timestamped outline, Codex note draft, and SM-2 cards"
                               : "Configure a Gemini API key in AI Settings to analyze YouTube URLs"
                           }
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-45"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/50 bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-500/30 disabled:opacity-45"
                         >
                           {studying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
                           <span>{selectedVideo.study?.summary ? "Re-Analyze Video" : "Analyze Video"}</span>
@@ -1197,27 +1473,69 @@ export function VideoStudioDrawer() {
                             </div>
                           )}
 
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            {selectedVideo.factory_id !== "global" && (
+                          <div className="space-y-2 border-t border-slate-800/80 pt-2">
+                            {codexChapterOptions.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {selectedVideo.factory_id === "global" && (
+                                  <select
+                                    value={codexTargetFactoryId}
+                                    onChange={(e) => setCodexTargetFactoryId(e.target.value)}
+                                    aria-label="Target Codex studio"
+                                    className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-500 focus:outline-none"
+                                  >
+                                    {codexSources.map((s) => (
+                                      <option key={s.factoryId} value={s.factoryId}>
+                                        {FACTORY_META_MAP[s.factoryId]?.name || s.factoryId}
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
+                                <select
+                                  value={codexTargetChapterId}
+                                  onChange={(e) => setCodexTargetChapterId(e.target.value)}
+                                  aria-label="Target Codex unit"
+                                  data-video-codex-unit="true"
+                                  className="min-w-[180px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 focus:border-emerald-500 focus:outline-none"
+                                >
+                                  {codexChapterOptions.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                      Unit {c.chapterNum}: {c.title}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+
+                            <div className="flex flex-wrap gap-2">
                               <button
                                 type="button"
-                                disabled={promoting}
+                                disabled={promoting || !codexTargetChapterId}
                                 onClick={handlePromoteCodex}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                                data-video-promote-codex="true"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-45"
                               >
                                 {promoting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BookOpen className="h-3.5 w-3.5" />}
-                                <span>Add as Codex Chapter</span>
+                                <span>Add to Codex Unit</span>
                               </button>
-                            )}
-                            <button
-                              type="button"
-                              disabled={minting || !(selectedVideo.study.flashcards || []).length}
-                              onClick={handleMintSrs}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:bg-purple-500/25"
-                            >
-                              {minting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5" />}
-                              <span>Mint SM-2 Cards ({selectedVideo.study.flashcards?.length || 0})</span>
-                            </button>
+                              <button
+                                type="button"
+                                disabled={minting || !(selectedVideo.study.flashcards || []).length}
+                                onClick={handleMintSrs}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/15 px-3 py-1.5 text-xs font-semibold text-purple-200 hover:bg-purple-500/25 disabled:opacity-45"
+                              >
+                                {minting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5" />}
+                                <span>Mint SM-2 Cards ({selectedVideo.study.flashcards?.length || 0})</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleTeachFeynmanVideo}
+                                data-video-teach-feynman="true"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/12 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/22"
+                              >
+                                <Sparkles className="h-3.5 w-3.5" />
+                                <span>Teach Back in Feynman</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       )}
@@ -1280,12 +1598,12 @@ export function VideoStudioDrawer() {
               )}
 
               {/* Shelf Video List */}
-              {videos.length > 0 && (
+              {visibleVideos.length > 0 && (
                 <div className="space-y-2">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Saved Videos ({videos.length})
+                    Saved Videos ({visibleVideos.length})
                   </div>
-                  {videos.map((v) => {
+                  {visibleVideos.map((v) => {
                     const active = selectedVideo?.id === v.id;
                     return (
                       <div
@@ -1322,12 +1640,26 @@ export function VideoStudioDrawer() {
                           </div>
                         </button>
 
+                        {scope.libraryMode && v.factory_id !== "global" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              closeVideoStudio();
+                              launchFactory(v.factory_id);
+                            }}
+                            title={`Open ${v.factory_name}`}
+                            className="shrink-0 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[10px] font-semibold text-emerald-200 hover:border-emerald-500/45"
+                          >
+                            Open
+                          </button>
+                        )}
+
                         {confirmDeleteId === v.id ? (
                           <div className="flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() => handleDeleteVideo(v.id)}
-                              className="rounded-lg bg-rose-500 px-2 py-1 text-[10px] font-bold text-white"
+                              className="rounded-lg border border-rose-500/50 bg-rose-500/20 px-2 py-1 text-[10px] font-bold text-rose-200 hover:bg-rose-500/30"
                             >
                               Delete
                             </button>
@@ -1408,7 +1740,7 @@ export function VideoStudioDrawer() {
                 <button
                   type="submit"
                   disabled={ytAdding || !ytUrl.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-400 disabled:opacity-45"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/45 bg-rose-500/20 px-4 py-2 text-xs font-bold text-rose-100 hover:bg-rose-500/30 disabled:opacity-45"
                 >
                   {ytAdding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
                   <span>Pin to {scope.libraryMode ? "Media Library" : scope.factoryName}</span>
@@ -1637,7 +1969,7 @@ export function VideoStudioDrawer() {
               <button
                 type="submit"
                 disabled={omniDispatching || !omniConfirmed || !capabilities.has_gemini_key}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-purple-500 px-4 py-2 text-xs font-bold text-white hover:bg-purple-400 disabled:opacity-45"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/50 bg-purple-500/20 px-4 py-2 text-xs font-bold text-purple-100 hover:bg-purple-500/30 disabled:opacity-45"
               >
                 {omniDispatching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
                 <span>Confirm &amp; Generate Clip</span>

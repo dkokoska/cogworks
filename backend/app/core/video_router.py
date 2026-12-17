@@ -125,6 +125,7 @@ class StudyVideoRequest(BaseModel):
 
 
 class PromoteCodexRequest(BaseModel):
+    factory_id: Optional[str] = Field(default=None, max_length=64)
     chapter_id: Optional[str] = Field(default=None, max_length=120)
     heading: Optional[str] = Field(default=None, max_length=200)
     body: Optional[str] = Field(default=None, max_length=16000)
@@ -391,10 +392,11 @@ def promote_video_to_codex(video_id: int, payload: PromoteCodexRequest = Promote
     callout_kind = (payload.callout_kind or draft.get("callout_kind") or "analogy").strip()[:24]
     callout_title = (payload.callout_title or draft.get("callout_title") or "Video Insight").strip()[:160]
     callout_body = (payload.callout_body or draft.get("callout_body") or "").strip()
+    target_factory = (payload.factory_id or row.factory_id or "global").strip()[:64] or "global"
     target_chapter = (payload.chapter_id or row.context_key or "general").strip()[:120]
 
     note = CodexNote(
-        factory_id=row.factory_id,
+        factory_id=target_factory,
         chapter_id=target_chapter,
         source_type="video",
         lens="youtube_study",

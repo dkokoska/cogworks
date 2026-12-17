@@ -1,12 +1,31 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Film, GripHorizontal, Maximize2, Minimize2, PanelRightOpen, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Film,
+  GripHorizontal,
+  Maximize2,
+  Minimize2,
+  PanelRightOpen,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { useNavigation } from "../navigation";
+import { buildVideoAthenaRequest, getVideoPipJumpChips } from "../videoStudioHelpers";
 import { useVideoStudio } from "../VideoStudioContext";
 
 export function VideoPipPlayer() {
-  const { pipState, closePiP, togglePipMinimized, openVideoStudio } = useVideoStudio();
+  const { pipState, closePiP, togglePipMinimized, togglePipWide, seekPiP, openVideoStudio } =
+    useVideoStudio();
+  const { openAthena } = useNavigation();
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
-  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
+    null
+  );
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    setPos(null);
+  }, [pipState?.dockLeft, pipState?.video.id]);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -31,8 +50,13 @@ export function VideoPipPlayer() {
     };
   }, []);
 
+  const jumpChips = useMemo(
+    () => (pipState ? getVideoPipJumpChips(pipState.video) : []),
+    [pipState]
+  );
+
   if (!pipState) return null;
-  const { video, startSeconds, minimized } = pipState;
+  const { video, startSeconds, minimized, dockLeft, wide } = pipState;
 
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest("button")) return;
@@ -44,14 +68,30 @@ export function VideoPipPlayer() {
 
   const style: React.CSSProperties = pos
     ? { left: `${pos.x}px`, top: `${pos.y}px` }
+    : dockLeft
+    ? { left: "16px", bottom: "16px" }
     : { right: "16px", bottom: "16px" };
+
+  const handleJump = (seconds: number) => {
+    seekPiP(seconds);
+    if (video.media_url && videoElRef.current) {
+      try {
+        videoElRef.current.currentTime = seconds;
+        videoElRef.current.play().catch(() => {});
+      } catch {
+        // ignore media seek errors before metadata loads
+      }
+    }
+  };
 
   return (
     <div
       ref={containerRef}
       style={style}
       data-video-pip="true"
-      className="fixed z-40 w-[330px] sm:w-[400px] overflow-hidden rounded-2xl border border-slate-700 bg-[#0b1120] shadow-2xl"
+      className={`fixed z-[88] overflow-hidden rounded-2xl border border-slate-700 bg-[#0b1120] shadow-2xl transition-[width] ${
+        wide ? "w-[460px] sm:w-[540px] max-w-[94vw]" : "w-[330px] sm:w-[400px]"
+      }`}
     >
       <div
         onPointerDown={startDrag}
@@ -63,6 +103,25 @@ export function VideoPipPlayer() {
           <span className="truncate text-xs font-semibold text-white">{video.title}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            data-video-pip-athena="true"
+            title="Ask Athena about this video while watching side-by-side"
+            onClick={() => openAthena(buildVideoAthenaRequest(video))}
+            className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>Athena</span>
+          </button>
+          <button
+            type="button"
+            data-video-pip-wide="true"
+            title={wide ? "Switch to compact mini-player" : "Switch to wide mini-player"}
+            onClick={togglePipWide}
+            className="rounded-lg border border-slate-700/80 bg-slate-950 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 hover:border-slate-500 hover:text-white"
+          >
+            {wide ? "Compact" : "Wide"}
+          </button>
           <button
             type="button"
             title="Expand back into Video Studio Drawer"
@@ -100,30 +159,54 @@ export function VideoPipPlayer() {
       </div>
 
       {!minimized && (
-        <div className="bg-black">
-          {video.kind === "youtube" && video.youtube_id ? (
-            <iframe
-              key={`pip-${video.id}-${startSeconds}`}
-              src={`https://www.youtube-nocookie.com/embed/${video.youtube_id}?start=${startSeconds}&rel=0`}
-              title={video.title}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="aspect-video w-full border-0"
-            />
-          ) : video.media_url ? (
-            <video
-              controls
-              playsInline
-              loop={video.kind === "omni_clip"}
-              src={video.media_url}
-              className="aspect-video w-full bg-black"
-            />
-          ) : (
-            <div className="flex aspect-video items-center justify-center p-4 text-center text-xs text-slate-400">
-              Render or select an MP4 clip to play inside PiP.
+        <>
+          <div className="bg-black">
+            {video.kind === "youtube" && video.youtube_id ? (
+              <iframe
+                key={`pip-${video.id}-${startSeconds}`}
+                src={`https://www.youtube-nocookie.com/embed/${video.youtube_id}?start=${startSeconds}&rel=0`}
+                title={video.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="aspect-video w-full border-0"
+              />
+            ) : video.media_url ? (
+              <video
+                ref={videoElRef}
+                controls
+                playsInline
+                loop={video.kind === "omni_clip"}
+                src={video.media_url}
+                className="aspect-video w-full bg-black"
+              />
+            ) : (
+              <div className="flex aspect-video items-center justify-center p-4 text-center text-xs text-slate-400">
+                Render or select an MP4 clip to play inside PiP.
+              </div>
+            )}
+          </div>
+
+          {jumpChips.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto border-t border-slate-800 bg-slate-950/90 px-2.5 py-2">
+              {jumpChips.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => handleJump(chip.seconds)}
+                  title={`Jump to ${chip.timestamp} — ${chip.label}`}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-0.5 text-[10.5px] font-medium transition ${
+                    startSeconds === chip.seconds
+                      ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-200"
+                      : "border-slate-700/80 bg-slate-900 text-slate-300 hover:border-cyan-500/40 hover:text-white"
+                  }`}
+                >
+                  <span className="font-mono font-bold text-cyan-300">{chip.timestamp}</span>
+                  <span className="max-w-[110px] truncate">{chip.label}</span>
+                </button>
+              ))}
             </div>
           )}
-        </div>
+        </>
       )}
     </div>
   );

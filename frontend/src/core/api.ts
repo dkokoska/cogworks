@@ -2811,6 +2811,7 @@ export const cogworksApi = {
   async promoteVideoToCodex(
     videoId: number,
     payload: {
+      factory_id?: string;
       chapter_id?: string;
       heading?: string;
       body?: string;
