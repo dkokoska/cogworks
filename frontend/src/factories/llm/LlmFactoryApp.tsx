@@ -55,7 +55,7 @@ export function LlmFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<LlmTab>({
     factoryId: "llm",
     validTabs: VALID_LLM_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: LLM_TAB_LABELS,
     onGoHome,

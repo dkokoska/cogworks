@@ -64,7 +64,7 @@ export function DistsysFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<DistsysTab>({
     factoryId: "distsys",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

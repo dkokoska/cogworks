@@ -64,7 +64,7 @@ export function EarthlifeFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<EarthlifeTab>({
     factoryId: "earthlife",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

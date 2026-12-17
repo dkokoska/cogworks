@@ -64,7 +64,7 @@ export function GeopoliticsFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<GeoTab>({
     factoryId: "geopolitics",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

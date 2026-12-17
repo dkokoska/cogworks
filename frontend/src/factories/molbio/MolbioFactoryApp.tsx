@@ -83,7 +83,7 @@ export function MolbioFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<MolbioTab>({
     factoryId: "molbio",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

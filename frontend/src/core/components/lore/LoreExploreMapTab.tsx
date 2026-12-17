@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Clock, Layers, Sparkles } from "lucide-react";
 import { UNIT_CURIOSITY_HOOKS } from "../../loreCuriosity";
 import { openLabGuide, useNavigation } from "../../navigation";
+import { ChapterZeroMapPanel } from "./ChapterZeroMapPanel";
 
 export interface LoreUnitSummary {
   id: string;
@@ -140,6 +141,14 @@ export function LoreExploreMapTab({
           </div>
         </div>
       </div>
+
+      {activeFactoryId && (
+        <ChapterZeroMapPanel
+          factoryId={activeFactoryId}
+          accentColor={accentColor}
+          onStartCodexCh1={() => onOpenCodexUnit(units[0]?.id || "")}
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {units.map((u) => {

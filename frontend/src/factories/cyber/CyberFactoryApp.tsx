@@ -55,7 +55,7 @@ export function CyberFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<CyberTab>({
     factoryId: "cyber",
     validTabs: VALID_CYBER_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: CYBER_TAB_LABELS,
     onGoHome,

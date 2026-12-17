@@ -83,7 +83,7 @@ export function PchemFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<PchemTab>({
     factoryId: "pchem",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, Clock, FlaskConical, Layers, Sparkles } from "lucide-react";
-import { IntuitionCallout } from "../../../core/LearningModeContext";
+import { ChapterZeroMapPanel } from "../../../core/components/lore/ChapterZeroMapPanel";
 import { LORE_FACTORY_CURIOSITY, UNIT_CURIOSITY_HOOKS } from "../../../core/loreCuriosity";
 import type { OrgoCurriculum, OrgoLabAction } from "../../../core/types";
 
@@ -71,9 +71,11 @@ export function OverviewTab({
         </div>
       </div>
 
-      <IntuitionCallout title="Pick Any Rabbit Hole">
-        Read a quick chapter in the <strong>Codex</strong>, jump straight into the <strong>Reaction Lab</strong> or <strong>Spectroscopy Bench</strong>, explore a <strong>Guided Lab</strong>, or lock in favorites inside <strong>Proving Grounds</strong>.
-      </IntuitionCallout>
+      <ChapterZeroMapPanel
+        factoryId="orgo"
+        accentColor="#10b981"
+        onStartCodexCh1={() => onNavigate({ tab: "codex", codexUnitId: curriculum.units[0]?.id })}
+      />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {curriculum.units.map((unit) => {

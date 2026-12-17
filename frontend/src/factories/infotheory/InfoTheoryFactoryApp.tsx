@@ -64,7 +64,7 @@ export function InfoTheoryFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<InfoTab>({
     factoryId: "infotheory",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

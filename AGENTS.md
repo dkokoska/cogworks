@@ -22,7 +22,7 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
 ## Display, Calm Entry & Tablet UX Standards
 - **Target displays:** Samsung 57" dual-4K ultrawide (typically a 1/3–1/2 right-side browser pane) and Galaxy Tab S12+ tablet.
 - **Calm, uncluttered entry screens:**
-  - Codex-led studios default to **Chapter 0** (`defaultTab: "codex"`, `Codex` tab first) with domain SVG hero art, minimal top-right actions (`Videos`, `Listen 1x`, `Focus Reader`), collapsed `Before You Begin` sidebar foundations, and Section 1 readable above the fold.
+  - Lore studios default to **Explore Map** (`defaultTab: "overview"`, `Explore Map` first on the left) with **Chapter 0** embedded right on the map (`ChapterZeroMapPanel`) alongside unit cards, while the **Codex** tab opens directly on **Chapter 1** (keeping Ch. 0 accessible in the Codex sidebar, with minimal top-right actions `Videos`, `Listen 1x`, `Focus Reader`).
   - Tools and practice views open on a calm, single-focus default (tuck presets into an `Examples` drawer; render one practice mode at a time rather than stacked walls).
   - Never leak raw markdown (`**bold**`) into React UI text; always route prose through inline emphasis/concept renderers.
 - **Hub & navigation layout:**

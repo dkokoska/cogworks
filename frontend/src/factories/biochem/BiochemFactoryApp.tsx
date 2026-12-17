@@ -55,7 +55,7 @@ export function BiochemFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<BiochemTab>({
     factoryId: "biochem",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

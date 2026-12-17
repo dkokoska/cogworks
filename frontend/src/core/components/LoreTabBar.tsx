@@ -16,7 +16,7 @@ export interface LoreTabItem<T extends string> {
 }
 
 const LEARN_IDS = new Set(["overview", "codex", "labs"]);
-const LEARN_ORDER: Record<string, number> = { codex: 0, overview: 1, labs: 2 };
+const LEARN_ORDER: Record<string, number> = { overview: 0, codex: 1, labs: 2 };
 const PRACTICE_IDS = new Set(["drills", "atlas"]);
 const BRIEF_HIDDEN_STORAGE_KEY = "cogworks_play_brief_hidden_v1";
 
@@ -110,7 +110,7 @@ export function LoreTabBar<T extends string>({
   const hasCodexTab = tabs.some((t) => t.id === "codex");
   const hasLabsTab = tabs.some((t) => t.id === "labs");
 
-  const prevNonLabsTabRef = useRef<T>("codex" as T);
+  const prevNonLabsTabRef = useRef<T>("overview" as T);
   useEffect(() => {
     if (activeTab && (activeTab as string) !== "labs") {
       prevNonLabsTabRef.current = activeTab;
@@ -121,7 +121,7 @@ export function LoreTabBar<T extends string>({
     if ((activeTab as string) === "labs") {
       const fallbackTab = tabs.some((t) => t.id === prevNonLabsTabRef.current)
         ? prevNonLabsTabRef.current
-        : (tabs.find((t) => t.id === "codex")?.id || tabs[0]?.id || ("codex" as T));
+        : (tabs.find((t) => t.id === "overview")?.id || tabs[0]?.id || ("overview" as T));
       if (resolvedFactoryId) {
         openLabGuide(resolvedFactoryId);
       }

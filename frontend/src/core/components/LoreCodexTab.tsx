@@ -172,7 +172,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
     if (!initialUnitId && saved && allChapters.some((c) => c.id === saved.chapterId)) {
       return saved.chapterId;
     }
-    return allChapters.find((c) => c.chapterNum === 0)?.id || allChapters[0]?.id || "";
+    return allChapters.find((c) => c.chapterNum === 1)?.id || allChapters[0]?.id || "";
   });
   const [search, setSearch] = useState("");
   const [readIds, setReadIds] = useState<Set<string>>(() => {

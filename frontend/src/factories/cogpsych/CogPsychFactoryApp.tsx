@@ -64,7 +64,7 @@ export function CogPsychFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<CogPsychTab>({
     factoryId: "cogpsych",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

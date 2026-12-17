@@ -64,7 +64,7 @@ export function PhysiologyFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<PhysiologyTab>({
     factoryId: "physiology",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

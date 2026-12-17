@@ -55,7 +55,7 @@ export function ProbStatsFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<ProbStatsTab>({
     factoryId: "probstats",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

@@ -98,7 +98,7 @@ export function SysthinkFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<SysthinkTab>({
     factoryId: "systhink",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

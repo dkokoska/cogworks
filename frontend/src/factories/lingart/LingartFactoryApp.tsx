@@ -64,7 +64,7 @@ export function LingartFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<LingartTab>({
     factoryId: "lingart",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

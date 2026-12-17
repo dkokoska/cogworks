@@ -58,7 +58,7 @@ export function OrgoFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<OrgoTab>({
     factoryId: "orgo",
     validTabs: VALID_ORGO_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: ORGO_TAB_LABELS,
     onGoHome,

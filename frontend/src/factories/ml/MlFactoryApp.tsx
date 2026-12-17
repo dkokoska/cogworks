@@ -55,7 +55,7 @@ export function MlFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<MlTab>({
     factoryId: "ml",
     validTabs: VALID_ML_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: ML_TAB_LABELS,
     onGoHome,

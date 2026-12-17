@@ -83,7 +83,7 @@ export function SocpubFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<SocpubTab>({
     factoryId: "socpub",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

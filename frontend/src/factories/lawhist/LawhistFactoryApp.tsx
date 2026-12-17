@@ -64,7 +64,7 @@ export function LawhistFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<LawhistTab>({
     factoryId: "lawhist",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

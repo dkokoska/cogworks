@@ -83,7 +83,7 @@ export function InorgFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<InorgTab>({
     factoryId: "inorg",
     validTabs: VALID_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: TAB_LABELS,
     onGoHome,

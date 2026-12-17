@@ -55,7 +55,7 @@ export function QuantumFactoryApp({
   const [activeTab, setActiveTab] = useFactoryTab<QuantumTab>({
     factoryId: "quantum",
     validTabs: VALID_QUANTUM_TABS,
-    defaultTab: "codex",
+    defaultTab: "overview",
     initialTab,
     tabLabels: QUANTUM_TAB_LABELS,
     onGoHome,
