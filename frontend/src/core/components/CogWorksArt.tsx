@@ -5,7 +5,7 @@ export function CogWorksBrandEmblem({ className = "h-12 w-12" }: { className?: s
     <img
       src={cogworksIcon}
       alt="CogWorks"
-      className={`shrink-0 rounded-2xl object-contain drop-shadow-[0_4px_14px_rgba(245,158,11,0.28)] ${className}`}
+      className={`shrink-0 rounded-2xl object-contain drop-shadow-[0_4px_14px_rgba(56,189,248,0.26)] ${className}`}
     />
   );
 }
