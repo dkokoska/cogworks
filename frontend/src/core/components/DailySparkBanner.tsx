@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, CheckCircle2, Quote, Shuffle, Sparkles, X, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, MessageSquare, Quote, Shuffle, Sparkles, X, XCircle } from "lucide-react";
+import { useNavigation } from "../navigation";
 
 interface SparkQuote {
   text: string;
@@ -547,6 +548,7 @@ export function DailySparkModal({
   const [cogCursor, setCogCursor] = useState(() => daySeed % QUICK_COGS.length);
   const [picked, setPicked] = useState<number | null>(null);
   const [streak, setStreak] = useState<SparkStreak>(loadSparkStreak);
+  const { openAthena } = useNavigation();
 
   useEffect(() => {
     if (!open) return;
@@ -665,7 +667,7 @@ export function DailySparkModal({
                 {(
                   [
                     { id: "all", label: "Mixed" },
-                    { id: "wield", label: "Wield" },
+                    { id: "wield", label: "Applied" },
                     { id: "lore", label: "Lore" },
                   ] as const
                 ).map((m) => (
@@ -727,17 +729,36 @@ export function DailySparkModal({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <button
-                    onClick={() => onJumpFactory(activeCog.factoryId, activeCog.tab)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
-                  >
-                    <span>Open {activeCog.factoryLabel}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => onJumpFactory(activeCog.factoryId, activeCog.tab)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                    >
+                      <span>Open {activeCog.factoryLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        onClose();
+                        openAthena({
+                          factoryId: activeCog.factoryId,
+                          topic: activeCog.tag,
+                          prompt: `Explain why "${activeCog.options[activeCog.correctIndex]}" is right for: ${activeCog.prompt}`,
+                          contextText: `Quick Cog (${activeCog.tag})\nPrompt: ${activeCog.prompt}\nCorrect Answer: ${activeCog.options[activeCog.correctIndex]}\nIntuition: ${activeCog.intuition}`,
+                          revealAnswer: true,
+                        });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" />
+                      <span>Ask Athena</span>
+                    </button>
+                  </div>
 
                   <button
                     onClick={handleNextCog}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-purple-400"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/45 bg-purple-500/20 px-3.5 py-1.5 text-xs font-semibold text-purple-100 hover:bg-purple-500/30"
                   >
                     <span>Next Cog</span>
                     <ArrowRight className="h-3.5 w-3.5" />

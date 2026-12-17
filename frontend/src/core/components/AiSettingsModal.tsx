@@ -81,7 +81,7 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Cpu className="h-5 w-5 text-indigo-400" />
-            <h2 className="text-lg font-semibold text-white">AI Engine & Tutor Routing</h2>
+            <h2 className="text-lg font-semibold text-white">AI Engine &amp; Athena Routing</h2>
           </div>
           <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
             <X className="h-5 w-5" />
@@ -223,7 +223,7 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
           <button
             onClick={handleSave}
             disabled={saving}
-            className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
+            className="rounded-lg border border-indigo-500/50 bg-indigo-500/20 px-4 py-2 text-xs font-semibold text-indigo-100 hover:bg-indigo-500/30 disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save Configuration"}
           </button>
