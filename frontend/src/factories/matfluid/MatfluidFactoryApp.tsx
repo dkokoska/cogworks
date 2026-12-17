@@ -299,7 +299,7 @@ export function MatfluidFactoryApp({
             {activeTab === "overview" && (
               <LoreExploreMapTab
                 accentColor={accent}
-                eyebrow="Forge · Applied Craft · Crystal Dislocations, Airfoil Boundary Layers & Turbine Cycles"
+                eyebrow="Applied Craft · Crystal Dislocations, Airfoil Boundary Layers & Turbine Cycles"
                 headline="Test Steel vs. Ceramic Fracture, Stall Airfoils Past 14.5° & Push Carnot Engine Limits"
                 description="Connect atomic lattice slip, continuum stress–strain toughness, Reynolds boundary separation, and jet turbine thermodynamics cleanly."
                 exploredCount={exploredCount}

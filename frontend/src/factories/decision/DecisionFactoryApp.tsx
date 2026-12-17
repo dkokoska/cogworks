@@ -18,6 +18,7 @@ import { ConceptText } from "../../core/components/ConceptPopover";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { RichTutorText } from "../../core/components/RichTutorText";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
 import { consumePendingDecisionDraft, handoffToSysthinkRipples } from "../../core/thinkingHandoffs";
 import type { DecisionCase, FactoryInfo } from "../../core/types";
@@ -148,6 +149,27 @@ export function DecisionFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
+        {/* Navigation Tabs */}
+        <nav className="mb-4 flex flex-wrap items-end gap-1 border-b border-slate-800/90">
+          {(
+            [
+              ["forge", "Steelman & Bias Forge", <ShieldCheck className="h-4 w-4" />],
+              ["pipeline", "Multi-Lens Pipeline", <Layers className="h-4 w-4" />],
+              ["ev-lab", "EV & Base-Rate Lab", <Scale className="h-4 w-4" />],
+              ["coach", "Decision Coach", <MessageSquare className="h-4 w-4" />],
+            ] as [DecisionTab, string, React.ReactNode][]
+          ).map(([id, lbl, icon]) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              className={folderTabClass(activeTab === id, "rose")}
+            >
+              {icon}
+              <span>{lbl}</span>
+            </button>
+          ))}
+        </nav>
+
         {/* Case selector + Forge New (hidden on Multi-Lens Pipeline tab) */}
         {activeTab !== "pipeline" && (
           <>
@@ -247,31 +269,6 @@ export function DecisionFactoryApp({
         )}
           </>
         )}
-
-        {/* Navigation Tabs */}
-        <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
-          {(
-            [
-              ["forge", "Steelman & Bias Forge", <ShieldCheck className="h-4 w-4" />],
-              ["pipeline", "Multi-Lens Pipeline", <Layers className="h-4 w-4" />],
-              ["ev-lab", "EV & Base-Rate Lab", <Scale className="h-4 w-4" />],
-              ["coach", "Decision Coach", <MessageSquare className="h-4 w-4" />],
-            ] as [DecisionTab, string, React.ReactNode][]
-          ).map(([id, lbl, icon]) => (
-            <button
-              key={id}
-              onClick={() => setActiveTab(id)}
-              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === id
-                  ? "border-rose-500/50 bg-rose-500/15 text-rose-200"
-                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-              }`}
-            >
-              {icon}
-              <span>{lbl}</span>
-            </button>
-          ))}
-        </nav>
 
         {loading || !activeCase ? (
           <div className="py-20 text-center text-sm text-slate-400">Loading Decision &amp; Argument Forge...</div>

@@ -41,7 +41,7 @@ def test_modular_registry_wing_counts():
     assert len(ACTIVE_FACTORIES) == 60
     assert len(FACTORIES_BY_ID) == 60
     by_wing = collections.Counter(f.wing for f in REGISTERED_FACTORIES)
-    assert dict(by_wing) == {"lore": 42, "forge": 11, "press": 2, "missions": 5}
+    assert dict(by_wing) == {"lore": 49, "forge": 4, "press": 2, "missions": 5}
 
 
 def test_scoop_modular_exporters_facade_compatibility():

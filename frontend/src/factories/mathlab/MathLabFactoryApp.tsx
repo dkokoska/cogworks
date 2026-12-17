@@ -22,6 +22,7 @@ import {
 import { cogworksApi } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab } from "../../core/navigation";
 import type {
   FactoryInfo,
@@ -472,7 +473,7 @@ export function MathLabFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-3 py-4 sm:px-6 sm:py-5">
-        <nav className="mb-4 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+        <nav className="mb-4 flex flex-wrap items-end gap-1 border-b border-slate-800/90">
           {(
             [
               ["workbench", "Graph & Symbolic Solver", <Sigma className="h-4 w-4" />],
@@ -483,11 +484,7 @@ export function MathLabFactoryApp({
             <button
               key={id}
               onClick={() => setActiveTab(id)}
-              className={`touch-manipulation inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition ${
-                activeTab === id
-                  ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-200"
-                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-              }`}
+              className={`${folderTabClass(activeTab === id, "indigo")} touch-manipulation`}
             >
               {icon}
               <span>{lbl}</span>

@@ -1,4 +1,4 @@
-export type TabTone = "cyan" | "purple" | "rose" | "emerald" | "amber" | "indigo";
+export type TabTone = "cyan" | "purple" | "rose" | "emerald" | "amber" | "indigo" | "teal";
 
 const ACTIVE_FOLDER_TONES: Record<TabTone, string> = {
   cyan: "border-b-cyan-400 text-cyan-300",
@@ -7,6 +7,7 @@ const ACTIVE_FOLDER_TONES: Record<TabTone, string> = {
   emerald: "border-b-emerald-400 text-emerald-200",
   amber: "border-b-amber-400 text-amber-200",
   indigo: "border-b-indigo-400 text-white",
+  teal: "border-b-teal-400 text-teal-200",
 };
 
 const ACTIVE_SUB_TONES: Record<TabTone, string> = {
@@ -16,6 +17,7 @@ const ACTIVE_SUB_TONES: Record<TabTone, string> = {
   emerald: "bg-emerald-500/18 border-emerald-500/45 text-emerald-100",
   amber: "bg-amber-500/18 border-amber-500/45 text-amber-100",
   indigo: "bg-indigo-500/18 border-indigo-500/45 text-indigo-100",
+  teal: "bg-teal-500/18 border-teal-500/45 text-teal-100",
 };
 
 export function folderTabClass(active: boolean, tone: TabTone = "cyan"): string {

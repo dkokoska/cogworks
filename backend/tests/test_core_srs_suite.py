@@ -50,22 +50,10 @@ def test_suite_all_active_lore_forge_and_missions_factories():
         data = info.json()
         assert data["suite"]["id"] == "cogworks"
         by_id = {f["id"]: f for f in data["factories"]}
-        for fid in ("orgo", "genchem", "pchem", "inorg", "analyt", "biochem", "cellbio", "molbio", "physiology", "physics", "em", "relativity", "quantum", "cyber", "ml", "llm", "agents", "linalg", "probstats", "networking", "algebra", "calculus", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart", "systems", "algorithms", "economics", "finlit", "systhink", "socpub", "neuro", "cogpsych", "logic", "music", "astro", "geopolitics", "religion", "philosophy"):
+        for fid in ("orgo", "genchem", "pchem", "inorg", "analyt", "biochem", "cellbio", "molbio", "physiology", "physics", "em", "relativity", "quantum", "cyber", "ml", "llm", "agents", "linalg", "probstats", "networking", "algebra", "calculus", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart", "systems", "algorithms", "economics", "finlit", "systhink", "socpub", "neuro", "cogpsych", "logic", "music", "astro", "geopolitics", "religion", "philosophy", "gamedesign", "gameeng", "culinary", "rhetoric", "quantfin", "matfluid", "distsys"):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "lore"
-        for fid in (
-            "distiller",
-            "decision",
-            "mathlab",
-            "feynman",
-            "gamedesign",
-            "gameeng",
-            "culinary",
-            "rhetoric",
-            "quantfin",
-            "matfluid",
-            "distsys",
-        ):
+        for fid in ("distiller", "decision", "mathlab", "feynman"):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "forge"
         for fid in ("inkwell", "scoop"):

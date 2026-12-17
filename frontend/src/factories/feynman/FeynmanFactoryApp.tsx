@@ -4,6 +4,8 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Compass,
   HelpCircle,
   History,
@@ -16,12 +18,12 @@ import {
   Shuffle,
   Sparkles,
   Trash2,
-  Users,
 } from "lucide-react";
 import { cogworksApi } from "../../core/api";
 import { ConceptText } from "../../core/components/ConceptPopover";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
 import type {
   FactoryInfo,
@@ -77,6 +79,7 @@ export function FeynmanFactoryApp({
   const [explanation, setExplanation] = useState("");
   const [auditing, setAuditing] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [promptsOpen, setPromptsOpen] = useState(false);
 
   // Sparring Coach state
   const [coachTopic, setCoachTopic] = useState("Feynman Plain-Language Teaching");
@@ -249,65 +252,46 @@ export function FeynmanFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-        {/* Hero Banner */}
-        <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-emerald-950/30 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                <MessageSquareQuote className="h-3 w-3" />
-                Zero Grades · Pure Clarity &amp; Curiosity
-              </div>
-              <h2 className="mt-2 text-2xl font-bold text-white">Feynman Teach-Back Studio</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                The fastest way to discover what you truly understand vs. what you only memorized: explain an idea in plain words,
-                catch hand-waving or hidden assumptions, refine your explanation, and jump straight back into CogWorks Lore.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+        {/* Prominent Folder-Tab Bar + Quick Actions */}
+        <nav className="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-slate-800/90">
+          <div className="flex flex-wrap items-end gap-1">
+            {[
+              { id: "teach" as const, label: "Teach-Back Stage", icon: <MessageSquareQuote className="h-4 w-4" /> },
+              { id: "log" as const, label: `Clarity Log (${sessions.length})`, icon: <History className="h-4 w-4" /> },
+              { id: "coach" as const, label: "Sparring Coach", icon: <MessageSquare className="h-4 w-4" /> },
+            ].map((t) => (
               <button
+                key={t.id}
                 type="button"
-                onClick={handleSurpriseConcept}
-                data-feynman-surprise-btn="true"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+                data-feynman-tab={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={folderTabClass(activeTab === t.id, "emerald")}
               >
-                <Shuffle className="h-3.5 w-3.5" />
-                Surprise Concept
+                {t.icon}
+                <span>{t.label}</span>
               </button>
-              <button
-                type="button"
-                onClick={handleStartFresh}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-slate-500"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                New Blank Teach-Back
-              </button>
-            </div>
+            ))}
           </div>
-        </div>
 
-        {/* Navigation Tabs */}
-        <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
-          {[
-            { id: "teach" as const, label: "Teach-Back Stage", icon: <MessageSquareQuote className="h-4 w-4" /> },
-            { id: "log" as const, label: `Clarity Log (${sessions.length})`, icon: <History className="h-4 w-4" /> },
-            { id: "coach" as const, label: "Sparring Coach", icon: <MessageSquare className="h-4 w-4" /> },
-          ].map((t) => (
+          <div className="ml-auto flex flex-wrap items-center gap-2 pb-1.5">
             <button
-              key={t.id}
               type="button"
-              data-feynman-tab={t.id}
-              onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-200"
-                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-              }`}
+              onClick={handleSurpriseConcept}
+              data-feynman-surprise-btn="true"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
             >
-              {t.icon}
-              <span>{t.label}</span>
+              <Shuffle className="h-3.5 w-3.5" />
+              <span>Surprise Concept</span>
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={handleStartFresh}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>New Blank</span>
+            </button>
+          </div>
         </nav>
 
         {loading ? (
@@ -315,63 +299,75 @@ export function FeynmanFactoryApp({
         ) : (
           <>
             {activeTab === "teach" && (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Left Column: Composer & Audience */}
-                <form onSubmit={handleAuditSubmit} className="space-y-4 lg:col-span-5">
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
-                        <BookOpen className="h-3.5 w-3.5" />
-                        1 · What Concept Are You Teaching?
-                      </span>
-                      {activeSession && !activeSession.is_builtin && (
-                        <span
-                          data-feynman-pass-badge="true"
-                          className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-cyan-200"
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                {/* Left Column: Unified Above-the-Fold Composer */}
+                <form onSubmit={handleAuditSubmit} className="lg:col-span-5">
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3.5">
+                    {/* Concept Title + Pass Badge */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                          <BookOpen className="h-3.5 w-3.5" />
+                          Teach-Back Draft
+                        </span>
+                        {activeSession && !activeSession.is_builtin && (
+                          <span
+                            data-feynman-pass-badge="true"
+                            className="rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-cyan-200"
+                          >
+                            Pass #{activeSession.revision_count} → Next Pass #{activeSession.revision_count + 1}
+                          </span>
+                        )}
+                        {activeSession?.is_builtin && (
+                          <span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
+                            Example Session
+                          </span>
+                        )}
+                      </div>
+
+                      <input
+                        type="text"
+                        value={conceptTitle}
+                        onChange={(e) => setConceptTitle(e.target.value)}
+                        data-feynman-concept-input="true"
+                        placeholder="e.g., Why Quantum Tunneling Passes Solid Barriers"
+                        required
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-medium text-white focus:border-emerald-400 focus:outline-none"
+                      />
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          aria-label="Related Lore Subject"
+                          value={sourceFactoryId}
+                          onChange={(e) => setSourceFactoryId(e.target.value)}
+                          className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-400 focus:outline-none"
                         >
-                          Pass #{activeSession.revision_count} → Next Pass #{activeSession.revision_count + 1}
-                        </span>
-                      )}
-                      {activeSession?.is_builtin && (
-                        <span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
-                          Example Session
-                        </span>
-                      )}
-                    </div>
+                          {loreFactories.map((lf) => (
+                            <option key={lf.id} value={lf.id}>
+                              Lore: {lf.name}
+                            </option>
+                          ))}
+                        </select>
 
-                    <input
-                      type="text"
-                      value={conceptTitle}
-                      onChange={(e) => setConceptTitle(e.target.value)}
-                      data-feynman-concept-input="true"
-                      placeholder="e.g., Why Quantum Tunneling Passes Solid Barriers"
-                      required
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-medium text-white focus:border-emerald-400 focus:outline-none"
-                    />
+                        {prompts.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setPromptsOpen((v) => !v)}
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                              promptsOpen
+                                ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-200"
+                                : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-500"
+                            }`}
+                          >
+                            <span>Prompts ({Math.min(prompts.length, 8)})</span>
+                            {promptsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                          </button>
+                        )}
+                      </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label className="text-[11px] font-semibold text-slate-400">Related Lore Subject:</label>
-                      <select
-                        value={sourceFactoryId}
-                        onChange={(e) => setSourceFactoryId(e.target.value)}
-                        className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-emerald-400 focus:outline-none"
-                      >
-                        {loreFactories.map((lf) => (
-                          <option key={lf.id} value={lf.id}>
-                            {lf.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Curated Prompt Chips */}
-                    {prompts.length > 0 && (
-                      <div className="pt-1">
-                        <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                          Quick Lore Prompts:
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {prompts.slice(0, 6).map((p) => (
+                      {promptsOpen && prompts.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-800 bg-slate-950/75 p-2.5">
+                          {prompts.slice(0, 8).map((p) => (
                             <button
                               key={p.id}
                               type="button"
@@ -381,84 +377,83 @@ export function FeynmanFactoryApp({
                                 setSourceFactoryId(p.factory_id);
                                 setExplanation("");
                                 setCoachTopic(p.concept_title);
+                                setPromptsOpen(false);
                               }}
                               title={p.nudge}
                               className={`rounded-lg border px-2 py-1 text-[11px] transition ${
                                 conceptTitle === p.concept_title
                                   ? "border-emerald-500/60 bg-emerald-500/20 text-emerald-100"
-                                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-600"
+                                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-600"
                               }`}
                             >
-                              {p.concept_title.length > 42 ? `${p.concept_title.slice(0, 40)}...` : p.concept_title}
+                              {p.concept_title.length > 38 ? `${p.concept_title.slice(0, 36)}...` : p.concept_title}
                             </button>
                           ))}
                         </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Persona Selector */}
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
-                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                      <Users className="h-3.5 w-3.5" />
-                      2 · Choose Your Audience Persona
+                      )}
                     </div>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {personas.map((p) => {
-                        const selected = audiencePersona === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            data-feynman-persona={p.id}
-                            onClick={() => setAudiencePersona(p.id)}
-                            className={`rounded-xl border p-2.5 text-left transition ${
-                              selected
-                                ? "border-emerald-400/70 bg-emerald-500/15 text-white"
-                                : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700"
-                            }`}
-                          >
-                            <div className="flex items-center gap-2 text-xs font-bold">
+
+                    {/* Compact Persona Pills */}
+                    <div className="space-y-1.5 border-t border-slate-800/80 pt-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Audience</span>
+                        {activePersonaObj && (
+                          <span className="truncate text-[11px] text-slate-400">{activePersonaObj.tagline}</span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {personas.map((p) => {
+                          const selected = audiencePersona === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              data-feynman-persona={p.id}
+                              onClick={() => setAudiencePersona(p.id)}
+                              title={p.tagline}
+                              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${
+                                selected
+                                  ? "border-emerald-400/70 bg-emerald-500/15 text-white"
+                                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700"
+                              }`}
+                            >
                               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.accent }} />
                               <span>{p.label}</span>
-                            </div>
-                            <div className="mt-1 text-[11px] leading-snug text-slate-400">{p.tagline}</div>
-                          </button>
-                        );
-                      })}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Explanation Draft */}
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-                        3 · Explain It in Plain Words
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-400">{wordCount} words</span>
-                    </div>
-                    <textarea
-                      rows={8}
-                      value={explanation}
-                      onChange={(e) => setExplanation(e.target.value)}
-                      data-feynman-explanation="true"
-                      placeholder={`Imagine sitting across from a ${activePersonaObj?.label || "Curious 12-Year-Old"} with a blank napkin. Avoid hiding behind jargon like 'basically' or 'simply'...`}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs leading-relaxed text-white focus:border-emerald-400 focus:outline-none"
-                    />
-                    {errorMsg && <div className="text-xs text-rose-300">{errorMsg}</div>}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] text-slate-400">
-                        No scores, no grades—just where your explanation clicked or hand-waved.
-                      </span>
-                      <button
-                        type="submit"
-                        disabled={auditing}
-                        data-feynman-audit-btn="true"
-                        className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
-                      >
-                        {auditing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                        {activeSession && !activeSession.is_builtin ? "Run Next Clarity Pass" : "Audit My Explanation"}
-                      </button>
+                    {/* Plain-Words Draft */}
+                    <div className="space-y-2 border-t border-slate-800/80 pt-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+                          Explain in Plain Words
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-400">{wordCount} words</span>
+                      </div>
+                      <textarea
+                        rows={7}
+                        value={explanation}
+                        onChange={(e) => setExplanation(e.target.value)}
+                        data-feynman-explanation="true"
+                        placeholder={`Imagine sitting across from a ${activePersonaObj?.label || "Curious 12-Year-Old"} with a blank napkin. Avoid hiding behind jargon like 'basically' or 'simply'...`}
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs leading-relaxed text-white focus:border-emerald-400 focus:outline-none"
+                      />
+                      {errorMsg && <div className="text-xs text-rose-300">{errorMsg}</div>}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] text-slate-400">Zero grades — pure clarity &amp; assumption check.</span>
+                        <button
+                          type="submit"
+                          disabled={auditing}
+                          data-feynman-audit-btn="true"
+                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+                        >
+                          {auditing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                          {activeSession && !activeSession.is_builtin ? "Run Next Clarity Pass" : "Audit My Explanation"}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </form>

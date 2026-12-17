@@ -21,7 +21,7 @@ def test_lore_phase_b_parity_and_suite_version():
         lore_count = sum(1 for f in suite["factories"] if f["wing"] == "lore")
         forge_count = sum(1 for f in suite["factories"] if f["wing"] == "forge")
         missions_count = sum(1 for f in suite["factories"] if f["wing"] == "missions")
-        assert lore_count >= 27 and forge_count >= 9 and missions_count >= 3
+        assert lore_count >= 42 and forge_count >= 4 and missions_count >= 3
 
         for fid in ("music", "astro", "geopolitics"):
             curr = client.get(f"/api/factories/{fid}/curriculum").json()

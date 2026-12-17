@@ -296,7 +296,7 @@ export function DistsysFactoryApp({
             {activeTab === "overview" && (
               <LoreExploreMapTab
                 accentColor={accent}
-                eyebrow="Forge · Applied Craft · Raft Consensus, Consistent Hashing & Tail Latency Engineering"
+                eyebrow="Applied Craft · Raft Consensus, Consistent Hashing & Tail Latency Engineering"
                 headline="Partition 5-Node Raft Quorums, Rebalance Consistent Rings & Tame Queueing Tail Explosions"
                 description="Turn CAP/PACELC tradeoffs, virtual-node hashing variance, Little's Law queueing curves, and Saga reliability patterns into muscle memory."
                 exploredCount={exploredCount}

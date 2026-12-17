@@ -296,7 +296,7 @@ export function QuantfinFactoryApp({
             {activeTab === "overview" && (
               <LoreExploreMapTab
                 accentColor={accent}
-                eyebrow="Forge · Applied Craft · 3-Statement Cash Flows, Option Convexity & Risk Geometry"
+                eyebrow="Applied Craft · 3-Statement Cash Flows, Option Convexity & Risk Geometry"
                 headline="Bridge GAAP Profits to Free Cash Flow, Hedge Black–Scholes Greeks & Solve the Frontier"
                 description="Turn accounting identities, WACC rate shocks, stochastic option replication, and Markowitz portfolio diversification into living intuition."
                 exploredCount={exploredCount}

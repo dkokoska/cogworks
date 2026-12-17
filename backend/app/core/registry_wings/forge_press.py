@@ -123,7 +123,7 @@ FORGE_PRESS_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#f97316",
         icon="flame",
-        wing="forge",
+        wing="lore",
         status="active",
         tags=["Maillard Crust", "Emulsions", "TRPV1 / TRPM8", "RDKit Flavor", "Codex"],
         highlights=[
@@ -293,7 +293,7 @@ FORGE_PRESS_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#f43f5e",
         icon="gamepad",
-        wing="forge",
+        wing="lore",
         status="active",
         tags=["Playable Canvas", "Coyote & Hitstop", "UE5 GAS Math", "Pity RNG", "6-Ch Codex"],
         highlights=[
@@ -323,7 +323,7 @@ FORGE_PRESS_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#38bdf8",
         icon="boxes",
-        wing="forge",
+        wing="lore",
         status="active",
         tags=["A* & NavMesh", "Stealth Vision Raycast", "PCG Procgen", "Netcode Rewind", "6-Ch Codex"],
         highlights=[
@@ -353,7 +353,7 @@ FORGE_PRESS_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#ec4899",
         icon="feather",
-        wing="forge",
+        wing="lore",
         status="active",
         tags=["Toulmin Model", "Steelmanning", "Clarity Cuts", "Burstiness", "Inkwell Companion"],
         highlights=[
@@ -383,7 +383,7 @@ FORGE_PRESS_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#10b981",
         icon="candlestick",
-        wing="forge",
+        wing="lore",
         status="active",
         tags=["3-Statement DCF", "WACC & Terminal Value", "Black-Scholes Greeks", "Markowitz Frontier", "Codex"],
         highlights=[
@@ -413,7 +413,7 @@ FORGE_PRESS_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#38bdf8",
         icon="wind",
-        wing="forge",
+        wing="lore",
         status="active",
         tags=["Stress-Strain", "Young's Modulus", "Reynolds & Stall", "Carnot/Otto P-V", "Codex"],
         highlights=[
@@ -443,7 +443,7 @@ FORGE_PRESS_FACTORIES: list[FactorySpec] = [
         ),
         accent_color="#a855f7",
         icon="server-cog",
-        wing="forge",
+        wing="lore",
         status="active",
         tags=["Raft Consensus", "Consistent Hashing", "Little's Law", "p99 Tail Latency", "Codex"],
         highlights=[

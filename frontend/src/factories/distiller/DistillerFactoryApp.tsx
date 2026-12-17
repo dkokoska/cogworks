@@ -22,6 +22,8 @@ import { cogworksApi } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { RichTutorText } from "../../core/components/RichTutorText";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
+import { FACTORY_META_MAP } from "../../core/factoryTaxonomy";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
 import type { DistillerBrief, FactoryInfo } from "../../core/types";
 
@@ -258,16 +260,12 @@ export function DistillerFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-        <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+        <nav className="mb-5 flex flex-wrap items-end gap-1 border-b border-slate-800/90">
           {navTabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? "border-teal-500/50 bg-teal-500/15 text-teal-200"
-                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-              }`}
+              className={folderTabClass(activeTab === t.id, "teal")}
             >
               {t.icon}
               <span>{t.label}</span>
@@ -425,8 +423,8 @@ export function DistillerFactoryApp({
                         <span className="rounded-full border border-teal-500/40 bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-teal-200">
                           {activeBrief.model_used}
                         </span>
-                        <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
-                          target: {activeBrief.target_factory_id}
+                        <span className="rounded-full border border-teal-500/25 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-teal-200">
+                          {FACTORY_META_MAP[activeBrief.target_factory_id]?.name || activeBrief.target_factory_id}
                         </span>
                       </div>
                       <h3 className="mt-1.5 text-lg font-bold text-white">{activeBrief.title}</h3>

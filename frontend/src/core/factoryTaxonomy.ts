@@ -19,13 +19,6 @@ export const FORGE_DISPLAY_ORDER: readonly string[] = [
   "mathlab",
   "decision",
   "feynman",
-  "gamedesign",
-  "gameeng",
-  "culinary",
-  "rhetoric",
-  "quantfin",
-  "matfluid",
-  "distsys",
 ];
 
 export const PRESS_DISPLAY_ORDER: readonly string[] = [
@@ -41,30 +34,15 @@ export const MISSIONS_DISPLAY_ORDER: readonly string[] = [
   "lsat",
 ];
 
-export const APPLIED_CRAFT_IDS: ReadonlySet<string> = new Set([
-  "gamedesign",
-  "gameeng",
-  "culinary",
-  "rhetoric",
-  "quantfin",
-  "matfluid",
-  "distsys",
-]);
+export const APPLIED_CRAFT_IDS: ReadonlySet<string> = new Set();
 
 export const FORGE_CATEGORY_GROUPS: TaxonomyGroup<ForgeCategoryId>[] = [
   {
     id: "tools",
-    label: "Tools & Study",
-    switcherTitle: "Forge · Tools & Study",
+    label: "Workbenches",
+    switcherTitle: "Forge · Workbenches",
     wing: "forge",
     ids: ["distiller", "mathlab", "decision", "feynman"],
-  },
-  {
-    id: "craft",
-    label: "Applied Craft",
-    switcherTitle: "Forge · Applied Craft",
-    wing: "forge",
-    ids: ["gamedesign", "gameeng", "culinary", "rhetoric", "quantfin", "matfluid", "distsys"],
   },
 ];
 
@@ -108,7 +86,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "CS & Cyber",
     switcherTitle: "Lore · CS, Systems & Cyber",
     wing: "lore",
-    ids: ["algorithms", "comporg", "systems", "networking", "cyber"],
+    ids: ["algorithms", "comporg", "systems", "networking", "cyber", "distsys", "gamedesign", "gameeng"],
   },
   {
     id: "ai-stack",
@@ -122,14 +100,14 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Physics & Space",
     switcherTitle: "Lore · Physics & Space",
     wing: "lore",
-    ids: ["physics", "em", "relativity", "astro", "quantum"],
+    ids: ["physics", "em", "relativity", "astro", "quantum", "matfluid"],
   },
   {
     id: "chemistry",
     label: "Chem & Bio",
     switcherTitle: "Lore · Chem & Bio",
     wing: "lore",
-    ids: ["genchem", "orgo", "pchem", "inorg", "analyt", "cellbio", "molbio", "biochem", "physiology", "earthlife"],
+    ids: ["genchem", "orgo", "pchem", "inorg", "analyt", "culinary", "cellbio", "molbio", "biochem", "physiology", "earthlife"],
   },
   {
     id: "philosophy-mind",
@@ -143,7 +121,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Society & Arts",
     switcherTitle: "Lore · Society & Arts",
     wing: "lore",
-    ids: ["socpub", "economics", "finlit", "geopolitics", "lawhist", "music", "lingart"],
+    ids: ["socpub", "economics", "finlit", "quantfin", "geopolitics", "lawhist", "music", "lingart", "rhetoric"],
   },
 ];
 
@@ -184,7 +162,7 @@ export function getMissionCategory(id: string): MissionCategoryId {
 }
 
 export function hasCodexAndLabs(id: string, explicitWing?: FactoryWing): boolean {
-  return getFactoryWing(id, explicitWing) === "lore" || APPLIED_CRAFT_IDS.has(id);
+  return getFactoryWing(id, explicitWing) === "lore";
 }
 
 export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> = {

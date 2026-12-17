@@ -106,7 +106,6 @@ import { useVideoStudio } from "../VideoStudioContext";
 import {
   FORGE_CATEGORY_GROUPS,
   getFactoryWing,
-  getForgeCategory,
   getLoreDomain,
   getMissionCategory,
   LORE_DOMAIN_GROUPS,
@@ -170,7 +169,6 @@ function FactoryIcon({ icon, className = "h-5 w-5" }: { icon: string; className?
 
 type WingFilter = HubWingFilter;
 type LoreDomainFilter = HubDomainFilter;
-type ForgeCategoryFilter = "all" | "tools" | "craft";
 type MissionCategoryFilter = "deep-dives" | "exams";
 
 const PINNED_FORGE_KEY = "cogworks_pinned_forge_v1";
@@ -208,7 +206,6 @@ export function SuiteHomePage({
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
   const [loreDomain, setLoreDomain] = useState<LoreDomainFilter>(() => readHubFilter().domain);
-  const [forgeCategory, setForgeCategory] = useState<ForgeCategoryFilter>("all");
   const [missionCategory, setMissionCategory] = useState<MissionCategoryFilter>("deep-dives");
   const [dossierScope, setDossierScope] = useState<"all" | "flagship" | "custom">("all");
   const [pinnedForgeIds, setPinnedForgeIds] = useState<string[]>(loadPinnedForgeIds);
@@ -344,12 +341,11 @@ export function SuiteHomePage({
     return factories.filter((f) => {
       const wing = getWing(f);
       if (wingFilter !== "all" && wing !== wingFilter) return false;
-      if (wing === "forge" && forgeCategory !== "all" && getForgeCategory(f.id) !== forgeCategory) return false;
       if (wing === "missions" && wingFilter === "missions" && getMissionCategory(f.id) !== missionCategory) return false;
       if (wing === "lore" && loreDomain !== "all" && getLoreDomain(f.id) !== loreDomain) return false;
       return true;
     });
-  }, [factories, wingFilter, loreDomain, forgeCategory, missionCategory]);
+  }, [factories, wingFilter, loreDomain, missionCategory]);
 
   const loreFactories = useMemo(
     () =>
@@ -1285,7 +1281,7 @@ export function SuiteHomePage({
         )}
 
         <div className="space-y-8">
-          {/* Wing 1: Forge · Tools, Write/Teach & Applied Craft */}
+          {/* Wing 1: Forge · 4 Focused Workbenches */}
           {(wingFilter === "forge" || wingFilter === "all") && allForge.length > 0 && forgeStudios.length > 0 && (
             <section className="space-y-3">
               <div className="flex min-h-[38px] flex-wrap items-center justify-start gap-x-4 gap-y-2">
@@ -1296,27 +1292,11 @@ export function SuiteHomePage({
                   <h2 className="text-base font-bold leading-none text-white">Forge</h2>
                   <span className="text-xs italic text-slate-400">build, test &amp; apply</span>
                 </div>
-
-                <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/75 bg-slate-950/60 p-1 text-xs">
-                  {[
-                    { id: "all" as ForgeCategoryFilter, label: `All Forge (${allForge.length})` },
-                    ...FORGE_CATEGORY_GROUPS.map((g) => ({
-                      id: g.id as ForgeCategoryFilter,
-                      label: `${g.label} (${allForge.filter((f) => getForgeCategory(f.id) === g.id).length})`,
-                    })),
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => setForgeCategory(item.id)}
-                      data-forge-filter={item.id}
-                      className={subTabClass(forgeCategory === item.id, "purple")}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+                <span className="hidden md:inline text-xs text-slate-500">
+                  4 interactive workbenches — distill, graph, stress-test &amp; teach back
+                </span>
               </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {forgeStudios.map(renderCard)}
               </div>
             </section>
