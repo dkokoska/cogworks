@@ -360,6 +360,18 @@ const TUTOR_PROMPTS: Record<
     placeholder: "Ask about ROIC, Value Traps, Form 4 filings, S/R levels, or sizing...",
     thinkingText: "Auditing multiples, tape & risk sizing...",
   },
+  scoop: {
+    chips: [
+      "Tighten my cover headline, deck & pull quote for punchier print impact",
+      "Audit the pacing, section order & variety across this edition",
+      "Suggest 3 fresh story angles or follow-ups for our next issue",
+      "Copy-edit my active draft for sharper verbs and cleaner transitions",
+    ],
+    emptyText:
+      "Work with your Managing Editor on story angles, headline & deck punch, issue pacing, transitions, and copy-editing — grounded in your active Scoop edition.",
+    placeholder: "Ask your Managing Editor about headlines, pacing, story angles, or copy edits...",
+    thinkingText: "Reviewing proofs & copy...",
+  },
 };
 
 const DEFAULT_TUTOR_PROMPT = {

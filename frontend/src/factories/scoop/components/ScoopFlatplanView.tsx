@@ -94,8 +94,8 @@ export function ScoopFlatplanView({
             <span className="text-xl font-black text-white">~{flatplan.estPages} pp</span>
             <span className="text-[11px] text-slate-400">({flatplan.paddedPages} even)</span>
           </div>
-          <div className="mt-0.5 text-[10px] text-slate-500">
-            {issue.story_count ?? issue.stories.length} stories · {(issue.total_words || 0).toLocaleString()} words
+          <div className="mt-0.5 text-[10px] text-slate-400">
+            {issue.story_count ?? issue.stories.length} items · {(issue.total_words || 0).toLocaleString()} words
           </div>
         </div>
 
@@ -225,7 +225,7 @@ export function ScoopFlatplanView({
                 type="checkbox"
                 checked={startRecto}
                 onChange={(e) => setStartRecto(e.target.checked)}
-                className="rounded border-slate-600 bg-slate-900 text-amber-400"
+                className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-amber-400"
               />
               <span>Start on Recto (odd p.)</span>
             </label>
@@ -288,7 +288,7 @@ export function ScoopFlatplanView({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      {secSummary.kicker} · pp. {secSummary.startPage}–{secSummary.endPage}
+                      {secSummary.kicker} · <span className="whitespace-nowrap">pp. {secSummary.startPage}–{secSummary.endPage}</span>
                     </div>
                     <div className="truncate font-bold text-white">{secSummary.title}</div>
                   </div>
@@ -453,7 +453,7 @@ export function ScoopFlatplanView({
                     return (
                       <div
                         key={`empty-${colIdx}`}
-                        className="min-h-[112px] rounded-lg border border-dashed border-slate-800/70 bg-slate-900/20 flex items-center justify-center text-[10px] text-slate-600"
+                        className="min-h-[112px] rounded-lg border border-dashed border-slate-700/70 bg-slate-900/30 flex items-center justify-center text-[10px] font-medium text-slate-400"
                       >
                         {colIdx === 0 ? "Outside Spine" : "Back Wrap"}
                       </div>
@@ -476,8 +476,8 @@ export function ScoopFlatplanView({
                     >
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-1 text-[10px]">
-                          <span className="font-mono font-bold text-slate-300">p. {page.pageNumber}</span>
-                          <span className="truncate text-[9px] uppercase text-slate-500">
+                          <span className="whitespace-nowrap font-mono font-bold text-slate-300">p. {page.pageNumber}</span>
+                          <span className="truncate text-[9px] uppercase text-slate-400">
                             {page.sectionTitle || page.side}
                           </span>
                         </div>
@@ -486,7 +486,7 @@ export function ScoopFlatplanView({
                             Intentional Blank Verso (Recto Start)
                           </div>
                         ) : page.items.length === 0 ? (
-                          <div className="pt-4 text-center text-[10px] text-slate-600">
+                          <div className="pt-4 text-center text-[10px] text-slate-400">
                             Padding / Open Folio
                           </div>
                         ) : (
@@ -522,14 +522,22 @@ export function ScoopFlatplanView({
                                   <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-500" />
                                 </div>
                                 <div className="mt-0.5 flex items-center justify-between text-[9px] text-slate-400">
-                                  <span>{item.wordCount}w</span>
-                                  <span
-                                    className={`rounded border px-1 py-0 text-[8px] uppercase ${
-                                      STATUS_BADGE[item.editorialStatus] || STATUS_BADGE.draft
-                                    }`}
-                                  >
-                                    {item.editorialStatus}
+                                  <span>
+                                    {item.slot === "photo" ? "Photo Box" : item.slot === "section" ? "Divider" : `${item.wordCount}w`}
                                   </span>
+                                  {item.slot === "photo" || item.slot === "section" ? (
+                                    <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1 py-0 text-[8px] uppercase text-sky-200">
+                                      {item.slot === "photo" ? "IMG" : "SEC"}
+                                    </span>
+                                  ) : (
+                                    <span
+                                      className={`rounded border px-1 py-0 text-[8px] uppercase ${
+                                        STATUS_BADGE[item.editorialStatus] || STATUS_BADGE.draft
+                                      }`}
+                                    >
+                                      {item.editorialStatus}
+                                    </span>
+                                  )}
                                 </div>
                               </button>
                             ))}

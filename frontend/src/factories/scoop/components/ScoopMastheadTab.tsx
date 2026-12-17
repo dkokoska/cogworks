@@ -85,51 +85,69 @@ export function ScoopMastheadTab({
           </span>
         </div>
         <div className="space-y-2.5 text-xs">
-          <input
-            type="text"
-            value={mastheadDraft.masthead}
-            onChange={(e) => setMastheadDraft({ ...mastheadDraft, masthead: e.target.value })}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-            placeholder="Masthead Title"
-          />
+          <label className="block space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Masthead Title</span>
+            <input
+              type="text"
+              value={mastheadDraft.masthead}
+              onChange={(e) => setMastheadDraft({ ...mastheadDraft, masthead: e.target.value })}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+              placeholder="Masthead Title"
+            />
+          </label>
           <div className="grid grid-cols-2 gap-2">
-            <input
-              type="text"
-              value={mastheadDraft.issue_label}
-              onChange={(e) => setMastheadDraft({ ...mastheadDraft, issue_label: e.target.value })}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-              placeholder="Vol / Issue"
-            />
-            <input
-              type="text"
-              value={mastheadDraft.publish_date}
-              onChange={(e) => setMastheadDraft({ ...mastheadDraft, publish_date: e.target.value })}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-              placeholder="Publish Date"
-            />
+            <label className="block space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Vol / Issue</span>
+              <input
+                type="text"
+                value={mastheadDraft.issue_label}
+                onChange={(e) => setMastheadDraft({ ...mastheadDraft, issue_label: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                placeholder="Vol / Issue"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Publish Date</span>
+              <input
+                type="text"
+                value={mastheadDraft.publish_date}
+                onChange={(e) => setMastheadDraft({ ...mastheadDraft, publish_date: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                placeholder="Publish Date"
+              />
+            </label>
           </div>
-          <input
-            type="text"
-            value={mastheadDraft.tagline}
-            onChange={(e) => setMastheadDraft({ ...mastheadDraft, tagline: e.target.value })}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
-            placeholder="Tagline"
-          />
-          <textarea
-            rows={4}
-            value={mastheadDraft.editors_letter}
-            onChange={(e) => setMastheadDraft({ ...mastheadDraft, editors_letter: e.target.value })}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
-            placeholder="Optional From the Editor note..."
-          />
-          <input
-            type="text"
-            data-scoop-colophon-input="true"
-            value={mastheadDraft.colophon}
-            onChange={(e) => setMastheadDraft({ ...mastheadDraft, colophon: e.target.value })}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
-            placeholder="Footer / Colophon (e.g. Oakridge Student Press · Weekly Edition)"
-          />
+          <label className="block space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tagline</span>
+            <input
+              type="text"
+              value={mastheadDraft.tagline}
+              onChange={(e) => setMastheadDraft({ ...mastheadDraft, tagline: e.target.value })}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+              placeholder="Tagline"
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">From the Editor</span>
+            <textarea
+              rows={4}
+              value={mastheadDraft.editors_letter}
+              onChange={(e) => setMastheadDraft({ ...mastheadDraft, editors_letter: e.target.value })}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+              placeholder="Optional From the Editor note..."
+            />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Footer / Colophon</span>
+            <input
+              type="text"
+              data-scoop-colophon-input="true"
+              value={mastheadDraft.colophon}
+              onChange={(e) => setMastheadDraft({ ...mastheadDraft, colophon: e.target.value })}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-slate-200"
+              placeholder="Footer / Colophon (e.g. Oakridge Student Press · Weekly Edition)"
+            />
+          </label>
           {!IS_STANDALONE && (
             <div
               data-scoop-logo-controls="true"

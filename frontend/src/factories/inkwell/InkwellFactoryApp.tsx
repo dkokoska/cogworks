@@ -6,6 +6,7 @@ import { ConceptText } from "../../core/components/ConceptPopover";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { GuidedTour, INKWELL_TOUR_STEPS } from "../../core/components/GuidedTour";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import type {
   FactoryInfo,
   InkwellAssignment,
@@ -108,14 +109,12 @@ export function InkwellFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-        <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+        <nav className="mb-5 flex flex-wrap items-end gap-1 border-b border-slate-800/90">
           {navTabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id ? "border-purple-500/50 bg-purple-500/15 text-purple-200" : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-              }`}
+              className={folderTabClass(activeTab === t.id, "purple")}
             >
               {t.icon}
               <span>{t.label}</span>

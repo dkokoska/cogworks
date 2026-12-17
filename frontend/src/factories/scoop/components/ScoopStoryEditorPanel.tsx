@@ -4,6 +4,8 @@ import {
   ArrowRightLeft,
   ArrowUp,
   Bold,
+  ChevronDown,
+  ChevronUp,
   FileText,
   GripVertical,
   Heading2,
@@ -111,6 +113,8 @@ export function ScoopStoryEditorPanel({
   onUndoStoryAi: () => void;
 }) {
   const [lineupDragId, setLineupDragId] = useState<number | null>(null);
+  const [lineupExpanded, setLineupExpanded] = useState(false);
+  const [editorSection, setEditorSection] = useState<"copy" | "media" | "layout">("copy");
   const [lineupSectionFilter, setLineupSectionFilter] = useState<string>("all");
   const [lineupSearch, setLineupSearch] = useState("");
   const imgInputRef = useRef<HTMLInputElement | null>(null);
@@ -151,55 +155,70 @@ export function ScoopStoryEditorPanel({
 
   return (
     <>
-      {/* Story Lineup */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5 space-y-2">
-        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          <span>Issue Lineup ({activeIssue.stories.length})</span>
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-[10px] font-normal normal-case text-slate-500">
-              Drag or arrows
+      {/* Collapsible Issue Lineup */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-3 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <button
+            type="button"
+            data-scoop-lineup-toggle="true"
+            onClick={() => setLineupExpanded((v) => !v)}
+            className="flex min-w-0 flex-1 items-center gap-2 text-left hover:text-white"
+          >
+            <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Lineup ({activeIssue.stories.length})
             </span>
-            <button
-              type="button"
-              onClick={onQuickAddStory}
-              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold normal-case text-emerald-200 hover:bg-emerald-500/25"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add
-            </button>
-          </div>
-        </div>
-        {showLineupControls && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {sectionsOrdered.length > 0 && (
-              <select
-                aria-label="Filter story lineup by section"
-                value={lineupSectionFilter}
-                onChange={(e) => setLineupSectionFilter(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200"
-              >
-                <option value="all">All Sections ({activeIssue.stories.length})</option>
-                <option value="unassigned">Front Matter</option>
-                {sectionsOrdered.map((sec) => (
-                  <option key={sec.id} value={String(sec.id)}>
-                    {sec.title}
-                  </option>
-                ))}
-              </select>
+            {activeStory && !lineupExpanded && (
+              <span className="truncate text-xs font-semibold text-amber-200">
+                · {activeStory.headline}
+              </span>
             )}
-            <div className="relative min-w-[140px] flex-1">
-              <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500" />
-              <input
-                type="text"
-                value={lineupSearch}
-                onChange={(e) => setLineupSearch(e.target.value)}
-                placeholder="Filter lineup..."
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 pl-6 pr-2 py-1 text-[11px] text-white placeholder:text-slate-500"
-              />
-            </div>
-          </div>
-        )}
-        <div className={activeIssue.stories.length > 6 ? "space-y-2 max-h-72 overflow-y-auto pr-1" : "space-y-2"}>
+            <span className="ml-auto inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/70 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+              <span>{lineupExpanded ? "Collapse" : "Reorder / Switch"}</span>
+              {lineupExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onQuickAddStory}
+            className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add
+          </button>
+        </div>
+        {lineupExpanded && (
+          <>
+            {showLineupControls && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {sectionsOrdered.length > 0 && (
+                  <select
+                    aria-label="Filter story lineup by section"
+                    value={lineupSectionFilter}
+                    onChange={(e) => setLineupSectionFilter(e.target.value)}
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200"
+                  >
+                    <option value="all">All Sections ({activeIssue.stories.length})</option>
+                    <option value="unassigned">Front Matter</option>
+                    {sectionsOrdered.map((sec) => (
+                      <option key={sec.id} value={String(sec.id)}>
+                        {sec.title}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <div className="relative min-w-[140px] flex-1">
+                  <Search className="pointer-events-none absolute left-2 top-1/2 h-3 w-3 -translate-y-1/2 text-slate-500" />
+                  <input
+                    type="text"
+                    value={lineupSearch}
+                    onChange={(e) => setLineupSearch(e.target.value)}
+                    placeholder="Filter lineup..."
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 pl-6 pr-2 py-1 text-[11px] text-white placeholder:text-slate-500"
+                  />
+                </div>
+              </div>
+            )}
+            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
         {visibleLineupStories.map((st) => {
           const idx = globalOrderIdx.get(st.id) ?? 0;
           const selected = activeStory?.id === st.id;
@@ -291,7 +310,9 @@ export function ScoopStoryEditorPanel({
             </div>
           );
         })}
-        </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Selected Story Editor */}
@@ -302,12 +323,15 @@ export function ScoopStoryEditorPanel({
               <span className="font-bold uppercase tracking-wider text-amber-300">
                 Story Editor
               </span>
+              <span className="rounded bg-slate-950 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-400">
+                {storyDraft.slot}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
               <span
                 data-scoop-save-state="true"
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                  savingStory
-                    ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
-                    : storyDirty
+                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                  savingStory || storyDirty
                     ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
                     : "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
                 }`}
@@ -320,206 +344,355 @@ export function ScoopStoryEditorPanel({
                   ? "Auto-saved"
                   : "Saved"}
               </span>
+              {storyDirty && !savingStory && (
+                <button
+                  type="button"
+                  onClick={() => onSaveStory(false)}
+                  className="min-h-[30px] rounded-lg bg-amber-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 hover:bg-amber-300"
+                >
+                  Save Now
+                </button>
+              )}
             </div>
-            <button
-              type="button"
-              disabled={savingStory || !storyDirty}
-              onClick={() => onSaveStory(false)}
-              className="min-h-[36px] rounded-xl bg-amber-400 px-3.5 py-1.5 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-45"
-            >
-              {savingStory ? "Saving..." : storyDirty ? "Save Now" : "Saved"}
-            </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
-            <input
-              type="text"
-              value={storyDraft.kicker}
-              onChange={(e) => setStoryDraft({ ...storyDraft, kicker: e.target.value })}
-              placeholder="Kicker"
-              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-white"
-            />
-            <select
-              value={storyDraft.slot}
-              onChange={(e) => setStoryDraft({ ...storyDraft, slot: e.target.value as any })}
-              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
-            >
-              <option value="lead">Lead</option>
-              <option value="feature">Feature</option>
-              <option value="column">Column</option>
-              <option value="brief">Brief</option>
-              <option value="photo">Photo Box</option>
-              <option value="section">Section Divider</option>
-            </select>
-            <input
-              type="text"
-              value={storyDraft.dateline}
-              onChange={(e) => setStoryDraft({ ...storyDraft, dateline: e.target.value })}
-              placeholder="Dateline"
-              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-white"
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <select
-              aria-label="Story Section"
-              value={storyDraft.section_id ?? ""}
-              onChange={(e) =>
-                setStoryDraft({
-                  ...storyDraft,
-                  section_id: e.target.value ? Number(e.target.value) : null,
-                })
-              }
-              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
-            >
-              <option value="">Front Matter</option>
-              {sectionsOrdered.map((sec) => (
-                <option key={sec.id} value={sec.id}>
-                  {sec.title}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Editorial Status"
-              value={storyDraft.editorial_status || "draft"}
-              onChange={(e) =>
-                setStoryDraft({
-                  ...storyDraft,
-                  editorial_status: e.target.value as ScoopEditorialStatus,
-                })
-              }
-              className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
-            >
-              <option value="draft">Status: Draft</option>
-              <option value="review">Status: Review</option>
-              <option value="ready">Status: Ready</option>
-            </select>
-            <label className="flex min-h-[38px] items-center justify-between gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-[11px] text-slate-300">
-              <span>Target pp</span>
-              <input
-                type="number"
-                min={0}
-                max={200}
-                value={storyDraft.target_pages || 0}
-                onChange={(e) =>
-                  setStoryDraft({
-                    ...storyDraft,
-                    target_pages: Math.max(0, Math.min(200, Number(e.target.value) || 0)),
-                  })
-                }
-                className="w-12 bg-transparent text-right font-mono text-white focus:outline-none"
-              />
-            </label>
-          </div>
-
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-slate-300">
-            <input
-              type="checkbox"
-              data-scoop-page-break-toggle="true"
-              checked={Boolean(storyDraft.page_break_before)}
-              onChange={(e) => setStoryDraft({ ...storyDraft, page_break_before: e.target.checked })}
-              className="rounded border-slate-600 bg-slate-950 text-amber-400"
-            />
-            <span>Start this story on a new printed page</span>
-          </label>
-
-          <input
-            type="text"
-            value={storyDraft.headline}
-            onChange={(e) => setStoryDraft({ ...storyDraft, headline: e.target.value })}
-            placeholder={
-              storyDraft.slot === "section"
-                ? "Section Title (e.g. ARTS & CULTURE)"
-                : storyDraft.slot === "photo"
-                ? "Optional photo title"
-                : "Headline"
-            }
-            className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-semibold text-white"
-          />
-          {storyDraft.slot === "section" && (
-            <input
-              type="text"
-              value={storyDraft.subhead}
-              onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
-              placeholder="Optional section subtitle..."
-              className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
-            />
-          )}
-          {storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
-            <>
-              <input
-                type="text"
-                value={storyDraft.subhead}
-                onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
-                placeholder="Subhead / Dek"
-                className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
-              />
-              <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
-                <input
-                  type="text"
-                  value={storyDraft.byline}
-                  onChange={(e) => setStoryDraft({ ...storyDraft, byline: e.target.value })}
-                  placeholder="Author Byline"
-                  className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
-                />
-                <input
-                  type="text"
-                  value={storyDraft.pull_quote}
-                  onChange={(e) => setStoryDraft({ ...storyDraft, pull_quote: e.target.value })}
-                  placeholder="Pull quote"
-                  className="min-h-[38px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
-                />
-              </div>
-              {/* Mini Rich Formatting Toolbar */}
-              <div
-                data-scoop-format-toolbar="true"
-                className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/90 px-2 py-1"
+          {/* Clean Editor Sub-Tabs */}
+          <div className="grid grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1 text-[11px] font-semibold">
+            {(
+              [
+                ["copy", "Copy"],
+                ["media", "Photos & Art"],
+                ["layout", "Layout & AI"],
+              ] as const
+            ).map(([sid, lbl]) => (
+              <button
+                key={sid}
+                type="button"
+                data-scoop-editor-subtab={sid}
+                onClick={() => setEditorSection(sid)}
+                className={`rounded-lg px-2 py-1.5 transition ${
+                  editorSection === sid
+                    ? "bg-amber-500/20 text-amber-200 shadow-sm"
+                    : "text-slate-400 hover:text-white"
+                }`}
               >
-                {(
-                  [
-                    ["bold", "Bold", Bold],
-                    ["italic", "Italic", Italic],
-                    ["heading", "H2", Heading2],
-                    ["bullets", "List", List],
-                    ["quote", "Quote", Quote],
-                    ["rule", "Rule", Minus],
-                  ] as const
-                ).map(([fmtId, label, Icon]) => (
-                  <button
-                    key={fmtId}
-                    type="button"
-                    data-scoop-format-btn={fmtId}
-                    onClick={() => onFormatBody(fmtId)}
-                    title={`Insert ${label}`}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
+                {lbl}
+              </button>
+            ))}
+          </div>
+
+          {editorSection === "copy" && (
+            <div className="space-y-2.5">
+              <label className="block space-y-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {storyDraft.slot === "section"
+                    ? "Section Title"
+                    : storyDraft.slot === "photo"
+                    ? "Photo Title (Optional)"
+                    : "Headline"}
+                </span>
+                <input
+                  type="text"
+                  value={storyDraft.headline}
+                  onChange={(e) => setStoryDraft({ ...storyDraft, headline: e.target.value })}
+                  placeholder={
+                    storyDraft.slot === "section"
+                      ? "Section Title (e.g. ARTS & CULTURE)"
+                      : storyDraft.slot === "photo"
+                      ? "Optional photo title"
+                      : "Headline"
+                  }
+                  className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-semibold text-white"
+                />
+              </label>
+              {storyDraft.slot === "section" && (
+                <label className="block space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Section Subtitle
+                  </span>
+                  <input
+                    type="text"
+                    value={storyDraft.subhead}
+                    onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
+                    placeholder="Optional section subtitle..."
+                    className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                  />
+                </label>
+              )}
+              {storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
+                <>
+                  <label className="block space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Subhead / Dek
+                    </span>
+                    <input
+                      type="text"
+                      value={storyDraft.subhead}
+                      onChange={(e) => setStoryDraft({ ...storyDraft, subhead: e.target.value })}
+                      placeholder="Subhead / Dek"
+                      className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                    />
+                  </label>
+                  <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
+                    <label className="block space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Author Byline
+                      </span>
+                      <input
+                        type="text"
+                        value={storyDraft.byline}
+                        onChange={(e) => setStoryDraft({ ...storyDraft, byline: e.target.value })}
+                        placeholder="Author Byline"
+                        className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Pull Quote
+                      </span>
+                      <input
+                        type="text"
+                        value={storyDraft.pull_quote}
+                        onChange={(e) => setStoryDraft({ ...storyDraft, pull_quote: e.target.value })}
+                        placeholder="Pull quote"
+                        className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200"
+                      />
+                    </label>
+                  </div>
+                  {/* Mini Rich Formatting Toolbar */}
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Body Copy
+                    </span>
+                    <div
+                      data-scoop-format-toolbar="true"
+                      className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/90 px-2 py-1"
+                    >
+                      {(
+                        [
+                          ["bold", "Bold", Bold],
+                          ["italic", "Italic", Italic],
+                          ["heading", "H2", Heading2],
+                          ["bullets", "List", List],
+                          ["quote", "Quote", Quote],
+                          ["rule", "Rule", Minus],
+                        ] as const
+                      ).map(([fmtId, label, Icon]) => (
+                        <button
+                          key={fmtId}
+                          type="button"
+                          data-scoop-format-btn={fmtId}
+                          onClick={() => onFormatBody(fmtId)}
+                          title={`Insert ${label}`}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-800 hover:text-white"
+                        >
+                          <Icon className="h-3 w-3 text-amber-300" />
+                          <span>{label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <textarea
+                    ref={bodyTextareaRef}
+                    rows={8}
+                    readOnly={storyDraft.body_loaded === false}
+                    value={storyDraft.body_loaded === false ? "" : storyDraft.body}
+                    placeholder={
+                      storyDraft.body_loaded === false
+                        ? "Loading full story text..."
+                        : "Write or format story paragraphs..."
+                    }
+                    onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
+                    className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 disabled:opacity-60"
+                  />
+                </>
+              )}
+            </div>
+          )}
+
+          {editorSection === "layout" && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-2">
+                <label className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kicker</span>
+                  <input
+                    type="text"
+                    value={storyDraft.kicker}
+                    onChange={(e) => setStoryDraft({ ...storyDraft, kicker: e.target.value })}
+                    placeholder="Kicker"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-white"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Slot</span>
+                  <select
+                    value={storyDraft.slot}
+                    onChange={(e) => setStoryDraft({ ...storyDraft, slot: e.target.value as any })}
+                    className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
                   >
-                    <Icon className="h-3 w-3 text-amber-300" />
-                    <span>{label}</span>
-                  </button>
-                ))}
+                    <option value="lead">Lead</option>
+                    <option value="feature">Feature</option>
+                    <option value="column">Column</option>
+                    <option value="brief">Brief</option>
+                    <option value="photo">Photo Box</option>
+                    <option value="section">Section Divider</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Dateline</span>
+                  <input
+                    type="text"
+                    value={storyDraft.dateline}
+                    onChange={(e) => setStoryDraft({ ...storyDraft, dateline: e.target.value })}
+                    placeholder="Dateline"
+                    className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-white"
+                  />
+                </label>
               </div>
-              <textarea
-                ref={bodyTextareaRef}
-                rows={6}
-                readOnly={storyDraft.body_loaded === false}
-                value={storyDraft.body_loaded === false ? "" : storyDraft.body}
-                placeholder={
-                  storyDraft.body_loaded === false
-                    ? "Loading full story text..."
-                    : "Write or format story paragraphs..."
-                }
-                onChange={(e) => setStoryDraft({ ...storyDraft, body: e.target.value })}
-                className="w-full resize-y rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-slate-200 disabled:opacity-60"
-              />
-            </>
+
+              <div className="grid grid-cols-3 gap-2">
+                <label className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Section</span>
+                  <select
+                    aria-label="Story Section"
+                    value={storyDraft.section_id ?? ""}
+                    onChange={(e) =>
+                      setStoryDraft({
+                        ...storyDraft,
+                        section_id: e.target.value ? Number(e.target.value) : null,
+                      })
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
+                  >
+                    <option value="">Front Matter</option>
+                    {sectionsOrdered.map((sec) => (
+                      <option key={sec.id} value={sec.id}>
+                        {sec.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</span>
+                  <select
+                    aria-label="Editorial Status"
+                    value={storyDraft.editorial_status || "draft"}
+                    onChange={(e) =>
+                      setStoryDraft({
+                        ...storyDraft,
+                        editorial_status: e.target.value as ScoopEditorialStatus,
+                      })
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-2 text-white"
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="review">In Review</option>
+                    <option value="ready">Ready</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Target pp (0 = Auto)
+                  </span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={200}
+                    value={storyDraft.target_pages || 0}
+                    onChange={(e) =>
+                      setStoryDraft({
+                        ...storyDraft,
+                        target_pages: Math.max(0, Math.min(200, Number(e.target.value) || 0)),
+                      })
+                    }
+                    className="min-h-[38px] w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-right font-mono text-white"
+                  />
+                </label>
+              </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/75 px-3 py-2 text-[11px] text-slate-300">
+                <input
+                  type="checkbox"
+                  data-scoop-page-break-toggle="true"
+                  checked={Boolean(storyDraft.page_break_before)}
+                  onChange={(e) => setStoryDraft({ ...storyDraft, page_break_before: e.target.checked })}
+                  className="h-4 w-4 rounded border-slate-600 bg-slate-900 accent-amber-400"
+                />
+                <span>Start this story on a new printed page</span>
+              </label>
+
+              {/* AI Managing Editor inside Layout & AI */}
+              {!IS_STANDALONE && storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
+                <div className="space-y-2.5 border-t border-slate-800 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                      AI Managing Editor
+                    </div>
+                    {storyUndoStack.length > 0 && (
+                      <button
+                        type="button"
+                        data-scoop-undo-ai="true"
+                        disabled={undoingStory}
+                        onClick={onUndoStoryAi}
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/15"
+                      >
+                        <RotateCcw className="h-3 w-3" />
+                        <span>
+                          Undo {storyUndoStack[storyUndoStack.length - 1].label} ({storyUndoStack.length})
+                        </span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2">
+                    <button
+                      type="button"
+                      data-scoop-ai-polish="headline_pack"
+                      disabled={polishingMode !== null}
+                      onClick={() => onAiPolish("headline_pack")}
+                      className="flex flex-col items-start rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left transition hover:bg-amber-500/20 disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-1.5 font-semibold text-amber-200">
+                        {polishingMode === "headline_pack" ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="h-3.5 w-3.5" />
+                        )}
+                        <span>Polish Headline &amp; Pull Quote</span>
+                      </div>
+                      <span className="mt-0.5 text-[11px] font-normal text-slate-300">
+                        Rewrites kicker, headline, subhead &amp; pull quote for print impact. Leaves the author&apos;s essay body untouched.
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-scoop-ai-polish="copy_edit"
+                      disabled={polishingMode !== null}
+                      onClick={() => onAiPolish("copy_edit")}
+                      className="flex flex-col items-start rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-left transition hover:bg-cyan-500/20 disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-1.5 font-semibold text-cyan-200">
+                        {polishingMode === "copy_edit" ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <FileText className="h-3.5 w-3.5" />
+                        )}
+                        <span>Copy-Edit Prose</span>
+                      </div>
+                      <span className="mt-0.5 text-[11px] font-normal text-slate-300">
+                        Tightens grammar, pacing &amp; sentence clarity while preserving the author&apos;s voice, plus refreshes headline &amp; pull quote.
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
 
           {/* Artwork & Photo Controls */}
-          {!IS_STANDALONE && storyDraft.slot !== "section" && (
-            <div className="space-y-2 border-t border-slate-800 pt-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Photos &amp; Editorial Artwork
-              </div>
+          {editorSection === "media" && !IS_STANDALONE && storyDraft.slot !== "section" && (
+            <div className="space-y-2.5">
               <input
                 ref={imgInputRef}
                 type="file"
@@ -692,20 +865,30 @@ export function ScoopStoryEditorPanel({
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <input
-                      type="text"
-                      value={storyDraft.image_caption}
-                      onChange={(e) => setStoryDraft({ ...storyDraft, image_caption: e.target.value })}
-                      placeholder="Image caption..."
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-slate-200"
-                    />
-                    <input
-                      type="text"
-                      value={storyDraft.image_credit || ""}
-                      onChange={(e) => setStoryDraft({ ...storyDraft, image_credit: e.target.value })}
-                      placeholder="Photo / illustration credit..."
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-slate-200"
-                    />
+                    <label className="block space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Image Caption
+                      </span>
+                      <input
+                        type="text"
+                        value={storyDraft.image_caption}
+                        onChange={(e) => setStoryDraft({ ...storyDraft, image_caption: e.target.value })}
+                        placeholder="Image caption..."
+                        className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-slate-200"
+                      />
+                    </label>
+                    <label className="block space-y-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Photo Credit
+                      </span>
+                      <input
+                        type="text"
+                        value={storyDraft.image_credit || ""}
+                        onChange={(e) => setStoryDraft({ ...storyDraft, image_credit: e.target.value })}
+                        placeholder="Photo / illustration credit..."
+                        className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-slate-200"
+                      />
+                    </label>
                   </div>
                   {activeStory && activeIssue.stories.some((s) => s.id !== activeStory.id) && (
                     <div
@@ -875,70 +1058,9 @@ export function ScoopStoryEditorPanel({
             </div>
           )}
 
-          {/* AI Managing Editor */}
-          {!IS_STANDALONE && storyDraft.slot !== "photo" && storyDraft.slot !== "section" && (
-            <div className="space-y-2.5 border-t border-slate-800 pt-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                  AI Managing Editor
-                </div>
-                {storyUndoStack.length > 0 && (
-                  <button
-                    type="button"
-                    data-scoop-undo-ai="true"
-                    disabled={undoingStory}
-                    onClick={onUndoStoryAi}
-                    className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/15"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    <span>
-                      Undo {storyUndoStack[storyUndoStack.length - 1].label} ({storyUndoStack.length})
-                    </span>
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 gap-2">
-                <button
-                  type="button"
-                  data-scoop-ai-polish="headline_pack"
-                  disabled={polishingMode !== null}
-                  onClick={() => onAiPolish("headline_pack")}
-                  className="flex flex-col items-start rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left transition hover:bg-amber-500/20 disabled:opacity-50"
-                >
-                  <div className="flex items-center gap-1.5 font-semibold text-amber-200">
-                    {polishingMode === "headline_pack" ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5" />
-                    )}
-                    <span>Polish Headline &amp; Pull Quote</span>
-                  </div>
-                  <span className="mt-0.5 text-[11px] font-normal text-slate-300">
-                    Rewrites kicker, headline, subhead &amp; pull quote for print impact. Leaves the author&apos;s essay body untouched.
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  data-scoop-ai-polish="copy_edit"
-                  disabled={polishingMode !== null}
-                  onClick={() => onAiPolish("copy_edit")}
-                  className="flex flex-col items-start rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-left transition hover:bg-cyan-500/20 disabled:opacity-50"
-                >
-                  <div className="flex items-center gap-1.5 font-semibold text-cyan-200">
-                    {polishingMode === "copy_edit" ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <FileText className="h-3.5 w-3.5" />
-                    )}
-                    <span>Copy-Edit Prose</span>
-                  </div>
-                  <span className="mt-0.5 text-[11px] font-normal text-slate-300">
-                    Tightens grammar, pacing &amp; sentence clarity while preserving the author&apos;s voice, plus refreshes headline &amp; pull quote.
-                  </span>
-                </button>
-              </div>
+          {editorSection === "media" && storyDraft.slot === "section" && (
+            <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs text-slate-400">
+              Section dividers render typographic chapter banners only — photos aren&apos;t attached to dividers.
             </div>
           )}
         </div>

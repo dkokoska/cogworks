@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   BookOpenCheck,
   Check,
   CheckCircle2,
@@ -55,6 +56,7 @@ export function ScoopControlStrip({
   onCreateVideoBriefing,
   mdCopied,
   onCopyMarkdown,
+  displayEstPages,
 }: {
   issues: ScoopIssue[];
   activeIssue: ScoopIssue | null;
@@ -86,7 +88,9 @@ export function ScoopControlStrip({
   onCreateVideoBriefing: () => void;
   mdCopied: boolean;
   onCopyMarkdown: () => void;
+  displayEstPages?: number;
 }) {
+  const shownPages = displayEstPages ?? preflightCheck.estPages;
   const [openMenu, setOpenMenu] = useState<"issue" | "style" | "export" | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
 
@@ -131,7 +135,7 @@ export function ScoopControlStrip({
             aria-label="Select Scoop Edition"
             value={activeIssue?.id || ""}
             onChange={(e) => onSelectIssue(Number(e.target.value))}
-            className="min-h-[38px] max-w-[240px] sm:max-w-[320px] rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white"
+            className="h-[38px] max-w-[240px] sm:max-w-[320px] truncate rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white"
           >
             {issues.map((iss) => (
               <option key={iss.id} value={iss.id}>
@@ -355,7 +359,7 @@ export function ScoopControlStrip({
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
                 )}
                 <span>
-                  ~{preflightCheck.estPages} pp ·{" "}
+                  ~{shownPages} pp ·{" "}
                   {preflightCheck.warnings.length === 0
                     ? "Ready"
                     : `${preflightCheck.warnings.length} Check${preflightCheck.warnings.length === 1 ? "" : "s"}`}
@@ -367,7 +371,7 @@ export function ScoopControlStrip({
                   <div className="flex items-center justify-between font-bold text-white">
                     <span>Pre-Flight Edition Check</span>
                     <span className="font-mono text-[11px] text-slate-400">
-                      ~{preflightCheck.estPages} print {preflightCheck.estPages === 1 ? "page" : "pages"}
+                      ~{shownPages} print {shownPages === 1 ? "page" : "pages"}
                     </span>
                   </div>
                   {preflightCheck.warnings.length === 0 ? (
@@ -381,10 +385,13 @@ export function ScoopControlStrip({
                           key={w.id}
                           type="button"
                           onClick={() => onPreflightFix(w.action)}
-                          className="flex min-h-[38px] w-full items-start gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-2 text-left text-[11px] text-amber-200 hover:border-amber-400/50"
+                          className="flex min-h-[38px] w-full items-start justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/90 px-2.5 py-2 text-left text-[11px] text-amber-200 hover:border-amber-400/50"
                         >
-                          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
-                          <span>{w.text}</span>
+                          <span className="flex items-start gap-2 min-w-0">
+                            <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
+                            <span>{w.text}</span>
+                          </span>
+                          {w.action && <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300 opacity-80" />}
                         </button>
                       ))}
                     </div>
@@ -397,7 +404,7 @@ export function ScoopControlStrip({
             {!IS_STANDALONE && (
               <a
                 href={`/api/factories/scoop/issues/${activeIssue.id}/export/html${
-                  (activeIssue.story_count ?? activeIssue.stories.length) > 16 || preflightCheck.estPages > 16
+                  (activeIssue.story_count ?? activeIssue.stories.length) > 16 || shownPages > 16
                     ? "?embed_images=false"
                     : ""
                 }`}

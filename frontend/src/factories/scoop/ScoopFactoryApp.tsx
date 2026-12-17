@@ -16,6 +16,7 @@ import {
 import { cogworksApi, IS_STANDALONE } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab } from "../../core/navigation";
 import { useVideoStudio } from "../../core/VideoStudioContext";
 import type {
@@ -32,7 +33,7 @@ import { IssuePreviewCanvas } from "./components/IssuePreviewCanvas";
 import { ScoopAddContentTab } from "./components/ScoopAddContentTab";
 import { ScoopControlStrip } from "./components/ScoopControlStrip";
 import { ScoopFlatplanView } from "./components/ScoopFlatplanView";
-import { ScoopInkwellModal, ScoopInkwellPoolView } from "./components/ScoopInkwellPicker";
+import { ScoopInkwellPoolView } from "./components/ScoopInkwellPicker";
 import { ScoopMastheadTab, type MastheadDraftState } from "./components/ScoopMastheadTab";
 import { ScoopStoryEditorPanel, type StoryUndoEntry } from "./components/ScoopStoryEditorPanel";
 import { computeFlatplan } from "./flatplan";
@@ -143,7 +144,6 @@ export function ScoopFactoryApp({
   const [inkQuery, setInkQuery] = useState("");
   const [inkAssignFilter, setInkAssignFilter] = useState<string>("all");
   const [inkCleanHeaders, setInkCleanHeaders] = useState(true);
-  const [inkModalOpen, setInkModalOpen] = useState(false);
   const [inkChecked, setInkChecked] = useState<number[]>([]);
   const [importingInk, setImportingInk] = useState(false);
 
@@ -328,10 +328,10 @@ export function ScoopFactoryApp({
   }, [loadIssues]);
 
   useEffect(() => {
-    if (activeTab === "inkwell" || inkModalOpen) {
+    if (activeTab === "inkwell") {
       loadInkwellCandidates();
     }
-  }, [activeTab, inkModalOpen, loadInkwellCandidates]);
+  }, [activeTab, loadInkwellCandidates]);
 
   useEffect(() => {
     if (!activeStory) {
@@ -692,7 +692,6 @@ export function ScoopFactoryApp({
       if (updated.stories.length > prevCount) {
         setSelectedStoryId(updated.stories[updated.stories.length - 1].id);
       }
-      setInkModalOpen(false);
       setInkChecked([]);
       setActiveTab("newsroom");
       setDeskTab("stories");
@@ -1589,8 +1588,8 @@ export function ScoopFactoryApp({
 
       <main className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6 space-y-5">
         {/* Top Tab Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-800/90">
+          <div className="flex flex-wrap items-end gap-1">
             {(
               [
                 { id: "newsroom", label: "Newsroom & Layout", icon: <Newspaper className="h-3.5 w-3.5" /> },
@@ -1603,11 +1602,7 @@ export function ScoopFactoryApp({
                 type="button"
                 data-scoop-tab={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                  activeTab === t.id
-                    ? "border-amber-500/60 bg-amber-500/20 text-amber-100"
-                    : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
-                }`}
+                className={folderTabClass(activeTab === t.id, "amber")}
               >
                 {t.icon}
                 <span>{t.label}</span>
@@ -1616,7 +1611,7 @@ export function ScoopFactoryApp({
           </div>
 
           {(statusMsg || errorMsg) && (
-            <div className="text-xs">
+            <div className="pb-1.5 text-xs">
               {statusMsg && <span className="text-emerald-300">{statusMsg}</span>}
               {errorMsg && <span className="text-rose-300">{errorMsg}</span>}
             </div>
@@ -1626,38 +1621,41 @@ export function ScoopFactoryApp({
         {/* ── TAB 1: NEWSROOM & LAYOUT ── */}
         {activeTab === "newsroom" && (
           <>
-            <ScoopControlStrip
-              issues={issues}
-              activeIssue={activeIssue}
-              onSelectIssue={(id) => setSelectedIssueId(id)}
-              newIssueOpen={newIssueOpen}
-              setNewIssueOpen={setNewIssueOpen}
-              newMasthead={newMasthead}
-              setNewMasthead={setNewMasthead}
-              newTagline={newTagline}
-              setNewTagline={setNewTagline}
-              newIssueLabel={newIssueLabel}
-              setNewIssueLabel={setNewIssueLabel}
-              creatingIssue={creatingIssue}
-              onCreateIssue={handleCreateIssue}
-              duplicatingIssue={duplicatingIssue}
-              onDuplicateIssue={handleDuplicateIssue}
-              deletingIssue={deletingIssue}
-              confirmDeleteIssue={confirmDeleteIssue}
-              setConfirmDeleteIssue={setConfirmDeleteIssue}
-              onDeleteIssue={handleDeleteIssue}
-              onIssuePatch={handleIssuePatch}
-              preflightCheck={preflightCheck}
-              preflightOpen={preflightOpen}
-              setPreflightOpen={setPreflightOpen}
-              onPreflightFix={handlePreflightFix}
-              emailCopied={emailCopied}
-              onCopyEmailHtml={handleCopyEmailHtml}
-              creatingVideo={creatingVideo}
-              onCreateVideoBriefing={handleCreateVideoBriefing}
-              mdCopied={mdCopied}
-              onCopyMarkdown={handleCopyMarkdown}
-            />
+            <div className="sticky top-[53px] z-20 bg-[#090d16]/95 py-1 backdrop-blur-sm">
+              <ScoopControlStrip
+                issues={issues}
+                activeIssue={activeIssue}
+                onSelectIssue={(id) => setSelectedIssueId(id)}
+                newIssueOpen={newIssueOpen}
+                setNewIssueOpen={setNewIssueOpen}
+                newMasthead={newMasthead}
+                setNewMasthead={setNewMasthead}
+                newTagline={newTagline}
+                setNewTagline={setNewTagline}
+                newIssueLabel={newIssueLabel}
+                setNewIssueLabel={setNewIssueLabel}
+                creatingIssue={creatingIssue}
+                onCreateIssue={handleCreateIssue}
+                duplicatingIssue={duplicatingIssue}
+                onDuplicateIssue={handleDuplicateIssue}
+                deletingIssue={deletingIssue}
+                confirmDeleteIssue={confirmDeleteIssue}
+                setConfirmDeleteIssue={setConfirmDeleteIssue}
+                onDeleteIssue={handleDeleteIssue}
+                onIssuePatch={handleIssuePatch}
+                preflightCheck={preflightCheck}
+                preflightOpen={preflightOpen}
+                setPreflightOpen={setPreflightOpen}
+                onPreflightFix={handlePreflightFix}
+                displayEstPages={flatplanSummary.estPages}
+                emailCopied={emailCopied}
+                onCopyEmailHtml={handleCopyEmailHtml}
+                creatingVideo={creatingVideo}
+                onCreateVideoBriefing={handleCreateVideoBriefing}
+                mdCopied={mdCopied}
+                onCopyMarkdown={handleCopyMarkdown}
+              />
+            </div>
 
             {loading ? (
               <div className="flex items-center justify-center py-16 text-xs text-slate-400">
@@ -1702,7 +1700,7 @@ export function ScoopFactoryApp({
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Left: Editorial Desk */}
                   {!focusPreview && (
-                    <div className={`space-y-4 lg:col-span-5 ${mobilePane === "proof" ? "hidden lg:block" : ""}`}>
+                    <div className={`space-y-4 lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "proof" ? "hidden lg:block" : ""}`}>
                       {/* 3-Tab Editorial Desk Switcher */}
                       <div
                         data-scoop-desk-tabs="true"
@@ -1786,7 +1784,7 @@ export function ScoopFactoryApp({
                         activeIssue={activeIssue}
                         activeStory={activeStory}
                         hasGeminiKey={hasGeminiKey}
-                        onOpenInkwellModal={() => setInkModalOpen(true)}
+                        onOpenInkwellModal={() => setActiveTab("inkwell")}
                         extOpen={extOpen}
                         setExtOpen={setExtOpen}
                         photoPanelOpen={photoPanelOpen}
@@ -1914,7 +1912,7 @@ export function ScoopFactoryApp({
                 )}
 
                 {/* Right: Live Publication Canvas / Flatplan Ladder */}
-                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : `lg:col-span-7 ${mobilePane === "desk" ? "hidden lg:block" : ""}`}`}>
+                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : `lg:col-span-7 lg:h-[calc(100vh-14.5rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "desk" ? "hidden lg:block" : ""}`}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <div
@@ -2153,6 +2151,8 @@ export function ScoopFactoryApp({
             setInkCleanHeaders={setInkCleanHeaders}
             existingInkwellIds={existingInkwellIds}
             importingInk={importingInk}
+            inkChecked={inkChecked}
+            setInkChecked={setInkChecked}
             onImportInkwell={handleImportInkwell}
           />
         )}
@@ -2171,20 +2171,6 @@ export function ScoopFactoryApp({
           />
         )}
       </main>
-
-      {/* Quick Inkwell Picker Modal */}
-      {inkModalOpen && (
-        <ScoopInkwellModal
-          inkSubs={inkSubs}
-          inkChecked={inkChecked}
-          setInkChecked={setInkChecked}
-          inkCleanHeaders={inkCleanHeaders}
-          setInkCleanHeaders={setInkCleanHeaders}
-          importingInk={importingInk}
-          onClose={() => setInkModalOpen(false)}
-          onImportSelected={handleImportInkwell}
-        />
-      )}
     </div>
   );
 }
