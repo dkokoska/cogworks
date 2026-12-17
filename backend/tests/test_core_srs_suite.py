@@ -63,7 +63,7 @@ def test_suite_all_active_lore_forge_and_missions_factories():
         assert "ai_flagged" in by_id["inkwell"]["metrics"]
         assert "briefs" in by_id["distiller"]["metrics"]
         assert "cases" in by_id["decision"]["metrics"]
-        assert by_id["mathlab"]["metrics"]["presets"] == 6
+        assert by_id["mathlab"]["metrics"]["presets"] == 12
         for fid in ("cissp", "deepdive", "mcat", "lsat", "chemqual"):
             assert by_id[fid]["status"] == "active"
             assert by_id[fid]["wing"] == "missions"

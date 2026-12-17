@@ -2492,12 +2492,24 @@ export const offlineStore = {
   listMathLabWorksheetsOffline(): MathLabWorksheet[] {
     return loadState().mathlab_worksheets || [];
   },
-  saveMathLabWorksheetOffline(payload: { title?: string; formula: string; notes?: string; x_min?: number; x_max?: number; y_min?: number; y_max?: number }): MathLabWorksheet {
+  saveMathLabWorksheetOffline(payload: {
+    title?: string;
+    formula: string;
+    notes?: string;
+    x_min?: number;
+    x_max?: number;
+    y_min?: number;
+    y_max?: number;
+    extra_formulas?: string[];
+    params?: Record<string, number>;
+  }): MathLabWorksheet {
     const state = loadState();
     const row: MathLabWorksheet = {
       id: Date.now(),
       title: payload.title?.trim() || payload.formula.slice(0, 60),
       formula: payload.formula,
+      extra_formulas: payload.extra_formulas || [],
+      params: payload.params || {},
       notes: payload.notes || "",
       x_min: payload.x_min ?? -6,
       x_max: payload.x_max ?? 6,
@@ -2509,10 +2521,99 @@ export const offlineStore = {
     saveState(state);
     return row;
   },
+  updateMathLabWorksheetOffline(
+    worksheetId: number,
+    payload: { title?: string; notes?: string }
+  ): MathLabWorksheet {
+    const state = loadState();
+    const list = state.mathlab_worksheets || [];
+    const idx = list.findIndex((w) => w.id === worksheetId);
+    if (idx < 0) throw new Error(`Worksheet #${worksheetId} not found`);
+    const updated: MathLabWorksheet = {
+      ...list[idx],
+      title: payload.title !== undefined && payload.title.trim() ? payload.title.trim() : list[idx].title,
+      notes: payload.notes !== undefined ? payload.notes.trim() : list[idx].notes,
+    };
+    list[idx] = updated;
+    state.mathlab_worksheets = list;
+    saveState(state);
+    return updated;
+  },
   deleteMathLabWorksheetOffline(worksheetId: number): void {
     const state = loadState();
     state.mathlab_worksheets = (state.mathlab_worksheets || []).filter((w) => w.id !== worksheetId);
     saveState(state);
+  },
+  sendMathLabToCodexOffline(payload: {
+    formula: string;
+    factory_id?: string;
+    chapter_id?: string;
+    title?: string;
+    notes?: string;
+    extra_formulas?: string[];
+    params?: Record<string, number>;
+  }): { ok: boolean; codex_note_id: number; factory_id: string; chapter_id: string } {
+    const state = loadState();
+    const targetFid = (payload.factory_id || "calculus").trim().toLowerCase();
+    const rawChapter = (payload.chapter_id || "").trim();
+    const chapterId = !rawChapter || rawChapter === "ch-0" ? `${targetFid}-ch-0` : rawChapter;
+    const noteId = Date.now();
+    const lines = [`**Formula:** \`${payload.formula}\``];
+    if (payload.extra_formulas?.length) {
+      lines.push(`- **Comparison Curves:** ${payload.extra_formulas.join(", ")}`);
+    }
+    if (payload.notes?.trim()) {
+      lines.push("", payload.notes.trim());
+    }
+    const note: CodexNoteItem = {
+      id: noteId,
+      factory_id: targetFid,
+      chapter_id: chapterId,
+      source_type: "manual",
+      lens: "formula",
+      heading: `Formula Note: ${(payload.title || payload.formula).slice(0, 140)}`,
+      body: lines.join("\n"),
+      callout_kind: "rule",
+      callout_title: "From Formula Graph Workbench",
+      callout_body: payload.formula.slice(0, 300),
+      model_used: "offline-mathlab",
+      created_at: new Date().toISOString(),
+    };
+    state.codex_notes = [...(state.codex_notes || []), note];
+    saveState(state);
+    return { ok: true, codex_note_id: noteId, factory_id: targetFid, chapter_id: chapterId };
+  },
+  mintMathLabSrsOffline(payload: {
+    formula: string;
+    factory_id?: string;
+    title?: string;
+  }): { ok: boolean; minted_ids: string[]; minted_now: number; factory_id: string } {
+    const state = loadState();
+    const targetFid = (payload.factory_id || "calculus").trim().toLowerCase();
+    const cid = `mathlab-${Date.now()}`;
+    state.cards.unshift({
+      id: cid,
+      factory_id: targetFid,
+      unit_id: `${targetFid}-mathlab`,
+      topic: (payload.title || payload.formula).slice(0, 150),
+      difficulty: "core",
+      card_type: "mathlab",
+      front: `Analyze the key shape, slope, and roots of: ${payload.formula}`,
+      back: payload.formula,
+      hint: "Evaluate intercepts, critical points, and asymptotic behavior.",
+      formula_or_smiles: payload.formula.slice(0, 250),
+      ease_factor: 2.5,
+      interval_days: 0,
+      repetitions: 0,
+      lapses: 0,
+      state: "new",
+      due_at: new Date().toISOString(),
+      last_reviewed_at: null,
+      is_due: true,
+      next_intervals: { 1: "<1m", 2: "1d", 3: "1d", 4: "4d" },
+    });
+    saveState(state);
+    return { ok: true, minted_ids: [cid], minted_now: 1, factory_id: targetFid };
   },
   getFeynmanMetaOffline(): { personas: FeynmanPersona[]; concept_prompts: FeynmanConceptPrompt[] } {
     return {

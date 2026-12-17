@@ -319,7 +319,7 @@ export function SolverResultsPanel({
                     step="any"
                     value={varInputs[v] ?? ""}
                     onChange={(e) => onChangeVarInput(v, e.target.value)}
-                    className="min-h-[44px] w-20 rounded-xl border border-slate-700 bg-slate-950 px-2.5 font-mono text-sm text-white focus:border-indigo-400 focus:outline-none"
+                    className="min-h-[44px] w-20 rounded-xl border border-slate-700 bg-slate-950 px-2.5 font-mono text-sm text-white focus:border-indigo-400 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                   />
                 </label>
               ))}

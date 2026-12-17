@@ -1,9 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import type { MathLabPlotPayload } from "../../../core/types";
+import { computeTangentLine } from "../helpers";
 
 const PLOT_W = 720;
 const PLOT_H = 410;
+const PAD_L = 52;
+const PAD_R = 20;
+const PAD_T = 28;
+const PAD_B = 34;
 const EXTRA_COLORS = ["#a78bfa", "#34d399", "#fb7185", "#fbbf24"];
+
+function interpolatePointY(points: Array<{ x: number; y: number | null }>, xTarget: number): number | null {
+  for (let i = 0; i < points.length; i++) {
+    const pt = points[i];
+    if (Math.abs(pt.x - xTarget) < 1e-9) return pt.y;
+    if (i < points.length - 1) {
+      const next = points[i + 1];
+      if (pt.x <= xTarget && xTarget <= next.x) {
+        if (pt.y === null || next.y === null) return null;
+        const dx = next.x - pt.x;
+        if (Math.abs(dx) < 1e-12) return pt.y;
+        return pt.y + ((xTarget - pt.x) / dx) * (next.y - pt.y);
+      }
+    }
+  }
+  return null;
+}
 
 function colorRamp(t: number): string {
   // Calm dark scientific ramp: deep midnight -> ocean teal -> emerald -> warm amber -> soft gold
@@ -36,16 +58,24 @@ export function FormulaGraphCanvas({
   plot,
   showDerivative,
   showGradientVectors,
+  showTangent = false,
+  integralRange = null,
   autoY = true,
   interactionMode = "inspect",
   onPanBounds,
+  onZoomBounds,
+  onCanvasRef,
 }: {
   plot: MathLabPlotPayload | null;
   showDerivative: boolean;
   showGradientVectors: boolean;
+  showTangent?: boolean;
+  integralRange?: { a: number; b: number } | null;
   autoY?: boolean;
   interactionMode?: "inspect" | "pan";
   onPanBounds?: (dxWorld: number, dyWorld: number) => void;
+  onZoomBounds?: (next: { xMin: number; xMax: number; yMin: number; yMax: number }) => void;
+  onCanvasRef?: (el: HTMLCanvasElement | null) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragRef = useRef<{ active: boolean; pointerId: number; lastClientX: number; lastClientY: number }>({
@@ -56,7 +86,82 @@ export function FormulaGraphCanvas({
   });
   const [inspect, setInspect] = useState<InspectState | null>(null);
 
+  useEffect(() => {
+    onCanvasRef?.(canvasRef.current);
+    return () => onCanvasRef?.(null);
+  }, [onCanvasRef]);
+
   // Clear stale inspection when formula plot bounds/mode change cleanly
+  const wheelStateRef = useRef<{
+    plot: MathLabPlotPayload | null;
+    autoY: boolean;
+    showDerivative: boolean;
+    onZoomBounds?: (next: { xMin: number; xMax: number; yMin: number; yMax: number }) => void;
+  }>({ plot, autoY, showDerivative, onZoomBounds });
+  wheelStateRef.current = { plot, autoY, showDerivative, onZoomBounds };
+
+  // Smooth scroll-wheel zoom anchored at cursor (non-passive so page scroll is prevented)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (e: WheelEvent) => {
+      const { plot: curPlot, autoY: curAutoY, showDerivative: curShowDeriv, onZoomBounds: zoomCb } =
+        wheelStateRef.current;
+      if (!curPlot || curPlot.mode === "none" || !zoomCb) return;
+      e.preventDefault();
+
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) * PLOT_W) / Math.max(1, rect.width);
+      const cy = ((e.clientY - rect.top) * PLOT_H) / Math.max(1, rect.height);
+      const w = PLOT_W - PAD_L - PAD_R;
+      const h = PLOT_H - PAD_T - PAD_B;
+      const fracX = Math.max(0, Math.min(1, (cx - PAD_L) / w));
+      const fracY = Math.max(0, Math.min(1, 1 - (cy - PAD_T) / h));
+
+      const factor = e.deltaY > 0 ? 1.15 : 0.87;
+      const curSpanX = Math.max(1e-6, curPlot.x_max - curPlot.x_min);
+      const nextSpanX = Math.max(0.4, Math.min(400, curSpanX * factor));
+      const focusX = curPlot.x_min + fracX * curSpanX;
+
+      let yLo = curPlot.y_min;
+      let yHi = curPlot.y_max;
+      if (curPlot.mode === "1d" && curAutoY) {
+        const vals: number[] = [];
+        for (const pt of curPlot.points) {
+          if (pt.y !== null && Number.isFinite(pt.y)) vals.push(pt.y);
+          if (curShowDeriv && pt.dy !== null && Number.isFinite(pt.dy)) vals.push(pt.dy);
+        }
+        for (const s of curPlot.extra_series || []) {
+          for (const ep of s.points) {
+            if (ep.y !== null && Number.isFinite(ep.y)) vals.push(ep.y);
+          }
+        }
+        yLo = vals.length ? Math.min(...vals) : -5;
+        yHi = vals.length ? Math.max(...vals) : 5;
+        if (Math.abs(yHi - yLo) < 1e-6) {
+          yLo -= 2;
+          yHi += 2;
+        } else {
+          const margin = (yHi - yLo) * 0.14;
+          yLo -= margin;
+          yHi += margin;
+        }
+      }
+      const curSpanY = Math.max(1e-6, yHi - yLo);
+      const nextSpanY = Math.max(0.4, Math.min(400, curSpanY * factor));
+      const focusY = yLo + fracY * curSpanY;
+
+      zoomCb({
+        xMin: Number((focusX - fracX * nextSpanX).toFixed(2)),
+        xMax: Number((focusX + (1 - fracX) * nextSpanX).toFixed(2)),
+        yMin: Number((focusY - fracY * nextSpanY).toFixed(2)),
+        yMax: Number((focusY + (1 - fracY) * nextSpanY).toFixed(2)),
+      });
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => canvas.removeEventListener("wheel", onWheel);
+  }, []);
+
   useEffect(() => {
     setInspect(null);
   }, [plot?.mode, plot?.x_min, plot?.x_max, plot?.y_min, plot?.y_max]);
@@ -173,6 +278,65 @@ export function FormulaGraphCanvas({
       ctx.beginPath();
       ctx.rect(padL, padT, w, h);
       ctx.clip();
+
+      // Shaded Definite Integral ∫[a, b] overlay
+      if (integralRange && plot.points.length >= 2) {
+        const aVal = Math.min(integralRange.a, integralRange.b);
+        const bVal = Math.max(integralRange.a, integralRange.b);
+        const zy = yMap(0);
+        if (bVal - aVal > 1e-5) {
+          const segPts: Array<{ x: number; y: number | null }> = [
+            { x: aVal, y: interpolatePointY(plot.points, aVal) },
+            ...plot.points.filter((pt) => pt.x > aVal + 1e-7 && pt.x < bVal - 1e-7),
+            { x: bVal, y: interpolatePointY(plot.points, bVal) },
+          ];
+          for (let i = 0; i < segPts.length - 1; i++) {
+            const p1 = segPts[i];
+            const p2 = segPts[i + 1];
+            if (p1.y === null || p2.y === null) continue;
+            if ((p1.y > 0 && p2.y < 0) || (p1.y < 0 && p2.y > 0)) {
+              const frac = Math.abs(p1.y) / (Math.abs(p1.y) + Math.abs(p2.y));
+              const zx = p1.x + frac * (p2.x - p1.x);
+              ctx.fillStyle = p1.y >= 0 ? "rgba(16,185,129,0.24)" : "rgba(244,63,94,0.24)";
+              ctx.beginPath();
+              ctx.moveTo(xMap(p1.x), zy);
+              ctx.lineTo(xMap(p1.x), yMap(p1.y));
+              ctx.lineTo(xMap(zx), zy);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = p2.y >= 0 ? "rgba(16,185,129,0.24)" : "rgba(244,63,94,0.24)";
+              ctx.beginPath();
+              ctx.moveTo(xMap(zx), zy);
+              ctx.lineTo(xMap(p2.x), yMap(p2.y));
+              ctx.lineTo(xMap(p2.x), zy);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              const avg = (p1.y + p2.y) / 2;
+              ctx.fillStyle = avg >= 0 ? "rgba(16,185,129,0.24)" : "rgba(244,63,94,0.24)";
+              ctx.beginPath();
+              ctx.moveTo(xMap(p1.x), zy);
+              ctx.lineTo(xMap(p1.x), yMap(p1.y));
+              ctx.lineTo(xMap(p2.x), yMap(p2.y));
+              ctx.lineTo(xMap(p2.x), zy);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+        }
+        ctx.strokeStyle = "rgba(52,211,153,0.75)";
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([4, 3]);
+        for (const boundX of [aVal, bVal]) {
+          const bx = xMap(boundX);
+          ctx.beginPath();
+          ctx.moveTo(bx, padT);
+          ctx.lineTo(bx, PLOT_H - padB);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
 
       // Derivative curve f'(x)
       if (showDerivative) {
@@ -299,6 +463,35 @@ export function FormulaGraphCanvas({
           ctx.arc(gx, yMap(nearest.y), 5.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
+        }
+      }
+
+      // Live Tangent Line overlay
+      if (showTangent && plot.points.length > 0) {
+        const xTarget =
+          inspect && interactionMode === "inspect" ? inspect.xf : (plot.x_min + plot.x_max) / 2;
+        const tan = computeTangentLine(plot.points, xTarget);
+        if (tan) {
+          const yAtMin = tan.slope * plot.x_min + tan.intercept;
+          const yAtMax = tan.slope * plot.x_max + tan.intercept;
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(xMap(plot.x_min), yMap(yAtMin));
+          ctx.lineTo(xMap(plot.x_max), yMap(yAtMax));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (tan.y0 >= yLo && tan.y0 <= yHi) {
+            ctx.fillStyle = "#fbbf24";
+            ctx.strokeStyle = "#090d16";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(xMap(tan.x0), yMap(tan.y0), 5.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
         }
       }
 
@@ -433,7 +626,7 @@ export function FormulaGraphCanvas({
     }
 
     ctx.restore();
-  }, [plot, showDerivative, showGradientVectors, autoY, inspect, interactionMode]);
+  }, [plot, showDerivative, showGradientVectors, showTangent, integralRange, autoY, inspect, interactionMode]);
 
   const updateInspectAtClient = (clientX: number, clientY: number) => {
     if (!plot || plot.mode === "none" || !canvasRef.current) return;
@@ -556,11 +749,22 @@ export function FormulaGraphCanvas({
           interactionMode === "pan" ? "cursor-grab active:cursor-grabbing" : "cursor-crosshair"
         }`}
       />
-      <div className="min-h-[18px] font-mono text-[11px] text-cyan-300">
-        {inspect?.text ||
-          (interactionMode === "pan"
-            ? "Drag across the graph to pan the viewing window."
-            : "Tap, drag, or hover across the graph to inspect coordinates.")}
+      <div className="min-h-[18px] font-mono text-[11px] text-cyan-300 flex flex-wrap items-center justify-between gap-2">
+        <span>
+          {inspect?.text ||
+            (interactionMode === "pan"
+              ? "Drag across the graph to pan · Scroll wheel to zoom."
+              : "Tap, drag, or hover to inspect · Scroll wheel to zoom.")}
+        </span>
+        {showTangent && plot?.mode === "1d" && plot.points.length > 0 && (() => {
+          const xTarget = inspect && interactionMode === "inspect" ? inspect.xf : (plot.x_min + plot.x_max) / 2;
+          const tan = computeTangentLine(plot.points, xTarget);
+          return tan ? (
+            <span className="text-amber-300" data-mathlab-tangent-readout="true">
+              Tangent @ {tan.x0.toFixed(2)}: {tan.equationText}
+            </span>
+          ) : null;
+        })()}
       </div>
     </div>
   );

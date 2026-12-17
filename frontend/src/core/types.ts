@@ -2857,6 +2857,8 @@ export interface MathLabWorksheet {
   id: number;
   title: string;
   formula: string;
+  extra_formulas?: string[];
+  params?: Record<string, number>;
   notes: string;
   x_min: number;
   x_max: number;

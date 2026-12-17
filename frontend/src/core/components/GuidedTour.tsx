@@ -209,6 +209,33 @@ export const FEYNMAN_TOUR_STEPS: TourStep<{ tab: "teach" | "log" | "coach" }>[] 
   },
 ];
 
+export const MATHLAB_TOUR_STEPS: TourStep<{ tab: "workbench" | "saved" | "coach" }>[] = [
+  {
+    title: "1. Formula Input, Curves & 12 Presets",
+    body: "Enter any 1D curve, equation, explicit derivative/integral, or 2D surface, layer up to 3 comparison curves with exact intersection pins, or pick from 12 categorized starter presets.",
+    hint: "Use Examples ▾ to filter presets across 1D Curves, Live Sliders, Compare Curves, Calculus & 2D Surfaces.",
+    action: { tab: "workbench" },
+  },
+  {
+    title: "2. Live Tangent, Shaded Area & Animated Sliders",
+    body: "Scroll to zoom cleanly around your cursor, toggle Live Tangent or Shaded Definite Integral ∫[a, b] area, animate parameter sliders with Play/Pause, and export crisp PNGs.",
+    hint: "Drag a or b in the Definite Integral bar below the canvas to see net signed area vs. +Above and −Below.",
+    action: { tab: "workbench" },
+  },
+  {
+    title: "3. Symbolic Steps, Table & Cross-Studio Routing",
+    body: "Inspect SymPy rule steps, evaluate plugged-in values synced with live sliders, or open Send / Route ▾ to teach back in Feynman, save a Lore Codex note, or mint SM-2 flashcards.",
+    hint: "Click Explain Locally anytime for a SymPy-verified plain-language walkthrough.",
+    action: { tab: "workbench" },
+  },
+  {
+    title: "4. Full-State Worksheets & Context-Aware Math Coach",
+    body: "Search saved worksheets that preserve comparison curves, slider values, and notes — or jump to Math Coach loaded with your exact derivatives, integral, roots, and areas.",
+    hint: "Edit worksheet titles and observation notes directly from Saved Worksheets.",
+    action: { tab: "saved" },
+  },
+];
+
 export const ML_TOUR_STEPS: TourStep<MlLabAction>[] = [
   {
     title: "1. ML & Deep Learning Path",

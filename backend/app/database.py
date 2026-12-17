@@ -171,3 +171,10 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE feynman_sessions ADD COLUMN sent_to_codex_chapter TEXT NOT NULL DEFAULT ''")
             if "sent_to_inkwell_id" not in feynman_cols:
                 conn.exec_driver_sql("ALTER TABLE feynman_sessions ADD COLUMN sent_to_inkwell_id INTEGER NOT NULL DEFAULT 0")
+
+        mathlab_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(mathlab_worksheets)").fetchall()}
+        if mathlab_cols:
+            if "extra_formulas_json" not in mathlab_cols:
+                conn.exec_driver_sql("ALTER TABLE mathlab_worksheets ADD COLUMN extra_formulas_json TEXT NOT NULL DEFAULT '[]'")
+            if "params_json" not in mathlab_cols:
+                conn.exec_driver_sql("ALTER TABLE mathlab_worksheets ADD COLUMN params_json TEXT NOT NULL DEFAULT '{}'")

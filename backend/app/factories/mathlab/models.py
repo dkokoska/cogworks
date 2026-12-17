@@ -20,6 +20,8 @@ class MathLabWorksheet(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(180), nullable=False)
     formula: Mapped[str] = mapped_column(String(240), nullable=False)
+    extra_formulas_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    params_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
     notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     x_min: Mapped[float] = mapped_column(Float, nullable=False, default=-6.0)
     x_max: Mapped[float] = mapped_column(Float, nullable=False, default=6.0)

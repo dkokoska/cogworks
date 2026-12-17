@@ -49,7 +49,7 @@ def test_mathlab_sliders_multi_curve_intersections_and_presets():
         presets_res = client.get("/api/factories/mathlab/presets")
         assert presets_res.status_code == 200
         presets = presets_res.json()["presets"]
-        assert len(presets) == 6
+        assert len(presets) == 12
         assert presets[0]["id"] == "cubic-extrema"
 
         for p in presets:

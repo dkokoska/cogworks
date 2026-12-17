@@ -1828,9 +1828,21 @@ export const cogworksApi = {
     x_max?: number;
     y_min?: number;
     y_max?: number;
+    extra_formulas?: string[];
+    params?: Record<string, number>;
   }): Promise<MathLabWorksheet> {
     if (IS_STANDALONE) return offlineStore.saveMathLabWorksheetOffline(payload);
     return apiJson("/api/factories/mathlab/worksheets", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async updateMathLabWorksheet(
+    worksheetId: number,
+    payload: { title?: string; notes?: string }
+  ): Promise<MathLabWorksheet> {
+    if (IS_STANDALONE) return offlineStore.updateMathLabWorksheetOffline(worksheetId, payload);
+    return apiJson(`/api/factories/mathlab/worksheets/${worksheetId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
   },
   async deleteMathLabWorksheet(worksheetId: number): Promise<void> {
     if (IS_STANDALONE) {
@@ -1838,6 +1850,32 @@ export const cogworksApi = {
       return;
     }
     await apiJson(`/api/factories/mathlab/worksheets/${worksheetId}`, { method: "DELETE" });
+  },
+  async sendMathLabToCodex(payload: {
+    formula: string;
+    factory_id?: string;
+    chapter_id?: string;
+    title?: string;
+    notes?: string;
+    extra_formulas?: string[];
+    params?: Record<string, number>;
+  }): Promise<{ ok: boolean; codex_note_id: number; factory_id: string; chapter_id: string }> {
+    if (IS_STANDALONE) return offlineStore.sendMathLabToCodexOffline(payload);
+    return apiJson("/api/factories/mathlab/send-codex", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async mintMathLabSrs(payload: {
+    formula: string;
+    factory_id?: string;
+    title?: string;
+  }): Promise<{ ok: boolean; minted_ids: string[]; minted_now: number; factory_id: string }> {
+    if (IS_STANDALONE) return offlineStore.mintMathLabSrsOffline(payload);
+    return apiJson("/api/factories/mathlab/mint-srs", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 
   // ── Feynman Teach-Back Studio (Wield) ──

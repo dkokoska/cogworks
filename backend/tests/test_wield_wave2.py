@@ -48,7 +48,7 @@ def test_mathlab_1d_2d_plot_and_worksheets():
     with TestClient(app) as client:
         presets = client.get("/api/factories/mathlab/presets")
         assert presets.status_code == 200
-        assert len(presets.json()["presets"]) == 6
+        assert len(presets.json()["presets"]) >= 6
 
         # 2D Contour + Gradient Field
         plot2d = client.post(
