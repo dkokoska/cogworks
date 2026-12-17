@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ScoopIssue, ScoopStory } from "../src/core/types";
+import { IssuePreviewCanvas } from "../src/factories/scoop/components/IssuePreviewCanvas";
 import { computeFlatplan } from "../src/factories/scoop/flatplan";
 import { computeScoopPreflight } from "../src/factories/scoop/preflight";
 import { applyMarkdownFormat, RichArticleBody } from "../src/factories/scoop/utils/richText";
@@ -188,7 +189,7 @@ describe("RichArticleBody", () => {
     border: "#c5bba4",
   };
 
-  it("renders headings, lists, blockquotes, rules, inline emphasis, dropCap & dateline on first paragraph only", () => {
+  it("renders headings, lists, blockquotes, rules, inline emphasis, dropCap & keeps dropCap dateline separate from first paragraph", () => {
     const body = [
       "## Section Lead",
       "---",
@@ -198,21 +199,27 @@ describe("RichArticleBody", () => {
       "> Shared quote\n> Second line",
     ].join("\n\n");
 
-    const html = renderToStaticMarkup(
+    const dropCapHtml = renderToStaticMarkup(
       <RichArticleBody body={body} dateline="COGWORKS" accent="#b91c1c" palette={palette} dropCap />
     );
 
-    assert.ok(html.includes("<h3"));
-    assert.ok(html.includes("Section Lead</h3>"));
-    assert.ok(html.includes("<hr"));
-    assert.ok(html.includes("<strong>bold</strong>"));
-    assert.ok(html.includes("<em>italic</em>"));
-    assert.ok(html.includes("<ul"));
-    assert.ok(html.includes("<li>Item <strong>one</strong></li>"));
-    assert.ok(html.includes("<blockquote"));
-    assert.ok(html.includes("COGWORKS — "));
-    assert.equal(html.match(/COGWORKS — /g)?.length, 1);
-    assert.equal(html.match(/first-letter:float-left/g)?.length, 1);
+    assert.ok(dropCapHtml.includes("<h3"));
+    assert.ok(dropCapHtml.includes("Section Lead</h3>"));
+    assert.ok(dropCapHtml.includes("<hr"));
+    assert.ok(dropCapHtml.includes("<strong>bold</strong>"));
+    assert.ok(dropCapHtml.includes("<em>italic</em>"));
+    assert.ok(dropCapHtml.includes("<ul"));
+    assert.ok(dropCapHtml.includes("<li>Item <strong>one</strong></li>"));
+    assert.ok(dropCapHtml.includes("<blockquote"));
+    assert.ok(dropCapHtml.includes('data-scoop-lead-dateline="true"'));
+    assert.ok(!dropCapHtml.includes("COGWORKS — "));
+    assert.equal(dropCapHtml.match(/first-letter:float-left/g)?.length, 1);
+
+    const inlineHtml = renderToStaticMarkup(
+      <RichArticleBody body={body} dateline="COGWORKS" accent="#b91c1c" palette={palette} dropCap={false} />
+    );
+    assert.ok(inlineHtml.includes("COGWORKS — "));
+    assert.equal(inlineHtml.match(/COGWORKS — /g)?.length, 1);
   });
 
   it("escapes raw HTML/script payloads rather than emitting executable tags", () => {
@@ -309,5 +316,80 @@ describe("computeFlatplan and long-issue preflight", () => {
     assert.ok(pre.warnings.some((w) => w.id === "sec-budget-10"));
     assert.ok(pre.warnings.some((w) => w.id === "draft-remaining"));
     assert.ok(pre.warnings.length <= 15);
+  });
+});
+
+describe("IssuePreviewCanvas section boundaries & scoped order", () => {
+  it("keeps section divider ahead of feature story when sectionScoped is true", () => {
+    const issue = makeIssue({
+      format_style: "magazine",
+      paper_theme: "cream",
+      editors_letter: "",
+      sections: [
+        {
+          id: 2,
+          issue_id: 1,
+          title: "Science & Ideas",
+          kicker: "SECTION",
+          subtitle: "",
+          position: 0,
+          accent_color: "#0f766e",
+          target_pages: 0,
+          start_on_recto: false,
+        },
+      ],
+      stories: [
+        makeStory({ id: 30, section_id: 2, slot: "section", position: 0, headline: "SCIENCE & IDEAS", word_count: 0 }),
+        makeStory({ id: 31, section_id: 2, slot: "feature", position: 1, headline: "Climate Essay", dateline: "RESEARCH ESSAY" }),
+      ],
+    });
+    const html = renderToStaticMarkup(<IssuePreviewCanvas issue={issue} sectionScoped />);
+    const dividerPos = html.indexOf('data-scoop-section-divider="30"');
+    const storyPos = html.indexOf('data-scoop-story-id="31"');
+    assert.ok(dividerPos !== -1 && storyPos !== -1 && dividerPos < storyPos);
+  });
+
+  it("renders automatic section boundary headers between stories in different sections", () => {
+    const issue = makeIssue({
+      format_style: "magazine",
+      paper_theme: "cream",
+      editors_letter: "",
+      sections: [
+        {
+          id: 1,
+          issue_id: 1,
+          title: "Science & Ideas",
+          kicker: "SCIENCE",
+          subtitle: "",
+          position: 0,
+          accent_color: "#0f766e",
+          target_pages: 0,
+          start_on_recto: false,
+        },
+        {
+          id: 2,
+          issue_id: 1,
+          title: "Voices",
+          kicker: "VOICES",
+          subtitle: "",
+          position: 1,
+          accent_color: "#1d4ed8",
+          target_pages: 0,
+          start_on_recto: false,
+        },
+      ],
+      stories: [
+        makeStory({ id: 1, section_id: null, slot: "lead", position: 0, headline: "Cover Lead" }),
+        makeStory({ id: 2, section_id: 1, slot: "feature", position: 1, headline: "Climate Feature" }),
+        makeStory({ id: 3, section_id: 2, slot: "feature", position: 2, headline: "Voices Feature" }),
+      ],
+    });
+    const html = renderToStaticMarkup(<IssuePreviewCanvas issue={issue} sectionScoped={false} />);
+    const sec1Hdr = html.indexOf('data-scoop-auto-section-header="1"');
+    const story2Pos = html.indexOf('data-scoop-story-id="2"');
+    const sec2Hdr = html.indexOf('data-scoop-auto-section-header="2"');
+    const story3Pos = html.indexOf('data-scoop-story-id="3"');
+    assert.ok(sec1Hdr !== -1 && story2Pos !== -1 && sec2Hdr !== -1 && story3Pos !== -1);
+    assert.ok(sec1Hdr < story2Pos && story2Pos < sec2Hdr && sec2Hdr < story3Pos);
   });
 });

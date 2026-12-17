@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { ScoopIssue, ScoopStory } from "../../../core/types";
 import {
   PAPER_STYLES,
@@ -13,6 +13,7 @@ export function IssuePreviewCanvas({
   selectedStoryId,
   sheetMode = false,
   inkSaverPreview = false,
+  sectionScoped = false,
   onSelectStory,
   onDropStory,
   onMoveStory,
@@ -24,6 +25,7 @@ export function IssuePreviewCanvas({
   selectedStoryId?: number | null;
   sheetMode?: boolean;
   inkSaverPreview?: boolean;
+  sectionScoped?: boolean;
   onSelectStory?: (storyId: number) => void;
   onDropStory?: (draggedId: number, targetId: number, promoteToLead?: boolean) => void;
   onMoveStory?: (storyId: number, dir: -1 | 1) => void;
@@ -55,8 +57,12 @@ export function IssuePreviewCanvas({
   const accent = issue.accent_color || "#b91c1c";
   const ordered = [...(issue.stories || [])].sort((a, b) => a.position - b.position || a.id - b.id);
   const orderIndexMap = new Map(ordered.map((s, idx) => [s.id, idx]));
-  const lead = ordered.find((s) => s.slot === "lead") || ordered.find((s) => s.slot !== "photo" && s.slot !== "section") || ordered[0] || null;
+  const lead = sectionScoped
+    ? ordered.find((s) => s.slot === "lead") || null
+    : ordered.find((s) => s.slot === "lead") ||
+      (ordered[0] && ordered[0].slot !== "photo" && ordered[0].slot !== "section" ? ordered[0] : null);
   const others = lead ? ordered.filter((s) => s.id !== lead.id) : ordered;
+  const sectionById = new Map((issue.sections || []).map((sec) => [sec.id, sec]));
 
   const dragPropsFor = (story: ScoopStory, isLeadBlock: boolean) => {
     const idx = orderIndexMap.get(story.id) ?? 0;
@@ -335,18 +341,72 @@ export function IssuePreviewCanvas({
             )}
             {others.length > 0 && (
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                {others.map((s) => (
-                  <StoryBlock
-                    key={s.id}
-                    story={s}
-                    issue={issue}
-                    isLead={false}
-                    selected={selectedStoryId === s.id}
-                    palette={palette}
-                    onSelect={onSelectStory}
-                    {...dragPropsFor(s, false)}
-                  />
-                ))}
+                {(() => {
+                  let lastSectionId: number | null =
+                    lead?.section_id && sectionById.has(lead.section_id) ? lead.section_id : null;
+                  return others.map((s) => {
+                    const sSecId =
+                      s.section_id && sectionById.has(s.section_id) ? s.section_id : null;
+                    let autoHeader: JSX.Element | null = null;
+                    if (!sectionScoped && sectionById.size > 0 && sSecId !== lastSectionId) {
+                      if (sSecId !== null && s.slot !== "section") {
+                        const sec = sectionById.get(sSecId)!;
+                        const secAccent = sec.accent_color || accent;
+                        autoHeader = (
+                          <div
+                            data-scoop-auto-section-header={sec.id}
+                            className="md:col-span-2 border-y py-2 text-center"
+                            style={{ borderColor: secAccent }}
+                          >
+                            <div
+                              className="font-sans text-[10px] font-extrabold uppercase tracking-[0.18em]"
+                              style={{ color: secAccent }}
+                            >
+                              {sec.kicker || "SECTION"}
+                            </div>
+                            <h2
+                              className="mt-0.5 font-serif text-lg font-black uppercase tracking-wider"
+                              style={{ color: palette.ink }}
+                            >
+                              {sec.title}
+                            </h2>
+                            {sec.subtitle && (
+                              <p
+                                className="mt-0.5 font-serif text-xs italic"
+                                style={{ color: palette.muted }}
+                              >
+                                {sec.subtitle}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      } else if (sSecId === null && lastSectionId !== null && s.slot !== "section") {
+                        autoHeader = (
+                          <div
+                            data-scoop-section-break="unassigned"
+                            className="md:col-span-2 border-t pt-1"
+                            style={{ borderColor: palette.border }}
+                          />
+                        );
+                      }
+                    }
+                    lastSectionId = sSecId;
+                    return (
+                      <Fragment key={s.id}>
+                        {autoHeader}
+                        <StoryBlock
+                          story={s}
+                          issue={issue}
+                          isLead={false}
+                          selected={selectedStoryId === s.id}
+                          palette={palette}
+                          onSelect={onSelectStory}
+                          {...dragPropsFor(s, false)}
+                        />
+                      </Fragment>
+                    );
+                  });
+                })()}
               </div>
             )}
           </div>

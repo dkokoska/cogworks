@@ -61,6 +61,10 @@ export function ScoopFlatplanView({
     () => [...(issue.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id),
     [issue.sections]
   );
+  const hasUnassignedFrontMatter = useMemo(
+    () => flatplan.sections.some((sec) => sec.id === null),
+    [flatplan.sections]
+  );
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,7 +152,8 @@ export function ScoopFlatplanView({
           <div className="flex flex-wrap items-center gap-2">
             <Layers className="h-4 w-4 text-amber-300" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
-              Magazine Sections ({orderedSections.length})
+              Magazine Sections ({orderedSections.length}
+              {hasUnassignedFrontMatter ? " + Front Matter" : ""})
             </span>
             <span className="hidden sm:inline text-[11px] text-slate-400">
               · Drag any story from the Spread Ladder below onto a section to reassign

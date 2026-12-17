@@ -180,7 +180,17 @@ def render_issue_html(
         """
 
         subhead = f'<p class="subhead">{html.escape(story.subhead)}</p>' if story.subhead else ""
-        dateline = f'<span class="dateline">{html.escape(story.dateline)}</span> — ' if story.dateline else ""
+        is_magazine_lead_dateline = bool(issue.format_style == "magazine" and is_lead and story.dateline)
+        lead_dateline_html = (
+            f'<div class="dateline-lead">{html.escape(story.dateline)}</div>'
+            if is_magazine_lead_dateline
+            else ""
+        )
+        dateline = (
+            ""
+            if is_magazine_lead_dateline
+            else (f'<span class="dateline">{html.escape(story.dateline)}</span> — ' if story.dateline else "")
+        )
         pq = f'<blockquote class="pull-quote">{html.escape(story.pull_quote)}</blockquote>' if story.pull_quote else ""
         meta = f'<div class="byline">By <strong>{html.escape(story.byline)}</strong> · {story.word_count or _count_words(story.body)} words</div>'
         body_markup = render_rich_body_html(story.body or "", dateline_prefix=dateline)
@@ -197,6 +207,7 @@ def render_issue_html(
           </div>
           {banner_fig}
           {pq}
+          {lead_dateline_html}
           <div class="story-body">{inline_fig}{body_markup}</div>
           {bottom_fig}
         </article>
@@ -635,6 +646,7 @@ def render_issue_html(
       margin-bottom: 10px;
     }}
     .dateline {{ font-family: system-ui, sans-serif; font-weight: 700; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; }}
+    .dateline-lead {{ font-family: system-ui, sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }}
     .pull-quote {{
       margin: 12px 0;
       padding: 9px 14px;

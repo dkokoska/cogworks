@@ -12,6 +12,7 @@ import {
   Newspaper,
   Plus,
   Printer,
+  X,
 } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
@@ -204,10 +205,12 @@ export function ScoopFactoryApp({
 
   const bodyTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const storyDraftRef = useRef<ScoopStory | null>(null);
+  const storyDirtyRef = useRef(false);
   const prevSyncedStoryIdRef = useRef<number | null>(null);
   const prevSyncedStoryUpdatedRef = useRef<string | null>(null);
   const lastSelfSavedStoryIdRef = useRef<number | null>(null);
   const mastheadDraftRef = useRef(mastheadDraft);
+  const mastheadDirtyRef = useRef(false);
   const prevSyncedIssueIdRef = useRef<number | null>(null);
   const lastSelfSavedIssueIdRef = useRef<number | null>(null);
   const hydratingStoryIdRef = useRef<number | null>(null);
@@ -474,6 +477,9 @@ export function ScoopFactoryApp({
     );
   }, [mastheadDraft, activeIssue]);
 
+  storyDirtyRef.current = storyDirty;
+  mastheadDirtyRef.current = mastheadDirty;
+
   const previewIssue = useMemo(() => {
     if (!activeIssue) return null;
     const liveStories = (activeIssue.stories || []).map((s) => {
@@ -552,11 +558,13 @@ export function ScoopFactoryApp({
         setActiveSectionScope(target.section_id ?? "unassigned");
       }
       setPreviewViewMode("proof");
-      setSelectedStoryId(action.storyId);
+      selectStoryWithFlush(action.storyId);
       setDeskTab("stories");
     } else if (action.type === "open_masthead") {
+      flushPendingEdits();
       setDeskTab("masthead");
     } else if (action.type === "open_flatplan") {
+      flushPendingEdits();
       setPreviewViewMode("flatplan");
     }
     setPreflightOpen(false);
@@ -896,56 +904,97 @@ export function ScoopFactoryApp({
     }
   };
 
-  const handleSaveStory = useCallback(async (silent = false) => {
-    const draft = storyDraftRef.current;
-    if (!draft) return;
-    setSavingStory(true);
-    setErrorMsg("");
-    try {
-      lastSelfSavedStoryIdRef.current = draft.id;
-      const patchPayload: Parameters<typeof cogworksApi.updateScoopStory>[1] = {
-        slot: draft.slot,
-        kicker: draft.kicker,
-        headline: draft.headline,
-        subhead: draft.subhead,
-        byline: draft.byline,
-        dateline: draft.dateline,
-        pull_quote: draft.pull_quote,
-        image_layout: draft.image_layout || "banner",
-        image_caption: draft.image_caption,
-        image_credit: draft.image_credit || "",
-        image_fit: draft.image_fit || "cover",
-        image_position: draft.image_position || "center",
-        image_height: draft.image_height || 0,
-        page_break_before: Boolean(draft.page_break_before),
-        editorial_status: draft.editorial_status || "draft",
-        target_pages: draft.target_pages || 0,
-      };
-      if (draft.section_id === null || draft.section_id === undefined) {
-        patchPayload.clear_section = true;
-      } else {
-        patchPayload.section_id = draft.section_id;
+  const saveStorySnapshot = useCallback(
+    async (draft: ScoopStory, silent = false) => {
+      setSavingStory(true);
+      setErrorMsg("");
+      const stillActive = () => storyDraftRef.current?.id === draft.id;
+      try {
+        if (stillActive()) {
+          lastSelfSavedStoryIdRef.current = draft.id;
+        }
+        const patchPayload: Parameters<typeof cogworksApi.updateScoopStory>[1] = {
+          slot: draft.slot,
+          kicker: draft.kicker,
+          headline: draft.headline,
+          subhead: draft.subhead,
+          byline: draft.byline,
+          dateline: draft.dateline,
+          pull_quote: draft.pull_quote,
+          image_layout: draft.image_layout || "banner",
+          image_caption: draft.image_caption,
+          image_credit: draft.image_credit || "",
+          image_fit: draft.image_fit || "cover",
+          image_position: draft.image_position || "center",
+          image_height: draft.image_height || 0,
+          page_break_before: Boolean(draft.page_break_before),
+          editorial_status: draft.editorial_status || "draft",
+          target_pages: draft.target_pages || 0,
+        };
+        if (draft.section_id === null || draft.section_id === undefined) {
+          patchPayload.clear_section = true;
+        } else {
+          patchPayload.section_id = draft.section_id;
+        }
+        if (draft.body_loaded !== false) {
+          patchPayload.body = draft.body;
+        }
+        const updated = await cogworksApi.updateScoopStory(draft.id, patchPayload);
+        replaceStoryInIssue(updated);
+        setLastSavedMode(silent ? "auto" : "manual");
+        if (!silent) setStatusMsg("Saved story edits.");
+      } catch (err) {
+        if (lastSelfSavedStoryIdRef.current === draft.id) {
+          lastSelfSavedStoryIdRef.current = null;
+        }
+        setErrorMsg((err as Error).message);
+      } finally {
+        setSavingStory(false);
       }
-      if (draft.body_loaded !== false) {
-        patchPayload.body = draft.body;
-      }
-      const updated = await cogworksApi.updateScoopStory(draft.id, patchPayload);
-      replaceStoryInIssue(updated);
-      setLastSavedMode(silent ? "auto" : "manual");
-      if (!silent) setStatusMsg("Saved story edits.");
-    } catch (err) {
-      lastSelfSavedStoryIdRef.current = null;
-      setErrorMsg((err as Error).message);
-    } finally {
-      setSavingStory(false);
-    }
-  }, [replaceStoryInIssue]);
+    },
+    [replaceStoryInIssue]
+  );
+
+  const handleSaveStory = useCallback(
+    async (silent = false) => {
+      const draft = storyDraftRef.current;
+      if (!draft) return;
+      await saveStorySnapshot(draft, silent);
+    },
+    [saveStorySnapshot]
+  );
 
   const flushStoryDraft = useCallback(async () => {
-    if (storyDirty && storyDraftRef.current) {
-      await handleSaveStory(true);
+    const draft = storyDraftRef.current;
+    if (storyDirtyRef.current && draft && draft.body_loaded !== false) {
+      await saveStorySnapshot({ ...draft }, true);
     }
-  }, [storyDirty, handleSaveStory]);
+  }, [saveStorySnapshot]);
+
+  const selectStoryWithFlush = useCallback(
+    (nextStoryId: number | null) => {
+      const cur = storyDraftRef.current;
+      if (storyDirtyRef.current && cur && cur.body_loaded !== false && cur.id !== nextStoryId) {
+        const snapshot: ScoopStory = { ...cur };
+        replaceStoryInIssue(snapshot);
+        void saveStorySnapshot(snapshot, true);
+      }
+      setSelectedStoryId(nextStoryId);
+    },
+    [replaceStoryInIssue, saveStorySnapshot]
+  );
+
+  const flushPendingEdits = useCallback(() => {
+    const cur = storyDraftRef.current;
+    if (storyDirtyRef.current && cur && cur.body_loaded !== false) {
+      const snapshot: ScoopStory = { ...cur };
+      replaceStoryInIssue(snapshot);
+      void saveStorySnapshot(snapshot, true);
+    }
+    if (mastheadDirtyRef.current) {
+      void handleSaveMasthead(true);
+    }
+  }, [replaceStoryInIssue, saveStorySnapshot, handleSaveMasthead]);
 
   useEffect(() => {
     if (IS_STANDALONE || !storyDirty || savingStory || !storyDraft || storyDraft.body_loaded === false) return;
@@ -1586,10 +1635,10 @@ export function ScoopFactoryApp({
         onOpenAiSettings={onOpenAiSettings}
       />
 
-      <main className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6 space-y-5">
+      <main className="mx-auto max-w-[1680px] px-4 py-3 sm:px-6 space-y-3">
         {/* Top Tab Strip */}
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-800/90">
-          <div className="flex flex-wrap items-end gap-1">
+        <div className="flex flex-wrap lg:flex-nowrap items-end justify-between gap-3 border-b border-slate-800/90">
+          <div className="flex shrink-0 flex-wrap items-end gap-1">
             {(
               [
                 { id: "newsroom", label: "Newsroom & Layout", icon: <Newspaper className="h-3.5 w-3.5" /> },
@@ -1601,7 +1650,10 @@ export function ScoopFactoryApp({
                 key={t.id}
                 type="button"
                 data-scoop-tab={t.id}
-                onClick={() => setActiveTab(t.id)}
+                onClick={() => {
+                  flushPendingEdits();
+                  setActiveTab(t.id);
+                }}
                 className={folderTabClass(activeTab === t.id, "amber")}
               >
                 {t.icon}
@@ -1611,9 +1663,24 @@ export function ScoopFactoryApp({
           </div>
 
           {(statusMsg || errorMsg) && (
-            <div className="pb-1.5 text-xs">
-              {statusMsg && <span className="text-emerald-300">{statusMsg}</span>}
-              {errorMsg && <span className="text-rose-300">{errorMsg}</span>}
+            <div className="flex min-w-0 max-w-full lg:max-w-md xl:max-w-xl items-center gap-1.5 pb-1.5 text-xs">
+              <span
+                title={errorMsg || statusMsg}
+                className={`min-w-0 truncate ${errorMsg ? "text-rose-300" : "text-emerald-300"}`}
+              >
+                {errorMsg || statusMsg}
+              </span>
+              <button
+                type="button"
+                aria-label="Dismiss status message"
+                onClick={() => {
+                  setStatusMsg("");
+                  setErrorMsg("");
+                }}
+                className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-3 w-3" />
+              </button>
             </div>
           )}
         </div>
@@ -1625,7 +1692,10 @@ export function ScoopFactoryApp({
               <ScoopControlStrip
                 issues={issues}
                 activeIssue={activeIssue}
-                onSelectIssue={(id) => setSelectedIssueId(id)}
+                onSelectIssue={(id) => {
+                  flushPendingEdits();
+                  setSelectedIssueId(id);
+                }}
                 newIssueOpen={newIssueOpen}
                 setNewIssueOpen={setNewIssueOpen}
                 newMasthead={newMasthead}
@@ -1700,7 +1770,7 @@ export function ScoopFactoryApp({
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                   {/* Left: Editorial Desk */}
                   {!focusPreview && (
-                    <div className={`space-y-4 lg:col-span-5 lg:h-[calc(100vh-14.5rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "proof" ? "hidden lg:block" : ""}`}>
+                    <div className={`space-y-4 lg:col-span-5 lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "proof" ? "hidden lg:block" : ""}`}>
                       {/* 3-Tab Editorial Desk Switcher */}
                       <div
                         data-scoop-desk-tabs="true"
@@ -1709,7 +1779,10 @@ export function ScoopFactoryApp({
                         <button
                           type="button"
                           data-scoop-desk-tab="stories"
-                          onClick={() => setDeskTab("stories")}
+                          onClick={() => {
+                            flushPendingEdits();
+                            setDeskTab("stories");
+                          }}
                           className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
                             deskTab === "stories"
                               ? "bg-amber-400 text-slate-950 shadow-sm"
@@ -1722,7 +1795,10 @@ export function ScoopFactoryApp({
                         <button
                           type="button"
                           data-scoop-desk-tab="add"
-                          onClick={() => setDeskTab("add")}
+                          onClick={() => {
+                            flushPendingEdits();
+                            setDeskTab("add");
+                          }}
                           className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
                             deskTab === "add"
                               ? "bg-emerald-400 text-slate-950 shadow-sm"
@@ -1735,7 +1811,10 @@ export function ScoopFactoryApp({
                         <button
                           type="button"
                           data-scoop-desk-tab="masthead"
-                          onClick={() => setDeskTab("masthead")}
+                          onClick={() => {
+                            flushPendingEdits();
+                            setDeskTab("masthead");
+                          }}
                           className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-2 py-2 transition ${
                             deskTab === "masthead"
                               ? "bg-cyan-400 text-slate-950 shadow-sm"
@@ -1873,11 +1952,12 @@ export function ScoopFactoryApp({
                         savingStory={savingStory}
                         lastSavedMode={lastSavedMode}
                         onSaveStory={(silent) => void handleSaveStory(silent)}
-                        onSelectStory={(sid) => setSelectedStoryId(sid)}
+                        onSelectStory={selectStoryWithFlush}
                         onMoveStory={handleMoveStory}
                         onDeleteStory={handleDeleteStory}
                         onDropStoryOnPreview={handleDropStoryOnPreview}
                         onQuickAddStory={() => {
+                          flushPendingEdits();
                           setDeskTab("add");
                           setExtOpen(true);
                           setPhotoPanelOpen(false);
@@ -1912,7 +1992,7 @@ export function ScoopFactoryApp({
                 )}
 
                 {/* Right: Live Publication Canvas / Flatplan Ladder */}
-                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : `lg:col-span-7 lg:h-[calc(100vh-14.5rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "desk" ? "hidden lg:block" : ""}`}`}>
+                <div className={`space-y-3 ${focusPreview ? "lg:col-span-12" : `lg:col-span-7 lg:h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1 ${mobilePane === "desk" ? "hidden lg:block" : ""}`}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <div
@@ -2101,7 +2181,7 @@ export function ScoopFactoryApp({
                       }}
                       onSelectStoryInProof={(storyId, sectionId) => {
                         handleSelectSectionScope(sectionId === null ? "unassigned" : sectionId);
-                        setSelectedStoryId(storyId);
+                        selectStoryWithFlush(storyId);
                         setDeskTab("stories");
                         setPreviewViewMode("proof");
                       }}
@@ -2119,8 +2199,9 @@ export function ScoopFactoryApp({
                       selectedStoryId={activeStory?.id}
                       sheetMode={sheetMode}
                       inkSaverPreview={sheetMode && inkSaverPreview}
+                      sectionScoped={activeSectionScope !== "all"}
                       onSelectStory={(sid) => {
-                        setSelectedStoryId(sid);
+                        selectStoryWithFlush(sid);
                         setDeskTab("stories");
                       }}
                       onDropStory={handleDropStoryOnPreview}

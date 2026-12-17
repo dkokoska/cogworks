@@ -133,9 +133,14 @@ export function ScoopControlStrip({
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <select
             aria-label="Select Scoop Edition"
+            title={
+              activeIssue
+                ? `${activeIssue.masthead} — ${activeIssue.issue_label} (${activeIssue.story_count ?? activeIssue.stories.length})`
+                : undefined
+            }
             value={activeIssue?.id || ""}
             onChange={(e) => onSelectIssue(Number(e.target.value))}
-            className="h-[38px] max-w-[240px] sm:max-w-[320px] truncate rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-bold text-white"
+            className="h-[38px] min-w-[220px] max-w-[280px] sm:max-w-[380px] xl:max-w-[460px] truncate rounded-xl border border-slate-700 bg-slate-950 pl-3 pr-8 py-1.5 text-xs font-bold text-white"
           >
             {issues.map((iss) => (
               <option key={iss.id} value={iss.id}>

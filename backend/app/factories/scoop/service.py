@@ -85,18 +85,182 @@ _STARTER_STORY_2_BODY = (
     "Switch anytime between Classic Broadsheet Newspaper, Longform Editorial Magazine, or Single-Column Newsletter—on warm newsprint, cream ivory, or crisp dark-mode paper stock."
 )
 
-_PLACEHOLDER_BYLINE_RE = re.compile(r"^(?:n/?a|none|unknown|null|untitled|anonymous|-+)$", re.IGNORECASE)
+_PLACEHOLDER_BYLINE_RE = re.compile(
+    r"^(?:n/?a|none|unknown|null|untitled|anonymous|-+|(?:expository|research|persuasive|narrative|argumentative)?\s*essays?|expository)$",
+    re.IGNORECASE,
+)
 _HEADER_LINE_RE = re.compile(
     r"^(?:"
-    r"(?:name|student(?:\s*name)?|author|teacher|instructor|professor|class|course|subject|period|block|date|due\s*date|assignment)\s*:"
+    r"(?:name|student(?:\s*name)?|author|teacher|instructor|professor|class|course|subject|period|block|date|due\s*date|assignment)\s*:.*"
     r"|(?:period|per\.?|block)\s+[a-z0-9-]+"
     r"|(?:mrs\.|mr\.|ms\.|dr\.)\s+[a-z][a-z'’.-]*(?:\s+[a-z][a-z'’.-]*)?"
-    r"|(?:english(?:\s+comp(?:osition)?)?|ela|ap\s+(?:lang|lit)|language\s+arts|composition)\b.*"
+    r"|(?:english(?:\s+comp(?:osition)?)?|ela|ap\s+(?:lang|lit)|language\s+arts|composition|comp(?:\s+\d+)?)\b.*"
     r"|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}"
     r"|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}(?:,\s*\d{2,4})?"
+    r"|\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{2,4}"
+    r"|[a-z][a-z'’-]{1,24}\s+\d{1,2}"
+    r"|genre\s*#?\s*\d+(?:\s*[-–:]\s*.*)?"
+    r"|(?:expository|persuasive|argumentative|narrative|research)\s+(?:essay|article|paper|project)"
+    r"|introduction|works\s+cited"
+    r"|\d{1,5}"
+    r"|by\s+[a-z][a-z'’.-]+(?:\s+[a-z][a-z'’.-]+){0,3}"
     r")$",
     re.IGNORECASE,
 )
+_WEAK_TITLE_RE = re.compile(
+    r"^(?:genre\s*#?\s*[\d-]+.*|expository(?:\s+essay)?|epostotory\s+easy|persuasive(?:\s+essay)?|research\s+essay|essay|draft|untitled.*)$",
+    re.IGNORECASE,
+)
+_PERSON_NAME_STOPWORDS = {
+    "the",
+    "of",
+    "and",
+    "in",
+    "to",
+    "for",
+    "why",
+    "how",
+    "from",
+    "introduction",
+    "expository",
+    "president",
+}
+
+
+def _is_weak_inkwell_title(title: str, student_name: str = "") -> bool:
+    t = (title or "").strip()
+    if not t or t.lower() == "untitled essay":
+        return True
+    if re.search(r"_\d{4,}_", t):
+        return True
+    if _WEAK_TITLE_RE.match(t):
+        return True
+    norm_t = re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+    norm_student = re.sub(r"[^a-z0-9]+", " ", (student_name or "").lower()).strip()
+    if norm_student and norm_t == norm_student:
+        return True
+    if re.match(r"^[A-Z][a-z]{1,18}$", t):
+        return True
+    return False
+
+
+def _looks_like_person_name(line: str) -> bool:
+    cleaned = (line or "").strip()
+    if not cleaned or any(ch in cleaned for ch in ':?!"“”'):
+        return False
+    if not re.match(r"^[A-Z][a-z'’-]+(?:\s+(?:[A-Z]\.|[A-Z][a-z'’-]+)){1,3}$", cleaned):
+        return False
+    tokens = [tok.lower() for tok in cleaned.split()]
+    return not any(tok in _PERSON_NAME_STOPWORDS for tok in tokens)
+
+
+def extract_inkwell_import_fields(
+    raw_body: str,
+    raw_title: str = "",
+    raw_student_name: str = "",
+    clean_headers: bool = True,
+) -> dict[str, str]:
+    """Extract clean magazine headline, author byline, and body prose from an Inkwell submission."""
+    original = (raw_body or "").strip()
+    fallback_headline = (raw_title or "Untitled Essay").strip()[:240] or "Untitled Essay"
+    fallback_byline = normalize_byline(raw_student_name)
+
+    if not original:
+        return {"headline": fallback_headline, "byline": fallback_byline, "body": ""}
+    if not clean_headers:
+        return {"headline": fallback_headline, "byline": fallback_byline, "body": original}
+
+    norm_student = re.sub(r"[^a-z0-9]+", " ", (raw_student_name or "").lower()).strip()
+    norm_title = re.sub(r"[^a-z0-9]+", " ", (raw_title or "").lower()).strip()
+    weak_title = _is_weak_inkwell_title(raw_title, raw_student_name)
+
+    lines = original.splitlines()
+    start_idx = 0
+    checked_non_empty = 0
+    extracted_headline = ""
+    extracted_byline = ""
+
+    def _next_non_empty(from_idx: int) -> str:
+        for j in range(from_idx, len(lines)):
+            candidate_line = lines[j].strip()
+            if candidate_line:
+                return candidate_line
+        return ""
+
+    while start_idx < len(lines) and checked_non_empty < 7:
+        line = lines[start_idx].strip()
+        if not line:
+            start_idx += 1
+            continue
+
+        words = line.split()
+        if len(line) > 110 or (len(words) >= 14 and line[-1] in ".!?"):
+            break
+
+        unquoted = line.strip(' \t"“”\'‘’').strip()
+        norm_line = re.sub(r"[^a-z0-9]+", " ", unquoted.lower()).strip()
+        strip_line = False
+
+        by_match = re.match(r"^by\s+(.+)$", line, re.IGNORECASE)
+        if by_match and len(words) <= 5:
+            cand_by = by_match.group(1).strip()
+            if not extracted_byline and fallback_byline == "Staff Writer":
+                extracted_byline = cand_by
+            strip_line = True
+        elif len(line) <= 90 and _HEADER_LINE_RE.match(line):
+            strip_line = True
+        elif norm_student and norm_student not in {"staff writer", "n a"} and norm_line == norm_student:
+            strip_line = True
+        elif len(line) <= 72 and re.search(r"\b(?:period|per\.?)\s*\d+\b", line, re.IGNORECASE):
+            strip_line = True
+        elif len(line) <= 72 and re.match(r"^(?:name|student)\s*:\s*", line, re.IGNORECASE):
+            strip_line = True
+        elif _looks_like_person_name(line):
+            if fallback_byline == "Staff Writer" and not extracted_byline:
+                extracted_byline = line
+                strip_line = True
+            else:
+                next_line = _next_non_empty(start_idx + 1)
+                if next_line and len(next_line) <= 90 and _HEADER_LINE_RE.match(next_line):
+                    strip_line = True
+        elif 2 <= len(unquoted.split()) <= 16 and len(unquoted) <= 110:
+            if weak_title and not extracted_headline:
+                extracted_headline = unquoted[:240]
+                strip_line = True
+            elif norm_title and len(norm_title) >= 4 and norm_line == norm_title:
+                strip_line = True
+
+        if not strip_line:
+            break
+        checked_non_empty += 1
+        start_idx += 1
+
+    candidate = "\n".join(lines[start_idx:]).strip() if start_idx > 0 else original
+    if not candidate or len(candidate) < 40 or (len(original) - len(candidate)) > len(original) * 0.4:
+        cleaned_body = clean_classroom_header(original, student_name=raw_student_name, title=raw_title)
+        extracted_headline = ""
+    else:
+        cleaned_body = clean_classroom_header(
+            candidate,
+            student_name=raw_student_name or extracted_byline,
+            title=extracted_headline or raw_title,
+        )
+
+    final_headline = extracted_headline or fallback_headline
+    if fallback_byline != "Staff Writer":
+        final_byline = fallback_byline
+    elif extracted_byline:
+        final_byline = normalize_byline(extracted_byline)
+    elif extracted_headline and re.match(r"^[A-Z][a-z]{1,18}$", (raw_title or "").strip()):
+        final_byline = (raw_title or "").strip()
+    else:
+        final_byline = "Staff Writer"
+
+    return {
+        "headline": final_headline,
+        "byline": final_byline,
+        "body": cleaned_body,
+    }
 
 
 def normalize_byline(raw: str) -> str:
@@ -452,15 +616,17 @@ def import_inkwell_submissions(
         if not sub or not (sub.essay_text or "").strip():
             continue
         assigned_slot = "lead" if (existing_count == 0 and idx == 0) else clean_slot
-        byline = normalize_byline(sub.student_name or "")
-        dateline = (sub.class_period or sub.assignment_name or sub.grade_level or "").strip()[:120]
-        headline = (sub.title or "Untitled Essay").strip()[:240]
         raw_body = (sub.essay_text or "").strip()
-        cleaned_body = (
-            clean_classroom_header(raw_body, student_name=sub.student_name or "", title=headline)
-            if clean_headers
-            else raw_body
+        extracted = extract_inkwell_import_fields(
+            raw_body,
+            raw_title=sub.title or "",
+            raw_student_name=sub.student_name or "",
+            clean_headers=clean_headers,
         )
+        headline = extracted["headline"]
+        byline = extracted["byline"]
+        cleaned_body = extracted["body"]
+        dateline = (sub.class_period or sub.assignment_name or sub.grade_level or "").strip()[:120]
         story_kicker = (
             kicker.strip()[:80]
             or (sub.assignment_name.strip().upper()[:40] if sub.assignment_name else "ESSAY")
@@ -474,7 +640,7 @@ def import_inkwell_submissions(
             position=next_pos,
             kicker=story_kicker,
             headline=headline,
-            subhead=(sub.summary or "").strip()[:320],
+            subhead="",
             byline=byline,
             dateline=dateline,
             pull_quote=extract_starter_pull_quote(cleaned_body),

@@ -182,21 +182,31 @@ export function RichArticleBody({
         firstParaRendered = true;
 
         return (
-          <p
-            key={idx}
-            className={
-              dropCap && isFirstPara
-                ? "first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.85]"
-                : undefined
-            }
-          >
-            {isFirstPara && dateline ? (
-              <span className="font-sans text-[11px] font-bold uppercase tracking-wider">
-                {dateline} —{" "}
-              </span>
+          <React.Fragment key={idx}>
+            {isFirstPara && dateline && dropCap ? (
+              <div
+                data-scoop-lead-dateline="true"
+                className="mb-1 font-sans text-[11px] font-bold uppercase tracking-wider"
+                style={{ color: palette.muted }}
+              >
+                {dateline}
+              </div>
             ) : null}
-            {renderTextWithBreaks(blk, `p-${idx}`)}
-          </p>
+            <p
+              className={
+                dropCap && isFirstPara
+                  ? "first-letter:float-left first-letter:mr-2 first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:leading-[0.85]"
+                  : undefined
+              }
+            >
+              {isFirstPara && dateline && !dropCap ? (
+                <span className="font-sans text-[11px] font-bold uppercase tracking-wider">
+                  {dateline} —{" "}
+                </span>
+              ) : null}
+              {renderTextWithBreaks(blk, `p-${idx}`)}
+            </p>
+          </React.Fragment>
         );
       })}
     </>

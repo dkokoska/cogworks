@@ -1238,3 +1238,121 @@ def test_scoop_modular_refactor_imports_and_validation_guardrails(monkeypatch, t
 
         assert client.delete(f"/api/factories/scoop/issues/{iss1['id']}").status_code == 200
         assert client.delete(f"/api/factories/scoop/issues/{iss2['id']}").status_code == 200
+
+
+def test_scoop_inkwell_import_hygiene_and_magazine_dateline_dropcap(monkeypatch, tmp_path):
+    media_dir = tmp_path / "media_scoop_hygiene"
+    monkeypatch.setenv("COGWORKS_MEDIA_DIR", str(media_dir))
+
+    from app.factories.scoop import service
+
+    # Unit checks for messy Inkwell submissions
+    abi_fields = service.extract_inkwell_import_fields(
+        "The Fall of the Berlin Wall: The Day Germany Became One Again\n\n"
+        + "Imagine living in a city where a wall separates people from friends and family for decades across Europe. "
+        + "For many citizens, daily life revolved around checkpoints, divided streets, and quiet hope.",
+        raw_title="Abi",
+        raw_student_name="",
+    )
+    assert abi_fields["headline"] == "The Fall of the Berlin Wall: The Day Germany Became One Again"
+    assert abi_fields["byline"] == "Abi"
+    assert abi_fields["body"].startswith("Imagine living in a city")
+
+    marlee_fields = service.extract_inkwell_import_fields(
+        "Genre #1: Expository Article\n\n"
+        "“Fighting that Fight”\n\n"
+        "Marlee S. E. Cardwell\n\n"
+        "Today, women's rights remain one of the most closely debated topics across generations and borders, "
+        "from voting protections to workplace equality and civic representation.",
+        raw_title="Marlee",
+        raw_student_name="",
+    )
+    assert marlee_fields["headline"] == "Fighting that Fight"
+    assert marlee_fields["byline"] == "Marlee S. E. Cardwell"
+    assert marlee_fields["body"].startswith("Today, women's rights")
+
+    canvas_fields = service.extract_inkwell_import_fields(
+        "Supercars: Why They Are So Interesting\n\n"
+        "Introduction\n\n"
+        "By Gavinveer Singh\n\n"
+        "Supercars are engineered at the edge of aerodynamics, lightweight carbon composites, and high-revving powertrains "
+        "built to turn wind-tunnel math into road-holding grip.",
+        raw_title="singhgavinveer_83889_31521279_Genre 1",
+        raw_student_name="",
+    )
+    assert canvas_fields["headline"] == "Supercars: Why They Are So Interesting"
+    assert canvas_fields["byline"] == "Gavinveer Singh"
+    assert canvas_fields["body"].startswith("Supercars are engineered")
+
+    mla_fields = service.extract_inkwell_import_fields(
+        "Anderson 1\n"
+        "Colin Anderson\n"
+        "Kristy Kokoska\n"
+        "English Comp 8\n"
+        "14 December 2026\n\n"
+        "The Roots, Events, and Solutions to the 1994 Rwandan Genocide\n\n"
+        "In just one hundred days, neighboring communities endured an unthinkable collapse of civic trust, "
+        "leaving historians and legal scholars to trace how state-backed radio propaganda escalated local tensions "
+        "into mass violence while international peacekeepers struggled with restricted mandates and slow diplomacy.",
+        raw_title="The Roots, Events, and Solutions to the 1994 Rwandan Genocide",
+        raw_student_name="Colin Anderson",
+    )
+    assert mla_fields["headline"] == "The Roots, Events, and Solutions to the 1994 Rwandan Genocide"
+    assert mla_fields["byline"] == "Colin Anderson"
+    assert mla_fields["body"].startswith("In just one hundred days")
+
+    with TestClient(app) as client:
+        with database.SessionLocal() as db:
+            sub = InkwellSubmission(
+                title="Marlee",
+                student_name="",
+                class_period="",
+                assignment_name="Research Essay",
+                grade_level="High School (9-12)",
+                rubric_id="expository",
+                rubric_name="Expository Essay",
+                essay_text=(
+                    "Genre #1: Expository Article\n\n"
+                    "“Fighting that Fight”\n\n"
+                    "Marlee S. E. Cardwell\n\n"
+                    "Women's rights across nations reflect differing legal histories and civic advocacy movements "
+                    "that continue reshaping public institutions around the world."
+                ),
+                word_count=26,
+                overall_score=96.0,
+                earned_points=96.0,
+                max_points=100.0,
+                letter_grade="A",
+                summary="TEACHER RUBRIC FEEDBACK: Well researched essay; check spacing compliance.",
+            )
+            db.add(sub)
+            db.commit()
+            sub_id = sub.id
+
+        issue = client.post(
+            "/api/factories/scoop/issues",
+            json={"masthead": "Hygiene Magazine", "format_style": "magazine", "paper_theme": "cream"},
+        ).json()
+        issue_id = issue["id"]
+
+        pulled = client.post(
+            f"/api/factories/scoop/issues/{issue_id}/stories/from-inkwell",
+            json={"submission_ids": [sub_id], "clean_headers": True},
+        )
+        assert pulled.status_code == 200
+        st = pulled.json()["stories"][-1]
+        assert st["headline"] == "Fighting that Fight"
+        assert st["byline"] == "Marlee S. E. Cardwell"
+        assert st["subhead"] == ""
+        assert "Genre #1" not in st["body"]
+
+        # Verify dateline sits outside story-body for magazine lead drop-cap export
+        exp = client.get(f"/api/factories/scoop/issues/{issue_id}/export/html")
+        assert exp.status_code == 200
+        html_out = exp.text
+        lead_dl_pos = html_out.find('<div class="dateline-lead">Research Essay</div>')
+        body_pos = html_out.find('<div class="story-body">')
+        assert lead_dl_pos != -1 and body_pos != -1 and lead_dl_pos < body_pos
+        assert '<div class="story-body"><p><span class="dateline">' not in html_out
+
+        assert client.delete(f"/api/factories/scoop/issues/{issue_id}").status_code == 200
