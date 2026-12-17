@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
@@ -15,17 +15,24 @@ from app.factories.distiller.playbook import build_distiller_playbook_html
 from app.factories.distiller.service import (
     delete_brief,
     distill_source,
+    extract_text_from_url,
     get_brief,
     list_briefs,
     mint_cards_to_srs,
     send_brief_to_codex,
     send_brief_to_decision,
     send_brief_to_deepdive,
+    send_brief_to_scoop,
+    update_brief,
 )
 from app.factories.inkwell.router import MAX_MULTI_TOTAL_BYTES, MAX_MULTI_UPLOAD_FILES, MAX_UPLOAD_BYTES
 from app.factories.inkwell.service import extract_essay_from_uploads
 
 router = APIRouter(prefix="/api/factories/distiller", tags=["distiller"])
+
+
+class ExtractUrlRequest(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
 
 
 class DistillRequest(BaseModel):
@@ -34,6 +41,15 @@ class DistillRequest(BaseModel):
     target_factory_id: str = ""
     source_label: str = ""
     source_type: str = "text"
+    lens: str = "study_guide"
+
+
+class UpdateBriefRequest(BaseModel):
+    title: Optional[str] = None
+    target_factory_id: Optional[str] = None
+    summary: Optional[str] = None
+    claims: Optional[list[str]] = None
+    flashcards: Optional[list[dict[str, Any]]] = None
 
 
 class MintSrsRequest(BaseModel):
@@ -43,12 +59,18 @@ class MintSrsRequest(BaseModel):
 
 class SendCodexRequest(BaseModel):
     factory_id: str = ""
-    chapter_id: str = "ch-0"
+    chapter_id: str = ""
 
 
 class SendDeepDiveRequest(BaseModel):
     dossier_id: Optional[int] = None
-    dossier_slug: str = "riemann-hypothesis"
+    dossier_slug: str = ""
+    create_new: bool = False
+    new_topic: str = ""
+
+
+class SendScoopRequest(BaseModel):
+    issue_id: Optional[int] = None
 
 
 @router.post("/extract-upload")
@@ -76,6 +98,14 @@ async def extract_distiller_upload(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@router.post("/extract-url")
+async def extract_distiller_url(payload: ExtractUrlRequest):
+    try:
+        return await run_in_threadpool(extract_text_from_url, payload.url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @router.post("/distill")
 def distill_endpoint(payload: DistillRequest, db: Session = Depends(get_db)):
     try:
@@ -86,6 +116,7 @@ def distill_endpoint(payload: DistillRequest, db: Session = Depends(get_db)):
             target_factory_id=payload.target_factory_id,
             source_label=payload.source_label,
             source_type=payload.source_type,
+            lens=payload.lens,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -102,6 +133,22 @@ def get_brief_endpoint(brief_id: int, db: Session = Depends(get_db)):
         return get_brief(db, brief_id)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.patch("/briefs/{brief_id}")
+def patch_brief_endpoint(brief_id: int, payload: UpdateBriefRequest, db: Session = Depends(get_db)):
+    try:
+        return update_brief(
+            db,
+            brief_id,
+            title=payload.title,
+            target_factory_id=payload.target_factory_id,
+            summary=payload.summary,
+            claims=payload.claims,
+            flashcards=payload.flashcards,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.delete("/briefs/{brief_id}")
@@ -137,6 +184,8 @@ def send_deepdive_endpoint(brief_id: int, payload: SendDeepDiveRequest, db: Sess
             brief_id,
             dossier_id=payload.dossier_id,
             dossier_slug=payload.dossier_slug,
+            create_new=payload.create_new,
+            new_topic=payload.new_topic,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -146,6 +195,14 @@ def send_deepdive_endpoint(brief_id: int, payload: SendDeepDiveRequest, db: Sess
 def send_decision_endpoint(brief_id: int, db: Session = Depends(get_db)):
     try:
         return send_brief_to_decision(db, brief_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/briefs/{brief_id}/send-scoop")
+def send_scoop_endpoint(brief_id: int, payload: SendScoopRequest, db: Session = Depends(get_db)):
+    try:
+        return send_brief_to_scoop(db, brief_id, issue_id=payload.issue_id)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

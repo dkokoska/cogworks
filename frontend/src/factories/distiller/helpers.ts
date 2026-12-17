@@ -1,0 +1,271 @@
+import { ALL_CODEX_SOURCES } from "../../core/loreRegistry";
+import type { DistillerBrief } from "../../core/types";
+
+export interface DistillLensMeta {
+  id: "study_guide" | "research_paper" | "exam_prep" | "executive_brief";
+  label: string;
+  badge: string;
+  description: string;
+}
+
+export const DISTILL_LENSES: DistillLensMeta[] = [
+  {
+    id: "study_guide",
+    label: "Study Guide",
+    badge: "Study Guide",
+    description: "Balanced mental models, key terms, and durable SM-2 cards",
+  },
+  {
+    id: "research_paper",
+    label: "Research Paper",
+    badge: "Research Lens",
+    description: "Hypothesis, methods, quantitative claims, and limitations",
+  },
+  {
+    id: "exam_prep",
+    label: "Exam Prep",
+    badge: "Exam Prep",
+    description: "Testable rules, boundary traps, formulas, and high-yield recall",
+  },
+  {
+    id: "executive_brief",
+    label: "Executive Brief",
+    badge: "Exec Brief",
+    description: "Bottom-line thesis, core trade-offs, and action implications",
+  },
+];
+
+export const LENS_BADGE_MAP: Record<string, string> = DISTILL_LENSES.reduce(
+  (acc, item) => {
+    acc[item.id] = item.badge;
+    return acc;
+  },
+  {} as Record<string, string>
+);
+
+export interface DistillerSampleSource {
+  id: string;
+  label: string;
+  title: string;
+  target_factory_id: string;
+  lens: DistillLensMeta["id"];
+  source_label: string;
+  source_text: string;
+}
+
+export const SAMPLE_SOURCES: DistillerSampleSource[] = [
+  {
+    id: "prime-editing",
+    label: "CRISPR Prime Editing",
+    title: "Prime Editing vs. Cas9 Double-Strand Breaks",
+    target_factory_id: "molbio",
+    lens: "research_paper",
+    source_label: "Molecular Genetics Review",
+    source_text:
+      "Classical **CRISPR-Cas9** nucleases cut both DNA strands, triggering error-prone non-homologous end joining (NHEJ) that introduces random insertions and deletions. **Prime editing** fuses a **Cas9 H840A nickase** (which cuts only one DNA strand) to an engineered **reverse transcriptase**, guided by a prime editing guide RNA (**pegRNA**) that encodes both the target spacer and the desired RNA template.\n\n" +
+      "Because no double-strand break occurs, prime editing avoids large chromosomal deletions and p53 stress activation while achieving all 12 possible point mutations, small insertions, and targeted deletions. Efficiency scales with primer-binding site (PBS) GC content and mismatch repair (MMR) evasion in PE4/PE5 systems.",
+  },
+  {
+    id: "eyring-kinetics",
+    label: "Eyring TST & KIE",
+    title: "Eyring Transition-State Theory & Kinetic Isotope Effects",
+    target_factory_id: "pchem",
+    lens: "exam_prep",
+    source_label: "Physical Chemistry Notes",
+    source_text:
+      "Eyring transition-state theory relates a unimolecular rate constant $k$ directly to the Gibbs free energy of activation: $k = (k_B T / h) \\exp(-\\Delta G^{\\ddagger} / R T)$, where $\\Delta G^{\\ddagger} = \\Delta H^{\\ddagger} - T \\Delta S^{\\ddagger}$.\n\n" +
+      "When a rate-determining C–H bond cleavage is replaced by C–D (**Deuterium**), the lower zero-point vibrational energy (**ZPE**) of the heavier C–D bond deepens the reactant well while keeping the transition state nearly unchanged. That increases $\\Delta G^{\\ddagger}$ and lowers the rate, yielding a **Primary Kinetic Isotope Effect** $k_H / k_D$ typically between 2 and 7 at room temperature.",
+  },
+  {
+    id: "kv-cache",
+    label: "LLM KV Cache & Attention",
+    title: "Why Autoregressive Decoding Hits a Memory-Bandwidth Wall",
+    target_factory_id: "llm",
+    lens: "executive_brief",
+    source_label: "Inference Systems Brief",
+    source_text:
+      "During Transformer prefill, all prompt tokens are processed in parallel, saturating GPU tensor-core FLOPs. During autoregressive token-by-token decoding, however, generating one new token requires loading the entire **KV cache** and all model weights from HBM into SRAM.\n\n" +
+      "Total KV cache memory grows linearly with batch size $B$, context length $S$, layers $L$, and KV heads $H_{kv}$: $M_{kv} = 2 B S L H_{kv} d_{head} b$. Switching from Multi-Head Attention to **Grouped-Query Attention (GQA)** and quantizing keys/values (`q8_0`) slashes memory traffic without sacrificing reasoning quality.",
+  },
+];
+
+export interface CodexChapterOption {
+  id: string;
+  chapterNum: number;
+  label: string;
+}
+
+export function getCodexChaptersForFactory(factoryId: string): CodexChapterOption[] {
+  const cleanId = (factoryId || "").trim().toLowerCase();
+  const source = ALL_CODEX_SOURCES.find((entry) => entry.factoryId === cleanId);
+  if (!source || !source.chapters.length) {
+    return [{ id: `${cleanId || "ml"}-ch-0`, chapterNum: 0, label: "Unit 0 · Before You Begin" }];
+  }
+  return source.chapters
+    .filter((ch) => Boolean(ch && ch.id))
+    .map((ch) => ({
+      id: ch.id,
+      chapterNum: ch.chapterNum,
+      label: ch.chapterNum === 0 ? `Unit 0 · ${ch.title}` : `Ch. ${ch.chapterNum} · ${ch.title}`,
+    }));
+}
+
+export function buildBriefMarkdown(brief: DistillerBrief, factoryTitle?: string): string {
+  const lines: string[] = [];
+  lines.push(`# ${brief.title}`);
+  const metaParts = [
+    factoryTitle || brief.target_factory_id,
+    LENS_BADGE_MAP[brief.lens || "study_guide"] || "Study Guide",
+    brief.source_label || brief.source_type,
+  ].filter(Boolean);
+  lines.push(`_${metaParts.join(" · ")}_`);
+  lines.push("");
+
+  if (brief.summary) {
+    lines.push("## Synthesis Summary");
+    lines.push(brief.summary);
+    lines.push("");
+  }
+
+  if (brief.claims.length > 0) {
+    lines.push("## Core Claims & Mechanisms");
+    brief.claims.forEach((claim, i) => lines.push(`${i + 1}. ${claim}`));
+    lines.push("");
+  }
+
+  if (brief.formulas.length > 0) {
+    lines.push("## Key Equations");
+    brief.formulas.forEach((f) => lines.push(`- **${f.label}**: \`${f.latex}\``));
+    lines.push("");
+  }
+
+  if (brief.glossary.length > 0) {
+    lines.push("## Glossary");
+    brief.glossary.forEach((g) => lines.push(`- **${g.term}**: ${g.definition}`));
+    lines.push("");
+  }
+
+  if (brief.questions.length > 0) {
+    lines.push("## Conceptual Check Questions");
+    brief.questions.forEach((q, i) => lines.push(`${i + 1}. ${q}`));
+    lines.push("");
+  }
+
+  if (brief.flashcards.length > 0) {
+    lines.push("## SM-2 Flashcards");
+    brief.flashcards.forEach((fc, i) => {
+      lines.push(`- **Card ${i + 1} (${fc.topic})**`);
+      lines.push(`  - Q: ${fc.front}`);
+      lines.push(`  - A: ${fc.back}`);
+      if (fc.hint) lines.push(`  - Hint: ${fc.hint}`);
+    });
+    lines.push("");
+  }
+
+  return lines.join("\n").trim() + "\n";
+}
+
+function escapeHtml(raw: string): string {
+  return String(raw || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function buildPrintableBriefHtml(brief: DistillerBrief, factoryTitle?: string): string {
+  const safeTitle = escapeHtml(brief.title);
+  const metaText = escapeHtml(
+    [
+      factoryTitle || brief.target_factory_id,
+      LENS_BADGE_MAP[brief.lens || "study_guide"] || "Study Guide",
+      brief.source_label || brief.source_type,
+      brief.model_used,
+    ]
+      .filter(Boolean)
+      .join(" · ")
+  );
+
+  const claimsHtml = brief.claims.length
+    ? `<h2>Core Claims &amp; Mechanisms</h2><ol>${brief.claims.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ol>`
+    : "";
+
+  const formulasHtml = brief.formulas.length
+    ? `<h2>Key Equations</h2><ul>${brief.formulas
+        .map((f) => `<li><strong>${escapeHtml(f.label)}:</strong> <code>${escapeHtml(f.latex)}</code></li>`)
+        .join("")}</ul>`
+    : "";
+
+  const glossaryHtml = brief.glossary.length
+    ? `<h2>Glossary</h2><dl>${brief.glossary
+        .map((g) => `<dt>${escapeHtml(g.term)}</dt><dd>${escapeHtml(g.definition)}</dd>`)
+        .join("")}</dl>`
+    : "";
+
+  const questionsHtml = brief.questions.length
+    ? `<h2>Conceptual Check Questions</h2><ol>${brief.questions.map((q) => `<li>${escapeHtml(q)}</li>`).join("")}</ol>`
+    : "";
+
+  const cardsHtml = brief.flashcards.length
+    ? `<h2>Flashcards (${brief.flashcards.length})</h2><div class="cards">${brief.flashcards
+        .map(
+          (fc, idx) =>
+            `<div class="card"><div class="card-q"><strong>#${idx + 1} · ${escapeHtml(fc.topic)}:</strong> ${escapeHtml(fc.front)}</div><div class="card-a">${escapeHtml(fc.back)}</div></div>`
+        )
+        .join("")}</div>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>${safeTitle} — Source Distiller Study Sheet</title>
+<style>
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; max-width: 780px; margin: 32px auto; padding: 0 24px; line-height: 1.55; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .meta { font-family: system-ui, sans-serif; font-size: 12px; color: #4b5563; border-bottom: 2px solid #0f766e; padding-bottom: 10px; margin-bottom: 18px; }
+  h2 { font-family: system-ui, sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #0f766e; margin: 20px 0 8px; }
+  p, li, dd { font-size: 14px; }
+  dt { font-weight: 700; margin-top: 8px; font-size: 14px; }
+  dd { margin-left: 16px; color: #374151; }
+  code { background: #f3f4f6; padding: 2px 5px; border-radius: 4px; font-size: 13px; }
+  .cards { display: grid; gap: 10px; }
+  .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .card-q { font-size: 13px; margin-bottom: 4px; }
+  .card-a { font-size: 13px; color: #374151; }
+  @media print { body { margin: 12px; } }
+</style>
+</head>
+<body>
+  <h1>${safeTitle}</h1>
+  <div class="meta">${metaText}</div>
+  <h2>Synthesis Summary</h2>
+  <p>${escapeHtml(brief.summary)}</p>
+  ${claimsHtml}
+  ${formulasHtml}
+  ${glossaryHtml}
+  ${questionsHtml}
+  ${cardsHtml}
+</body>
+</html>`;
+}
+
+export function filterDistillerBriefs(
+  briefs: DistillerBrief[],
+  opts: { query?: string; factoryId?: string; sourceType?: string }
+): DistillerBrief[] {
+  const q = (opts.query || "").trim().toLowerCase();
+  const fid = (opts.factoryId || "").trim().toLowerCase();
+  const st = (opts.sourceType || "").trim().toLowerCase();
+
+  return briefs.filter((b) => {
+    if (fid && (b.target_factory_id || "").toLowerCase() !== fid) return false;
+    if (st && (b.source_type || "text").toLowerCase() !== st) return false;
+    if (q) {
+      const hay = `${b.title} ${b.summary} ${b.source_label} ${b.target_factory_id} ${b.claims.join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}

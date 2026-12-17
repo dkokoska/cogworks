@@ -144,3 +144,12 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN target_pages INTEGER NOT NULL DEFAULT 0")
             if "text_columns" not in scoop_story_cols:
                 conn.exec_driver_sql("ALTER TABLE scoop_stories ADD COLUMN text_columns INTEGER NOT NULL DEFAULT 0")
+
+        distiller_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(distiller_briefs)").fetchall()}
+        if distiller_cols:
+            if "lens" not in distiller_cols:
+                conn.exec_driver_sql("ALTER TABLE distiller_briefs ADD COLUMN lens TEXT NOT NULL DEFAULT 'study_guide'")
+            if "sent_to_codex_chapter" not in distiller_cols:
+                conn.exec_driver_sql("ALTER TABLE distiller_briefs ADD COLUMN sent_to_codex_chapter TEXT NOT NULL DEFAULT ''")
+            if "sent_to_scoop_issue_id" not in distiller_cols:
+                conn.exec_driver_sql("ALTER TABLE distiller_briefs ADD COLUMN sent_to_scoop_issue_id INTEGER NOT NULL DEFAULT 0")

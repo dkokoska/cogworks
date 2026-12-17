@@ -32,7 +32,10 @@ class DistillerBrief(Base):
     flashcards_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
 
     minted_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    lens: Mapped[str] = mapped_column(String(32), nullable=False, default="study_guide")
     sent_to_codex: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    sent_to_codex_chapter: Mapped[str] = mapped_column(String(120), nullable=False, default="")
     sent_to_deepdive_slug: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    sent_to_scoop_issue_id: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     model_used: Mapped[str] = mapped_column(String(120), nullable=False, default="offline-distiller")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

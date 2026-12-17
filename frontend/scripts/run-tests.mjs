@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(rootDir, ".test-dist");
 const entries = [
+  "distiller.test.tsx",
   "press.test.tsx",
   "inkwell.test.tsx",
   "playLabContext.test.ts",
@@ -31,6 +32,13 @@ async function main() {
         format: "esm",
         jsx: "automatic",
         packages: "external",
+        loader: {
+          ".png": "dataurl",
+          ".jpg": "dataurl",
+          ".jpeg": "dataurl",
+          ".svg": "dataurl",
+          ".webp": "dataurl",
+        },
         logLevel: "silent",
       });
       builtFiles.push(outFile);

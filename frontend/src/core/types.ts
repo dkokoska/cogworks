@@ -2619,6 +2619,7 @@ export interface DistillerBrief {
   source_type: string;
   source_label: string;
   target_factory_id: string;
+  lens?: string;
   source_excerpt: string;
   summary: string;
   claims: string[];
@@ -2628,7 +2629,9 @@ export interface DistillerBrief {
   flashcards: DistillerFlashcard[];
   minted_count: number;
   sent_to_codex: boolean;
+  sent_to_codex_chapter?: string;
   sent_to_deepdive_slug: string;
+  sent_to_scoop_issue_id?: number;
   model_used: string;
   created_at?: string | null;
 }

@@ -128,6 +128,33 @@ export const INKWELL_TOUR_STEPS: TourStep<{ tab: "grader" | "rubrics" | "history
   },
 ];
 
+export const DISTILLER_TOUR_STEPS: TourStep<{ tab: "workbench" | "library" | "coach" }>[] = [
+  {
+    title: "1. Multi-Modal Source Intake & Lenses",
+    body: "Drop PDF/DOCX/TXT/images, fetch any public article or Wikipedia URL, or test with built-in Samples — then pick a Distillation Lens (Study Guide, Research Paper, Exam Prep, Executive Brief).",
+    hint: "Leave Lore studio on Auto-detect to match across all 49 CogWorks studios automatically.",
+    action: { tab: "workbench" },
+  },
+  {
+    title: "2. Tabbed Brief Workspace & Editable SM-2 Deck",
+    body: "Inspect Summary & Claims alongside extracted Glossary terms, Check Questions, Formulas, and inline-editable SM-2 Flashcards before minting them into spaced repetition.",
+    hint: "Promote any Glossary definition into a flashcard with 1 click!",
+    action: { tab: "workbench" },
+  },
+  {
+    title: "3. Cross-Studio Routing & Study Sheets",
+    body: "Route distilled briefs into any Lore Codex chapter, attach or spin up a new Target Deep Dive dossier, teach back in Feynman, audit claims in Decision Forge, or draft into Scoop.",
+    hint: "Use Copy Markdown or Print Sheet in the header for portable offline study handouts.",
+    action: { tab: "workbench" },
+  },
+  {
+    title: "4. Searchable Saved Briefs Library",
+    body: "Filter past briefs by keyword, target Lore studio, or source type and inspect SM-2, Codex, Deep Dive, and Scoop routing badges at a glance.",
+    hint: "Switch to Distiller Coach anytime for deeper Socratic follow-ups on the active brief.",
+    action: { tab: "library" },
+  },
+];
+
 export const ML_TOUR_STEPS: TourStep<MlLabAction>[] = [
   {
     title: "1. ML & Deep Learning Path",

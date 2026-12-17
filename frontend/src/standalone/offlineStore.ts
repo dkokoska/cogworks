@@ -2115,7 +2115,14 @@ export const offlineStore = {
   listDistillerBriefsOffline(): DistillerBrief[] {
     return loadState().distiller_briefs || [];
   },
-  distillSourceOffline(payload: { title?: string; source_text: string; target_factory_id?: string; source_label?: string; source_type?: string }): DistillerBrief {
+  distillSourceOffline(payload: {
+    title?: string;
+    source_text: string;
+    target_factory_id?: string;
+    source_label?: string;
+    source_type?: string;
+    lens?: string;
+  }): DistillerBrief {
     const state = loadState();
     const txt = payload.source_text.trim();
     const sentences = txt.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 10);
@@ -2125,6 +2132,7 @@ export const offlineStore = {
       source_type: payload.source_type || "text",
       source_label: payload.source_label || "Portable Paste",
       target_factory_id: payload.target_factory_id || "ml",
+      lens: payload.lens || "study_guide",
       source_excerpt: txt.slice(0, 400),
       summary: sentences.slice(0, 2).join(" ") || txt.slice(0, 260),
       claims: sentences.slice(0, 4),
@@ -2141,13 +2149,35 @@ export const offlineStore = {
       })),
       minted_count: 0,
       sent_to_codex: false,
+      sent_to_codex_chapter: "",
       sent_to_deepdive_slug: "",
+      sent_to_scoop_issue_id: 0,
       model_used: "offline-portable",
       created_at: new Date().toISOString(),
     };
     state.distiller_briefs = [brief, ...(state.distiller_briefs || [])];
     saveState(state);
     return brief;
+  },
+  updateDistillerBriefOffline(
+    briefId: number,
+    payload: Partial<Pick<DistillerBrief, "title" | "target_factory_id" | "summary" | "claims" | "flashcards">>
+  ): DistillerBrief {
+    const state = loadState();
+    const briefs = state.distiller_briefs || [];
+    const idx = briefs.findIndex((b) => b.id === briefId);
+    if (idx < 0) throw new Error("Brief not found");
+    briefs[idx] = {
+      ...briefs[idx],
+      ...(payload.title !== undefined ? { title: payload.title } : {}),
+      ...(payload.target_factory_id !== undefined ? { target_factory_id: payload.target_factory_id } : {}),
+      ...(payload.summary !== undefined ? { summary: payload.summary } : {}),
+      ...(payload.claims !== undefined ? { claims: payload.claims } : {}),
+      ...(payload.flashcards !== undefined ? { flashcards: payload.flashcards } : {}),
+    };
+    state.distiller_briefs = briefs;
+    saveState(state);
+    return briefs[idx];
   },
   deleteDistillerBriefOffline(briefId: number): void {
     const state = loadState();
@@ -2196,33 +2226,65 @@ export const offlineStore = {
     saveState(state);
     return { minted_ids, minted_now: minted_ids.length, brief };
   },
-  sendDistillerToCodexOffline(briefId: number, factoryId?: string, chapterId = "ch-0"): { codex_note_id: number; factory_id: string; brief: DistillerBrief } {
+  sendDistillerToCodexOffline(briefId: number, factoryId?: string, chapterId?: string): { codex_note_id: number; factory_id: string; chapter_id: string; brief: DistillerBrief } {
     const state = loadState();
     const briefs = state.distiller_briefs || [];
     const bIdx = briefs.findIndex((b) => b.id === briefId);
     if (bIdx < 0) throw new Error("Brief not found");
     const brief = briefs[bIdx];
     const targetFid = factoryId || brief.target_factory_id || "ml";
-    const note = this.addCodexNoteOffline({ factory_id: targetFid, chapter_id: chapterId, chapter_title: brief.title, source_type: "material", custom_heading: `Distilled: ${brief.title}`, source_text: `${brief.summary}\n\n${brief.claims.map((c) => `- ${c}`).join("\n")}` });
+    const resolvedChapter = !chapterId || chapterId === "ch-0" ? `${targetFid}-ch-0` : chapterId;
+    const note = this.addCodexNoteOffline({ factory_id: targetFid, chapter_id: resolvedChapter, chapter_title: brief.title, source_type: "material", custom_heading: `Distilled: ${brief.title}`, source_text: `${brief.summary}\n\n${brief.claims.map((c) => `- ${c}`).join("\n")}` });
     brief.sent_to_codex = true;
+    brief.sent_to_codex_chapter = resolvedChapter;
     const nextState = loadState();
     nextState.distiller_briefs = briefs;
     saveState(nextState);
-    return { codex_note_id: note.id, factory_id: targetFid, brief };
+    return { codex_note_id: note.id, factory_id: targetFid, chapter_id: resolvedChapter, brief };
   },
-  sendDistillerToDeepDiveOffline(briefId: number, dossierId?: number): { dossier_slug: string; brief: DistillerBrief } {
+  sendDistillerToDeepDiveOffline(
+    briefId: number,
+    dossierId?: number,
+    dossierSlug?: string,
+    createNew?: boolean,
+    newTopic?: string
+  ): { dossier_id: number; dossier_slug: string; dossier_title: string; created_new: boolean; brief: DistillerBrief } {
     const state = loadState();
     const briefs = state.distiller_briefs || [];
     const bIdx = briefs.findIndex((b) => b.id === briefId);
     if (bIdx < 0) throw new Error("Brief not found");
     const brief = briefs[bIdx];
-    const targetId = dossierId || this.listDeepDiveDossiersOffline()[0]?.id || 1;
-    const updatedDossier = this.distillIntoDeepDiveOffline(targetId, `${brief.summary}\n\n${brief.claims.map((c) => `- ${c}`).join("\n")}`, brief.source_label, `Distiller Drop: ${brief.title}`);
+    const bodyText = `${brief.summary}\n\n${brief.claims.map((c) => `- ${c}`).join("\n")}`;
+    let targetDossier: DeepDiveDossier;
+    let createdNew = false;
+    if (createNew) {
+      targetDossier = this.generateDeepDiveDossierOffline(newTopic || brief.title, brief.source_label, bodyText);
+      createdNew = true;
+    } else {
+      const list = this.listDeepDiveDossiersOffline();
+      const found =
+        (dossierId ? list.find((d) => d.id === dossierId) : undefined) ||
+        (dossierSlug ? list.find((d) => d.slug === dossierSlug) : undefined) ||
+        list[0];
+      targetDossier = found || this.generateDeepDiveDossierOffline(brief.title, brief.source_label, bodyText);
+    }
+    const updatedDossier = this.distillIntoDeepDiveOffline(
+      targetDossier.id,
+      bodyText,
+      brief.source_label,
+      `Distiller Drop: ${brief.title}`
+    );
     brief.sent_to_deepdive_slug = updatedDossier.slug;
     const nextState = loadState();
     nextState.distiller_briefs = briefs;
     saveState(nextState);
-    return { dossier_slug: updatedDossier.slug, brief };
+    return {
+      dossier_id: updatedDossier.id,
+      dossier_slug: updatedDossier.slug,
+      dossier_title: updatedDossier.title,
+      created_new: createdNew,
+      brief,
+    };
   },
   sendDistillerToDecisionOffline(briefId: number): { case_id: number; case_slug: string; brief: DistillerBrief } {
     const state = loadState();
@@ -2236,6 +2298,41 @@ export const offlineStore = {
       proposed_action: brief.claims[0] || brief.title,
     });
     return { case_id: created.id, case_slug: created.slug, brief };
+  },
+  sendDistillerToScoopOffline(
+    briefId: number,
+    issueId?: number
+  ): { issue_id: number; issue_masthead: string; story_id: number; headline: string; brief: DistillerBrief } {
+    const state = loadState();
+    const briefs = state.distiller_briefs || [];
+    const bIdx = briefs.findIndex((b) => b.id === briefId);
+    if (bIdx < 0) throw new Error("Brief not found");
+    const brief = briefs[bIdx];
+    const issues = this.listScoopIssuesOffline().issues;
+    const target = (issueId ? issues.find((i) => i.id === issueId) : undefined) || issues[0];
+    if (!target) throw new Error("Target Scoop issue not found");
+    const body = [brief.summary, brief.claims.map((c) => `- ${c}`).join("\n")].filter(Boolean).join("\n\n");
+    const updatedIssue = this.createScoopStoryOffline(target.id, {
+      slot: "feature",
+      kicker: "RESEARCH BRIEF",
+      headline: brief.title,
+      subhead: brief.summary.slice(0, 200),
+      byline: `Source Distiller · ${brief.source_label || "Notes"}`,
+      pull_quote: brief.claims[0] || brief.summary.slice(0, 140),
+      body,
+    });
+    const lastStory = updatedIssue.stories[updatedIssue.stories.length - 1];
+    brief.sent_to_scoop_issue_id = updatedIssue.id;
+    const nextState = loadState();
+    nextState.distiller_briefs = briefs;
+    saveState(nextState);
+    return {
+      issue_id: updatedIssue.id,
+      issue_masthead: updatedIssue.masthead,
+      story_id: lastStory?.id || Date.now(),
+      headline: brief.title,
+      brief,
+    };
   },
   listDecisionCasesOffline(): DecisionCase[] {
     const state = loadState();

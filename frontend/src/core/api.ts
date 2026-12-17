@@ -1556,15 +1556,41 @@ export const cogworksApi = {
     if (!resp.ok) throw new Error((await resp.json().catch(() => ({})))?.detail || `Upload error ${resp.status}`);
     return resp.json();
   },
+  async extractDistillerUrl(url: string): Promise<{
+    url: string;
+    title: string;
+    source_label: string;
+    text: string;
+    word_count: number;
+    char_count: number;
+    truncated: boolean;
+  }> {
+    if (IS_STANDALONE) throw new Error("Fetching remote URLs requires the local CogWorks server.");
+    return apiJson("/api/factories/distiller/extract-url", {
+      method: "POST",
+      body: JSON.stringify({ url }),
+    });
+  },
   async distillSource(payload: {
     title?: string;
     source_text: string;
     target_factory_id?: string;
     source_label?: string;
     source_type?: string;
+    lens?: string;
   }): Promise<DistillerBrief> {
     if (IS_STANDALONE) return offlineStore.distillSourceOffline(payload);
     return apiJson("/api/factories/distiller/distill", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async updateDistillerBrief(
+    briefId: number,
+    payload: Partial<Pick<DistillerBrief, "title" | "target_factory_id" | "summary" | "claims" | "flashcards">>
+  ): Promise<DistillerBrief> {
+    if (IS_STANDALONE) return offlineStore.updateDistillerBriefOffline(briefId, payload);
+    return apiJson(`/api/factories/distiller/briefs/${briefId}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
   },
   async listDistillerBriefs(): Promise<DistillerBrief[]> {
     if (IS_STANDALONE) return offlineStore.listDistillerBriefsOffline();
@@ -1588,15 +1614,29 @@ export const cogworksApi = {
   async sendDistillerToCodex(
     briefId: number,
     payload: { factory_id?: string; chapter_id?: string }
-  ): Promise<{ codex_note_id: number; factory_id: string; brief: DistillerBrief }> {
+  ): Promise<{ codex_note_id: number; factory_id: string; chapter_id?: string; brief: DistillerBrief }> {
     if (IS_STANDALONE) return offlineStore.sendDistillerToCodexOffline(briefId, payload.factory_id, payload.chapter_id);
     return apiJson(`/api/factories/distiller/briefs/${briefId}/send-codex`, { method: "POST", body: JSON.stringify(payload) });
   },
   async sendDistillerToDeepDive(
     briefId: number,
-    payload: { dossier_id?: number; dossier_slug?: string }
-  ): Promise<{ dossier_slug: string; brief: DistillerBrief }> {
-    if (IS_STANDALONE) return offlineStore.sendDistillerToDeepDiveOffline(briefId, payload.dossier_id);
+    payload: { dossier_id?: number; dossier_slug?: string; create_new?: boolean; new_topic?: string }
+  ): Promise<{
+    dossier_id?: number;
+    dossier_slug: string;
+    dossier_title?: string;
+    created_new?: boolean;
+    brief: DistillerBrief;
+  }> {
+    if (IS_STANDALONE) {
+      return offlineStore.sendDistillerToDeepDiveOffline(
+        briefId,
+        payload.dossier_id,
+        payload.dossier_slug,
+        payload.create_new,
+        payload.new_topic
+      );
+    }
     return apiJson(`/api/factories/distiller/briefs/${briefId}/send-deepdive`, { method: "POST", body: JSON.stringify(payload) });
   },
   async sendDistillerToDecision(
@@ -1604,6 +1644,22 @@ export const cogworksApi = {
   ): Promise<{ case_id: number; case_slug: string; brief: DistillerBrief }> {
     if (IS_STANDALONE) return offlineStore.sendDistillerToDecisionOffline(briefId);
     return apiJson(`/api/factories/distiller/briefs/${briefId}/send-decision`, { method: "POST" });
+  },
+  async sendDistillerToScoop(
+    briefId: number,
+    payload: { issue_id?: number }
+  ): Promise<{
+    issue_id: number;
+    issue_masthead: string;
+    story_id: number;
+    headline: string;
+    brief: DistillerBrief;
+  }> {
+    if (IS_STANDALONE) return offlineStore.sendDistillerToScoopOffline(briefId, payload.issue_id);
+    return apiJson(`/api/factories/distiller/briefs/${briefId}/send-scoop`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 
   // ── Decision & Argument Forge (Wield) ──
