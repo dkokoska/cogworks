@@ -129,7 +129,7 @@ describe("DecisionEvMatrixLab Option A vs B render", () => {
       <DecisionEvMatrixLab activeCase={makeCase()} onSaveEvModel={async () => {}} />
     );
     assert.match(html, /How it works/);
-    assert.match(html, /Comparing A vs\. B/);
+    assert.match(html, /Comparing Option A vs\. B/);
     assert.match(html, /Save EV Model to Case/);
     assert.match(html, /Option A Payoff Shapes:/);
     assert.match(html, /Linked to Posterior/);

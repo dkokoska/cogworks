@@ -333,7 +333,7 @@ export function DecisionEvMatrixLab({
             }`}
           >
             <Columns2 className="h-3.5 w-3.5" />
-            <span>{compareEnabled ? "Comparing A vs. B ✓" : "Compare vs. Alternative"}</span>
+            <span>{compareEnabled ? "Comparing Option A vs. B ✓" : "Compare Option A vs. B"}</span>
           </button>
 
           {activeCase && onSaveEvModel && (
@@ -364,7 +364,7 @@ export function DecisionEvMatrixLab({
             <div className="font-bold text-amber-200">Option A vs. Option B</div>
             <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
               <strong>Option A</strong> is the proposed move you are evaluating in this case. Toggle{" "}
-              <strong>Compare vs. Alternative</strong> to add <strong>Option B</strong> (usually keeping the status quo or picking another path) so you test relative upside—not just Option A in a vacuum.
+              <strong>Compare Option A vs. B</strong> to add <strong>Option B</strong> (usually keeping the status quo or picking another path) so you test relative upside—not just Option A in a vacuum.
             </p>
           </div>
           <div>
@@ -480,13 +480,6 @@ export function DecisionEvMatrixLab({
                 </span>
                 <span className="font-semibold text-white">{evaluatedMoveLabel}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setCompareEnabled(true)}
-                className="shrink-0 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200"
-              >
-                + Compare vs. Option B →
-              </button>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2 text-xs">
