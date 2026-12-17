@@ -170,38 +170,23 @@ export function LorePracticeTab({
                 onClick={() => setMode(item.id)}
                 className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
                   active
-                    ? "bg-slate-950 shadow-sm"
-                    : "border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-950"
+                    ? "bg-[#141c2f] border-slate-700/80 border-b-2 border-b-cyan-400 text-white shadow-sm"
+                    : "border-slate-800/75 bg-slate-950/45 text-slate-400 hover:border-slate-700 hover:text-slate-200"
                 }`}
-                style={
-                  active
-                    ? {
-                        borderColor: `${accentColor}88`,
-                        backgroundColor: `${accentColor}14`,
-                      }
-                    : undefined
-                }
               >
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
-                  style={
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     active
-                      ? {
-                          borderColor: `${accentColor}55`,
-                          backgroundColor: `${accentColor}22`,
-                          color: accentColor,
-                        }
-                      : {
-                          borderColor: "#1e293b",
-                          backgroundColor: "#0f172a",
-                          color: "#94a3b8",
-                        }
-                  }
+                      ? "border-cyan-500/40 bg-cyan-500/15 text-cyan-300"
+                      : "border-slate-800 bg-slate-900 text-slate-400"
+                  }`}
                 >
                   {item.icon}
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-white">{item.label}</div>
+                  <div className={`text-xs font-bold ${active ? "text-cyan-100" : "text-slate-200"}`}>
+                    {item.label}
+                  </div>
                   <div className="truncate text-[11px] text-slate-400">{item.detail}</div>
                 </div>
               </button>

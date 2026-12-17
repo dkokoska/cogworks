@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { BookMarked, Search, X } from "lucide-react";
 import { ConceptText } from "../ConceptPopover";
 import { SocraticTutorPanel } from "../SocraticTutorPanel";
+import { subTabClass } from "../StudioTabs";
 
 export interface LoreAtlasSection {
   id: string;
@@ -80,48 +81,24 @@ export function LoreAtlasCoachTab({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1.5 border-t border-slate-800/70 pt-2.5">
             {sections.map((s) => {
               const isActive = activeSection === s.id;
               return (
                 <button
                   key={s.id}
+                  type="button"
                   onClick={() => onSelectSection(s.id)}
-                  style={
-                    isActive
-                      ? {
-                          borderColor: `${accentColor}88`,
-                          backgroundColor: `${accentColor}20`,
-                          color: "#ffffff",
-                        }
-                      : undefined
-                  }
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    isActive
-                      ? "shadow-sm"
-                      : "border-slate-800 bg-slate-950/75 text-slate-300 hover:border-slate-700 hover:text-white"
-                  }`}
+                  className={subTabClass(isActive, "cyan")}
                 >
                   {s.label}
                 </button>
               );
             })}
             <button
+              type="button"
               onClick={() => onSelectSection("glossary")}
-              style={
-                activeSection === "glossary"
-                  ? {
-                      borderColor: `${accentColor}88`,
-                      backgroundColor: `${accentColor}20`,
-                      color: "#ffffff",
-                    }
-                  : undefined
-              }
-              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                activeSection === "glossary"
-                  ? "shadow-sm"
-                  : "border-slate-800 bg-slate-950/75 text-slate-300 hover:border-slate-700 hover:text-white"
-              }`}
+              className={subTabClass(activeSection === "glossary", "cyan")}
             >
               Glossary ({glossary.length})
             </button>

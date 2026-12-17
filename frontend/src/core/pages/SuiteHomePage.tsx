@@ -69,6 +69,7 @@ import {
   Zap,
 } from "lucide-react";
 import { cogworksApi, IS_PAGES_DEMO, IS_STANDALONE } from "../api";
+import { folderTabClass, subTabClass } from "../components/StudioTabs";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import {
   CogWorksBrandEmblem,
@@ -1055,9 +1056,70 @@ export function SuiteHomePage({
           </div>
         </div>
 
-        {/* Studio Dropdown + Wing Filter Bar */}
-        <div className="mb-3.5 flex flex-wrap lg:flex-nowrap items-center gap-2">
-          <div className="relative shrink-0" data-hub-menu>
+        {/* Wing Folder Tabs + Right-Aligned Jump to Studio Dropdown */}
+        <div className="mb-3.5 flex flex-wrap items-end justify-between gap-2 border-b border-slate-800/90">
+          <div
+            role="tablist"
+            aria-label="Workspace wings"
+            data-hub-wing-tabs="true"
+            className="flex items-end gap-1 overflow-x-auto no-scrollbar -mb-px"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={wingFilter === "forge"}
+              onClick={() => setWingFilter("forge")}
+              className={folderTabClass(wingFilter === "forge", "purple")}
+            >
+              <ForgeWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <span>Forge</span>
+              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">build &amp; apply</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={wingFilter === "press"}
+              onClick={() => setWingFilter("press")}
+              className={folderTabClass(wingFilter === "press", "rose")}
+            >
+              <PressWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <span>Press</span>
+              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">write &amp; publish</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={wingFilter === "lore"}
+              onClick={() => setWingFilter("lore")}
+              className={folderTabClass(wingFilter === "lore", "emerald")}
+            >
+              <LoreWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <span>Lore</span>
+              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">learn &amp; master</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={wingFilter === "missions"}
+              onClick={() => setWingFilter("missions")}
+              className={folderTabClass(wingFilter === "missions", "amber")}
+            >
+              <MissionsWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <span>Missions</span>
+              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">deep dives &amp; exams</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={wingFilter === "all"}
+              onClick={() => setWingFilter("all")}
+              className={folderTabClass(wingFilter === "all", "indigo")}
+            >
+              <span>All</span>
+            </button>
+          </div>
+
+          <div className="relative shrink-0 pb-1.5" data-hub-menu>
             <button
               type="button"
               data-hub-studio-dropdown="true"
@@ -1065,7 +1127,7 @@ export function SuiteHomePage({
                 setStudioMenuOpen((v) => !v);
                 setPrefsMenuOpen(false);
               }}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+              className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
                 studioMenuOpen
                   ? "border-indigo-400 bg-slate-800 text-white"
                   : "border-slate-700 bg-slate-900 text-slate-200 hover:border-indigo-500/50 hover:text-white"
@@ -1078,7 +1140,7 @@ export function SuiteHomePage({
             </button>
 
             {studioMenuOpen && (
-              <div className="absolute left-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[70vh] overflow-y-auto space-y-3">
+              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[70vh] overflow-y-auto space-y-3">
                 {studioDropdownGroups.map((grp) => (
                   <div key={grp.title} className="space-y-1">
                     <div
@@ -1117,60 +1179,6 @@ export function SuiteHomePage({
                 ))}
               </div>
             )}
-          </div>
-
-          <div
-            data-hub-wing-tabs="true"
-            className="inline-flex h-9 items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs"
-          >
-            <button
-              onClick={() => setWingFilter("forge")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "forge" ? "bg-purple-500/25 text-purple-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <ForgeWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
-              <span>Forge</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">build &amp; apply</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("press")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "press" ? "bg-rose-500/25 text-rose-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <PressWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
-              <span>Press</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">write &amp; publish</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("lore")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "lore" ? "bg-emerald-500/25 text-emerald-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <LoreWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
-              <span>Lore</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">learn &amp; master</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("missions")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "missions" ? "bg-amber-500/25 text-amber-200" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <MissionsWingEmblem className="mr-1.5 h-3.5 w-3.5 shrink-0" />
-              <span>Missions</span>
-              <span className="ml-1 text-[10px] font-normal italic opacity-80">deep dives &amp; exams</span>
-            </button>
-            <button
-              onClick={() => setWingFilter("all")}
-              className={`inline-flex h-7 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                wingFilter === "all" ? "bg-indigo-500/25 text-white" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              All
-            </button>
           </div>
         </div>
 
@@ -1289,7 +1297,7 @@ export function SuiteHomePage({
                   <span className="text-xs italic text-slate-400">build, test &amp; apply</span>
                 </div>
 
-                <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
+                <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/75 bg-slate-950/60 p-1 text-xs">
                   {[
                     { id: "all" as ForgeCategoryFilter, label: `All Forge (${allForge.length})` },
                     ...FORGE_CATEGORY_GROUPS.map((g) => ({
@@ -1301,11 +1309,7 @@ export function SuiteHomePage({
                       key={item.id}
                       onClick={() => setForgeCategory(item.id)}
                       data-forge-filter={item.id}
-                      className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                        forgeCategory === item.id
-                          ? "bg-purple-500/25 text-purple-200"
-                          : "text-slate-400 hover:text-white"
-                      }`}
+                      className={subTabClass(forgeCategory === item.id, "purple")}
                     >
                       {item.label}
                     </button>
@@ -1351,7 +1355,7 @@ export function SuiteHomePage({
                   <span className="text-xs italic text-slate-400">deep-dive frontiers &amp; exams</span>
                 </div>
 
-                <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
+                <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/75 bg-slate-950/60 p-1 text-xs">
                   {MISSION_CATEGORY_GROUPS.map((g) => ({
                     id: g.id as MissionCategoryFilter,
                     label:
@@ -1363,11 +1367,7 @@ export function SuiteHomePage({
                       key={item.id}
                       onClick={() => setMissionCategory(item.id)}
                       data-missions-filter={item.id}
-                      className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                        missionCategory === item.id
-                          ? "bg-amber-500/25 text-amber-200"
-                          : "text-slate-400 hover:text-white"
-                      }`}
+                      className={subTabClass(missionCategory === item.id, "amber")}
                     >
                       {item.label}
                     </button>
@@ -1529,7 +1529,7 @@ export function SuiteHomePage({
                   <span className="text-xs italic text-slate-400">explore &amp; master core ideas</span>
                 </div>
 
-                <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900 p-1 text-xs">
+                <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/75 bg-slate-950/60 p-1 text-xs">
                   {[
                     { id: "all" as LoreDomainFilter, label: `All Lore (${allLore.length})` },
                     ...LORE_DOMAIN_GROUPS.map((g) => ({
@@ -1540,11 +1540,7 @@ export function SuiteHomePage({
                     <button
                       key={item.id}
                       onClick={() => setLoreDomain(item.id)}
-                      className={`inline-flex h-7 items-center whitespace-nowrap rounded-lg px-2.5 font-semibold transition ${
-                        loreDomain === item.id
-                          ? "bg-emerald-500/25 text-emerald-200"
-                          : "text-slate-400 hover:text-white"
-                      }`}
+                      className={subTabClass(loreDomain === item.id, "emerald")}
                     >
                       {item.label}
                     </button>

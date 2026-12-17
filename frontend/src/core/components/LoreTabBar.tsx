@@ -5,6 +5,7 @@ import { openLabGuide, selectPendingCodexChapter, useNavigation } from "../navig
 import { resolveStartPlayTab } from "../playLabContext";
 import { LabGuideBubble } from "./lore/LabGuideBubble";
 import { PlayLabBrief } from "./PlayLabBrief";
+import { folderTabClass, subTabClass } from "./StudioTabs";
 
 export interface LoreTabItem<T extends string> {
   id: T;
@@ -150,19 +151,26 @@ export function LoreTabBar<T extends string>({
   };
 
   return (
-    <div className="mb-3 border-b border-slate-800/70 pb-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <nav className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+    <div className="mb-3">
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-800/90">
+        <nav
+          role="tablist"
+          aria-label="Studio sections"
+          className="flex flex-wrap items-end gap-x-2 gap-y-1 -mb-px"
+        >
           {groups.map((grp, gIdx) => {
             if (grp.key === "play" && usePlayShelf) {
               return (
                 <div
                   key={grp.key}
-                  className={`flex flex-wrap items-center gap-1.5 ${
-                    gIdx > 0 ? "border-l border-slate-800/80 pl-2.5" : ""
+                  className={`flex flex-wrap items-end gap-1 ${
+                    gIdx > 0 ? "border-l border-slate-800/80 pl-2" : ""
                   }`}
                 >
                   <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isPlayActive}
                     onClick={() => {
                       if (!isPlayActive) {
                         const target = resolveStartPlayTab(
@@ -173,27 +181,19 @@ export function LoreTabBar<T extends string>({
                         if (target) onSelectTab(target);
                       }
                     }}
-                    style={
-                      isPlayActive
-                        ? {
-                            borderColor: `${accentColor}88`,
-                            backgroundColor: `${accentColor}22`,
-                            color: "#ffffff",
-                          }
-                        : undefined
-                    }
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-                      isPlayActive
-                        ? "shadow-sm"
-                        : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
-                    }`}
+                    className={folderTabClass(isPlayActive, "cyan")}
                   >
                     <Gamepad2
-                      className="h-3.5 w-3.5"
-                      style={isPlayActive ? { color: accentColor } : undefined}
+                      className={`h-3.5 w-3.5 shrink-0 ${isPlayActive ? "text-cyan-300" : "text-slate-400"}`}
                     />
                     <span>Play Labs</span>
-                    <span className="rounded-full bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold leading-none tabular-nums ${
+                        isPlayActive
+                          ? "border border-slate-700/70 bg-[#0a0f1c] text-cyan-200"
+                          : "bg-slate-900/70 text-slate-400"
+                      }`}
+                    >
                       {playTabs.length}
                     </span>
                   </button>
@@ -204,8 +204,8 @@ export function LoreTabBar<T extends string>({
             return (
               <div
                 key={grp.key}
-                className={`flex flex-wrap items-center gap-1.5 ${
-                  gIdx > 0 ? "border-l border-slate-800/80 pl-2.5" : ""
+                className={`flex flex-wrap items-end gap-1 ${
+                  gIdx > 0 ? "border-l border-slate-800/80 pl-2" : ""
                 }`}
               >
                 {grp.items.map((t) => {
@@ -213,23 +213,13 @@ export function LoreTabBar<T extends string>({
                   return (
                     <button
                       key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => onSelectTab(t.id)}
-                      style={
-                        active
-                          ? {
-                              borderColor: `${accentColor}88`,
-                              backgroundColor: `${accentColor}22`,
-                              color: "#ffffff",
-                            }
-                          : undefined
-                      }
-                      className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
-                        active
-                          ? "shadow-sm"
-                          : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white"
-                      }`}
+                      className={folderTabClass(active, "cyan")}
                     >
-                      <span style={active ? { color: accentColor } : undefined}>{t.icon}</span>
+                      <span className={active ? "text-cyan-300" : "text-slate-400"}>{t.icon}</span>
                       <span>{t.label}</span>
                     </button>
                   );
@@ -239,11 +229,11 @@ export function LoreTabBar<T extends string>({
           })}
         </nav>
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2 pb-1.5">
           {!isPlayActive && showMe?.visible && (
             <button
               onClick={showMe.onClick}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
             >
               <Play className="h-3.5 w-3.5" />
               {showMe.label || "Show Me"}
@@ -270,7 +260,7 @@ export function LoreTabBar<T extends string>({
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2">
             {usePlayShelf ? (
-              <div className="flex flex-1 flex-wrap items-center gap-1.5">
+              <div className="flex flex-1 flex-wrap items-center gap-1">
                 {playTabs.map((t) => {
                   const active = activeTab === t.id;
                   const isStartHere = Boolean(curiosity?.featuredToy?.tab === t.id);
@@ -278,37 +268,17 @@ export function LoreTabBar<T extends string>({
                   return (
                     <button
                       key={t.id}
+                      type="button"
                       onClick={() => onSelectTab(t.id)}
                       title={t.tagline || t.label}
-                      style={
-                        active
-                          ? {
-                              borderColor: `${accentColor}88`,
-                              backgroundColor: `${accentColor}1f`,
-                            }
-                          : undefined
-                      }
-                      className={`inline-flex h-9 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
-                        active
-                          ? "text-white shadow-sm"
-                          : "border-slate-800/80 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:text-white"
-                      }`}
+                      className={subTabClass(active, "cyan")}
                     >
-                      <span
-                        className="shrink-0"
-                        style={active ? { color: accentColor } : { color: "#94a3b8" }}
-                      >
+                      <span className={`shrink-0 ${active ? "text-cyan-300" : "text-slate-400"}`}>
                         {t.icon}
                       </span>
                       <span>{t.label}</span>
                       {isStartHere && (
-                        <span
-                          className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide"
-                          style={{
-                            backgroundColor: `${accentColor}26`,
-                            color: accentColor,
-                          }}
-                        >
+                        <span className="rounded-full bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-cyan-200">
                           Start
                         </span>
                       )}
