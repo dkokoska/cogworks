@@ -342,7 +342,7 @@ export function DecisionEvMatrixLab({
               disabled={saving}
               onClick={handleSave}
               data-decision-save-ev-btn="true"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-rose-400 disabled:opacity-60"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-emerald-500/45 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

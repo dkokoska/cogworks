@@ -847,7 +847,7 @@ export function DecisionFactoryApp({
                               disabled={Boolean(busyAction)}
                               onClick={handleSaveCaseEdits}
                               data-decision-save-edits="true"
-                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-rose-500 px-3.5 font-bold text-white hover:bg-rose-400"
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-3.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-60"
                             >
                               <Save className="h-3.5 w-3.5" />
                               <span>Save Case Changes</span>
