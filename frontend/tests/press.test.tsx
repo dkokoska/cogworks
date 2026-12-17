@@ -480,4 +480,30 @@ describe("Scoop Print Craft: Discrete Sheets, Magazine TOC, Distinct Pull Quotes
     assert.ok(thickHtml.includes('data-scoop-binding-mode="perfect_bound"'));
     assert.ok(thickHtml.includes("Perfect-Bound Spine"));
   });
+
+  it("renders Spread Ladder story tiles as draggable role=button divs inside droppable page cards", () => {
+    const noopAsync = async () => {};
+    const noop = () => {};
+    const issue = makeIssue({
+      stories: [makeStory({ id: 77, slot: "lead", headline: "Draggable Spread Story" })],
+    });
+    const html = renderToStaticMarkup(
+      <ScoopFlatplanView
+        issue={issue}
+        onOpenSectionProof={noop}
+        onSelectStoryInProof={noop}
+        onCreateSection={noopAsync}
+        onMoveSection={noopAsync}
+        onDeleteSection={noopAsync}
+        onToggleSectionRecto={noopAsync}
+        onMoveStoryToSection={noopAsync}
+        onDropStoryInFlatplan={noopAsync}
+      />
+    );
+    assert.ok(html.includes('data-scoop-flatplan-page="1"'));
+    assert.ok(html.includes('role="button"'));
+    assert.ok(html.includes('draggable="true"'));
+    assert.ok(html.includes('data-scoop-flatplan-story="77"'));
+    assert.ok(!html.includes('<button type="button" draggable="true"'));
+  });
 });

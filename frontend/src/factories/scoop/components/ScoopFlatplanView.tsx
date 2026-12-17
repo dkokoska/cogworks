@@ -31,6 +31,7 @@ export function ScoopFlatplanView({
   onDeleteSection,
   onToggleSectionRecto,
   onMoveStoryToSection,
+  onDropStoryInFlatplan,
 }: {
   issue: ScoopIssue;
   onOpenSectionProof: (sectionScope: number | "unassigned" | "all") => void;
@@ -45,6 +46,10 @@ export function ScoopFlatplanView({
   onDeleteSection: (sectionId: number) => Promise<void>;
   onToggleSectionRecto: (sec: ScoopSection) => Promise<void>;
   onMoveStoryToSection: (storyId: number, targetSectionId: number | null) => Promise<void>;
+  onDropStoryInFlatplan?: (
+    draggedStoryId: number,
+    target: { targetStoryId?: number | null; targetSectionId: number | null }
+  ) => Promise<void>;
 }) {
   const flatplan = useMemo(() => computeFlatplan(issue), [issue]);
   const [newOpen, setNewOpen] = useState(false);
@@ -56,6 +61,15 @@ export function ScoopFlatplanView({
   const [busySecId, setBusySecId] = useState<number | null>(null);
   const [draggedStoryId, setDraggedStoryId] = useState<number | null>(null);
   const [dropTargetSecKey, setDropTargetSecKey] = useState<string | null>(null);
+  const [dropTargetStoryId, setDropTargetStoryId] = useState<number | null>(null);
+  const [dropTargetPageNum, setDropTargetPageNum] = useState<number | null>(null);
+
+  const clearDragState = () => {
+    setDraggedStoryId(null);
+    setDropTargetSecKey(null);
+    setDropTargetStoryId(null);
+    setDropTargetPageNum(null);
+  };
 
   const orderedSections = useMemo(
     () => [...(issue.sections || [])].sort((a, b) => a.position - b.position || a.id - b.id),
@@ -297,10 +311,9 @@ export function ScoopFlatplanView({
                 }}
                 onDrop={async (e) => {
                   e.preventDefault();
-                  setDropTargetSecKey(null);
                   const rawId = e.dataTransfer.getData("text/plain");
                   const droppedId = draggedStoryId ?? (rawId ? Number(rawId) : NaN);
-                  setDraggedStoryId(null);
+                  clearDragState();
                   if (!Number.isFinite(droppedId) || droppedId <= 0) return;
                   await onMoveStoryToSection(droppedId, secSummary.id);
                 }}
@@ -455,7 +468,7 @@ export function ScoopFlatplanView({
             Facing Spread Ladder ({flatplan.spreads.length} spreads · {flatplan.paddedPages} pp)
           </div>
           <span className="text-[11px] text-slate-400">
-            Odd pages = Right (Recto) · Even pages = Left (Verso)
+            Drag stories across pages or sections to reorder/reassign · Odd = Recto · Even = Verso
           </span>
         </div>
 
@@ -485,17 +498,49 @@ export function ScoopFlatplanView({
                       </div>
                     );
                   }
+                  const pageTargetSectionId =
+                    page.side === "back" && orderedSections.length > 0
+                      ? orderedSections[orderedSections.length - 1].id
+                      : page.sectionId;
+                  const isPageDropActive = dropTargetPageNum === page.pageNumber && dropTargetStoryId === null;
                   return (
                     <div
                       key={page.pageNumber}
                       data-scoop-flatplan-page={page.pageNumber}
-                      className={`min-h-[112px] rounded-lg border p-2 flex flex-col justify-between ${
-                        page.isBlankRectoSpacer
+                      onDragOver={(e) => {
+                        if (draggedStoryId === null && !e.dataTransfer.types.includes("text/plain")) return;
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = "move";
+                        if (dropTargetPageNum !== page.pageNumber) setDropTargetPageNum(page.pageNumber);
+                      }}
+                      onDragLeave={() => {
+                        if (dropTargetPageNum === page.pageNumber) setDropTargetPageNum(null);
+                      }}
+                      onDrop={async (e) => {
+                        e.preventDefault();
+                        const rawId = e.dataTransfer.getData("text/plain");
+                        const droppedId = draggedStoryId ?? (rawId ? Number(rawId) : NaN);
+                        clearDragState();
+                        if (!Number.isFinite(droppedId) || droppedId <= 0) return;
+                        const lastItemId = page.items.length > 0 ? page.items[page.items.length - 1].storyId : null;
+                        if (onDropStoryInFlatplan) {
+                          await onDropStoryInFlatplan(droppedId, {
+                            targetStoryId: lastItemId,
+                            targetSectionId: pageTargetSectionId,
+                          });
+                        } else {
+                          await onMoveStoryToSection(droppedId, pageTargetSectionId);
+                        }
+                      }}
+                      className={`min-h-[112px] rounded-lg border p-2 flex flex-col justify-between transition ${
+                        isPageDropActive
+                          ? "border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/60"
+                          : page.isBlankRectoSpacer
                           ? "border-dashed border-amber-500/30 bg-amber-500/5"
                           : "border-slate-800 bg-slate-900/70"
                       }`}
                       style={
-                        !page.isBlankRectoSpacer && page.accentColor
+                        !isPageDropActive && !page.isBlankRectoSpacer && page.accentColor
                           ? { borderTopWidth: 3, borderTopColor: page.accentColor }
                           : undefined
                       }
@@ -517,56 +562,97 @@ export function ScoopFlatplanView({
                           </div>
                         ) : (
                           <div className="space-y-1">
-                            {page.items.slice(0, 3).map((item) => (
-                              <button
-                                key={`${page.pageNumber}-${item.storyId}`}
-                                type="button"
-                                draggable
-                                data-scoop-flatplan-story={item.storyId}
-                                title="Click to open in Proof, or drag onto any section above to reassign"
-                                onDragStart={(e) => {
-                                  setDraggedStoryId(item.storyId);
-                                  e.dataTransfer.setData("text/plain", String(item.storyId));
-                                  e.dataTransfer.effectAllowed = "move";
-                                }}
-                                onDragEnd={() => {
-                                  setDraggedStoryId(null);
-                                  setDropTargetSecKey(null);
-                                }}
-                                onClick={() => onSelectStoryInProof(item.storyId, item.sectionId)}
-                                className={`w-full rounded border bg-slate-950/90 px-1.5 py-1 text-left hover:border-amber-400/50 transition cursor-grab active:cursor-grabbing ${
-                                  draggedStoryId === item.storyId ? "border-amber-400 opacity-60" : "border-slate-800"
-                                }`}
-                              >
-                                <div className="flex items-center justify-between gap-1">
-                                  <span className="flex min-w-0 items-center gap-1">
-                                    <GripVertical className="h-2.5 w-2.5 shrink-0 text-slate-600" />
-                                    <span className="truncate text-[10px] font-semibold text-white">
-                                      {item.isContinuation ? `↪ ${item.headline}` : item.headline}
+                            {page.items.slice(0, 3).map((item) => {
+                              const isTileDropActive =
+                                dropTargetStoryId === item.storyId &&
+                                draggedStoryId !== null &&
+                                draggedStoryId !== item.storyId;
+                              return (
+                                <div
+                                  key={`${page.pageNumber}-${item.storyId}`}
+                                  role="button"
+                                  tabIndex={0}
+                                  draggable
+                                  data-scoop-flatplan-story={item.storyId}
+                                  title="Click to open in Proof, or drag onto another page, story, or section to move"
+                                  onDragStart={(e) => {
+                                    setDraggedStoryId(item.storyId);
+                                    e.dataTransfer.setData("text/plain", String(item.storyId));
+                                    e.dataTransfer.effectAllowed = "move";
+                                  }}
+                                  onDragOver={(e) => {
+                                    if (draggedStoryId === null && !e.dataTransfer.types.includes("text/plain")) return;
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    e.dataTransfer.dropEffect = "move";
+                                    if (dropTargetStoryId !== item.storyId) setDropTargetStoryId(item.storyId);
+                                    if (dropTargetPageNum !== page.pageNumber) setDropTargetPageNum(page.pageNumber);
+                                  }}
+                                  onDragLeave={() => {
+                                    if (dropTargetStoryId === item.storyId) setDropTargetStoryId(null);
+                                  }}
+                                  onDrop={async (e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    const rawId = e.dataTransfer.getData("text/plain");
+                                    const droppedId = draggedStoryId ?? (rawId ? Number(rawId) : NaN);
+                                    clearDragState();
+                                    if (!Number.isFinite(droppedId) || droppedId <= 0 || droppedId === item.storyId) return;
+                                    if (onDropStoryInFlatplan) {
+                                      await onDropStoryInFlatplan(droppedId, {
+                                        targetStoryId: item.storyId,
+                                        targetSectionId: item.sectionId,
+                                      });
+                                    } else {
+                                      await onMoveStoryToSection(droppedId, item.sectionId);
+                                    }
+                                  }}
+                                  onDragEnd={clearDragState}
+                                  onClick={() => onSelectStoryInProof(item.storyId, item.sectionId)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      onSelectStoryInProof(item.storyId, item.sectionId);
+                                    }
+                                  }}
+                                  className={`w-full rounded border px-1.5 py-1 text-left transition cursor-grab active:cursor-grabbing ${
+                                    isTileDropActive
+                                      ? "border-amber-400 bg-amber-500/20 ring-1 ring-amber-400/70"
+                                      : draggedStoryId === item.storyId
+                                      ? "border-amber-400 bg-slate-950/90 opacity-60"
+                                      : "border-slate-800 bg-slate-950/90 hover:border-amber-400/50"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="flex min-w-0 items-center gap-1">
+                                      <GripVertical className="h-2.5 w-2.5 shrink-0 text-slate-600" />
+                                      <span className="truncate text-[10px] font-semibold text-white">
+                                        {item.isContinuation ? `↪ ${item.headline}` : item.headline}
+                                      </span>
                                     </span>
-                                  </span>
-                                  <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-500" />
+                                    <ExternalLink className="h-2.5 w-2.5 shrink-0 text-slate-500" />
+                                  </div>
+                                  <div className="mt-0.5 flex items-center justify-between text-[9px] text-slate-400">
+                                    <span>
+                                      {item.slot === "photo" ? "Photo Box" : item.slot === "section" ? "Divider" : `${item.wordCount}w`}
+                                    </span>
+                                    {item.slot === "photo" || item.slot === "section" ? (
+                                      <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1 py-0 text-[8px] uppercase text-sky-200">
+                                        {item.slot === "photo" ? "IMG" : "SEC"}
+                                      </span>
+                                    ) : (
+                                      <span
+                                        className={`rounded border px-1 py-0 text-[8px] uppercase ${
+                                          STATUS_BADGE[item.editorialStatus] || STATUS_BADGE.draft
+                                        }`}
+                                      >
+                                        {item.editorialStatus}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
-                                <div className="mt-0.5 flex items-center justify-between text-[9px] text-slate-400">
-                                  <span>
-                                    {item.slot === "photo" ? "Photo Box" : item.slot === "section" ? "Divider" : `${item.wordCount}w`}
-                                  </span>
-                                  {item.slot === "photo" || item.slot === "section" ? (
-                                    <span className="rounded border border-sky-500/35 bg-sky-500/10 px-1 py-0 text-[8px] uppercase text-sky-200">
-                                      {item.slot === "photo" ? "IMG" : "SEC"}
-                                    </span>
-                                  ) : (
-                                    <span
-                                      className={`rounded border px-1 py-0 text-[8px] uppercase ${
-                                        STATUS_BADGE[item.editorialStatus] || STATUS_BADGE.draft
-                                      }`}
-                                    >
-                                      {item.editorialStatus}
-                                    </span>
-                                  )}
-                                </div>
-                              </button>
-                            ))}
+                              );
+                            })}
                             {page.items.length > 3 && (
                               <div className="text-center text-[9px] text-slate-400">
                                 +{page.items.length - 3} more on p. {page.pageNumber}

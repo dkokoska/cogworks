@@ -911,6 +911,63 @@ export function ScoopFactoryApp({
     }
   };
 
+  const handleDropStoryInFlatplan = async (
+    draggedStoryId: number,
+    target: { targetStoryId?: number | null; targetSectionId: number | null }
+  ) => {
+    if (!activeIssue) return;
+    const dragged = activeIssue.stories.find((s) => s.id === draggedStoryId);
+    if (!dragged) return;
+    flushPendingEdits();
+    setErrorMsg("");
+
+    const currentSecId = dragged.section_id ?? null;
+    const nextSecId = target.targetSectionId ?? null;
+
+    try {
+      if (currentSecId !== nextSecId) {
+        const updatedStory = await cogworksApi.updateScoopStory(
+          draggedStoryId,
+          nextSecId === null ? { clear_section: true } : { section_id: nextSecId }
+        );
+        replaceStoryInIssue(updatedStory);
+      }
+
+      if (target.targetStoryId && target.targetStoryId !== draggedStoryId) {
+        const ordered = [...activeIssue.stories].sort((a, b) => a.position - b.position || a.id - b.id);
+        const fromIdx = ordered.findIndex((s) => s.id === draggedStoryId);
+        const toIdx = ordered.findIndex((s) => s.id === target.targetStoryId);
+        if (fromIdx >= 0 && toIdx >= 0) {
+          const next = [...ordered];
+          const [moved] = next.splice(fromIdx, 1);
+          next.splice(toIdx, 0, moved);
+          const reorderedIssue = await cogworksApi.reorderScoopStories(
+            activeIssue.id,
+            next.map((s) => s.id)
+          );
+          replaceIssueInList(reorderedIssue);
+        } else {
+          await refreshActiveIssue(activeIssue.id);
+        }
+      } else if (currentSecId !== nextSecId) {
+        await refreshActiveIssue(activeIssue.id);
+      }
+
+      const secTitle =
+        nextSecId === null
+          ? "Front Matter & Features"
+          : activeIssue.sections?.find((s) => s.id === nextSecId)?.title || "Section";
+      setStatusMsg(
+        currentSecId !== nextSecId
+          ? `Moved "${dragged.headline}" to ${secTitle}.`
+          : `Reordered "${dragged.headline}" in Flatplan.`
+      );
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+      await refreshActiveIssue(activeIssue.id);
+    }
+  };
+
   const saveStorySnapshot = useCallback(
     async (draft: ScoopStory, silent = false) => {
       setSavingStory(true);
@@ -2300,6 +2357,7 @@ export function ScoopFactoryApp({
                       onDeleteSection={handleDeleteSection}
                       onToggleSectionRecto={handleToggleSectionRecto}
                       onMoveStoryToSection={handleMoveStoryToSection}
+                      onDropStoryInFlatplan={handleDropStoryInFlatplan}
                     />
                   )}
 
