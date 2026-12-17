@@ -228,9 +228,11 @@ export function ScoopStoryEditorPanel({
             <div
               key={st.id}
               draggable
+              data-scoop-lineup-item={st.id}
               onDragStart={(e) => {
                 e.dataTransfer.effectAllowed = "move";
                 e.dataTransfer.setData("text/plain", String(st.id));
+                e.dataTransfer.setData("application/x-scoop-story", String(st.id));
                 setLineupDragId(st.id);
               }}
               onDragOver={(e) => {
@@ -239,7 +241,9 @@ export function ScoopStoryEditorPanel({
               }}
               onDrop={(e) => {
                 e.preventDefault();
-                const srcId = Number(e.dataTransfer.getData("text/plain")) || lineupDragId;
+                const srcId =
+                  Number(e.dataTransfer.getData("application/x-scoop-story") || e.dataTransfer.getData("text/plain")) ||
+                  lineupDragId;
                 setLineupDragId(null);
                 if (srcId && srcId !== st.id) onDropStoryOnPreview(srcId, st.id, false);
               }}
@@ -251,10 +255,17 @@ export function ScoopStoryEditorPanel({
               } ${lineupDragId === st.id ? "opacity-50" : ""}`}
             >
               <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectStory(st.id)}
-                className="min-w-0 flex-1 text-left"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectStory(st.id);
+                  }
+                }}
+                className="min-w-0 flex-1 text-left cursor-grab active:cursor-grabbing"
               >
                 <div className="truncate text-xs font-bold text-white">{st.headline}</div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
@@ -281,7 +292,7 @@ export function ScoopStoryEditorPanel({
                     <span className="rounded bg-purple-500/20 px-1 text-purple-200">Inkwell</span>
                   )}
                 </div>
-              </button>
+              </div>
               <div className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"

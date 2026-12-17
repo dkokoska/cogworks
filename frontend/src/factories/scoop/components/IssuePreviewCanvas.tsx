@@ -23,8 +23,10 @@ export function IssuePreviewCanvas({
   sheetMode = false,
   inkSaverPreview = false,
   sectionScoped = false,
+  activeSectionLabel,
   onSelectStory,
   onDropStory,
+  onDropStoryToCanvas,
   onMoveStory,
   onPromoteToLead,
   onResizeStory,
@@ -35,8 +37,10 @@ export function IssuePreviewCanvas({
   sheetMode?: boolean;
   inkSaverPreview?: boolean;
   sectionScoped?: boolean;
+  activeSectionLabel?: string;
   onSelectStory?: (storyId: number) => void;
   onDropStory?: (draggedId: number, targetId: number, promoteToLead?: boolean) => void;
+  onDropStoryToCanvas?: (storyId: number) => void;
   onMoveStory?: (storyId: number, dir: -1 | 1) => void;
   onPromoteToLead?: (storyId: number) => void;
   onResizeStory?: (storyId: number, patch: { col_span?: number; box_height?: number; text_columns?: number }) => void;
@@ -45,6 +49,7 @@ export function IssuePreviewCanvas({
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [draggingPhotoId, setDraggingPhotoId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
+  const [canvasDropActive, setCanvasDropActive] = useState(false);
 
   const flatplan = useMemo(() => computeFlatplan(issue), [issue]);
 
@@ -124,6 +129,8 @@ export function IssuePreviewCanvas({
       onDrop: canAcceptDrop
         ? (e: React.DragEvent<HTMLElement>) => {
             e.preventDefault();
+            e.stopPropagation();
+            setCanvasDropActive(false);
             const photoRaw = e.dataTransfer.getData("application/x-scoop-photo");
             const photoSrcId = Number(photoRaw) || draggingPhotoId;
             if (photoSrcId && onTransferPhoto) {
@@ -135,7 +142,7 @@ export function IssuePreviewCanvas({
               }
               return;
             }
-            const raw = e.dataTransfer.getData("text/plain");
+            const raw = e.dataTransfer.getData("application/x-scoop-story") || e.dataTransfer.getData("text/plain");
             const srcId = Number(raw) || draggingId;
             setDraggingId(null);
             setDraggingPhotoId(null);
@@ -458,6 +465,69 @@ export function IssuePreviewCanvas({
     );
   };
 
+  const handleCanvasDragOver = (e: React.DragEvent<HTMLElement>) => {
+    if (!onDropStoryToCanvas) return;
+    if (draggingPhotoId !== null || e.dataTransfer.types.includes("application/x-scoop-photo")) return;
+    if (!e.dataTransfer.types.includes("application/x-scoop-story") && !e.dataTransfer.types.includes("text/plain")) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (!canvasDropActive) setCanvasDropActive(true);
+  };
+
+  const handleCanvasDragLeave = (e: React.DragEvent<HTMLElement>) => {
+    if (e.currentTarget === e.target || !e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setCanvasDropActive(false);
+    }
+  };
+
+  const handleCanvasDrop = (e: React.DragEvent<HTMLElement>) => {
+    setCanvasDropActive(false);
+    if (!onDropStoryToCanvas) return;
+    if (e.dataTransfer.types.includes("application/x-scoop-photo")) return;
+    const raw = e.dataTransfer.getData("application/x-scoop-story") || e.dataTransfer.getData("text/plain");
+    const srcId = Number(raw) || draggingId;
+    if (!srcId || !Number.isFinite(srcId)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onDropStoryToCanvas(srcId);
+  };
+
+  const renderEmptyDropZone = () => (
+    <div
+      data-scoop-empty-dropzone="true"
+      onDragOver={handleCanvasDragOver}
+      onDragLeave={handleCanvasDragLeave}
+      onDrop={handleCanvasDrop}
+      className={`rounded-xl border-2 border-dashed px-6 py-12 text-center transition ${
+        canvasDropActive ? "ring-2 ring-offset-2" : ""
+      }`}
+      style={{
+        borderColor: canvasDropActive ? accent : `${accent}88`,
+        backgroundColor: canvasDropActive ? `${accent}18` : palette.card,
+        color: palette.ink,
+      }}
+    >
+      <div className="font-serif text-lg font-bold tracking-tight" style={{ color: palette.ink }}>
+        {sectionScoped && activeSectionLabel
+          ? `No stories in \u201c${activeSectionLabel}\u201d yet`
+          : "No stories in this edition yet"}
+      </div>
+      <p className="mx-auto mt-2 max-w-md font-sans text-sm font-medium leading-relaxed" style={{ color: palette.ink }}>
+        {sectionScoped
+          ? "Drag any story or photo box from Lineup on the left and drop it right here — or add new content from the left desk."
+          : "Pull an essay from Inkwell, write an original story, or insert a photo box on the left desk."}
+      </p>
+      {canvasDropActive && (
+        <div
+          className="mt-4 inline-flex rounded-full px-3 py-1 font-sans text-xs font-bold uppercase tracking-wider text-white shadow"
+          style={{ backgroundColor: accent }}
+        >
+          Drop here to place in {activeSectionLabel || "this edition"}
+        </div>
+      )}
+    </div>
+  );
+
   if (!sheetMode) {
     return (
       <div
@@ -465,10 +535,15 @@ export function IssuePreviewCanvas({
         data-format={issue.format_style}
         data-paper={issue.paper_theme}
         data-sheet-mode="false"
-        className="rounded-2xl border p-5 sm:p-7 shadow-xl transition-colors"
+        onDragOver={handleCanvasDragOver}
+        onDragLeave={handleCanvasDragLeave}
+        onDrop={handleCanvasDrop}
+        className={`rounded-2xl border p-5 sm:p-7 shadow-xl transition-colors ${
+          canvasDropActive ? "ring-2" : ""
+        }`}
         style={{
           backgroundColor: palette.bg,
-          borderColor: palette.border,
+          borderColor: canvasDropActive ? accent : palette.border,
           color: palette.ink,
         }}
       >
@@ -476,12 +551,7 @@ export function IssuePreviewCanvas({
           {renderMasthead()}
           {renderFrontMatter()}
           {ordered.length === 0 ? (
-            <div
-              className="rounded-xl border border-dashed p-10 text-center font-sans text-xs"
-              style={{ borderColor: palette.border, color: palette.muted }}
-            >
-              No stories in this edition yet. Pull an essay from Inkwell or write an external story on the left desk.
-            </div>
+            renderEmptyDropZone()
           ) : issue.format_style === "newsletter" ? (
             renderGridStories(ordered, null)
           ) : (
@@ -602,10 +672,15 @@ export function IssuePreviewCanvas({
             <div
               key={sheet.pageNumber}
               data-scoop-sheet-page={sheet.pageNumber}
-              className="relative mx-auto flex w-[816px] max-w-full min-h-[1056px] flex-col rounded border px-10 py-9 shadow-2xl transition-colors"
+              onDragOver={sheet.pageNumber === 1 ? handleCanvasDragOver : undefined}
+              onDragLeave={sheet.pageNumber === 1 ? handleCanvasDragLeave : undefined}
+              onDrop={sheet.pageNumber === 1 ? handleCanvasDrop : undefined}
+              className={`relative mx-auto flex w-[816px] max-w-full min-h-[1056px] flex-col rounded border px-10 py-9 shadow-2xl transition-colors ${
+                sheet.pageNumber === 1 && canvasDropActive ? "ring-2" : ""
+              }`}
               style={{
                 backgroundColor: palette.bg,
-                borderColor: palette.border,
+                borderColor: sheet.pageNumber === 1 && canvasDropActive ? accent : palette.border,
                 color: palette.ink,
               }}
             >
@@ -626,12 +701,7 @@ export function IssuePreviewCanvas({
                     {renderMasthead()}
                     {renderFrontMatter()}
                     {ordered.length === 0 ? (
-                      <div
-                        className="rounded-xl border border-dashed p-10 text-center font-sans text-xs"
-                        style={{ borderColor: palette.border, color: palette.muted }}
-                      >
-                        No stories in this edition yet. Pull an essay from Inkwell or write an external story on the left desk.
-                      </div>
+                      renderEmptyDropZone()
                     ) : (
                       <div className="space-y-6">
                         {sheet.includeCoverLead && lead && (

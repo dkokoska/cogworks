@@ -105,6 +105,7 @@ export function ScoopFactoryApp({
   const [inkSaverPreview, setInkSaverPreview] = useState(false);
   const [previewViewMode, setPreviewViewMode] = useState<"proof" | "flatplan">("proof");
   const [activeSectionScope, setActiveSectionScope] = useState<"all" | "unassigned" | number>("all");
+  const [dropTargetScopeKey, setDropTargetScopeKey] = useState<string | null>(null);
   const [deskTab, setDeskTab] = useState<"stories" | "add" | "masthead">("stories");
 
   // New Issue inline modal
@@ -538,6 +539,12 @@ export function ScoopFactoryApp({
     [previewIssue?.sections]
   );
 
+  const activeSectionLabel = useMemo(() => {
+    if (activeSectionScope === "all") return undefined;
+    if (activeSectionScope === "unassigned") return "Front Matter & Features";
+    return orderedSections.find((s) => s.id === activeSectionScope)?.title || "Section";
+  }, [activeSectionScope, orderedSections]);
+
   const scopedPreviewIssue = useMemo(() => {
     if (!previewIssue || activeSectionScope === "all") return previewIssue;
     const validSecIds = new Set((previewIssue.sections || []).map((s) => s.id));
@@ -738,6 +745,7 @@ export function ScoopFactoryApp({
     try {
       const updated = await cogworksApi.createScoopStory(activeIssue.id, {
         slot: extSlot,
+        section_id: typeof activeSectionScope === "number" ? activeSectionScope : undefined,
         kicker: extKicker.trim(),
         headline: extHeadline.trim(),
         subhead: extSubhead.trim(),
@@ -1150,6 +1158,19 @@ export function ScoopFactoryApp({
     }
   };
 
+  const handleDropStoryToProofCanvas = async (storyId: number) => {
+    if (!activeIssue || !storyId) return;
+    if (activeSectionScope !== "all") {
+      const targetSecId = activeSectionScope === "unassigned" ? null : activeSectionScope;
+      await handleMoveStoryToSection(storyId, targetSecId);
+      setSelectedStoryId(storyId);
+      setDeskTab("stories");
+    } else {
+      setSelectedStoryId(storyId);
+      setDeskTab("stories");
+    }
+  };
+
   const handleDropStoryOnPreview = async (draggedId: number, targetId: number, promoteToLead = false) => {
     if (!activeIssue || draggedId === targetId) return;
     if (promoteToLead) {
@@ -1157,9 +1178,21 @@ export function ScoopFactoryApp({
       return;
     }
     const ordered = [...activeIssue.stories].sort((a, b) => a.position - b.position || a.id - b.id);
+    const dragged = ordered.find((s) => s.id === draggedId);
+    const target = ordered.find((s) => s.id === targetId);
     const fromIdx = ordered.findIndex((s) => s.id === draggedId);
     const toIdx = ordered.findIndex((s) => s.id === targetId);
     if (fromIdx < 0 || toIdx < 0) return;
+
+    const desiredSecId =
+      activeSectionScope !== "all"
+        ? activeSectionScope === "unassigned"
+          ? null
+          : activeSectionScope
+        : target
+        ? target.section_id ?? null
+        : dragged?.section_id ?? null;
+    const needsSectionMove = dragged && (dragged.section_id ?? null) !== desiredSecId;
 
     const next = [...ordered];
     const [moved] = next.splice(fromIdx, 1);
@@ -1167,16 +1200,24 @@ export function ScoopFactoryApp({
 
     replaceIssueInList({
       ...activeIssue,
-      stories: next.map((s, idx) => ({ ...s, position: idx })),
+      stories: next.map((s, idx) =>
+        s.id === draggedId ? { ...s, section_id: desiredSecId, position: idx } : { ...s, position: idx }
+      ),
     });
     try {
+      if (needsSectionMove) {
+        await cogworksApi.updateScoopStory(
+          draggedId,
+          desiredSecId === null ? { clear_section: true } : { section_id: desiredSecId }
+        );
+      }
       const updated = await cogworksApi.reorderScoopStories(
         activeIssue.id,
         next.map((s) => s.id)
       );
       replaceIssueInList(updated);
       setSelectedStoryId(draggedId);
-      setStatusMsg("Reordered story in edition.");
+      setStatusMsg(needsSectionMove ? "Moved story to section & reordered." : "Reordered story in edition.");
     } catch (err) {
       setErrorMsg((err as Error).message);
       replaceIssueInList(activeIssue);
@@ -1325,6 +1366,10 @@ export function ScoopFactoryApp({
         col_span: photoColSpan,
       });
       replaceIssueInList(res.issue);
+      if (typeof activeSectionScope === "number" && res.story?.id) {
+        const moved = await cogworksApi.updateScoopStory(res.story.id, { section_id: activeSectionScope });
+        replaceStoryInIssue(moved);
+      }
       setSelectedStoryId(res.story.id);
       setDeskTab("stories");
       setPhotoFile(null);
@@ -1355,6 +1400,10 @@ export function ScoopFactoryApp({
         col_span: photoColSpan,
       });
       replaceIssueInList(res.issue);
+      if (typeof activeSectionScope === "number" && res.story?.id) {
+        const moved = await cogworksApi.updateScoopStory(res.story.id, { section_id: activeSectionScope });
+        replaceStoryInIssue(moved);
+      }
       setSelectedStoryId(res.story.id);
       setDeskTab("stories");
       setPhotoAiPrompt("");
@@ -2366,14 +2415,44 @@ export function ScoopFactoryApp({
                           </button>
                           {flatplanSummary.sections.map((sec) => {
                             const scopeVal: "unassigned" | number = sec.id === null ? "unassigned" : sec.id;
+                            const scopeKey = String(scopeVal);
                             const isActive = activeSectionScope === scopeVal;
+                            const isDropHover = dropTargetScopeKey === scopeKey;
                             return (
                               <button
                                 key={sec.id ?? "unassigned"}
                                 type="button"
+                                data-scoop-section-pill={scopeKey}
+                                title={`Click to view ${sec.title}, or drop a story here to move it into ${sec.title}`}
                                 onClick={() => handleSelectSectionScope(scopeVal)}
+                                onDragOver={(e) => {
+                                  if (
+                                    !e.dataTransfer.types.includes("application/x-scoop-story") &&
+                                    !e.dataTransfer.types.includes("text/plain")
+                                  ) {
+                                    return;
+                                  }
+                                  e.preventDefault();
+                                  e.dataTransfer.dropEffect = "move";
+                                  if (dropTargetScopeKey !== scopeKey) setDropTargetScopeKey(scopeKey);
+                                }}
+                                onDragLeave={() => {
+                                  if (dropTargetScopeKey === scopeKey) setDropTargetScopeKey(null);
+                                }}
+                                onDrop={(e) => {
+                                  setDropTargetScopeKey(null);
+                                  const raw =
+                                    e.dataTransfer.getData("application/x-scoop-story") ||
+                                    e.dataTransfer.getData("text/plain");
+                                  const droppedId = Number(raw);
+                                  if (!droppedId || !Number.isFinite(droppedId)) return;
+                                  e.preventDefault();
+                                  void handleMoveStoryToSection(droppedId, sec.id);
+                                }}
                                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                                  isActive
+                                  isDropHover
+                                    ? "border border-amber-400 bg-amber-500/35 text-white ring-1 ring-amber-400"
+                                    : isActive
                                     ? "bg-amber-500/25 text-amber-100 border border-amber-400/60"
                                     : "border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-600"
                                 }`}
@@ -2475,11 +2554,13 @@ export function ScoopFactoryApp({
                       sheetMode={sheetMode}
                       inkSaverPreview={sheetMode && inkSaverPreview}
                       sectionScoped={activeSectionScope !== "all"}
+                      activeSectionLabel={activeSectionLabel}
                       onSelectStory={(sid) => {
                         selectStoryWithFlush(sid);
                         setDeskTab("stories");
                       }}
                       onDropStory={handleDropStoryOnPreview}
+                      onDropStoryToCanvas={(sid) => void handleDropStoryToProofCanvas(sid)}
                       onMoveStory={handleMoveStory}
                       onPromoteToLead={handlePromoteToLead}
                       onResizeStory={handleResizeStory}

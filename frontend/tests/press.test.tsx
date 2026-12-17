@@ -527,4 +527,24 @@ describe("Scoop Print Craft: Discrete Sheets, Magazine TOC, Distinct Pull Quotes
     assert.ok(html.includes("Text: 2c"));
     assert.ok(html.includes("Text: 3c"));
   });
+
+  it("renders a prominent section-aware dropzone when viewing an empty scoped section", () => {
+    const emptyIssue = makeIssue({
+      format_style: "magazine",
+      paper_theme: "cream",
+      stories: [],
+    });
+    const html = renderToStaticMarkup(
+      <IssuePreviewCanvas
+        issue={emptyIssue}
+        sectionScoped
+        activeSectionLabel="The Funnies"
+        onDropStoryToCanvas={() => {}}
+      />
+    );
+    assert.ok(html.includes('data-scoop-empty-dropzone="true"'));
+    assert.ok(html.includes("The Funnies"));
+    assert.ok(html.includes("Drag any story or photo box from Lineup"));
+    assert.ok(!html.includes("No stories in this edition yet"));
+  });
 });
