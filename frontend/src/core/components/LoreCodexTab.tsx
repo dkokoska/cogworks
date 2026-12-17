@@ -734,7 +734,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <span className="font-bold uppercase tracking-wider" style={{ color: c.accent }}>
-                    {c.chapterNum === 0 ? "Ch. 0 · Start Here" : `Ch. ${c.chapterNum}`}
+                    {c.chapterNum === 0 ? "Unit 0 · Start Here" : `Unit ${c.chapterNum}`}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {visited && (
@@ -752,7 +752,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
           })}
           {filteredChapters.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
-              No chapters match &ldquo;{search}&rdquo;.
+              No units match &ldquo;{search}&rdquo;.
             </div>
           )}
         </div>
@@ -816,10 +816,10 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                 onClick={() => setTocCollapsed((v) => !v)}
                 data-codex-focus-toggle="true"
                 className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-slate-500 hover:text-white"
-                title={tocCollapsed ? "Show chapter list sidebar" : "Hide chapter list for distraction-free Focus Reader"}
+                title={tocCollapsed ? "Show unit list sidebar" : "Hide unit list for distraction-free Focus Reader"}
               >
                 {tocCollapsed ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
-                <span>{tocCollapsed ? "Show Chapters" : "Focus Reader"}</span>
+                <span>{tocCollapsed ? "Show Units" : "Focus Reader"}</span>
               </button>
             </div>
           </div>
@@ -877,9 +877,6 @@ export function LoreCodexTab<TAction = Record<string, any>>({
 
               <div className="hidden md:flex flex-col items-center justify-center rounded-2xl border border-slate-800/80 bg-slate-950/65 p-3">
                 <CodexHeroArt factoryId={factoryId} accent={activeChapter.accent} />
-                <span className="mt-1.5 text-[10px] font-medium tracking-wide text-slate-400">
-                  Self-Paced · Zero Grades
-                </span>
               </div>
             </div>
           ) : (

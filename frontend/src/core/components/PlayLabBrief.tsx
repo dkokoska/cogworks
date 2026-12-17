@@ -195,11 +195,11 @@ export function PlayLabBrief({
               type="button"
               onClick={() => onSelectCodex(pairedChapter?.id)}
               data-play-brief-codex="true"
-              title={pairedChapter ? `Ch. ${pairedChapter.chapterNum}: ${pairedChapter.title}` : "Open paired Codex chapter"}
+              title={pairedChapter ? `Unit ${pairedChapter.chapterNum}: ${pairedChapter.title}` : "Open paired Codex unit"}
               className="touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-950/80 px-2.5 text-xs font-semibold text-slate-200 hover:border-cyan-500/50 hover:text-white transition"
             >
               <BookMarked className="h-3.5 w-3.5 text-cyan-300" />
-              <span>{pairedChapter ? `Ch. ${pairedChapter.chapterNum}` : "Codex"}</span>
+              <span>{pairedChapter ? `Unit ${pairedChapter.chapterNum}` : "Codex"}</span>
             </button>
           )}
 
