@@ -136,5 +136,14 @@ describe("DecisionEvMatrixLab Option A vs B render", () => {
     assert.match(html, /What Flips This Decision\?/);
     assert.match(html, /Reference Class:/);
     assert.match(html, /Comparator/);
+
+    const singleHtml = renderToStaticMarkup(
+      <DecisionEvMatrixLab
+        activeCase={makeCase({ ev_model: { compare_enabled: false } })}
+        onSaveEvModel={async () => {}}
+      />
+    );
+    assert.match(singleHtml, /Scoring Option A:/);
+    assert.match(singleHtml, /Keep modular monolith/);
   });
 });

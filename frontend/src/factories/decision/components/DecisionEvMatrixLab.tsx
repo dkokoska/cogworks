@@ -291,6 +291,7 @@ export function DecisionEvMatrixLab({
   );
   const deltaBelief = result ? result.posterior_pct - result.prior_pct : livePostA - priorPct;
   const regretDragCost = result ? Math.max(0, result.expected_value - result.regret_adjusted_utility) : 0;
+  const evaluatedMoveLabel = (activeCase?.proposed_action || "").trim() || optionALabel;
 
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-4">
@@ -471,7 +472,23 @@ export function DecisionEvMatrixLab({
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* LEFT COLUMN: Visuals, KPIs, Sensitivity & Transparent Stance */}
         <div className="space-y-3 xl:col-span-7">
-          {compareEnabled && (
+          {!compareEnabled ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/15 px-3.5 py-2 text-xs">
+              <div className="min-w-0 flex-1">
+                <span className="font-bold uppercase tracking-wider text-emerald-300 mr-1.5">
+                  Scoring Option A:
+                </span>
+                <span className="font-semibold text-white">{evaluatedMoveLabel}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCompareEnabled(true)}
+                className="shrink-0 text-[11px] font-semibold text-cyan-300 hover:text-cyan-200"
+              >
+                + Compare vs. Option B →
+              </button>
+            </div>
+          ) : (
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <input
                 type="text"
@@ -708,10 +725,11 @@ export function DecisionEvMatrixLab({
 
           {result && (
             <div className="rounded-xl border border-indigo-500/30 bg-indigo-950/25 px-3.5 py-2.5 text-xs text-indigo-100 space-y-0.5">
-              <div className="flex items-center gap-2 font-semibold">
-                <ArrowRight className="h-4 w-4 shrink-0 text-indigo-300" />
+              <div className="flex items-start gap-2 font-semibold">
+                <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
                 <span>
-                  {compareEnabled ? `${optionALabel} Stance:` : "Model Stance:"} {result.stance}
+                  {result.stance} —{" "}
+                  <span className="text-white">“{compareEnabled ? optionALabel : evaluatedMoveLabel}”</span>
                 </span>
               </div>
               <div className="pl-6 text-[11px] font-mono text-indigo-200/80">
@@ -730,7 +748,7 @@ export function DecisionEvMatrixLab({
           <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-rose-300">
-                Step 1 · {optionALabel} Odds &amp; Door
+                Step 1 · Option A Odds &amp; Door
               </span>
               <button
                 type="button"
@@ -806,7 +824,7 @@ export function DecisionEvMatrixLab({
           <div className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2.5 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300">
-                Step 2 · {optionALabel} Scenarios
+                Step 2 · Option A Scenarios
               </span>
               <button
                 type="button"
