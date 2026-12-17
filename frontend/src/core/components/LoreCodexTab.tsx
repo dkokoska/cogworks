@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { cogworksApi } from "../api";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
+import { buildCodexRemixPrompts, buildCodexSectionAthenaRequest } from "../loreAthenaHelpers";
 import { getDiscoveries, recordDiscovery } from "../loreCuriosity";
 import { getChapterMissionTags } from "../missionLinks";
 import {
@@ -34,6 +35,7 @@ import {
   getPendingCodexChapter,
   openLabGuide,
   selectPendingCodexChapter,
+  selectPracticeUnit,
   setLastCodexChapter,
   useNavigation,
 } from "../navigation";
@@ -136,7 +138,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   initialUnitId,
   onNavigate,
   onStartDemo,
-  onAskTutor,
+  onAskTutor: _onAskTutor,
 }: {
   factoryId: string;
   factoryName: string;
@@ -145,9 +147,9 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   initialUnitId?: string;
   onNavigate: (action: TAction) => void;
   onStartDemo: (demoId: string) => void;
-  onAskTutor: (topic: string, prompt: string, contextText: string) => void;
+  onAskTutor?: (topic: string, prompt: string, contextText: string) => void;
 }) {
-  const { launchFactory } = useNavigation();
+  const { launchFactory, openAthena } = useNavigation();
   const { openVideoStudio } = useVideoStudio();
 
   const allChapters = useMemo(() => {
@@ -271,6 +273,18 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   const prevChapter = activeIdx > 0 ? allChapters[activeIdx - 1] : undefined;
   const nextChapter =
     activeIdx >= 0 && activeIdx < allChapters.length - 1 ? allChapters[activeIdx + 1] : undefined;
+
+  const askAthenaInDrawer = (topic: string, prompt: string, extraContext?: string) => {
+    openAthena({
+      factoryId,
+      topic,
+      prompt,
+      contextText:
+        extraContext ||
+        `Codex Unit (${factoryName}): ${activeChapter.title}\nTakeaway: ${activeChapter.keyTakeaway}`,
+      revealAnswer: true,
+    });
+  };
 
   useEffect(() => {
     if (!activeChapter) return;
@@ -843,7 +857,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                     <ConceptText
                       text={activeChapter.hook}
                       factoryId={factoryId}
-                      onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                      onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                     />
                   </div>
                 </div>
@@ -857,7 +871,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                           <ConceptText
                             text={part}
                             factoryId={factoryId}
-                            onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                            onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                           />
                         </strong>
                       ) : (
@@ -865,7 +879,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                           key={i}
                           text={part}
                           factoryId={factoryId}
-                          onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                          onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                         />
                       )
                     )}
@@ -895,7 +909,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   <ConceptText
                     text={activeChapter.hook}
                     factoryId={factoryId}
-                    onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                    onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                   />
                 </div>
               </div>
@@ -942,25 +956,48 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   : "border-slate-800"
               }`}
             >
-              <div className="flex items-center gap-2.5 border-b border-slate-800/80 pb-2.5">
-                <span
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-xs font-bold"
-                  style={{
-                    borderColor: `${activeChapter.accent}55`,
-                    backgroundColor: `${activeChapter.accent}18`,
-                    color: activeChapter.accent,
-                  }}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border text-xs font-bold"
+                    style={{
+                      borderColor: `${activeChapter.accent}55`,
+                      backgroundColor: `${activeChapter.accent}18`,
+                      color: activeChapter.accent,
+                    }}
+                  >
+                    {sIdx + 1}
+                  </span>
+                  <h3 className="text-base font-bold text-white">{section.heading.replace(/^\d+\.\s+/, "")}</h3>
+                </div>
+                <button
+                  type="button"
+                  data-codex-section-athena={section.id}
+                  onClick={() =>
+                    openAthena(
+                      buildCodexSectionAthenaRequest({
+                        factoryId,
+                        factoryName,
+                        chapterTitle: activeChapter.title,
+                        sectionHeading: section.heading,
+                        sectionBody: section.body,
+                        keyTakeaway: activeChapter.keyTakeaway,
+                      })
+                    )
+                  }
+                  title="Ask Athena to walk through this section in place"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
                 >
-                  {sIdx + 1}
-                </span>
-                <h3 className="text-base font-bold text-white">{section.heading.replace(/^\d+\.\s+/, "")}</h3>
+                  <Sparkles className="h-3 w-3" />
+                  <span>Ask Athena</span>
+                </button>
               </div>
 
               <div className="max-w-[74ch]">
                 <RichTutorText
                   content={section.body}
                   conceptFactoryId={factoryId}
-                  onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                  onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                 />
               </div>
 
@@ -987,7 +1024,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   <RichTutorText
                     content={section.callout.body}
                     conceptFactoryId={factoryId}
-                    onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                    onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                   />
                 </div>
               )}
@@ -1076,7 +1113,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
               <RichTutorText
                 content={note.body}
                 conceptFactoryId={factoryId}
-                onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
               />
 
               {note.callout_body && (
@@ -1096,7 +1133,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   <RichTutorText
                     content={note.callout_body}
                     conceptFactoryId={factoryId}
-                    onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                    onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                   />
                 </div>
               )}
@@ -1266,7 +1303,7 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   <ConceptText
                     text={part}
                     factoryId={factoryId}
-                    onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                    onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                   />
                 </strong>
               ) : (
@@ -1274,52 +1311,85 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   key={i}
                   text={part}
                   factoryId={factoryId}
-                  onAskCoach={(t, p) => onAskTutor(t, p, activeChapter.keyTakeaway)}
+                  onAskCoach={(t, p) => askAthenaInDrawer(t, p)}
                 />
               )
             )}
           </p>
 
-          <div className="border-t border-slate-800/80 pt-3">
-            <div className="mb-2 text-[11px] font-semibold text-slate-400">
-              Ask Athena to remix this unit for whoever is reading:
+          <div className="border-t border-slate-800/80 pt-3 space-y-3">
+            <div>
+              <div className="mb-2 text-[11px] font-semibold text-slate-400">
+                Ask Athena to remix this unit for whoever is reading:
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {buildCodexRemixPrompts({
+                  factoryName,
+                  chapterTitle: activeChapter.title,
+                  keyTakeaway: activeChapter.keyTakeaway,
+                }).map((item, rIdx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      openAthena({
+                        factoryId,
+                        topic: activeChapter.title,
+                        prompt: item.prompt,
+                        contextText: item.contextText,
+                        revealAnswer: true,
+                      })
+                    }
+                    className={
+                      rIdx === 0
+                        ? "rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                        : rIdx === 1
+                        ? "rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
+                        : "rounded-xl border border-indigo-500/35 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                    }
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800/60 pt-2.5">
+              <span className="text-[11px] font-semibold text-slate-400">Next Step: Lock It In</span>
+              {activeChapter.chapterNum > 0 && activeChapter.unitId && (
+                <button
+                  type="button"
+                  data-codex-practice-unit={activeChapter.unitId}
+                  onClick={() => {
+                    selectPracticeUnit(factoryId, activeChapter.unitId);
+                    onNavigate({ tab: "drills", unitId: activeChapter.unitId } as TAction);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/12 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/22"
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>Practice This Unit</span>
+                </button>
+              )}
               <button
-                onClick={() =>
-                  onAskTutor(
-                    activeChapter.title,
-                    `Explain "${activeChapter.title}" simply as if chatting around the family dinner table—keep jargon minimal and lead with intuition.`,
-                    activeChapter.keyTakeaway
-                  )
-                }
-                className="rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                type="button"
+                data-codex-teach-feynman="true"
+                onClick={() => {
+                  const payload = {
+                    concept_title: `${activeChapter.title} (${factoryName})`,
+                    source_factory_id: factoryId,
+                  };
+                  try {
+                    window.sessionStorage.setItem("cogworks_pending_feynman_topic_v1", JSON.stringify(payload));
+                  } catch {
+                    // ignore storage errors
+                  }
+                  window.dispatchEvent(new CustomEvent("cogworks:feynman-load", { detail: payload }));
+                  launchFactory("feynman", false, "teach");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/12 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/22"
               >
-                Explain Simply (Dinner Table)
-              </button>
-              <button
-                onClick={() =>
-                  onAskTutor(
-                    activeChapter.title,
-                    `Give me a vivid everyday-life analogy for "${activeChapter.title}" and show how it maps onto the real molecules.`,
-                    activeChapter.keyTakeaway
-                  )
-                }
-                className="rounded-xl border border-amber-500/35 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25"
-              >
-                Give a Real-World Analogy
-              </button>
-              <button
-                onClick={() =>
-                  onAskTutor(
-                    activeChapter.title,
-                    `Go deeper on "${activeChapter.title}": walk me through the orbital, energetic, and mechanistic details rigorously.`,
-                    activeChapter.keyTakeaway
-                  )
-                }
-                className="rounded-xl border border-indigo-500/35 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25"
-              >
-                Go Deeper (Full Mechanism)
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>Teach Back in Feynman</span>
               </button>
             </div>
           </div>

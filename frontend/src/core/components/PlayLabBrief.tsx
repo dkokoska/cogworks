@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { BookMarked, BookOpen, ChevronDown, ChevronUp, EyeOff, Play, Sparkles } from "lucide-react";
 import { getFactoryConcepts } from "../conceptGlossary";
+import { buildPlayLabBriefAthenaRequest } from "../loreAthenaHelpers";
 import { LORE_FACTORY_CURIOSITY } from "../loreCuriosity";
+import { useNavigation } from "../navigation";
 import {
   buildPlayLabBriefData,
   findPairedCodexChapter,
@@ -70,6 +72,7 @@ export function PlayLabBrief({
   onToggleCollapsed: () => void;
   embedded?: boolean;
 }) {
+  const { openAthena } = useNavigation();
   const [pairedChapter, setPairedChapter] = useState<PairedChapterSummary | undefined>(undefined);
   const [termsOpen, setTermsOpen] = useState(false);
 
@@ -215,6 +218,27 @@ export function PlayLabBrief({
               <span>Guided Lab</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() =>
+              openAthena(
+                buildPlayLabBriefAthenaRequest({
+                  factoryId,
+                  title: brief.title,
+                  whatItModels: brief.whatItModels,
+                  tryFirst: brief.tryFirst,
+                  pairedUnitTitle: pairedChapter?.title,
+                })
+              )
+            }
+            data-play-brief-athena="true"
+            title="Ask Athena about this Play Lab and what to watch for"
+            className="touch-manipulation inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 text-xs font-semibold text-indigo-200 hover:bg-indigo-500/25 transition"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Ask Athena</span>
+          </button>
 
           {keyTerms.length > 0 && (
             <button

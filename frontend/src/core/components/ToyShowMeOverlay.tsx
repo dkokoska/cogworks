@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Sparkles, X } from "lucide-react";
 import { useLearningMode, type ShowMePace } from "../LearningModeContext";
+import { buildShowMeBeatAthenaRequest } from "../loreAthenaHelpers";
+import { useNavigation } from "../navigation";
 import type { ToyDemoScript } from "../toyDemos";
 import { ConceptText } from "./ConceptPopover";
 
@@ -14,6 +16,7 @@ export function ToyShowMeOverlay({
   onClose: () => void;
 }) {
   const { showMePace, setShowMePace } = useLearningMode();
+  const { openAthena } = useNavigation();
   const [beatIdx, setBeatIdx] = useState(0);
   const [playing, setPlaying] = useState(() => showMePace !== "manual");
   const applyRef = useRef(onApplyAction);
@@ -195,8 +198,31 @@ export function ToyShowMeOverlay({
           </button>
 
           <button
+            type="button"
+            onClick={() => {
+              setPlaying(false);
+              openAthena(
+                buildShowMeBeatAthenaRequest({
+                  factoryId: demo.factoryId,
+                  demoTitle: demo.title,
+                  beatBadge: beat.badge,
+                  beatHeadline: beat.headline,
+                  beatBubble: beat.bubble,
+                  beatTakeaway: beat.takeaway,
+                })
+              );
+            }}
+            data-showme-ask-athena="true"
+            className="ml-1 inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+            title="Pause walkthrough and ask Athena about this step"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Ask Athena</span>
+          </button>
+
+          <button
             onClick={onClose}
-            className="ml-1 inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
             <span>Keep Playing</span>

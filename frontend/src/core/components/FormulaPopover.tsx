@@ -56,7 +56,7 @@ export function FormulaSpan({
   factoryId?: string;
   onAskCoach?: (topic: string, prompt: string) => void;
 }) {
-  const { activeFactoryId, launchFactory } = useNavigation();
+  const { activeFactoryId, launchFactory, openAthena } = useNavigation();
   const cleanRaw = useMemo(() => stripMathDelimiters(raw), [raw]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -576,13 +576,20 @@ export function FormulaSpan({
                 type="button"
                 onClick={() => {
                   setOpen(false);
-                  dispatchAskCoach(
-                    targetFid,
-                    cleanRaw,
-                    `Walk me through this formula step by step with intuition and what each variable represents: ${cleanRaw}`,
-                    launchFactory,
-                    onAskCoach
-                  );
+                  const prompt = `Walk me through this formula step by step with intuition and what each variable represents: ${cleanRaw}`;
+                  if (onAskCoach) {
+                    onAskCoach(cleanRaw, prompt);
+                    return;
+                  }
+                  openAthena({
+                    factoryId: targetFid,
+                    topic: cleanRaw,
+                    prompt,
+                    contextText: `Formula: ${cleanRaw}${
+                      analysis?.simplified ? `\nSimplified: ${analysis.simplified}` : ""
+                    }`,
+                    revealAnswer: true,
+                  });
                 }}
                 className="inline-flex items-center gap-1 rounded-lg border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/25"
               >

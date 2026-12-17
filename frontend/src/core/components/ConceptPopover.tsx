@@ -311,13 +311,22 @@ function ConceptTermSpan({
               onAskCoach={() => {
                 setPinned(false);
                 setOpen(false);
-                dispatchAskCoach(
-                  targetFid,
-                  entry.term,
-                  `Explain "${entry.term}" simply with a concrete everyday analogy and how it shows up in practice.`,
-                  launchFactory,
-                  onAskCoach
-                );
+                if (onAskCoach) {
+                  onAskCoach(
+                    entry.term,
+                    `Explain "${entry.term}" simply with a concrete everyday analogy and how it shows up in practice.`
+                  );
+                  return;
+                }
+                openAthena({
+                  factoryId: targetFid,
+                  topic: entry.term,
+                  prompt: `Explain "${entry.term}" simply with a concrete everyday analogy and how it shows up in practice.`,
+                  contextText: `Concept: ${entry.term}\nSummary: ${entry.explanation}${
+                    entry.rule ? `\nKey rule: ${entry.rule}` : ""
+                  }`,
+                  revealAnswer: true,
+                });
               }}
             />
           </div>,
