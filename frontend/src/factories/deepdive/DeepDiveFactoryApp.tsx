@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   Compass,
   FilePlus2,
   Film,
   FlaskConical,
+  Globe,
   Layers,
   Loader2,
   MessageSquare,
@@ -17,15 +19,23 @@ import {
   Target,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { cogworksApi } from "../../core/api";
 import { ConceptText } from "../../core/components/ConceptPopover";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
+import { DEEPDIVE_TOUR_STEPS, GuidedTour } from "../../core/components/GuidedTour";
 import { RichTutorText } from "../../core/components/RichTutorText";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
 import { useVideoStudio } from "../../core/VideoStudioContext";
 import type { DeepDiveDossier, FactoryInfo } from "../../core/types";
+import {
+  buildFrontierCoachContextText,
+  buildFrontierCoachStarters,
+  type DepthTierKey,
+} from "./helpers";
 import { AbiogenesisEigenLab } from "./components/AbiogenesisEigenLab";
 import { AgingLongevityLab } from "./components/AgingLongevityLab";
 import { AiMechInterpLab } from "./components/AiMechInterpLab";
@@ -65,11 +75,10 @@ const HOT_FRONTIER_CHIPS: { topic: string; focus: string }[] = [
   { topic: "Black Hole Information Paradox", focus: "Hawking radiation, entropy & Page curve unitarity" },
 ];
 
-type DepthTierKey = "intuition" | "college" | "frontier";
-
 export function DeepDiveFactoryApp({
   factory,
   showHomeButton,
+  initialTour,
   initialTab,
   initialDemo,
   onGoHome,
@@ -120,6 +129,8 @@ export function DeepDiveFactoryApp({
   const [addingFormula, setAddingFormula] = useState(false);
 
   // Distill Drop state
+  const [dropUrl, setDropUrl] = useState("");
+  const [fetchingUrl, setFetchingUrl] = useState(false);
   const [dropHeading, setDropHeading] = useState("");
   const [dropLabel, setDropLabel] = useState("");
   const [dropText, setDropText] = useState("");
@@ -127,6 +138,15 @@ export function DeepDiveFactoryApp({
   const [uploading, setUploading] = useState(false);
   const [dropMsg, setDropMsg] = useState("");
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  // SM-2 Minting & Tour
+  const [mintingSrs, setMintingSrs] = useState(false);
+  const [banner, setBanner] = useState<{
+    kind: "success" | "error";
+    text: string;
+    jumpFactory?: string;
+  } | null>(null);
+  const [tourStep, setTourStep] = useState<number | null>(initialTour ? 0 : null);
 
   // Coach state
   const [coachTopic, setCoachTopic] = useState("The Riemann Hypothesis");
@@ -315,15 +335,85 @@ export function DeepDiveFactoryApp({
   const activeTierData = activeDossier?.depth_ladder?.[tier];
   const primaryConceptFactoryId = activeDossier?.lore_links?.[0]?.factory_id || "systhink";
 
+  const coachContextText = useMemo(
+    () => buildFrontierCoachContextText(activeDossier, tier),
+    [activeDossier, tier]
+  );
+
+  const coachStarters = useMemo(
+    () => buildFrontierCoachStarters(activeDossier, tier),
+    [activeDossier, tier]
+  );
+
+  const handleTourSelect = (idx: number) => {
+    setTourStep(idx);
+    const step = DEEPDIVE_TOUR_STEPS[idx];
+    if (step?.action?.tab) {
+      if (step.action.tab === "lab" && !hasLab) {
+        setActiveTab("brief");
+      } else {
+        setActiveTab(step.action.tab);
+      }
+    }
+  };
+
+  const handleFetchUrl = async () => {
+    if (!activeDossier || !dropUrl.trim()) return;
+    setFetchingUrl(true);
+    setDropMsg("");
+    try {
+      const res = await cogworksApi.extractDeepDiveUrl(activeDossier.id, dropUrl.trim());
+      setDropText(res.text);
+      if (!dropHeading.trim() && res.title) setDropHeading(res.title);
+      if (!dropLabel.trim() && res.domain) setDropLabel(res.domain);
+      setDropMsg(`Fetched ${res.word_count} words from ${res.domain}. Click Distill into Dossier below.`);
+    } catch (err) {
+      setDropMsg((err as Error).message || "Could not fetch URL.");
+    } finally {
+      setFetchingUrl(false);
+    }
+  };
+
+  const handleMintDossierSrs = async () => {
+    if (!activeDossier || mintingSrs) return;
+    setMintingSrs(true);
+    try {
+      const res = await cogworksApi.mintDeepDiveSrs(activeDossier.id, {
+        factory_id: primaryConceptFactoryId,
+      });
+      setBanner({
+        kind: "success",
+        text: `Minted ${res.minted_now} SM-2 flashcards from "${res.dossier_title}" into ${res.factory_id.toUpperCase()} Proving Grounds.`,
+        jumpFactory: res.factory_id,
+      });
+    } catch (err) {
+      setBanner({
+        kind: "error",
+        text: (err as Error).message || "Could not mint flashcards right now.",
+      });
+    } finally {
+      setMintingSrs(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100">
       <FactorySwitcher
         factory={factory}
         showHomeButton={showHomeButton}
         onGoHome={onGoHome}
-        onStartTour={() => {}}
+        onStartTour={() => setTourStep(0)}
         onOpenAiSettings={onOpenAiSettings}
       />
+
+      {tourStep !== null && (
+        <GuidedTour
+          stepIndex={tourStep}
+          steps={DEEPDIVE_TOUR_STEPS}
+          onSelectStep={handleTourSelect}
+          onClose={() => setTourStep(null)}
+        />
+      )}
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
         {newOpen ? (
@@ -463,25 +553,57 @@ export function DeepDiveFactoryApp({
               </button>
             </div>
 
-            {/* Navigation Tabs */}
-            <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+            {/* Prominent Folder-Tab Navigation */}
+            <nav className="mb-5 flex flex-wrap items-end gap-1 border-b border-slate-800/90">
           {navTabs
             .filter((t) => t.show)
             .map((t) => (
               <button
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                  activeTab === t.id
-                    ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-200"
-                    : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-                }`}
+                className={folderTabClass(activeTab === t.id, "cyan")}
               >
                 {t.icon}
                 <span>{t.label}</span>
               </button>
             ))}
         </nav>
+
+        {banner && (
+          <div
+            data-deepdive-banner="true"
+            className={`mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-xs ${
+              banner.kind === "success"
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+                : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>{banner.text}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {banner.jumpFactory && (
+                <button
+                  type="button"
+                  onClick={() => launchFactory(banner.jumpFactory!, false, "drills")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-100 hover:bg-emerald-500/30"
+                >
+                  <span>Open Proving Grounds</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Dismiss banner"
+                onClick={() => setBanner(null)}
+                className="rounded-lg p-1 text-slate-400 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {loading || !activeDossier ? (
           <div className="py-20 text-center text-sm text-slate-400">Loading Target Deep Dive Zone...</div>
@@ -525,6 +647,16 @@ export function DeepDiveFactoryApp({
                         <MessageSquareQuote className="h-3.5 w-3.5" />
                         Teach Back in Feynman
                         <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={mintingSrs}
+                        data-deepdive-mint-srs="true"
+                        onClick={handleMintDossierSrs}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/45 bg-indigo-500/15 px-3.5 py-2 text-xs font-bold text-indigo-200 hover:bg-indigo-500/25 disabled:opacity-60"
+                      >
+                        {mintingSrs ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5" />}
+                        Mint SM-2 Cards
                       </button>
                       <button
                         type="button"
@@ -684,7 +816,31 @@ export function DeepDiveFactoryApp({
                         </div>
                       </form>
                     )}
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative min-w-[220px] flex-1">
+                    <Globe className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cyan-400" />
+                    <input
+                      type="url"
+                      value={dropUrl}
+                      onChange={(e) => setDropUrl(e.target.value)}
+                      data-deepdive-url-input="true"
+                      placeholder="Paste public arXiv, Wikipedia, or article URL to fetch..."
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-8 pr-3 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={fetchingUrl || !dropUrl.trim()}
+                    data-deepdive-url-btn="true"
+                    onClick={handleFetchUrl}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+                  >
+                    {fetchingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe className="h-3.5 w-3.5" />}
+                    <span>Fetch URL</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       {activeDossier.key_formulas.map((kf, idx) => (
                         <div key={`${kf.label}-${idx}`} className="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
                           <div className="text-[11px] font-semibold text-slate-300">{kf.label}</div>
@@ -856,6 +1012,30 @@ export function DeepDiveFactoryApp({
                   </label>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative min-w-[220px] flex-1">
+                    <Globe className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cyan-400" />
+                    <input
+                      type="url"
+                      value={dropUrl}
+                      onChange={(e) => setDropUrl(e.target.value)}
+                      data-deepdive-url-input="true"
+                      placeholder="Paste public arXiv, Wikipedia, or article URL to fetch..."
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-8 pr-3 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={fetchingUrl || !dropUrl.trim()}
+                    data-deepdive-url-btn="true"
+                    onClick={handleFetchUrl}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+                  >
+                    {fetchingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe className="h-3.5 w-3.5" />}
+                    <span>Fetch URL</span>
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <input
                     type="text"
@@ -897,12 +1077,74 @@ export function DeepDiveFactoryApp({
             )}
 
             {activeTab === "coach" && (
-              <div className="max-w-4xl">
+              <div className="max-w-5xl space-y-4">
+                <div
+                  data-deepdive-coach-bar="true"
+                  className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                        Active Dossier &amp; Depth Tier
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {(
+                          [
+                            ["intuition", "1 · Intuition"],
+                            ["college", "2 · College Math"],
+                            ["frontier", "3 · Research Frontier"],
+                          ] as [DepthTierKey, string][]
+                        ).map(([k, lbl]) => (
+                          <button
+                            key={k}
+                            type="button"
+                            onClick={() => setTier(k)}
+                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                              tier === k
+                                ? "border-cyan-500/55 bg-cyan-500/20 text-cyan-100"
+                                : "border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
+                            }`}
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("brief")}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-slate-500 hover:text-white"
+                    >
+                      <BookOpen className="h-3 w-3" />
+                      <span>Back to Brief</span>
+                    </button>
+                  </div>
+
+                  {coachStarters.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {coachStarters.map((chip) => (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          data-deepdive-coach-chip={chip.id}
+                          onClick={() => {
+                            setCoachTopic(activeDossier.title);
+                            setCoachPrompt(chip.prompt);
+                          }}
+                          className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:bg-cyan-500/20"
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <SocraticTutorPanel
                   factoryId="deepdive"
-                  contextKey={`deepdive-${activeDossier.slug}`}
+                  contextKey={`deepdive-${activeDossier.slug}-${tier}`}
                   topic={coachTopic}
-                  contextText={`${activeDossier.title}: ${activeDossier.subtitle}. ${activeDossier.tagline}`}
+                  contextText={coachContextText}
                   pendingPrompt={coachPrompt}
                   onConsumedPrompt={() => setCoachPrompt("")}
                 />

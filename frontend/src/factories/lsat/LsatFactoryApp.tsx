@@ -13,11 +13,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { cogworksApi } from "../../core/api";
+import { ExamPaceTimer, ExamReviewBridges } from "../../core/components/ExamStudyTools";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { GuidedTour, LSAT_TOUR_STEPS } from "../../core/components/GuidedTour";
 import { LoreCodexTab } from "../../core/components/LoreCodexTab";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
 import { SrsDeckPanel } from "../../core/components/SrsDeckPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
 import type {
   FactoryInfo,
@@ -203,17 +205,13 @@ export function LsatFactoryApp({
           <GuidedTour stepIndex={tourIndex} steps={LSAT_TOUR_STEPS} onSelectStep={handleTourStep} onClose={() => setTourActive(false)} />
         )}
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-4">
+        <nav className="flex flex-wrap items-end gap-1 border-b border-slate-800/90">
           {navTabs.map((t) => (
             <button
               key={t.id}
               data-lsat-tab={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? "border-rose-400/60 bg-rose-500/15 text-rose-100"
-                  : "border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-700 hover:text-white"
-              }`}
+              className={folderTabClass(activeTab === t.id, "rose")}
             >
               {t.icon}
               <span>{t.label}</span>
@@ -222,7 +220,7 @@ export function LsatFactoryApp({
               )}
             </button>
           ))}
-        </div>
+        </nav>
 
         {/* Tab 1: 120-180 Simulator */}
         {activeTab === "exam" && (
@@ -285,7 +283,15 @@ export function LsatFactoryApp({
                       <span className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 font-bold text-rose-200">
                         {attempt.next_question.question_type} · Q{attempt.questions_answered + 1}/{attempt.target_questions}
                       </span>
-                      <span className="font-mono text-slate-300">Live Score Est: {attempt.scaled_score} ({attempt.band})</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ExamPaceTimer
+                          questionKey={attempt.next_question.id}
+                          targetSeconds={85}
+                          paused={Boolean(review)}
+                          tone="rose"
+                        />
+                        <span className="font-mono text-slate-300">Live Score Est: {attempt.scaled_score} ({attempt.band})</span>
+                      </div>
                     </div>
 
                     <div className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm leading-relaxed text-slate-200">
@@ -366,6 +372,17 @@ export function LsatFactoryApp({
                         <p className="text-amber-300">
                           <strong>Trap Diagnostic:</strong> {review.trap_note}
                         </p>
+                        <ExamReviewBridges
+                          questionId={attempt.next_question.id}
+                          conceptTitle={`LSAT ${attempt.next_question.question_type}`}
+                          frontPrompt={attempt.next_question.question}
+                          backExplanation={review.explanation}
+                          hint={review.trap_note}
+                          targetFactoryId={review.linked_factory || "logic"}
+                          unitId="lsat-missed"
+                          practiceTab={review.linked_factory ? "drills" : "recall"}
+                          launchFactory={launchFactory}
+                        />
                         <div className="flex justify-end pt-1">
                           <button
                             type="button"

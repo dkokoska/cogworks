@@ -4,6 +4,7 @@ import { cogworksApi } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { CISSP_TOUR_STEPS, GuidedTour } from "../../core/components/GuidedTour";
 import { LoreCodexTab } from "../../core/components/LoreCodexTab";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab } from "../../core/navigation";
 import type { CisspCurriculum, CisspReadinessResponse, FactoryInfo } from "../../core/types";
 import { CISSP_CODEX_CHAPTERS, type CisspLabAction } from "./cisspCodex";
@@ -138,16 +139,12 @@ export function CisspFactoryApp({
       />
 
       <div className="mx-auto max-w-[1680px] px-4 py-5 sm:px-6">
-        <nav className="mb-5 flex flex-wrap gap-2 border-b border-slate-800/80 pb-3">
+        <nav className="mb-5 flex flex-wrap items-end gap-1 border-b border-slate-800/90">
           {navTabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? "border-amber-500/50 bg-amber-500/15 text-amber-200"
-                  : "border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700"
-              }`}
+              className={folderTabClass(activeTab === t.id, "amber")}
             >
               {t.icon}
               <span>{t.label}</span>

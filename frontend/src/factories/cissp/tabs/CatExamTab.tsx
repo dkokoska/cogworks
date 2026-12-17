@@ -12,6 +12,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
+import { ExamPaceTimer, ExamReviewBridges } from "../../../core/components/ExamStudyTools";
+import { useNavigation } from "../../../core/navigation";
 import type {
   CisspAiScenarioResult,
   CisspCatAnswerResponse,
@@ -35,6 +37,7 @@ export function CatExamTab({
   onSessionChanged: () => void;
   onAskCoach: (topic: string, prompt: string, contextText: string) => void;
 }) {
+  const { launchFactory } = useNavigation();
   const [mode, setMode] = useState<"cat_quick" | "cat_full" | "domain_drill">(
     initialDomainFilter ? "domain_drill" : "cat_quick"
   );
@@ -45,6 +48,7 @@ export function CatExamTab({
   const [activeAttempt, setActiveAttempt] = useState<CisspCatAttempt | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [lastReview, setLastReview] = useState<CisspCatAnswerResponse["review"] | null>(null);
+  const [lastReviewedQ, setLastReviewedQ] = useState<{ id: string; stem: string; domainTitle: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
@@ -62,6 +66,7 @@ export function CatExamTab({
     setStarting(true);
     setError("");
     setLastReview(null);
+    setLastReviewedQ(null);
     setSelectedIndex(null);
     if (overrideMode) setMode(overrideMode);
     if (overrideDomain) setDomainFilter(overrideDomain);
@@ -83,15 +88,21 @@ export function CatExamTab({
 
   const handleSubmitAnswer = async () => {
     if (!activeAttempt?.next_question || selectedIndex === null || submitting) return;
+    const answeredQ = {
+      id: activeAttempt.next_question.id,
+      stem: activeAttempt.next_question.stem,
+      domainTitle: activeAttempt.next_question.domain_title,
+    };
     setSubmitting(true);
     setError("");
     try {
       const res = await cogworksApi.answerCisspCat(activeAttempt.id, {
-        question_id: activeAttempt.next_question.id,
+        question_id: answeredQ.id,
         selected_index: selectedIndex,
       });
       setActiveAttempt(res.attempt);
       setLastReview(res.review);
+      setLastReviewedQ(answeredQ);
       setSelectedIndex(null);
       onSessionChanged();
     } catch (err) {
@@ -416,22 +427,45 @@ export function CatExamTab({
                   <div className="mt-0.5 text-slate-300">{lastReview.trap_analysis}</div>
                 </div>
               </div>
+              {lastReviewedQ && (
+                <div className="pt-1">
+                  <ExamReviewBridges
+                    questionId={lastReviewedQ.id}
+                    conceptTitle={`CISSP ${lastReviewedQ.domainTitle}`}
+                    frontPrompt={lastReviewedQ.stem}
+                    backExplanation={`${lastReview.explanation} (Manager Lens: ${lastReview.manager_lens})`}
+                    hint={lastReview.trap_analysis}
+                    targetFactoryId="cyber"
+                    unitId="cissp-missed"
+                    practiceTab="drills"
+                    launchFactory={launchFactory}
+                  />
+                </div>
+              )}
             </div>
           )}
 
           {/* Active Question Card */}
           {activeAttempt.status === "active" && activeAttempt.next_question ? (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-semibold text-cyan-200">
-                  {activeAttempt.next_question.domain_code}: {activeAttempt.next_question.domain_title}
-                </span>
-                <span className="rounded-md border border-purple-500/35 bg-purple-500/10 px-2 py-0.5 font-bold text-purple-200">
-                  {activeAttempt.next_question.question_type}
-                </span>
-                <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 uppercase text-[10px] text-slate-300">
-                  Difficulty: {activeAttempt.next_question.difficulty}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-semibold text-cyan-200">
+                    {activeAttempt.next_question.domain_code}: {activeAttempt.next_question.domain_title}
+                  </span>
+                  <span className="rounded-md border border-purple-500/35 bg-purple-500/10 px-2 py-0.5 font-bold text-purple-200">
+                    {activeAttempt.next_question.question_type}
+                  </span>
+                  <span className="rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 uppercase text-[10px] text-slate-300">
+                    Difficulty: {activeAttempt.next_question.difficulty}
+                  </span>
+                </div>
+                <ExamPaceTimer
+                  questionKey={activeAttempt.next_question.id}
+                  targetSeconds={72}
+                  paused={submitting}
+                  tone="amber"
+                />
               </div>
 
               <h3 className="text-base font-semibold leading-relaxed text-white">

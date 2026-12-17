@@ -593,6 +593,114 @@ def delete_dossier(db: Session, dossier_id: int) -> None:
     db.commit()
 
 
+def mint_dossier_srs_cards(
+    db: Session,
+    dossier_id: int,
+    factory_id: str = "",
+) -> dict[str, Any]:
+    """Mint key intuition, equation, and frontier bottleneck flashcards into a linked Lore Proving Grounds."""
+    from app.core.models import SrsCard
+    from app.core.registry import FACTORIES_BY_ID
+
+    row = db.get(DeepDiveDossier, dossier_id)
+    if not row:
+        raise ValueError(f"Dossier #{dossier_id} not found")
+
+    lore_links = _loads_json(row.lore_links_json, [])
+    default_fid = (
+        str(lore_links[0].get("factory_id") or "").strip().lower()
+        if isinstance(lore_links, list) and lore_links and isinstance(lore_links[0], dict)
+        else ""
+    )
+    target_fid = (factory_id.strip().lower() or default_fid or "ml")
+    if target_fid not in FACTORIES_BY_ID:
+        raise ValueError(f"Unknown factory '{target_fid}'")
+
+    ladder = _loads_json(row.depth_ladder_json, {})
+    formulas = _loads_json(row.key_formulas_json, [])
+    why_now = _loads_json(row.why_now_json, [])
+
+    cards_spec: list[tuple[str, str, str, str]] = []
+
+    intuition = ladder.get("intuition") if isinstance(ladder, dict) else None
+    if isinstance(intuition, dict) and (intuition.get("summary") or intuition.get("body")):
+        back_text = f"{intuition.get('heading', '')}: {intuition.get('summary', '')} {str(intuition.get('body', ''))[:500]}".strip()
+        cards_spec.append(
+            (
+                f"Explain the core intuition behind {row.title} (without relying on jargon)",
+                back_text[:850],
+                (row.subtitle or row.tagline or row.title)[:240],
+                "",
+            )
+        )
+
+    for kf in (formulas if isinstance(formulas, list) else [])[:2]:
+        if not isinstance(kf, dict) or not kf.get("label"):
+            continue
+        cards_spec.append(
+            (
+                f"What does the equation '{kf['label']}' capture in {row.title}?",
+                str(kf.get("note") or kf.get("latex") or "")[:700],
+                f"Deep Dive: {row.title}"[:240],
+                str(kf.get("latex") or "")[:250],
+            )
+        )
+
+    frontier = ladder.get("frontier") if isinstance(ladder, dict) else None
+    if isinstance(frontier, dict) and (frontier.get("summary") or frontier.get("heading")):
+        hint_src = (
+            why_now[0].get("title", "")
+            if isinstance(why_now, list) and why_now and isinstance(why_now[0], dict)
+            else row.title
+        )
+        cards_spec.append(
+            (
+                f"What is the open research frontier bottleneck in {row.title}?",
+                f"{frontier.get('heading', '')}: {frontier.get('summary', '')}".strip()[:750],
+                str(hint_src or row.title)[:240],
+                "",
+            )
+        )
+
+    if not cards_spec:
+        cards_spec.append(
+            (
+                f"Summarize the central breakthrough and mechanism of {row.title}",
+                (row.subtitle or row.tagline or row.title)[:750],
+                row.title[:240],
+                "",
+            )
+        )
+
+    minted_ids: list[str] = []
+    for front, back, hint, formula_or_smiles in cards_spec:
+        card_id = f"deepdive-{row.id}-{uuid.uuid4().hex[:6]}"
+        db.add(
+            SrsCard(
+                id=card_id,
+                factory_id=target_fid,
+                unit_id=f"{target_fid}-deepdive",
+                topic=row.title[:150],
+                difficulty="core",
+                card_type="deepdive",
+                front=front[:400],
+                back=back[:850],
+                hint=hint[:240],
+                formula_or_smiles=formula_or_smiles[:250],
+            )
+        )
+        minted_ids.append(card_id)
+
+    db.commit()
+    return {
+        "ok": True,
+        "minted_ids": minted_ids,
+        "minted_now": len(minted_ids),
+        "factory_id": target_fid,
+        "dossier_title": row.title,
+    }
+
+
 def get_deepdive_summary_metrics(db: Session) -> dict[str, Any]:
     seed_deepdive_data(db)
     rows = db.scalars(select(DeepDiveDossier)).all()

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, ArrowRight, BookOpen, CheckCircle2, Clock, Flame, FlaskConical, Play, RotateCcw, Sparkles, Stethoscope, Target, XCircle } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
+import { ExamReviewBridges } from "../../../core/components/ExamStudyTools";
 import { selectPendingCodexChapter } from "../../../core/components/LoreCodexTab";
 import { FACTORY_META_MAP } from "../../../core/factoryTaxonomy";
 import { useNavigation } from "../../../core/navigation";
@@ -593,6 +594,17 @@ export function McatExamTab({
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
                     <span>{review.trap_note}</span>
                   </div>
+                  <ExamReviewBridges
+                    questionId={review.question_id}
+                    conceptTitle={`MCAT ${activeQ.section_code}: ${activeQ.topic}`}
+                    frontPrompt={activeQ.stem}
+                    backExplanation={review.explanation}
+                    hint={review.trap_note}
+                    targetFactoryId={review.linked_factory || "mcat"}
+                    unitId="mcat-missed"
+                    practiceTab={review.linked_factory ? "drills" : "recall"}
+                    launchFactory={launchFactory}
+                  />
                   {attempt.status === "active" && attempt.next_question ? (
                     <div className="flex justify-end">
                       <button

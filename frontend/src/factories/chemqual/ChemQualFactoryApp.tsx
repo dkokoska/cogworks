@@ -6,18 +6,19 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FileCheck2,
-  FlaskConical,
   Layers,
   MessageSquare,
   Sparkles,
   XCircle,
 } from "lucide-react";
 import { cogworksApi } from "../../core/api";
+import { ExamPaceTimer, ExamReviewBridges } from "../../core/components/ExamStudyTools";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { CHEMQUAL_TOUR_STEPS, GuidedTour } from "../../core/components/GuidedTour";
 import { LoreCodexTab } from "../../core/components/LoreCodexTab";
 import { SocraticTutorPanel } from "../../core/components/SocraticTutorPanel";
 import { SrsDeckPanel } from "../../core/components/SrsDeckPanel";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab, useNavigation } from "../../core/navigation";
 import type {
   ChemQualChalkResult,
@@ -228,64 +229,46 @@ export function ChemQualFactoryApp({
           <GuidedTour stepIndex={tourIndex} steps={CHEMQUAL_TOUR_STEPS} onSelectStep={handleTourStep} onClose={() => setTourActive(false)} />
         )}
 
-        {/* Mission Control Hero + Inkwell Chem PhD Rubrics Shortcut */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/30 bg-gradient-to-r from-orange-950/35 via-slate-900 to-slate-900 p-4">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-400">
-              <FlaskConical className="h-4 w-4" />
-              <span>Mission Studio · Chemistry PhD Qualifying Exams &amp; Oral Candidacy</span>
-            </div>
-            <h1 className="text-xl font-bold text-white sm:text-2xl">{factory.name}</h1>
-            <p className="text-xs text-slate-300">
-              Train written cumulative/track exams across all 4 chemistry divisions, rehearse 2nd-year oral committee defenses, and polish JACS/GRFP proposals.
-            </p>
+        {/* Prominent Folder-Tab Strip + Compact Standing & Inkwell Shortcut */}
+        <nav className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-800/90">
+          <div className="flex flex-wrap items-end gap-1">
+            {(
+              [
+                { id: "exam", label: "Written Qual Simulator", icon: <ClipboardCheck className="h-4 w-4" /> },
+                { id: "oral", label: "2nd-Year Oral Defense", icon: <MessageSquare className="h-4 w-4" /> },
+                { id: "chalk", label: "Chalk-Talk Drills", icon: <Sparkles className="h-4 w-4" /> },
+                { id: "codex", label: "Qual Strategy Codex", icon: <BookMarked className="h-4 w-4" /> },
+                { id: "recall", label: "24 Cards & Coach", icon: <Layers className="h-4 w-4" /> },
+              ] as { id: ChemQualTab; label: string; icon: JSX.Element }[]
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setActiveTab(t.id)}
+                className={folderTabClass(activeTab === t.id, "amber")}
+              >
+                {t.icon}
+                <span>{t.label}</span>
+              </button>
+            ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+
+          <div className="ml-auto flex flex-wrap items-center gap-2 pb-1.5">
             {readiness && (
-              <div className="rounded-xl border border-slate-800 bg-slate-950/90 px-3.5 py-2 text-xs">
-                <div className="text-[10px] uppercase text-slate-400">Latest Standing · Cards Due: {readiness.srs_due}/{readiness.srs_total}</div>
-                <div className="font-bold text-orange-300">
-                  {readiness.latest_band} ({readiness.latest_score_pct.toFixed(0)}%)
-                </div>
-              </div>
+              <span className="rounded-xl border border-slate-800 bg-slate-950/90 px-2.5 py-1.5 text-[11px] font-semibold text-orange-300">
+                Standing: {readiness.latest_band} ({readiness.latest_score_pct.toFixed(0)}%) · {readiness.srs_due}/{readiness.srs_total} due
+              </span>
             )}
             <button
               type="button"
               onClick={() => launchFactory("inkwell", false, "grader")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-orange-400/50 bg-orange-500/15 px-3.5 py-2 text-xs font-semibold text-orange-200 hover:bg-orange-500/25"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-orange-400/50 bg-orange-500/15 px-3 py-1.5 text-xs font-semibold text-orange-200 hover:bg-orange-500/25"
             >
               <FileCheck2 className="h-3.5 w-3.5" />
-              Open Inkwell Chem PhD Rubrics
+              Inkwell Chem PhD Rubrics
             </button>
           </div>
-        </div>
-
-        {/* Navigation Strip */}
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              { id: "exam", label: "Written Qual Simulator", icon: <ClipboardCheck className="h-4 w-4" /> },
-              { id: "oral", label: "2nd-Year Oral Defense", icon: <MessageSquare className="h-4 w-4" /> },
-              { id: "chalk", label: "Chalk-Talk Drills", icon: <Sparkles className="h-4 w-4" /> },
-              { id: "codex", label: "Qual Strategy Codex", icon: <BookMarked className="h-4 w-4" /> },
-              { id: "recall", label: "24 Cards & Coach", icon: <Layers className="h-4 w-4" /> },
-            ] as { id: ChemQualTab; label: string; icon: JSX.Element }[]
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? "border-orange-400 bg-orange-500/20 text-orange-100"
-                  : "border-slate-800 bg-slate-900/80 text-slate-300 hover:border-slate-600 hover:text-white"
-              }`}
-            >
-              {t.icon}
-              {t.label}
-            </button>
-          ))}
-        </div>
+        </nav>
 
         {/* Tab 1: Pick-Your-Track Written Qual Simulator */}
         {activeTab === "exam" && curriculum && (
@@ -336,9 +319,17 @@ export function ChemQualFactoryApp({
                   <span className="rounded-lg border border-orange-500/40 bg-orange-500/15 px-2.5 py-1 font-bold text-orange-200">
                     Question {attempt.questions_answered + 1} / {attempt.target_questions} · {activeQ.topic}
                   </span>
-                  <span className="font-mono text-slate-300">
-                    Score: {attempt.correct_count}/{attempt.questions_answered} ({attempt.band})
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ExamPaceTimer
+                      questionKey={activeQ.id}
+                      targetSeconds={120}
+                      paused={Boolean(review)}
+                      tone="amber"
+                    />
+                    <span className="font-mono text-slate-300">
+                      Score: {attempt.correct_count}/{attempt.questions_answered} ({attempt.band})
+                    </span>
+                  </div>
                 </div>
                 <p className="text-sm font-medium leading-relaxed text-white">{activeQ.stem}</p>
                 <div className="space-y-2">
@@ -406,6 +397,17 @@ export function ChemQualFactoryApp({
                     </div>
                     <div className="text-amber-200"><strong>Qual Trap:</strong> {review.trap_note}</div>
                     <div className="text-slate-200">{review.explanation}</div>
+                    <ExamReviewBridges
+                      questionId={activeQ.id}
+                      conceptTitle={`${activeQ.division}: ${activeQ.topic}`}
+                      frontPrompt={activeQ.stem}
+                      backExplanation={review.explanation}
+                      hint={review.trap_note}
+                      targetFactoryId={review.linked_factory || "orgo"}
+                      unitId="chemqual-missed"
+                      practiceTab={review.linked_factory ? "drills" : "recall"}
+                      launchFactory={launchFactory}
+                    />
                     <button
                       type="button"
                       onClick={handleAdvanceQuestion}

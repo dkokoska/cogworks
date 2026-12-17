@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.factories.deepdive.engine import analyze_prime_staircase, analyze_riemann_zeta
+from app.factories.deepdive.models import DeepDiveDossier
 from app.factories.deepdive.playbook import build_deepdive_playbook_html
 from app.factories.deepdive.service import (
     add_dossier_formula,
@@ -21,8 +22,10 @@ from app.factories.deepdive.service import (
     distill_into_dossier,
     get_dossier_by_slug,
     list_dossiers,
+    mint_dossier_srs_cards,
     refresh_dossier_lore_links,
 )
+from app.factories.distiller.service import extract_text_from_url
 from app.factories.inkwell.router import MAX_MULTI_TOTAL_BYTES, MAX_MULTI_UPLOAD_FILES, MAX_UPLOAD_BYTES
 from app.factories.inkwell.service import extract_essay_from_uploads
 
@@ -45,6 +48,14 @@ class DossierFormulaRequest(BaseModel):
     label: str = Field(min_length=1, max_length=140)
     latex: str = Field(min_length=1, max_length=400)
     note: str = ""
+
+
+class DossierUrlRequest(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+
+
+class DossierMintSrsRequest(BaseModel):
+    factory_id: str = ""
 
 
 class RiemannZetaRequest(BaseModel):
@@ -138,6 +149,37 @@ async def extract_dossier_upload(
         raw_files.append((f.filename or "upload.txt", data))
     try:
         return await run_in_threadpool(extract_essay_from_uploads, db, raw_files)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/dossiers/{dossier_id}/extract-url")
+async def extract_dossier_url_endpoint(
+    dossier_id: int,
+    payload: DossierUrlRequest,
+    db: Session = Depends(get_db),
+):
+    row = db.get(DeepDiveDossier, dossier_id)
+    if not row:
+        raise HTTPException(status_code=404, detail=f"Dossier #{dossier_id} not found")
+    try:
+        return await run_in_threadpool(extract_text_from_url, payload.url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/dossiers/{dossier_id}/mint-srs")
+def mint_dossier_srs_endpoint(
+    dossier_id: int,
+    payload: DossierMintSrsRequest | None = None,
+    db: Session = Depends(get_db),
+):
+    try:
+        return mint_dossier_srs_cards(
+            db,
+            dossier_id=dossier_id,
+            factory_id=(payload.factory_id if payload else ""),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

@@ -1537,6 +1537,38 @@ export const cogworksApi = {
       body: JSON.stringify(payload),
     });
   },
+  async extractDeepDiveUrl(
+    dossierId: number,
+    url: string
+  ): Promise<{
+    url: string;
+    title: string;
+    text: string;
+    word_count: number;
+    domain: string;
+  }> {
+    if (IS_STANDALONE) throw new Error("Fetching live web URLs requires the local CogWorks server.");
+    return apiJson(`/api/factories/deepdive/dossiers/${dossierId}/extract-url`, {
+      method: "POST",
+      body: JSON.stringify({ url }),
+    });
+  },
+  async mintDeepDiveSrs(
+    dossierId: number,
+    payload: { factory_id?: string } = {}
+  ): Promise<{
+    ok: boolean;
+    minted_ids: string[];
+    minted_now: number;
+    factory_id: string;
+    dossier_title: string;
+  }> {
+    if (IS_STANDALONE) return offlineStore.mintDeepDiveSrsOffline(dossierId, payload);
+    return apiJson(`/api/factories/deepdive/dossiers/${dossierId}/mint-srs`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
   async analyzeRiemannZeta(payload: { t_min?: number; t_max?: number; sigma?: number; samples?: number }): Promise<RiemannZetaResponse> {
     if (IS_STANDALONE) return offlineStore.analyzeRiemannZetaOffline(payload.sigma ?? 0.5);
     return apiJson("/api/factories/deepdive/riemann/zeta", { method: "POST", body: JSON.stringify(payload) });

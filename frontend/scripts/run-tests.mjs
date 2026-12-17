@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const outDir = path.join(rootDir, ".test-dist");
 const entries = [
+  "missions.test.tsx",
   "mathlab.test.tsx",
   "feynman.test.tsx",
   "decision.test.tsx",

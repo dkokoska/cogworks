@@ -236,6 +236,33 @@ export const MATHLAB_TOUR_STEPS: TourStep<{ tab: "workbench" | "saved" | "coach"
   },
 ];
 
+export const DEEPDIVE_TOUR_STEPS: TourStep<{ tab: "brief" | "lab" | "distill" | "coach" }>[] = [
+  {
+    title: "1. Living Frontier Dossiers & 3-Tier Depth Ladder",
+    body: "Switch across flagship and custom dossiers, step cleanly from Intuition → College Math → Research Frontier, click any key equation for Formula Lab, and jump into linked Lore studios.",
+    hint: "Click Mint SM-2 Cards on any dossier to save its intuition & equations into Proving Grounds.",
+    action: { tab: "brief" },
+  },
+  {
+    title: "2. Interactive Frontier Visualizer",
+    body: "Probe live mathematical and scientific simulations tuned to flagship topics (Riemann Zeta zeros, P vs NP, Protein Folding, QEC, Fusion Lawson, Mechanistic Interp & more).",
+    hint: "Each flagship dossier pairs conceptual exposition with an interactive workbench.",
+    action: { tab: "lab" },
+  },
+  {
+    title: "3. Distill Drop (URL, PDF & Notes)",
+    body: "Paste any public arXiv, Wikipedia, or research article URL, drop PDFs/images, or paste source excerpts to distill updates straight into your living dossier.",
+    hint: "Use Fetch URL to pull clean article prose right into the Distill Drop box.",
+    action: { tab: "distill" },
+  },
+  {
+    title: "4. Context-Aware Frontier Coach",
+    body: "Spar with the Frontier Coach pre-loaded with your active Depth Ladder tier, key equations, and distilled paper drops — or launch a 1-click intuition starter chip.",
+    hint: "Switch between Tiers 1–3 right inside Coach to shift the depth of questioning.",
+    action: { tab: "coach" },
+  },
+];
+
 export const ML_TOUR_STEPS: TourStep<MlLabAction>[] = [
   {
     title: "1. ML & Deep Learning Path",

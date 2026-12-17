@@ -2097,6 +2097,60 @@ export const offlineStore = {
     saveState(state);
     return dossiers[idx];
   },
+  mintDeepDiveSrsOffline(
+    dossierId: number,
+    payload: { factory_id?: string } = {}
+  ): { ok: boolean; minted_ids: string[]; minted_now: number; factory_id: string; dossier_title: string } {
+    const dossiers = this.listDeepDiveDossiersOffline();
+    const state = loadState();
+    const d = dossiers.find((x) => x.id === dossierId);
+    if (!d) throw new Error(`Dossier #${dossierId} not found`);
+    const targetFid = (payload.factory_id || d.lore_links?.[0]?.factory_id || "ml").trim().toLowerCase();
+    const specs = [
+      {
+        front: `Explain the core intuition behind ${d.title} (without relying on jargon)`,
+        back: `${d.depth_ladder?.intuition?.heading || ""}: ${d.depth_ladder?.intuition?.summary || d.subtitle}`.trim().slice(0, 850),
+        hint: d.subtitle || d.title,
+        formula: "",
+      },
+      {
+        front: d.key_formulas?.[0]?.label
+          ? `What does '${d.key_formulas[0].label}' capture in ${d.title}?`
+          : `What is the open research frontier bottleneck in ${d.title}?`,
+        back: d.key_formulas?.[0]?.note || d.depth_ladder?.frontier?.summary || d.tagline || d.subtitle,
+        hint: `Deep Dive: ${d.title}`,
+        formula: d.key_formulas?.[0]?.latex || "",
+      },
+    ];
+    const minted_ids: string[] = [];
+    specs.forEach((sp, i) => {
+      const cid = `deepdive-${d.id}-${i}-${Date.now()}`;
+      minted_ids.push(cid);
+      state.cards.unshift({
+        id: cid,
+        factory_id: targetFid,
+        unit_id: `${targetFid}-deepdive`,
+        topic: d.title.slice(0, 150),
+        difficulty: "core",
+        card_type: "deepdive",
+        front: sp.front,
+        back: sp.back,
+        hint: sp.hint,
+        formula_or_smiles: sp.formula,
+        ease_factor: 2.5,
+        interval_days: 0,
+        repetitions: 0,
+        lapses: 0,
+        state: "new",
+        due_at: new Date().toISOString(),
+        last_reviewed_at: null,
+        is_due: true,
+        next_intervals: { 1: "<1m", 2: "1d", 3: "1d", 4: "4d" },
+      });
+    });
+    saveState(state);
+    return { ok: true, minted_ids, minted_now: minted_ids.length, factory_id: targetFid, dossier_title: d.title };
+  },
   analyzeRiemannZetaOffline(sigma = 0.5): RiemannZetaResponse {
     const base = embedded.deepdive?.default_zeta;
     if (base && Math.abs(sigma - 0.5) < 0.02) return base;

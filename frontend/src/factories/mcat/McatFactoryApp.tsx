@@ -4,6 +4,7 @@ import { cogworksApi } from "../../core/api";
 import { FactorySwitcher } from "../../core/components/FactorySwitcher";
 import { GuidedTour, MCAT_TOUR_STEPS } from "../../core/components/GuidedTour";
 import { LoreCodexTab } from "../../core/components/LoreCodexTab";
+import { folderTabClass } from "../../core/components/StudioTabs";
 import { useFactoryTab } from "../../core/navigation";
 import type { FactoryInfo, McatCurriculum, McatReadinessResponse } from "../../core/types";
 import { MCAT_CODEX_CHAPTERS, type McatLabAction } from "./mcatCodex";
@@ -140,17 +141,13 @@ export function McatFactoryApp({
           />
         )}
 
-        <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-4">
+        <nav className="mb-6 flex flex-wrap items-end gap-1 border-b border-slate-800/90">
           {navTabs.map((t) => (
             <button
               key={t.id}
               data-mcat-tab={t.id}
               onClick={() => setActiveTab(t.id)}
-              className={`inline-flex min-h-[38px] items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                activeTab === t.id
-                  ? "border-teal-400/60 bg-teal-500/15 text-teal-100"
-                  : "border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-700 hover:text-white"
-              }`}
+              className={folderTabClass(activeTab === t.id, "teal")}
             >
               {t.icon}
               <span>{t.label}</span>
@@ -161,7 +158,7 @@ export function McatFactoryApp({
               )}
             </button>
           ))}
-        </div>
+        </nav>
 
         {activeTab === "exam" && (
           <McatExamTab
