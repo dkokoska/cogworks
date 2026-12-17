@@ -4,7 +4,6 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
-  Clock,
   Compass,
   FlaskConical,
   GraduationCap,
@@ -13,12 +12,9 @@ import {
 } from "lucide-react";
 import { CODEX_INTRO_CHAPTERS } from "../../../core/codexIntroChapters";
 import { CodexHeroArt } from "../../../core/components/CogWorksArt";
-import {
-  UnitZeroFoundationsDrawer,
-  UnitZeroIntroDrawer,
-} from "../../../core/components/lore/ChapterZeroMapPanel";
+import { UnitZeroFoundationsDrawer } from "../../../core/components/lore/ChapterZeroMapPanel";
 import { LORE_FACTORY_CURIOSITY, UNIT_CURIOSITY_HOOKS } from "../../../core/loreCuriosity";
-import { openLabGuide } from "../../../core/navigation";
+import { openLabGuide, selectPendingCodexChapter } from "../../../core/navigation";
 import type { OrgoCurriculum, OrgoLabAction } from "../../../core/types";
 
 export function OverviewTab({
@@ -32,7 +28,6 @@ export function OverviewTab({
   onNavigate: (action: OrgoLabAction) => void;
   onStartDemo: (demoId: string) => void;
 }) {
-  const [unit0Open, setUnit0Open] = useState(false);
   const [foundationsOpen, setFoundationsOpen] = useState(false);
   const doneSteps = curriculum.labs.reduce(
     (acc, l) => acc + l.steps.filter((s) => completedSteps[s.id]).length,
@@ -51,11 +46,6 @@ export function OverviewTab({
                 <Sparkles className="h-4 w-4" />
                 <span>Interactive Organic Chemistry Playground</span>
               </span>
-              {unit0 && (
-                <span className="rounded-full border border-slate-700/80 bg-slate-950/75 px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-300">
-                  Unit 0 · ~{unit0.readMinutes}m read
-                </span>
-              )}
               {doneSteps > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-200">
                   <Sparkles className="h-3 w-3" />
@@ -73,42 +63,6 @@ export function OverviewTab({
             </p>
 
             <div className="flex flex-wrap items-center gap-2 pt-1.5">
-              <button
-                type="button"
-                onClick={() => onNavigate({ tab: "codex", codexUnitId: curriculum.units[0]?.id })}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/25"
-              >
-                <span>Start Unit 1</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-
-              {unit0?.labId && (
-                <button
-                  type="button"
-                  onClick={() => openLabGuide("orgo", unit0.labId)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white"
-                >
-                  <Compass className="h-3.5 w-3.5 text-cyan-300" />
-                  <span>Lab Guide</span>
-                </button>
-              )}
-
-              {unit0 && (
-                <button
-                  type="button"
-                  onClick={() => setUnit0Open((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                    unit0Open
-                      ? "border-cyan-500/45 bg-cyan-500/15 text-cyan-100"
-                      : "border-slate-700/80 bg-slate-950/75 text-slate-300 hover:border-slate-500 hover:text-white"
-                  }`}
-                >
-                  <BookOpen className="h-3.5 w-3.5 text-cyan-300" />
-                  <span>{unit0Open ? "Hide Unit 0 Intro" : "Read Unit 0 Intro"}</span>
-                  {unit0Open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                </button>
-              )}
-
               {unit0?.prerequisites && unit0.prerequisites.length > 0 && (
                 <button
                   type="button"
@@ -126,6 +80,31 @@ export function OverviewTab({
                   ) : (
                     <ChevronDown className="h-3.5 w-3.5" />
                   )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (unit0) {
+                    selectPendingCodexChapter("orgo", unit0.id);
+                  }
+                  onNavigate({ tab: "codex", codexUnitId: unit0?.unitId || curriculum.units[0]?.id });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/25"
+              >
+                <span>Start Unit</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+
+              {unit0?.labId && (
+                <button
+                  type="button"
+                  onClick={() => openLabGuide("orgo", unit0.labId)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white"
+                >
+                  <Compass className="h-3.5 w-3.5 text-cyan-300" />
+                  <span>Lab Guide</span>
                 </button>
               )}
             </div>
@@ -169,7 +148,6 @@ export function OverviewTab({
           </div>
         </div>
 
-        {unit0Open && unit0 && <UnitZeroIntroDrawer factoryId="orgo" unit0={unit0} />}
         {foundationsOpen && unit0?.prerequisites && (
           <UnitZeroFoundationsDrawer prerequisites={unit0.prerequisites} />
         )}
@@ -204,10 +182,6 @@ export function OverviewTab({
                         ✨ Explored
                       </span>
                     )}
-                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                      <Clock className="h-3 w-3" />
-                      {unit.estimated_minutes}m
-                    </span>
                   </div>
                 </div>
 

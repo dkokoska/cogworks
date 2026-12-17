@@ -742,7 +742,6 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                         ✨ Read
                       </span>
                     )}
-                    <span className="text-slate-500">~{c.readMinutes}m read</span>
                   </div>
                 </div>
                 <div className="mt-1 text-sm font-bold text-white">{c.title}</div>
@@ -806,10 +805,9 @@ export function LoreCodexTab<TAction = Record<string, any>>({
             <div className="flex flex-wrap items-center gap-2">
               {activeChapter.chapterNum === 0 && (
                 <span className="hidden sm:inline text-xs text-slate-400">
-                  {allChapters.length} chapters ·
+                  {allChapters.length} chapters
                 </span>
               )}
-              <span className="text-xs text-slate-400">~{activeChapter.readMinutes} min read</span>
               {!showChapterActionsBar && heroUtilities}
               <button
                 type="button"
