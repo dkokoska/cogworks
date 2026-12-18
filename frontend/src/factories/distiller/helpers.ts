@@ -87,6 +87,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "During Transformer prefill, all prompt tokens are processed in parallel, saturating GPU tensor-core FLOPs. During autoregressive token-by-token decoding, however, generating one new token requires loading the entire **KV cache** and all model weights from HBM into SRAM.\n\n" +
       "Total KV cache memory grows linearly with batch size $B$, context length $S$, layers $L$, and KV heads $H_{kv}$: $M_{kv} = 2 B S L H_{kv} d_{head} b$. Switching from Multi-Head Attention to **Grouped-Query Attention (GQA)** and quantizing keys/values (`q8_0`) slashes memory traffic without sacrificing reasoning quality.",
   },
+  {
+    id: "bioelectric-morphospace",
+    label: "Bioelectric Planaria",
+    title: "Bioelectric Target Morphology & Non-Genetic Memory",
+    target_factory_id: "alife",
+    lens: "research_paper",
+    source_label: "Morphogenesis & Basal Cognition Review",
+    source_text:
+      "In planarian regeneration, resting cellular membrane potentials ($V_{\\text{mem}}$) coupled through connexin **gap junctions** encode anterior head (~`-20 mV`) vs posterior tail (~`-68 mV`) polarity across tissues. Temporarily blocking gap junctions immediately after amputation isolates posterior blastemas, inducing two-headed worms without modifying DNA sequence.\n\n" +
+      "Crucially, re-cutting a drug-free two-headed worm weeks later STILL yields two heads across generations of cuts—demonstrating that anatomical form is stored as a rewritable **bioelectric attractor memory** rather than fixed solely inside static genetic blueprints.",
+  },
 ];
 
 export interface CodexChapterOption {

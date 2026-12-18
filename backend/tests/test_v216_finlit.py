@@ -23,8 +23,8 @@ from app.main import app  # noqa: E402
 def test_finlit_curriculum_screener_technicals_sizing_and_playbook():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.4.1"
-        assert len(suite["factories"]) == 60
+        assert suite["suite"]["version"] == "3.5.0"
+        assert len(suite["factories"]) == 61
         fl_spec = next(f for f in suite["factories"] if f["id"] == "finlit")
         assert fl_spec["wing"] == "lore"
         assert fl_spec["icon"] == "wallet"

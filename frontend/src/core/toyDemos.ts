@@ -1963,6 +1963,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#06b6d4",
     beats: [{ id: "cq-d2", badge: "Step 1 · Committee Control Challenge", headline: "Defend homogeneous Pd cross-coupling against nanoparticle leaching challenges using Hg(0) amalgamation, Maitlis 3-phase & ICP-MS blanks!", bubble: "PhD oral committees score decisive falsification controls far above qualitative buzzwords.", takeaway: "Always name what opposing outcome proves you wrong.", durationMs: 3600, action: { tab: "oral", oralCaseId: "oral_suzuki_cat" } }],
   },
+  "alife-lenia": {
+    id: "alife-lenia",
+    factoryId: "alife",
+    tab: "lenia-lab",
+    title: "Pilot Continuous Lenia Orbium Solitons",
+    accent: "#34d399",
+    beats: [{ id: "al-d1", badge: "Step 1 · Autopoietic Ring Growth", headline: "Watch Lenia Orbium swim smoothly on μ=0.15, σ=0.017—then paint extra cells or nudge μ upward past 0.29 to trigger starvation collapse!", bubble: "Dissipative solitons survive ONLY inside the narrow G(u; μ, σ) window balancing front growth against tail evaporation.", takeaway: "Autopoiesis is self-maintenance through constant turnover.", durationMs: 3600, action: { tab: "lenia-lab", caMode: "lenia", leniaPreset: "lenia_orbium" } }],
+  },
+  "alife-turing": {
+    id: "alife-turing",
+    factoryId: "alife",
+    tab: "turing-lab",
+    title: "Grow Dividing Mitosis & Coral Morphogenesis",
+    accent: "#14b8a6",
+    beats: [{ id: "al-d2", badge: "Step 1 · Symmetry Breaking", headline: "Run Mitosis (f=0.0367, k=0.0649) to watch spots pinch in half, then click the Coral or Labyrinth dot on the (f, k) phase map!", bubble: "Fast substrate/inhibitor U depletes around slow autocatalyst V, carving intrinsic wavelengths λ automatically.", takeaway: "Local reaction–diffusion rules replace global coordinate grids.", durationMs: 3600, action: { tab: "turing-lab", turingPreset: "mitosis" } }],
+  },
+  "alife-bioelectric": {
+    id: "alife-bioelectric",
+    factoryId: "alife",
+    tab: "bioelectric-lab",
+    title: "Rewire Planaria Polarity (0% DNA Edits)",
+    accent: "#8b5cf6",
+    beats: [{ id: "al-d3", badge: "Step 1 · Bioelectric Memory", headline: "Drop Gap-Junction Coupling to 12% to grow a 2-headed worm—then press 'Cut Regenerated Worm Again' in plain water!", bubble: "Even after restoring 100% gap junctions, the altered bioelectric attractor re-builds two heads cleanly with wild-type DNA.", takeaway: "Anatomy compiles from physiological voltage state machines.", durationMs: 3600, action: { tab: "bioelectric-lab", bioPreset: "two_head_gj" } }],
+  },
+  "alife-evolution": {
+    id: "alife-evolution",
+    factoryId: "alife",
+    tab: "evolution-lab",
+    title: "Escape Fitness Traps via Novelty Search",
+    accent: "#f59e0b",
+    beats: [{ id: "al-d4", badge: "Step 1 · Stepping Stones", headline: "Watch Objective selection stall at 0.62—then switch to Novelty Search (or Hybrid QD) and tap the terrain to sculpt new stepping stones!", bubble: "Rewarding behavioral distance crosses low-scoring valleys that trap greedy optimizers.", takeaway: "Open-ended breakthroughs often punish premature objective pressure.", durationMs: 3600, action: { tab: "evolution-lab", evoPreset: "novelty_breakthrough" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

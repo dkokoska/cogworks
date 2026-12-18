@@ -6420,9 +6420,173 @@ export interface ChemQualChalkResult {
   linked_tab: string;
 }
 
+// ── Artificial Life, Morphogenesis & Emergence (alife) ──
 
+export interface AlifeLabAction {
+  tab?:
+    | "overview"
+    | "codex"
+    | "labs"
+    | "lenia-lab"
+    | "turing-lab"
+    | "bioelectric-lab"
+    | "evolution-lab"
+    | "drills"
+    | "atlas";
+  caMode?: "conway" | "lenia";
+  leniaPreset?: string;
+  turingPreset?: string;
+  bioPreset?: string;
+  evoPreset?: string;
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
 
+export interface AlifeCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: AlifeLabAction;
+    }[];
+  }[];
+  lenia_presets: {
+    id: string;
+    mode: "conway" | "lenia";
+    label: string;
+    mu: number;
+    sigma: number;
+    dt: number;
+    note: string;
+  }[];
+  turing_presets: {
+    id: string;
+    label: string;
+    feed_f: number;
+    kill_k: number;
+    d_u: number;
+    d_v: number;
+    note: string;
+  }[];
+  bioelectric_presets: {
+    id: string;
+    label: string;
+    cut_position: number;
+    gap_junction_pct: number;
+    tail_depolarize: boolean;
+    second_cut: boolean;
+    note: string;
+  }[];
+  evolution_presets: {
+    id: string;
+    label: string;
+    search_mode: "objective" | "novelty" | "hybrid";
+    mutation_rate: number;
+    population_size: number;
+    selection_pressure: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
 
+export interface AlifeCaLeniaResult {
+  mode: "conway" | "lenia";
+  mu: number;
+  sigma: number;
+  kernel_radius: number;
+  dt: number;
+  density: number;
+  growth_band_low: number;
+  growth_band_high: number;
+  langton_lambda_est: number;
+  regime: string;
+  verdict: string;
+  growth_curve: { u: number; g: number }[];
+}
 
+export interface AlifeTuringResult {
+  feed_f: number;
+  kill_k: number;
+  d_u: number;
+  d_v: number;
+  diffusion_ratio: number;
+  discriminant: number;
+  turing_instability: boolean;
+  steady_u: number;
+  steady_v: number;
+  wavelength_cells: number;
+  regime: string;
+  pattern_label: string;
+  explanation: string;
+}
 
+export interface AlifeBioelectricResult {
+  cut_position: number;
+  gap_junction_pct: number;
+  tail_depolarize: boolean;
+  second_cut: boolean;
+  dna_mutations: number;
+  head_count: number;
+  anatomy: "normal_1head" | "two_headed_planarian";
+  headline: string;
+  explanation: string;
+  segments: { index: number; v_mem_mv: number; role: string }[];
+}
+
+export interface AlifeEvolutionResult {
+  search_mode: "objective" | "novelty" | "hybrid";
+  mutation_rate: number;
+  population_size: number;
+  selection_pressure: number;
+  generations: number;
+  escaped_local_optimum: boolean;
+  peak_discovered_gen: number | null;
+  best_fitness: number;
+  final_diversity: number;
+  verdict: string;
+  history: { gen: number; best_fitness: number; mean_fitness: number; diversity: number }[];
+  final_agents: { x: number; y: number; fitness: number }[];
+}
 

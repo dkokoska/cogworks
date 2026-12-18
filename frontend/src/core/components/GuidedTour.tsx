@@ -953,6 +953,13 @@ export const CHEMQUAL_TOUR_STEPS: TourStep<import("../../factories/chemqual/chem
   { title: "4. Drill 24 Qual Cards & Coach", body: "Lock in high-yield traps via spaced repetition and open Inkwell Chem PhD Rubrics to polish GRFP/ORP proposals.", hint: "Click Finish Tour to begin.", action: { tab: "recall" } },
 ];
 
+export const ALIFE_TOUR_STEPS: TourStep<import("../types").AlifeLabAction>[] = [
+  { title: "1. Artificial Life, Morphogenesis & Emergence", body: "Discover how living coherence emerges without blueprints across Cellular Automata, Continuous Lenia, Gray–Scott PDEs, Bioelectric Morphospace & Open-Ended Evolution.", hint: "Start with Conway Life & Lenia solitons.", action: { tab: "overview" } },
+  { title: "2. Pilot Lenia Orbium Solitons", body: "Smooth binary grids into continuous densities [0, 1], ring convolutions K(r), and Gaussian growth bands G(u; μ, σ).", hint: "Check Gray–Scott Turing Patterns next.", action: { tab: "lenia-lab", caMode: "lenia", leniaPreset: "lenia_orbium" } },
+  { title: "3. Grow Gray–Scott Mitosis & Break Polarity", body: "Click across the (f, k) phase map to flip dividing cells into zebra stripes, then induce a 2-headed planarian via gap-junction blockade with 0% DNA edits.", hint: "Escape deceptive valleys in Evolution Lab next.", action: { tab: "bioelectric-lab", bioPreset: "two_head_gj" } },
+  { title: "4. Escape Traps via Novelty Search", body: "Compare greedy Objective climbers stalling on local peaks against Novelty Search crossing valleys—then test 36 cards in Proving Grounds.", hint: "Explore Companion Michael Levin & SFI talks in Atlas too!", action: { tab: "evolution-lab", evoPreset: "novelty_breakthrough" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

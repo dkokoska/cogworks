@@ -3570,6 +3570,114 @@ export const offlineStore = {
     const drug = curr.drugs.find((d) => d.id === payload?.drug_id) || curr.drugs[0];
     return { mode: "pathogen", organism: org, drug, efficacy: "Offline Preview", blocked_step_idx: 1, verdict: "Run CogWorks backend for full antimicrobial & viral blockade simulation.", mcat_trap: "" };
   },
+  getAlifeCurriculum(): import("../core/types").AlifeCurriculum {
+    const emb = (embedded as Record<string, any>).alife?.curriculum;
+    if (emb) return emb as import("../core/types").AlifeCurriculum;
+    return { factory_id: "alife", title: "Artificial Life, Morphogenesis & Emergence", subtitle: "", units: [], labs: [], lenia_presets: [], turing_presets: [], bioelectric_presets: [], evolution_presets: [], quiz_questions: [], rubric_challenges: [], srs_cards: [], landmarks: [], library: [], glossary: [], related_videos: [] };
+  },
+  evaluateAlifeCaLeniaOffline(payload?: { mode?: "conway" | "lenia"; mu?: number; sigma?: number; kernel_radius?: number; dt?: number; density?: number }): import("../core/types").AlifeCaLeniaResult {
+    const mode = payload?.mode === "conway" ? "conway" : "lenia";
+    const mu = Math.max(0.02, Math.min(0.5, payload?.mu ?? 0.15));
+    const sigma = Math.max(0.005, Math.min(0.12, payload?.sigma ?? 0.017));
+    const dt = Math.max(0.01, Math.min(0.5, payload?.dt ?? 0.1));
+    const density = Math.max(0.02, Math.min(0.95, payload?.density ?? 0.25));
+    const bandHalf = 1.1774 * sigma;
+    const growth_curve = Array.from({ length: 41 }, (_, i) => {
+      const u = Number((i * 0.0125).toFixed(4));
+      const g = Number((2 * Math.exp(-((u - mu) ** 2) / (2 * sigma * sigma)) - 1).toFixed(4));
+      return { u, g };
+    });
+    const regime = mode === "conway" ? "class_iv_edge_of_chaos" : mu > 0.29 && sigma < 0.025 ? "starvation_extinction" : sigma >= 0.055 ? "runaway_saturation" : "self_sustaining_soliton";
+    return {
+      mode,
+      mu,
+      sigma,
+      kernel_radius: payload?.kernel_radius ?? 9,
+      dt,
+      density,
+      growth_band_low: Number(Math.max(0, mu - bandHalf).toFixed(4)),
+      growth_band_high: Number(Math.min(1, mu + bandHalf).toFixed(4)),
+      langton_lambda_est: mode === "conway" ? 0.28 : 0.34,
+      regime,
+      verdict: mode === "conway" ? "Class IV Edge of Chaos (B3/S23): gliders propagate across local rules." : `Lenia Growth Regime (${regime}): μ=${mu.toFixed(3)}, σ=${sigma.toFixed(3)}.`,
+      growth_curve,
+    };
+  },
+  evaluateAlifeTuringOffline(payload?: { feed_f?: number; kill_k?: number; d_u?: number; d_v?: number }): import("../core/types").AlifeTuringResult {
+    const f = payload?.feed_f ?? 0.0367;
+    const k = payload?.kill_k ?? 0.0649;
+    const du = payload?.d_u ?? 0.16;
+    const dv = payload?.d_v ?? 0.08;
+    const ratio = Number((du / dv).toFixed(3));
+    const disc = Number((1 - (4 * (f + k) ** 2) / f).toFixed(4));
+    const active = (disc >= -0.45) && f >= 0.008 && k <= 0.069;
+    const regime = !active ? "homogeneous_extinction" : ratio < 1.25 ? "no_diffusion_separation" : Math.abs(f - 0.0367) <= 0.008 ? "mitosis" : k >= 0.063 ? "spots" : f >= 0.045 ? "coral" : "labyrinth";
+    return {
+      feed_f: f,
+      kill_k: k,
+      d_u: du,
+      d_v: dv,
+      diffusion_ratio: ratio,
+      discriminant: disc,
+      turing_instability: active && ratio >= 1.25,
+      steady_u: 0.45,
+      steady_v: 0.22,
+      wavelength_cells: Number((1.8 * Math.sqrt(dv / Math.max(0.01, f + k))).toFixed(2)),
+      regime,
+      pattern_label: regime === "mitosis" ? "Cell-Like Mitosis" : `Turing Regime (${regime})`,
+      explanation: `Gray–Scott reaction kinetics at f=${f.toFixed(4)}, k=${k.toFixed(4)} with D_u/D_v = ${ratio}.`,
+    };
+  },
+  evaluateAlifeBioelectricOffline(payload?: { cut_position?: number; gap_junction_pct?: number; tail_depolarize?: boolean; second_cut?: boolean; previous_two_headed?: boolean }): import("../core/types").AlifeBioelectricResult {
+    const cutPos = payload?.cut_position ?? 0.5;
+    const gjPct = payload?.gap_junction_pct ?? 100;
+    const tailDepol = Boolean(payload?.tail_depolarize);
+    const secondCut = Boolean(payload?.second_cut) || Boolean(payload?.previous_two_headed);
+    const isTwo = secondCut || tailDepol || gjPct < 35;
+    const segments = Array.from({ length: 18 }, (_, i) => {
+      const dist = Math.min(i, 17 - i) / 8.5;
+      const v = isTwo ? -20 - 22 * dist : -20 - (48 * i) / 17;
+      return { index: i, v_mem_mv: Number(v.toFixed(1)), role: v >= -32 ? "head_pole" : v <= -56 ? "tail_pole" : "trunk" };
+    });
+    return {
+      cut_position: cutPos,
+      gap_junction_pct: gjPct,
+      tail_depolarize: tailDepol,
+      second_cut: secondCut,
+      dna_mutations: 0,
+      head_count: isTwo ? 2 : 1,
+      anatomy: isTwo ? "two_headed_planarian" : "normal_1head",
+      headline: isTwo ? "Two-Headed Planarian Attractor" : "Normal Wild-Type Regeneration",
+      explanation: isTwo ? "Altered V_mem attractor compiles a second head with 0% DNA mutations." : "Intact gap-junction voltage gradient guides single-head regeneration.",
+      segments,
+    };
+  },
+  evaluateAlifeEvolutionOffline(payload?: { search_mode?: "objective" | "novelty" | "hybrid"; mutation_rate?: number; population_size?: number; selection_pressure?: number; generations?: number }): import("../core/types").AlifeEvolutionResult {
+    const mode = payload?.search_mode || "novelty";
+    const mut = payload?.mutation_rate ?? 0.14;
+    const escaped = mode !== "objective" && mut < 0.34;
+    return {
+      search_mode: mode,
+      mutation_rate: mut,
+      population_size: payload?.population_size ?? 36,
+      selection_pressure: payload?.selection_pressure ?? 0.65,
+      generations: payload?.generations ?? 28,
+      escaped_local_optimum: escaped,
+      peak_discovered_gen: escaped ? 11 : null,
+      best_fitness: escaped ? 0.99 : 0.62,
+      final_diversity: mode === "novelty" ? 0.34 : 0.08,
+      verdict: escaped ? "Novelty exploration crossed the valley onto the 1.00 global summit." : "Objective selection stalled near the 0.62 local peak.",
+      history: [{ gen: 0, best_fitness: 0.38, mean_fitness: 0.25, diversity: 0.05 }, { gen: 27, best_fitness: escaped ? 0.99 : 0.62, mean_fitness: 0.54, diversity: mode === "novelty" ? 0.34 : 0.08 }],
+      final_agents: [],
+    };
+  },
+  checkAlifeQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getAlifeCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
   listVideosOffline(params?: { factory_id?: string; context_key?: string; kind?: string; q?: string }): import("../core/types").VideoListResponse {
     const key = "cogworks_offline_videos_v1";
     let items: import("../core/types").StudioVideoItem[] = [];

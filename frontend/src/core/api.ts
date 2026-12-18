@@ -2548,6 +2548,60 @@ export const cogworksApi = {
     return apiJson("/api/factories/molbio/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Artificial Life, Morphogenesis & Emergence (alife) ──
+  async getAlifeCurriculum(): Promise<import("./types").AlifeCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getAlifeCurriculum();
+    return apiJson("/api/factories/alife/curriculum");
+  },
+  async evaluateAlifeCaLenia(payload: {
+    mode?: "conway" | "lenia";
+    mu?: number;
+    sigma?: number;
+    kernel_radius?: number;
+    dt?: number;
+    density?: number;
+  }): Promise<import("./types").AlifeCaLeniaResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateAlifeCaLeniaOffline(payload);
+    return apiJson("/api/factories/alife/labs/ca-lenia", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateAlifeTuring(payload: {
+    feed_f?: number;
+    kill_k?: number;
+    d_u?: number;
+    d_v?: number;
+  }): Promise<import("./types").AlifeTuringResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateAlifeTuringOffline(payload);
+    return apiJson("/api/factories/alife/labs/turing", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateAlifeBioelectric(payload: {
+    cut_position?: number;
+    gap_junction_pct?: number;
+    tail_depolarize?: boolean;
+    second_cut?: boolean;
+    previous_two_headed?: boolean;
+  }): Promise<import("./types").AlifeBioelectricResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateAlifeBioelectricOffline(payload);
+    return apiJson("/api/factories/alife/labs/bioelectric", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateAlifeEvolution(payload: {
+    search_mode?: "objective" | "novelty" | "hybrid";
+    mutation_rate?: number;
+    population_size?: number;
+    selection_pressure?: number;
+    generations?: number;
+    seed?: number;
+  }): Promise<import("./types").AlifeEvolutionResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateAlifeEvolutionOffline(payload);
+    return apiJson("/api/factories/alife/labs/evolution", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkAlifeQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkAlifeQuizOffline(payload);
+    return apiJson("/api/factories/alife/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

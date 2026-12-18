@@ -30,6 +30,15 @@ from app.factories.algorithms.router import (
     router as algorithms_router,
     seed_algorithms_data,
 )
+from app.factories.alife.playbook import render_alife_playbook_html
+from app.factories.alife.router import (
+    export_alife_snapshot,
+    get_alife_summary_metrics,
+    import_alife_snapshot,
+    reset_alife_progress,
+    router as alife_router,
+    seed_alife_data,
+)
 from app.factories.analyt.playbook import render_analyt_playbook_html
 from app.factories.analyt.router import (
     export_analyt_snapshot,
@@ -1139,5 +1148,36 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_astro_playbook_html,
         router=astro_router,
         seed_fn=seed_astro_data,
+    ),
+    FactorySpec(
+        id="alife",
+        name="Artificial Life, Morphogenesis & Emergence",
+        subtitle="Lenia Automata, Turing Patterns, Bioelectric Regeneration & Open-Ended Evolution",
+        domain="Life & Emergence · Frontier Science",
+        description=(
+            "Explore emergence from local rules: step Conway B3/S23 and continuous Lenia Orbium solitons, "
+            "paint Gray–Scott Turing mitosis & coral patterns, rewire 18-segment bioelectric planarian morphospace with 0% DNA edits, "
+            "and cross deceptive evolutionary fitness valleys via Lehman–Stanley Novelty Search."
+        ),
+        accent_color="#34d399",
+        icon="sprout",
+        wing="lore",
+        status="active",
+        tags=["Lenia Solitons", "Turing Patterns", "Bioelectric V_mem", "Novelty Search", "36 SM-2 Cards"],
+        highlights=[
+            "Live Conway B3/S23 & Continuous Lenia Orbium convolution sandbox with Gaussian growth plot",
+            "60fps Gray–Scott reaction–diffusion dish + clickable (f, k) morphospace phase map",
+            "Levin-style Bioelectric Planarian Regeneration Lab proving persistent 2-head memory across repeat cuts",
+            "Open-Ended Evolution landscape racing Objective selection against Novelty Search & Hybrid QD",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_alife_summary_metrics,
+        export_snapshot_fn=export_alife_snapshot,
+        import_snapshot_fn=import_alife_snapshot,
+        reset_progress_fn=reset_alife_progress,
+        render_playbook_fn=render_alife_playbook_html,
+        router=alife_router,
+        seed_fn=seed_alife_data,
     ),
 ]

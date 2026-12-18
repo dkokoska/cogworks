@@ -2122,4 +2122,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  alife: {
+    id: "alife-ch-0",
+    unitId: "al-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: How Local Rules & Fields Build Living Form",
+    subtitle: "Cellular Automata, Continuous Lenia, Gray–Scott Morphogenesis, Bioelectric Planaria & Open-Ended Evolution",
+    accent: "#34d399",
+    readMinutes: 4,
+    hook: "How can five binary pixels organize into a self-propelling glider, uniform chemicals grow leopard spots and dividing cells, and temporarily blocking cellular gap junctions rewrite a flatworm's anatomical blueprint into TWO persistent heads with zero DNA edits?",
+    keyTakeaway:
+      "Life computes its own form across scales: **local rules** (Conway/Lenia), **reaction–diffusion rulers** (Turing/Gray–Scott), **bioelectric voltage circuits** ($V_{\\text{mem}}$), and **behavioral novelty search** all create emergent coherence without a top-down blueprint.",
+    featuredDemoId: "alife-lenia",
+    featuredDemoLabel: "Launch Conway & Lenia Sandbox",
+    labId: "al-lab-2",
+    labTitle: "Lab 2: Continuous Lenia & Soliton Survival",
+    prerequisites: [
+      { title: "Cell Biology & Genetics", role: "helpful", factoryId: "cellbio", why: "Membranes, proton gradients & genetic templates ground biological living compartments." },
+      { title: "Differential Equations & Chaos", role: "helpful", factoryId: "diffeq", why: "Attractor basins, coupled rates & nonlinear bifurcations underlie Turing PDEs and Lenia." },
+      { title: "Systems Thinking & Mental Models", role: "helpful", factoryId: "systhink", why: "Feedback loops and emergent second-order ripples connect micro rules to macro behavior." },
+    ],
+    sections: [
+      {
+        id: "alife-0-roadmap",
+        heading: "1. Four Interactive Frontier Science Sandboxes",
+        body: "- **Life & Lenia:** Switch between Conway B3/S23 gliders and continuous self-repairing Orbium solitons ($A += dt \\cdot G(K*A)$).\n- **Turing Morphogenesis:** Paint Gray–Scott reaction dishes and click across $(f, k)$ morphospace to watch mitosis, coral & zebra stripes.\n- **Bioelectric Morphospace:** Block gap junctions or depolarize tails across an 18-segment planarian to prove non-genetic anatomical memory.\n- **Open-Ended Evolution:** Escape deceptive local optima by switching from Objective fitness to Lehman–Stanley Novelty Search & Hybrid QD.",
+        links: [{ label: "Pilot Continuous Lenia Orbium", description: "Launch Lenia and tune Gaussian growth μ/σ live", kind: "sandbox", action: { tab: "lenia-lab" } }],
+      },
+    ],
+  },
 };

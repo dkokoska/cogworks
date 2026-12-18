@@ -1171,6 +1171,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       chalk: { title: "Rapid Chalk-Talk Drills", detail: "Tested 60-second whiteboarding heuristics cleanly" },
     },
   },
+  alife: {
+    whyItMatters:
+      "See how coherence, body plans, and intelligence emerge from the bottom up—combining Lenia continuous automata, Gray–Scott Turing chemistry, Michael Levin's bioelectric planarian memory, and Lehman–Stanley Novelty Search.",
+    powers: ["Lenia Solitons", "Turing Patterns", "Bioelectric V_mem", "Novelty Search"],
+    featuredToy: {
+      label: "Pilot Lenia Orbium Solitons",
+      tab: "lenia-lab",
+      demoId: "alife-lenia",
+      teaser: "Watch continuous ring convolutions stabilize swimming self-repairing creatures.",
+    },
+    rabbitHoles: [
+      {
+        title: "Grow Gray–Scott Mitosis & Zebra Stripes",
+        why: "Watch local autocatalysis + fast substrate depletion break spatial symmetry cleanly.",
+        tab: "turing-lab",
+        demoId: "alife-turing",
+      },
+      {
+        title: "Rewire Planaria Into Two Heads (0% DNA Edits)",
+        why: "Transient gap-junction blockades rewrite non-genetic anatomical memory forever.",
+        tab: "bioelectric-lab",
+        demoId: "alife-bioelectric",
+      },
+    ],
+    sandboxLabels: {
+      "lenia-lab": { title: "Life & Lenia Automata Dish", detail: "Explored Conway B3/S23 gliders and continuous Lenia Orbium growth curves" },
+      "turing-lab": { title: "Gray–Scott Turing Morphogenesis", detail: "Navigated (f, k) phase space across mitosis, coral, spots, and labyrinths" },
+      "bioelectric-lab": { title: "Bioelectric Morphospace Lab", detail: "Perturbed connexin gap junctions and proved 2-headed non-genetic regeneration" },
+      "evolution-lab": { title: "Open-Ended Evolution Arena", detail: "Compared Objective traps against Lehman–Stanley Novelty Search & Hybrid QD" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1774,6 +1805,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "fl4-technicals": { spark: "Old broken floor support turns immediately into stubborn ceiling resistance where trapped underwater buyers rush to exit!", why: "Volume > 1.5× above a rising 200-DMA separates real accumulation from dead-cat bounces." },
   "fl5-filings": { spark: "CEOs sell stock all the time via scheduled 10b5-1 plans—but when 3 insiders spend personal cash together in Form 4 open-market buys, pay attention!", why: "Checking Form 4 cash clusters and Diluted Shares YoY vs SBC cuts through PR noise." },
   "fl6-sizing": { spark: "Lose −50% once cleanly and you must earn +100% on remaining cash just to reach zero gain—while a 40% win-rate 3R system wins steadily!", why: "Position Sizing (Account × Risk%) ÷ (Entry − Stop) prevents ruin from single surprises." },
+  // Artificial Life, Morphogenesis & Emergence
+  "al1-ca-rules": { spark: "Every Conway glider marches forever diagonally using ZERO coordinate numbers—only 8 local neighbor counts at the Edge of Chaos!", why: "Class IV automata prove bottom-up neighbor rules can compute universally." },
+  "al2-lenia": { spark: "Continuous ring convolutions K(r) plus a tight Gaussian band μ ± σ turn flickering binary life into self-healing Orbium swimmers!", why: "Dissipative solitons survive through constant leading growth and trailing decay." },
+  "al3-turing": { spark: "Diffusion normally flattens everything gray—yet fast substrate depletion turns random noise into zebra stripes and dividing cells!", why: "Gray–Scott (f, k) tuning unlocks intrinsic spatial rulers in embryos and reefs." },
+  "al4-bioelectric": { spark: "Block gap junctions for 48 hours and planaria grow TWO heads permanently across future cuts with ZERO DNA mutations!", why: "Bioelectric circuits V_mem store rewritable anatomical attractors above the genome." },
+  "al5-evolution": { spark: "Chasing raw fitness scores strands populations on deceptive peaks—while rewarding Novelty walks straight across valleys to 1.00!", why: "True breakthroughs need stepping stones that score worse before breaking higher." },
+  "al6-basal-cognition": { spark: "Normal unedited frog skin cells invent cilia-driven swimming AND kinematic replication as Xenobots without any brain!", why: "Cells are agential subunits whose Cognitive Light Cones scale into multicellular form." },
 };
 
 export interface FamilyDiscovery {

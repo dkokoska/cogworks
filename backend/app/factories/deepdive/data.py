@@ -624,6 +624,7 @@ CONSCIOUSNESS_DOSSIER_SEED: dict[str, Any] = {
     ],
     "lore_links": [
         {"factory_id": "neuro", "tab": "synapse-lab", "title": "Neuroscience: Circuits & Anesthesia", "reason": "See how Hodgkin–Huxley inhibition, thalamus gates & split-brain lesions reshape awareness."},
+        {"factory_id": "alife", "tab": "bioelectric-lab", "title": "Artificial Life: Basal Cognition & V_mem", "reason": "Explore scale-free cognitive light cones, aneural bioelectric memory & Xenobot plasticity."},
         {"factory_id": "philosophy", "tab": "contract-mind-lab", "title": "Philosophy: Qualia & AI Matrix", "reason": "Compare Chalmers, Nagel, Mary's Room & Chinese Room against AI agency metrics."},
         {"factory_id": "cogpsych", "tab": "memory-lab", "title": "CogPsych: Working Memory", "reason": "Inspect why conscious Global Workspace holds ~4±1 chunks simultaneously."},
         {"factory_id": "infotheory", "tab": "kl-lab", "title": "InfoTheory: KL & Entropy", "reason": "Explore D_KL divergence and Lempel–Ziv compressibility underlying IIT Φ and PCI."},
@@ -717,6 +718,7 @@ ABIOGENESIS_DOSSIER_SEED: dict[str, Any] = {
         },
     ],
     "lore_links": [
+        {"factory_id": "alife", "tab": "evolution-lab", "title": "Artificial Life: Autopoiesis & Evolution", "reason": "Test Eigen error thresholds, Lenia autopoietic solitons & open-ended evolutionary dynamics."},
         {"factory_id": "biochem", "tab": "dna-lab", "title": "Biochemistry: RNA & Ribozymes", "reason": "Inspect nucleotides, base pairing, enzyme kinetics & pre-protein catalysis."},
         {"factory_id": "cellbio", "tab": "membrane-lab", "title": "CellBio: Amphiphile Protocells", "reason": "Test amphiphilic fatty-acid bilayer self-assembly and osmotic ion gradients."},
         {"factory_id": "earthlife", "tab": "popgen-lab", "title": "Earth & Life: Pre-Biotic Selection", "reason": "Model replicator dominance, selection σ vs drift & deep Hadean time."},

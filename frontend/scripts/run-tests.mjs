@@ -24,6 +24,7 @@ const entries = [
   "conceptGlossary.test.ts",
   "srsHelpers.test.ts",
   "labGuideHelpers.test.ts",
+  "alife.test.ts",
 ];
 
 async function main() {

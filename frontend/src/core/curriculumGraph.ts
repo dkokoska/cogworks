@@ -350,6 +350,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life"],
     summary: "2D NMR (COSY/HSQC/HMBC), HRMS Cl/Br isotopes, Van Deemter HPLC/UHPLC, CV duck curves & Grubbs outliers.",
   },
+  {
+    id: "alife",
+    title: "Artificial Life, Morphogenesis & Emergence",
+    shortTag: "Frontier · Life & Emergence",
+    col: 2,
+    row: 22,
+    accent: "#34d399",
+    wing: "lore",
+    tracks: ["chem-life", "core-ideas"],
+    summary: "Lenia solitons, Gray–Scott Turing mitosis, Levin bioelectric planaria memory & Novelty Search evolution.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -704,4 +715,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "pchem", to: "chemqual", why: "Partition functions, Eyring TST, Huckel MOs & Marcus ET anchor Div II quals" },
   { from: "inorg", to: "chemqual", why: "Mutual Exclusion, CFT spin & 18e- catalytic cycles drive Div III quals & committee defense" },
   { from: "analyt", to: "chemqual", why: "2D NMR, HRMS isotopes, Van Deemter & CV diagnostics test Div IV analytical fluency" },
+  { from: "cellbio", to: "alife", why: "Cellular membranes, ion pumps & proton gradients provide the biological substrate for morphogenesis" },
+  { from: "diffeq", to: "alife", why: "Coupled PDE dynamics & attractors directly govern Gray–Scott Turing patterns & Lenia stability" },
+  { from: "earthlife", to: "alife", why: "Natural selection & evolutionary drift scale up into rugged landscapes & Novelty Search" },
+  { from: "systhink", to: "alife", why: "Feedback loops & multi-scale archetypes unify emergent self-organization across scales" },
+  { from: "alife", to: "neuro", why: "Aneural bioelectric V_mem circuits and gap-junction scaling predate and mirror neural computation" },
+  { from: "alife", to: "deepdive", why: "Autopoiesis, bioelectric intelligence & open-endedness anchor Origin of Life and Consciousness dossiers" },
 ];

@@ -51,6 +51,7 @@ import { SOCPUB_CODEX_CHAPTERS } from "../factories/socpub/codexData";
 import { MOLBIO_CODEX_CHAPTERS } from "../factories/molbio/codexData";
 import { PCHEM_CODEX_CHAPTERS } from "../factories/pchem/codexData";
 import { INORG_CODEX_CHAPTERS } from "../factories/inorg/codexData";
+import { ALIFE_CODEX_CHAPTERS } from "../factories/alife/codexData";
 import { ANALYT_CODEX_CHAPTERS } from "../factories/analyt/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
@@ -82,6 +83,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "pchem", chapters: [CODEX_INTRO_CHAPTERS.pchem, ...PCHEM_CODEX_CHAPTERS] },
   { factoryId: "inorg", chapters: [CODEX_INTRO_CHAPTERS.inorg, ...INORG_CODEX_CHAPTERS] },
   { factoryId: "analyt", chapters: [CODEX_INTRO_CHAPTERS.analyt, ...ANALYT_CODEX_CHAPTERS] },
+  { factoryId: "alife", chapters: [CODEX_INTRO_CHAPTERS.alife, ...ALIFE_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1043,5 +1045,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Take 4-division PhD written quals & defend 2nd-year oral committee scenarios",
     tab: "oral",
     keywords: "chemqual phd qualifying exam oral defense chalk talk jacs grfp organic pchem inorg analyt",
+  },
+  {
+    factoryId: "alife",
+    title: "Conway B3/S23 & Continuous Lenia Solitons",
+    subtitle: "Step discrete gliders or pilot self-maintaining Orbium solitons across ring kernels",
+    tab: "lenia-lab",
+    keywords: "alife cellular automata conway game of life lenia orbium autopoiesis edge of chaos lambda",
+  },
+  {
+    factoryId: "alife",
+    title: "Gray–Scott Turing Morphogenesis Dish",
+    subtitle: "Click across (f, k) phase space to grow dividing mitosis droplets, coral & stripes",
+    tab: "turing-lab",
+    keywords: "alife turing pattern morphogenesis gray scott reaction diffusion mitosis stripes spots",
+  },
+  {
+    factoryId: "alife",
+    title: "Bioelectric Planarian Morphospace Lab",
+    subtitle: "Block gap junctions & rewire V_mem polarity into persistent 2-headed planaria (0% DNA edits)",
+    tab: "bioelectric-lab",
+    keywords: "alife bioelectric levin planaria v_mem gap junction xenobot regeneration polarity morphospace",
+  },
+  {
+    factoryId: "alife",
+    title: "Open-Ended Evolution & Novelty Search Arena",
+    subtitle: "Contrast Objective fitness traps vs Lehman–Stanley Novelty Search & Hybrid QD",
+    tab: "evolution-lab",
+    keywords: "alife evolution novelty search map elites fitness landscape deceptive eigen error threshold",
   },
 ];

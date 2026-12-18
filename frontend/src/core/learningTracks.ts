@@ -795,6 +795,56 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "frontier-living-systems",
+    title: "Frontier Living Systems & Emergence",
+    subtitle: "Trace how simple rules, reaction–diffusion fields, bioelectric circuits, and novelty-driven evolution bridge protocells, nervous systems, and adaptive complexity.",
+    accent: "#34d399",
+    estimatedLabel: "7 stops · Frontier Emergence",
+    stops: [
+      {
+        factoryId: "cellbio",
+        tab: "membrane-lab",
+        label: "Cellular Compartments & Chemiosmotic Gradients",
+        why: "See how phospholipid boundaries and ATP proton turbines maintain living far-from-equilibrium order.",
+      },
+      {
+        factoryId: "diffeq",
+        tab: "phase-lab",
+        label: "Nonlinear Attractors & Coupled Dynamics",
+        why: "Master spirals, saddles, and bifurcation thresholds that shape dynamic biological waves.",
+      },
+      {
+        factoryId: "alife",
+        tab: "lenia-lab",
+        label: "Conway B3/S23 & Continuous Lenia Solitons",
+        why: "Watch local neighbor rules and ring convolutions sustain motile autopoietic Orbium organisms.",
+      },
+      {
+        factoryId: "alife",
+        tab: "turing-lab",
+        label: "Gray–Scott Turing Patterns & Mitosis",
+        why: "Break uniform symmetry into dividing spots, coral, and zebra stripes with D_u > D_v diffusion.",
+      },
+      {
+        factoryId: "alife",
+        tab: "bioelectric-lab",
+        label: "Bioelectric Planaria & Evolution Novelty Search",
+        why: "Rewrite target anatomy cleanly via V_mem gap junctions and cross deceptive fitness valleys.",
+      },
+      {
+        factoryId: "neuro",
+        tab: "neuron-lab",
+        label: "Excitable Membranes & Neural Scaling",
+        why: "Trace how aneural bioelectric signaling evolved into fast Hodgkin–Huxley neural circuits.",
+      },
+      {
+        factoryId: "deepdive",
+        label: "Target Deep Dives: Origin of Life & Consciousness",
+        why: "Connect autopoiesis, Eigen error bounds & Levin's Cognitive Light Cone straight into frontier dossiers.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

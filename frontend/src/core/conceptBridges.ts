@@ -1154,6 +1154,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why can an sp2->sp3 nucleophilic carbonyl addition yield an inverse secondary alpha-KIE (kH/kD = 0.85) even though no C-H bond breaks?",
   },
+  {
+    id: "alife-cellbio",
+    factoryA: "alife",
+    factoryB: "cellbio",
+    title: "Autopoietic Boundaries & Cellular Ion Compartments",
+    tagline: "From continuous Lenia dissipative membranes and Turing morphogens up to real phospholipid bilayers and ATP turbines.",
+    sharedPattern:
+      "Both artificial life solitons and biological cells stay coherent far from thermodynamic equilibrium by maintaining selective spatial boundaries and coupling downhill energy flux into continuous self-repair.",
+    sharedFormula: "$A(t+dt) = \\mathrm{clip}(A + dt \\cdot G(K*A)) \\quad\\leftrightarrow\\quad \\Delta G_{\\text{ATP}}$",
+    inA: {
+      heading: "Lenia Orbium & Turing Morphogenesis",
+      detail: "Inspect ring-kernel boundaries and reaction–diffusion symmetry breaking.",
+      tab: "lenia-lab",
+    },
+    inB: {
+      heading: "Membrane Osmosis & Mitochondrial ATP",
+      detail: "Test selective osmotic lipid bilayers and chemiosmotic proton turbines.",
+      tab: "membrane-lab",
+    },
+    thoughtExperiment: "What fails identically when you punch unregulated holes in a real plasma membrane vs widening σ far too wide in Lenia?",
+  },
+  {
+    id: "alife-diffeq",
+    factoryA: "alife",
+    factoryB: "diffeq",
+    title: "Turing Reaction–Diffusion PDEs & Nonlinear Attractors",
+    tagline: "Gray–Scott stripes and bioelectric regeneration memory are literal multidimensional attractor basins in dynamical state space.",
+    sharedPattern:
+      "Linearizing reaction–diffusion PDEs predicts the exact Turing instability threshold where fast inhibitor diffusion destabilizes uniform concentrations—just as phase portraits classify damped nodes vs oscillatory limit cycles.",
+    sharedFormula: "$\\frac{\\partial V}{\\partial t} = D_v \\nabla^2 V + U V^2 - (f + k)V$",
+    inA: {
+      heading: "Gray–Scott Morphospace Phase Map",
+      detail: "Click across (f, k) to flip mitosis droplets, coral branches & fingerprint stripes.",
+      tab: "turing-lab",
+    },
+    inB: {
+      heading: "2D Phase Portraits & Coupled Bifurcations",
+      detail: "Explore eigenvalues, spirals, saddles & chaotic bifurcations.",
+      tab: "phase-lab",
+    },
+    thoughtExperiment: "Why does doubling D_u / D_v push a flat stable fixed point into growing permanent stripes instead of flattening fluctuations?",
+  },
+  {
+    id: "alife-systhink",
+    factoryA: "alife",
+    factoryB: "systhink",
+    title: "Emergent Loops, Attractor Memory & Stepping-Stone Valleys",
+    tagline: "Why complex living architectures lock into self-reinforcing attractors—and why premature optimization traps adaptive search.",
+    sharedPattern:
+      "Whether a tissue locks into a rewritten two-headed bioelectric memory or an evolutionary search stalls on a deceptive peak, macro behavior follows reinforcing feedback loops and stepping-stone topology.",
+    sharedFormula: "$\\text{Novelty}(x) = \\frac{1}{k}\\sum_{i=1}^k d(b(x), b(\\mu_i))$",
+    inA: {
+      heading: "Deceptive Fitness vs Novelty Search Arena",
+      detail: "Watch greedy objective climbers get stuck at 0.62 while Novelty crosses to 1.00.",
+      tab: "evolution-lab",
+    },
+    inB: {
+      heading: "System Archetypes & 12 Leverage Points",
+      detail: "Identify paradigm-level attractors and avoid policy resistance traps.",
+      tab: "archetype-lab",
+    },
+    thoughtExperiment: "When does tightening a short-term KPI (or objective fitness pressure) make long-term breakthroughs strictly LESS reachable?",
+  },
+  {
+    id: "alife-neuro",
+    factoryA: "alife",
+    factoryB: "neuro",
+    title: "From Aneural Bioelectric Circuits to Spiking Neural Brains",
+    tagline: "Long before neurons evolved millisecond spikes, gap-junction V_mem networks computed anatomical targets across tissues.",
+    sharedPattern:
+      "Brains did not invent bioelectricity from scratch—neurons time-compressed evolution's slow epithelial voltage circuits (ion channels, gap junctions, resting V_mem) from hours-long morphogenesis down to millisecond Hodgkin–Huxley spikes.",
+    sharedFormula: "$E_{\\mathrm{ion}} = \\frac{61.5\\text{ mV}}{z}\\log_{10}\\frac{[\\text{out}]}{[\\text{in}]}$",
+    inA: {
+      heading: "Planarian V_mem Polarity & Gap Junctions",
+      detail: "Induce persistent 2-headed regeneration without editing DNA cleanly.",
+      tab: "bioelectric-lab",
+    },
+    inB: {
+      heading: "Hodgkin–Huxley Spikes & Neural Circuits",
+      detail: "Simulate Nernst rest voltages, Nav/Kv action potentials & NMDA plasticity.",
+      tab: "neuron-lab",
+    },
+    thoughtExperiment: "What hardware components (ion pumps, K+/Na+ channels, connexins) do planarian epithelial tissues share directly with vertebrate cortical neurons?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

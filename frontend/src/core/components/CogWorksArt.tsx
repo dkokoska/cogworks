@@ -135,6 +135,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   mcat: "chemlife",
   socpub: "chemlife",
   molbio: "chemlife",
+  alife: "chemlife",
   pchem: "chemlife",
   inorg: "chemlife",
   analyt: "chemlife",

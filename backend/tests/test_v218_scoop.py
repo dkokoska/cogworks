@@ -68,8 +68,8 @@ class _FakeResp:
 def test_scoop_suite_registration_and_starter_issue():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.4.1"
-        assert len(suite["factories"]) == 60
+        assert suite["suite"]["version"] == "3.5.0"
+        assert len(suite["factories"]) == 61
         scoop_spec = next(f for f in suite["factories"] if f["id"] == "scoop")
         inkwell_spec = next(f for f in suite["factories"] if f["id"] == "inkwell")
         assert scoop_spec["wing"] == "press"

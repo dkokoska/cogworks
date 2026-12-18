@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife",
 }
 
 
@@ -187,6 +187,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Inspect base rates, Bayesian odds updates & variance"},
             {"factory_id": "logic", "tab": "causal-lab", "title": "Formal Logic & Causality", "reason": "Separate true causal DAGs from confounders and colliders"},
             {"factory_id": "cogpsych", "tab": "bias-lab", "title": "Cognitive Psychology", "reason": "Audit diagnostic heuristics & attribution biases"},
+        ]
+    if any(w in low for w in ("morphogen", "artificial life", "alife", "lenia", "turing pattern", "gray-scott", "bioelectric", "planaria", "xenobot", "emergence", "novelty search", "map-elites", "autopoie", "basal cognition", "origin of life", "abiogenesis")):
+        return [
+            {"factory_id": "alife", "tab": "turing-lab", "title": "Artificial Life & Morphogenesis", "reason": "Simulate Lenia solitons, Gray–Scott Turing mitosis, bioelectric V_mem planaria & Novelty Search"},
+            {"factory_id": "cellbio", "tab": "membrane-lab", "title": "Cell Biology & Genetics", "reason": "Ground phospholipid protocell membranes, osmosis & bioenergetics"},
+            {"factory_id": "diffeq", "tab": "chaos-lab", "title": "Differential Equations & Chaos", "reason": "Connect coupled PDE dynamics, bifurcations & nonlinear attractors"},
+            {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Model multi-scale feedback loops and adaptive emergent equilibria"},
         ]
     if any(w in low for w in ("neuro", "synapse", "neuron", "consciousness", "qualia", "aging", "longevity", "telomere", "senescence", "physiology", "cardio", "immune")):
         return [
