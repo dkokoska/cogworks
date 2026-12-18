@@ -1994,6 +1994,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why are London, Stockholm, and Manhattan congestion zones mathematically identical to curing Braess's Paradox?",
   },
+  {
+    id: "pharma-biochem",
+    factoryA: "pharma",
+    factoryB: "biochem",
+    title: "Hill Receptor Antagonists vs. Lineweaver–Burk Enzyme Inhibition",
+    tagline: "Identical orthosteric vs allosteric math governs both metabolic enzymes and clinical drug curves.",
+    sharedPattern:
+      "Competitive ligands inflate apparent EC50 / Km horizontally without reducing maximum throughput, whereas non-competitive inhibitors slash Vmax / Emax irreversibly.",
+    sharedFormula: "$E = \\frac{E_{\\max}[D]^n}{\\text{EC}_{50}^n + [D]^n}, \\quad \\text{EC}_{50}' = \\text{EC}_{50}(1 + [I]/K_i)$",
+    inA: {
+      heading: "Receptor Hill PD Lab",
+      detail: "Overlay competitive +40 nM 5x shifts against irreversible Emax ceiling drops.",
+      tab: "receptor-lab",
+    },
+    inB: {
+      heading: "Enzyme Kinetics & Inhibition",
+      detail: "Inspect Michaelis–Menten saturation and inhibitor Km/Vmax transforms.",
+      tab: "enzyme-lab",
+    },
+    thoughtExperiment: "Why can administering a partial agonist alongside a full agonist paradoxically trigger acute withdrawal?",
+  },
+  {
+    id: "pharma-physiology",
+    factoryA: "pharma",
+    factoryB: "physiology",
+    title: "Renal Clearance Scaling & Loading Boluses vs. Nephron Physiology",
+    tagline: "Glomerular filtration CL sets steady-state dosing rate while V_d dictates initial loading.",
+    sharedPattern:
+      "Because half-life t_{1/2} = 0.693 V_d / CL varies inversely with renal filtration, CKD stretches effective half-life proportionally while initial tissue volume V_d stays unchanged.",
+    sharedFormula: "$t_{1/2} = \\frac{0.693 V_d}{\\text{CL}}, \\quad \\text{LD} = V_d \\cdot C_{\\text{target}}$",
+    inA: {
+      heading: "72h PK & Dosing Simulator",
+      detail: "Slash CL to 0.40x and watch plasma creep past toxic 25 mg/L ceilings.",
+      tab: "pk-lab",
+    },
+    inB: {
+      heading: "Organ Systems & Renal Nephron",
+      detail: "Connect GFR capillary pressure directly to solute excretion kinetics.",
+      tab: "overview",
+    },
+    thoughtExperiment: "Why should septic patients with failing kidneys STILL get a full initial Loading Dose before slashing maintenance?",
+  },
+  {
+    id: "pharma-molbio",
+    factoryA: "pharma",
+    factoryB: "molbio",
+    title: "Antibiotic Mutant Selection Windows vs. Microbial Genetics",
+    tagline: "Sub-MPC regimens selectively clear sensitive flora, freeing resistant mutants via Competitive Release.",
+    sharedPattern:
+      "Between MIC and MPC, wild-type bacteria die while efflux/beta-lactamase mutants survive and monopolize host nutrients—unless dual non-cross-resistant targets cut escape odds to p1·p2.",
+    sharedFormula: "$\\text{MIC} < C < \\text{MPC} \\implies \\text{Selection}, \\quad p(R_1 \\cap R_2) \\approx 10^{-14}$",
+    inA: {
+      heading: "AMR Resistance Evolution Lab",
+      detail: "Compare C=4.5 superbug takeover against Dual Combo MPC collapse.",
+      tab: "resistance-lab",
+    },
+    inB: {
+      heading: "Microbiology & Genetics",
+      detail: "Inspect Gram+/− envelope barriers & CRISPR/plasmid resistance transfer.",
+      tab: "micro-lab",
+    },
+    thoughtExperiment: "Why can quitting an effective antibiotic on Day 3 cause severe clinical relapse even after fevers vanish?",
+  },
+  {
+    id: "pharma-mcat",
+    factoryA: "pharma",
+    factoryB: "mcat",
+    title: "Adaptive IgG Memory & MHC Presentation vs. MCAT Immunology",
+    tagline: "Turn clonal expansion curves, MHC I/II gating & herd thresholds into effortless BBLS reasoning.",
+    sharedPattern:
+      "Vaccinated memory pools shift plasma antibody factories forward to Day 0 so net viral growth stays negative below symptomatic thresholds while affinity maturation locks pathogens down.",
+    sharedFormula: "$p_c = 1 - \\frac{1}{R_0}, \\quad \\frac{dP}{dt} = rP(1 - P/K) - kAP$",
+    inA: {
+      heading: "Adaptive Immunity & Vaccine Lab",
+      detail: "Flip Vaccine Memory ON/OFF across 24-day pathogen ODE challenges.",
+      tab: "immunity-lab",
+    },
+    inB: {
+      heading: "MCAT Mastery BBLS",
+      detail: "Apply humoral/cell-mediated immunity concepts directly to clinical passages.",
+      tab: "exam",
+    },
+    thoughtExperiment: "Why do mRNA vaccines generate robust CD8+ killer T-cells alongside IgG compared to killed protein shots?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

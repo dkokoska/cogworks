@@ -1250,6 +1250,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "pharmacology-dosing-immunology",
+    title: "Molecular Medicine, PK/PD Dosing, Immunity & AMR",
+    subtitle: "Follow a drug molecule from biochemistry binding and renal physiology into 72-hour sawtooth dosing windows, Hill antagonist curves, vaccine memory immunity & antibiotic stewardship.",
+    accent: "#14b8a6",
+    estimatedLabel: "6 stops · Pharmacology & Immunity",
+    stops: [
+      {
+        factoryId: "biochem",
+        tab: "enzyme-lab",
+        label: "Enzyme Kinetics & Inhibitor Foundations",
+        why: "Connect Michaelis–Menten Km shifts to clinical receptor agonists and antagonists.",
+      },
+      {
+        factoryId: "physiology",
+        tab: "cardio-lab",
+        label: "Hemodynamics & Renal Filtration Clearance",
+        why: "Ground vascular delivery & nephron GFR behind drug half-life and maintenance rates.",
+      },
+      {
+        factoryId: "pharma",
+        tab: "pk-lab",
+        label: "72h PK Window, Loading Bolus & Renal Creep",
+        why: "Enter the 12–25 mg/L MEC–MTC window at Hour 0 and adjust maintenance for CKD.",
+      },
+      {
+        factoryId: "pharma",
+        tab: "receptor-lab",
+        label: "Hill Potency Shift vs Irreversible Ceiling",
+        why: "Contrast surmountable competitive blockers against permanent Emax collapse.",
+      },
+      {
+        factoryId: "pharma",
+        tab: "immunity-lab",
+        label: "Clonal Expansion & Vaccinated Memory Shield",
+        why: "See pre-formed memory B-cells extinguish pathogens silently before symptoms start.",
+      },
+      {
+        factoryId: "pharma",
+        tab: "resistance-lab",
+        label: "Mutant Selection Window & Dual Combo Cure",
+        why: "Avoid Competitive Release superbugs and slam resistance shut via combination therapy.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

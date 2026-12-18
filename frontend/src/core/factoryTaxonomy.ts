@@ -107,7 +107,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Chem & Bio",
     switcherTitle: "Lore · Chem & Bio",
     wing: "lore",
-    ids: ["genchem", "orgo", "pchem", "inorg", "analyt", "culinary", "cellbio", "molbio", "biochem", "physiology", "earthlife", "alife"],
+    ids: ["genchem", "orgo", "pchem", "inorg", "analyt", "culinary", "cellbio", "molbio", "biochem", "physiology", "earthlife", "alife", "pharma"],
   },
   {
     id: "philosophy-mind",
@@ -224,6 +224,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   rlworld: { name: "Reinforcement Learning, Control Games & World Models", accent: "#f97316" },
   zkcrypto: { name: "Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices", accent: "#e879f9" },
   architecture: { name: "Architecture, Structures & Urban Systems", accent: "#fbbf24" },
+  pharma: { name: "Pharmacology, Dosing & Immunology", accent: "#14b8a6" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
 };

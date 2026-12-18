@@ -255,6 +255,15 @@ from app.factories.pchem.router import (
     router as pchem_router,
     seed_pchem_data,
 )
+from app.factories.pharma.playbook import render_pharma_playbook_html
+from app.factories.pharma.router import (
+    export_pharma_snapshot,
+    get_pharma_summary_metrics,
+    import_pharma_snapshot,
+    reset_pharma_progress,
+    router as pharma_router,
+    seed_pharma_data,
+)
 from app.factories.physics.playbook import render_physics_playbook_html
 from app.factories.physics.router import (
     export_physics_snapshot,
@@ -1536,5 +1545,35 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_architecture_playbook_html,
         router=architecture_router,
         seed_fn=seed_architecture_data,
+    ),
+    FactorySpec(
+        id="pharma",
+        name="Pharmacology, Dosing & Immunology",
+        subtitle="PK/PD Therapeutic Window & Loading Doses, Hill Agonist/Antagonist Curves, Adaptive Clonal Immunity & Antibiotic Resistance",
+        domain="Chem & Bio · Pharmacology & Immunology",
+        description=(
+            "Simulate multi-dose 1-compartment loading boluses and renal accumulation, contrast competitive vs non-competitive Hill curves, "
+            "race primary clonal delays against secondary vaccine memory, and witness Mutant Selection Windows breed antibiotic resistance."
+        ),
+        accent_color="#14b8a6",
+        icon="heart-pulse",
+        wing="lore",
+        status="active",
+        tags=["PK/PD Dosing", "Hill Receptors", "Vaccine Memory", "AMR Selection", "36 SM-2 Cards"],
+        highlights=[
+            "72-Hour Multi-Dose PK Accumulation with Instant Loading Bolus & Renal Toxicity",
+            "Semi-Log Hill Receptor Sigmoids comparing Competitive Shift vs Non-Competitive E_max Drop",
+            "24-Day Adaptive Clonal Immunity ODE contrasting Naive Illness vs Silent Memory",
+            "14-Day Bacterial Resistance Evolution Inside Mutant Selection Windows vs Dual Combo",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_pharma_summary_metrics,
+        export_snapshot_fn=export_pharma_snapshot,
+        import_snapshot_fn=import_pharma_snapshot,
+        reset_progress_fn=reset_pharma_progress,
+        render_playbook_fn=render_pharma_playbook_html,
+        router=pharma_router,
+        seed_fn=seed_pharma_data,
     ),
 ]

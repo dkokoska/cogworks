@@ -51,6 +51,12 @@ import {
   evaluateSeismicDamper,
   evaluateWarrenTruss,
 } from "../factories/architecture/architectureMath";
+import {
+  evaluateAdaptiveImmunity,
+  evaluatePkDosing,
+  evaluateReceptorPd,
+  evaluateResistanceEvolution,
+} from "../factories/pharma/pharmaMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -4946,6 +4952,65 @@ export const offlineStore = {
   },
   checkArchitectureQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getArchitectureCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getPharmaCurriculum(): import("../core/types").PharmaCurriculum {
+    const emb = (embedded as Record<string, any>).pharma?.curriculum;
+    if (emb) return emb as import("../core/types").PharmaCurriculum;
+    return {
+      factory_id: "pharma",
+      title: "Pharmacology, Dosing & Immunology",
+      subtitle: "",
+      units: [],
+      labs: [],
+      pk_presets: [],
+      receptor_presets: [],
+      immunity_presets: [],
+      resistance_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluatePharmaPkOffline(payload?: { dose_mg?: number; interval_h?: number; half_life_h?: number; loading_mult?: number; clearance_scale?: number }): import("../core/types").PharmaPkResult {
+    return evaluatePkDosing({
+      doseMg: payload?.dose_mg,
+      intervalH: payload?.interval_h,
+      halfLifeH: payload?.half_life_h,
+      loadingMult: payload?.loading_mult,
+      clearanceScale: payload?.clearance_scale,
+    });
+  },
+  evaluatePharmaReceptorOffline(payload?: { mode?: "full_agonist" | "competitive" | "noncompetitive" | "partial_agonist"; inhibitor_conc?: number; hill_n?: number }): import("../core/types").PharmaReceptorResult {
+    return evaluateReceptorPd({
+      mode: payload?.mode,
+      inhibitorConc: payload?.inhibitor_conc,
+      hillN: payload?.hill_n,
+    });
+  },
+  evaluatePharmaImmunityOffline(payload?: { memory_primed?: boolean; immune_strength?: number; virulence_rate?: number }): import("../core/types").PharmaImmunityResult {
+    return evaluateAdaptiveImmunity({
+      memoryPrimed: payload?.memory_primed,
+      immuneStrength: payload?.immune_strength,
+      virulenceRate: payload?.virulence_rate,
+    });
+  },
+  evaluatePharmaResistanceOffline(payload?: { antibiotic_conc?: number; stop_day?: number; combo_therapy?: boolean }): import("../core/types").PharmaResistanceResult {
+    return evaluateResistanceEvolution({
+      antibioticConc: payload?.antibiotic_conc,
+      stopDay: payload?.stop_day,
+      comboTherapy: payload?.combo_therapy,
+    });
+  },
+  checkPharmaQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getPharmaCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

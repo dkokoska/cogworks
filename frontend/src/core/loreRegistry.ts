@@ -62,6 +62,7 @@ import { QCOMP_CODEX_CHAPTERS } from "../factories/qcomp/codexData";
 import { RLWORLD_CODEX_CHAPTERS } from "../factories/rlworld/codexData";
 import { ZKCRYPTO_CODEX_CHAPTERS } from "../factories/zkcrypto/codexData";
 import { ARCHITECTURE_CODEX_CHAPTERS } from "../factories/architecture/codexData";
+import { PHARMA_CODEX_CHAPTERS } from "../factories/pharma/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -102,6 +103,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "rlworld", chapters: [CODEX_INTRO_CHAPTERS.rlworld, ...RLWORLD_CODEX_CHAPTERS] },
   { factoryId: "zkcrypto", chapters: [CODEX_INTRO_CHAPTERS.zkcrypto, ...ZKCRYPTO_CODEX_CHAPTERS] },
   { factoryId: "architecture", chapters: [CODEX_INTRO_CHAPTERS.architecture, ...ARCHITECTURE_CODEX_CHAPTERS] },
+  { factoryId: "pharma", chapters: [CODEX_INTRO_CHAPTERS.pharma, ...PHARMA_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1343,5 +1345,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Split 25x resonant skyscraper sway via Taipei 101 pendulum or elastomeric bearings",
     tab: "seismic-lab",
     keywords: "seismic tuned mass damper taipei 101 resonance base isolation skyscraper",
+  },
+  {
+    factoryId: "pharma",
+    title: "72h PK Dosing & Therapeutic Window Lab",
+    subtitle: "Test ADME half-life buildup, 2.0x loading boluses & renal clearance toxicity",
+    tab: "pk-lab",
+    keywords: "pharma pharmacokinetics pk dosing half-life loading dose mec mtc renal clearance",
+  },
+  {
+    factoryId: "pharma",
+    title: "Receptor Hill PD & Antagonist Curves Lab",
+    subtitle: "Overlay competitive EC50 right-shifts against irreversible Emax ceilings",
+    tab: "receptor-lab",
+    keywords: "pharma pharmacodynamics pd hill ec50 emax competitive noncompetitive partial agonist",
+  },
+  {
+    factoryId: "pharma",
+    title: "Adaptive Immunity & Vaccine Memory Lab",
+    subtitle: "Race viral doubling against B-cell clonal expansion & IgG secondary memory",
+    tab: "immunity-lab",
+    keywords: "pharma immunology vaccine memory antibody b-cell clonal expansion primary secondary",
+  },
+  {
+    factoryId: "pharma",
+    title: "Mutant Selection Window & AMR Evolution Lab",
+    subtitle: "Stop antibiotic resistance takeover by crossing MPC or pairing Dual Combo drugs",
+    tab: "resistance-lab",
+    keywords: "pharma antibiotic resistance amr mic mpc mutant selection window competitive release combo",
   },
 ];

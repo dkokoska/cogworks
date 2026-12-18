@@ -460,6 +460,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["physics-quantum", "core-ideas", "systems-gamedev"],
     summary: "Warren Truss Statics, Braess's Paradox Traffic Equilibrium, Passive Solar Envelopes & Seismic Tuned Mass Dampers.",
   },
+  {
+    id: "pharma",
+    title: "Pharmacology, Dosing & Immunology",
+    shortTag: "Chem & Bio · PK/PD & Immunity",
+    col: 2,
+    row: 32,
+    accent: "#14b8a6",
+    wing: "lore",
+    tracks: ["chem-life", "core-ideas"],
+    summary: "PK Sawtooth Windows, Hill Receptor Antagonists, Adaptive Vaccine Memory & AMR Selection Windows.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -874,4 +885,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "networks", to: "architecture", why: "Congestion bottlenecks & graph routing generalize straight into Wardrop Braess traffic" },
   { from: "economics", to: "architecture", why: "Selfish Nash routing and Pigouvian congestion tolls solve urban highway paradoxes" },
   { from: "systhink", to: "architecture", why: "Thermal mass flywheels, induced highway demand & Urban Heat Islands reflect systemic feedback" },
+  { from: "biochem", to: "pharma", why: "Enzyme inhibition kinetics & affinity binding scale directly into receptor pharmacodynamics" },
+  { from: "physiology", to: "pharma", why: "Renal GFR filtration, cardiac distribution & organ clearance govern drug half-life and dosing" },
+  { from: "molbio", to: "pharma", why: "Bacterial targets, efflux pumps & viral replication anchor immunity & antibiotic escape" },
+  { from: "diffeq", to: "pharma", why: "Coupled first-order exponential decay, predator–prey immunity & clonal ODEs drive dynamics" },
+  { from: "earthlife", to: "pharma", why: "Fitness costs & selection pressure under sub-MPC drugs model microbial evolution live" },
+  { from: "pharma", to: "mcat", why: "PK/PD dosing, Hill curves, clonal memory & antimicrobial mechanisms reinforce MCAT BBLS" },
 ];

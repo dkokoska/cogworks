@@ -2422,4 +2422,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  pharma: {
+    id: "pharma-ch-0",
+    unitId: "ph-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: PK Dosing Windows, Receptor Binding, Memory & AMR Evolution",
+    subtitle: "72-Hour Sawtooth Accumulation, Hill EC50/Emax Curves, Adaptive Clonal Immunity & Mutant Selection",
+    accent: "#14b8a6",
+    readMinutes: 4,
+    hook: "Why does doubling daily pill size NEVER bring a drug to steady state faster, why does quitting antibiotics Day 3 breed superbugs, and how does a single vaccine memory pool drop pathogen peaks by 90%?",
+    keyTakeaway:
+      "**Pharmacology & immunology** unify exponential kinetics and Darwinian selection: **4–5 half-lives** set steady-state speed regardless of dose, **Competitive antagonists** right-shift $\\text{EC}_{50}$ while **Non-competitive** caps slash $E_{\\max}$, pre-expanded **memory IgG** wins exponential viral races cleanly, and dosing outside the **Mutant Selection Window** or combining mechanisms stops AMR.",
+    featuredDemoId: "pharma-pk",
+    featuredDemoLabel: "Launch 72h PK & Dosing Window Lab",
+    labId: "ph-lab-1",
+    labTitle: "Lab 1: Multi-Dose Steady State & Loading Boluses",
+    prerequisites: [
+      { title: "Biochemistry & Molecular Medicine", role: "helpful", factoryId: "biochem", why: "Michaelis–Menten binding and enzyme inhibition mirror Hill receptor curves." },
+      { title: "Human Physiology & Organ Systems", role: "helpful", factoryId: "physiology", why: "Renal filtration clearance and vascular distribution govern drug half-life." },
+      { title: "Molecular Genetics & Micro", role: "helpful", factoryId: "molbio", why: "Bacterial targets and viral replication underpin antimicrobial escape." },
+    ],
+    sections: [
+      {
+        id: "pharma-0-roadmap",
+        heading: "1. Four Interactive Pharmacology & Immunology Play Labs",
+        body: "- **PK & Dosing:** Sweep dose, interval, half-life, loading boluses & renal clearance against the 12–25 mg/L MEC–MTC window.\n- **Receptor PD:** Overlay competitive EC50 right-shifts, irreversible Emax ceiling drops & partial agonist shields.\n- **Adaptive Immunity:** Toggle naive ($B_0=1$) vs vaccinated IgG memory against symptom thresholds.\n- **AMR Evolution:** Compare superbug Competitive Release inside MIC–MPC against full courses & Dual Combo therapy.",
+        links: [{ label: "Launch 72h PK Dosing Lab", description: "Simulate loading boluses & renal impairment toxicity creep", kind: "sandbox", action: { tab: "pk-lab" } }],
+      },
+    ],
+  },
 };

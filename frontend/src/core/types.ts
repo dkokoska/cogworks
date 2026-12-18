@@ -7974,5 +7974,156 @@ export interface ArchitectureSeismicResult {
   summary: string;
 }
 
+// ── Pharmacology, Dosing & Immunology (pharma) ──
+
+export interface PharmaLabAction {
+  tab?: "overview" | "codex" | "labs" | "pk-lab" | "receptor-lab" | "immunity-lab" | "resistance-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  pkPreset?: string;
+  receptorPreset?: string;
+  immunityPreset?: string;
+  resistancePreset?: string;
+}
+
+export interface PharmaCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: PharmaLabAction;
+    }[];
+  }[];
+  pk_presets: {
+    id: string;
+    label: string;
+    dose_mg: number;
+    interval_h: number;
+    half_life_h: number;
+    loading_mult: number;
+    clearance_scale: number;
+    note: string;
+  }[];
+  receptor_presets: {
+    id: string;
+    label: string;
+    mode: "full_agonist" | "competitive" | "noncompetitive" | "partial_agonist";
+    inhibitor_conc: number;
+    hill_n: number;
+    note: string;
+  }[];
+  immunity_presets: {
+    id: string;
+    label: string;
+    memory_primed: boolean;
+    immune_strength: number;
+    virulence_rate: number;
+    note: string;
+  }[];
+  resistance_presets: {
+    id: string;
+    label: string;
+    antibiotic_conc: number;
+    stop_day: number;
+    combo_therapy: boolean;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface PharmaPkResult {
+  dose_mg: number;
+  interval_h: number;
+  half_life_h: number;
+  loading_mult: number;
+  clearance_scale: number;
+  mec_mg_l: number;
+  mtc_mg_l: number;
+  peak_conc: number;
+  trough_ss: number;
+  ss_avg: number;
+  time_to_mec_h: number | null;
+  in_window_h: number;
+  toxic_h: number;
+  status: "therapeutic" | "subtherapeutic" | "toxic_accumulation";
+  profile: { hour: number; conc: number }[];
+  summary: string;
+}
+
+export interface PharmaReceptorResult {
+  mode: "full_agonist" | "competitive" | "noncompetitive" | "partial_agonist";
+  inhibitor_conc: number;
+  hill_n: number;
+  ec50_nm: number;
+  emax_pct: number;
+  fold_shift: number;
+  surmountable: boolean;
+  effect_at_10nm: number;
+  effect_at_1000nm: number;
+  curve: { log_c: number; conc_nm: number; effect: number; baseline_effect: number }[];
+  summary: string;
+}
+
+export interface PharmaImmunityResult {
+  memory_primed: boolean;
+  immune_strength: number;
+  virulence_rate: number;
+  peak_pathogen: number;
+  peak_antibody: number;
+  clearance_day: number | null;
+  symptomatic: boolean;
+  series: { day: number; pathogen: number; b_cells: number; antibody: number }[];
+  summary: string;
+}
+
+export interface PharmaResistanceResult {
+  antibiotic_conc: number;
+  stop_day: number;
+  combo_therapy: boolean;
+  mic: number;
+  mpc: number;
+  end_sensitive: number;
+  end_resistant: number;
+  resistant_share_pct: number;
+  cleared: boolean;
+  in_msw: boolean;
+  outcome: "eradicated" | "resistant_takeover" | "sensitive_relapse";
+  series: { day: number; sensitive: number; resistant: number; total: number }[];
+  summary: string;
+}
+
 
 

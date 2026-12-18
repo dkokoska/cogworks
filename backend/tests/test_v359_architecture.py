@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_architecture_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 70
+        assert len(suite["factories"]) == 71
         arch_spec = next(f for f in suite["factories"] if f["id"] == "architecture")
         assert arch_spec["wing"] == "lore"
         assert arch_spec["icon"] == "compass"

@@ -1481,6 +1481,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "seismic-lab": { title: "Seismic TMD & Base Isolation Lab", detail: "Swept earthquake frequency across bare towers, Taipei 101 TMD & soft base bearings" },
     },
   },
+  pharma: {
+    whyItMatters:
+      "Connect molecules directly to medicine: keep blood drugs inside safe MEC–MTC windows, steer receptor potency vs ceilings, arm adaptive vaccine memory & stop antibiotic superbugs.",
+    powers: ["72h PK Window", "Hill Antagonists", "Vaccine Memory ODE", "AMR Selection Window"],
+    featuredToy: {
+      label: "Watch a 2.0x Loading Dose Enter the Window at Hour 0",
+      tab: "pk-lab",
+      demoId: "pharma-pk",
+      teaser: "Double only the first dose to hit 20 mg/L immediately—then slash CL to 0.40x to see why kidney impairment creeps past 38 mg/L!",
+    },
+    rabbitHoles: [
+      {
+        title: "Crush a Fast Pathogen Silently With Pre-Armed IgG Memory",
+        why: "Flip Memory ON to slash peak viral load from 64.0 down to 5.0 with zero symptoms!",
+        tab: "immunity-lab",
+        demoId: "pharma-immunity",
+      },
+      {
+        title: "Watch Sub-MPC Antibiotics Breed 98% Resistant Superbugs",
+        why: "Dose inside the Mutant Selection Window (C=4.5) vs Dual Combo Synergy (MPC 8.0 -> 3.5)!",
+        tab: "resistance-lab",
+        demoId: "pharma-resistance",
+      },
+    ],
+    sandboxLabels: {
+      "pk-lab": { title: "72h PK & Dosing Simulator", detail: "Tested maintenance steady states, 2.0x loading boluses & renal clearance toxicity" },
+      "receptor-lab": { title: "Receptor Hill PD Lab", detail: "Compared competitive EC50 right-shifts against irreversible non-competitive Emax caps" },
+      "immunity-lab": { title: "Adaptive Immunity & Vaccine Lab", detail: "Simulated primary naive B-cell clonal delay vs secondary IgG memory clearance" },
+      "resistance-lab": { title: "AMR Mutant Selection Window Lab", detail: "Tested Competitive Release superbugs at C=4.5, Day 3 early stop & Dual Combo cure" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2154,6 +2185,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "arch4-solar-envelope": { spark: "A single stationary 1.0 m wooden overhang welcomes 74.5% low January sun yet blocks 100% blazing July glare with zero motors!", why: "Steep 73° vs shallow 27° solar geometry pairs cleanly with concrete mass for 24h passive comfort." },
   "arch5-seismic-dampers": { spark: "At 0.25 Hz earthquake resonance, concrete sway multiplies 25x—until hanging a 5% pendulum splits that spike down 80.5%!", why: "Counter-phase Den Hartog damping converts lethal resonant beats into twin low side shoulders." },
   "arch6-urban-ecology": { spark: "Why do black asphalt corridors stay 5°C hotter at midnight and flood downstream culverts while green shaded avenues stay cool?", why: "High albedo, evapotranspiration & permeable retention attenuate both thermal and storm peaks." },
+  // Pharmacology, Dosing & Immunology
+  "ph1-pk-adme": { spark: "Taking double-sized daily pills does NOT bring blood levels to steady state a single minute sooner!", why: "Geometric accumulation plateaus in 4–5 elimination half-lives regardless of mg size." },
+  "ph2-loading-renal": { spark: "Even in severe kidney failure, critical ICU loading boluses stay FULL size while maintenance drips get slashed!", why: "Volume of distribution V_d sets the initial fill tank; clearance CL sets hourly drain." },
+  "ph3-receptor-pd": { spark: "Narcan shifts fentanyl's curve right so extra agonist still works, yet irreversible blockers drop ceiling Emax forever!", why: "Orthosteric competition preserves 100% Emax; allosteric or partial sites cap throughput." },
+  "ph4-innate-adaptive": { spark: "Your body crafts billions of random B-cell locks BEFORE birth—so primary fevers wait days for the 1-in-100,000 match to clone!", why: "Pathogen exponential doubling races rare lymphocyte mitosis across MHC priming days." },
+  "ph5-memory-vaccines": { spark: "Vaccines move Day 10's IgG factory to Hour 0 so net viral growth turns negative before fevers start!", why: "Pre-expanded memory B-cells keep peak pathogen below 5.0 vs 64.0 naive surges." },
+  "ph6-amr-evolution": { spark: "Weak doses inside MIC < C < MPC breed superbugs vastly FASTER than zero antibiotic by wiping out wild competitors!", why: "Competitive Release frees resistant mutants—requiring >MPC courses or Dual Combo synergy." },
 };
 
 export interface FamilyDiscovery {

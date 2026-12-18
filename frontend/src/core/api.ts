@@ -3078,6 +3078,58 @@ export const cogworksApi = {
     return apiJson("/api/factories/architecture/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Pharmacology, Dosing & Immunology (pharma) ──
+  async getPharmaCurriculum(): Promise<import("./types").PharmaCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getPharmaCurriculum();
+    return apiJson("/api/factories/pharma/curriculum");
+  },
+
+  async evaluatePharmaPk(payload?: {
+    dose_mg?: number;
+    interval_h?: number;
+    half_life_h?: number;
+    loading_mult?: number;
+    clearance_scale?: number;
+  }): Promise<import("./types").PharmaPkResult> {
+    if (IS_STANDALONE) return offlineStore.evaluatePharmaPkOffline(payload);
+    return apiJson("/api/factories/pharma/labs/pk", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluatePharmaReceptor(payload?: {
+    mode?: "full_agonist" | "competitive" | "noncompetitive" | "partial_agonist";
+    inhibitor_conc?: number;
+    hill_n?: number;
+  }): Promise<import("./types").PharmaReceptorResult> {
+    if (IS_STANDALONE) return offlineStore.evaluatePharmaReceptorOffline(payload);
+    return apiJson("/api/factories/pharma/labs/receptor", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluatePharmaImmunity(payload?: {
+    memory_primed?: boolean;
+    immune_strength?: number;
+    virulence_rate?: number;
+  }): Promise<import("./types").PharmaImmunityResult> {
+    if (IS_STANDALONE) return offlineStore.evaluatePharmaImmunityOffline(payload);
+    return apiJson("/api/factories/pharma/labs/immunity", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluatePharmaResistance(payload?: {
+    antibiotic_conc?: number;
+    stop_day?: number;
+    combo_therapy?: boolean;
+  }): Promise<import("./types").PharmaResistanceResult> {
+    if (IS_STANDALONE) return offlineStore.evaluatePharmaResistanceOffline(payload);
+    return apiJson("/api/factories/pharma/labs/resistance", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkPharmaQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkPharmaQuizOffline(payload);
+    return apiJson("/api/factories/pharma/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

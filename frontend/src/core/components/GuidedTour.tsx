@@ -1023,6 +1023,13 @@ export const ARCHITECTURE_TOUR_STEPS: TourStep<import("../types").ArchitectureLa
   { title: "4. Passive Solar Comfort & Taipei 101 Seismic TMD", body: "Match 73°/27° solstices passively with a 1 m overhang, then hang Taipei 101's pendulum (μ=5%) to cut 25x earthquake sway by 80%.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "seismic-lab", seismicPreset: "taipei_tmd_tuned" } },
 ];
 
+export const PHARMA_TOUR_STEPS: TourStep<import("../types").PharmaLabAction>[] = [
+  { title: "1. Pharmacology, Dosing & Immunology", body: "Simulate 72h PK therapeutic windows, Hill receptor antagonists, adaptive vaccine memory, and antibiotic Mutant Selection Windows.", hint: "Start on Explore Map or launch PK & Dosing.", action: { tab: "overview" } },
+  { title: "2. Loading Boluses & Renal Toxicity Creep", body: "Use a 2.0x loading bolus to hit the 12–25 mg/L window at Hour 0, then trigger CL=0.40x renal creep past 38 mg/L.", hint: "Compare Competitive vs Non-Competitive curves next.", action: { tab: "pk-lab", pkPreset: "loading_dose_instant" } },
+  { title: "3. Competitive EC50 Shift vs Non-Competitive Cap", body: "Shift potency 5x right cleanly while preserving 100% Emax—then watch irreversible blocks cap Emax at 33.3%.", hint: "Engage Vaccine Memory Shield next.", action: { tab: "receptor-lab", receptorPreset: "competitive_shift_right" } },
+  { title: "4. Vaccine Memory & Escaping Superbug MSW", body: "Extinguish infection silently below symptoms in <2 days, then stop antibiotic resistance via Dual Combo synergy.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "resistance-lab", resistancePreset: "dual_combo_synergy" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

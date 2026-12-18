@@ -37,11 +37,11 @@ def test_zero_duplicate_routes_across_all_routers():
 
 
 def test_modular_registry_wing_counts():
-    assert len(REGISTERED_FACTORIES) == 70
-    assert len(ACTIVE_FACTORIES) == 70
-    assert len(FACTORIES_BY_ID) == 70
+    assert len(REGISTERED_FACTORIES) == 71
+    assert len(ACTIVE_FACTORIES) == 71
+    assert len(FACTORIES_BY_ID) == 71
     by_wing = collections.Counter(f.wing for f in REGISTERED_FACTORIES)
-    assert dict(by_wing) == {"lore": 59, "forge": 4, "press": 2, "missions": 5}
+    assert dict(by_wing) == {"lore": 60, "forge": 4, "press": 2, "missions": 5}
 
 
 def test_scoop_modular_exporters_facade_compatibility():

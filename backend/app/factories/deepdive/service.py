@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma",
 }
 
 
@@ -194,6 +194,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "cellbio", "tab": "membrane-lab", "title": "Cell Biology & Genetics", "reason": "Ground phospholipid protocell membranes, osmosis & bioenergetics"},
             {"factory_id": "diffeq", "tab": "chaos-lab", "title": "Differential Equations & Chaos", "reason": "Connect coupled PDE dynamics, bifurcations & nonlinear attractors"},
             {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Model multi-scale feedback loops and adaptive emergent equilibria"},
+        ]
+    if any(w in low for w in ("pharmacokinetics", "pharmacodynamics", "therapeutic window", "loading dose", "half-life", "ec50", "competitive antagonist", "non-competitive", "partial agonist", "clonal expansion", "adaptive immunity", "antibiotic resistance", "mutant selection window", "immunology", "vaccine")):
+        return [
+            {"factory_id": "pharma", "tab": "pk-lab", "title": "Pharmacology, Dosing & Immunology", "reason": "Simulate multi-dose PK accumulation, Hill agonist/antagonist binding, memory immunity & AMR"},
+            {"factory_id": "biochem", "tab": "enzyme-lab", "title": "Biochemistry & Medicine", "reason": "Connect enzyme inhibition kinetics directly into receptor pharmacodynamics"},
+            {"factory_id": "physiology", "tab": "cardio-lab", "title": "Physiology & Homeostasis", "reason": "Link renal clearance scaling & blood delivery straight into drug elimination half-lives"},
+            {"factory_id": "molbio", "tab": "pcr-lab", "title": "Molecular Genetics & Micro", "reason": "Inspect bacterial mutation genetics and viral replication underlying antimicrobial escape"},
         ]
     if any(w in low for w in ("neuro", "synapse", "neuron", "consciousness", "qualia", "aging", "longevity", "telomere", "senescence", "physiology", "cardio", "immune")):
         return [

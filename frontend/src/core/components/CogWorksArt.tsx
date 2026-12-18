@@ -178,6 +178,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   rlworld: "neural",
   zkcrypto: "silicon",
   architecture: "systems",
+  pharma: "chemlife",
 };
 
 export function CodexHeroArt({

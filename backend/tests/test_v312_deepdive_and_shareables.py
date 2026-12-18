@@ -82,10 +82,10 @@ def test_custom_deepdive_refresh_links_and_add_formula():
         assert deleted.status_code == 200
 
 
-def test_build_shareables_covers_all_70_factories():
+def test_build_shareables_covers_all_71_factories():
     payload = build_shareables.build_embedded_data()
     expected_ids = {f.id for f in REGISTERED_FACTORIES}
-    assert len(expected_ids) == 70
+    assert len(expected_ids) == 71
     assert {f["id"] for f in payload["factories"]} == expected_ids
     for fid in expected_ids:
         assert fid in payload, f"Missing '{fid}' from embedded shareables payload"

@@ -197,6 +197,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Inside triangulated **Warren trusses**, bending moments divide cleanly by span depth $H$ into axial chord tension and compression ($F \\propto M/H$), whereas **Hooke's inverted catenary** transmits masonry weight strictly in compression and **Euler buckling** $P_{\\text{cr}} = \\pi^2 E I / (K L)^2$ warns against tall slender columns.\n\n" +
       "At civic scale, **Braess's Paradox** reveals how opening an express bridge slows selfish commuters unless closed or Pigouvian-tolled, fixed **passive solar overhangs** separate $73^\\circ$ summer glare from $27^\\circ$ winter warmth, and counter-phase **Tuned Mass Dampers** split lethal $25\\times$ seismic tower sway cleanly.",
   },
+  {
+    id: "pk-hill-immunity-amr-pharma",
+    label: "PK/PD, Immunity & AMR",
+    title: "Therapeutic Windows, Hill Curves, Vaccine Memory & Mutant Selection",
+    target_factory_id: "pharma",
+    lens: "research_paper",
+    source_label: "Pharmacology & Immunology Brief",
+    source_text:
+      "In first-order **Pharmacokinetics**, elimination half-life $t_{1/2} = 0.693 V_d / \\text{CL}$ dictates reaching equilibrium within $4$–$5$ half-lives regardless of dose magnitude, while urgent ICU **loading boluses** ($V_d C_{\\text{target}}$) cross the **MEC–MTC therapeutic window** immediately even when declining GFR cuts maintenance rates.\n\n" +
+      "At receptor level, **competitive antagonists** shift $\\text{EC}_{50}' = \\text{EC}_{50}(1+[I]/K_i)$ right with surmountable $E_{\\max}$, **memory B-cells** extinguish pathogens before symptomatic thresholds, and staying above **MPC** or using dual **combination therapy** prevents superbug **Competitive Release** inside the Mutant Selection Window.",
+  },
 ];
 
 export interface CodexChapterOption {

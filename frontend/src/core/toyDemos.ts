@@ -2283,6 +2283,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#f43f5e",
     beats: [{ id: "arch-d4", badge: "Step 1 · Den Hartog Splitting", headline: "Witness 'Undamped Tower at Resonance' sway 25.0x at 0.25 Hz—then hang 'Taipei 101 Golden Pendulum' (μ=5%) to cut sway −80.5% down to 4.87x!", bubble: "Counter-phase inertia absorbs primary tower energy into two modest damped side shoulders.", takeaway: "Tuned Mass Dampers and soft Base Isolation let landmarks survive violent earthquakes intact.", durationMs: 3600, action: { tab: "seismic-lab", seismicPreset: "taipei_tmd_tuned" } }],
   },
+  "pharma-pk": {
+    id: "pharma-pk",
+    factoryId: "pharma",
+    tab: "pk-lab",
+    title: "Entering the Therapeutic Window Immediately via Loading Bolus",
+    accent: "#14b8a6",
+    beats: [{ id: "ph-d1", badge: "Step 1 · Hour-0 Target Fill", headline: "Switch from Standard Maintenance (8h delay to MEC) to '2.0x Loading Dose Bolus' to land cleanly at 20.0 mg/L at t=0 without crossing 25 mg/L toxicity!", bubble: "Loading doses fill Volume of Distribution V_d upfront while identical maintenance doses hold equilibrium.", takeaway: "Load for V_d at Hour 0; maintain strictly matched to organ Clearance CL.", durationMs: 3600, action: { tab: "pk-lab", pkPreset: "loading_dose_instant" } }],
+  },
+  "pharma-receptor": {
+    id: "pharma-receptor",
+    factoryId: "pharma",
+    tab: "receptor-lab",
+    title: "Surmountable Competitive Right-Shift vs. Irreversible Emax Drop",
+    accent: "#a855f7",
+    beats: [{ id: "ph-d2", badge: "Step 1 · Schild Potency Shift", headline: "Apply '+40 nM Competitive Blocker' to shift EC50 5x rightward from 10 to 50 nM while saturating agonist still climbs all the way to 100% Emax!", bubble: "Reversible active-site blockers only shift apparent potency; allosteric non-competitive inhibitors crush Emax.", takeaway: "Separate EC50 (horizontal affinity) cleanly from Emax (vertical receptor ceiling).", durationMs: 3600, action: { tab: "receptor-lab", receptorPreset: "competitive_shift_right" } }],
+  },
+  "pharma-immunity": {
+    id: "pharma-immunity",
+    factoryId: "pharma",
+    tab: "immunity-lab",
+    title: "Silencing Viral Infection via Pre-Armed Vaccine Memory",
+    accent: "#10b981",
+    beats: [{ id: "ph-d3", badge: "Step 1 · Winning the Exponential Race", headline: "Contrast 'Naive Primary Infection' (pathogen rockets past 64 units for 12 days) against 'Vaccinated Memory Response' (clears cleanly at peak 5.0 in <2 days!)", bubble: "Pre-expanded memory B-cells and baseline IgG turn dP/dt negative immediately at exposure.", takeaway: "Vaccines extinguish replication BEFORE pathogen biomass triggers tissue inflammation.", durationMs: 3600, action: { tab: "immunity-lab", immunityPreset: "secondary_memory_shield" } }],
+  },
+  "pharma-resistance": {
+    id: "pharma-resistance",
+    factoryId: "pharma",
+    tab: "resistance-lab",
+    title: "Stopping Superbug Competitive Release With Dual Combo Synergy",
+    accent: "#f43f5e",
+    beats: [{ id: "ph-d4", badge: "Step 1 · Closing the Selection Window", headline: "Dosing at C=4.5 inside single-drug MSW yields 98% resistant superbugs—flip 'Dual Combo Therapy' ON to collapse MPC from 8.0 down to 3.5 and cure 100%!", bubble: "Hitting two independent targets prevents Competitive Release at safer clinical levels.", takeaway: "Never dose between MIC and MPC or stop courses at Day 3 when symptoms fade.", durationMs: 3600, action: { tab: "resistance-lab", resistancePreset: "dual_combo_synergy" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {
