@@ -1160,6 +1160,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "modern-crypto-zkp-lattices",
+    title: "Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices",
+    subtitle: "Follow classical RSA and TLS key exchange through Elliptic Curve Diffie–Hellman, unconditional Shamir secret sharing, interactive Zero-Knowledge proofs, and quantum-resistant LWE lattices.",
+    accent: "#e879f9",
+    estimatedLabel: "6 stops · Crypto & ZK",
+    stops: [
+      {
+        factoryId: "cyber",
+        tab: "rsa-lab",
+        label: "Classical Asymmetric RSA, Signatures & TLS Handshakes",
+        why: "Ground public-key primitives, hash binding, and why factoring/discrete logs need tighter groups.",
+      },
+      {
+        factoryId: "zkcrypto",
+        tab: "ecc-lab",
+        label: "Elliptic Curve ECDH Over F_97 & Cyclic Wrap",
+        why: "See compact point addition lock matching Alice & Bob secrets cleanly while blocking brute force.",
+      },
+      {
+        factoryId: "zkcrypto",
+        tab: "shamir-lab",
+        label: "Shamir Threshold Custody & Zero-Leakage Polynomials",
+        why: "Compare exact Lagrange reconstruction at k shares against 3 rival parabolas at k−1.",
+      },
+      {
+        factoryId: "zkcrypto",
+        tab: "zkp-lab",
+        label: "Zero-Knowledge 3-Coloring & Soundness Amplification",
+        why: "Verify NP solutions in 40 rounds without revealing a single witness bit.",
+      },
+      {
+        factoryId: "zkcrypto",
+        tab: "lwe-lab",
+        label: "LWE Goldilocks Noise & Babai Lattice Trapdoors",
+        why: "Compare orthogonal trapdoor bases against skewed public bases resistant to quantum Fourier attacks.",
+      },
+      {
+        factoryId: "qcomp",
+        tab: "bb84-lab",
+        label: "Quantum Shor Threats vs BB84 Photon Key Exchange",
+        why: "Pair mathematical LWE / ML-KEM post-quantum schemes with physical quantum key distribution.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

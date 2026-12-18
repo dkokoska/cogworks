@@ -1826,6 +1826,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why is Direct Preference Optimization (DPO) algebraically equivalent to optimizing KL-regularized RLHF?",
   },
+  {
+    id: "zkcrypto-qcomp",
+    factoryA: "zkcrypto",
+    factoryB: "qcomp",
+    title: "Shor Abelian Periodicity to Post-Quantum LWE Lattices",
+    tagline: "Quantum Fourier transforms break classical ECC discrete logs easily, driving migration toward noisy lattice problems lacking hidden subgroups.",
+    sharedPattern:
+      "RSA and elliptic curves rely on cyclic Abelian periods cracked by quantum interference, whereas LWE embeds secrets inside noisy high-dimensional Euclidean lattices immune to Shor's QFT.",
+    sharedFormula: "$b = A s + e \\pmod q, \\quad 0 < |e| < q/4$",
+    inA: {
+      heading: "LWE Post-Quantum Lattice & Babai Lab",
+      detail: "Toggle Good vs Skewed bases and sweep Goldilocks noise between linear breaks and q/4 wrap failure.",
+      tab: "lwe-lab",
+    },
+    inB: {
+      heading: "Quantum Circuits & BB84 Post-Quantum Lab",
+      detail: "Contrast physical photon-disturbance security with classical lattice ML-KEM handshakes.",
+      tab: "bb84-lab",
+    },
+    thoughtExperiment: "Why does setting LWE noise σ = 0 turn post-quantum lattice cryptography back into textbook linear algebra?",
+  },
+  {
+    id: "zkcrypto-cyber",
+    factoryA: "zkcrypto",
+    factoryB: "cyber",
+    title: "Classical RSA & TLS 1.3 to Elliptic Curve ECDH & ZK Proofs",
+    tagline: "Compact 256-bit curve hops replace massive integer moduli while zero-knowledge proofs verify identity without transmitting secrets.",
+    sharedPattern:
+      "Modern TLS 1.3 pairs Ephemeral ECDH forward secrecy over elliptic curves with authenticated nonces—never reusing an ephemeral random k across two signatures.",
+    sharedFormula: "$d_A(d_B G) = (d_A d_B)G = d_B(d_A G)$",
+    inA: {
+      heading: "Elliptic Curve ECDH Explorer (F_97)",
+      detail: "Watch Alice and Bob agree identically across public channels while checking cyclic −G wrap.",
+      tab: "ecc-lab",
+    },
+    inB: {
+      heading: "TLS Handshake, RSA & Asymmetric Lab",
+      detail: "Connect cipher suites, certificates, and forward secrecy into real-world HTTPS handshakes.",
+      tab: "rsa-lab",
+    },
+    thoughtExperiment: "How do two ECDSA signatures generated with one repeated nonce k immediately expose signing key d?",
+  },
+  {
+    id: "zkcrypto-linalg",
+    factoryA: "zkcrypto",
+    factoryB: "linalg",
+    title: "Basis Determinants & Orthogonality to Babai Lattice CVP",
+    tagline: "Identical integer grids spanned by orthogonal vs skewed matrices make Closest Vector rounding trivial for secrets and fatal for attackers.",
+    sharedPattern:
+      "A unimodular change of basis preserves lattice determinant volume while crushing Hadamard orthogonality near zero—warping parallelepiped rounding cells into needle traps.",
+    sharedFormula: "$H(B) = \\frac{|\\det B|}{\\prod_i \\|b_i\\|}, \\quad \\hat{v} = B\\,\\mathrm{round}(B^{-1} t)$",
+    inA: {
+      heading: "2D Lattice Babai Rounding Explorer",
+      detail: "Test Good (H=0.882) vs Skewed (H=0.054) bases on recovering (5,5) from noisy target t.",
+      tab: "lwe-lab",
+    },
+    inB: {
+      heading: "Matrix Warps, Determinants & Eigenbases",
+      detail: "Visualize matrix shear distortion, conditioning, and orthogonal projections in 2D.",
+      tab: "eigen-lab",
+    },
+    thoughtExperiment: "Why do basis vectors (4,1),(1,4) and (7,13),(8,17) generate the EXACT same infinite grid despite failing Babai at σ=1.4?",
+  },
+  {
+    id: "zkcrypto-distsys",
+    factoryA: "zkcrypto",
+    factoryB: "distsys",
+    title: "Distributed Quorum Custody to Shamir Threshold MPC & Merkle State",
+    tagline: "Threshold polynomials split custody without single points of failure while Merkle roots audit state logarithmically.",
+    sharedPattern:
+      "Rather than trusting a single keyholder or downloading full logs, k-of-n Shamir quorums withstand k−1 compromised nodes unconditionally and Merkle trees verify membership in O(log N) hashes.",
+    sharedFormula: "$f(0) = \\sum_{i=1}^k y_i \\prod_{j \\neq i} \\frac{-x_j}{x_i - x_j} \\pmod p$",
+    inA: {
+      heading: "Shamir Threshold Secret Sharing Vault",
+      detail: "Drop from k down to k−1 shares to watch three competing parabolas hit all shared points identically.",
+      tab: "shamir-lab",
+    },
+    inB: {
+      heading: "Raft Consensus & Consistent Hashing",
+      detail: "Pair distributed fault-tolerant state replication with threshold signing quorums.",
+      tab: "raft-lab",
+    },
+    thoughtExperiment: "Why does holding k−1 Shamir shares leave all 257 intercepts equally plausible even for unlimited adversaries?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

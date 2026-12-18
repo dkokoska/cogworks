@@ -39,6 +39,12 @@ import {
   evaluateMctsPuct,
   evaluateRewardHacking,
 } from "../factories/rlworld/rlworldMath";
+import {
+  evaluateEccEcdh,
+  evaluateLweLattice,
+  evaluateShamirSharing,
+  evaluateZkpProtocol,
+} from "../factories/zkcrypto/zkcryptoMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -4691,6 +4697,130 @@ export const offlineStore = {
   },
   checkRlworldQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getRlworldCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getZkcryptoCurriculum(): import("../core/types").ZkcryptoCurriculum {
+    const emb = (embedded as Record<string, any>).zkcrypto?.curriculum;
+    if (emb) return emb as import("../core/types").ZkcryptoCurriculum;
+    return {
+      factory_id: "zkcrypto",
+      title: "Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices",
+      subtitle: "",
+      units: [],
+      labs: [],
+      ecc_presets: [],
+      shamir_presets: [],
+      zkp_presets: [],
+      lwe_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateZkcryptoEccOffline(payload?: { alice_secret?: number; bob_secret?: number; eve_guess?: number }): import("../core/types").ZkcryptoEccResult {
+    const res = evaluateEccEcdh({
+      aliceSecret: payload?.alice_secret,
+      bobSecret: payload?.bob_secret,
+      eveGuess: payload?.eve_guess,
+    });
+    return {
+      prime_p: res.primeP,
+      curve_order: res.curveOrder,
+      generator: res.generator,
+      alice_secret: res.aliceSecret,
+      bob_secret: res.bobSecret,
+      eve_guess: res.eveGuess,
+      alice_pub: res.alicePub,
+      bob_pub: res.bobPub,
+      eve_pub: res.evePub,
+      shared_secret: res.sharedSecret,
+      shared_match: res.sharedMatch,
+      eve_cracked: res.eveCracked,
+      hop_trace: res.hopTrace,
+      curve_points: res.curvePoints,
+      summary: `ECDH mod ${res.primeP}: shared S=(${res.sharedSecret.x},${res.sharedSecret.y})${res.eveCracked ? " · EVE CRACKED!" : " · Eve blocked."}`,
+    };
+  },
+  evaluateZkcryptoShamirOffline(payload?: { secret?: number; threshold?: number; total_shares?: number; active_indices?: number[]; seed?: number }): import("../core/types").ZkcryptoShamirResult {
+    const res = evaluateShamirSharing({
+      secret: payload?.secret,
+      threshold: payload?.threshold,
+      totalShares: payload?.total_shares,
+      activeIndices: payload?.active_indices,
+      seed: payload?.seed,
+    });
+    return {
+      prime_p: res.primeP,
+      secret: res.secret,
+      threshold: res.threshold,
+      total_shares: res.totalShares,
+      active_indices: res.activeIndices,
+      recovered_secret: res.recoveredSecret,
+      is_exact_recovery: res.isExactRecovery,
+      missing_shares: res.missingShares,
+      entropy_remaining_bits: res.entropyRemainingBits,
+      shares: res.shares,
+      true_curve: res.trueCurve,
+      rival_curves: res.rivalCurves,
+      summary: res.isExactRecovery
+        ? `Shamir exact recovery f(0)=${res.recoveredSecret}.`
+        : `Shamir locked (${res.missingShares} more needed; 0 bits leaked).`,
+    };
+  },
+  evaluateZkcryptoZkpOffline(payload?: { honest_prover?: boolean; rounds?: number; seed?: number }): import("../core/types").ZkcryptoZkpResult {
+    const res = evaluateZkpProtocol({
+      honestProver: payload?.honest_prover,
+      rounds: payload?.rounds,
+      seed: payload?.seed,
+    });
+    return {
+      honest_prover: res.honestProver,
+      rounds: res.rounds,
+      accepted: res.accepted,
+      caught_round: res.caughtRound,
+      escape_prob_pct: res.escapeProbPct,
+      catch_prob_pct: res.catchProbPct,
+      leakage_bits: res.leakageBits,
+      node_colors: res.nodeColors,
+      challenge_edge: res.challengeEdge,
+      round_log: res.roundLog,
+      soundness_curve: res.soundnessCurve,
+      summary: res.accepted
+        ? `ZKP ACCEPTED (${res.rounds} rounds, escape=${res.escapeProbPct}%, 0 bits leaked).`
+        : `CHEATER CAUGHT at Round ${res.caughtRound}.`,
+    };
+  },
+  evaluateZkcryptoLweOffline(payload?: { basis_mode?: "good" | "bad"; noise_sigma?: number; seed?: number }): import("../core/types").ZkcryptoLweResult {
+    const res = evaluateLweLattice({
+      basisMode: payload?.basis_mode,
+      noiseSigma: payload?.noise_sigma,
+      seed: payload?.seed,
+    });
+    return {
+      basis_mode: res.basisMode,
+      noise_sigma: res.noiseSigma,
+      basis_vectors: res.basisVectors,
+      hadamard_ratio: res.hadamardRatio,
+      true_point: res.truePoint,
+      target_point: res.targetPoint,
+      babai_point: res.babaiPoint,
+      babai_recovered: res.babaiRecovered,
+      decryption_error_pct: res.decryptionErrorPct,
+      regime: res.regime,
+      lattice_points: res.latticePoints,
+      noise_curve: res.noiseCurve,
+      summary: `LWE (${res.basisMode}, H=${res.hadamardRatio}): Babai (${res.babaiPoint.x},${res.babaiPoint.y}).`,
+    };
+  },
+  checkZkcryptoQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getZkcryptoCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

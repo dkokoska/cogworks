@@ -7658,5 +7658,158 @@ export interface RlworldAlignResult {
   summary: string;
 }
 
+// ── Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices (zkcrypto) ──
+
+export interface ZkcryptoLabAction {
+  tab?: "overview" | "codex" | "labs" | "ecc-lab" | "shamir-lab" | "zkp-lab" | "lwe-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  eccPreset?: string;
+  shamirPreset?: string;
+  zkpPreset?: string;
+  lwePreset?: string;
+}
+
+export interface ZkcryptoCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: ZkcryptoLabAction;
+    }[];
+  }[];
+  ecc_presets: {
+    id: string;
+    label: string;
+    alice_secret: number;
+    bob_secret: number;
+    eve_guess: number;
+    note: string;
+  }[];
+  shamir_presets: {
+    id: string;
+    label: string;
+    secret: number;
+    threshold: number;
+    total_shares: number;
+    active_indices: number[];
+    note: string;
+  }[];
+  zkp_presets: {
+    id: string;
+    label: string;
+    honest_prover: boolean;
+    rounds: number;
+    seed: number;
+    note: string;
+  }[];
+  lwe_presets: {
+    id: string;
+    label: string;
+    basis_mode: "good" | "bad";
+    noise_sigma: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface ZkcryptoEccResult {
+  prime_p: number;
+  curve_order: number;
+  generator: { x: number; y: number };
+  alice_secret: number;
+  bob_secret: number;
+  eve_guess: number;
+  alice_pub: { x: number; y: number };
+  bob_pub: { x: number; y: number };
+  eve_pub: { x: number; y: number };
+  shared_secret: { x: number; y: number };
+  shared_match: boolean;
+  eve_cracked: boolean;
+  hop_trace: { k: number; x: number; y: number }[];
+  curve_points: { x: number; y: number }[];
+  summary: string;
+}
+
+export interface ZkcryptoShamirResult {
+  prime_p: number;
+  secret: number;
+  threshold: number;
+  total_shares: number;
+  active_indices: number[];
+  recovered_secret: number | null;
+  is_exact_recovery: boolean;
+  missing_shares: number;
+  entropy_remaining_bits: number;
+  shares: { x: number; y: number; active: boolean }[];
+  true_curve: { x: number; y: number }[];
+  rival_curves: { secret: number; points: { x: number; y: number }[] }[];
+  summary: string;
+}
+
+export interface ZkcryptoZkpResult {
+  honest_prover: boolean;
+  rounds: number;
+  accepted: boolean;
+  caught_round: number | null;
+  escape_prob_pct: number;
+  catch_prob_pct: number;
+  leakage_bits: number;
+  node_colors: number[];
+  challenge_edge: { u: number; v: number; valid: boolean };
+  round_log: { round: number; u: number; v: number; color_u: number; color_v: number; valid: boolean }[];
+  soundness_curve: { round: number; escape_pct: number }[];
+  summary: string;
+}
+
+export interface ZkcryptoLweResult {
+  basis_mode: "good" | "bad";
+  noise_sigma: number;
+  basis_vectors: { x: number; y: number }[];
+  hadamard_ratio: number;
+  true_point: { x: number; y: number };
+  target_point: { x: number; y: number };
+  babai_point: { x: number; y: number };
+  babai_recovered: boolean;
+  decryption_error_pct: number;
+  regime: "insecure_linear_break" | "goldilocks_secure" | "decryption_wrap_failure";
+  lattice_points: { x: number; y: number }[];
+  noise_curve: { sigma: number; error_pct: number }[];
+  summary: string;
+}
+
 
 

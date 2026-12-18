@@ -2362,4 +2362,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  zkcrypto: {
+    id: "zkcrypto-ch-0",
+    unitId: "zk-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Elliptic Curves, Shamir Secrets, Zero-Knowledge & Lattices",
+    subtitle: "ECDH Over F_97, Zero-Leakage Threshold Polynomials, 3-Coloring Soundness & LWE Babai Rounding",
+    accent: "#e879f9",
+    readMinutes: 4,
+    hook: "How do Alice and Bob lock identical secrets over an eavesdropped channel, why do k−1 Shamir shares leak strictly zero bits, and how can skewed integer lattices armor encryption against Shor's quantum computer?",
+    keyTakeaway:
+      "**Modern cryptography** builds trust from hard algebra: **ECDH** computes matching shared coordinates over $\\mathbb{F}_p$ while hiding private scalars, **Shamir sharing** splits vaults unconditionally across polynomials mod $257$, **Zero-Knowledge Proofs** convince verifiers via $(8/9)^R$ challenge rounds with $0$ secret leakage, and **LWE lattices** balance Goldilocks noise between Gaussian breaks and $q/4$ wrap failures.",
+    featuredDemoId: "zkcrypto-ecc",
+    featuredDemoLabel: "Launch Elliptic Curve ECDH Explorer",
+    labId: "zk-lab-1",
+    labTitle: "Lab 1: Elliptic Curve Arithmetic & Cyclic Order Wrap",
+    prerequisites: [
+      { title: "Cybersecurity & Cryptography", role: "helpful", factoryId: "cyber", why: "TLS 1.3 key agreement, hashes, signatures & RSA primes lead straight into modern ECC and ZK." },
+      { title: "Visual Linear Algebra", role: "helpful", factoryId: "linalg", why: "Basis vectors, determinants, orthogonal vs skewed boxes & Hadamard ratios drive LWE lattices." },
+      { title: "Quantum Computing & QEC", role: "helpful", factoryId: "qcomp", why: "Shor's QFT attack on ECC explains why post-quantum LWE / ML-KEM matters long-term." },
+    ],
+    sections: [
+      {
+        id: "zkcrypto-0-roadmap",
+        heading: "1. Four Interactive Cryptography & ZK Play Labs",
+        body: "- **ECC & ECDH:** Plot all 88 points on $E(\\mathbb{F}_{97})$ and watch shared secret parity plus cyclic negation $88G = -G$.\n- **Shamir Secret Sharing:** Toggle trustee shares on a degree-$(k-1)$ polynomial mod $257$ to reveal competing curves at $k-1$.\n- **Zero-Knowledge 3-Coloring:** Challenge a 6-node prism across up to 40 rounds to expose cheating vs simulator zero knowledge.\n- **LWE Lattice & Babai:** Compare orthogonal private vs skewed public bases at identical noise $\\sigma$ and sweep the Goldilocks error curve.",
+        links: [{ label: "Launch Elliptic Curve ECDH Lab", description: "Trace scalar hops & ECDH agreement live over F_97", kind: "sandbox", action: { tab: "ecc-lab" } }],
+      },
+    ],
+  },
 };

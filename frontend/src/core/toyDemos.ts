@@ -2219,6 +2219,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#f43f5e",
     beats: [{ id: "rl-d4", badge: "Step 1 · Alignment Over-Optimization", headline: "Compare 'Unconstrained Proxy Hack' (β=0) collapsing true alignment despite high proxy scores against 'KL-Regularized Sweet Spot' (β=1.4)!", bubble: "Anchoring policy drift with β · D_KL stops optimizer pressure from exploiting blindspots in r_φ.", takeaway: "KL divergence regularization prevents Goodhart's Law from breaking aligned behavior.", durationMs: 3600, action: { tab: "align-lab", alignPreset: "goodhart_boat_hack" } }],
   },
+  "zkcrypto-ecc": {
+    id: "zkcrypto-ecc",
+    factoryId: "zkcrypto",
+    tab: "ecc-lab",
+    title: "Elliptic Curve ECDH Parity & Cyclic Wrap Over F_97",
+    accent: "#e879f9",
+    beats: [{ id: "zk-d1", badge: "Step 1 · Finite-Field Symmetry", headline: "Verify Alice (17G) and Bob (41G) converge on identical shared coordinate S—then click 'Cyclic Order Wrap' (Alice=88) to watch 88G flip vertically to −G=(0,95)!", bubble: "Group closure makes (n−1)G the exact vertical mirror (x, p−y) of generator G.", takeaway: "Forward scalar hops are trivial O(log k); reversing A -> d_A takes O(√n) Pollard's rho work.", durationMs: 3600, action: { tab: "ecc-lab", eccPreset: "order_wrap_boundary" } }],
+  },
+  "zkcrypto-shamir": {
+    id: "zkcrypto-shamir",
+    factoryId: "zkcrypto",
+    tab: "shamir-lab",
+    title: "Shamir k vs k−1 Zero-Leakage Competing Curves",
+    accent: "#38bdf8",
+    beats: [{ id: "zk-d2", badge: "Step 1 · Unconditional Secrecy", headline: "Start with 3-of-5 recovery (f(0)=42), then click 'Short By One Share ({1,2})' to watch 3 completely different parabolas hit those shared points identically!", bubble: "Missing just one share leaves 1 free degree across all 257 elements of F_257.", takeaway: "Threshold secret sharing achieves information-theoretic secrecy immune to infinite compute.", durationMs: 3600, action: { tab: "shamir-lab", shamirPreset: "short_by_one_zero_leak" } }],
+  },
+  "zkcrypto-zkp": {
+    id: "zkcrypto-zkp",
+    factoryId: "zkcrypto",
+    tab: "zkp-lab",
+    title: "3-Coloring ZKP Soundness Amplification",
+    accent: "#a855f7",
+    beats: [{ id: "zk-d3", badge: "Step 1 · Catching Single-Edge Liars", headline: "Watch 'Cheater Gets Lucky (3 Rounds)' slip through at (8/9)^3 = 70.2%, then switch to 'Cheater Prover (25 Rounds)' caught sharply at Round 3!", bubble: "Fresh random color permutations leak zero global secrets while exposing any invalid edge exponentially.", takeaway: "Scaling independent rounds shrinks cheater survival exponentially down below 1% at R=40.", durationMs: 3600, action: { tab: "zkp-lab", zkpPreset: "cheater_caught_fast" } }],
+  },
+  "zkcrypto-lwe": {
+    id: "zkcrypto-lwe",
+    factoryId: "zkcrypto",
+    tab: "lwe-lab",
+    title: "Orthogonal vs Skewed Babai & Goldilocks LWE Noise",
+    accent: "#fbbf24",
+    beats: [{ id: "zk-d4", badge: "Step 1 · Quantum-Safe Trapdoors", headline: "Keep noise fixed at σ=1.4 and flip from 'Good Orthogonal Basis' (recovers (5,5)) to 'Bad Public Skewed Basis' (Babai leaps away to (11,14))!", bubble: "Both bases span the exact same lattice grid, yet skewed Hadamard ratio H=0.054 ruins naive rounding.", takeaway: "Post-quantum ML-KEM relies on Goldilocks LWE noise paired with hidden orthogonal structure.", durationMs: 3600, action: { tab: "lwe-lab", lwePreset: "bad_basis_babai_fail" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

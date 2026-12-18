@@ -176,6 +176,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   topology: "math",
   qcomp: "physics",
   rlworld: "neural",
+  zkcrypto: "silicon",
 };
 
 export function CodexHeroArt({

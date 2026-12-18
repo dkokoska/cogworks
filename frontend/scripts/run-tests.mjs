@@ -32,6 +32,7 @@ const entries = [
   "topology.test.ts",
   "qcomp.test.ts",
   "rlworld.test.ts",
+  "zkcrypto.test.ts",
 ];
 
 async function main() {

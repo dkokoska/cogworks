@@ -175,6 +175,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Under stochastic transitions $P(s'|s,a)$, the **Bellman optimality equation** automatically trades a risky 4-step lava shortcut for a safe inland bridge as actuator slip rises. In online **TD control**, off-policy **Q-Learning** updates toward greedy $\\max_{a'}$ and hugs the cliff edge, while on-policy **SARSA** internalizes its own $\\varepsilon$-greedy slips and retreats safely inland.\n\n" +
       "At scale, **AlphaZero PUCT** pairs neural priors with forward lookahead to refute high-prior tactical traps, **Dreamer World Models** learn inside finite imagined rollouts, and **KL-regularized RLHF** anchors policy drift via $\\beta\\,D_{\\mathrm{KL}}(\\pi \\|\\, \\pi_{\\mathrm{ref}})$ to stop **Goodhart reward hacking**.",
   },
+  {
+    id: "ecc-zkp-lwe-zkcrypto",
+    label: "ECC, Shamir & LWE ZK",
+    title: "Elliptic Curve ECDH, Shamir Polynomials, 3-Coloring ZKP & LWE Lattices",
+    target_factory_id: "zkcrypto",
+    lens: "research_paper",
+    source_label: "Modern Cryptography & Zero-Knowledge Brief",
+    source_text:
+      "Inside finite prime field $\\mathbb{F}_p$, exact division via $a^{p-2} \\bmod p$ turns elliptic curve chord-and-tangent addition into cyclic trapdoor groups for **ECDH** key agreement. Across quorum custody, **Shamir Secret Sharing** embeds $S = f(0)$ inside a random degree-$(k-1)$ polynomial mod $257$—guaranteeing zero bits leaked at $k-1$ shares.\n\n" +
+      "For verifiable privacy, **Zero-Knowledge Proofs** repeat freshly permuted edge challenges so cheaters fail via $(1 - 1/|E|)^R$ soundness with zero secret revealed, while post-quantum **Learning With Errors (LWE / ML-KEM)** guards secrets inside skewed high-dimensional lattices between zero-noise linear breaks and $q/4$ decryption wrap failures.",
+  },
 ];
 
 export interface CodexChapterOption {

@@ -60,6 +60,7 @@ import { BAYESIAN_CODEX_CHAPTERS } from "../factories/bayesian/codexData";
 import { TOPOLOGY_CODEX_CHAPTERS } from "../factories/topology/codexData";
 import { QCOMP_CODEX_CHAPTERS } from "../factories/qcomp/codexData";
 import { RLWORLD_CODEX_CHAPTERS } from "../factories/rlworld/codexData";
+import { ZKCRYPTO_CODEX_CHAPTERS } from "../factories/zkcrypto/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -98,6 +99,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "topology", chapters: [CODEX_INTRO_CHAPTERS.topology, ...TOPOLOGY_CODEX_CHAPTERS] },
   { factoryId: "qcomp", chapters: [CODEX_INTRO_CHAPTERS.qcomp, ...QCOMP_CODEX_CHAPTERS] },
   { factoryId: "rlworld", chapters: [CODEX_INTRO_CHAPTERS.rlworld, ...RLWORLD_CODEX_CHAPTERS] },
+  { factoryId: "zkcrypto", chapters: [CODEX_INTRO_CHAPTERS.zkcrypto, ...ZKCRYPTO_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1283,5 +1285,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Sweep optimization past proxy collapse & restore true reward via KL β",
     tab: "align-lab",
     keywords: "rlhf goodhart law reward hacking kl divergence alignment dpo",
+  },
+  {
+    factoryId: "zkcrypto",
+    title: "Elliptic Curve ECDH Explorer (mod 97)",
+    subtitle: "Watch discrete scalar hops agree on shared S while cyclic wrap mirrors −G",
+    tab: "ecc-lab",
+    keywords: "ecc ecdh elliptic curve ecdlp ecdsa finite field modular inverse",
+  },
+  {
+    factoryId: "zkcrypto",
+    title: "Shamir Threshold Secret Sharing Vault",
+    subtitle: "Recover exact f(0) at k shares & expose zero-leakage rival curves at k−1",
+    tab: "shamir-lab",
+    keywords: "shamir secret sharing lagrange interpolation threshold mpc zero leak",
+  },
+  {
+    factoryId: "zkcrypto",
+    title: "Zero-Knowledge 3-Coloring Soundness Arena",
+    subtitle: "Verify blinded graph commitments via (8/9)^R challenge rounds with 0 bits leaked",
+    tab: "zkp-lab",
+    keywords: "zero knowledge zkp 3-coloring schnorr snark commitment fiat shamir",
+  },
+  {
+    factoryId: "zkcrypto",
+    title: "LWE Post-Quantum Lattice & Babai Lab",
+    subtitle: "Contrast orthogonal vs skewed lattice bases and sweep Goldilocks noise vs q/4 wrap",
+    tab: "lwe-lab",
+    keywords: "lwe lattice babai cvp hadamard ratio ml-kem kyber post-quantum",
   },
 ];

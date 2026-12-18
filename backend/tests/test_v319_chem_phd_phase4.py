@@ -104,7 +104,7 @@ def test_inkwell_chemphd_labeled_rubrics_and_grading():
 def test_chemqual_mission_exam_oral_chalk_readiness_playbook_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 68
+        assert len(suite["factories"]) == 69
         cq_spec = next(f for f in suite["factories"] if f["id"] == "chemqual")
         assert cq_spec["wing"] == "missions"
         assert cq_spec["status"] == "active"

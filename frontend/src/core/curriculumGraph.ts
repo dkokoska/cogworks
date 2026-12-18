@@ -438,6 +438,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["ai-math", "systems-gamedev", "core-ideas"],
     summary: "Bellman Value Iteration, Q-Learning vs. SARSA Cliffs, AlphaZero PUCT Search, World Models & KL-Regularized RLHF.",
   },
+  {
+    id: "zkcrypto",
+    title: "Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices",
+    shortTag: "Frontier · ZK & Post-Quantum",
+    col: 2,
+    row: 30,
+    accent: "#e879f9",
+    wing: "lore",
+    tracks: ["systems-gamedev", "ai-math", "physics-quantum"],
+    summary: "ECDH over F_97, Shamir Threshold Polynomials, 3-Coloring ZKP Soundness & LWE Babai Lattice Crypto.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -840,4 +851,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "neuro", to: "rlworld", why: "Midbrain dopamine reward-prediction errors (RPE) physically implement TD δ_t learning" },
   { from: "economics", to: "rlworld", why: "Goodhart's Law & principal-agent incentive mismatch explain RLHF reward hacking" },
   { from: "algorithms", to: "rlworld", why: "Dynamic programming Bellman backups & game-tree α-β search underpin MCTS and MuZero" },
+  { from: "cyber", to: "zkcrypto", why: "Classical RSA/TLS encryption & hash integrity evolve straight into ECDH, ECDSA & commitments" },
+  { from: "qcomp", to: "zkcrypto", why: "Shor's QFT threat to elliptic curves drives post-quantum LWE / ML-KEM lattice cryptography" },
+  { from: "linalg", to: "zkcrypto", why: "Basis determinants, orthogonal projections & skewed Hadamard ratios govern Babai CVP" },
+  { from: "algorithms", to: "zkcrypto", why: "NP-completeness reductions like 3-Coloring and O(log N) Merkle proofs underpin SNARKs" },
+  { from: "logic", to: "zkcrypto", why: "Soundness, completeness & simulator formal verification define Zero-Knowledge proofs" },
+  { from: "distsys", to: "zkcrypto", why: "Threshold Shamir MPC and verifiable rollups let Byzantine quorums agree trustlessly" },
 ];

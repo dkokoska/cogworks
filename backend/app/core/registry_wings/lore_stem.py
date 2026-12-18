@@ -336,6 +336,15 @@ from app.factories.topology.router import (
     router as topology_router,
     seed_topology_data,
 )
+from app.factories.zkcrypto.playbook import render_zkcrypto_playbook_html
+from app.factories.zkcrypto.router import (
+    export_zkcrypto_snapshot,
+    get_zkcrypto_summary_metrics,
+    import_zkcrypto_snapshot,
+    reset_zkcrypto_progress,
+    router as zkcrypto_router,
+    seed_zkcrypto_data,
+)
 
 LORE_STEM_FACTORIES: list[FactorySpec] = [
     FactorySpec(
@@ -1458,5 +1467,35 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_rlworld_playbook_html,
         router=rlworld_router,
         seed_fn=seed_rlworld_data,
+    ),
+    FactorySpec(
+        id="zkcrypto",
+        name="Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices",
+        subtitle="Elliptic Curve ECDH, Shamir Secret Sharing, Zero-Knowledge 3-Coloring & Schnorr Proofs, and LWE Lattice Crypto",
+        domain="CS & Cyber · Cryptography & Zero-Knowledge",
+        description=(
+            "Trace Elliptic Curve Diffie–Hellman point hops modulo F_97, prove Shamir threshold reconstruction vs zero-leakage "
+            "polynomial ambiguity, challenge Zero-Knowledge 3-coloring soundness, and contrast orthogonal vs skewed LWE lattice bases."
+        ),
+        accent_color="#e879f9",
+        icon="shield",
+        wing="lore",
+        status="active",
+        tags=["ECC / ECDH", "Shamir Threshold", "Zero-Knowledge", "LWE Lattices", "36 SM-2 Cards"],
+        highlights=[
+            "F_97 Elliptic Curve ECDH Secret Agreement & Cyclic Order Boundary Playground",
+            "Mod-257 Shamir Threshold Secretariat vs Exact Zero-Leakage Rival Polynomials",
+            "Interactive 6-Node 3-Coloring ZKP Soundness Amplifier ((8/9)^R vs Simulator)",
+            "2D Lattice Babai Rounding CVP & LWE Goldilocks Noise Window Explorer",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_zkcrypto_summary_metrics,
+        export_snapshot_fn=export_zkcrypto_snapshot,
+        import_snapshot_fn=import_zkcrypto_snapshot,
+        reset_progress_fn=reset_zkcrypto_progress,
+        render_playbook_fn=render_zkcrypto_playbook_html,
+        router=zkcrypto_router,
+        seed_fn=seed_zkcrypto_data,
     ),
 ]

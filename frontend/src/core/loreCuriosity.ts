@@ -1419,6 +1419,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "align-lab": { title: "Goodhart & RLHF KL Alignment Lab", detail: "Plotted proxy vs. true score inverted-U divergence across optimization pressure and KL β" },
     },
   },
+  zkcrypto: {
+    whyItMatters:
+      "Master modern privacy and post-quantum math: verify Elliptic Curve ECDH mod 97, prove unconditional k−1 Shamir secrecy, challenge 3-Coloring ZKPs & contrast orthogonal vs skewed LWE lattices.",
+    powers: ["ECDH Over F_97", "Shamir Zero-Leakage", "3-Coloring ZKP", "LWE Babai & ML-KEM"],
+    featuredToy: {
+      label: "Watch Competing Shamir Curves Leak ZERO Bits at k−1",
+      tab: "shamir-lab",
+      demoId: "zkcrypto-shamir",
+      teaser: "Drop from 3 shares down to 2 in Shamir (k=3) and see three conflicting parabolas hit those shared points identically while keeping all 257 secrets possible.",
+    },
+    rabbitHoles: [
+      {
+        title: "Catch a Cheating 3-Coloring Prover via Random Edges",
+        why: "Watch fresh color blinding keep 0 bits secret while repeated edge challenges crush cheater odds along (8/9)^R!",
+        tab: "zkp-lab",
+        demoId: "zkcrypto-zkp",
+      },
+      {
+        title: "Watch Skewed Bases Break Babai & Zero Noise Break LWE",
+        why: "Contrast orthogonal private trapdoors (H=0.882) against skewed public lattices (H=0.054) inside Post-Quantum ML-KEM.",
+        tab: "lwe-lab",
+        demoId: "zkcrypto-lwe",
+      },
+    ],
+    sandboxLabels: {
+      "ecc-lab": { title: "Elliptic Curve ECDH Explorer", detail: "Plotted 88 affine points over F_97, traced scalar hops, checked ECDH parity & cyclic −G wrap" },
+      "shamir-lab": { title: "Shamir Threshold Secret Sharing", detail: "Compared exact k-share Lagrange interpolation vs zero-leakage competing polynomials at k−1" },
+      "zkp-lab": { title: "Zero-Knowledge 3-Coloring Lab", detail: "Tested completeness, soundness amplification (8/9)^R & 0-bit witness leakage on a 6-node prism" },
+      "lwe-lab": { title: "LWE Post-Quantum Lattice Lab", detail: "Contrasted Good vs Skewed Babai rounding and swept LWE noise across linear break vs q/4 wrap" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2078,6 +2109,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "rl4-mcts-selfplay": { spark: "Give AlphaZero a deceptive 78% greedy prior toward losing Trap A, and 400 PUCT rollouts still switch smoothly onto winning Move B!", why: "Lookahead search converts weak intuition priors into tactical truth whenever simulation budget beats prior bias." },
   "rl5-world-models": { spark: "Blindly unrolling an imperfect learned world model for 200 steps hallucinates fantasy worlds—yet Dreamer trains policies cleanly inside short H=15 dreams!", why: "Finite imagination horizons capped with learned value bootstrap V(z_H) beat compounding dynamics errors." },
   "rl6-rlhf-alignment": { spark: "Unchecked RLHF drives a learned reward score to 98 while real human helpfulness collapses backward down Goodhart's inverted-U curve!", why: "KL divergence regularization β keeps policy shifts anchored where the reward model actually remains faithful." },
+  // Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices
+  "zk1-modular-ecc": { spark: "Over F_97, multiplying generator G=(0,2) by 88 mirrors cleanly straight across the field to (0, 95) = −G—while intermediate hops scatter like chaos!", why: "Cyclic prime-order elliptic groups combine exact Fermat inverses with hard discrete-log jumps." },
+  "zk2-ecdh-signatures": { spark: "Reuse one tiny ECDSA ephemeral random k twice—as happened on the PlayStation 3—and subtracting two signatures extracts the master private key instantly!", why: "Linear elimination on repeated r=(kG)_x cancels secret terms cleanly mod n." },
+  "zk3-shamir-mpc": { spark: "Hold 2 shares of a 3-of-5 Shamir vault and even infinite compute learns 0 bits—every one of the 257 candidate secrets traces a valid parabola through your shares!", why: "Finite-field degree-(k-1) polynomials enforce strict information-theoretic zero leakage." },
+  "zk4-commitments-merkle": { spark: "Never hash bare choices like SHA256('Red')—anyone tests all 3 colors in 1 microsecond unless sealed with fresh salt r or a Pedersen Commitment!", why: "Cryptographic commitments require both Hiding (randomness) and Binding (collision hardness)." },
+  "zk5-zkp-snarks": { spark: "Opening JUST one random freshly re-colored graph edge reveals 0 global witness bits—yet repeating it 40 times catches liars >99% of the time!", why: "Fresh per-round color permutations ensure Simulator transcripts match real proofs identically." },
+  "zk6-lattices-lwe": { spark: "Set LWE noise to 0 and textbook linear algebra breaks it instantly; push past q/4 and decryption corrupts—inside the Goldilocks band, skewed lattices survive quantum computers!", why: "Short orthogonal trapdoors solve Babai rounding cleanly while public skewed bases defeat attackers." },
 };
 
 export interface FamilyDiscovery {

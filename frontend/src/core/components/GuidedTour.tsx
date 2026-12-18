@@ -1009,6 +1009,13 @@ export const RLWORLD_TOUR_STEPS: TourStep<import("../types").RlworldLabAction>[]
   { title: "4. Escape PUCT Traps & Curb Goodhart Over-Optimization", body: "Give PUCT enough simulations to refute high-prior Trap A onto Move B, then test Goodhart's inverted-U collapse with and without KL β.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "align-lab", alignPreset: "goodhart_boat_hack" } },
 ];
 
+export const ZKCRYPTO_TOUR_STEPS: TourStep<import("../types").ZkcryptoLabAction>[] = [
+  { title: "1. Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices", body: "Explore Elliptic Curve ECDH mod 97, Shamir threshold polynomials mod 257, 3-Coloring ZKPs, and Babai LWE lattices.", hint: "Start on Explore Map or launch ECC & ECDH.", action: { tab: "overview" } },
+  { title: "2. Trace ECDH Hops & Cyclic Wrap Negation", body: "Check Alice and Bob converge onto identical shared S = d_A d_B G, then test Alice=88 to watch 88G mirror vertically to (0,95) = −G.", hint: "Open Shamir Vault next.", action: { tab: "ecc-lab", eccPreset: "order_wrap_boundary" } },
+  { title: "3. Expose Zero-Leakage at k−1 Shamir Shares", body: "Remove one trustee share in Shamir (k=3) and inspect 3 rival parabolas hitting those exact points while pointing to conflicting secrets!", hint: "Challenge the Zero-Knowledge Prover next.", action: { tab: "shamir-lab", shamirPreset: "short_by_one_zero_leak" } },
+  { title: "4. Catch ZKP Cheaters & Break Skewed Lattices", body: "Catch a cheating 3-coloring prover via (8/9)^R soundness, then watch skewed public bases miss Babai CVP while Goldilocks noise protects LWE.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "lwe-lab", lwePreset: "bad_basis_babai_fail" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

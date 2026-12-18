@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto",
 }
 
 
@@ -264,6 +264,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("elliptic curve", "ecdh", "shamir", "secret sharing", "zero-knowledge", "zero knowledge", "zk-snark", "zk-stark", "schnorr", "fiat-shamir", "pedersen", "learning with errors", "lwe", "lattice cryptography", "babai", "homomorphic")):
+        return [
+            {"factory_id": "zkcrypto", "tab": "zkp-lab", "title": "Modern Cryptography & Zero-Knowledge", "reason": "Simulate ECDH over F_97, Shamir zero-leakage polynomials, 3-coloring ZKPs & Babai LWE lattices"},
+            {"factory_id": "cyber", "tab": "rsa-lab", "title": "Cybersecurity & Cryptography", "reason": "Connect RSA, TLS 1.3 signatures & practical protocol security directly to elliptic curves"},
+            {"factory_id": "qcomp", "tab": "bb84-lab", "title": "Quantum Computing & Error Correction", "reason": "Contrast Shor attacks on ECC against post-quantum LWE lattices and BB84 key exchange"},
+            {"factory_id": "linalg", "tab": "eigen-lab", "title": "Visual Linear Algebra", "reason": "Inspect orthogonal vs skewed lattice basis vectors, determinants & Closest Vector rounding"},
         ]
     if any(w in low for w in ("quantum computing", "grover", "shor", "qft", "qubit", "bell state", "chsh", "stabilizer", "error correction", "qec", "bb84", "qkd", "no-cloning", "post-quantum", "ml-kem")):
         return [

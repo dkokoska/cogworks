@@ -2972,6 +2972,58 @@ export const cogworksApi = {
     return apiJson("/api/factories/rlworld/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices (zkcrypto) ──
+  async getZkcryptoCurriculum(): Promise<import("./types").ZkcryptoCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getZkcryptoCurriculum();
+    return apiJson("/api/factories/zkcrypto/curriculum");
+  },
+
+  async evaluateZkcryptoEcc(payload?: {
+    alice_secret?: number;
+    bob_secret?: number;
+    eve_guess?: number;
+  }): Promise<import("./types").ZkcryptoEccResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateZkcryptoEccOffline(payload);
+    return apiJson("/api/factories/zkcrypto/labs/ecc", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateZkcryptoShamir(payload?: {
+    secret?: number;
+    threshold?: number;
+    total_shares?: number;
+    active_indices?: number[];
+    seed?: number;
+  }): Promise<import("./types").ZkcryptoShamirResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateZkcryptoShamirOffline(payload);
+    return apiJson("/api/factories/zkcrypto/labs/shamir", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateZkcryptoZkp(payload?: {
+    honest_prover?: boolean;
+    rounds?: number;
+    seed?: number;
+  }): Promise<import("./types").ZkcryptoZkpResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateZkcryptoZkpOffline(payload);
+    return apiJson("/api/factories/zkcrypto/labs/zkp", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateZkcryptoLwe(payload?: {
+    basis_mode?: "good" | "bad";
+    noise_sigma?: number;
+    seed?: number;
+  }): Promise<import("./types").ZkcryptoLweResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateZkcryptoLweOffline(payload);
+    return apiJson("/api/factories/zkcrypto/labs/lwe", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkZkcryptoQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkZkcryptoQuizOffline(payload);
+    return apiJson("/api/factories/zkcrypto/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

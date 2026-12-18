@@ -86,7 +86,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "CS & Cyber",
     switcherTitle: "Lore · CS, Systems & Cyber",
     wing: "lore",
-    ids: ["algorithms", "comporg", "systems", "networking", "cyber", "distsys", "gamedesign", "gameeng", "qcomp"],
+    ids: ["algorithms", "comporg", "systems", "networking", "cyber", "distsys", "gamedesign", "gameeng", "qcomp", "zkcrypto"],
   },
   {
     id: "ai-stack",
@@ -222,6 +222,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   topology: { name: "Topology, Differential Geometry & Knot Theory", accent: "#c084fc" },
   qcomp: { name: "Quantum Computing, Circuits & Error Correction", accent: "#2dd4bf" },
   rlworld: { name: "Reinforcement Learning, Control Games & World Models", accent: "#f97316" },
+  zkcrypto: { name: "Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices", accent: "#e879f9" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
 };
