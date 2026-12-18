@@ -50,6 +50,22 @@ export function VideoPipPlayer() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!pipState) return;
+    const raf = window.requestAnimationFrame(() => {
+      setPos((prev) => {
+        if (!prev || !containerRef.current) return prev;
+        const maxW = Math.max(12, window.innerWidth - containerRef.current.offsetWidth - 12);
+        const maxH = Math.max(12, window.innerHeight - containerRef.current.offsetHeight - 12);
+        return {
+          x: Math.max(12, Math.min(maxW, prev.x)),
+          y: Math.max(12, Math.min(maxH, prev.y)),
+        };
+      });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [pipState?.wide, pipState?.minimized]);
+
   const jumpChips = useMemo(
     () => (pipState ? getVideoPipJumpChips(pipState.video) : []),
     [pipState]
@@ -90,7 +106,7 @@ export function VideoPipPlayer() {
       style={style}
       data-video-pip="true"
       className={`fixed z-[88] overflow-hidden rounded-2xl border border-slate-700 bg-[#0b1120] shadow-2xl transition-[width] ${
-        wide ? "w-[460px] sm:w-[540px] max-w-[94vw]" : "w-[330px] sm:w-[400px]"
+        wide ? "w-[min(92vw,860px)] lg:w-[min(88vw,960px)]" : "w-[330px] sm:w-[400px] max-w-[92vw]"
       }`}
     >
       <div
@@ -125,7 +141,8 @@ export function VideoPipPlayer() {
           <button
             type="button"
             title="Expand back into Video Studio Drawer"
-            onClick={() =>
+            onClick={() => {
+              closePiP();
               openVideoStudio({
                 factoryId: video.factory_id,
                 factoryName: video.factory_name,
@@ -133,8 +150,8 @@ export function VideoPipPlayer() {
                 contextTitle: video.context_title,
                 libraryMode: video.factory_id === "global",
                 initialVideoId: video.id,
-              })
-            }
+              });
+            }}
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-cyan-300"
           >
             <PanelRightOpen className="h-3.5 w-3.5" />
@@ -168,7 +185,7 @@ export function VideoPipPlayer() {
                 title={video.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                className="aspect-video w-full border-0"
+                className="aspect-video w-full max-h-[75vh] border-0"
               />
             ) : video.media_url ? (
               <video
@@ -177,10 +194,10 @@ export function VideoPipPlayer() {
                 playsInline
                 loop={video.kind === "omni_clip"}
                 src={video.media_url}
-                className="aspect-video w-full bg-black"
+                className="aspect-video w-full max-h-[75vh] bg-black"
               />
             ) : (
-              <div className="flex aspect-video items-center justify-center p-4 text-center text-xs text-slate-400">
+              <div className="flex aspect-video max-h-[75vh] items-center justify-center p-4 text-center text-xs text-slate-400">
                 Render or select an MP4 clip to play inside PiP.
               </div>
             )}
