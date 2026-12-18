@@ -2866,6 +2866,59 @@ export const cogworksApi = {
     return apiJson("/api/factories/topology/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  async getQcompCurriculum(): Promise<import("./types").QcompCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getQcompCurriculum();
+    return apiJson("/api/factories/qcomp/curriculum");
+  },
+
+  async evaluateQcompCircuit(payload?: {
+    mode?: "bell_phi_plus" | "bell_psi_minus" | "product_separable" | "ghz_3qubit";
+    ry_theta_deg?: number;
+    apply_cnot?: boolean;
+    apply_z_flip?: boolean;
+    apply_h2?: boolean;
+  }): Promise<import("./types").QcompCircuitResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateQcompCircuitOffline(payload);
+    return apiJson("/api/factories/qcomp/labs/circuit", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateQcompGrover(payload?: {
+    target_index?: number;
+    iterations?: number;
+    n_qubits?: number;
+  }): Promise<import("./types").QcompGroverResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateQcompGroverOffline(payload);
+    return apiJson("/api/factories/qcomp/labs/grover", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateQcompQec(payload?: {
+    code_type?: "bit_flip_3" | "phase_flip_3" | "shor_9";
+    error_qubit?: number;
+    error_type?: "none" | "X" | "Z" | "Y";
+    physical_p?: number;
+  }): Promise<import("./types").QcompQecResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateQcompQecOffline(payload);
+    return apiJson("/api/factories/qcomp/labs/qec", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateQcompBb84(payload?: {
+    eve_rate?: number;
+    channel_noise?: number;
+    n_photons?: number;
+    seed?: number;
+  }): Promise<import("./types").QcompBb84Result> {
+    if (IS_STANDALONE) return offlineStore.evaluateQcompBb84Offline(payload);
+    return apiJson("/api/factories/qcomp/labs/bb84", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkQcompQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkQcompQuizOffline(payload);
+    return apiJson("/api/factories/qcomp/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

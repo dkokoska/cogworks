@@ -995,6 +995,13 @@ export const TOPOLOGY_TOUR_STEPS: TourStep<import("../types").TopologyLabAction>
   { title: "4. Separate Knots & Sweep Persistent Homology", body: "Reflect the right-handed Trefoil 3₁ to test V(t) ≠ V(t⁻¹), then sweep Vietoris–Rips radius ε across noisy circles to spot H₁ cycles.", hint: "Review 36 SM-2 cards in Proving Grounds.", action: { tab: "knots-lab", knotPreset: "trefoil_chiral" } },
 ];
 
+export const QCOMP_TOUR_STEPS: TourStep<import("../types").QcompLabAction>[] = [
+  { title: "1. Quantum Computing, Circuits & Error Correction", body: "Build Bell & GHZ entangled states, run O(√N) Grover search, test Shor 9-qubit stabilizer parity codes, and trace BB84 wiretap alarms.", hint: "Start in Bell Circuits & CHSH Nonlocality.", action: { tab: "overview" } },
+  { title: "2. Entangle Bell Φ⁺ Past Classical Limits", body: "Turn CNOT ON and OFF to watch entanglement entropy swing between 0.0 and 1.0 ebit and push CHSH straight up to 2.828 > 2.", hint: "Run O(√N) Grover Amplification next.", action: { tab: "circuit-lab", circuitPreset: "bell_phi_plus" } },
+  { title: "3. Peak Grover at k=3 & Spot Over-Rotation", body: "See target |1011⟩ surge to 96.1% in 3 steps on N=16, then test k=6 to watch unitary over-rotation drop probability down to 2%!", hint: "Inject Pauli faults in Stabilizer QEC next.", action: { tab: "grover-lab", groverPreset: "grover_optimal_k3" } },
+  { title: "4. Fix Y Errors in Shor-9 & Catch Eve in BB84", body: "Compare 3-qubit bit-flip Z blindspots against Shor's 9-qubit code, then turn Eve intercept up in BB84 past the 11% Shor–Preskill bound.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "qec-lab", qecPreset: "shor9_y_corrected" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

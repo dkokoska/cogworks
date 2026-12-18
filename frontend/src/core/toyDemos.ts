@@ -2155,6 +2155,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#10b981",
     beats: [{ id: "top-d4", badge: "Step 1 · Vietoris–Rips Filtration", headline: "Compare 'Noisy Ring (β₁ = 1)' against 'Figure-Eight Dual Loops (β₁ = 2)' and sweep Radius ε across Birth & Death on the barcode!", bubble: "Edges create 1-cycles while filled 2-simplex triangles kill them modulo GF(2) rank.", takeaway: "Wide barcode spans separate true topological shape cleanly from measurement noise.", durationMs: 3600, action: { tab: "tda-lab", tdaPreset: "noisy_ring_h1" } }],
   },
+  "qcomp-circuit": {
+    id: "qcomp-circuit",
+    factoryId: "qcomp",
+    tab: "circuit-lab",
+    title: "Entangle Bell Pairs Past Classical CHSH = 2.0",
+    accent: "#2dd4bf",
+    beats: [{ id: "qc-d1", badge: "Step 1 · CNOT Entanglement", headline: "Compare 'Bell State Φ⁺' against 'Separable Product State (CNOT OFF)': watch entanglement entropy drop 1.0 → 0.0 and CHSH drop 2.83 → 2.00!", bubble: "Hadamard creates superposition; CNOT locks qubits nonlocally beyond classical correlations.", takeaway: "Quantum entanglement breaks Bell's inequality strictly above classical limits.", durationMs: 3600, action: { tab: "circuit-lab", circuitPreset: "bell_phi_plus" } }],
+  },
+  "qcomp-grover": {
+    id: "qcomp-grover",
+    factoryId: "qcomp",
+    tab: "grover-lab",
+    title: "Peak Grover Search at k=3 & Expose Over-Rotation",
+    accent: "#818cf8",
+    beats: [{ id: "qc-d2", badge: "Step 1 · Inversion About Mean", headline: "Load 'Optimal Grover k = 3 on N = 16' (96.1% success in 3 queries) — then switch to 'Over-Rotated k = 6' to watch odds collapse to 2.0%!", bubble: "Two reflections compose a 2θ rotation that overshoots past 90° if stepped too long.", takeaway: "Grover delivers optimal O(√N) speedup when stopped cleanly near k* = floor(π/4 · √N).", durationMs: 3600, action: { tab: "grover-lab", groverPreset: "grover_optimal_k3" } }],
+  },
+  "qcomp-qec": {
+    id: "qcomp-qec",
+    factoryId: "qcomp",
+    tab: "qec-lab",
+    title: "Rescue X/Z/Y Faults With Shor 9-Qubit Stabilizers",
+    accent: "#f472b6",
+    beats: [{ id: "qc-d3", badge: "Step 1 · Syndrome Parity Checks", headline: "See '3-Qubit Bit-Flip Blindspot to Z' silently corrupt encoded phase — then switch to 'Shor 9-Qubit' to defeat simultaneous Y = iXZ faults!", bubble: "Bit-flip stabilizers commute with Z; concatenating X and Z checks protects all Pauli axes.", takeaway: "Below threshold p_th, stabilizer syndromes preserve fragile superpositions indefinitely.", durationMs: 3600, action: { tab: "qec-lab", qecPreset: "shor9_y_corrected" } }],
+  },
+  "qcomp-bb84": {
+    id: "qcomp-bb84",
+    factoryId: "qcomp",
+    tab: "bb84-lab",
+    title: "Catch Eve Wiretapping BB84 Photons via QBER",
+    accent: "#10b981",
+    beats: [{ id: "qc-d4", badge: "Step 1 · Measurement Disturbance", headline: "Contrast 'Clean Quantum Fiber' (<2% QBER) against 'Active Eve Wiretap (100%)' where basis guesses trigger an immediate ~25% QBER alarm!", bubble: "When Eve measures in the wrong +/× basis, Alice and Bob spot random errors on matched bits.", takeaway: "Physics forces active eavesdroppers above the 11% Shor–Preskill abort cutoff.", durationMs: 3600, action: { tab: "bb84-lab", bb84Preset: "full_eve_25pct" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

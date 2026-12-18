@@ -153,6 +153,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "By Gauss's **Theorema Egregium**, intrinsic Gaussian curvature $K = \\kappa_1\\kappa_2$ survives isometric bending untouched, and **Gauss–Bonnet** guarantees $\\iint_M K\\,dA = 2\\pi\\chi(M)$ where $\\chi = V - E + F = 2 - 2g$. Around any closed geodesic loop, parallel transport rotates a tangent vector by enclosed curvature holonomy.\n\n" +
       "Across 3D strands and point clouds, the normalized **Jones polynomial** $V_K(t)$ distinguishes chiral knots across Reidemeister moves, while **Vietoris–Rips Persistent Homology** uses $GF(2)$ boundary matrices $\\partial_2$ to reveal persistent $\\beta_1$ loops inside noisy data.",
   },
+  {
+    id: "grover-qec-qcomp",
+    label: "Grover, QEC & BB84",
+    title: "Entanglement CHSH, Grover O(√N), Shor-9 QEC & Quantum Crypto",
+    target_factory_id: "qcomp",
+    lens: "research_paper",
+    source_label: "Quantum Computation & Error Correction Brief",
+    source_text:
+      "Pairing Hadamard superposition with CNOT couplers creates Bell pairs possessing $S(\\rho_A) = 1.0$ ebit of **entanglement entropy**, violating Bell's **CHSH inequality** up to $2\\sqrt{2}$. Grover's algorithm rotates target amplitudes geometrically in $O(\\sqrt{N})$ queries, whereas **Shor's QFT** factors RSA moduli in polynomial $O((\\log N)^3)$ time.\n\n" +
+      "To scale beyond the **No-Cloning Theorem**, **Shor's 9-qubit stabilizer code** detects arbitrary $X$, $Z$, and $Y$ parity syndromes without collapsing encoded superpositions, while **BB84 QKD** turns photon collapse into a $25\\%$ QBER wiretap alarm past the $11\\%$ Shor–Preskill bound.",
+  },
 ];
 
 export interface CodexChapterOption {

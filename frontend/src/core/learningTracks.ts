@@ -1070,6 +1070,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "quantum-circuits-qec-crypto",
+    title: "Quantum Circuits, Algorithms & Post-Quantum Crypto",
+    subtitle: "Follow single-qubit interference and linear algebra into Bell CHSH nonlocality, O(√N) Grover amplification, Stabilizer error correction, and BB84 quantum key distribution.",
+    accent: "#2dd4bf",
+    estimatedLabel: "6 stops · Quantum CS & Crypto",
+    stops: [
+      {
+        factoryId: "quantum",
+        tab: "bloch-lab",
+        label: "Single-Qubit Spinors, Interference & Bloch Waves",
+        why: "Ground complex probability amplitudes and phase before adding CNOT couplers.",
+      },
+      {
+        factoryId: "qcomp",
+        tab: "circuit-lab",
+        label: "Bell Circuits, Entanglement Entropy & CHSH",
+        why: "Watch H + CNOT smash the classical 2.0 Bell ceiling up to 2√2.",
+      },
+      {
+        factoryId: "qcomp",
+        tab: "grover-lab",
+        label: "Grover Phase Amplification & Over-Rotation",
+        why: "See oracle flips peak at k=3 on N=16 and oscillate downward when over-iterated.",
+      },
+      {
+        factoryId: "qcomp",
+        tab: "qec-lab",
+        label: "Stabilizer Parity Syndromes & Shor 9-Qubit QEC",
+        why: "Repair arbitrary Pauli X/Z/Y faults below threshold without violating No-Cloning.",
+      },
+      {
+        factoryId: "qcomp",
+        tab: "bb84-lab",
+        label: "BB84 Photon Key Exchange & Eve QBER Alarms",
+        why: "Detect active wiretappers automatically past the 11% Shor–Preskill bound.",
+      },
+      {
+        factoryId: "cyber",
+        tab: "rsa-lab",
+        label: "Classical RSA/ECC & Post-Quantum Lattices",
+        why: "Pair physical BB84 security with classical Shor-resistant ML-KEM cryptography.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

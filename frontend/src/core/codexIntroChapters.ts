@@ -2302,4 +2302,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  qcomp: {
+    id: "qcomp-ch-0",
+    unitId: "qc-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Entangled Circuits, Grover O(√N), Shor & Fault-Tolerant QEC",
+    subtitle: "Hadamard Interference, Bell CHSH Nonlocality, Oracle Amplification, Stabilizer Syndromes & BB84 QKD",
+    accent: "#2dd4bf",
+    readMinutes: 4,
+    hook: "How do CNOT circuits smash classical Bell limits up to 2√2, why does running Grover past step k* make accuracy crash back to 2%, and how do stabilizers fix noise without reading unknown qubits?",
+    keyTakeaway:
+      "**Quantum computation** turns complex phase interference into algorithmic power: **Hadamard + CNOT** unlocks nonlocal Bell entropy $S(\\rho_A) = 1$ ebit, **Grover** rotates amplitudes in $O(\\sqrt{N})$, **Shor's QFT** breaks RSA periodicity, **Stabilizer QEC** fixes continuous noise discretely, and **BB84** turns collapse into a $25\\%$ Eve wiretap alarm.",
+    featuredDemoId: "qcomp-circuit",
+    featuredDemoLabel: "Launch Bell Circuit & CHSH Simulator",
+    labId: "qc-lab-1",
+    labTitle: "Lab 1: Superposition Angles & Relative Phase Control",
+    prerequisites: [
+      { title: "Quantum Mechanics", role: "helpful", factoryId: "quantum", why: "Single-qubit spinors, Hilbert superposition & Bloch sphere rotations ground multi-qubit gates." },
+      { title: "Visual Linear Algebra", role: "helpful", factoryId: "linalg", why: "Unitary matrices, tensor products & eigenvectors run every circuit and density operator." },
+      { title: "Cybersecurity & Cryptography", role: "helpful", factoryId: "cyber", why: "Connect RSA factoring, AES symmetric bounds & lattice PQC to Shor and BB84." },
+    ],
+    sections: [
+      {
+        id: "qcomp-0-roadmap",
+        heading: "1. Four Interactive Quantum Computing Play Labs",
+        body: "- **Bell Circuits:** Sweep $R_y(\\theta)$ and toggle CNOT/Phase gates to watch entanglement entropy and CHSH cross $2.0 \\to 2.83$.\n- **Grover Search:** Watch oracle phase flips and mean inversion boost a hidden solution to $96.1\\%$ in 3 steps—and crash via over-rotation at $k=6$.\n- **Stabilizer QEC:** Inject Pauli $X/Z/Y$ faults to contrast 3-qubit blindspots vs. Shor 9-qubit full correction.\n- **BB84 Crypto:** Sweep Eve's photon intercept fraction past the $11\\%$ Shor–Preskill bound.",
+        links: [{ label: "Launch Bell Circuit Lab", description: "Entangle Bell pairs & break classical CHSH limits live", kind: "sandbox", action: { tab: "circuit-lab" } }],
+      },
+    ],
+  },
 };

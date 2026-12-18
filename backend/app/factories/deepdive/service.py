@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp",
 }
 
 
@@ -257,6 +257,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("quantum computing", "grover", "shor", "qft", "qubit", "bell state", "chsh", "stabilizer", "error correction", "qec", "bb84", "qkd", "no-cloning", "post-quantum", "ml-kem")):
+        return [
+            {"factory_id": "qcomp", "tab": "grover-lab", "title": "Quantum Computing, Circuits & QEC", "reason": "Simulate Bell CHSH violation, O(√N) Grover amplification, Shor 9-qubit syndromes & BB84 QBER"},
+            {"factory_id": "quantum", "tab": "bloch-lab", "title": "Quantum Mechanics", "reason": "Ground single-qubit spinors, Hilbert eigenstates, interference & decoherence physics"},
+            {"factory_id": "algorithms", "tab": "bigo-lab", "title": "Algorithms & Complexity", "reason": "Compare classical O(N)/sub-exponential search against O(√N) and O((log N)³) speedups"},
+            {"factory_id": "cyber", "tab": "rsa-lab", "title": "Cybersecurity & Cryptography", "reason": "Connect Shor factoring threats to RSA-2048, BB84 key exchange & Post-Quantum Cryptography"},
         ]
     if any(w in low for w in ("topology", "euler characteristic", "gauss-bonnet", "gaussian curvature", "holonomy", "parallel transport", "knot theory", "jones polynomial", "reidemeister", "mobius strip", "persistent homology", "vietoris-rips", "betti number", "poincare conjecture", "borsuk-ulam", "hairy ball")):
         return [

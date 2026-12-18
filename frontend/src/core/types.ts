@@ -7353,5 +7353,165 @@ export interface TopologyTdaResult {
   summary: string;
 }
 
+// ── Quantum Computing, Circuits & Error Correction (qcomp) ──
+
+export interface QcompLabAction {
+  tab?: "overview" | "codex" | "labs" | "circuit-lab" | "grover-lab" | "qec-lab" | "bb84-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  circuitPreset?: string;
+  groverPreset?: string;
+  qecPreset?: string;
+  bb84Preset?: string;
+}
+
+export interface QcompCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: QcompLabAction;
+    }[];
+  }[];
+  circuit_presets: {
+    id: string;
+    label: string;
+    mode: "bell_phi_plus" | "bell_psi_minus" | "product_separable" | "ghz_3qubit";
+    ry_theta_deg: number;
+    apply_cnot: boolean;
+    apply_z_flip: boolean;
+    apply_h2: boolean;
+    note: string;
+  }[];
+  grover_presets: {
+    id: string;
+    label: string;
+    target_index: number;
+    iterations: number;
+    n_qubits: number;
+    note: string;
+  }[];
+  qec_presets: {
+    id: string;
+    label: string;
+    code_type: "bit_flip_3" | "phase_flip_3" | "shor_9";
+    error_qubit: number;
+    error_type: "none" | "X" | "Z" | "Y";
+    physical_p: number;
+    note: string;
+  }[];
+  bb84_presets: {
+    id: string;
+    label: string;
+    eve_rate: number;
+    channel_noise: number;
+    n_photons: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface QcompCircuitResult {
+  mode: "bell_phi_plus" | "bell_psi_minus" | "product_separable" | "ghz_3qubit";
+  n_qubits: number;
+  ry_theta_deg: number;
+  apply_cnot: boolean;
+  apply_z_flip: boolean;
+  apply_h2: boolean;
+  entanglement_ebits: number;
+  concurrence: number;
+  chsh_score: number;
+  violates_bell: boolean;
+  basis_states: { label: string; amp: number; prob: number }[];
+  summary: string;
+}
+
+export interface QcompGroverResult {
+  n_qubits: number;
+  n_states: number;
+  target_index: number;
+  iterations: number;
+  optimal_k: number;
+  target_prob_pct: number;
+  rotation_deg: number;
+  is_overrotated: boolean;
+  classical_avg_queries: number;
+  amplitudes: { index: number; state: string; amp: number; prob_pct: number; is_target: boolean }[];
+  prob_curve: { k: number; prob_pct: number }[];
+  summary: string;
+}
+
+export interface QcompQecResult {
+  code_type: "bit_flip_3" | "phase_flip_3" | "shor_9";
+  error_qubit: number;
+  error_type: "none" | "X" | "Z" | "Y";
+  physical_p: number;
+  logical_p: number;
+  below_threshold: boolean;
+  s0: number;
+  s1: number;
+  syndrome_label: string;
+  detected: boolean;
+  recovered: boolean;
+  logical_corrupted: boolean;
+  threshold_curve: { p: number; physical: number; logical: number }[];
+  summary: string;
+}
+
+export interface QcompBb84Result {
+  n_photons: number;
+  eve_rate: number;
+  channel_noise: number;
+  sifted_bits: number;
+  error_bits: number;
+  qber_pct: number;
+  shor_preskill_bound_pct: number;
+  eve_detected: boolean;
+  key_secure: boolean;
+  sample_photons: {
+    idx: number;
+    alice_bit: number;
+    alice_basis: string;
+    eve_intercepted: boolean;
+    bob_basis: string;
+    sifted: boolean;
+    match: boolean;
+  }[];
+  summary: string;
+}
+
 
 

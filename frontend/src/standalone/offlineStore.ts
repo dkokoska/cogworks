@@ -27,6 +27,12 @@ import {
   evaluateKnotInvariants,
   evaluatePersistentHomology,
 } from "../factories/topology/topologyMath";
+import {
+  evaluateBb84Qkd,
+  evaluateCircuitEntanglement,
+  evaluateGroverSearch,
+  evaluateQecSyndrome,
+} from "../factories/qcomp/qcompMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -4457,6 +4463,124 @@ export const offlineStore = {
   },
   checkTopologyQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getTopologyCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getQcompCurriculum(): import("../core/types").QcompCurriculum {
+    const emb = (embedded as Record<string, any>).qcomp?.curriculum;
+    if (emb) return emb as import("../core/types").QcompCurriculum;
+    return {
+      factory_id: "qcomp",
+      title: "Quantum Computing, Circuits & Error Correction",
+      subtitle: "",
+      units: [],
+      labs: [],
+      circuit_presets: [],
+      grover_presets: [],
+      qec_presets: [],
+      bb84_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateQcompCircuitOffline(payload?: { mode?: "bell_phi_plus" | "bell_psi_minus" | "product_separable" | "ghz_3qubit"; ry_theta_deg?: number; apply_cnot?: boolean; apply_z_flip?: boolean; apply_h2?: boolean }): import("../core/types").QcompCircuitResult {
+    const res = evaluateCircuitEntanglement({
+      mode: payload?.mode,
+      ryThetaDeg: payload?.ry_theta_deg,
+      applyCnot: payload?.apply_cnot,
+      applyZFlip: payload?.apply_z_flip,
+      applyH2: payload?.apply_h2,
+    });
+    return {
+      mode: res.mode,
+      n_qubits: res.nQubits,
+      ry_theta_deg: Number(res.ryThetaDeg.toFixed(1)),
+      apply_cnot: res.applyCnot,
+      apply_z_flip: res.applyZFlip,
+      apply_h2: res.applyH2,
+      entanglement_ebits: Number(res.entanglementEbits.toFixed(4)),
+      concurrence: Number(res.concurrence.toFixed(4)),
+      chsh_score: Number(res.chshScore.toFixed(4)),
+      violates_bell: res.violatesBell,
+      basis_states: res.basisStates,
+      summary: `${res.mode}: S(ρ_A) = ${res.entanglementEbits.toFixed(3)} ebits, CHSH = ${res.chshScore.toFixed(3)}.`,
+    };
+  },
+  evaluateQcompGroverOffline(payload?: { target_index?: number; iterations?: number; n_qubits?: number }): import("../core/types").QcompGroverResult {
+    const res = evaluateGroverSearch({
+      targetIndex: payload?.target_index,
+      iterations: payload?.iterations,
+      nQubits: payload?.n_qubits,
+    });
+    return {
+      n_qubits: res.nQubits,
+      n_states: res.nStates,
+      target_index: res.targetIndex,
+      iterations: res.iterations,
+      optimal_k: res.optimalK,
+      target_prob_pct: Number(res.targetProbPct.toFixed(2)),
+      rotation_deg: Number(res.rotationDeg.toFixed(1)),
+      is_overrotated: res.isOverrotated,
+      classical_avg_queries: res.classicalAvgQueries,
+      amplitudes: res.amplitudes,
+      prob_curve: res.probCurve,
+      summary: `N=${res.nStates}, k=${res.iterations}: target ${res.targetProbPct.toFixed(1)}%.`,
+    };
+  },
+  evaluateQcompQecOffline(payload?: { code_type?: "bit_flip_3" | "phase_flip_3" | "shor_9"; error_qubit?: number; error_type?: "none" | "X" | "Z" | "Y"; physical_p?: number }): import("../core/types").QcompQecResult {
+    const res = evaluateQecSyndrome({
+      codeType: payload?.code_type,
+      errorQubit: payload?.error_qubit,
+      errorType: payload?.error_type,
+      physicalP: payload?.physical_p,
+    });
+    return {
+      code_type: res.codeType,
+      error_qubit: res.errorQubit,
+      error_type: res.errorType,
+      physical_p: Number(res.physicalP.toFixed(4)),
+      logical_p: Number(res.logicalP.toFixed(5)),
+      below_threshold: res.belowThreshold,
+      s0: res.s0,
+      s1: res.s1,
+      syndrome_label: res.syndromeLabel,
+      detected: res.detected,
+      recovered: res.recovered,
+      logical_corrupted: res.logicalCorrupted,
+      threshold_curve: res.thresholdCurve,
+      summary: `${res.codeType}: ${res.syndromeLabel}.`,
+    };
+  },
+  evaluateQcompBb84Offline(payload?: { eve_rate?: number; channel_noise?: number; n_photons?: number; seed?: number }): import("../core/types").QcompBb84Result {
+    const res = evaluateBb84Qkd({
+      eveRate: payload?.eve_rate,
+      channelNoise: payload?.channel_noise,
+      nPhotons: payload?.n_photons,
+      seed: payload?.seed,
+    });
+    return {
+      n_photons: res.nPhotons,
+      eve_rate: Number(res.eveRate.toFixed(2)),
+      channel_noise: Number(res.channelNoise.toFixed(2)),
+      sifted_bits: res.siftedBits,
+      error_bits: res.errorBits,
+      qber_pct: Number(res.qberPct.toFixed(2)),
+      shor_preskill_bound_pct: 11.0,
+      eve_detected: res.eveDetected,
+      key_secure: res.keySecure,
+      sample_photons: res.samplePhotons,
+      summary: `BB84 (${res.siftedBits}/${res.nPhotons}): QBER ${res.qberPct.toFixed(1)}%.`,
+    };
+  },
+  checkQcompQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getQcompCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

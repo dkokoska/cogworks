@@ -416,6 +416,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["ai-math", "core-ideas", "physics-quantum"],
     summary: "Euler V−E+F & Gauss–Bonnet, Spherical vs Poincaré holonomy, Jones knot polynomials & Persistent Homology barcodes.",
   },
+  {
+    id: "qcomp",
+    title: "Quantum Computing, Circuits & Error Correction",
+    shortTag: "Frontier · Quantum Computation",
+    col: 2,
+    row: 28,
+    accent: "#2dd4bf",
+    wing: "lore",
+    tracks: ["physics-quantum", "systems-gamedev", "ai-math"],
+    summary: "CNOT Bell & CHSH 2.83 nonlocality, Grover O(√N), Shor period finding, Stabilizer QEC & BB84 QBER.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -806,4 +817,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "networks", to: "topology", why: "Graphs generalize naturally into 2-simplex triangles, cycles β₁ & topological persistence" },
   { from: "alife", to: "topology", why: "Winding vortices, topological defects & morphogenesis boundaries bridge geometry and living form" },
   { from: "molbio", to: "topology", why: "DNA supercoiling writhe, topoisomerases & knots obey exact Reidemeister and linking invariants" },
+  { from: "quantum", to: "qcomp", why: "Single-qubit spinors, interference & entanglement scale straight into CNOT gates & Shor-9 QEC" },
+  { from: "linalg", to: "qcomp", why: "Unitary matrices, Pauli tensor products & eigenbases define universal quantum gates" },
+  { from: "algorithms", to: "qcomp", why: "Asymptotic complexity separates classical O(N)/GNFS from Grover O(√N) & Shor O((log N)³)" },
+  { from: "infotheory", to: "qcomp", why: "von Neumann entanglement entropy & Shor–Preskill mutual info bounds anchor QEC & BB84" },
+  { from: "cyber", to: "qcomp", why: "Shor factoring threatens RSA/ECC while BB84 QKD and lattice ML-KEM protect post-quantum secrets" },
+  { from: "topology", to: "qcomp", why: "Stabilizer parity checks & topological braiding generalize into surface codes & topological qubits" },
 ];

@@ -273,6 +273,15 @@ from app.factories.probstats.router import (
     router as probstats_router,
     seed_probstats_data,
 )
+from app.factories.qcomp.playbook import render_qcomp_playbook_html
+from app.factories.qcomp.router import (
+    export_qcomp_snapshot,
+    get_qcomp_summary_metrics,
+    import_qcomp_snapshot,
+    reset_qcomp_progress,
+    router as qcomp_router,
+    seed_qcomp_data,
+)
 from app.factories.quantum.playbook import render_quantum_playbook_html
 from app.factories.quantum.router import (
     export_quantum_snapshot,
@@ -1378,5 +1387,36 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_topology_playbook_html,
         router=topology_router,
         seed_fn=seed_topology_data,
+    ),
+    FactorySpec(
+        id="qcomp",
+        name="Quantum Computing, Circuits & Error Correction",
+        subtitle="Bell Entanglement & CHSH Nonlocality, Grover Search, QFT & Shor Factoring, Stabilizer QEC & BB84 Crypto",
+        domain="CS & Cyber · Quantum Computation",
+        description=(
+            "Build Bell and GHZ entangled states to violate Bell's CHSH limit up to 2√2, race O(√N) Grover amplitude "
+            "amplification past over-rotation traps, decode stabilizer syndromes that beat No-Cloning on Shor's 9-qubit code, "
+            "and catch eavesdropper QBER alarms in BB84 quantum cryptography."
+        ),
+        accent_color="#2dd4bf",
+        icon="cpu",
+        wing="lore",
+        status="active",
+        tags=["Bell / CHSH", "Grover √N", "Stabilizer QEC", "BB84 QKD", "36 SM-2 Cards"],
+        highlights=[
+            "Multi-Qubit Circuit Entanglement & CHSH Nonlocality Simulator tracking von Neumann entropy S(ρ_A)",
+            "Grover Oracle Phase-Flip & Inversion-About-Mean Search exposing O(√N) peaks & over-rotation traps",
+            "3-Qubit Bit/Phase & Shor 9-Qubit Stabilizer QEC Lab contrasting X/Z/Y syndromes vs physical error threshold",
+            "BB84 Photon Key Exchange Simulator trapping Eve wiretaps past the 11% Shor–Preskill bound",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_qcomp_summary_metrics,
+        export_snapshot_fn=export_qcomp_snapshot,
+        import_snapshot_fn=import_qcomp_snapshot,
+        reset_progress_fn=reset_qcomp_progress,
+        render_playbook_fn=render_qcomp_playbook_html,
+        router=qcomp_router,
+        seed_fn=seed_qcomp_data,
     ),
 ]

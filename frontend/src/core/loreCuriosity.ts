@@ -1357,6 +1357,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "tda-lab": { title: "Vietoris–Rips Persistent Homology", detail: "Extracted GF(2) Betti numbers β₀, β₁ and Persistence Barcodes from noisy 2D point clouds" },
     },
   },
+  qcomp: {
+    whyItMatters:
+      "Master quantum algorithms, nonlocal entanglement & fault-tolerant engineering: smash classical CHSH bounds, run Grover search in √N steps, fix Pauli Y errors via Shor-9 QEC & catch Eve wiretappers in BB84.",
+    powers: ["Bell & CHSH Circuits", "Grover O(√N) Search", "Shor-9 Stabilizer QEC", "BB84 QKD Wiretaps"],
+    featuredToy: {
+      label: "Entangle Bell Pairs Past Classical CHSH = 2.0",
+      tab: "circuit-lab",
+      demoId: "qcomp-circuit",
+      teaser: "Toggle CNOT coupling on a superposed qubit to jump entanglement entropy from 0 to 1.0 ebit and hit CHSH 2.828.",
+    },
+    rabbitHoles: [
+      {
+        title: "Watch Over-Rotated Grover Erase Its Own Speedup",
+        why: "Peak at 96.1% target probability in k=3 steps on N=16—then step to k=6 and drop down to 2.0%!",
+        tab: "grover-lab",
+        demoId: "qcomp-grover",
+      },
+      {
+        title: "Expose 3-Qubit Blindspots & Catch Eve at 25% QBER",
+        why: "See Z errors slip silently past bit-flip codes, or watch BB84 wiretappers trigger the 11% Shor–Preskill alarm.",
+        tab: "qec-lab",
+        demoId: "qcomp-qec",
+      },
+    ],
+    sandboxLabels: {
+      "circuit-lab": { title: "Bell Circuits & CHSH Lab", detail: "Swept Ry(θ), CNOT & Phase gates while tracking S(ρ_A) entropy & CHSH Bell score" },
+      "grover-lab": { title: "Grover Amplification Search", detail: "Ran oracle phase-flip + mean inversion to inspect optimal k* vs unitary over-rotation" },
+      "qec-lab": { title: "Stabilizer Parity QEC Bench", detail: "Injected Pauli X/Z/Y noise across 3-qubit & Shor 9-qubit codes vs break-even curves" },
+      "bb84-lab": { title: "BB84 Photon Key Exchange", detail: "Tested Eve intercept rates and optical noise against the 11% Shor–Preskill bound" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2002,6 +2033,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "top4-knots": { spark: "Twist a tangled unknot loop 4 extra times with Reidemeister I curls and crossings jump—yet Jones polynomial V(t) stays identically 1!", why: "Normalized polynomial invariants expose mirror chirality while rejecting diagram clutter." },
   "top5-homotopy": { spark: "Topology proves you can comb wind flat across a donut planet cleanly—yet Earth (χ=+2) MUST always hold at least one calm storm eye!", why: "Poincaré–Hopf index sums lock vector-field singularities directly to Euler characteristic." },
   "top6-tda": { spark: "Grow ε-balls around noisy circle measurements and real circular holes outlive random triangle jitter across entire radius scales!", why: "GF(2) Vietoris–Rips Persistent Homology distills multi-scale geometry into crisp barcodes." },
+  // Quantum Computing, Circuits & Error Correction
+  "qc1-qubits-gates": { spark: "A classical 50/50 coin flip repeated twice stays 50/50 forever—yet Hadamard twice recovers |0⟩ with 100.0% certainty!", why: "Opposite relative amplitude signs interfere destructively across unitary branches." },
+  "qc2-entanglement": { spark: "Inside Bell pair Φ⁺, each single qubit looks 100% coin-flip random locally—yet pairs beat classical Bell games cleanly up to 2√2!", why: "Information lives entirely inside nonlocal joint correlations rather than marginal probabilities." },
+  "qc3-grover": { spark: "Grover finds a needle in N=16 haystacks at step k=3 with 96.1% odds—yet running 3 extra steps drops odds cleanly to 2.0%!", why: "Unitary amplification rotates periodically in the target plane rather than converging monotonically." },
+  "qc4-qft-shor": { spark: "Doubling AES key bits (128→256) stops quantum computers cold, yet QFT period finding crushes RSA-2048 cleanly in polynomial time!", why: "Shor exploits modular exponential periodicity whereas symmetric ciphers have zero hidden algebraic group symmetry." },
+  "qc5-qec": { spark: "Why doesn't checking Z₀Z₁ and Z₁Z₂ destroy an unknown logical qubit α|000⟩+β|111⟩? Parity learns WHICH qubit erred, NEVER α or β!", why: "Stabilizer syndromes project analog noise into fixable discrete flips while preserving superposition." },
+  "qc6-qkd-pqc": { spark: "Tapping optical fiber silently in BB84 is physically impossible—guessing + vs × wrong injects an unmistakable 25% sifted QBER!", why: "Basis reconciliation exposes eavesdroppers far past the 11% Shor–Preskill cutoff." },
 };
 
 export interface FamilyDiscovery {

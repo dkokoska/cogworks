@@ -58,6 +58,7 @@ import { CONTROL_CODEX_CHAPTERS } from "../factories/control/codexData";
 import { NETWORKS_CODEX_CHAPTERS } from "../factories/networks/codexData";
 import { BAYESIAN_CODEX_CHAPTERS } from "../factories/bayesian/codexData";
 import { TOPOLOGY_CODEX_CHAPTERS } from "../factories/topology/codexData";
+import { QCOMP_CODEX_CHAPTERS } from "../factories/qcomp/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -94,6 +95,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "networks", chapters: [CODEX_INTRO_CHAPTERS.networks, ...NETWORKS_CODEX_CHAPTERS] },
   { factoryId: "bayesian", chapters: [CODEX_INTRO_CHAPTERS.bayesian, ...BAYESIAN_CODEX_CHAPTERS] },
   { factoryId: "topology", chapters: [CODEX_INTRO_CHAPTERS.topology, ...TOPOLOGY_CODEX_CHAPTERS] },
+  { factoryId: "qcomp", chapters: [CODEX_INTRO_CHAPTERS.qcomp, ...QCOMP_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1223,5 +1225,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Sweep radius ε across noisy clouds to extract GF(2) Betti barcodes β₀ & β₁",
     tab: "tda-lab",
     keywords: "persistent homology tda vietoris rips betti number barcode simplicial complex",
+  },
+  {
+    factoryId: "qcomp",
+    title: "Bell Circuits & CHSH Nonlocality Lab",
+    subtitle: "Entangle Bell & GHZ qubits via CNOT to violate classical CHSH ≤ 2.0",
+    tab: "circuit-lab",
+    keywords: "quantum circuit bell state entanglement entropy chsh cnot hadamard ghz",
+  },
+  {
+    factoryId: "qcomp",
+    title: "Grover O(√N) Amplitude Amplification Lab",
+    subtitle: "Flip oracle target phases, amplify to 96.1% & test unitary over-rotation",
+    tab: "grover-lab",
+    keywords: "grover search oracle diffuser amplitude amplification over-rotation",
+  },
+  {
+    factoryId: "qcomp",
+    title: "Stabilizer QEC & Shor 9-Qubit Lab",
+    subtitle: "Detect Pauli X/Z/Y syndromes without cloning & inspect logical threshold curves",
+    tab: "qec-lab",
+    keywords: "quantum error correction stabilizer syndrome shor 9-qubit threshold",
+  },
+  {
+    factoryId: "qcomp",
+    title: "BB84 Quantum Key Distribution Lab",
+    subtitle: "Catch wiretapping Eve at ~25% sifted QBER past the 11% Shor–Preskill bound",
+    tab: "bb84-lab",
+    keywords: "bb84 qkd quantum cryptography qber wiretap shor preskill pqc",
   },
 ];

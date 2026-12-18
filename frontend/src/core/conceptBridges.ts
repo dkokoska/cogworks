@@ -1658,6 +1658,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why do gel electrophoresis bands separate identical-mass circular DNA molecules by knot crossing number cleanly?",
   },
+  {
+    id: "qcomp-quantum",
+    factoryA: "qcomp",
+    factoryB: "quantum",
+    title: "Single-Qubit Spinors to Entangled Multi-Qubit Gates",
+    tagline: "Superposition phases on single Bloch spinors ignite exponential entanglement and CHSH nonlocality via CNOT couplers.",
+    sharedPattern:
+      "Whereas a single qubit explores rotations inside ℂ², chaining Hadamard + CNOT spans exponentially growing 2^n Hilbert spaces whose joint correlations surpass classical realism.",
+    sharedFormula: "$\\Phi^+ = \\frac{|00\\rangle + |11\\rangle}{\\sqrt{2}}, \\quad S_{\\text{CHSH}} = 2\\sqrt{2} > 2$",
+    inA: {
+      heading: "Bell Circuits & CHSH Nonlocality Simulator",
+      detail: "Sweep Ry(θ) and toggle CNOT to measure S(ρ_A) entanglement entropy live.",
+      tab: "circuit-lab",
+    },
+    inB: {
+      heading: "Bloch Sphere Spinors & Double-Slit Interference",
+      detail: "Explore wave-particle superposition & relative complex phases cleanly.",
+      tab: "bloch-lab",
+    },
+    thoughtExperiment: "Why does applying Hadamard twice return |0⟩ identically whereas flipping a fair classical coin twice leaves 50/50 uncertainty?",
+  },
+  {
+    id: "qcomp-algorithms",
+    factoryA: "qcomp",
+    factoryB: "algorithms",
+    title: "Classical Search vs. Grover √N & Shor Periodicity",
+    tagline: "Unstructured lookup drops quadratically via Grover mean-inversion, while structured factoring unlocks exponential QFT speedups.",
+    sharedPattern:
+      "Quantum circuits cannot magically brute-force NP-complete problems instantaneously—they accelerate unstructured search from N to √N while reserving exponential gains for algebraic period symmetry.",
+    sharedFormula: "$k^* \\approx \\frac{\\pi}{4}\\sqrt{N} \\quad \\text{vs} \\quad O((\\log N)^3)$",
+    inA: {
+      heading: "Grover Phase-Flip & Over-Rotation Bench",
+      detail: "Peak target odds at 96.1% in k=3 steps—then watch k=6 oscillate backward.",
+      tab: "grover-lab",
+    },
+    inB: {
+      heading: "Asymptotic Complexity & Search Scaling",
+      detail: "Benchmark linear O(N), log O(log N) & exponential complexity classes.",
+      tab: "bigo-lab",
+    },
+    thoughtExperiment: "Why does doubling symmetric AES key length (128→256 bits) stop Grover cleanly while failing to save RSA against Shor?",
+  },
+  {
+    id: "qcomp-cyber",
+    factoryA: "qcomp",
+    factoryB: "cyber",
+    title: "Shor Factoring Threat vs. BB84 QKD & Post-Quantum Lattices",
+    tagline: "Shor breaks RSA/ECC period structures, while Heisenberg photon disturbance & MLWE lattices rebuild cryptographic trust.",
+    sharedPattern:
+      "Quantum mechanics acts symmetrically on security: it breaks factoring-based public keys via QFT interference while physically exposing wiretappers in BB84 via a 25% QBER signature.",
+    sharedFormula: "$\\text{QBER}_{\\text{Eve}} = 0.5 \\times 0.5 = 25\\% > 11\\% \\text{ Shor–Preskill}$",
+    inA: {
+      heading: "BB84 Quantum Key Distribution Lab",
+      detail: "Sweep Eve intercept rates past the 11% unconditional abort threshold.",
+      tab: "bb84-lab",
+    },
+    inB: {
+      heading: "RSA Modular Math, TLS 1.3 & Hash Security",
+      detail: "Compare classical public-key exchange against post-quantum resistance.",
+      tab: "rsa-lab",
+    },
+    thoughtExperiment: "Even if quantum computers can't clone unknown qubits, why MUST Eve introduce 25% sifted errors when intercepting BB84 photons?",
+  },
+  {
+    id: "qcomp-infotheory",
+    factoryA: "qcomp",
+    factoryB: "infotheory",
+    title: "Shannon Parity Syndromes to Shor 9-Qubit Error Correction",
+    tagline: "Classical Hamming syndrome checks generalize cleanly into stabilizer parity operators fixing continuous Pauli noise discretely.",
+    sharedPattern:
+      "Without copying fragile logical amplitudes α|0_L⟩+β|1_L⟩, multi-qubit parity checks Z₀Z₁ and X₀X₁ locate faults just like Hamming parity bits—turning analog drift into fixable X/Z flips.",
+    sharedFormula: "$P_L = 3p^2 - 2p^3 < p \\; (p < 0.5)$",
+    inA: {
+      heading: "Stabilizer Parity & Shor-9 QEC Lab",
+      detail: "Inject X, Z, and Y faults across qubits and trace physical vs logical break-even.",
+      tab: "qec-lab",
+    },
+    inB: {
+      heading: "Hamming (7,4) Syndromes & Shannon Entropy",
+      detail: "Connect single-bit parity syndrome decoding and noisy-channel capacity.",
+      tab: "hamming-lab",
+    },
+    thoughtExperiment: "Why can stabilizer checks correct a tiny 0.02-radian analog rotation cleanly without measuring α or β?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {
