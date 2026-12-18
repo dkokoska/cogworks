@@ -98,7 +98,7 @@ export function AthenaDrawer({
         data-cw-glass={glass.isFrosted ? "on" : "off"}
         style={glass.glassStyle}
         onClick={(e) => e.stopPropagation()}
-        className="cw-glass-surface fixed inset-y-3 right-3 flex w-[min(94vw,470px)] flex-col overflow-hidden rounded-2xl border border-white/15 transition-[background-color,backdrop-filter] duration-200"
+        className="cw-glass-surface fixed inset-0 sm:inset-y-3 sm:right-3 sm:left-auto flex w-full sm:w-[min(94vw,470px)] flex-col overflow-hidden rounded-none border-0 sm:rounded-2xl sm:border sm:border-white/15 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-[background-color,backdrop-filter] duration-200"
       >
         {/* Header bar */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/85 px-4 py-3">
@@ -110,7 +110,7 @@ export function AthenaDrawer({
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold text-white">Athena</span>
                 <span
-                  className="max-w-[190px] truncate rounded-full border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-cyan-200"
+                  className="max-w-[130px] sm:max-w-[190px] truncate rounded-full border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-cyan-200"
                   title={drawerCtx.scopeLabel}
                 >
                   {drawerCtx.scopeLabel}

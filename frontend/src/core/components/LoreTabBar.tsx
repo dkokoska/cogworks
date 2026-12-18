@@ -160,14 +160,14 @@ export function LoreTabBar<T extends string>({
         <nav
           role="tablist"
           aria-label="Studio sections"
-          className="flex flex-wrap items-end gap-x-2 gap-y-1 -mb-px"
+          className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible items-end gap-x-2 gap-y-1 -mb-px max-w-full"
         >
           {groups.map((grp, gIdx) => {
             if (grp.key === "play" && usePlayShelf) {
               return (
                 <div
                   key={grp.key}
-                  className={`flex flex-wrap items-end gap-1 ${
+                  className={`flex shrink-0 flex-nowrap sm:flex-wrap items-end gap-1 ${
                     gIdx > 0 ? "border-l border-slate-800/80 pl-2" : ""
                   }`}
                 >
@@ -208,7 +208,7 @@ export function LoreTabBar<T extends string>({
             return (
               <div
                 key={grp.key}
-                className={`flex flex-wrap items-end gap-1 ${
+                className={`flex shrink-0 flex-nowrap sm:flex-wrap items-end gap-1 ${
                   gIdx > 0 ? "border-l border-slate-800/80 pl-2" : ""
                 }`}
               >

@@ -103,7 +103,7 @@ export function FactorySwitcher({
 
   return (
     <header ref={headerRef} className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1680px] flex-wrap md:flex-nowrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+      <div className="mx-auto flex max-w-[1680px] flex-wrap md:flex-nowrap items-center justify-between gap-2 px-2.5 py-2 sm:px-6">
         {/* Left: Back, Hub (only when Back != Hub) & Single-line Studio Switcher */}
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           {backInfo && (
@@ -134,7 +134,7 @@ export function FactorySwitcher({
             <button
               onClick={() => toggleMenu("switcher")}
               title={`${factory.name} — ${factory.subtitle} (Click to switch studios)`}
-              className={`group flex h-9 min-w-0 max-w-[210px] sm:max-w-[270px] lg:max-w-none items-center gap-2 rounded-xl border px-3 text-left transition ${
+              className={`group flex h-9 min-w-0 max-w-[170px] sm:max-w-[270px] lg:max-w-none items-center gap-2 rounded-xl border px-3 text-left transition ${
                 openMenu === "switcher"
                   ? "border-indigo-500/60 bg-slate-900"
                   : "border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-900"
@@ -172,7 +172,7 @@ export function FactorySwitcher({
             </button>
 
             {openMenu === "switcher" && !IS_SINGLE_APP && (
-              <div className="absolute left-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[75vh] overflow-y-auto space-y-3">
+              <div className="absolute left-0 mt-2 w-80 max-w-[calc(100vw-20px)] sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[75vh] overflow-y-auto space-y-3">
                 {DOMAIN_GROUPS.map((grp) => {
                   const items = grp.ids.map((id) => factoryMap.get(id)).filter((x): x is FactoryInfo => Boolean(x));
                   if (items.length === 0) return null;
@@ -235,7 +235,7 @@ export function FactorySwitcher({
               openAthena();
             }}
             data-topbar-athena="true"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 sm:px-3 text-xs font-semibold text-indigo-200 transition hover:border-indigo-400/70 hover:bg-indigo-500/25 hover:text-white"
+            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 sm:px-3 text-xs font-semibold text-indigo-200 transition hover:border-indigo-400/70 hover:bg-indigo-500/25 hover:text-white"
             title="Ask Athena — slide-over Socratic Coach (stays on your current tab)"
             aria-label="Ask Athena"
           >
@@ -248,7 +248,7 @@ export function FactorySwitcher({
               setOpenMenu(null);
               openQuickJump();
             }}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
+            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
             title="Search apps, sandboxes & Codex units (Ctrl+K)"
             aria-label="Search studios and Codex units"
           >
@@ -275,7 +275,7 @@ export function FactorySwitcher({
               </button>
 
               {openMenu === "study" && (
-                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-700 bg-[#0c1220] p-3.5 shadow-2xl z-50 space-y-3 text-xs">
+                <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-20px)] rounded-2xl border border-slate-700 bg-[#0c1220] p-3.5 shadow-2xl z-50 space-y-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-slate-200">
                       <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
@@ -379,7 +379,7 @@ export function FactorySwitcher({
             className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/20"
           >
             <Film className="h-3.5 w-3.5 text-cyan-400" />
-            <span>Videos</span>
+            <span className="hidden sm:inline">Videos</span>
             {factoryVideoCount > 0 && (
               <span className="rounded-full bg-cyan-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-cyan-100">
                 {factoryVideoCount}
@@ -397,12 +397,12 @@ export function FactorySwitcher({
               }`}
             >
               <Wrench className="h-3.5 w-3.5 text-indigo-400" />
-              <span>Tools</span>
+              <span className="hidden sm:inline">Tools</span>
               <ChevronDown className="h-3 w-3 opacity-80" />
             </button>
 
             {openMenu === "tools" && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 shadow-2xl z-50 space-y-0.5 text-xs">
+              <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-20px)] rounded-2xl border border-slate-700 bg-[#0c1220] p-1.5 shadow-2xl z-50 space-y-0.5 text-xs">
                 <button
                   onClick={() => {
                     setOpenMenu(null);

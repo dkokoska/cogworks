@@ -84,9 +84,12 @@ export function VideoPipPlayer() {
 
   const style: React.CSSProperties = pos
     ? { left: `${pos.x}px`, top: `${pos.y}px` }
+    : {};
+  const dockClass = pos
+    ? ""
     : dockLeft
-    ? { left: "16px", bottom: "16px" }
-    : { right: "16px", bottom: "16px" };
+    ? "left-2 bottom-[4.5rem] md:left-4 md:bottom-4"
+    : "right-2 bottom-[4.5rem] md:right-4 md:bottom-4";
 
   const handleJump = (seconds: number) => {
     seekPiP(seconds);
@@ -105,8 +108,8 @@ export function VideoPipPlayer() {
       ref={containerRef}
       style={style}
       data-video-pip="true"
-      className={`fixed z-[88] overflow-hidden rounded-2xl border border-slate-700 bg-[#0b1120] shadow-2xl transition-[width] ${
-        wide ? "w-[min(92vw,860px)] lg:w-[min(88vw,960px)]" : "w-[330px] sm:w-[400px] max-w-[92vw]"
+      className={`fixed z-[88] overflow-hidden rounded-2xl border border-slate-700 bg-[#0b1120] shadow-2xl transition-[width] ${dockClass} ${
+        wide ? "w-[min(92vw,860px)] lg:w-[min(88vw,960px)] max-w-[calc(100vw-16px)]" : "w-[330px] sm:w-[400px] max-w-[calc(100vw-16px)]"
       }`}
     >
       <div

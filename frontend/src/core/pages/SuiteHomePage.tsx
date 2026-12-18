@@ -800,7 +800,7 @@ export function SuiteHomePage({
 
   return (
     <div ref={pageRef} className="min-h-screen bg-[#090d16] text-slate-100">
-      <div className="mx-auto max-w-[1680px] px-4 py-4 sm:px-6">
+      <div className="mx-auto max-w-[1680px] px-3 py-3 sm:px-6 sm:py-4">
         {IS_PAGES_DEMO && !demoBannerDismissed && (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs text-slate-200">
             <div className="flex flex-wrap items-center gap-2">
@@ -853,7 +853,7 @@ export function SuiteHomePage({
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               onClick={openCurriculumMap}
-              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
+              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Open interactive prerequisite & AI University learning path map"
             >
               <GitFork className="h-3.5 w-3.5 text-cyan-400" />
@@ -873,7 +873,7 @@ export function SuiteHomePage({
             <button
               onClick={() => openAthena()}
               data-hub-athena="true"
-              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 text-[11px] font-medium text-indigo-200 transition hover:border-indigo-400/60 hover:bg-indigo-500/20 hover:text-white"
+              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 text-[11px] font-medium text-indigo-200 transition hover:border-indigo-400/60 hover:bg-indigo-500/20 hover:text-white"
               title="Ask Athena — slide-over Socratic Coach across CogWorks"
             >
               <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
@@ -890,7 +890,7 @@ export function SuiteHomePage({
                   libraryMode: true,
                 })
               }
-              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-cyan-500/25 bg-cyan-500/8 px-2.5 text-[11px] font-medium text-cyan-200 transition hover:border-cyan-400/55 hover:bg-cyan-500/15 hover:text-white"
+              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-cyan-500/25 bg-cyan-500/8 px-2.5 text-[11px] font-medium text-cyan-200 transition hover:border-cyan-400/55 hover:bg-cyan-500/15 hover:text-white"
               title="Browse YouTube pins, narrated chapter explainers & generated visual clips across all studios"
             >
               <Film className="h-3.5 w-3.5 text-cyan-400" />
@@ -913,7 +913,7 @@ export function SuiteHomePage({
 
             <button
               onClick={openQuickJump}
-              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
+              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Search across all apps, toys & Codex chapters (Ctrl+K)"
             >
               <Search className="h-3.5 w-3.5 text-sky-400" />
@@ -946,7 +946,7 @@ export function SuiteHomePage({
               </button>
 
               {prefsMenuOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-700 bg-[#0c1220] p-2.5 shadow-2xl z-50 space-y-2.5 text-xs">
+                <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-20px)] rounded-2xl border border-slate-700 bg-[#0c1220] p-2.5 shadow-2xl z-50 space-y-2.5 text-xs">
                   {/* Theme Section */}
                   <div data-theme-switcher="true" data-active-theme={themeId} className="space-y-1.5 px-1">
                     <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -1147,7 +1147,7 @@ export function SuiteHomePage({
             </button>
 
             {studioMenuOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[70vh] overflow-y-auto space-y-3">
+              <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-20px)] sm:w-96 rounded-2xl border border-slate-700 bg-[#0c1220] p-3 shadow-2xl z-50 max-h-[70vh] overflow-y-auto space-y-3">
                 {studioDropdownGroups.map((grp) => (
                   <div key={grp.title} className="space-y-1">
                     <div

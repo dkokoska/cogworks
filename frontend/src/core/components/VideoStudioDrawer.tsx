@@ -891,7 +891,7 @@ export function VideoStudioDrawer() {
       <div
         data-cw-glass={glass.isFrosted ? "on" : "off"}
         style={glass.glassStyle}
-        className="cw-glass-surface fixed inset-y-3 right-3 flex w-[min(95vw,42rem)] flex-col overflow-hidden rounded-2xl border border-white/15 transition-[background-color,backdrop-filter] duration-200"
+        className="cw-glass-surface fixed inset-0 sm:inset-y-3 sm:right-3 sm:left-auto flex w-full sm:w-[min(95vw,42rem)] flex-col overflow-hidden rounded-none border-0 sm:rounded-2xl sm:border sm:border-white/15 pb-[env(safe-area-inset-bottom)] sm:pb-0 transition-[background-color,backdrop-filter] duration-200"
       >
         <audio ref={audioRef} className="hidden" />
 

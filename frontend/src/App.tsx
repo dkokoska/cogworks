@@ -7,6 +7,7 @@ import { ConceptBridgesModal } from "./core/components/ConceptBridgesModal";
 import { SelectionExplainLayer } from "./core/components/ConceptPopover";
 import { CurriculumMapModal } from "./core/components/CurriculumMapModal";
 import { DailySparkModal, loadSparkStreak } from "./core/components/DailySparkBanner";
+import { MobileBottomNav } from "./core/components/MobileBottomNav";
 import { ServerControlProvider } from "./core/components/ServerControlModal";
 import { VideoPipPlayer } from "./core/components/VideoPipPlayer";
 import { VideoStudioDrawer } from "./core/components/VideoStudioDrawer";
@@ -307,6 +308,7 @@ export function App() {
       >
         <LearningModeProvider>
           <VideoStudioProvider>
+          <div className="min-h-screen pb-16 md:pb-0">
           {ActiveFactoryApp && fid ? (
             <Suspense
               fallback={
@@ -329,6 +331,7 @@ export function App() {
           ) : (
             <SuiteHomePage onLaunchFactory={launchFactory} onOpenAiSettings={() => setAiModalOpen(true)} />
           )}
+          </div>
           <AiSettingsModal open={aiModalOpen} onClose={() => setAiModalOpen(false)} />
           {quickJumpOpen && (
             <Suspense fallback={null}>
@@ -374,6 +377,18 @@ export function App() {
           />
           <VideoStudioDrawer />
           <VideoPipPlayer />
+          {!SINGLE_APP && (
+            <MobileBottomNav
+              isHome={!fid}
+              searchOpen={quickJumpOpen}
+              athenaOpen={athenaOpen}
+              mapOpen={mapOpen}
+              onGoHome={goHome}
+              onOpenSearch={() => setQuickJumpOpen(true)}
+              onToggleAthena={() => setAthenaOpen((prev) => !prev)}
+              onToggleMap={() => setMapOpen((prev) => !prev)}
+            />
+          )}
           </VideoStudioProvider>
         </LearningModeProvider>
       </NavigationProvider>
