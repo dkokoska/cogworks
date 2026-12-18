@@ -3236,6 +3236,57 @@ export const cogworksApi = {
     return apiJson("/api/factories/geometry/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Programming Foundations & How Code Runs (coding) ──
+  async getCodingCurriculum(): Promise<import("./types").CodingCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getCodingCurriculum();
+    return apiJson("/api/factories/coding/curriculum");
+  },
+
+  async evaluateCodingExec(payload?: {
+    program_id?: "sum_loop" | "alias_mutation" | "fizz_filter" | "binary_halving";
+    n_value?: number;
+    step_limit?: number;
+  }): Promise<import("./types").CodingExecResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateCodingExecOffline(payload);
+    return apiJson("/api/factories/coding/labs/exec", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateCodingStack(payload?: {
+    mode?: "factorial" | "fibonacci" | "countdown_bug" | "power_fast";
+    n_arg?: number;
+    memoize?: boolean;
+  }): Promise<import("./types").CodingStackResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateCodingStackOffline(payload);
+    return apiJson("/api/factories/coding/labs/stack", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateCodingLogic(payload?: {
+    cond_a?: boolean;
+    cond_b?: boolean;
+    cond_c?: boolean;
+    op_mode?: "and_guard" | "or_fallback" | "demorgan_not" | "nested_elif";
+  }): Promise<import("./types").CodingLogicResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateCodingLogicOffline(payload);
+    return apiJson("/api/factories/coding/labs/logic", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateCodingCollections(payload?: {
+    structure?: "array" | "hashmap" | "linked_list";
+    size_n?: number;
+    lookup_mode?: "by_index" | "by_value_search" | "insert_front" | "key_lookup";
+  }): Promise<import("./types").CodingCollectionResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateCodingCollectionsOffline(payload);
+    return apiJson("/api/factories/coding/labs/collections", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkCodingQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkCodingQuizOffline(payload);
+    return apiJson("/api/factories/coding/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

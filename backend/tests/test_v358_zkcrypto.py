@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_zkcrypto_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 73
+        assert len(suite["factories"]) == 74
         zk_spec = next(f for f in suite["factories"] if f["id"] == "zkcrypto")
         assert zk_spec["wing"] == "lore"
         assert zk_spec["icon"] == "shield"

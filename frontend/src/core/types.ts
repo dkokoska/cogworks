@@ -8454,6 +8454,173 @@ export interface GeometrySpatialResult {
   summary: string;
 }
 
+export interface CodingLabAction {
+  tab?:
+    | "overview"
+    | "codex"
+    | "labs"
+    | "exec-lab"
+    | "stack-lab"
+    | "logic-lab"
+    | "collections-lab"
+    | "drills"
+    | "atlas";
+  execPreset?: string;
+  stackPreset?: string;
+  logicPreset?: string;
+  collectionsPreset?: string;
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+}
+
+export interface CodingCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: CodingLabAction;
+    }[];
+  }[];
+  exec_presets: {
+    id: string;
+    label: string;
+    program_id: "sum_loop" | "alias_mutation" | "fizz_filter" | "binary_halving";
+    n_value: number;
+    step_limit: number;
+    note: string;
+  }[];
+  stack_presets: {
+    id: string;
+    label: string;
+    mode: "factorial" | "fibonacci" | "countdown_bug" | "power_fast";
+    n_arg: number;
+    memoize: boolean;
+    note: string;
+  }[];
+  logic_presets: {
+    id: string;
+    label: string;
+    op_mode: "and_guard" | "or_fallback" | "demorgan_not" | "nested_elif";
+    cond_a: boolean;
+    cond_b: boolean;
+    cond_c: boolean;
+    note: string;
+  }[];
+  collections_presets: {
+    id: string;
+    label: string;
+    structure: "array" | "hashmap" | "linked_list";
+    size_n: number;
+    lookup_mode: "by_index" | "by_value_search" | "insert_front" | "key_lookup";
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface CodingExecResult {
+  program_id: "sum_loop" | "alias_mutation" | "fizz_filter" | "binary_halving";
+  n_value: number;
+  steps: {
+    step_num: number;
+    line_no: number;
+    code_line: string;
+    vars: Record<string, string | number>;
+    output_log: string[];
+    note: string;
+  }[];
+  final_vars: Record<string, string | number>;
+  total_steps: number;
+  hit_limit: boolean;
+  summary: string;
+}
+
+export interface CodingStackResult {
+  mode: "factorial" | "fibonacci" | "countdown_bug" | "power_fast";
+  n_arg: number;
+  memoize: boolean;
+  frames: {
+    depth: number;
+    label: string;
+    arg: number;
+    ret_val: number | null;
+    cache_hit: boolean;
+  }[];
+  total_calls: number;
+  max_depth: number;
+  overflowed: boolean;
+  result: number | null;
+  summary: string;
+}
+
+export interface CodingLogicResult {
+  op_mode: "and_guard" | "or_fallback" | "demorgan_not" | "nested_elif";
+  cond_a: boolean;
+  cond_b: boolean;
+  cond_c: boolean;
+  result_bool: boolean;
+  evaluated_nodes: string[];
+  skipped_nodes: string[];
+  short_circuited: boolean;
+  truth_equiv: string;
+  branch_taken: string;
+  summary: string;
+}
+
+export interface CodingCollectionResult {
+  structure: "array" | "hashmap" | "linked_list";
+  size_n: number;
+  lookup_mode: "by_index" | "by_value_search" | "insert_front" | "key_lookup";
+  ops_count: number;
+  big_o_label: string;
+  memory_contiguous: boolean;
+  slots: { idx: number; label: string; touched: boolean; hit: boolean }[];
+  speedup_vs_scan: number;
+  summary: string;
+}
+
+
 
 
 

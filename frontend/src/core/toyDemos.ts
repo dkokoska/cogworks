@@ -2379,6 +2379,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#ec4899",
     beats: [{ id: "geo-d4", badge: "Step 1 · k² vs k³ Divergence", headline: "Contrast '1x Unit Cube' (SA/V=6.0) against '2x Scaled Cube' (4x area vs 8x volume -> SA/V drops straight to 3.0!) while orbiting Yaw & Pitch!", bubble: "Skin & bone cross-sections scale quadratically (k²) while heavy internal mass scales cubically (k³).", takeaway: "Halving SA/V on doubling size explains biological metabolism & skyscraper weight limits.", durationMs: 3600, action: { tab: "spatial-lab", spatialPreset: "double_cube_8x_volume" } }],
   },
+  "coding-exec": {
+    id: "coding-exec",
+    factoryId: "coding",
+    tab: "exec-lab",
+    title: "Tracing Temporal Assignment & The b = a Reference Alias Bug",
+    accent: "#10b981",
+    beats: [{ id: "code-d1", badge: "Step 1 · Heap Arrow Sharing", headline: "Load 'Shared List Alias Trap' -> watch `a[0] = 50` immediately alter `b[0]` via shared `@ref1`, until `c = a.copy()` forks independent `@ref2`!", bubble: "Mutable list assignment aliases memory arrows rather than cloning slot values.", takeaway: "Trace references carefully and clone inputs cleanly before mutating shared arrays.", durationMs: 3600, action: { tab: "exec-lab", execPreset: "alias_ref_trap" } }],
+  },
+  "coding-stack": {
+    id: "coding-stack",
+    factoryId: "coding",
+    tab: "stack-lab",
+    title: "LIFO Call Stacks, Base-Case Overflows & Memoization Speedups",
+    accent: "#f59e0b",
+    beats: [{ id: "code-d2", badge: "Step 1 · Prune Branching Trees", headline: "Compare 'Missing Base Case Overflow' (crashes depth 12) and 'Naive fib(6)' (25 calls) against 'Memoized fib(6)' dropping cleanly to 11 calls!", bubble: "Caching solved subproblems converts exponential subtree explosions into linear hash lookups.", takeaway: "Every recursive call requires a base case, shrinking step, and memo cache on overlapping subtrees.", durationMs: 3600, action: { tab: "stack-lab", stackPreset: "fib_memo_cached" } }],
+  },
+  "coding-logic": {
+    id: "coding-logic",
+    factoryId: "coding",
+    tab: "logic-lab",
+    title: "Left-to-Right Short-Circuit Guards Protecting Null Checks",
+    accent: "#38bdf8",
+    beats: [{ id: "code-d3", badge: "Step 1 · Guard Ordering", headline: "Load 'Null-Safe && Guard (A=False)' -> notice `user.is_admin` stays cleanly SKIPPED while 'Fast Cache || Fallback' short-circuits slow DB reads!", bubble: "Short-circuit boolean operators skip right operands immediately once the left side seals the verdict.", takeaway: "Always place cheap null/cache preconditions strictly LEFT of costly or unsafe lookups.", durationMs: 3600, action: { tab: "logic-lab", logicPreset: "null_guard_safe" } }],
+  },
+  "coding-collections": {
+    id: "coding-collections",
+    factoryId: "coding",
+    tab: "collections-lab",
+    title: "Why Hash Tables Beat Scans 32x While Array Front-Inserts Shift O(n)",
+    accent: "#ec4899",
+    beats: [{ id: "code-d4", badge: "Step 1 · Memory Slot Tradeoffs", headline: "Contrast 'Array Insert Front Shift' (32 element shifts!) against 1-op 'Contiguous Array Index' and 1-op 'Hash Table Key Lookup' (32x speedup!)", bubble: "Choosing contiguous arrays vs linked pointers vs hash buckets changes loop runtime from quadratic to linear.", takeaway: "Match collection structure to the dominant operation: stride for indices, hashes for keys.", durationMs: 3600, action: { tab: "collections-lab", collectionsPreset: "hash_o1_key" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

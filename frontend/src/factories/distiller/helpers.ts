@@ -230,6 +230,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Extending right triangles to ANY angle $\\theta$, **Law of Cosines** $c^2 = a^2 + b^2 - 2ab\\cos C$ bridges Euclidean geometry directly to vector dot products, while defining $(\\cos\\theta, \\sin\\theta)$ around a radius-1 **Unit Circle** measured in **radians** ($s = r\\theta$) unrolls uniform circular motion into sinusoidal waves.\n\n" +
       "Under polar rule $r = p/(1+e\\cos\\theta)$, sweeping **eccentricity $e$** crosses $e=1$ from bound planetary ellipses into parabolic focus mirrors and open hyperbolas, while **Galileo's Square–Cube Law** explains why doubling 3D scale $k=2$ raises skin area $k^2=4\\times$ yet inflates volume $k^3=8\\times$.",
   },
+  {
+    id: "execution-trace-callstack-memo-coding",
+    label: "Traces, Stacks & HashMaps",
+    title: "Reference Aliasing, Call Stack Frames, Short-Circuit Guards & Hash Maps",
+    target_factory_id: "coding",
+    lens: "research_paper",
+    source_label: "Programming Foundations Brief",
+    source_text:
+      "Imperative programs advance variable state step by step in memory, meaning mutable list assignment `b = a` shares a single heap reference until `.copy()` forks fresh storage, while left-to-right **short-circuit guards** (`user != null && user.is_admin`) skip unsafe dereferences safely.\n\n" +
+      "Every nested function pushes a private **LIFO stack frame** downward until a **base case** unwinds answers upward, adding **memoization** collapses $O(2^n)$ recursive Fibonacci repeats into $O(n)$, and picking **hash maps** over nested list scans boosts key lookups to $O(1)$.",
+  },
 ];
 
 export interface CodexChapterOption {

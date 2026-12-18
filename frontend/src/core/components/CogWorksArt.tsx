@@ -181,6 +181,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   pharma: "chemlife",
   design: "harmonics",
   geometry: "math",
+  coding: "silicon",
 };
 
 export function CodexHeroArt({

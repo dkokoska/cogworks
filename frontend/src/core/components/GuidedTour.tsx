@@ -1044,6 +1044,13 @@ export const GEOMETRY_TOUR_STEPS: TourStep<import("../types").GeometryLabAction>
   { title: "4. Escape Orbit Conics & 3D Square–Cube Scaling", body: "Contrast e=0.65 Kepler ellipses vs e=1.50 hyperbolas, then double a cube to watch 4x area fall behind 8x volume!", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "spatial-lab", spatialPreset: "double_cube_8x_volume" } },
 ];
 
+export const CODING_TOUR_STEPS: TourStep<import("../types").CodingLabAction>[] = [
+  { title: "1. Programming Foundations & How Code Runs", body: "See inside executing programs: trace mutable references over time, push & pop stack frames, short-circuit branches & inspect data structures.", hint: "Start on Explore Map or step Execution Traces.", action: { tab: "overview" } },
+  { title: "2. Expose the b = a Reference Alias Bug", body: "Step line-by-line through `alias_mutation` to watch `a[0] = 50` alter `b[0]` simultaneously until `.copy()` creates an independent container.", hint: "Inspect Call Stack & Memoization next.", action: { tab: "exec-lab", execPreset: "alias_ref_trap" } },
+  { title: "3. Slash Recursive Fibonacci Calls With Memoization", body: "Compare `fib(6)` running 25 branching calls vs flipping Memoize ON to cache results down to 11 calls—and test missing-base-case overflow!", hint: "Explore Arrays vs HashMaps next.", action: { tab: "stack-lab", stackPreset: "fib_memo_cached" } },
+  { title: "4. Pick O(1) Hash Maps Over O(n) Scans", body: "Contrast Array front-insertion shifts (32 shifts) against 1-op contiguous Array indexing & Hash Table O(1) key lookups.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "collections-lab", collectionsPreset: "hash_o1_key" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

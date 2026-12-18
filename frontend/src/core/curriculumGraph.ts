@@ -31,6 +31,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "infotheory", title: "Info Theory & Discrete Math", shortTag: "Math · Bits & ECC", col: 0, row: 8, accent: "#10b981", wing: "lore", tracks: ["ai-math", "systems-gamedev", "physics-quantum", "core-ideas"], summary: "Shannon H(X), Huffman prefix trees, KL & Perplexity, Hamming (7,4) & Birthday √N." },
   { id: "comporg", title: "Digital Logic & Computer Arch", shortTag: "CS · Silicon & RISC", col: 0, row: 9, accent: "#818cf8", wing: "lore", tracks: ["systems-gamedev", "ai-math"], summary: "CMOS P=αCV²f, Universal 4-NAND XOR, 4-bit ALU (V=c3⊕c4), 5-Stage RISC pipeline & Amdahl." },
   { id: "geometry", title: "Visual Geometry & Trigonometry", shortTag: "Foundations · Space & Trig", col: 0, row: 10, accent: "#38bdf8", wing: "lore", tracks: ["physics-quantum", "ai-math", "systems-gamedev"], summary: "Triangle rigidity, Law of Cosines, Unit Circle (cos, sin) waves, polar conics & 3D k²/k³ scaling." },
+  { id: "coding", title: "Programming Foundations", shortTag: "Foundations · Code & Stack", col: 0, row: 11, accent: "#10b981", wing: "lore", tracks: ["systems-gamedev", "ai-math"], summary: "Step traces, reference aliases, LIFO call stacks, memoization, short-circuit guards & O(1) hashmaps." },
 
   // Col 1: Core Sciences & Bio
   {
@@ -928,4 +929,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "geometry", to: "physics", why: "Triangle vector components, inclined forces & circular waves underpin classical mechanics" },
   { from: "geometry", to: "architecture", why: "SSS triangular truss rigidity & Square–Cube k²/k³ scaling govern safe bridges & domes" },
   { from: "geometry", to: "topology", why: "Euclidean angles & surface curvature pave directly into Gauss–Bonnet & holonomy loops" },
+  { from: "logic", to: "coding", why: "Boolean truth tables & De Morgan equivalences anchor safe conditional branches and short-circuits" },
+  { from: "algebra", to: "coding", why: "Functions, variables & binary exponents bridge smoothly into algorithmic loops and halving" },
+  { from: "coding", to: "algorithms", why: "Stack traces, memoization & hash bucket lookups scale straight into Big-O, DP & graph search" },
+  { from: "coding", to: "systems", why: "Heap aliases, LIFO stack frames & contiguous arrays map directly onto RAM pointers and L1 cache lines" },
+  { from: "coding", to: "comporg", why: "High-level loops, branches & function returns compile downward into RISC pipeline instructions" },
+  { from: "coding", to: "networking", why: "Socket event loops, buffer retries & hash routing tables build straight on foundational code primitives" },
 ];

@@ -174,6 +174,15 @@ from app.factories.geometry.router import (
     router as geometry_router,
     seed_geometry_data,
 )
+from app.factories.coding.playbook import render_coding_playbook_html
+from app.factories.coding.router import (
+    export_coding_snapshot,
+    get_coding_summary_metrics,
+    import_coding_snapshot,
+    reset_coding_progress,
+    router as coding_router,
+    seed_coding_data,
+)
 from app.factories.infotheory.playbook import render_infotheory_playbook_html
 from app.factories.infotheory.router import (
     export_infotheory_snapshot,
@@ -1614,5 +1623,35 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_geometry_playbook_html,
         router=geometry_router,
         seed_fn=seed_geometry_data,
+    ),
+    FactorySpec(
+        id="coding",
+        name="Programming Foundations & How Code Runs",
+        subtitle="Execution Traces, Reference Aliasing, Call Stack Frames, Short-Circuit Logic & Collection Big-O Intuition",
+        domain="Foundations · CS Base",
+        description=(
+            "Demystify how code executes step by step in RAM before diving into algorithms & systems: trace mutable references vs copies, "
+            "push and unwind LIFO call stacks, spot missing-base-case overflows, fix O(n²) loops via hash buckets & write short-circuit guards."
+        ),
+        accent_color="#10b981",
+        icon="binary",
+        wing="lore",
+        status="active",
+        tags=["Execution Traces", "Call Stack & Recursion", "Short-Circuit Logic", "Arrays vs HashMaps", "Precursor Foundation"],
+        highlights=[
+            "Step-by-Step Line Interpreter exposing b=a List Reference Aliasing vs .copy() Isolation",
+            "LIFO Call Stack Visualizer comparing Naive O(2^n) Fibonacci vs Memoized Cache Hits & Stack Overflow",
+            "Boolean Short-Circuit & De Morgan Analyzer preventing Null Dereferences cleanly",
+            "Memory & Big-O Comparator across Contiguous Arrays, Linked Lists & O(1) Hash Tables",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_coding_summary_metrics,
+        export_snapshot_fn=export_coding_snapshot,
+        import_snapshot_fn=import_coding_snapshot,
+        reset_progress_fn=reset_coding_progress,
+        render_playbook_fn=render_coding_playbook_html,
+        router=coding_router,
+        seed_fn=seed_coding_data,
     ),
 ]

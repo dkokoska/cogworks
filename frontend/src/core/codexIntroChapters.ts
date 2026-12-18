@@ -2510,4 +2510,32 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  coding: {
+    id: "coding-ch-0",
+    unitId: "code-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: How Programs Execute Step-by-Step in Memory",
+    subtitle: "Heap Reference Aliases, LIFO Call Stack Frames, Short-Circuit Guards & Arrays vs Hash Maps",
+    accent: "#10b981",
+    readMinutes: 4,
+    hook: "Why does `b = a; a[0] = 50` alter `b[0]`, how does checking `user != null && user.is_admin` avoid crashes, and why does replacing a list scan with a hash set give 32x speedups?",
+    keyTakeaway:
+      "**Programming foundations** turn invisible RAM mechanics visible: **execution traces** separate variables over time, **short-circuit guards** skip unsafe right-hand checks, **LIFO call stacks + memoization** rescue exponential recursion, and picking **arrays vs hash tables** fixes $O(n^2)$ slowdowns.",
+    featuredDemoId: "coding-exec",
+    featuredDemoLabel: "Launch Execution Trace Lab",
+    labId: "code-lab-1",
+    labTitle: "Lab 1: State Traces & The Shared Reference Alias Trap",
+    prerequisites: [
+      { title: "Formal Logic & Causality", role: "helpful", factoryId: "logic", why: "Boolean truth tables and De Morgan's Laws govern conditional guards cleanly." },
+    ],
+    sections: [
+      {
+        id: "coding-0-roadmap",
+        heading: "1. Four Interactive Code Execution, Stack, Logic & Data Labs",
+        body: "- **Execution Trace:** Step through loops & expose mutable `b = a` list aliases vs `.copy()` isolation.\n- **Call Stack & Memo:** Watch LIFO stack frames unwind, catch infinite base-case overflows & slash calls via memoization.\n- **Short-Circuit Logic:** Verify left-to-right `&&` null guards, `||` fast caches & De Morgan negations.\n- **Arrays & HashMaps:** Compare contiguous stride $O(1)$ indexing vs array shifts vs hash buckets.",
+        links: [{ label: "Launch Execution Trace Lab", description: "Step line-by-line through running code & memory state", kind: "sandbox", action: { tab: "exec-lab" } }],
+      },
+    ],
+  },
 };

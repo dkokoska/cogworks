@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma", "design", "geometry",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma", "design", "geometry", "coding",
 }
 
 
@@ -194,6 +194,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "cellbio", "tab": "membrane-lab", "title": "Cell Biology & Genetics", "reason": "Ground phospholipid protocell membranes, osmosis & bioenergetics"},
             {"factory_id": "diffeq", "tab": "chaos-lab", "title": "Differential Equations & Chaos", "reason": "Connect coupled PDE dynamics, bifurcations & nonlinear attractors"},
             {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Model multi-scale feedback loops and adaptive emergent equilibria"},
+        ]
+    if any(w in low for w in ("coding", "programming", "call stack", "recursion", "memoiz", "short-circuit", "de morgan", "hash map", "hashmap", "linked list", "reference alias", "off-by-one", "base case")):
+        return [
+            {"factory_id": "coding", "tab": "exec-lab", "title": "Programming Foundations & How Code Runs", "reason": "Step through execution traces, LIFO stack frames, short-circuit logic & collection O(1) vs O(n) lookups"},
+            {"factory_id": "algorithms", "tab": "bigo-lab", "title": "Algorithms & Data Structures", "reason": "Scale Big-O bounds, binary search, graphs & DP directly upward from programming traces"},
+            {"factory_id": "systems", "tab": "memory-lab", "title": "Systems, Memory & C++", "reason": "See how stack/heap pointers and 64B cache lines implement reference semantics and array strides"},
+            {"factory_id": "comporg", "tab": "pipeline-lab", "title": "Digital Logic & Computer Arch", "reason": "Trace high-level loops and branches down into 5-stage RISC CPU instructions"},
         ]
     if any(w in low for w in ("geometry", "trigonometr", "unit circle", "radian", "pythagor", "law of cosines", "conic section", "eccentricity", "parabola", "hyperbola", "square-cube", "spatial", "sine wave", "hypotenuse")):
         return [

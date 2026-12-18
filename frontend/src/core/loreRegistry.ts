@@ -65,6 +65,7 @@ import { ARCHITECTURE_CODEX_CHAPTERS } from "../factories/architecture/codexData
 import { PHARMA_CODEX_CHAPTERS } from "../factories/pharma/codexData";
 import { DESIGN_CODEX_CHAPTERS } from "../factories/design/codexData";
 import { GEOMETRY_CODEX_CHAPTERS } from "../factories/geometry/codexData";
+import { CODING_CODEX_CHAPTERS } from "../factories/coding/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -108,6 +109,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "pharma", chapters: [CODEX_INTRO_CHAPTERS.pharma, ...PHARMA_CODEX_CHAPTERS] },
   { factoryId: "design", chapters: [CODEX_INTRO_CHAPTERS.design, ...DESIGN_CODEX_CHAPTERS] },
   { factoryId: "geometry", chapters: [CODEX_INTRO_CHAPTERS.geometry, ...GEOMETRY_CODEX_CHAPTERS] },
+  { factoryId: "coding", chapters: [CODEX_INTRO_CHAPTERS.coding, ...CODING_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1433,5 +1435,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Contrast k² area growth vs k³ volume explosion while rotating 3D wireframes",
     tab: "spatial-lab",
     keywords: "geometry 3d scaling square cube law surface area volume wireframe yaw pitch",
+  },
+  {
+    factoryId: "coding",
+    title: "Execution Trace & Heap Reference Lab",
+    subtitle: "Step line-by-line through running variables and expose b = a list aliasing vs .copy()",
+    tab: "exec-lab",
+    keywords: "coding programming execution trace variables alias mutation loop debugger",
+  },
+  {
+    factoryId: "coding",
+    title: "LIFO Call Stack & Memoization Lab",
+    subtitle: "Visualize stack depth frames, missing-base-case overflow & fib(n) cache speedups",
+    tab: "stack-lab",
+    keywords: "coding call stack recursion base case stack overflow memoization fibonacci",
+  },
+  {
+    factoryId: "coding",
+    title: "Boolean Short-Circuit & De Morgan Lab",
+    subtitle: "Verify A && B null safety, A || B cache fast paths & negated De Morgan flips",
+    tab: "logic-lab",
+    keywords: "coding short circuit boolean null guard de morgan if elif branch",
+  },
+  {
+    factoryId: "coding",
+    title: "Arrays vs Linked Lists vs HashMaps Lab",
+    subtitle: "Compare O(1) contiguous indexing & hash buckets vs O(n) front-insertion shifts",
+    tab: "collections-lab",
+    keywords: "coding array linked list hashmap hash table lookup memory stride complexity",
   },
 ];

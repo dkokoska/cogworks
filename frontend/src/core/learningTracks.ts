@@ -1390,6 +1390,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "coding-foundations-to-systems",
+    title: "Programming Foundations -> Algorithms & Systems Memory",
+    subtitle: "Master execution state traces, heap aliasing, LIFO call stacks, memoization & data collection tradeoffs before scaling up into Big-O algorithms and C++ cache systems.",
+    accent: "#10b981",
+    estimatedLabel: "6 stops · Code Basics to Systems",
+    stops: [
+      {
+        factoryId: "logic",
+        tab: "truth-lab",
+        label: "Formal Truth Tables & Conditional Rules",
+        why: "Anchor logical AND/OR/NOT gates before applying short-circuit ordering in live programs.",
+      },
+      {
+        factoryId: "coding",
+        tab: "exec-lab",
+        label: "Step-by-Step Traces & Reference Aliasing",
+        why: "Watch variable bindings mutate over time and isolate shared mutable list references.",
+      },
+      {
+        factoryId: "coding",
+        tab: "stack-lab",
+        label: "Call Stacks, Base Cases & Memoization",
+        why: "Trace stack frame LIFO unwinding, catch overflow crashes & optimize Fibonacci subtrees.",
+      },
+      {
+        factoryId: "coding",
+        tab: "collections-lab",
+        label: "Arrays vs Linked Lists vs Hash Maps",
+        why: "Select O(1) index/hash structures over costly O(n) scans and array front-shifts.",
+      },
+      {
+        factoryId: "algorithms",
+        tab: "bigo-lab",
+        label: "Asymptotic Big-O Curves & Dynamic Programming",
+        why: "Scale memoized recursive intuition smoothly across full sorting, graph & DP tradeoffs.",
+      },
+      {
+        factoryId: "systems",
+        tab: "memory-lab",
+        label: "Stack vs Heap Pointers & L1 Cache Strides",
+        why: "See contiguous array memory and call-stack addresses operating natively at hardware speed.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

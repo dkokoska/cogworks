@@ -1574,6 +1574,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "spatial-lab": { title: "3D Square–Cube & Projection Lab", detail: "Measured k² surface vs k³ volume scaling while rotating 3D solids" },
     },
   },
+  coding: {
+    whyItMatters:
+      "Turn invisible runtime behavior crystal-clear before debugging blindly: watch mutable lists alias across heap arrows, step LIFO stack frames down & up, catch missing-base-case overflows, protect code with short-circuits & trade O(n) scans for O(1) hash maps.",
+    powers: ["Execution Traces", "LIFO Call Stacks", "Short-Circuit Guards", "Arrays vs HashMaps"],
+    featuredToy: {
+      label: "Catch the `b = a` Reference Alias Mutation Bug Live",
+      tab: "exec-lab",
+      demoId: "coding-exec",
+      teaser: "Watch `a[0] = 50` secretly mutate `b[0]` via shared @ref1 until `c = a.copy()` forks independent heap storage!",
+    },
+    rabbitHoles: [
+      {
+        title: "Slash Fibonacci Recursion Calls From 25 Down to 11 With Memoization",
+        why: "Toggle Memoize ON in Call Stack & watch duplicate subtrees turn into instant O(1) cache hits—then break the base case to see Stack Overflow!",
+        tab: "stack-lab",
+        demoId: "coding-stack",
+      },
+      {
+        title: "Get 32x Lookup Speedups by Swapping Array Scans for Hash Maps",
+        why: "Compare 1-op contiguous Array indexing & HashMap buckets against 32-op Array front-insertion shifts!",
+        tab: "collections-lab",
+        demoId: "coding-collections",
+      },
+    ],
+    sandboxLabels: {
+      "exec-lab": { title: "Execution Trace & Heap Reference Lab", detail: "Stepped line-by-line state evolution and exposed b = a list aliasing vs .copy()" },
+      "stack-lab": { title: "LIFO Call Stack & Memoization Lab", detail: "Traced factorial unwinding, Stack Overflow crashes & fib(6) memo cache hits" },
+      "logic-lab": { title: "Boolean Short-Circuit & De Morgan Lab", detail: "Verified A && B null safety, || fast caches & exclusive elif chains" },
+      "collections-lab": { title: "Arrays, Linked Lists & HashMaps Lab", detail: "Benchmarked contiguous O(1) indexing, front shifts & O(1) hash lookups" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2268,6 +2299,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "geo4-trig-waves": { spark: "Every pure audio tone & AC sinusoid is just a point orbiting a circle viewed edge-on over time!", why: "Radius scales crest height, speed ω packs cycles per 360°, and cosine leads sine by 90°." },
   "geo5-conics-foci": { spark: "Tweak ONE eccentricity number e across r = p/(1 + e cos θ) to turn a closed planet orbit into a parabolic dish or Voyager escape!", why: "Critical boundary e = 1 marks zero orbital escape energy where r_max flies to infinity." },
   "geo6-spatial-3d": { spark: "Doubling an animal's height multiplies skin area 4x (2²) yet balloons bone weight 8x (2³)—cutting cooling & strength ratios in half!", why: "Area scales as k² while mass/volume explodes as k³, driving SA/V decay proportional to 1/k." },
+  // Programming Foundations & How Code Runs
+  "code1-variables-state": { spark: "Writing `b = a` on a list doesn't copy ANY numbers—changing `a[0]` secretly mutates `b[0]` simultaneously!", why: "Both names point to the same heap reference `@ref1` until an explicit `.copy()` forks fresh storage." },
+  "code2-control-flow": { spark: "Putting `user.is_admin && user != null` instead of `user != null && user.is_admin` turns a safe check into an instant crash!", why: "Short-circuit evaluation stops left-to-right the moment `False` locks AND truth." },
+  "code3-functions-stack": { spark: "If `fact(5)` calls `fact(4)` with the exact same local variable name `k`, why don't they overwrite each other?", why: "Every function call allocates its own private LIFO stack frame holding isolated parameters." },
+  "code4-recursion-base": { spark: "Flipping a tiny memo cache ON slashes `fib(6)` calls from 25 down to 11—and rescues `fib(40)` from billions down to 40!", why: "Saving solved recursion subtrees prevents exponential O(2^n) duplicate work." },
+  "code5-data-collections": { spark: "Inserting at index 0 of a 32-item array slides 32 elements right—while a HashMap finds keys in 1 hop!", why: "Contiguous arrays favor stride reads `base + i*w`, whereas hash buckets give O(1) key lookup." },
+  "code6-bugs-testing": { spark: "Testing `[]`, `[x]`, and `0`/`N-1` endpoints catches ~80% of off-by-one crashes before production ever runs!", why: "Boundary cases immediately expose `<` vs `<=` fenceposts and stalled `while` invariants." },
 };
 
 export interface FamilyDiscovery {

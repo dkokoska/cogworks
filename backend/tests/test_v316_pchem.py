@@ -25,7 +25,7 @@ from app.main import app  # noqa: E402
 def test_pchem_curriculum_statmech_huckel_morse_phase_marcus_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 73
+        assert len(suite["factories"]) == 74
         pc_spec = next(f for f in suite["factories"] if f["id"] == "pchem")
         assert pc_spec["wing"] == "lore"
         assert pc_spec["icon"] == "flame"

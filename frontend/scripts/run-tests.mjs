@@ -37,6 +37,7 @@ const entries = [
   "pharma.test.ts",
   "design.test.ts",
   "geometry.test.ts",
+  "coding.test.ts",
 ];
 
 async function main() {

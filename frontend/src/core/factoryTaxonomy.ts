@@ -86,7 +86,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "CS & Cyber",
     switcherTitle: "Lore · CS, Systems & Cyber",
     wing: "lore",
-    ids: ["algorithms", "comporg", "systems", "networking", "cyber", "distsys", "gamedesign", "gameeng", "qcomp", "zkcrypto"],
+    ids: ["coding", "algorithms", "comporg", "systems", "networking", "cyber", "distsys", "gamedesign", "gameeng", "qcomp", "zkcrypto"],
   },
   {
     id: "ai-stack",
@@ -227,6 +227,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   pharma: { name: "Pharmacology, Dosing & Immunology", accent: "#14b8a6" },
   design: { name: "Visual Design, Typography & Color Science", accent: "#f472b6" },
   geometry: { name: "Visual Geometry, Trigonometry & Spatial Intuition", accent: "#38bdf8" },
+  coding: { name: "Programming Foundations & How Code Runs", accent: "#10b981" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
   socpub: { name: "Sociology, Behavior & Public Health", accent: "#06b6d4" },

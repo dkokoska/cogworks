@@ -69,6 +69,12 @@ import {
   evaluateTriangle,
   evaluateUnitCircle,
 } from "../factories/geometry/geometryMath";
+import {
+  evaluateBooleanBranch,
+  evaluateCallStack,
+  evaluateCollectionOps,
+  evaluateExecutionTrace,
+} from "../factories/coding/codingMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -5143,6 +5149,64 @@ export const offlineStore = {
   },
   checkGeometryQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getGeometryCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getCodingCurriculum(): import("../core/types").CodingCurriculum {
+    const emb = (embedded as Record<string, any>).coding?.curriculum;
+    if (emb) return emb as import("../core/types").CodingCurriculum;
+    return {
+      factory_id: "coding",
+      title: "Programming Foundations & How Code Runs",
+      subtitle: "",
+      units: [],
+      labs: [],
+      exec_presets: [],
+      stack_presets: [],
+      logic_presets: [],
+      collections_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateCodingExecOffline(payload?: { program_id?: "sum_loop" | "alias_mutation" | "fizz_filter" | "binary_halving"; n_value?: number; step_limit?: number }): import("../core/types").CodingExecResult {
+    return evaluateExecutionTrace({
+      programId: payload?.program_id,
+      nValue: payload?.n_value,
+      stepLimit: payload?.step_limit,
+    });
+  },
+  evaluateCodingStackOffline(payload?: { mode?: "factorial" | "fibonacci" | "countdown_bug" | "power_fast"; n_arg?: number; memoize?: boolean }): import("../core/types").CodingStackResult {
+    return evaluateCallStack({
+      mode: payload?.mode,
+      nArg: payload?.n_arg,
+      memoize: payload?.memoize,
+    });
+  },
+  evaluateCodingLogicOffline(payload?: { cond_a?: boolean; cond_b?: boolean; cond_c?: boolean; op_mode?: "and_guard" | "or_fallback" | "demorgan_not" | "nested_elif" }): import("../core/types").CodingLogicResult {
+    return evaluateBooleanBranch({
+      condA: payload?.cond_a,
+      condB: payload?.cond_b,
+      condC: payload?.cond_c,
+      opMode: payload?.op_mode,
+    });
+  },
+  evaluateCodingCollectionsOffline(payload?: { structure?: "array" | "hashmap" | "linked_list"; size_n?: number; lookup_mode?: "by_index" | "by_value_search" | "insert_front" | "key_lookup" }): import("../core/types").CodingCollectionResult {
+    return evaluateCollectionOps({
+      structure: payload?.structure,
+      sizeN: payload?.size_n,
+      lookupMode: payload?.lookup_mode,
+    });
+  },
+  checkCodingQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getCodingCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

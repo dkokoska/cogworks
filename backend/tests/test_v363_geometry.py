@@ -1,4 +1,4 @@
-"""Verification suite for Visual Geometry, Trigonometry & Spatial Intuition (geometry, Factory #73)."""
+﻿"""Verification suite for Visual Geometry, Trigonometry & Spatial Intuition (geometry, Factory #73)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_geometry_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 73
+        assert len(suite["factories"]) == 74
         gspec = next(f for f in suite["factories"] if f["id"] == "geometry")
         assert gspec["wing"] == "lore"
         assert gspec["icon"] == "compass"

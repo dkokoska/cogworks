@@ -2351,6 +2351,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why can an ant carry 50x its body weight yet scaling that exact ant body to elephant size breaks its legs instantly?",
   },
+  {
+    id: "coding-algorithms",
+    factoryA: "coding",
+    factoryB: "algorithms",
+    title: "Hash Bucket Speedups & Memoization -> Big-O Scaling & DP",
+    tagline: "Everyday `dict` lookups and 3-line memo caches ARE the building blocks behind optimal O(N) algorithms.",
+    sharedPattern:
+      "Swapping nested linear scans for O(1) hash lookups and caching overlapping recursive subcalls transforms exponential/quadratic code directly into linear time.",
+    sharedFormula: "$\\text{Scan } O(N^2) \\xrightarrow{\\text{HashSet}} O(N), \\quad \\text{Fib } O(2^N) \\xrightarrow{\\text{Memo}} O(N)$",
+    inA: {
+      heading: "Arrays, HashMaps & Stack Labs",
+      detail: "See 32x hash bucket speedup vs array shifts and memoized fib(6) cache hits.",
+      tab: "collections-lab",
+    },
+    inB: {
+      heading: "Big-O Race Workbench",
+      detail: "Compare asymptotic curves from O(1) through O(N log N) up to O(2^N).",
+      tab: "bigo-lab",
+    },
+    thoughtExperiment: "Why can eliminating ONE inner list search (`x in ids` -> `x in id_set`) save more CPU than tuning micro-syntax for weeks?",
+  },
+  {
+    id: "coding-systems",
+    factoryA: "coding",
+    factoryB: "systems",
+    title: "Reference Arrows & Call Stacks -> Hardware Stack/Heap Pointers & Cache Lines",
+    tagline: "Python/JS variable aliases (`b = a`) and LIFO call frames map directly onto C/CPU stack and heap memory.",
+    sharedPattern:
+      "Functions allocate temporary locals inside fast contiguous LIFO stack frames, whereas shared mutable arrays/objects live at heap addresses referenced by pointers.",
+    sharedFormula: "$\\text{addr}(i) = \\text{base} + i \\cdot \\text{stride}$",
+    inA: {
+      heading: "Execution Trace & Call Stack Labs",
+      detail: "Inspect @ref1 heap aliases vs nested LIFO return unwinding.",
+      tab: "stack-lab",
+    },
+    inB: {
+      heading: "Stack & Heap Memory Lab",
+      detail: "Explore explicit pointers, 64B cache lines & GC/RAII ownership lifetimes.",
+      tab: "memory-lab",
+    },
+    thoughtExperiment: "Why does looping sequentially over a contiguous Array utilize L1 CPU caches vastly better than chasing linked-list nodes?",
+  },
+  {
+    id: "coding-comporg",
+    factoryA: "coding",
+    factoryB: "comporg",
+    title: "Loops & Branches -> 5-Stage RISC CPU Pipeline Execution",
+    tagline: "Every high-level loop step, conditional skip, and function call lowers into hardware PC updates and branches.",
+    sharedPattern:
+      "Executing imperative lines sequentially updates register state step by step until conditional branch predictors or call-stack jumps steer instruction fetch cleanly.",
+    sharedFormula: "$\\text{PC}_{next} = \\text{branch ? target : } \\text{PC} + 4$",
+    inA: {
+      heading: "Step-by-Step Code Tracer",
+      detail: "Watch program counter line numbers mutate variable state over time.",
+      tab: "exec-lab",
+    },
+    inB: {
+      heading: "5-Stage RISC Pipeline Lab",
+      detail: "Observe IF/ID/EX/MEM/WB instruction stages, forwarding bypass & branch flushes.",
+      tab: "pipeline-lab",
+    },
+    thoughtExperiment: "What happens inside a modern CPU pipeline when a short-circuit branch flips unexpectedly at runtime?",
+  },
+  {
+    id: "coding-logic",
+    factoryA: "coding",
+    factoryB: "logic",
+    title: "Short-Circuit Guards & De Morgan's Laws -> Formal Truth Tables",
+    tagline: "Writing crash-proof `if` conditions in real software is direct applied propositional logic.",
+    sharedPattern:
+      "De Morgan equivalents allow inverting access checks safely without subtle edge leaks, while strict left-to-right boolean gating encodes causal preconditions.",
+    sharedFormula: "$\\neg(A \\land B) \\equiv (\\neg A \\lor \\neg B)$",
+    inA: {
+      heading: "Short-Circuit Boolean Lab",
+      detail: "Toggle A/B/C guards and verify skipped null dereferences & De Morgan flips.",
+      tab: "logic-lab",
+    },
+    inB: {
+      heading: "Propositional Truth-Table Lab",
+      detail: "Inspect formal tautologies, contrapositives & deductive validity.",
+      tab: "truth-lab",
+    },
+    thoughtExperiment: "Why does writing `!is_member && is_trial_expired` trap people less when refactored with an explicit De Morgan helper?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {
