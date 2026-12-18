@@ -56,6 +56,7 @@ import { ANALYT_CODEX_CHAPTERS } from "../factories/analyt/codexData";
 import { SIGNALS_CODEX_CHAPTERS } from "../factories/signals/codexData";
 import { CONTROL_CODEX_CHAPTERS } from "../factories/control/codexData";
 import { NETWORKS_CODEX_CHAPTERS } from "../factories/networks/codexData";
+import { BAYESIAN_CODEX_CHAPTERS } from "../factories/bayesian/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -90,6 +91,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "signals", chapters: [CODEX_INTRO_CHAPTERS.signals, ...SIGNALS_CODEX_CHAPTERS] },
   { factoryId: "control", chapters: [CODEX_INTRO_CHAPTERS.control, ...CONTROL_CODEX_CHAPTERS] },
   { factoryId: "networks", chapters: [CODEX_INTRO_CHAPTERS.networks, ...NETWORKS_CODEX_CHAPTERS] },
+  { factoryId: "bayesian", chapters: [CODEX_INTRO_CHAPTERS.bayesian, ...BAYESIAN_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1163,5 +1165,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Melt Ising domains across Tc = 2.269 or run damped PageRank power iteration",
     tab: "ising-lab",
     keywords: "networks ising model curie temperature pagerank spectral gap damping",
+  },
+  {
+    factoryId: "bayesian",
+    title: "HMC vs. Random-Walk MCMC Sampler",
+    subtitle: "Surf banana posteriors with Leapfrog momentum vs isotropic Gaussian proposals",
+    tab: "mcmc-lab",
+    keywords: "bayesian mcmc hmc hamiltonian leapfrog ess autocorrelation posterior",
+  },
+  {
+    factoryId: "bayesian",
+    title: "Causal DAG & do(X) Surgery Lab",
+    subtitle: "Sever confounder backdoors with do(X) and expose Berkson collider traps",
+    tab: "causal-lab",
+    keywords: "causal pearl do calculus simpson paradox collider berkson backdoor",
+  },
+  {
+    factoryId: "bayesian",
+    title: "Active Inference Expected Free Energy Maze",
+    subtitle: "Compare epistemic cue foraging against greedy pragmatic rewards",
+    tab: "activeinf-lab",
+    keywords: "active inference friston free energy efe epistemic pragmatic t-maze",
+  },
+  {
+    factoryId: "bayesian",
+    title: "Thompson Sampling vs. UCB1 Bandit Arena",
+    subtitle: "Race Beta posterior sampling, UCB1 bounds & ε-greedy under shifting arms",
+    tab: "bandits-lab",
+    keywords: "bandits thompson sampling ucb1 regret conjugate beta prior",
   },
 ];

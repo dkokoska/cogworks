@@ -1490,6 +1490,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "If health clinics lack a social graph map, why does immunizing one random friend of every random visitor still beat random immunization?",
   },
+  {
+    id: "bayesian-probstats",
+    factoryA: "bayesian",
+    factoryB: "probstats",
+    title: "Conjugate Beta Priors to Hamiltonian Posterior Surfaces",
+    tagline: "Closed-form prior-to-posterior counting scales smoothly via gradient HMC into intractable multi-parameter spaces.",
+    sharedPattern:
+      "Bayes rule multiplies Prior × Likelihood cleanly, and when normalization Z = ∫ p(θ, x) dθ grows intractable, conjugate Beta updates handle online coin flips while HMC explores full curved landscapes.",
+    sharedFormula: "$p(\\theta \\mid x) \\propto p(x \\mid \\theta)\\, p(\\theta), \\quad H(\\theta, r) = -\\log p(\\theta, x) + \\frac{1}{2}\\|r\\|^2$",
+    inA: {
+      heading: "HMC Banana Ridge & Thompson Bandits",
+      detail: "Compare Leapfrog gradient momentum and conjugate Beta posterior sampling live.",
+      tab: "mcmc-lab",
+    },
+    inB: {
+      heading: "Bayes Updating & Monte Carlo Estimator",
+      detail: "Test medical base rates, false positives & Law of Large Numbers convergence.",
+      tab: "labs",
+    },
+    thoughtExperiment: "Why can isotropic Gaussian random-walk proposals mix cleanly in 2D yet collapse exponentially as dimension d reaches 1,000?",
+  },
+  {
+    id: "bayesian-logic",
+    factoryA: "bayesian",
+    factoryB: "logic",
+    title: "Deductive Arrows vs. Pearl Causal do(X) Surgery",
+    tagline: "Conditioning on an observation sees confounders and colliders alike; causal do(X) slices incoming parents cleanly.",
+    sharedPattern:
+      "Graphical d-separation extends propositional entailment onto asymmetric directed causal models, distinguishing passive seeing P(Y|X) from physical graph-mutilating intervention P(Y|do(X)).",
+    sharedFormula: "$P(y \\mid do(x)) = \\sum_z P(y \\mid x, z)\\, P(z)$",
+    inA: {
+      heading: "Causal Surgery & Collider Paradox Lab",
+      detail: "Sever backdoor edges Z → X or condition on a Berkson collider Z live.",
+      tab: "causal-lab",
+    },
+    inB: {
+      heading: "Formal Conditional Deduction & Contrapositives",
+      detail: "Audit valid vs flawed arrow chains across truth tables & quantifier scope.",
+      tab: "labs",
+    },
+    thoughtExperiment: "Why does stratifying hospital patients by Admission Status invent a fake protective link between two unrelated diseases?",
+  },
+  {
+    id: "bayesian-neuro",
+    factoryA: "bayesian",
+    factoryB: "neuro",
+    title: "Predictive Coding Brains & Expected Free Energy",
+    tagline: "Karl Friston's Free Energy Principle unifies cortical precision weighting with curiosity-driven foraging.",
+    sharedPattern:
+      "Biological brains minimize prediction surprise iteratively across cortical hierarchies—and under Active Inference, agents act to resolve epistemic ambiguity before exploiting goal utility.",
+    sharedFormula: "$G(\\pi) = \\underbrace{\\text{Pragmatic Risk}}_{D_{KL}[Q(o|\\pi) \\| P(o)]} - \\underbrace{\\text{Epistemic Info Gain}}_{\\mathbb{E}_{Q}[D_{KL}(Q(s|o,\\pi) \\| Q(s|\\pi))]}$",
+    inA: {
+      heading: "Active Inference Expected Free Energy Maze",
+      detail: "Watch an agent inspect a zero-reward cue first instead of gambling blindly.",
+      tab: "activeinf-lab",
+    },
+    inB: {
+      heading: "Dopamine RPE & Synaptic Plasticity",
+      detail: "Connect midbrain prediction errors directly onto variational Bayesian belief updates.",
+      tab: "neuron-lab",
+    },
+    thoughtExperiment: "How does minimizing a single Expected Free Energy scalar make an agent act curious BEFORE hungry exploitation?",
+  },
+  {
+    id: "bayesian-ml",
+    factoryA: "bayesian",
+    factoryB: "ml",
+    title: "Variational ELBO, VAEs & Uncertainty Calibration",
+    tagline: "Maximizing the Evidence Lower Bound in Variational Bayes is mathematically identical to training deep VAEs.",
+    sharedPattern:
+      "Because log evidence splits into ELBO(q) + KL(q ‖ p), maximizing reconstruction likelihood minus KL divergence approximates intractable latent posteriors cleanly via backpropagation.",
+    sharedFormula: "$\\mathrm{ELBO}(q) = \\mathbb{E}_{q}[\\log p(x \\mid z)] - D_{KL}(q(z) \\|\\, p(z))$",
+    inA: {
+      heading: "Thompson Sampling & Variational Inference",
+      detail: "Measure posterior uncertainty and regret across stochastic Bayesian benchmarks.",
+      tab: "bandits-lab",
+    },
+    inB: {
+      heading: "Gradient Descent, Loss Surfaces & Overfitting",
+      detail: "Contrast point MLE estimates against Bayesian prior regularization & ensembles.",
+      tab: "labs",
+    },
+    thoughtExperiment: "Why is variational D_KL(q‖p) called 'zero-forcing' (mode-seeking) whereas D_KL(p‖q) spreads broadly over all posterior modes?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

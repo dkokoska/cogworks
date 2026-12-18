@@ -131,6 +131,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Adding merely ~5% random bridges onto a clustered ring collapses path distance logarithmically into a **Small World** while keeping triadic clustering intact. Meanwhile, **Barabási–Albert** growth generates power-law hubs $P(k) \\sim k^{-3}$ resilient to random crashes yet vulnerable to targeted hub attacks.\n\n" +
       "Like **2D site percolation** snapping into a spanning highway at $p_c \\approx 0.5927$, coupled **Kuramoto** fireflies lock spontaneously into global coherence $r > 0$ once coupling $K$ crosses $K_c = \\sqrt{8/\\pi}\\,\\sigma_\\omega$.",
   },
+  {
+    id: "hmc-activeinf-bayesian",
+    label: "HMC & Active Inference",
+    title: "Hamiltonian Ridge Surfing, do(X) Surgery & Expected Free Energy",
+    target_factory_id: "bayesian",
+    lens: "research_paper",
+    source_label: "Bayesian Computation & Causality Brief",
+    source_text:
+      "Along curved high-dimensional posteriors, isotropic **Metropolis–Hastings** steps either reject off steep canyon walls or crawl diffusively with low **ESS**. Augmenting state $\\theta$ with momentum $r$ lets **Hamiltonian Monte Carlo (HMC)** follow gradient contours $\\nabla\\log p(\\theta)$ via symplectic Leapfrog integration.\n\n" +
+      "Meanwhile, causal inference separates seeing from intervening via Pearl's **$do(X)$ surgery**, while Karl Friston's **Active Inference** chooses policies minimizing **Expected Free Energy** $G(\\pi)$, naturally driving organisms to inspect uncertain cues before harvesting pragmatic rewards.",
+  },
 ];
 
 export interface CodexChapterOption {

@@ -2242,4 +2242,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  bayesian: {
+    id: "bayesian-ch-0",
+    unitId: "bay-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Sampling Posteriors, Cutting Causal Arrows & Minimizing Free Energy",
+    subtitle: "Conjugate Priors, Hamiltonian Monte Carlo, Pearl do(X) Surgery, Variational ELBO & Friston Expected Free Energy",
+    accent: "#818cf8",
+    readMinutes: 4,
+    hook: "How does HMC glide along a curved banana posterior using physics gradients instead of stalling, why can conditioning on a collider invent fake disease links, and how does one Expected Free Energy integral balance curiosity and survival?",
+    keyTakeaway:
+      "**Probabilistic intelligence unifies inference and action:** **Conjugate priors** update via hyperparameter counts, **HMC leapfrog momentum** turns random diffusion into ballistic ridge-gliding, **$do(X)$ surgery** severs confounders without triggering Berkson colliders, and **Active Inference** decomposes Expected Free Energy into **epistemic info gain** plus **pragmatic value**.",
+    featuredDemoId: "bayesian-mcmc",
+    featuredDemoLabel: "Launch HMC vs. MH Banana Ridge Lab",
+    labId: "bay-lab-1",
+    labTitle: "Lab 1: Random-Walk Collapse vs. Hamiltonian Ridge Surfing",
+    prerequisites: [
+      { title: "Probability & Monte Carlo", role: "helpful", factoryId: "probstats", why: "Bayes theorem, Beta-Binomial priors, and covariance ellipses establish the foundation." },
+      { title: "Formal Logic & Proofs", role: "helpful", factoryId: "logic", why: "DAG d-separation, counterfactuals, and collider conditioning generalize classical deduction." },
+      { title: "Information Theory & Compression", role: "helpful", factoryId: "infotheory", why: "KL divergence D_KL(q || p) measures variational approximation gap inside ELBO and EFE." },
+    ],
+    sections: [
+      {
+        id: "bayesian-0-roadmap",
+        heading: "1. Four Interactive Bayesian & Causal Play Labs",
+        body: "- **MCMC & HMC:** Race isotropic Random-Walk Metropolis against symplectic Leapfrog HMC around Neal's curved banana ridge.\n- **Causal Surgery:** Toggle Judea Pearl's `do(X)` backdoor cut vs. conditioning on a Berkson collider $Z$.\n- **Active Inference:** Sweep Karl Friston's epistemic vs. pragmatic weights inside a two-step T-Maze to watch information foraging beat blind gambling.\n- **Thompson Bandits:** Pit Beta posterior Thompson Sampling against UCB1 and greedy arms under non-stationary drift.",
+        links: [{ label: "Launch HMC vs. MH Sampler", description: "Compare random walk vs Hamiltonian leapfrog momentum", kind: "sandbox", action: { tab: "mcmc-lab" } }],
+      },
+    ],
+  },
 };

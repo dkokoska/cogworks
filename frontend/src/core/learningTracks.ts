@@ -980,6 +980,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "bayesian-causal-active-inference",
+    title: "Bayesian Minds, Causal Surgery & Active Inference",
+    subtitle: "Trace uncertainty from Beta priors and KL bits to Hamiltonian Monte Carlo ridge gliding, Pearl do(X) counterfactuals, and Friston Expected Free Energy.",
+    accent: "#818cf8",
+    estimatedLabel: "6 stops · AI, Causality & Minds",
+    stops: [
+      {
+        factoryId: "probstats",
+        tab: "overview",
+        label: "Bayes Base Rates & Conjugate Priors",
+        why: "Ground belief revision and likelihood ratios before tackling high-dimensional posteriors.",
+      },
+      {
+        factoryId: "infotheory",
+        tab: "entropy-lab",
+        label: "Shannon Surprise & KL Divergence",
+        why: "Connect coding surprise and D_KL(q || p) straight into the Variational ELBO & Free Energy.",
+      },
+      {
+        factoryId: "bayesian",
+        tab: "mcmc-lab",
+        label: "HMC Leapfrog Momentum vs. Random-Walk MH",
+        why: "Watch symplectic gradient momentum glide around Neal's curved banana posterior.",
+      },
+      {
+        factoryId: "bayesian",
+        tab: "causal-lab",
+        label: "Pearl do(X) Graph Surgery & Berkson Colliders",
+        why: "Sever confounding backdoors while avoiding accidental collider-conditioning bias.",
+      },
+      {
+        factoryId: "bayesian",
+        tab: "activeinf-lab",
+        label: "Expected Free Energy & Epistemic T-Maze Foraging",
+        why: "See curiosity emerge naturally alongside pragmatic survival in a single EFE objective.",
+      },
+      {
+        factoryId: "bayesian",
+        tab: "bandits-lab",
+        label: "Thompson Sampling & Non-Stationary Bandits",
+        why: "Pit conjugate Beta posterior sampling against UCB1 and ε-greedy when rewards flip.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

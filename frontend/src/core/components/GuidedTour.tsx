@@ -981,6 +981,13 @@ export const NETWORKS_TOUR_STEPS: TourStep<import("../types").NetworksLabAction>
   { title: "4. Synchronize Fireflies & Melt Ising Spin Fractals", body: "Push coupling K past Kc to ignite emergent coherence r → 1, then explore Ising Tc = 2.269 and spectral PageRank flow.", hint: "Review 36 SM-2 flashcards in Proving Grounds.", action: { tab: "kuramoto-lab", kuramotoPreset: "locked_fireflies" } },
 ];
 
+export const BAYESIAN_TOUR_STEPS: TourStep<import("../types").BayesianLabAction>[] = [
+  { title: "1. Active Inference, Bayesian MCMC & Causal Discovery", body: "Master gradient-driven HMC sampling, Pearl do(X) DAG surgery, Karl Friston's Expected Free Energy & conjugate Thompson Bandits.", hint: "Start in the MCMC & HMC Ridge Sampler.", action: { tab: "overview" } },
+  { title: "2. Glide Along Banana Ridges with HMC Momentum", body: "Compare Random-Walk MH stalling near one corner against symplectic Leapfrog HMC sweeping the whole crescent posterior.", hint: "Slice causal confounders next.", action: { tab: "mcmc-lab", mcmcPreset: "banana_hmc" } },
+  { title: "3. Perform Pearl do(X) Surgery & Dodge Collider Traps", body: "Sever incoming arrows Z → X to neutralize Simpson's Paradox, then turn on Berkson collider conditioning Z to watch false negative correlation appear.", hint: "Forage epistemic cues next.", action: { tab: "causal-lab", causalPreset: "do_surgery_fix" } },
+  { title: "4. Balance Epistemic Curiosity & Bandit Exploration", body: "Inspect how Expected Free Energy chooses cue inspection before harvesting, then race Thompson Sampling against UCB1 & ε-greedy under drift.", hint: "Review 36 SM-2 cards in Proving Grounds.", action: { tab: "activeinf-lab", activeInfPreset: "active_epistemic_cue" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

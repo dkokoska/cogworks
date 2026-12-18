@@ -2760,6 +2760,63 @@ export const cogworksApi = {
     return apiJson("/api/factories/networks/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  async getBayesianCurriculum(): Promise<import("./types").BayesianCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getBayesianCurriculum();
+    return apiJson("/api/factories/bayesian/curriculum");
+  },
+
+  async evaluateBayesianMcmc(payload?: {
+    target?: "banana_ridge" | "bimodal_gauss" | "correlated_diag";
+    sampler?: "hmc" | "mh";
+    step_size?: number;
+    leapfrog_steps?: number;
+    n_samples?: number;
+    seed?: number;
+  }): Promise<import("./types").BayesianMcmcResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateBayesianMcmcOffline(payload);
+    return apiJson("/api/factories/bayesian/labs/mcmc", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateBayesianCausal(payload?: {
+    scenario?: "confounder_simpson" | "collider_berkson_trap" | "mediator_indirect";
+    apply_do?: boolean;
+    condition_z?: boolean;
+  }): Promise<import("./types").BayesianCausalResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateBayesianCausalOffline(payload);
+    return apiJson("/api/factories/bayesian/labs/causal", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateBayesianActiveInf(payload?: {
+    policy_mode?: "active_inference" | "greedy_pragmatic" | "pure_epistemic";
+    epistemic_weight?: number;
+    pragmatic_weight?: number;
+    cue_reliability?: number;
+    trials?: number;
+    seed?: number;
+  }): Promise<import("./types").BayesianActiveInfResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateBayesianActiveInfOffline(payload);
+    return apiJson("/api/factories/bayesian/labs/active-inf", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateBayesianBandits(payload?: {
+    policy?: "thompson" | "ucb1" | "epsilon_greedy";
+    epsilon?: number;
+    drift_enabled?: boolean;
+    horizon?: number;
+    seed?: number;
+  }): Promise<import("./types").BayesianBanditResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateBayesianBanditsOffline(payload);
+    return apiJson("/api/factories/bayesian/labs/bandits", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkBayesianQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkBayesianQuizOffline(payload);
+    return apiJson("/api/factories/bayesian/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

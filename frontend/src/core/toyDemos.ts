@@ -2091,6 +2091,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#38bdf8",
     beats: [{ id: "net-d4", badge: "Step 1 · Universality & Authority", headline: "Sweep Temperature T right onto 2.27 to grow scale-free fractal spin domains — then switch to Spectral PageRank and toggle Citation Boost!", bubble: "Criticality maximizes domain correlation length; PageRank routes random-surfer eigenvectors.", takeaway: "Simple local rules govern both magnetic phase melts and billion-page search ranking.", durationMs: 3600, action: { tab: "ising-lab", isingPreset: "ising_critical_tc" } }],
   },
+  "bayesian-mcmc": {
+    id: "bayesian-mcmc",
+    factoryId: "bayesian",
+    tab: "mcmc-lab",
+    title: "Surf Curved Banana Posteriors With Leapfrog HMC",
+    accent: "#818cf8",
+    beats: [{ id: "bay-d1", badge: "Step 1 · Random Walk vs Gradient Momentum", headline: "Run 'Curved Banana Ridge · HMC Glides Cleanly' vs 'MH Random Walk Stalls': watch HMC paint the entire crescent effortlessly with high ESS!", bubble: "Hamiltonian momentum converts perpendicular contour walls into smooth ridge reflections.", takeaway: "Gradient-informed proposals conquer curved high-dimensional Bayesian posteriors.", durationMs: 3600, action: { tab: "mcmc-lab", mcmcPreset: "banana_hmc" } }],
+  },
+  "bayesian-causal": {
+    id: "bayesian-causal",
+    factoryId: "bayesian",
+    tab: "causal-lab",
+    title: "Slice Confounders & Dodge Berkson Collider Traps",
+    accent: "#22d3ee",
+    beats: [{ id: "bay-d2", badge: "Step 1 · Graph Surgery vs Conditioning", headline: "Compare 'Confounder Trap' against 'Apply do(X) Surgery' — then switch to 'Collider Paradox' to watch conditioning on Z invent false bias!", bubble: "do(X) severs parent arrows Z → X; conditioning on a child Z opens a blocked path.", takeaway: "Seeing data and intervening physically on the world follow different causal laws.", durationMs: 3600, action: { tab: "causal-lab", causalPreset: "do_surgery_fix" } }],
+  },
+  "bayesian-activeinf": {
+    id: "bayesian-activeinf",
+    factoryId: "bayesian",
+    tab: "activeinf-lab",
+    title: "Forage Epistemic Cues via Expected Free Energy",
+    accent: "#10b981",
+    beats: [{ id: "bay-d3", badge: "Step 1 · Curiosity Before Harvest", headline: "Compare 'Active Inference' against 'Myopic Pragmatic Gamble': watch EFE check the 0-reward cue first so harvest climbs past 90%!", bubble: "Epistemic information gain collapses hidden world state uncertainty before committing.", takeaway: "Active Inference derives curiosity and exploration from a single belief-updating objective.", durationMs: 3600, action: { tab: "activeinf-lab", activeInfPreset: "active_epistemic_cue" } }],
+  },
+  "bayesian-bandits": {
+    id: "bayesian-bandits",
+    factoryId: "bayesian",
+    tab: "bandits-lab",
+    title: "Outlearn Shifting Arms With Thompson Sampling",
+    accent: "#f59e0b",
+    beats: [{ id: "bay-d4", badge: "Step 1 · Regret & Shifting Worlds", headline: "Pit 'Thompson Sampling' against 'Pure Greedy Trap' — then enable 'Non-Stationary World Flip' at t=60 to test adaptability!", bubble: "Sampling from live Beta posteriors automatically shrinks wasted pulls as certainty grows.", takeaway: "Posterior probability matching balances exploration vs exploitation naturally.", durationMs: 3600, action: { tab: "bandits-lab", banditPreset: "thompson_optimal" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

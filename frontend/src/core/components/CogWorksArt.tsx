@@ -172,6 +172,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   signals: "harmonics",
   control: "physics",
   networks: "systems",
+  bayesian: "neural",
 };
 
 export function CodexHeroArt({

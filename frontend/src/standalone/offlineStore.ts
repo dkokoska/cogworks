@@ -15,6 +15,12 @@ import {
   simulateKuramotoOrder,
   stepIsingLattice,
 } from "../factories/networks/networksMath";
+import {
+  runMcmcSampler,
+  simulateActiveInfMaze,
+  simulateBanditArena,
+  solveCausalDag,
+} from "../factories/bayesian/bayesianMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -4154,6 +4160,179 @@ export const offlineStore = {
   },
   checkNetworksQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getNetworksCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getBayesianCurriculum(): import("../core/types").BayesianCurriculum {
+    const emb = (embedded as Record<string, any>).bayesian?.curriculum;
+    if (emb) return emb as import("../core/types").BayesianCurriculum;
+    return {
+      factory_id: "bayesian",
+      title: "Active Inference, Bayesian MCMC & Causal Discovery",
+      subtitle: "",
+      units: [],
+      labs: [],
+      mcmc_presets: [],
+      causal_presets: [],
+      activeinf_presets: [],
+      bandit_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateBayesianMcmcOffline(payload?: { target?: "banana_ridge" | "bimodal_gauss" | "correlated_diag"; sampler?: "hmc" | "mh"; step_size?: number; leapfrog_steps?: number; n_samples?: number; seed?: number }): import("../core/types").BayesianMcmcResult {
+    const target = payload?.target ?? "banana_ridge";
+    const sampler = payload?.sampler === "mh" ? "mh" : "hmc";
+    const stepSize = payload?.step_size ?? 0.14;
+    const leapfrog = payload?.leapfrog_steps ?? 12;
+    const res = runMcmcSampler({
+      target,
+      sampler,
+      stepSize,
+      leapfrogSteps: leapfrog,
+      nSamples: payload?.n_samples ?? 160,
+      seed: payload?.seed ?? 7,
+    });
+    const xs = res.samples.map((p) => p.x);
+    const meanX = xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+    const stdX = Math.sqrt(xs.reduce((a, x) => a + (x - meanX) ** 2, 0) / Math.max(1, xs.length));
+    return {
+      target,
+      sampler,
+      step_size: stepSize,
+      leapfrog_steps: leapfrog,
+      acceptance_pct: Number(res.acceptancePct.toFixed(1)),
+      ess_est: Number(res.essEst.toFixed(1)),
+      lag1_autocorr: Number(res.lag1Autocorr.toFixed(3)),
+      x_mean: Number(meanX.toFixed(3)),
+      x_std: Number(stdX.toFixed(3)),
+      ridge_coverage_pct: Number(res.ridgeCoveragePct.toFixed(1)),
+      summary: `${sampler.toUpperCase()} on ${target}: ESS ≈ ${res.essEst.toFixed(1)}, accept ${res.acceptancePct.toFixed(1)}%.`,
+      samples: res.samples.map((p) => ({ x: Number(p.x.toFixed(3)), y: Number(p.y.toFixed(3)) })),
+    };
+  },
+  evaluateBayesianCausalOffline(payload?: { scenario?: "confounder_simpson" | "collider_berkson_trap" | "mediator_indirect"; apply_do?: boolean; condition_z?: boolean }): import("../core/types").BayesianCausalResult {
+    const scenario = payload?.scenario ?? "confounder_simpson";
+    const applyDo = Boolean(payload?.apply_do);
+    const conditionZ = Boolean(payload?.condition_z);
+    const res = solveCausalDag(scenario, applyDo, conditionZ);
+    const nodes = scenario === "confounder_simpson"
+      ? [
+          { id: "Z", label: "Z Confounder", x: 160, y: 36 },
+          { id: "X", label: "X Treatment", x: 70, y: 150 },
+          { id: "Y", label: "Y Outcome", x: 250, y: 150 },
+        ]
+      : scenario === "collider_berkson_trap"
+        ? [
+            { id: "X", label: "X Talent", x: 70, y: 50 },
+            { id: "Y", label: "Y Rigor", x: 250, y: 50 },
+            { id: "Z", label: "Z Collider", x: 160, y: 155 },
+          ]
+        : [
+            { id: "X", label: "X Policy", x: 60, y: 100 },
+            { id: "M", label: "M Mediator", x: 160, y: 100 },
+            { id: "Y", label: "Y Outcome", x: 260, y: 100 },
+          ];
+    const edges = scenario === "confounder_simpson"
+      ? [
+          { src: "Z", dst: "X", severed: applyDo },
+          { src: "Z", dst: "Y", severed: false },
+          { src: "X", dst: "Y", severed: false },
+        ]
+      : scenario === "collider_berkson_trap"
+        ? [
+            { src: "X", dst: "Z", severed: false },
+            { src: "Y", dst: "Z", severed: false },
+          ]
+        : [
+            { src: "X", dst: "M", severed: false },
+            { src: "M", dst: "Y", severed: applyDo },
+            { src: "X", dst: "Y", severed: false },
+          ];
+    return {
+      scenario,
+      apply_do: applyDo,
+      condition_z: conditionZ,
+      observational_diff: Number(res.observationalDiff.toFixed(3)),
+      true_ate: Number(res.trueAte.toFixed(3)),
+      estimated_effect: Number(res.estimatedEffect.toFixed(3)),
+      bias_error: Number(res.biasError.toFixed(3)),
+      backdoor_open: res.backdoorOpen,
+      collider_bias_triggered: res.colliderBiasTriggered,
+      verdict: res.biasError < 0.05
+        ? `Unbiased causal estimate (${res.estimatedEffect.toFixed(2)} vs ATE ${res.trueAte.toFixed(2)}).`
+        : `Spurious bias (${res.estimatedEffect.toFixed(2)} vs ATE ${res.trueAte.toFixed(2)}).`,
+      nodes,
+      edges,
+    };
+  },
+  evaluateBayesianActiveInfOffline(payload?: { policy_mode?: "active_inference" | "greedy_pragmatic" | "pure_epistemic"; epistemic_weight?: number; pragmatic_weight?: number; cue_reliability?: number; trials?: number; seed?: number }): import("../core/types").BayesianActiveInfResult {
+    const mode = payload?.policy_mode ?? "active_inference";
+    const ew = payload?.epistemic_weight ?? 1.0;
+    const pw = payload?.pragmatic_weight ?? 1.0;
+    const rel = payload?.cue_reliability ?? 0.92;
+    const res = simulateActiveInfMaze({
+      policyMode: mode,
+      epistemicWeight: ew,
+      pragmaticWeight: pw,
+      cueReliability: rel,
+      trials: payload?.trials ?? 40,
+      seed: payload?.seed ?? 11,
+    });
+    return {
+      policy_mode: mode,
+      epistemic_weight: ew,
+      pragmatic_weight: pw,
+      cue_reliability: rel,
+      efe_cue_policy: Number(res.efeCuePolicy.toFixed(3)),
+      efe_gamble_policy: Number(res.efeGamblePolicy.toFixed(3)),
+      epistemic_value: Number(res.epistemicValue.toFixed(3)),
+      pragmatic_value: Number(res.pragmaticValue.toFixed(3)),
+      cue_checked_pct: Number(res.cueCheckedPct.toFixed(1)),
+      success_rate_pct: Number(res.successRatePct.toFixed(1)),
+      avg_surprise_nats: Number((res.successRatePct > 70 ? 0.38 : 1.15).toFixed(3)),
+      belief_after_cue: Number(rel.toFixed(3)),
+      summary: `${mode}: cue checked ${res.cueCheckedPct.toFixed(0)}%, harvest ${res.successRatePct.toFixed(0)}%.`,
+    };
+  },
+  evaluateBayesianBanditsOffline(payload?: { policy?: "thompson" | "ucb1" | "epsilon_greedy"; epsilon?: number; drift_enabled?: boolean; horizon?: number; seed?: number }): import("../core/types").BayesianBanditResult {
+    const policy = payload?.policy ?? "thompson";
+    const epsilon = payload?.epsilon ?? 0.0;
+    const driftEnabled = Boolean(payload?.drift_enabled);
+    const res = simulateBanditArena({
+      policy,
+      epsilon,
+      driftEnabled,
+      horizon: payload?.horizon ?? 120,
+      seed: payload?.seed ?? 13,
+    });
+    return {
+      policy,
+      epsilon,
+      drift_enabled: driftEnabled,
+      total_reward: res.totalReward,
+      cumulative_regret: Number(res.cumulativeRegret.toFixed(2)),
+      optimal_pick_pct: Number(res.optimalPickPct.toFixed(1)),
+      arm_posteriors: res.posteriors.map((a) => ({
+        arm: a.arm,
+        alpha: Number(a.alpha.toFixed(2)),
+        beta: Number(a.beta.toFixed(2)),
+        mean: Number(a.mean.toFixed(3)),
+        picks: a.picks,
+      })),
+      regret_curve: res.regretCurve.map((pt) => ({ t: pt.t, regret: Number(pt.regret.toFixed(2)) })),
+      summary: `${policy}: reward ${res.totalReward}, regret ${res.cumulativeRegret.toFixed(1)}, optimal ${res.optimalPickPct.toFixed(1)}%.`,
+    };
+  },
+  checkBayesianQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getBayesianCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

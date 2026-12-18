@@ -57,6 +57,15 @@ from app.factories.astro.router import (
     router as astro_router,
     seed_astro_data,
 )
+from app.factories.bayesian.playbook import render_bayesian_playbook_html
+from app.factories.bayesian.router import (
+    export_bayesian_snapshot,
+    get_bayesian_summary_metrics,
+    import_bayesian_snapshot,
+    reset_bayesian_progress,
+    router as bayesian_router,
+    seed_bayesian_data,
+)
 from app.factories.biochem.playbook import render_biochem_playbook_html
 from app.factories.biochem.router import (
     export_biochem_snapshot,
@@ -1298,5 +1307,36 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_networks_playbook_html,
         router=networks_router,
         seed_fn=seed_networks_data,
+    ),
+    FactorySpec(
+        id="bayesian",
+        name="Active Inference, Bayesian MCMC & Causal Discovery",
+        subtitle="Leapfrog HMC, Pearl do(X) Surgery, Expected Free Energy T-Mazes & Thompson Bandits",
+        domain="AI Stack · Bayesian & Causal",
+        description=(
+            "Contrast random-walk Metropolis stalls against gradient-guided Hamiltonian Monte Carlo on curved banana ridges, "
+            "cut causal confounder backdoors via do(X) surgery while catching Berkson collider bias, minimize Expected Free Energy "
+            "in epistemic T-mazes, and benchmark Thompson Sampling against UCB1 and trapped greedy bandits."
+        ),
+        accent_color="#818cf8",
+        icon="sparkles",
+        wing="lore",
+        status="active",
+        tags=["Leapfrog HMC", "do(X) Surgery", "Active Inference", "Thompson Bandits", "36 SM-2 Cards"],
+        highlights=[
+            "Interactive Curved Banana Ridge & Bimodal Posterior Canvas comparing Random-Walk MH vs Symplectic HMC",
+            "Pearl Causal DAG Scissors performing do(X) Surgery & exposing Simpson Confounders vs Berkson Colliders",
+            "Active Inference T-Maze balancing Epistemic Information Gain against Pragmatic Expected Free Energy",
+            "4-Arm Bernoulli Bandit Race plotting live Beta(α, β) posterior curves & non-stationary drift adaptation",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_bayesian_summary_metrics,
+        export_snapshot_fn=export_bayesian_snapshot,
+        import_snapshot_fn=import_bayesian_snapshot,
+        reset_progress_fn=reset_bayesian_progress,
+        render_playbook_fn=render_bayesian_playbook_html,
+        router=bayesian_router,
+        seed_fn=seed_bayesian_data,
     ),
 ]

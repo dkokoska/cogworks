@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian",
 }
 
 
@@ -257,6 +257,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("active inference", "free energy principle", "friston", "mcmc", "hamiltonian monte carlo", "metropolis", "do-calculus", "judea pearl", "collider bias", "causal discovery", "thompson sampling", "variational inference", "elbo")):
+        return [
+            {"factory_id": "bayesian", "tab": "mcmc-lab", "title": "Active Inference, MCMC & Causal Discovery", "reason": "Run Leapfrog HMC, Pearl do(X) causal surgery, Active Inference T-mazes & Thompson bandits"},
+            {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Monte Carlo", "reason": "Ground Bayes grids, likelihoods & CLT variance intuition"},
+            {"factory_id": "logic", "tab": "causal-lab", "title": "Formal Logic & Causal DAGs", "reason": "Explore contrapositives, colliders & Simpson's paradox foundations"},
+            {"factory_id": "neuro", "tab": "neuron-lab", "title": "Neuroscience & Predictive Coding", "reason": "Bridge Variational Free Energy & precision weighting into neural circuits"},
         ]
     if any(w in low for w in ("network science", "small world", "scale-free", "barabasi", "watts-strogatz", "percolation", "kuramoto", "synchronization", "ising model", "pagerank", "phase transition", "hub attack", "graph centrality")):
         return [

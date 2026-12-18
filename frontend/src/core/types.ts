@@ -7053,5 +7053,153 @@ export interface NetworksIsingPageRankResult {
   ranks: { id: number; label: string; score: number }[];
 }
 
+// ── Active Inference, Bayesian MCMC & Causal Discovery (bayesian) ──
+
+export interface BayesianLabAction {
+  tab?: "overview" | "codex" | "labs" | "mcmc-lab" | "causal-lab" | "activeinf-lab" | "bandits-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  mcmcPreset?: string;
+  causalPreset?: string;
+  activeInfPreset?: string;
+  banditPreset?: string;
+}
+
+export interface BayesianCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: BayesianLabAction;
+    }[];
+  }[];
+  mcmc_presets: {
+    id: string;
+    label: string;
+    target: "banana_ridge" | "bimodal_gauss" | "correlated_diag";
+    sampler: "hmc" | "mh";
+    step_size: number;
+    leapfrog_steps: number;
+    note: string;
+  }[];
+  causal_presets: {
+    id: string;
+    label: string;
+    scenario: "confounder_simpson" | "collider_berkson_trap" | "mediator_indirect";
+    apply_do: boolean;
+    condition_z: boolean;
+    note: string;
+  }[];
+  activeinf_presets: {
+    id: string;
+    label: string;
+    policy_mode: "active_inference" | "greedy_pragmatic" | "pure_epistemic";
+    epistemic_weight: number;
+    pragmatic_weight: number;
+    cue_reliability: number;
+    note: string;
+  }[];
+  bandit_presets: {
+    id: string;
+    label: string;
+    policy: "thompson" | "ucb1" | "epsilon_greedy";
+    epsilon: number;
+    drift_enabled: boolean;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface BayesianMcmcResult {
+  target: "banana_ridge" | "bimodal_gauss" | "correlated_diag";
+  sampler: "hmc" | "mh";
+  step_size: number;
+  leapfrog_steps: number;
+  acceptance_pct: number;
+  ess_est: number;
+  lag1_autocorr: number;
+  x_mean: number;
+  x_std: number;
+  ridge_coverage_pct: number;
+  summary: string;
+  samples: { x: number; y: number }[];
+}
+
+export interface BayesianCausalResult {
+  scenario: "confounder_simpson" | "collider_berkson_trap" | "mediator_indirect";
+  apply_do: boolean;
+  condition_z: boolean;
+  observational_diff: number;
+  true_ate: number;
+  estimated_effect: number;
+  bias_error: number;
+  backdoor_open: boolean;
+  collider_bias_triggered: boolean;
+  verdict: string;
+  nodes: { id: string; label: string; x: number; y: number }[];
+  edges: { src: string; dst: string; severed: boolean }[];
+}
+
+export interface BayesianActiveInfResult {
+  policy_mode: "active_inference" | "greedy_pragmatic" | "pure_epistemic";
+  epistemic_weight: number;
+  pragmatic_weight: number;
+  cue_reliability: number;
+  efe_cue_policy: number;
+  efe_gamble_policy: number;
+  epistemic_value: number;
+  pragmatic_value: number;
+  cue_checked_pct: number;
+  success_rate_pct: number;
+  avg_surprise_nats: number;
+  belief_after_cue: number;
+  summary: string;
+}
+
+export interface BayesianBanditResult {
+  policy: "thompson" | "ucb1" | "epsilon_greedy";
+  epsilon: number;
+  drift_enabled: boolean;
+  total_reward: number;
+  cumulative_regret: number;
+  optimal_pick_pct: number;
+  arm_posteriors: { arm: number; alpha: number; beta: number; mean: number; picks: number }[];
+  regret_curve: { t: number; regret: number }[];
+  summary: string;
+}
+
 
 

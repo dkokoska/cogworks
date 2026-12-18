@@ -1295,6 +1295,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "ising-lab": { title: "2D Ising Spins & PageRank Lab", detail: "Melted spin domains across Tc = 2.269 and inspected Markov PageRank authority" },
     },
   },
+  bayesian: {
+    whyItMatters:
+      "Replace fragile point guesses with full distributions: sample curved posteriors with HMC momentum, slice confounders with Pearl do(X) surgery, forage epistemic cues via Expected Free Energy & outsmart bandits.",
+    powers: ["HMC Leapfrog", "Pearl do(X) Surgery", "Expected Free Energy", "Thompson Bandits"],
+    featuredToy: {
+      label: "Race HMC vs. MH Around a Banana Ridge",
+      tab: "mcmc-lab",
+      demoId: "bayesian-mcmc",
+      teaser: "Compare isotropic random walk stalling in one corner against gradient-driven Leapfrog HMC surfing smoothly.",
+    },
+    rabbitHoles: [
+      {
+        title: "Sever Confounders Without Springing Colliders",
+        why: "Toggle do(X) to erase Simpson bias, then watch conditioning on common effect Z invent fake negative correlation.",
+        tab: "causal-lab",
+        demoId: "bayesian-causal",
+      },
+      {
+        title: "Why Curiosity Precedes Exploitation in Active Inference",
+        why: "Drop epistemic weight to zero in the T-Maze and watch a myopic optimizer gamble blind at 50%.",
+        tab: "activeinf-lab",
+        demoId: "bayesian-activeinf",
+      },
+    ],
+    sandboxLabels: {
+      "mcmc-lab": { title: "HMC vs. MH Ridge Sampler", detail: "Contrasted Random-Walk Metropolis diffusion with Leapfrog gradient HMC ESS" },
+      "causal-lab": { title: "Pearl do(X) Causal DAG Lab", detail: "Severed backdoors and tested Simpson reversals alongside Berkson collider traps" },
+      "activeinf-lab": { title: "Active Inference T-Maze", detail: "Balanced Expected Free Energy epistemic cue value against pragmatic goals" },
+      "bandits-lab": { title: "Thompson vs. UCB1 Bandit Arena", detail: "Compared Beta posterior sampling, UCB1 optimism, and greedy regret under drift" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1926,6 +1957,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "net4-epidemics": { spark: "On heavy-tailed contact graphs ⟨k²⟩ diverges so much that vaccinating 20% of hubs beats 40% random vaccination hands down!", why: "The Friendship Paradox lets health clinics locate super-spreader hubs by sampling friends of visitors." },
   "net5-kuramoto": { spark: "No conductor directs flashing river fireflies or Millennium Bridge walkers — crossing critical coupling Kc locks collective rhythm automatically!", why: "Complex mean-field r = |(1/N)Σe^{iθ}| amplifies positive phase alignment feedback." },
   "net6-ising-pagerank": { spark: "Spin fractals at Tc = 2.269 and Google's PageRank surfer α = 0.85 both compute macro order from repeated local neighbor rules!", why: "Spectral gaps and correlation lengths unify statistical mechanics with web centrality." },
+  // Active Inference, Bayesian MCMC & Causal Discovery
+  "bay1-conjugate": { spark: "Seeing 7 Heads out of 10 coin flips doesn't overwrite a fair prior—conjugate Beta updating shifts belief mass by exact pseudo-count addition!", why: "Closed-form Beta–Binomial updating turns evidence accumulation into simple count arithmetic." },
+  "bay2-mcmc-hmc": { spark: "Random-walk Metropolis gets lost rejecting 80% of steps off curved banana posteriors—while HMC rides gradient contour momentum cleanly!", why: "Symplectic Leapfrog integration preserves Hamiltonian energy so proposals travel long distances smoothly." },
+  "bay3-variational": { spark: "Mode-seeking KL(q‖p) locks sharply onto ONE peak of a bimodal posterior, leaving the distant sibling peak completely untouched!", why: "KL asymmetry explains why mean-field variational posteriors systematically underestimate uncertainty variance." },
+  "bay4-causal-do": { spark: "Conditioning on a hospital admission collider fabricates a fake protective link between two completely independent diseases (`Berkson Paradox`)!", why: "Pearl's do(X) severs incoming parent edges while strictly forbidding conditioning on common effects." },
+  "bay5-active-inf": { spark: "Why inspect a zero-reward signpost first instead of grabbing cheese straight away? Expected Free Energy values ambiguity reduction cleanly!", why: "G(π) = Pragmatic Risk − Epistemic Gain unifies curiosity and goal-directed control in one integral." },
+  "bay6-bandits": { spark: "A naive ε=0 greedy player pulls the WRONG arm 100 times straight after one early fluke—while Thompson posterior sampling adapts continuously!", why: "Matching action probability to P(arm is optimal) explores uncertain arms just enough." },
 };
 
 export interface FamilyDiscovery {

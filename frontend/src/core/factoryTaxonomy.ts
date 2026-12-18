@@ -93,7 +93,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "AI Stack",
     switcherTitle: "Lore · AI Stack",
     wing: "lore",
-    ids: ["ml", "llm", "agents"],
+    ids: ["ml", "llm", "agents", "bayesian"],
   },
   {
     id: "physics-space",
@@ -218,6 +218,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   signals: { name: "Signal Processing, DSP & Acoustics", accent: "#22d3ee" },
   control: { name: "Control Theory, Cybernetics & Robotics", accent: "#f59e0b" },
   networks: { name: "Network Science, Percolation & Synchronization", accent: "#ec4899" },
+  bayesian: { name: "Active Inference, Bayesian MCMC & Causal Discovery", accent: "#818cf8" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
 };

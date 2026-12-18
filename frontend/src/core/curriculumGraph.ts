@@ -394,6 +394,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["ai-math", "core-ideas", "systems-gamedev"],
     summary: "Small-World shortcuts, Barabási–Albert hub attacks, 2D percolation pc=0.593, Kuramoto sync & Ising/PageRank.",
   },
+  {
+    id: "bayesian",
+    title: "Active Inference, Bayesian MCMC & Causal Discovery",
+    shortTag: "Frontier · Inference & Causality",
+    col: 2,
+    row: 26,
+    accent: "#818cf8",
+    wing: "lore",
+    tracks: ["ai-math", "core-ideas"],
+    summary: "Hamiltonian Monte Carlo, Variational ELBO, Pearl do(X) DAG surgery, Friston Active Inference & Thompson Bandits.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -772,4 +783,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "alife", to: "networks", why: "Ising criticality & percolation phase transitions mirror emergent life at the edge of chaos" },
   { from: "systhink", to: "networks", why: "Hub amplification and targeted attack resilience scale system leverage to topology" },
   { from: "socpub", to: "networks", why: "Acquaintance hub vaccination shrinks network R_eff far more sharply than random dosing" },
+  { from: "probstats", to: "bayesian", why: "Bayes theorem & conjugate priors launch directly into MCMC, causal DAGs & bandits" },
+  { from: "logic", to: "bayesian", why: "Formal dependency logic generalizes into Pearl d-separation, backdoors & counterfactuals" },
+  { from: "ml", to: "bayesian", why: "Variational ELBO, VAEs & gradient geometry power amortized Bayesian inference & HMC" },
+  { from: "neuro", to: "bayesian", why: "Predictive coding errors & neuromodulated precision formalize Karl Friston Active Inference" },
+  { from: "alife", to: "bayesian", why: "Markov blankets and homeostatic self-evidence bridge basal cognition & Active Inference" },
+  { from: "infotheory", to: "bayesian", why: "KL divergence and mutual information form the core decomposition of Expected Free Energy" },
 ];
