@@ -1025,6 +1025,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "geometry-topology-knots",
+    title: "Curved Spaces, Topological Invariants & Knot Theory",
+    subtitle: "Follow smooth calculus and spacetime curvature into Euler's V−E+F = 2−2g, Gauss–Bonnet conservation, curved holonomy, DNA knot polynomials, and Persistent Homology.",
+    accent: "#c084fc",
+    estimatedLabel: "6 stops · Math, Geometry & Physics",
+    stops: [
+      {
+        factoryId: "calculus",
+        tab: "overview",
+        label: "Derivatives, Tangent Planes & Surface Integrals",
+        why: "Anchor local slope curvature and area integration before sweeping manifolds.",
+      },
+      {
+        factoryId: "topology",
+        tab: "euler-lab",
+        label: "Euler Genus & Gauss–Bonnet Curvature Conservation",
+        why: "Dent spheres into saddle pockets and prove total curvature ∬K dA holds pinned at 2πχ.",
+      },
+      {
+        factoryId: "topology",
+        tab: "holonomy-lab",
+        label: "Spherical, Flat & Poincaré Hyperbolic Holonomy",
+        why: "Carry vectors around geodesic triangles to watch curvature rotate arrows cleanly.",
+      },
+      {
+        factoryId: "relativity",
+        tab: "curvature-lab",
+        label: "Curved Spacetime Geodesics & Gravity",
+        why: "Extend 2D Gaussian curvature directly into Einstein geodesic light bending.",
+      },
+      {
+        factoryId: "topology",
+        tab: "knots-lab",
+        label: "Knot Chirality, Reidemeister Moves & Jones V(t)",
+        why: "Prove right-handed trefoils resist mirror reflection cleanly while R1 twists cancel out.",
+      },
+      {
+        factoryId: "topology",
+        tab: "tda-lab",
+        label: "Vietoris–Rips Filtrations & Persistent Homology",
+        why: "Extract invariant Betti loops (β₀, β₁) straight out of noisy point clouds.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

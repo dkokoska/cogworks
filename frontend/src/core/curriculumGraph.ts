@@ -405,6 +405,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["ai-math", "core-ideas"],
     summary: "Hamiltonian Monte Carlo, Variational ELBO, Pearl do(X) DAG surgery, Friston Active Inference & Thompson Bandits.",
   },
+  {
+    id: "topology",
+    title: "Topology, Differential Geometry & Knot Theory",
+    shortTag: "Frontier · Topology & Curvature",
+    col: 2,
+    row: 27,
+    accent: "#c084fc",
+    wing: "lore",
+    tracks: ["ai-math", "core-ideas", "physics-quantum"],
+    summary: "Euler V−E+F & Gauss–Bonnet, Spherical vs Poincaré holonomy, Jones knot polynomials & Persistent Homology barcodes.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -789,4 +800,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "neuro", to: "bayesian", why: "Predictive coding errors & neuromodulated precision formalize Karl Friston Active Inference" },
   { from: "alife", to: "bayesian", why: "Markov blankets and homeostatic self-evidence bridge basal cognition & Active Inference" },
   { from: "infotheory", to: "bayesian", why: "KL divergence and mutual information form the core decomposition of Expected Free Energy" },
+  { from: "calculus", to: "topology", why: "Surface integrals and directional derivatives scale smoothly into Gaussian curvature & Gauss–Bonnet" },
+  { from: "linalg", to: "topology", why: "Matrix rank over F₂ and quadratic forms power Persistent Homology β₁ and principal curvatures" },
+  { from: "relativity", to: "topology", why: "Curved spacetime geodesics and tidal holonomy share the intrinsic differential geometry framework" },
+  { from: "networks", to: "topology", why: "Graphs generalize naturally into 2-simplex triangles, cycles β₁ & topological persistence" },
+  { from: "alife", to: "topology", why: "Winding vortices, topological defects & morphogenesis boundaries bridge geometry and living form" },
+  { from: "molbio", to: "topology", why: "DNA supercoiling writhe, topoisomerases & knots obey exact Reidemeister and linking invariants" },
 ];

@@ -7201,5 +7201,157 @@ export interface BayesianBanditResult {
   summary: string;
 }
 
+// ── Topology, Differential Geometry & Knot Theory (topology) ──
+
+export interface TopologyLabAction {
+  tab?: "overview" | "codex" | "labs" | "euler-lab" | "holonomy-lab" | "knots-lab" | "tda-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  eulerPreset?: string;
+  holonomyPreset?: string;
+  knotPreset?: string;
+  tdaPreset?: string;
+}
+
+export interface TopologyCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: TopologyLabAction;
+    }[];
+  }[];
+  euler_presets: {
+    id: string;
+    label: string;
+    surface: "sphere" | "torus" | "double_torus" | "mobius_strip" | "klein_bottle";
+    subdivisions: number;
+    bump_amp: number;
+    note: string;
+  }[];
+  holonomy_presets: {
+    id: string;
+    label: string;
+    geometry: "spherical" | "euclidean" | "hyperbolic";
+    loop_scale: number;
+    note: string;
+  }[];
+  knot_presets: {
+    id: string;
+    label: string;
+    knot_id: "unknot" | "trefoil_right" | "trefoil_left" | "figure_eight" | "cinquefoil" | "hopf_link";
+    r1_twists: number;
+    mirrored: boolean;
+    note: string;
+  }[];
+  tda_presets: {
+    id: string;
+    label: string;
+    dataset: "noisy_circle" | "two_clusters" | "figure_eight_loops" | "concentric_rings";
+    epsilon: number;
+    noise: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface TopologyEulerResult {
+  surface: "sphere" | "torus" | "double_torus" | "mobius_strip" | "klein_bottle";
+  label: string;
+  subdivisions: number;
+  bump_amp: number;
+  genus: number;
+  orientable: boolean;
+  boundary_components: number;
+  vertices: number;
+  edges: number;
+  faces: number;
+  euler_chi: number;
+  gauss_bonnet_integral: number;
+  gauss_bonnet_expected: number;
+  invariance_residual: number;
+  k_max: number;
+  k_min: number;
+  summary: string;
+}
+
+export interface TopologyHolonomyResult {
+  geometry: "spherical" | "euclidean" | "hyperbolic";
+  loop_scale: number;
+  curvature_k: number;
+  angle_sum_deg: number;
+  angular_excess_deg: number;
+  holonomy_deg: number;
+  enclosed_area: number;
+  summary: string;
+}
+
+export interface TopologyKnotResult {
+  knot_id: "unknot" | "trefoil_right" | "trefoil_left" | "figure_eight" | "cinquefoil" | "hopf_link";
+  name: string;
+  r1_twists: number;
+  mirrored: boolean;
+  components: number;
+  minimal_crossings: number;
+  diagram_crossings: number;
+  diagram_writhe: number;
+  jones_polynomial: string;
+  jones_mirror_reference: string;
+  is_chiral: boolean;
+  is_tricolorable: boolean;
+  is_unknot: boolean;
+  summary: string;
+}
+
+export interface TopologyTdaResult {
+  dataset: "noisy_circle" | "two_clusters" | "figure_eight_loops" | "concentric_rings";
+  epsilon: number;
+  noise: number;
+  points: { x: number; y: number }[];
+  edges: number[][];
+  triangles: number[][];
+  edge_count: number;
+  triangle_count: number;
+  beta0: number;
+  beta1: number;
+  max_h1_persistence: number;
+  h0_bars: { birth: number; death: number; persistence: number }[];
+  h1_bars: { birth: number; death: number; persistence: number }[];
+  summary: string;
+}
+
 
 

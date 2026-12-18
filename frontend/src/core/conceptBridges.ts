@@ -1574,6 +1574,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why is variational D_KL(q‖p) called 'zero-forcing' (mode-seeking) whereas D_KL(p‖q) spreads broadly over all posterior modes?",
   },
+  {
+    id: "topology-relativity",
+    factoryA: "topology",
+    factoryB: "relativity",
+    title: "Gaussian Curvature & Holonomy to Einstein Spacetime",
+    tagline: "Gauss's intrinsic curvature metric and closed-loop holonomy directly power General Relativity's Riemann tensor.",
+    sharedPattern:
+      "Flat vs curved space shows up cleanly without higher dimensions: walking a parallel-transported vector around a closed geodesic loop rotates it proportional to enclosed curvature.",
+    sharedFormula: "$\\theta_{\\text{holonomy}} = \\iint K\\,dA, \\quad G_{\\mu\\nu} = \\frac{8\\pi G}{c^4} T_{\\mu\\nu}$",
+    inA: {
+      heading: "Spherical & Poincaré Holonomy Lab",
+      detail: "Contrast +90° octant transport against flat plane & negative hyperbolic loops.",
+      tab: "holonomy-lab",
+    },
+    inB: {
+      heading: "Curved Spacetime Geodesics & Orbit Precession",
+      detail: "Explore gravitational redshift, Schwarzschild horizons & bent starlight.",
+      tab: "curvature-lab",
+    },
+    thoughtExperiment: "Why can ants confined forever inside a 2D surface still prove whether they live on a flat plane or a curved sphere?",
+  },
+  {
+    id: "topology-calculus",
+    factoryA: "topology",
+    factoryB: "calculus",
+    title: "Local Tangent Slopes to Global Gauss–Bonnet 2πχ",
+    tagline: "Differential calculus measures curvature κ₁κ₂ locally; Gauss–Bonnet integrates it into an indestructible topological integer.",
+    sharedPattern:
+      "Whereas local partial derivatives change wildly when rubber surfaces dent and bend, integrating Gaussian curvature globally locks onto discrete genus χ = 2 − 2g.",
+    sharedFormula: "$\\iint_{M} K\\,dA = 2\\pi\\chi(M) = 2\\pi(V - E + F)$",
+    inA: {
+      heading: "Euler Characteristic & Gauss–Bonnet Surface Rig",
+      detail: "Dent a 3D sphere into saddle dimples and check ∬K dA invariance live.",
+      tab: "euler-lab",
+    },
+    inB: {
+      heading: "Multivariable Gradients, Divergence & Integrals",
+      detail: "Visualize local slopes, tangent planes & area accumulation.",
+      tab: "calculus-lab",
+    },
+    thoughtExperiment: "Why does curling a flat pizza strip crosswise prevent its front tip from drooping under gravity?",
+  },
+  {
+    id: "topology-networks",
+    factoryA: "topology",
+    factoryB: "networks",
+    title: "Graph Cycles to Simplicial Complexes & Persistent Homology",
+    tagline: "Network graphs capture 1-simplices (edges); filling triangles unlocks GF(2) Betti barcodes across filtration scale ε.",
+    sharedPattern:
+      "Adding 2-simplex triangles atop pairwise edges lets algebraic topology measure holes β₁ and clustering β₀ continuously across all radii simultaneously.",
+    sharedFormula: "$\\beta_1 = (|E| - |V| + \\beta_0) - \\operatorname{rank}_{\\mathbb{F}_2}(\\partial_2)$",
+    inA: {
+      heading: "Vietoris–Rips Persistent Homology Lab",
+      detail: "Grow ε-balls across noisy rings and read live H₀ / H₁ barcodes.",
+      tab: "tda-lab",
+    },
+    inB: {
+      heading: "Percolation Clusters & Small-World Topologies",
+      detail: "Contrast spanning cluster thresholds p_c with multi-scale Rips filtrations.",
+      tab: "percolation-lab",
+    },
+    thoughtExperiment: "How can Persistent Homology distinguish a noisy sampled ring from a messy solid blob without fitting coordinates?",
+  },
+  {
+    id: "topology-molbio",
+    factoryA: "topology",
+    factoryB: "molbio",
+    title: "Jones Polynomials & Reidemeister Surgery Inside DNA Knots",
+    tagline: "Cellular topoisomerases perform physical crossing-switch surgery to unlink supercoiled chromosomes before cell division.",
+    sharedPattern:
+      "Closed circular plasmids behave as genuine mathematical knots and links—enzymes alter linking number and unknot trefoils via transient strand breaks.",
+    sharedFormula: "$V_{3_1}(t) = t + t^3 - t^4 \\neq V_{3_1^*}(t)$",
+    inA: {
+      heading: "Knot Chirality & Reidemeister Lab",
+      detail: "Twist knots with R1 curls and mirror-flip Jones V_K(t) live.",
+      tab: "knots-lab",
+    },
+    inB: {
+      heading: "DNA Topology, PCR & Restriction Digests",
+      detail: "Connect plasmid supercoiling & gel mobility to molecular replication.",
+      tab: "gel-lab",
+    },
+    thoughtExperiment: "Why do gel electrophoresis bands separate identical-mass circular DNA molecules by knot crossing number cleanly?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

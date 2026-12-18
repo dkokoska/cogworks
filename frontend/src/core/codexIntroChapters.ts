@@ -2272,4 +2272,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  topology: {
+    id: "topology-ch-0",
+    unitId: "top-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: From Rubber-Sheet Genus & Gauss–Bonnet to Knots & Barcodes",
+    subtitle: "Euler V−E+F, Intrinsic Curvature Conservation, Geodesic Holonomy, Jones Polynomials & Persistent Homology",
+    accent: "#c084fc",
+    readMinutes: 4,
+    hook: "Why does denting a sphere inward force the surrounding rim steeper upward so ∬ K dA never budges from 4π, how does parallel transport expose curvature purely from inside, and how do Jones polynomials catch mirror-flipped knots?",
+    keyTakeaway:
+      "**Topology unifies global invariants and local shape:** **Euler characteristic $\\chi = V - E + F = 2 - 2g$** resists mesh refinement, **Gauss–Bonnet** locks $\\iint K\\,dA = 2\\pi\\chi$, **holonomy** rotates vectors proportionally to enclosed curvature, **Jones $V_K(t)$** rejects R1 curls while detecting chirality, and **Persistent Homology** reads $\\beta_0, \\beta_1$ straight out of noisy point clouds.",
+    featuredDemoId: "topology-euler",
+    featuredDemoLabel: "Launch Euler & Gauss–Bonnet 3D Surface Rig",
+    labId: "top-lab-1",
+    labTitle: "Lab 1: Subdivision Invariance, Genus & Orientability",
+    prerequisites: [
+      { title: "Visual Calculus & Change", role: "helpful", factoryId: "calculus", why: "Surface integrals, tangent derivatives & vector winding ground smooth differential geometry." },
+      { title: "Visual Linear Algebra", role: "helpful", factoryId: "linalg", why: "Matrix ranks over GF(2) and quadratic forms underlie Betti numbers and principal curvatures." },
+      { title: "Relativity & Spacetime Geometry", role: "helpful", factoryId: "relativity", why: "Gaussian curvature and geodesic holonomy directly generalize into curved Einstein spacetime." },
+    ],
+    sections: [
+      {
+        id: "topology-0-roadmap",
+        heading: "1. Four Interactive Topology & Geometry Workbenches",
+        body: "- **Euler & Gauss–Bonnet:** Refine triangles ($1\\times\\to 4\\times$) and dent spheres into saddle pockets while checking $\\chi$ and $\\iint K\\,dA$.\n- **Geodesic Holonomy:** Walk geodesic triangles on Spherical ($K=+1$), Flat ($K=0$) & Poincaré ($K=-1$) surfaces.\n- **Knot Invariants:** Inject fake Reidemeister I twists and flip Mirror Reflections to verify normalized $V_K(t)$ chirality.\n- **Persistent Homology:** Grow Vietoris–Rips $\\varepsilon$-balls over point clouds and sweep the persistence barcode.",
+        links: [{ label: "Launch Euler & Gauss–Bonnet Lab", description: "Deform spheres, tori & Möbius strips live", kind: "sandbox", action: { tab: "euler-lab" } }],
+      },
+    ],
+  },
 };

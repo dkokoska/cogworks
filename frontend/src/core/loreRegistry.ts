@@ -57,6 +57,7 @@ import { SIGNALS_CODEX_CHAPTERS } from "../factories/signals/codexData";
 import { CONTROL_CODEX_CHAPTERS } from "../factories/control/codexData";
 import { NETWORKS_CODEX_CHAPTERS } from "../factories/networks/codexData";
 import { BAYESIAN_CODEX_CHAPTERS } from "../factories/bayesian/codexData";
+import { TOPOLOGY_CODEX_CHAPTERS } from "../factories/topology/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -92,6 +93,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "control", chapters: [CODEX_INTRO_CHAPTERS.control, ...CONTROL_CODEX_CHAPTERS] },
   { factoryId: "networks", chapters: [CODEX_INTRO_CHAPTERS.networks, ...NETWORKS_CODEX_CHAPTERS] },
   { factoryId: "bayesian", chapters: [CODEX_INTRO_CHAPTERS.bayesian, ...BAYESIAN_CODEX_CHAPTERS] },
+  { factoryId: "topology", chapters: [CODEX_INTRO_CHAPTERS.topology, ...TOPOLOGY_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1193,5 +1195,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Race Beta posterior sampling, UCB1 bounds & ε-greedy under shifting arms",
     tab: "bandits-lab",
     keywords: "bandits thompson sampling ucb1 regret conjugate beta prior",
+  },
+  {
+    factoryId: "topology",
+    title: "Euler Characteristic & Gauss–Bonnet Surface Lab",
+    subtitle: "Subdivide meshes, dent domes into saddles & verify ∬K dA = 2πχ invariance",
+    tab: "euler-lab",
+    keywords: "topology euler characteristic genus mobius gauss bonnet curvature",
+  },
+  {
+    factoryId: "topology",
+    title: "Geodesic Triangle Holonomy & Poincaré Disk Lab",
+    subtitle: "Walk spherical, Euclidean & hyperbolic loops to measure vector rotation",
+    tab: "holonomy-lab",
+    keywords: "holonomy parallel transport geodesic poincare hyperbolic spherical curvature",
+  },
+  {
+    factoryId: "topology",
+    title: "Knot Invariants & Jones Polynomial Lab",
+    subtitle: "Apply R1 twists, mirror knots & distinguish trefoil chirality via V_K(t)",
+    tab: "knots-lab",
+    keywords: "knot theory jones polynomial reidemeister 3-coloring trefoil figure eight",
+  },
+  {
+    factoryId: "topology",
+    title: "Vietoris–Rips Persistent Homology Lab",
+    subtitle: "Sweep radius ε across noisy clouds to extract GF(2) Betti barcodes β₀ & β₁",
+    tab: "tda-lab",
+    keywords: "persistent homology tda vietoris rips betti number barcode simplicial complex",
   },
 ];

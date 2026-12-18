@@ -2817,6 +2817,55 @@ export const cogworksApi = {
     return apiJson("/api/factories/bayesian/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  async getTopologyCurriculum(): Promise<import("./types").TopologyCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getTopologyCurriculum();
+    return apiJson("/api/factories/topology/curriculum");
+  },
+
+  async evaluateTopologyEuler(payload?: {
+    surface?: "sphere" | "torus" | "double_torus" | "mobius_strip" | "klein_bottle";
+    subdivisions?: number;
+    bump_amp?: number;
+  }): Promise<import("./types").TopologyEulerResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateTopologyEulerOffline(payload);
+    return apiJson("/api/factories/topology/labs/euler", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateTopologyHolonomy(payload?: {
+    geometry?: "spherical" | "euclidean" | "hyperbolic";
+    loop_scale?: number;
+  }): Promise<import("./types").TopologyHolonomyResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateTopologyHolonomyOffline(payload);
+    return apiJson("/api/factories/topology/labs/holonomy", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateTopologyKnots(payload?: {
+    knot_id?: "unknot" | "trefoil_right" | "trefoil_left" | "figure_eight" | "cinquefoil" | "hopf_link";
+    r1_twists?: number;
+    mirrored?: boolean;
+  }): Promise<import("./types").TopologyKnotResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateTopologyKnotsOffline(payload);
+    return apiJson("/api/factories/topology/labs/knots", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateTopologyTda(payload?: {
+    dataset?: "noisy_circle" | "two_clusters" | "figure_eight_loops" | "concentric_rings";
+    epsilon?: number;
+    noise?: number;
+    seed?: number;
+  }): Promise<import("./types").TopologyTdaResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateTopologyTdaOffline(payload);
+    return apiJson("/api/factories/topology/labs/tda", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkTopologyQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkTopologyQuizOffline(payload);
+    return apiJson("/api/factories/topology/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

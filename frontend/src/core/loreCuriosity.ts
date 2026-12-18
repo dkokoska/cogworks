@@ -1326,6 +1326,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "bandits-lab": { title: "Thompson vs. UCB1 Bandit Arena", detail: "Compared Beta posterior sampling, UCB1 optimism, and greedy regret under drift" },
     },
   },
+  topology: {
+    whyItMatters:
+      "Uncover indestructible invariants from coffee-mug genus χ = V − E + F and Gauss–Bonnet ∬K dA = 2πχ to geodesic spacetime holonomy, chiral knots & GF(2) Persistent Homology barcodes.",
+    powers: ["Gauss–Bonnet Surface", "Geodesic Holonomy", "Jones V_K(t) Knots", "Persistent Homology"],
+    featuredToy: {
+      label: "Dent a Sphere Under Gauss–Bonnet",
+      tab: "euler-lab",
+      demoId: "topology-euler",
+      teaser: "Punch negative saddle dents into a sphere and refine triangles 4× while ∬ K dA stays frozen at +4π.",
+    },
+    rabbitHoles: [
+      {
+        title: "Rotate Vectors +90° With Zero Local Twisting",
+        why: "Walk three 90° straight spherical legs around an octant and watch parallel transport return rotated +90°!",
+        tab: "holonomy-lab",
+        demoId: "topology-holonomy",
+      },
+      {
+        title: "Spot Trefoil Handedness & Persistent Homology Loops",
+        why: "Invert Jones polynomials t ↔ t⁻¹ or grow Vietoris–Rips ε-balls to filter macro holes from noise.",
+        tab: "knots-lab",
+        demoId: "topology-knots",
+      },
+    ],
+    sandboxLabels: {
+      "euler-lab": { title: "Euler & Gauss–Bonnet Surface Rig", detail: "Tested subdivision V−E+F invariance and curvature conservation across genus 0, 1, 2 & Möbius" },
+      "holonomy-lab": { title: "Geodesic Holonomy Lab", detail: "Contrasted spherical excess holonomy against Euclidean flatness and Poincaré hyperbolic defects" },
+      "knots-lab": { title: "Knot Chirality & Jones V(t) Bench", detail: "Applied Reidemeister I twists and mirror flips to test invariant preservation & chirality" },
+      "tda-lab": { title: "Vietoris–Rips Persistent Homology", detail: "Extracted GF(2) Betti numbers β₀, β₁ and Persistence Barcodes from noisy 2D point clouds" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1964,6 +1995,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "bay4-causal-do": { spark: "Conditioning on a hospital admission collider fabricates a fake protective link between two completely independent diseases (`Berkson Paradox`)!", why: "Pearl's do(X) severs incoming parent edges while strictly forbidding conditioning on common effects." },
   "bay5-active-inf": { spark: "Why inspect a zero-reward signpost first instead of grabbing cheese straight away? Expected Free Energy values ambiguity reduction cleanly!", why: "G(π) = Pragmatic Risk − Epistemic Gain unifies curiosity and goal-directed control in one integral." },
   "bay6-bandits": { spark: "A naive ε=0 greedy player pulls the WRONG arm 100 times straight after one early fluke—while Thompson posterior sampling adapts continuously!", why: "Matching action probability to P(arm is optimal) explores uncertain arms just enough." },
+  // Topology, Differential Geometry & Knot Theory
+  "top1-invariants": { spark: "Slice or refine a triangulated donut into 4× more faces and vertices—V − E + F stubbornly stays locked at exact 0!", why: "Homeomorphic invariants depend strictly on global handle count χ = 2 − 2g and orientability." },
+  "top2-curvature": { spark: "Why doesn't a pizza slice tip droop once you curl the crust upward into a shallow U? Intrinsic curvature K = κ₁κ₂ = 0 forbids bending both ways at once!", why: "Gauss's Theorema Egregium and Gauss–Bonnet tie smooth bending rigorously to 2πχ." },
+  "top3-geodesics": { spark: "Walk three straight 90° edges around Earth's northern octant carrying an arrow forward—and return rotated +90° sideways!", why: "Closed-loop parallel transport turns invisible manifold curvature into measurable holonomy." },
+  "top4-knots": { spark: "Twist a tangled unknot loop 4 extra times with Reidemeister I curls and crossings jump—yet Jones polynomial V(t) stays identically 1!", why: "Normalized polynomial invariants expose mirror chirality while rejecting diagram clutter." },
+  "top5-homotopy": { spark: "Topology proves you can comb wind flat across a donut planet cleanly—yet Earth (χ=+2) MUST always hold at least one calm storm eye!", why: "Poincaré–Hopf index sums lock vector-field singularities directly to Euler characteristic." },
+  "top6-tda": { spark: "Grow ε-balls around noisy circle measurements and real circular holes outlive random triangle jitter across entire radius scales!", why: "GF(2) Vietoris–Rips Persistent Homology distills multi-scale geometry into crisp barcodes." },
 };
 
 export interface FamilyDiscovery {

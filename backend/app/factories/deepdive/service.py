@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology",
 }
 
 
@@ -257,6 +257,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("topology", "euler characteristic", "gauss-bonnet", "gaussian curvature", "holonomy", "parallel transport", "knot theory", "jones polynomial", "reidemeister", "mobius strip", "persistent homology", "vietoris-rips", "betti number", "poincare conjecture", "borsuk-ulam", "hairy ball")):
+        return [
+            {"factory_id": "topology", "tab": "euler-lab", "title": "Topology, Differential Geometry & Knot Theory", "reason": "Test Gauss–Bonnet curvature conservation, spherical/hyperbolic holonomy, Jones polynomials & Persistent Homology"},
+            {"factory_id": "relativity", "tab": "curvature-lab", "title": "Relativity & Spacetime Geometry", "reason": "Bridge Gaussian curvature and parallel-transport holonomy directly into geodesic spacetime gravity"},
+            {"factory_id": "calculus", "tab": "calculus-lab", "title": "Visual Calculus & Surfaces", "reason": "Connect smooth partial derivatives, vector fields & surface integrals to curvature"},
+            {"factory_id": "networks", "tab": "percolation-lab", "title": "Network Science & Criticality", "reason": "Pair simplicial complexes and Betti cycles with graph connected components"},
         ]
     if any(w in low for w in ("active inference", "free energy principle", "friston", "mcmc", "hamiltonian monte carlo", "metropolis", "do-calculus", "judea pearl", "collider bias", "causal discovery", "thompson sampling", "variational inference", "elbo")):
         return [

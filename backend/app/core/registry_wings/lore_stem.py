@@ -309,6 +309,15 @@ from app.factories.systems.router import (
     router as systems_router,
     seed_systems_data,
 )
+from app.factories.topology.playbook import render_topology_playbook_html
+from app.factories.topology.router import (
+    export_topology_snapshot,
+    get_topology_summary_metrics,
+    import_topology_snapshot,
+    reset_topology_progress,
+    router as topology_router,
+    seed_topology_data,
+)
 
 LORE_STEM_FACTORIES: list[FactorySpec] = [
     FactorySpec(
@@ -1338,5 +1347,36 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_bayesian_playbook_html,
         router=bayesian_router,
         seed_fn=seed_bayesian_data,
+    ),
+    FactorySpec(
+        id="topology",
+        name="Topology, Differential Geometry & Knot Theory",
+        subtitle="Euler Characteristic, Gauss–Bonnet Curvature, Parallel-Transport Holonomy, Jones Polynomials & Persistent Homology",
+        domain="Math · Topology & Geometry",
+        description=(
+            "Stretch surfaces without tearing to verify V − E + F = 2 − 2g invariance, dent domes into saddles while keeping "
+            "Gauss–Bonnet ∬K dA locked at 2πχ, trace +90° spherical vs hyperbolic holonomy, test knot chirality via Jones polynomials, "
+            "and compute exact GF(2) Persistent Homology barcodes across Vietoris–Rips point clouds."
+        ),
+        accent_color="#c084fc",
+        icon="orbit",
+        wing="lore",
+        status="active",
+        tags=["Gauss–Bonnet", "Holonomy", "Knot Theory", "Persistent Homology", "36 SM-2 Cards"],
+        highlights=[
+            "Interactive 3D Surface Euler V−E+F & Gauss–Bonnet Curvature Conservation Simulator across Genus 0, 1, 2 & Möbius",
+            "Parallel-Transport Geodesic Triangle Holonomy Lab contrasting Spherical K=+1, Flat K=0 & Poincaré Disk K=−1",
+            "Knot Chirality & Reidemeister I Workbench with Fox 3-Coloring & Normalized Jones Polynomial V_K(t)",
+            "Vietoris–Rips Point-Cloud Filtrator computing exact GF(2) Betti Numbers (β₀, β₁) & Persistence Barcodes",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_topology_summary_metrics,
+        export_snapshot_fn=export_topology_snapshot,
+        import_snapshot_fn=import_topology_snapshot,
+        reset_progress_fn=reset_topology_progress,
+        render_playbook_fn=render_topology_playbook_html,
+        router=topology_router,
+        seed_fn=seed_topology_data,
     ),
 ]

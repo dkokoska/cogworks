@@ -2123,6 +2123,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#f59e0b",
     beats: [{ id: "bay-d4", badge: "Step 1 · Regret & Shifting Worlds", headline: "Pit 'Thompson Sampling' against 'Pure Greedy Trap' — then enable 'Non-Stationary World Flip' at t=60 to test adaptability!", bubble: "Sampling from live Beta posteriors automatically shrinks wasted pulls as certainty grows.", takeaway: "Posterior probability matching balances exploration vs exploitation naturally.", durationMs: 3600, action: { tab: "bandits-lab", banditPreset: "thompson_optimal" } }],
   },
+  "topology-euler": {
+    id: "topology-euler",
+    factoryId: "topology",
+    tab: "euler-lab",
+    title: "Dent a Sphere Without Breaking Gauss–Bonnet",
+    accent: "#c084fc",
+    beats: [{ id: "top-d1", badge: "Step 1 · Curvature Conservation", headline: "Load 'Dented Sphere (g = 0)', sweep Bump Dent Amplitude 0 → 1 & Subdivision Density 1× → 4×: K swings negative locally while V−E+F = 2 & ∬K dA = +4π stay frozen!", bubble: "Negative saddle pockets automatically tighten surrounding dome rims to keep net curvature constant.", takeaway: "Smooth deformation preserves both Euler χ and integrated Gaussian curvature 2πχ.", durationMs: 3600, action: { tab: "euler-lab", eulerPreset: "sphere_dented" } }],
+  },
+  "topology-holonomy": {
+    id: "topology-holonomy",
+    factoryId: "topology",
+    tab: "holonomy-lab",
+    title: "Rotate Vectors +90° via Curvature Holonomy",
+    accent: "#38bdf8",
+    beats: [{ id: "top-d2", badge: "Step 1 · Spherical vs Poincaré Holonomy", headline: "Walk 'Spherical Octant (270°)' for +90° transport rotation — then flip to 'Poincaré Hyperbolic Saddle' to watch triangle angles shrink below 180°!", bubble: "Holonomy angle equals enclosed surface curvature ∫∫ K dA around the loop.", takeaway: "Parallel transport exposes curved geometry purely from within the manifold.", durationMs: 3600, action: { tab: "holonomy-lab", holonomyPreset: "sphere_octant_90" } }],
+  },
+  "topology-knots": {
+    id: "topology-knots",
+    factoryId: "topology",
+    tab: "knots-lab",
+    title: "Catch Chiral Knots Under R1 Twists",
+    accent: "#f472b6",
+    beats: [{ id: "top-d3", badge: "Step 1 · Invariance & Mirror Chirality", headline: "Toggle Mirror Reflection on 'Right-Handed Trefoil 3₁' to see V(t) invert t ↔ t⁻¹ — then test 'Twisted Unknot (+3 R1)' where crossings grow yet V(t) stays 1!", bubble: "Reidemeister twists change writhe and crossing count while leaving normalized V_K(t) invariant.", takeaway: "Asymmetric Jones polynomials prove mirror chirality rigorously.", durationMs: 3600, action: { tab: "knots-lab", knotPreset: "trefoil_chiral" } }],
+  },
+  "topology-tda": {
+    id: "topology-tda",
+    factoryId: "topology",
+    tab: "tda-lab",
+    title: "Read Persistent Homology β₁ Loops From Noise",
+    accent: "#10b981",
+    beats: [{ id: "top-d4", badge: "Step 1 · Vietoris–Rips Filtration", headline: "Compare 'Noisy Ring (β₁ = 1)' against 'Figure-Eight Dual Loops (β₁ = 2)' and sweep Radius ε across Birth & Death on the barcode!", bubble: "Edges create 1-cycles while filled 2-simplex triangles kill them modulo GF(2) rank.", takeaway: "Wide barcode spans separate true topological shape cleanly from measurement noise.", durationMs: 3600, action: { tab: "tda-lab", tdaPreset: "noisy_ring_h1" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

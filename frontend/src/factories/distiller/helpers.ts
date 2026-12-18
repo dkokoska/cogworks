@@ -142,6 +142,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Along curved high-dimensional posteriors, isotropic **Metropolis–Hastings** steps either reject off steep canyon walls or crawl diffusively with low **ESS**. Augmenting state $\\theta$ with momentum $r$ lets **Hamiltonian Monte Carlo (HMC)** follow gradient contours $\\nabla\\log p(\\theta)$ via symplectic Leapfrog integration.\n\n" +
       "Meanwhile, causal inference separates seeing from intervening via Pearl's **$do(X)$ surgery**, while Karl Friston's **Active Inference** chooses policies minimizing **Expected Free Energy** $G(\\pi)$, naturally driving organisms to inspect uncertain cues before harvesting pragmatic rewards.",
   },
+  {
+    id: "gaussbonnet-knots-topology",
+    label: "Gauss–Bonnet & Knots",
+    title: "Intrinsic Curvature, Holonomy, Jones V(t) & Persistent Homology",
+    target_factory_id: "topology",
+    lens: "research_paper",
+    source_label: "Topology & Differential Geometry Brief",
+    source_text:
+      "By Gauss's **Theorema Egregium**, intrinsic Gaussian curvature $K = \\kappa_1\\kappa_2$ survives isometric bending untouched, and **Gauss–Bonnet** guarantees $\\iint_M K\\,dA = 2\\pi\\chi(M)$ where $\\chi = V - E + F = 2 - 2g$. Around any closed geodesic loop, parallel transport rotates a tangent vector by enclosed curvature holonomy.\n\n" +
+      "Across 3D strands and point clouds, the normalized **Jones polynomial** $V_K(t)$ distinguishes chiral knots across Reidemeister moves, while **Vietoris–Rips Persistent Homology** uses $GF(2)$ boundary matrices $\\partial_2$ to reveal persistent $\\beta_1$ loops inside noisy data.",
+  },
 ];
 
 export interface CodexChapterOption {

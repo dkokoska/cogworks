@@ -79,7 +79,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Math",
     switcherTitle: "Lore · Mathematics",
     wing: "lore",
-    ids: ["algebra", "calculus", "linalg", "probstats", "diffeq", "infotheory", "networks"],
+    ids: ["algebra", "calculus", "linalg", "probstats", "diffeq", "infotheory", "networks", "topology"],
   },
   {
     id: "cs-cyber",
@@ -219,6 +219,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   control: { name: "Control Theory, Cybernetics & Robotics", accent: "#f59e0b" },
   networks: { name: "Network Science, Percolation & Synchronization", accent: "#ec4899" },
   bayesian: { name: "Active Inference, Bayesian MCMC & Causal Discovery", accent: "#818cf8" },
+  topology: { name: "Topology, Differential Geometry & Knot Theory", accent: "#c084fc" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
 };

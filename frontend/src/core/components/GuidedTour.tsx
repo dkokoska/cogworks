@@ -988,6 +988,13 @@ export const BAYESIAN_TOUR_STEPS: TourStep<import("../types").BayesianLabAction>
   { title: "4. Balance Epistemic Curiosity & Bandit Exploration", body: "Inspect how Expected Free Energy chooses cue inspection before harvesting, then race Thompson Sampling against UCB1 & ε-greedy under drift.", hint: "Review 36 SM-2 cards in Proving Grounds.", action: { tab: "activeinf-lab", activeInfPreset: "active_epistemic_cue" } },
 ];
 
+export const TOPOLOGY_TOUR_STEPS: TourStep<import("../types").TopologyLabAction>[] = [
+  { title: "1. Topology, Differential Geometry & Knot Theory", body: "Explore rubber-sheet invariants V−E+F, Gauss–Bonnet curvature conservation, curved-space holonomy, Jones polynomials & Vietoris–Rips barcodes.", hint: "Start in the Euler & Gauss–Bonnet 3D Surface Rig.", action: { tab: "overview" } },
+  { title: "2. Dent a Sphere Without Breaking Gauss–Bonnet", body: "Sweep Bump Dent Amplitude on a sphere to create negative saddle curvature pockets—and watch total ∬ K dA remain pinned at +4π!", hint: "Test spherical vs hyperbolic holonomy next.", action: { tab: "euler-lab", eulerPreset: "sphere_dented" } },
+  { title: "3. Walk a Spherical Octant & Shrink Hyperbolic Triangles", body: "Trace three 90° spherical turns for a +90° parallel-transport rotation, then switch to Poincaré Disk K=−1 to see angle sums drop below 180°.", hint: "Check knot chirality with V_K(t) next.", action: { tab: "holonomy-lab", holonomyPreset: "sphere_octant_90" } },
+  { title: "4. Separate Knots & Sweep Persistent Homology", body: "Reflect the right-handed Trefoil 3₁ to test V(t) ≠ V(t⁻¹), then sweep Vietoris–Rips radius ε across noisy circles to spot H₁ cycles.", hint: "Review 36 SM-2 cards in Proving Grounds.", action: { tab: "knots-lab", knotPreset: "trefoil_chiral" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

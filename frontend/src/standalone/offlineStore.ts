@@ -21,6 +21,12 @@ import {
   simulateBanditArena,
   solveCausalDag,
 } from "../factories/bayesian/bayesianMath";
+import {
+  evaluateEulerSurface,
+  evaluateHolonomyTransport,
+  evaluateKnotInvariants,
+  evaluatePersistentHomology,
+} from "../factories/topology/topologyMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -4333,6 +4339,124 @@ export const offlineStore = {
   },
   checkBayesianQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getBayesianCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getTopologyCurriculum(): import("../core/types").TopologyCurriculum {
+    const emb = (embedded as Record<string, any>).topology?.curriculum;
+    if (emb) return emb as import("../core/types").TopologyCurriculum;
+    return {
+      factory_id: "topology",
+      title: "Topology, Differential Geometry & Knot Theory",
+      subtitle: "",
+      units: [],
+      labs: [],
+      euler_presets: [],
+      holonomy_presets: [],
+      knot_presets: [],
+      tda_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateTopologyEulerOffline(payload?: { surface?: "sphere" | "torus" | "double_torus" | "mobius_strip" | "klein_bottle"; subdivisions?: number; bump_amp?: number }): import("../core/types").TopologyEulerResult {
+    const res = evaluateEulerSurface({
+      surface: payload?.surface,
+      subdivisions: payload?.subdivisions,
+      bumpAmp: payload?.bump_amp,
+    });
+    return {
+      surface: res.surface,
+      label: res.label,
+      subdivisions: res.subdivisions,
+      bump_amp: Number(res.bumpAmp.toFixed(2)),
+      genus: res.genus,
+      orientable: res.orientable,
+      boundary_components: res.boundaryComponents,
+      vertices: res.vertices,
+      edges: res.edges,
+      faces: res.faces,
+      euler_chi: res.eulerChi,
+      gauss_bonnet_integral: Number(res.gaussBonnetIntegral.toFixed(4)),
+      gauss_bonnet_expected: Number(res.gaussBonnetExpected.toFixed(4)),
+      invariance_residual: Number(res.invarianceResidual.toFixed(6)),
+      k_max: Number(res.kMax.toFixed(3)),
+      k_min: Number(res.kMin.toFixed(3)),
+      summary: `${res.label}: V−E+F = ${res.eulerChi}; ∬ K dA = ${res.gaussBonnetIntegral.toFixed(3)} conserved.`,
+    };
+  },
+  evaluateTopologyHolonomyOffline(payload?: { geometry?: "spherical" | "euclidean" | "hyperbolic"; loop_scale?: number }): import("../core/types").TopologyHolonomyResult {
+    const res = evaluateHolonomyTransport({
+      geometry: payload?.geometry,
+      loopScale: payload?.loop_scale,
+    });
+    return {
+      geometry: res.geometry,
+      loop_scale: Number(res.loopScale.toFixed(2)),
+      curvature_k: res.curvatureK,
+      angle_sum_deg: Number(res.angleSumDeg.toFixed(2)),
+      angular_excess_deg: Number(res.angularExcessDeg.toFixed(2)),
+      holonomy_deg: Number(res.holonomyDeg.toFixed(2)),
+      enclosed_area: Number(res.enclosedArea.toFixed(3)),
+      summary: `${res.geometry}: angle sum ${res.angleSumDeg.toFixed(1)}°, holonomy ${res.holonomyDeg.toFixed(1)}°.`,
+    };
+  },
+  evaluateTopologyKnotsOffline(payload?: { knot_id?: "unknot" | "trefoil_right" | "trefoil_left" | "figure_eight" | "cinquefoil" | "hopf_link"; r1_twists?: number; mirrored?: boolean }): import("../core/types").TopologyKnotResult {
+    const res = evaluateKnotInvariants({
+      knotId: payload?.knot_id,
+      r1Twists: payload?.r1_twists,
+      mirrored: payload?.mirrored,
+    });
+    return {
+      knot_id: res.knotId,
+      name: res.name,
+      r1_twists: res.r1Twists,
+      mirrored: res.mirrored,
+      components: res.components,
+      minimal_crossings: res.minimalCrossings,
+      diagram_crossings: res.diagramCrossings,
+      diagram_writhe: res.diagramWrithe,
+      jones_polynomial: res.jonesPolynomial,
+      jones_mirror_reference: res.jonesMirrorReference,
+      is_chiral: res.isChiral,
+      is_tricolorable: res.isTricolorable,
+      is_unknot: res.isUnknot,
+      summary: `${res.name}: V(t) = ${res.jonesPolynomial} invariant across ${res.r1Twists} R1 twists.`,
+    };
+  },
+  evaluateTopologyTdaOffline(payload?: { dataset?: "noisy_circle" | "two_clusters" | "figure_eight_loops" | "concentric_rings"; epsilon?: number; noise?: number; seed?: number }): import("../core/types").TopologyTdaResult {
+    const res = evaluatePersistentHomology({
+      dataset: payload?.dataset,
+      epsilon: payload?.epsilon,
+      noise: payload?.noise,
+      seed: payload?.seed,
+    });
+    return {
+      dataset: res.dataset,
+      epsilon: Number(res.epsilon.toFixed(2)),
+      noise: Number(res.noise.toFixed(2)),
+      points: res.points,
+      edges: res.edges,
+      triangles: res.triangles,
+      edge_count: res.edges.length,
+      triangle_count: res.triangles.length,
+      beta0: res.beta0,
+      beta1: res.beta1,
+      max_h1_persistence: Number(res.maxH1Persistence.toFixed(2)),
+      h0_bars: res.h0Bars,
+      h1_bars: res.h1Bars,
+      summary: `${res.dataset} at ε=${res.epsilon.toFixed(2)}: β₀=${res.beta0}, β₁=${res.beta1}.`,
+    };
+  },
+  checkTopologyQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getTopologyCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

@@ -29,6 +29,7 @@ const entries = [
   "control.test.ts",
   "networks.test.ts",
   "bayesian.test.ts",
+  "topology.test.ts",
 ];
 
 async function main() {
