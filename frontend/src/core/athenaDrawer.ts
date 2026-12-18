@@ -113,11 +113,11 @@ export function buildAthenaDrawerContext(params: {
     return {
       factoryId,
       contextKey,
-      scopeLabel: "Curiosity Studio Hub",
-      topic: request?.topic?.trim() || "CogWorks Curiosity Studio",
+      scopeLabel: "Curiosity Factory Hub",
+      topic: request?.topic?.trim() || "CogWorks Curiosity Factory",
       contextText:
         request?.contextText?.trim() ||
-        "Learner is browsing the CogWorks Curiosity Studio Hub across Lore (49 disciplines), Forge (Distiller, Graph Workbench, Decision Forge, Feynman), Press (Inkwell, Scoop), and Missions (Deep Dives & Exams).",
+        "Learner is browsing the CogWorks Curiosity Factory Hub across Lore (49 disciplines), Forge (Distiller, Graph Workbench, Decision Forge, Feynman), Press (Inkwell, Scoop), and Missions (Deep Dives & Exams).",
       chips: [
         "Suggest a 15-minute curiosity path for today",
         "Connect two unexpected topics across science & math",

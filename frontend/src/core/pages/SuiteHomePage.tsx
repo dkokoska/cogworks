@@ -842,7 +842,7 @@ export function SuiteHomePage({
             <CogWorksBrandEmblem className="h-10 w-10" />
             <div className="flex flex-wrap items-baseline gap-2">
               <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                CogWorks Curiosity Studio
+                CogWorks Curiosity Factory
               </h1>
               <span className="font-mono text-[10px] font-medium text-slate-500">
                 v{info?.suite.version || "3.4.1"}

@@ -210,7 +210,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
         title: `Ask Athena: "${rawQ}"`,
         subtitle: activeStudio
           ? `Ask directly inside ${activeStudio.name}`
-          : "Ask Athena across CogWorks Curiosity Studio",
+          : "Ask Athena across CogWorks Curiosity Factory",
         factoryId: activeFactoryId || "hub",
         factoryName: "Athena",
         accent: "#818cf8",

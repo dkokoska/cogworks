@@ -550,7 +550,7 @@ def ask_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
     factory_name = (
         spec.name
         if spec
-        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+        else ("Curiosity Factory" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
     )
 
     prior_rows = db.scalars(
@@ -685,7 +685,7 @@ def save_tutor_discussion(payload: SaveTutorDiscussionRequest, db: Session = Dep
     factory_name = (
         spec.name
         if spec
-        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+        else ("Curiosity Factory" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
     )
     topic_clean = (payload.topic or "").strip() or factory_name
 
@@ -825,7 +825,7 @@ def grade_learner_answer(payload: GradeAnswerRequest, db: Session = Depends(get_
     factory_name = (
         spec.name
         if spec
-        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+        else ("Curiosity Factory" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
     )
     result = grade_open_answer(
         db=db,
@@ -856,7 +856,7 @@ def create_ai_drill(payload: GenerateDrillRequest, db: Session = Depends(get_db)
     factory_name = (
         spec.name
         if spec
-        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+        else ("Curiosity Factory" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
     )
     return generate_custom_drill(
         db=db,
@@ -873,7 +873,7 @@ def explain_selected_concept(payload: ExplainConceptRequest, db: Session = Depen
     factory_name = (
         spec.name
         if spec
-        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+        else ("Curiosity Factory" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
     )
     explanation, model_used = explain_concept_briefly(
         db=db,
@@ -926,7 +926,7 @@ def create_codex_deep_dive(payload: CodexDeepDiveRequest, db: Session = Depends(
     factory_name = (
         spec.name
         if spec
-        else ("Curiosity Studio" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+        else ("Curiosity Factory" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
     )
     res = generate_codex_deep_dive(
         db=db,

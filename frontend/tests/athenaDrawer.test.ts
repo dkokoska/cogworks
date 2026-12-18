@@ -45,11 +45,11 @@ describe("buildAthenaDrawerContext", () => {
     const ctx = buildAthenaDrawerContext({ activeFactory: null });
     assert.equal(ctx.factoryId, "hub");
     assert.equal(ctx.contextKey, "athena-drawer-hub");
-    assert.equal(ctx.scopeLabel, "Curiosity Studio Hub");
-    assert.equal(ctx.topic, "CogWorks Curiosity Studio");
+    assert.equal(ctx.scopeLabel, "Curiosity Factory Hub");
+    assert.equal(ctx.topic, "CogWorks Curiosity Factory");
     assert.equal(ctx.canOpenFullTab, false);
     assert.equal(ctx.chips.length, 4);
-    assert.ok(ctx.contextText.includes("Curiosity Studio Hub"));
+    assert.ok(ctx.contextText.includes("Curiosity Factory Hub"));
   });
 
   it("builds scoped Lore studio context with active tab and allows Atlas & Athena jump", () => {
