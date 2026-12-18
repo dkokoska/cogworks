@@ -454,3 +454,12 @@ html[data-theme] .cw-glass-surface[data-cw-glass="on"] .bg-\[\#0c1220\],
 .cw-glass-surface[data-cw-glass="on"] .bg-\[\#0c1220\] {
   background-color: color-mix(in srgb, var(--cw-popover-bg, #0c1220) var(--cw-glass-card-alpha, 60%), transparent) !important;
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

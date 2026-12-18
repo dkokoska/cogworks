@@ -20,11 +20,27 @@ const ACTIVE_SUB_TONES: Record<TabTone, string> = {
   teal: "bg-teal-500/18 border-teal-500/45 text-teal-100",
 };
 
-export function folderTabClass(active: boolean, tone: TabTone = "cyan"): string {
-  return `relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-t-xl text-[12.5px] whitespace-nowrap shrink-0 -mb-px border-t border-x border-b-2 transition focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/70 ${
+export function folderTabClass(
+  active: boolean,
+  tone: TabTone = "cyan",
+  size: "default" | "lg" = "default"
+): string {
+  const sizing =
+    size === "lg"
+      ? "gap-2.5 px-4 py-2.5 text-[15px] tracking-tight"
+      : "gap-2 px-3.5 py-2.5 text-[12.5px]";
+  const weight = active
+    ? size === "lg"
+      ? "font-bold"
+      : "font-semibold"
+    : size === "lg"
+    ? "font-semibold text-slate-300"
+    : "font-medium text-slate-400";
+
+  return `relative inline-flex items-center ${sizing} rounded-t-xl whitespace-nowrap shrink-0 -mb-px border-t border-x border-b-2 transition focus:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/70 ${
     active
-      ? `bg-[#141c2f] font-semibold border-t-slate-700/80 border-x-slate-700/80 ${ACTIVE_FOLDER_TONES[tone]} shadow-sm`
-      : "bg-transparent text-slate-400 font-medium border-t-transparent border-x-transparent border-b-transparent hover:text-slate-100 hover:bg-slate-900/45"
+      ? `bg-[#141c2f] ${weight} border-t-slate-700/80 border-x-slate-700/80 ${ACTIVE_FOLDER_TONES[tone]} shadow-sm`
+      : `bg-transparent ${weight} border-t-transparent border-x-transparent border-b-transparent hover:text-slate-100 hover:bg-slate-900/45`
   }`;
 }
 

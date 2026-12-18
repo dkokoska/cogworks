@@ -850,33 +850,33 @@ export function SuiteHomePage({
             </div>
           </button>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               onClick={openCurriculumMap}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Open interactive prerequisite & AI University learning path map"
             >
-              <GitFork className="h-4 w-4 text-cyan-400" />
+              <GitFork className="h-3.5 w-3.5 text-cyan-400" />
               <span>Learning Map</span>
             </button>
 
             <button
               onClick={() => openConceptBridges()}
               data-hub-concept-bridges="true"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-purple-500/35 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-purple-200 transition hover:border-purple-400/60 hover:text-white"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Explore Concept Bridges across any two CogWorks factories"
             >
-              <Waypoints className="h-4 w-4 text-purple-300" />
+              <Waypoints className="h-3.5 w-3.5 text-purple-300" />
               <span>Concept Bridges</span>
             </button>
 
             <button
               onClick={() => openAthena()}
               data-hub-athena="true"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 sm:px-3 text-xs font-semibold text-indigo-200 transition hover:border-indigo-400/70 hover:bg-indigo-500/25 hover:text-white"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 text-[11px] font-medium text-indigo-200 transition hover:border-indigo-400/60 hover:bg-indigo-500/20 hover:text-white"
               title="Ask Athena — slide-over Socratic Coach across CogWorks"
             >
-              <Sparkles className="h-4 w-4 text-indigo-300" />
+              <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
               <span>Ask Athena</span>
             </button>
 
@@ -890,13 +890,13 @@ export function SuiteHomePage({
                   libraryMode: true,
                 })
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:text-white"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-cyan-500/25 bg-cyan-500/8 px-2.5 text-[11px] font-medium text-cyan-200 transition hover:border-cyan-400/55 hover:bg-cyan-500/15 hover:text-white"
               title="Browse YouTube pins, narrated chapter explainers & generated visual clips across all studios"
             >
-              <Film className="h-4 w-4 text-cyan-400" />
+              <Film className="h-3.5 w-3.5 text-cyan-400" />
               <span>Video Library</span>
               {totalCount > 0 && (
-                <span className="rounded-md border border-cyan-500/40 bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-cyan-100">
+                <span className="rounded border border-cyan-500/35 bg-cyan-500/20 px-1 py-0.5 font-mono text-[9.5px] font-bold leading-none text-cyan-100">
                   {totalCount}
                 </span>
               )}
@@ -904,21 +904,21 @@ export function SuiteHomePage({
 
             <button
               onClick={openDailySpark}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-amber-500/35 bg-gradient-to-r from-amber-500/10 to-purple-500/10 px-2.5 sm:px-3 text-xs font-semibold text-amber-200 transition hover:border-amber-400/60 hover:text-white"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Open Daily Spark quote & 10-second Quick Cog challenge"
             >
-              <Sparkles className="h-4 w-4 text-amber-400" />
+              <Sparkles className="h-3.5 w-3.5 text-amber-400" />
               <span>Daily Spark</span>
             </button>
 
             <button
               onClick={openQuickJump}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
+              className="inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Search across all apps, toys & Codex chapters (Ctrl+K)"
             >
-              <Search className="h-4 w-4 text-sky-400" />
+              <Search className="h-3.5 w-3.5 text-sky-400" />
               <span>Search</span>
-              <kbd className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] leading-none text-slate-400">
+              <kbd className="rounded border border-slate-700 bg-slate-950 px-1 py-0.5 font-mono text-[9.5px] leading-none text-slate-400">
                 Ctrl K
               </kbd>
             </button>
@@ -933,16 +933,16 @@ export function SuiteHomePage({
                   setConfirmReset(false);
                 }}
                 title={`Preferences · Theme: ${theme.name}`}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-medium transition ${
+                className={`inline-flex h-[30px] items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition ${
                   prefsMenuOpen
                     ? "border-indigo-400 bg-slate-800 text-white"
-                    : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                    : "border-slate-800/90 bg-slate-900/75 text-slate-300 hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
                 }`}
               >
-                <Settings className="h-4 w-4 text-indigo-300" />
+                <Settings className="h-3.5 w-3.5 text-indigo-300" />
                 <span>Preferences</span>
-                <span className={`h-2.5 w-2.5 rounded-full border border-white/25 ${theme.swatchCls}`} />
-                <ChevronDown className="h-3.5 w-3.5 opacity-75" />
+                <span className={`h-2 w-2 rounded-full border border-white/25 ${theme.swatchCls}`} />
+                <ChevronDown className="h-3 w-3 opacity-75" />
               </button>
 
               {prefsMenuOpen && (
@@ -1078,51 +1078,51 @@ export function SuiteHomePage({
             role="tablist"
             aria-label="Workspace wings"
             data-hub-wing-tabs="true"
-            className="flex items-end gap-1 overflow-x-auto no-scrollbar -mb-px"
+            className="flex items-end gap-1.5 overflow-x-auto overflow-y-hidden no-scrollbar -mb-px"
           >
             <button
               type="button"
               role="tab"
               aria-selected={wingFilter === "lore"}
               onClick={() => setWingFilter("lore")}
-              className={folderTabClass(wingFilter === "lore", "emerald")}
+              className={folderTabClass(wingFilter === "lore", "emerald", "lg")}
             >
-              <LoreWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <LoreWingEmblem className="h-[18px] w-[18px] shrink-0" />
               <span>Lore</span>
-              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">learn &amp; master</span>
+              <span className="hidden sm:inline text-[11px] font-normal italic opacity-70">learn &amp; master</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={wingFilter === "forge"}
               onClick={() => setWingFilter("forge")}
-              className={folderTabClass(wingFilter === "forge", "purple")}
+              className={folderTabClass(wingFilter === "forge", "purple", "lg")}
             >
-              <ForgeWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <ForgeWingEmblem className="h-[18px] w-[18px] shrink-0" />
               <span>Forge</span>
-              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">build &amp; apply</span>
+              <span className="hidden sm:inline text-[11px] font-normal italic opacity-70">build &amp; apply</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={wingFilter === "press"}
               onClick={() => setWingFilter("press")}
-              className={folderTabClass(wingFilter === "press", "rose")}
+              className={folderTabClass(wingFilter === "press", "rose", "lg")}
             >
-              <PressWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <PressWingEmblem className="h-[18px] w-[18px] shrink-0" />
               <span>Press</span>
-              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">write &amp; publish</span>
+              <span className="hidden sm:inline text-[11px] font-normal italic opacity-70">write &amp; publish</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={wingFilter === "missions"}
               onClick={() => setWingFilter("missions")}
-              className={folderTabClass(wingFilter === "missions", "amber")}
+              className={folderTabClass(wingFilter === "missions", "amber", "lg")}
             >
-              <MissionsWingEmblem className="h-3.5 w-3.5 shrink-0" />
+              <MissionsWingEmblem className="h-[18px] w-[18px] shrink-0" />
               <span>Missions</span>
-              <span className="hidden sm:inline text-[10px] font-normal italic opacity-75">deep dives &amp; exams</span>
+              <span className="hidden sm:inline text-[11px] font-normal italic opacity-70">deep dives &amp; exams</span>
             </button>
           </div>
 
