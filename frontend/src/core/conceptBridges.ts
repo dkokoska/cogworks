@@ -520,7 +520,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Biochemistry Kinetics & Inhibitor Arena",
       detail: "Inspect hyperbolic saturation, active-site binding curves, and metabolic pathways in full depth.",
-      tab: "play",
+      tab: "enzyme-lab",
     },
     thoughtExperiment: "Why does an uncompetitive inhibitor lower BOTH Km and Vmax equally so its Lineweaver-Burk slope stays completely parallel?",
   },
@@ -772,7 +772,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Classical Mechanics & Thermodynamics",
       detail: "Connect ideal gas PV work, adiabatic curves, and conservation laws directly.",
-      tab: "heat-lab",
+      tab: "thermo-lab",
     },
     thoughtExperiment: "Why would building a jet turbine blade out of pure stiff ceramic shatter on startup despite withstanding higher temperatures than steel?",
   },
@@ -793,7 +793,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Binary Search & Hash Data Structures",
       detail: "Trace O(log N) search bounds and uniform hash collision math interactively.",
-      tab: "search-lab",
+      tab: "search-sort-lab",
     },
     thoughtExperiment: "Why do adding virtual nodes slash shard imbalance variance without increasing the fraction of keys displaced during cluster expansion?",
   },
@@ -1255,7 +1255,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Harmonic Series & Timbre Explorer",
       detail: "Compare Just Intonation fifths, 12-TET beating & instrument overtone envelopes.",
-      tab: "harmonics-lab",
+      tab: "wave-lab",
     },
     thoughtExperiment: "Why can two instruments play the exact same 440 Hz pitch at identical loudness yet sound unmistakably different?",
   },
@@ -1276,7 +1276,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Asymptotic Scaling & Divide-and-Conquer",
       detail: "Compare quadratic O(n^2) loops against O(n log n) recursion trees live.",
-      tab: "playground",
+      tab: "bigo-lab",
     },
     thoughtExperiment: "Why does $N = 1024$ drop from ~1,048,576 complex multiplies to just ~5,120 butterflies under Radix-2 splitting?",
   },
@@ -1297,7 +1297,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "AC RLC Impedance & Phasor Resonance",
       detail: "Inspect analog Q-factor peaks and capacitive/inductive phase shifts in s-space.",
-      tab: "circuits-lab",
+      tab: "circuit-lab",
     },
     thoughtExperiment: "Why can digital DSP filters NEVER fix aliasing that already happened inside an unprotected analog-to-digital converter?",
   },
@@ -1318,7 +1318,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Shannon Entropy & Channel Capacity Lab",
       detail: "Sweep signal-to-noise ratio and compression block lengths near channel limits.",
-      tab: "shannon-lab",
+      tab: "entropy-lab",
     },
     thoughtExperiment: "What happens if an audio DAC adds infinitesimal shaped dither noise before truncating to 16 bits?",
   },
@@ -1402,7 +1402,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Stocks, Delays & Bullwhip Archetypes",
       detail: "Simulate policy overshoot caused by delayed inventory feedback.",
-      tab: "delay-lab",
+      tab: "stocks-lab",
     },
     thoughtExperiment: "What simple structural fix (beyond lowering aggression Kp) stops hunting oscillations in both delayed shower valves and global supply chains?",
   },
@@ -1465,7 +1465,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "BFS / Dijkstra Shortest Paths & Graph Traversal",
       detail: "Visualize breadth-first frontier expansion across weighted nodes.",
-      tab: "graph-lab",
+      tab: "dp-tree-lab",
     },
     thoughtExperiment: "Why does uniform teleportation (1−α) keep PageRank power iteration converging in ~50 steps even on trillion-edge web graphs?",
   },
@@ -1591,7 +1591,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Curved Spacetime Geodesics & Orbit Precession",
       detail: "Explore gravitational redshift, Schwarzschild horizons & bent starlight.",
-      tab: "curvature-lab",
+      tab: "gravity-lab",
     },
     thoughtExperiment: "Why can ants confined forever inside a 2D surface still prove whether they live on a flat plane or a curved sphere?",
   },
@@ -1612,7 +1612,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Multivariable Gradients, Divergence & Integrals",
       detail: "Visualize local slopes, tangent planes & area accumulation.",
-      tab: "calculus-lab",
+      tab: "slope-lab",
     },
     thoughtExperiment: "Why does curling a flat pizza strip crosswise prevent its front tip from drooping under gravity?",
   },
@@ -1675,7 +1675,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Bloch Sphere Spinors & Double-Slit Interference",
       detail: "Explore wave-particle superposition & relative complex phases cleanly.",
-      tab: "bloch-lab",
+      tab: "circuit-lab",
     },
     thoughtExperiment: "Why does applying Hadamard twice return |0⟩ identically whereas flipping a fair classical coin twice leaves 50/50 uncertainty?",
   },
@@ -1717,7 +1717,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "RSA Modular Math, TLS 1.3 & Hash Security",
       detail: "Compare classical public-key exchange against post-quantum resistance.",
-      tab: "rsa-lab",
+      tab: "crypto-lab",
     },
     thoughtExperiment: "Even if quantum computers can't clone unknown qubits, why MUST Eve introduce 25% sifted errors when intercepting BB84 photons?",
   },
@@ -1738,7 +1738,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Hamming (7,4) Syndromes & Shannon Entropy",
       detail: "Connect single-bit parity syndrome decoding and noisy-channel capacity.",
-      tab: "hamming-lab",
+      tab: "channel-lab",
     },
     thoughtExperiment: "Why can stabilizer checks correct a tiny 0.02-radian analog rotation cleanly without measuring α or β?",
   },
@@ -1759,7 +1759,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Bandit Arena & Active Inference Maze",
       detail: "Compare UCB1 and Thompson Sampling exploration against epistemic Expected Free Energy.",
-      tab: "bandit-lab",
+      tab: "bandits-lab",
     },
     thoughtExperiment: "Why does setting c_puct near zero let a deceptive 78% neural prior trap AlphaZero permanently in Move A?",
   },
@@ -1780,7 +1780,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "2-Link IK & LQR Optimal Control",
       detail: "Tune quadratic state and control penalties Q and R via continuous-time Riccati synthesis.",
-      tab: "lqr-lab",
+      tab: "robotics-lab",
     },
     thoughtExperiment: "When does rising negative living penalty make Bellman Value Iteration sprint back toward the risky cliff edge?",
   },
@@ -1822,7 +1822,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Equilibrium, Incentives & Asymmetric Information",
       detail: "Model principal-agent distortions and strategic equilibria across economic games.",
-      tab: "game-lab",
+      tab: "gametheory-lab",
     },
     thoughtExperiment: "Why is Direct Preference Optimization (DPO) algebraically equivalent to optimizing KL-regularized RLHF?",
   },
@@ -1864,7 +1864,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "TLS Handshake, RSA & Asymmetric Lab",
       detail: "Connect cipher suites, certificates, and forward secrecy into real-world HTTPS handshakes.",
-      tab: "rsa-lab",
+      tab: "crypto-lab",
     },
     thoughtExperiment: "How do two ECDSA signatures generated with one repeated nonce k immediately expose signing key d?",
   },
@@ -1885,7 +1885,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Matrix Warps, Determinants & Eigenbases",
       detail: "Visualize matrix shear distortion, conditioning, and orthogonal projections in 2D.",
-      tab: "eigen-lab",
+      tab: "matrix-lab",
     },
     thoughtExperiment: "Why do basis vectors (4,1),(1,4) and (7,13),(8,17) generate the EXACT same infinite grid despite failing Babai at σ=1.4?",
   },
@@ -1927,7 +1927,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Statics, Torque & Heat Flow Sandbox",
       detail: "Explore vector force equilibrium, conductive heat flux, and thermal inertia.",
-      tab: "heat-lab",
+      tab: "thermo-lab",
     },
     thoughtExperiment: "Why does halving a steel bridge truss's height double internal chord compression without adding extra truck load?",
   },
@@ -1990,7 +1990,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Equilibrium, Incentives & Game Payoffs",
       detail: "Compare Prisoner's Dilemma incentives with corrective Pigouvian market pricing.",
-      tab: "game-lab",
+      tab: "gametheory-lab",
     },
     thoughtExperiment: "Why are London, Stockholm, and Manhattan congestion zones mathematically identical to curing Braess's Paradox?",
   },
@@ -2116,7 +2116,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Attention, Memory & Bias Labs",
       detail: "Explore 4-slot working memory chunking and perceptual attentional bottlenecks.",
-      tab: "memory-lab",
+      tab: "chunking-lab",
     },
     thoughtExperiment: "Why does adding bright 'NEW' alert badges to two-thirds of dashboard cards double user search times?",
   },
@@ -2137,7 +2137,7 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Proportion, Color & Perspective",
       detail: "Inspect golden proportions, perceptual color harmony & geometric perspective vanishing.",
-      tab: "perspective-lab",
+      tab: "visual-lab",
     },
     thoughtExperiment: "Why does an 'O' rendered identically at 100.0 px cap-height look visibly shorter than an 'H' right beside it?",
   },
@@ -2158,9 +2158,114 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     inB: {
       heading: "Scoop Publishing Studio",
       detail: "Arrange multi-column proofs, pull quotes & front covers live.",
-      tab: "overview",
+      tab: "newsroom",
     },
     thoughtExperiment: "How does splitting a 110ch full-page article into two 52ch columns improve comprehension immediately?",
+  },
+  {
+    id: "agents-llm",
+    factoryA: "agents",
+    factoryB: "llm",
+    title: "Hybrid RAG Tool Routing vs. Transformer Self-Attention & KV Budgets",
+    tagline: "External vector/BM25 retrieval extends limited context windows without drowning QKV attention heads.",
+    sharedPattern:
+      "Finite transformer KV memory and lost-in-the-middle attention decay force agentic harnesses to prune, rerank via RRF, and sandbox untrusted retrieved context safely.",
+    sharedFormula: "$\\text{RRF}(d) = \\sum_i \\frac{1}{k + \\text{rank}_i(d)}, \\quad \\text{KV} = 2 L n_{\\text{kv}} d_h S \\cdot b$",
+    inA: {
+      heading: "Hybrid RAG & Prompt-Defense Lab",
+      detail: "Balance dense vector vs BM25 lexical recall and stop prompt injection cleanly.",
+      tab: "rag-lab",
+    },
+    inB: {
+      heading: "Attention & KV-Cache Labs",
+      detail: "Inspect QK^T attention focus maps and multi-layer KV VRAM scaling.",
+      tab: "attn-lab",
+    },
+    thoughtExperiment: "Why can stuffing 50 irrelevant chunks into an agent prompt hurt tool reliability even when tokens fit the window?",
+  },
+  {
+    id: "algebra-calculus",
+    factoryA: "algebra",
+    factoryB: "calculus",
+    title: "Linear Slope Ratios (m = Δy/Δx) vs. Instantaneous Tangent Derivatives",
+    tagline: "Calculus simply shrinks Algebra's rise-over-run secant triangle down cleanly to Δx → 0.",
+    sharedPattern:
+      "Constant average change y = mx + b and quadratic parabola tangent lines generalize directly into local linear approximations f(x + dx) ≈ f(x) + f'(x)dx.",
+    sharedFormula: "$m_{\\text{sec}} = \\frac{f(x + \\Delta x) - f(x)}{\\Delta x} \\xrightarrow{\\Delta x \\to 0} f'(x)$",
+    inA: {
+      heading: "Lines, Balance & Parabola Lab",
+      detail: "Test slopes, exponential doubling & vertex shifts visually.",
+      tab: "balance-lab",
+    },
+    inB: {
+      heading: "Secant → Tangent Slope Lab",
+      detail: "Slide h smoothly toward zero until the purple secant kisses the curve.",
+      tab: "slope-lab",
+    },
+    thoughtExperiment: "Why can a runner average 6 mph over an hour yet momentarily trigger 10 mph on a speed radar?",
+  },
+  {
+    id: "genchem-orgo",
+    factoryA: "genchem",
+    factoryB: "orgo",
+    title: "pH Buffers & Le Chatelier Acid-Base vs. Nucleophilic Equilibrium",
+    tagline: "Henderson–Hasselbalch protonation state dictates whether carbonyls & amines attack or repel cleanly.",
+    sharedPattern:
+      "Buffer pH relative to pKa determines conjugate base nucleophilicity while thermodynamic ΔG° and activation ΔG‡ govern competing kinetic vs equilibrium pathways.",
+    sharedFormula: "$\\text{pH} = \\text{p}K_a + \\log_{10}\\frac{[A^-]}{[HA]}, \\quad \\Delta G^\\circ = -RT\\ln K$",
+    inA: {
+      heading: "Live Titration & pH Curve Lab",
+      detail: "Locate buffer zones and equivalence pKa inflections across weak/strong pairs.",
+      tab: "titration-lab",
+    },
+    inB: {
+      heading: "Mechanism & Substitution Arena",
+      detail: "Predict nucleophile pKa drive across SN2, SN1 & carbonyl acyl transfers.",
+      tab: "reaction-lab",
+    },
+    thoughtExperiment: "Why does strongly protonating an amine below pKa - 3 suddenly shut down SN2 attack?",
+  },
+  {
+    id: "networking-cyber",
+    factoryA: "networking",
+    factoryB: "cyber",
+    title: "TCP 3-Way Handshakes & Packet Routing vs. SYN Floods & TLS Defense",
+    tagline: "Clean transport state machines and unauthenticated DNS/IP headers become exact attack surfaces unless hardened.",
+    sharedPattern:
+      "Stateful SYN half-open queues, plain DNS caches & CIDR boundaries create DDoS exhaustions and spoofing paths that SYN cookies, TLS 1.3 & firewalls mitigate.",
+    sharedFormula: "$\\text{cwnd} \\to \\text{cwnd}/2\\text{ on drop}, \\quad \\text{ECDH}_{\\text{eph}} \\implies \\text{Forward Secrecy}$",
+    inA: {
+      heading: "TCP Handshake & Congestion Lab",
+      detail: "Inject packet loss on SYN-ACK flows & trace cwnd AIMD sawtooth curves.",
+      tab: "handshake-lab",
+    },
+    inB: {
+      heading: "Live Packet & Firewall Arena",
+      detail: "Drop SYN floods cleanly without blocking legitimate TLS 1.3 HTTPS traffic.",
+      tab: "packet-lab",
+    },
+    thoughtExperiment: "Why can stateless SYN cookies survive massive spoofed flood packets without filling kernel backlog RAM?",
+  },
+  {
+    id: "rhetoric-inkwell",
+    factoryA: "rhetoric",
+    factoryB: "inkwell",
+    title: "Toulmin Warrants & Clarity Cuts -> Automated Essay & Rubric Craft",
+    tagline: "Convert persuasive thesis architecture and Zinsser de-cluttering straight into top-scoring essays.",
+    sharedPattern:
+      "Strong writing anchors contestable claims with explicit evidence + causal warrants while trimming nominalizations and varying sentence burstiness cleanly.",
+    sharedFormula: "$\\text{Claim} + \\text{Evidence} \\xrightarrow{\\text{Warrant}} \\text{Thesis} \\quad (\\text{Cut filler} > 20\\%)$",
+    inA: {
+      heading: "Argument & Clarity Cutter Labs",
+      detail: "Assemble steelman claims, test rebuttal qualifiers & slash filler phrasing.",
+      tab: "argument-lab",
+    },
+    inB: {
+      heading: "Inkwell Writing & Rubric Studio",
+      detail: "Grade full essays against 6 analytic traits & inspect AI stylometrics live.",
+      tab: "grader",
+    },
+    thoughtExperiment: "Why does replacing 'there is a tendency for delays to cause errors' with 'delays trigger errors' sharpen clarity immediately?",
   },
 ];
 

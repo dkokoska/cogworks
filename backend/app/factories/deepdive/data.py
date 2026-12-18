@@ -109,7 +109,7 @@ RIEMANN_DOSSIER_SEED: dict[str, Any] = {
     "lore_links": [
         {
             "factory_id": "calculus",
-            "tab": "calculus-lab",
+            "tab": "slope-lab",
             "title": "Visual Calculus: Integrals & Li(x)",
             "reason": "See why integrating 1/ln(t) gives Li(x), the smooth backbone of prime density.",
         },
@@ -133,13 +133,13 @@ RIEMANN_DOSSIER_SEED: dict[str, Any] = {
         },
         {
             "factory_id": "quantum",
-            "tab": "well-lab",
+            "tab": "wave-lab",
             "title": "Quantum Mechanics: Eigenvalues & Energy Levels",
             "reason": "Connect discrete spectral lines to Montgomery-Odlyzko GUE zero spacings.",
         },
         {
             "factory_id": "cyber",
-            "tab": "rsa-lab",
+            "tab": "crypto-lab",
             "title": "Cybersecurity: RSA Key Primes",
             "reason": "Separate real cryptographic hardness (factoring) from prime distribution theory.",
         },
@@ -262,7 +262,7 @@ PVSNP_DOSSIER_SEED: dict[str, Any] = {
         },
         {
             "factory_id": "cyber",
-            "tab": "rsa-lab",
+            "tab": "crypto-lab",
             "title": "Cybersecurity: Trapdoor Hardness",
             "reason": "See why digital signatures and RSA rely on one-way asymmetry (NP ∩ coNP).",
         },
@@ -393,7 +393,7 @@ PROTEIN_FOLDING_DOSSIER_SEED: dict[str, Any] = {
         },
         {
             "factory_id": "physics",
-            "tab": "heat-lab",
+            "tab": "thermo-lab",
             "title": "Physics: Thermal Energy & Equilibrium",
             "reason": "Link temperature kT, Boltzmann statistics, and heat flow to molecular motion.",
         },
@@ -514,7 +514,7 @@ QUANTUM_SHOR_DOSSIER_SEED: dict[str, Any] = {
         },
         {
             "factory_id": "cyber",
-            "tab": "tls-lab",
+            "tab": "crypto-lab",
             "title": "Cybersecurity: RSA & PQC Migration",
             "reason": "See how TLS 1.3 defends against Shor with post-quantum key exchange.",
         },
@@ -626,7 +626,7 @@ CONSCIOUSNESS_DOSSIER_SEED: dict[str, Any] = {
         {"factory_id": "neuro", "tab": "synapse-lab", "title": "Neuroscience: Circuits & Anesthesia", "reason": "See how Hodgkin–Huxley inhibition, thalamus gates & split-brain lesions reshape awareness."},
         {"factory_id": "alife", "tab": "bioelectric-lab", "title": "Artificial Life: Basal Cognition & V_mem", "reason": "Explore scale-free cognitive light cones, aneural bioelectric memory & Xenobot plasticity."},
         {"factory_id": "philosophy", "tab": "contract-mind-lab", "title": "Philosophy: Qualia & AI Matrix", "reason": "Compare Chalmers, Nagel, Mary's Room & Chinese Room against AI agency metrics."},
-        {"factory_id": "cogpsych", "tab": "memory-lab", "title": "CogPsych: Working Memory", "reason": "Inspect why conscious Global Workspace holds ~4±1 chunks simultaneously."},
+        {"factory_id": "cogpsych", "tab": "chunking-lab", "title": "CogPsych: Working Memory", "reason": "Inspect why conscious Global Workspace holds ~4±1 chunks simultaneously."},
         {"factory_id": "infotheory", "tab": "kl-lab", "title": "InfoTheory: KL & Entropy", "reason": "Explore D_KL divergence and Lempel–Ziv compressibility underlying IIT Φ and PCI."},
     ],
     "milestones": [
@@ -719,10 +719,10 @@ ABIOGENESIS_DOSSIER_SEED: dict[str, Any] = {
     ],
     "lore_links": [
         {"factory_id": "alife", "tab": "evolution-lab", "title": "Artificial Life: Autopoiesis & Evolution", "reason": "Test Eigen error thresholds, Lenia autopoietic solitons & open-ended evolutionary dynamics."},
-        {"factory_id": "biochem", "tab": "dna-lab", "title": "Biochemistry: RNA & Ribozymes", "reason": "Inspect nucleotides, base pairing, enzyme kinetics & pre-protein catalysis."},
+        {"factory_id": "biochem", "tab": "codon-lab", "title": "Biochemistry: RNA & Ribozymes", "reason": "Inspect nucleotides, base pairing, enzyme kinetics & pre-protein catalysis."},
         {"factory_id": "cellbio", "tab": "membrane-lab", "title": "CellBio: Amphiphile Protocells", "reason": "Test amphiphilic fatty-acid bilayer self-assembly and osmotic ion gradients."},
         {"factory_id": "earthlife", "tab": "popgen-lab", "title": "Earth & Life: Pre-Biotic Selection", "reason": "Model replicator dominance, selection σ vs drift & deep Hadean time."},
-        {"factory_id": "orgo", "tab": "stereo-lab", "title": "Orgo: Chirality & Carbon Chemistry", "reason": "Understand why life demands 100% L-amino acids & D-sugars (homochirality)."},
+        {"factory_id": "orgo", "tab": "reaction-lab", "title": "Orgo: Chirality & Carbon Chemistry", "reason": "Understand why life demands 100% L-amino acids & D-sugars (homochirality)."},
     ],
     "milestones": [
         {"year": "1953", "title": "Miller–Urey Spark Experiment", "detail": "Demonstrates lightning + reduced gases synthesize multiple amino acids abiotically."},
@@ -813,7 +813,7 @@ FUSION_DOSSIER_SEED: dict[str, Any] = {
         },
     ],
     "lore_links": [
-        {"factory_id": "physics", "tab": "heat-lab", "title": "Physics: Plasma Pressure & Thermo", "reason": "Explore ideal plasma kinetic energy nT = P and adiabatic compression work."},
+        {"factory_id": "physics", "tab": "thermo-lab", "title": "Physics: Plasma Pressure & Thermo", "reason": "Explore ideal plasma kinetic energy nT = P and adiabatic compression work."},
         {"factory_id": "em", "tab": "field-lab", "title": "EM: Lorentz Helices & B-Fields", "reason": "See why charged ions gyrate tightly around helical tokamak magnetic lines."},
         {"factory_id": "relativity", "tab": "particles-lab", "title": "Relativity: Binding Curve & E=mc²", "reason": "Inspect the steep Fe-56 nuclear binding jump fueling D–T 17.6 MeV output."},
         {"factory_id": "matfluid", "tab": "stress-lab", "title": "Materials: Neutron Wall Creep", "reason": "Understand tungsten divertor heat flux & crystal defect tolerance."},
@@ -907,9 +907,9 @@ AI_ALIGN_DOSSIER_SEED: dict[str, Any] = {
         },
     ],
     "lore_links": [
-        {"factory_id": "llm", "tab": "attention-lab", "title": "LLMs: Attention Heads & KV Stream", "reason": "Inspect residual stream dimensions, token logits & sampling temperature."},
-        {"factory_id": "ml", "tab": "grad-lab", "title": "ML: Representation & L1 Regularization", "reason": "See why L1 sparsity drives tiny weights to exact zero cleanly."},
-        {"factory_id": "agents", "tab": "evals-lab", "title": "Agents: Guardrails & Evals", "reason": "Design calibrated rubric judges and prompt-injection defense harnesses."},
+        {"factory_id": "llm", "tab": "attn-lab", "title": "LLMs: Attention Heads & KV Stream", "reason": "Inspect residual stream dimensions, token logits & sampling temperature."},
+        {"factory_id": "ml", "tab": "opt-lab", "title": "ML: Representation & L1 Regularization", "reason": "See why L1 sparsity drives tiny weights to exact zero cleanly."},
+        {"factory_id": "agents", "tab": "eval-lab", "title": "Agents: Guardrails & Evals", "reason": "Design calibrated rubric judges and prompt-injection defense harnesses."},
         {"factory_id": "infotheory", "tab": "kl-lab", "title": "InfoTheory: KL Divergence Bounds", "reason": "Visualize Forward vs Reverse KL anchoring inside RLHF & DPO."},
     ],
     "milestones": [
@@ -999,9 +999,9 @@ AGING_DOSSIER_SEED: dict[str, Any] = {
         },
     ],
     "lore_links": [
-        {"factory_id": "cellbio", "tab": "dna-lab", "title": "CellBio: Chromatin, DNA & ATP", "reason": "Explore transcription, mitochondrial ROS turbines & membrane integrity."},
+        {"factory_id": "cellbio", "tab": "punnett-lab", "title": "CellBio: Chromatin, DNA & ATP", "reason": "Explore transcription, mitochondrial ROS turbines & membrane integrity."},
         {"factory_id": "physiology", "tab": "endo-immune-lab", "title": "Physiology: Immune & Insulin Signaling", "reason": "See how inflammaging & IGF-1/mTOR pathways regulate whole-body homeostasis."},
-        {"factory_id": "biochem", "tab": "kinetics-lab", "title": "Biochem: Enzyme & Drug Kinetics", "reason": "Inspect allosteric inhibition of mTORC1 & senolytic BCL-2 pathways."},
+        {"factory_id": "biochem", "tab": "enzyme-lab", "title": "Biochem: Enzyme & Drug Kinetics", "reason": "Inspect allosteric inhibition of mTORC1 & senolytic BCL-2 pathways."},
         {"factory_id": "diffeq", "tab": "phase-lab", "title": "DiffEq: Exponential Hazard Loops", "reason": "Connect Gompertz hazard accumulation dN/dt = −h(t)N cleanly to ODE stability."},
     ],
     "milestones": [

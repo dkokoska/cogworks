@@ -538,7 +538,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "quantum",
-        tab: "bloch-lab",
+        tab: "circuit-lab",
         label: "Quantum States, Entropy & QEC",
         why: "Generalize Shannon bits & Hamming parity checks into superposition Bloch qubits.",
       },
@@ -632,6 +632,12 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
         why: "Plot speech acoustics, split hierarchical syntax & shape pure-compression stone vaults.",
       },
       {
+        factoryId: "rhetoric",
+        tab: "argument-lab",
+        label: "Toulmin Claims, Steelmanning & Clarity Cuts",
+        why: "Turn institutional and legal evidence into crisp contestable theses and concise prose.",
+      },
+      {
         factoryId: "philosophy",
         tab: "contract-mind-lab",
         label: "Rawls' Veil & Global Philosophy",
@@ -672,7 +678,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "decision",
-        tab: "overview",
+        tab: "forge",
         label: "Decision & Argument Forge",
         why: "Apply pre-mortems and expected value rigor across high-stakes engineering calls.",
       },
@@ -693,7 +699,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "linalg",
-        tab: "eigen-lab",
+        tab: "matrix-lab",
         label: "Eigenvalues, Diagonalization & Secular Matrices",
         why: "Diagonalize Huckel Hamiltonians and molecular normal-mode Hessians.",
       },
@@ -705,7 +711,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "genchem",
-        tab: "thermo-lab",
+        tab: "gas-lab",
         label: "Gas Laws, Delta G & Buffer Thermodynamics",
         why: "Anchor fundamental equilibria and Nernst potentials cleanly.",
       },
@@ -860,13 +866,13 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "music",
-        tab: "harmonics-lab",
+        tab: "wave-lab",
         label: "Acoustic Overtones, Timbre & Just Ratios",
         why: "Hear how integer overtone amplitudes sculpt vowel formants and instrument timbres.",
       },
       {
         factoryId: "algorithms",
-        tab: "playground",
+        tab: "bigo-lab",
         label: "Divide-and-Conquer Symmetry to O(N log N)",
         why: "Connect recursive even/odd decomposition to the Cooley–Tukey FFT butterfly graph.",
       },
@@ -884,7 +890,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "infotheory",
-        tab: "shannon-lab",
+        tab: "entropy-lab",
         label: "Shannon Channel Capacity & Bandwidth SNR Limits",
         why: "Unite Fourier bandwidth B and noise variance sigma^2 into C = B log2(1 + S/N).",
       },
@@ -944,7 +950,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
     stops: [
       {
         factoryId: "algorithms",
-        tab: "graph-lab",
+        tab: "dp-tree-lab",
         label: "Graph Traversals, BFS & Shortest Paths",
         why: "Master BFS hops and connected-component traversals before adding random Small-World bridges.",
       },
@@ -1052,7 +1058,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "relativity",
-        tab: "curvature-lab",
+        tab: "gravity-lab",
         label: "Curved Spacetime Geodesics & Gravity",
         why: "Extend 2D Gaussian curvature directly into Einstein geodesic light bending.",
       },
@@ -1079,7 +1085,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
     stops: [
       {
         factoryId: "quantum",
-        tab: "bloch-lab",
+        tab: "circuit-lab",
         label: "Single-Qubit Spinors, Interference & Bloch Waves",
         why: "Ground complex probability amplitudes and phase before adding CNOT couplers.",
       },
@@ -1109,7 +1115,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
       {
         factoryId: "cyber",
-        tab: "rsa-lab",
+        tab: "crypto-lab",
         label: "Classical RSA/ECC & Post-Quantum Lattices",
         why: "Pair physical BB84 security with classical Shor-resistant ML-KEM cryptography.",
       },
@@ -1124,7 +1130,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
     stops: [
       {
         factoryId: "control",
-        tab: "lqr-lab",
+        tab: "robotics-lab",
         label: "LQR Optimal Control & Receding-Horizon Feedback",
         why: "See deterministic quadratic value-to-go and gain synthesis before adding discrete stochastic slip.",
       },
@@ -1169,7 +1175,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
     stops: [
       {
         factoryId: "cyber",
-        tab: "rsa-lab",
+        tab: "crypto-lab",
         label: "Classical Asymmetric RSA, Signatures & TLS Handshakes",
         why: "Ground public-key primitives, hash binding, and why factoring/discrete logs need tighter groups.",
       },
@@ -1214,7 +1220,7 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
     stops: [
       {
         factoryId: "physics",
-        tab: "heat-lab",
+        tab: "thermo-lab",
         label: "Static Equilibrium, Heat Capacity & Harmonic Waves",
         why: "Ground vector force balancing, conductive thermal inertia, and structural resonance.",
       },

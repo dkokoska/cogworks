@@ -7,7 +7,7 @@ export interface MapNode {
   col: 0 | 1 | 2 | 3;
   row: number;
   accent: string;
-  wing: "lore" | "forge" | "missions" | "upcoming";
+  wing: "lore" | "forge" | "press" | "missions" | "upcoming";
   tracks: Exclude<MapTrack, "all">[];
   summary: string;
 }
@@ -627,6 +627,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life"],
     summary: "4-Div Written Quals, 2nd-Year Oral Committee Arena, Chalk-Talks & JACS/GRFP Rubrics.",
   },
+  {
+    id: "scoop",
+    title: "Scoop Publishing Studio",
+    shortTag: "Press · Magazine & Newsroom",
+    col: 3,
+    row: 13,
+    accent: "#f59e0b",
+    wing: "press",
+    tracks: ["core-ideas"],
+    summary: "Flatplan cover & spread layout, multi-column proofs, Pull Quotes, Booklet & EPUB 3 export.",
+  },
 ];
 
 export const MAP_EDGES: MapEdge[] = [
@@ -908,4 +919,6 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "architecture", to: "design", why: "Proportional grids, structural hierarchy & light-control craft span buildings and typography" },
   { from: "rhetoric", to: "design", why: "Document clarity & argument emphasis translate directly into scannable typographic hierarchy" },
   { from: "design", to: "scoop", why: "OKLCH tokens, 45–75 ch measures & Gestalt grids sharpen multi-column Scoop magazines" },
+  { from: "inkwell", to: "scoop", why: "Graded essays flow directly into formatted multi-column Scoop issues" },
+  { from: "rhetoric", to: "scoop", why: "Toulmin framing & sharp headline cuts craft compelling magazine decks" },
 ];

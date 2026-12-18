@@ -200,14 +200,14 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "design", "tab": "color-lab", "title": "Visual Design, Typography & Color Science", "reason": "Simulate OKLCH vs HSL perceptual contrast, modular type grids, Gestalt hierarchy & camera DoF"},
             {"factory_id": "em", "tab": "optics-lab", "title": "Electromagnetism & Optics", "reason": "Connect Snell's refraction, thin-lens equations & diffraction directly to camera lenses"},
             {"factory_id": "cogpsych", "tab": "bias-lab", "title": "Cognitive Psychology", "reason": "Ground pre-attentive pop-out, Gestalt chunking & visual attention heuristics"},
-            {"factory_id": "lingart", "tab": "perspective-lab", "title": "Linguistics & Visual Art", "reason": "Pair typographic proportions, spatial framing & visual balance"},
+            {"factory_id": "lingart", "tab": "visual-lab", "title": "Linguistics & Visual Art", "reason": "Pair typographic proportions, spatial framing & visual balance"},
         ]
     if any(w in low for w in ("pharmacokinetics", "pharmacodynamics", "therapeutic window", "loading dose", "half-life", "ec50", "competitive antagonist", "non-competitive", "partial agonist", "clonal expansion", "adaptive immunity", "antibiotic resistance", "mutant selection window", "immunology", "vaccine")):
         return [
             {"factory_id": "pharma", "tab": "pk-lab", "title": "Pharmacology, Dosing & Immunology", "reason": "Simulate multi-dose PK accumulation, Hill agonist/antagonist binding, memory immunity & AMR"},
             {"factory_id": "biochem", "tab": "enzyme-lab", "title": "Biochemistry & Medicine", "reason": "Connect enzyme inhibition kinetics directly into receptor pharmacodynamics"},
             {"factory_id": "physiology", "tab": "cardio-lab", "title": "Physiology & Homeostasis", "reason": "Link renal clearance scaling & blood delivery straight into drug elimination half-lives"},
-            {"factory_id": "molbio", "tab": "pcr-lab", "title": "Molecular Genetics & Micro", "reason": "Inspect bacterial mutation genetics and viral replication underlying antimicrobial escape"},
+            {"factory_id": "molbio", "tab": "gel-lab", "title": "Molecular Genetics & Micro", "reason": "Inspect bacterial mutation genetics and viral replication underlying antimicrobial escape"},
         ]
     if any(w in low for w in ("neuro", "synapse", "neuron", "consciousness", "qualia", "aging", "longevity", "telomere", "senescence", "physiology", "cardio", "immune")):
         return [
@@ -249,7 +249,7 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "pchem", "tab": "statmech-lab", "title": "Physical Chemistry: Stat Mech & Eyring TST", "reason": "Simulate canonical partition functions, Cv quantum freeze-out & transition-state kinetics"},
             {"factory_id": "pchem", "tab": "quantum-mo-lab", "title": "Huckel pi-MOs & Morse Spectroscopy", "reason": "Solve Frost circles, conjugated stability & anharmonic Franck-Condon vertical shifts"},
             {"factory_id": "quantum", "tab": "wave-lab", "title": "Quantum Mechanics", "reason": "Connect harmonic oscillators and variational stationary states"},
-            {"factory_id": "genchem", "tab": "thermo-lab", "title": "General Chemistry", "reason": "Ground fundamental enthalpy, entropy & Gibbs spontaneity"},
+            {"factory_id": "genchem", "tab": "gas-lab", "title": "General Chemistry", "reason": "Ground fundamental enthalpy, entropy & Gibbs spontaneity"},
         ]
     if any(w in low for w in ("pcr", "blot", "sds-page", "crispr", "virolog", "microbiolog", "antibiotic", "pedigree", "plasmid")):
         return [
@@ -282,29 +282,29 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
     if any(w in low for w in ("truss", "braess", "passive solar", "passivhaus", "tuned mass damper", "base isolation", "skyscraper", "structural engineering", "urban planning", "cantilever", "catenary arch", "seismic damper")):
         return [
             {"factory_id": "architecture", "tab": "truss-lab", "title": "Architecture & Structural Systems", "reason": "Simulate Warren truss loads, Braess traffic equilibria, passive solar eaves & seismic TMDs"},
-            {"factory_id": "physics", "tab": "heat-lab", "title": "Classical Physics & Heat Flow", "reason": "Connect structural statics, resonant harmonic waves & conductive thermal inertia"},
+            {"factory_id": "physics", "tab": "thermo-lab", "title": "Classical Physics & Heat Flow", "reason": "Connect structural statics, resonant harmonic waves & conductive thermal inertia"},
             {"factory_id": "control", "tab": "pid-lab", "title": "Control Theory & Structural Damping", "reason": "Bridge 2-DOF Tuned Mass Damper poles directly to active seismic control"},
             {"factory_id": "networks", "tab": "kuramoto-lab", "title": "Network Science & Urban Flows", "reason": "Relate Wardrop congestion equilibria cleanly to network capacity bottlenecks"},
         ]
     if any(w in low for w in ("elliptic curve", "ecdh", "shamir", "secret sharing", "zero-knowledge", "zero knowledge", "zk-snark", "zk-stark", "schnorr", "fiat-shamir", "pedersen", "learning with errors", "lwe", "lattice cryptography", "babai", "homomorphic")):
         return [
             {"factory_id": "zkcrypto", "tab": "zkp-lab", "title": "Modern Cryptography & Zero-Knowledge", "reason": "Simulate ECDH over F_97, Shamir zero-leakage polynomials, 3-coloring ZKPs & Babai LWE lattices"},
-            {"factory_id": "cyber", "tab": "rsa-lab", "title": "Cybersecurity & Cryptography", "reason": "Connect RSA, TLS 1.3 signatures & practical protocol security directly to elliptic curves"},
+            {"factory_id": "cyber", "tab": "crypto-lab", "title": "Cybersecurity & Cryptography", "reason": "Connect RSA, TLS 1.3 signatures & practical protocol security directly to elliptic curves"},
             {"factory_id": "qcomp", "tab": "bb84-lab", "title": "Quantum Computing & Error Correction", "reason": "Contrast Shor attacks on ECC against post-quantum LWE lattices and BB84 key exchange"},
-            {"factory_id": "linalg", "tab": "eigen-lab", "title": "Visual Linear Algebra", "reason": "Inspect orthogonal vs skewed lattice basis vectors, determinants & Closest Vector rounding"},
+            {"factory_id": "linalg", "tab": "matrix-lab", "title": "Visual Linear Algebra", "reason": "Inspect orthogonal vs skewed lattice basis vectors, determinants & Closest Vector rounding"},
         ]
     if any(w in low for w in ("quantum computing", "grover", "shor", "qft", "qubit", "bell state", "chsh", "stabilizer", "error correction", "qec", "bb84", "qkd", "no-cloning", "post-quantum", "ml-kem")):
         return [
             {"factory_id": "qcomp", "tab": "grover-lab", "title": "Quantum Computing, Circuits & QEC", "reason": "Simulate Bell CHSH violation, O(√N) Grover amplification, Shor 9-qubit syndromes & BB84 QBER"},
-            {"factory_id": "quantum", "tab": "bloch-lab", "title": "Quantum Mechanics", "reason": "Ground single-qubit spinors, Hilbert eigenstates, interference & decoherence physics"},
+            {"factory_id": "quantum", "tab": "circuit-lab", "title": "Quantum Mechanics", "reason": "Ground single-qubit spinors, Hilbert eigenstates, interference & decoherence physics"},
             {"factory_id": "algorithms", "tab": "bigo-lab", "title": "Algorithms & Complexity", "reason": "Compare classical O(N)/sub-exponential search against O(√N) and O((log N)³) speedups"},
-            {"factory_id": "cyber", "tab": "rsa-lab", "title": "Cybersecurity & Cryptography", "reason": "Connect Shor factoring threats to RSA-2048, BB84 key exchange & Post-Quantum Cryptography"},
+            {"factory_id": "cyber", "tab": "crypto-lab", "title": "Cybersecurity & Cryptography", "reason": "Connect Shor factoring threats to RSA-2048, BB84 key exchange & Post-Quantum Cryptography"},
         ]
     if any(w in low for w in ("topology", "euler characteristic", "gauss-bonnet", "gaussian curvature", "holonomy", "parallel transport", "knot theory", "jones polynomial", "reidemeister", "mobius strip", "persistent homology", "vietoris-rips", "betti number", "poincare conjecture", "borsuk-ulam", "hairy ball")):
         return [
             {"factory_id": "topology", "tab": "euler-lab", "title": "Topology, Differential Geometry & Knot Theory", "reason": "Test Gauss–Bonnet curvature conservation, spherical/hyperbolic holonomy, Jones polynomials & Persistent Homology"},
-            {"factory_id": "relativity", "tab": "curvature-lab", "title": "Relativity & Spacetime Geometry", "reason": "Bridge Gaussian curvature and parallel-transport holonomy directly into geodesic spacetime gravity"},
-            {"factory_id": "calculus", "tab": "calculus-lab", "title": "Visual Calculus & Surfaces", "reason": "Connect smooth partial derivatives, vector fields & surface integrals to curvature"},
+            {"factory_id": "relativity", "tab": "gravity-lab", "title": "Relativity & Spacetime Geometry", "reason": "Bridge Gaussian curvature and parallel-transport holonomy directly into geodesic spacetime gravity"},
+            {"factory_id": "calculus", "tab": "slope-lab", "title": "Visual Calculus & Surfaces", "reason": "Connect smooth partial derivatives, vector fields & surface integrals to curvature"},
             {"factory_id": "networks", "tab": "percolation-lab", "title": "Network Science & Criticality", "reason": "Pair simplicial complexes and Betti cycles with graph connected components"},
         ]
     if any(w in low for w in ("active inference", "free energy principle", "friston", "mcmc", "hamiltonian monte carlo", "metropolis", "do-calculus", "judea pearl", "collider bias", "causal discovery", "thompson sampling", "variational inference", "elbo")):
@@ -318,7 +318,7 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
         return [
             {"factory_id": "networks", "tab": "kuramoto-lab", "title": "Network Science, Percolation & Sync", "reason": "Simulate Small-World shortcuts, targeted hub attacks, 2D percolation & Kuramoto fireflies"},
             {"factory_id": "alife", "tab": "turing-lab", "title": "Artificial Life & Emergence", "reason": "Compare network phase transitions with reaction–diffusion & bioelectric emergence"},
-            {"factory_id": "algorithms", "tab": "graph-lab", "title": "Algorithms & Graph Theory", "reason": "Trace BFS shortest paths, spanning clusters & connected components"},
+            {"factory_id": "algorithms", "tab": "dp-tree-lab", "title": "Algorithms & Graph Theory", "reason": "Trace BFS shortest paths, spanning clusters & connected components"},
             {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Connect hub fragility and contagion cascades to systemic leverage points"},
         ]
     if any(w in low for w in ("pid", "kalman", "lqr", "control theory", "feedback loop", "root locus", "cybernetics", "inverse kinematics", "robotics", "inverted pendulum", "nyquist stability", "state space")):
@@ -326,7 +326,7 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "control", "tab": "pid-lab", "title": "Control Theory, Cybernetics & Robotics", "reason": "Simulate PID pendulums, s-plane Root Locus margins, Kalman fusion & 2-link LQR kinematics"},
             {"factory_id": "signals", "tab": "zplane-lab", "title": "Signal Processing & Z-Plane DSP", "reason": "Bridge continuous s-plane poles via z = e^{sT} directly into discrete biquad stability"},
             {"factory_id": "diffeq", "tab": "phase-lab", "title": "Differential Equations & Chaos", "reason": "Inspect eigenvalue stability and nonlinear phase-plane attractors"},
-            {"factory_id": "linalg", "tab": "eigen-lab", "title": "Visual Linear Algebra", "reason": "Connect Riccati matrices, controllability ranks & manipulator Jacobians"},
+            {"factory_id": "linalg", "tab": "matrix-lab", "title": "Visual Linear Algebra", "reason": "Connect Riccati matrices, controllability ranks & manipulator Jacobians"},
         ]
     if any(w in low for w in ("fourier", "fft", "nyquist", "aliasing", "dsp", "signal processing", "spectrogram", "wavelet", "z-transform", "pole-zero", "bode", "k-space", "mri", "fir filter", "iir filter")):
         return [
@@ -338,41 +338,41 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
     if any(w in low for w in ("music", "chord", "harmonic", "timbre", "acoustic", "rhythm", "audio")):
         return [
             {"factory_id": "music", "tab": "wave-lab", "title": "Music Theory & Acoustics", "reason": "Inspect overtones, Just vs 12-TET beats & Euclidean rhythms"},
-            {"factory_id": "physics", "tab": "wave-lab", "title": "Physics: Waves & Harmonics", "reason": "Ground standing string modes & interference"},
+            {"factory_id": "physics", "tab": "waves-lab", "title": "Physics: Waves & Harmonics", "reason": "Ground standing string modes & interference"},
             {"factory_id": "algebra", "tab": "codex", "title": "Visual Algebra: Logs", "reason": "Connect logarithmic decibels & frequency doubling"},
             {"factory_id": "cogpsych", "tab": "codex", "title": "Cognitive Psychology", "reason": "Understand auditory pattern expectation"},
         ]
     if any(w in low for w in ("orbit", "star", "galaxy", "black hole", "planet", "cosmos", "redshift", "astro")):
         return [
             {"factory_id": "astro", "tab": "orbit-lab", "title": "Astronomy & Astrophysics", "reason": "Model Kepler orbits, stellar lifetimes & horizon dilation"},
-            {"factory_id": "physics", "tab": "heat-lab", "title": "Classical Physics", "reason": "Connect gravitation, thermal radiation & energy conservation"},
-            {"factory_id": "calculus", "tab": "calculus-lab", "title": "Visual Calculus", "reason": "Derive orbital trajectories & escape integrals"},
-            {"factory_id": "quantum", "tab": "tunnel-lab", "title": "Quantum Mechanics", "reason": "Link atomic spectra & nuclear fusion tunneling"},
+            {"factory_id": "physics", "tab": "thermo-lab", "title": "Classical Physics", "reason": "Connect gravitation, thermal radiation & energy conservation"},
+            {"factory_id": "calculus", "tab": "slope-lab", "title": "Visual Calculus", "reason": "Derive orbital trajectories & escape integrals"},
+            {"factory_id": "quantum", "tab": "wave-lab", "title": "Quantum Mechanics", "reason": "Link atomic spectra & nuclear fusion tunneling"},
         ]
     if any(w in low for w in ("geopolit", "empire", "chokepoint", "suez", "malacca", "deterrence", "trade", "alliance")):
         return [
             {"factory_id": "geopolitics", "tab": "trade-lab", "title": "Systems & Geopolitics", "reason": "Test maritime chokepoints, overstretch & deterrence spirals"},
-            {"factory_id": "economics", "tab": "game-lab", "title": "Economics & Game Theory", "reason": "Ground comparative advantage, payoffs & incentives"},
+            {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Ground comparative advantage, payoffs & incentives"},
             {"factory_id": "logic", "tab": "causal-lab", "title": "Formal Logic & Causality", "reason": "Trace systemic feedback vs counterfactuals"},
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Base Rates", "reason": "Calibrate escalation odds and tail-risk buffers"},
         ]
     if any(w in low for w in ("fusion", "plasma", "tokamak", "relativity", "quantum", "superconduct", "thermo", "photon")):
         return [
-            {"factory_id": "physics", "tab": "heat-lab", "title": "Classical Physics & Thermo", "reason": "Ground conservation laws, heat transport & wave mechanics"},
-            {"factory_id": "quantum", "tab": "tunnel-lab", "title": "Quantum Mechanics", "reason": "Explore tunneling barriers, wavefunctions & energy levels"},
-            {"factory_id": "calculus", "tab": "calculus-lab", "title": "Visual Calculus", "reason": "Rates, differential equations & conserved integrals"},
-            {"factory_id": "linalg", "tab": "eigen-lab", "title": "Visual Linear Algebra", "reason": "Eigenmodes, operators & stability matrices"},
+            {"factory_id": "physics", "tab": "thermo-lab", "title": "Classical Physics & Thermo", "reason": "Ground conservation laws, heat transport & wave mechanics"},
+            {"factory_id": "quantum", "tab": "wave-lab", "title": "Quantum Mechanics", "reason": "Explore tunneling barriers, wavefunctions & energy levels"},
+            {"factory_id": "calculus", "tab": "slope-lab", "title": "Visual Calculus", "reason": "Rates, differential equations & conserved integrals"},
+            {"factory_id": "linalg", "tab": "matrix-lab", "title": "Visual Linear Algebra", "reason": "Eigenmodes, operators & stability matrices"},
         ]
     if any(w in low for w in ("crypto", "rsa", "zero-knowledge", "cipher", "security", "network", "consensus", "algorithm", "complexity")):
         return [
-            {"factory_id": "cyber", "tab": "rsa-lab", "title": "Cybersecurity", "reason": "Connect threat models, key exchange & verification protocols"},
+            {"factory_id": "cyber", "tab": "crypto-lab", "title": "Cybersecurity", "reason": "Connect threat models, key exchange & verification protocols"},
             {"factory_id": "algorithms", "tab": "bigo-lab", "title": "Algorithms & Complexity", "reason": "Compare tractable vs exponential search scaling"},
             {"factory_id": "logic", "tab": "truth-lab", "title": "Formal Logic", "reason": "Verify soundness, proofs & invariant guarantees"},
-            {"factory_id": "networking", "tab": "tcp-lab", "title": "Networking Internals", "reason": "Inspect distributed packet timing & consensus trade-offs"},
+            {"factory_id": "networking", "tab": "handshake-lab", "title": "Networking Internals", "reason": "Inspect distributed packet timing & consensus trade-offs"},
         ]
     if any(w in low for w in ("econ", "market", "game theory", "bias", "decision", "memory", "rhetoric", "policy")):
         return [
-            {"factory_id": "economics", "tab": "game-lab", "title": "Economics & Game Theory", "reason": "Model incentives, equilibria & opportunity costs"},
+            {"factory_id": "economics", "tab": "gametheory-lab", "title": "Economics & Game Theory", "reason": "Model incentives, equilibria & opportunity costs"},
             {"factory_id": "cogpsych", "tab": "bias-lab", "title": "Cognitive Psychology", "reason": "Audit framing effects, memory limits & human heuristics"},
             {"factory_id": "logic", "tab": "causal-lab", "title": "Logic & Causality", "reason": "Untangle confounding variables & causal claims"},
             {"factory_id": "rhetoric", "tab": "codex", "title": "Writing & Rhetoric", "reason": "Sharpen warrants & counterargument steelmans"},

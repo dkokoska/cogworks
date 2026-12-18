@@ -75,7 +75,7 @@ LSAT_QUESTIONS: list[dict[str, Any]] = [
         "trap_note": "Sufficient Assumption requires sealing 100% of the logical gap cleanly. Only B satisfies BOTH triggers ('below Grade A' AND 'no insurance').",
         "explanation": "Rule: (Below A & ~Insured) → ~Auction. B supplies both missing conditions, forcing the conclusion deductively.",
         "linked_factory": "logic",
-        "linked_tab": "propositions-lab",
+        "linked_tab": "truth-lab",
     },
     {
         "id": "lsat-q03",
@@ -187,7 +187,7 @@ LSAT_QUESTIONS: list[dict[str, Any]] = [
         "trap_note": "Translate carefully! 'P only if Q' => P → Q; 'Unless S, ~Q' => ~S → ~Q. Contrapositive: ~S → ~Q → ~P (~Certified). Choice D is Mistaken Reversal!",
         "explanation": "Chain: Certified → AllGoodLaw → ClerkVerified. Contrapositive: ~ClerkVerified → ~AllGoodLaw → ~Certified. Hence B must follow.",
         "linked_factory": "logic",
-        "linked_tab": "propositions-lab",
+        "linked_tab": "truth-lab",
     },
     {
         "id": "lsat-q08",
@@ -210,7 +210,7 @@ LSAT_QUESTIONS: list[dict[str, Any]] = [
         "trap_note": "Stimulus commits Mistaken Reversal: A → B; B ⊢ A. Choice A is valid contrapositive (~B → ~A); Choice B is valid chain; only C repeats A → B, B ⊢ A!",
         "explanation": "C matches the exact structural fallacy (Affirming the Consequent / Mistaken Reversal): Licensed → 7 Exams; Passed 7 → Licensed.",
         "linked_factory": "logic",
-        "linked_tab": "propositions-lab",
+        "linked_tab": "truth-lab",
     },
     {
         "id": "lsat-q09",
