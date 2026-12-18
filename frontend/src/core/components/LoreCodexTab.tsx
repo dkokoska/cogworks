@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { cogworksApi } from "../api";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
-import { buildCodexRemixPrompts, buildCodexSectionAthenaRequest } from "../loreAthenaHelpers";
+import { buildCodexRemixPrompts } from "../loreAthenaHelpers";
 import { getDiscoveries, recordDiscovery } from "../loreCuriosity";
 import { getChapterMissionTags } from "../missionLinks";
 import {
@@ -831,6 +831,33 @@ export function LoreCodexTab<TAction = Record<string, any>>({
               {!showChapterActionsBar && heroUtilities}
               <button
                 type="button"
+                data-codex-unit-athena="true"
+                onClick={() =>
+                  openAthena({
+                    factoryId,
+                    topic: activeChapter.title,
+                    contextText: [
+                      `Unit: ${activeChapter.title}`,
+                      activeChapter.subtitle ? `Subtitle: ${activeChapter.subtitle}` : "",
+                      activeChapter.sections.length
+                        ? `Sections: ${activeChapter.sections.map((s) => s.heading.replace(/^\d+\.\s+/, "")).join(" · ")}`
+                        : "",
+                      activeChapter.keyTakeaway ? `Key Takeaway: ${activeChapter.keyTakeaway}` : "",
+                    ]
+                      .filter(Boolean)
+                      .join("\n"),
+                    codexChapterId: activeChapter.id,
+                    codexChapterTitle: activeChapter.title,
+                  })
+                }
+                title="Ask Athena about this unit (or highlight any passage below)"
+                className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-200 transition hover:border-indigo-400/55 hover:bg-indigo-500/20 hover:text-white"
+              >
+                <Sparkles className="h-3 w-3" />
+                <span>Ask Athena</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setTocCollapsed((v) => !v)}
                 data-codex-focus-toggle="true"
                 className="hidden lg:inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-slate-500 hover:text-white"
@@ -976,29 +1003,6 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                   </span>
                   <h3 className="text-base font-bold text-white">{section.heading.replace(/^\d+\.\s+/, "")}</h3>
                 </div>
-                <button
-                  type="button"
-                  data-codex-section-athena={section.id}
-                  onClick={() =>
-                    openAthena({
-                      ...buildCodexSectionAthenaRequest({
-                        factoryId,
-                        factoryName,
-                        chapterTitle: activeChapter.title,
-                        sectionHeading: section.heading,
-                        sectionBody: section.body,
-                        keyTakeaway: activeChapter.keyTakeaway,
-                      }),
-                      codexChapterId: activeChapter.id,
-                      codexChapterTitle: activeChapter.title,
-                    })
-                  }
-                  title="Ask Athena to walk through this section in place"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-semibold text-indigo-200 transition hover:bg-indigo-500/20"
-                >
-                  <Sparkles className="h-3 w-3" />
-                  <span>Ask Athena</span>
-                </button>
               </div>
 
               <div className="max-w-[74ch]">
