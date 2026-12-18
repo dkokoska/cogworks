@@ -104,6 +104,23 @@ export function MissionsWingEmblem({ className = "h-5 w-5" }: { className?: stri
   );
 }
 
+export function PreferencesWingEmblem({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cogworks-prefs-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#818cf8" />
+          <stop offset="100%" stopColor="#22d3ee" />
+        </linearGradient>
+      </defs>
+      <circle cx="12" cy="12" r="8.5" stroke="url(#cogworks-prefs-grad)" strokeWidth="1.7" fill="#6366f1" fillOpacity="0.12" />
+      <path d="M7.5 9.5H16.5M7.5 14.5H16.5" stroke="url(#cogworks-prefs-grad)" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="10.2" cy="9.5" r="1.9" fill="#0f172a" stroke="#a5b4fc" strokeWidth="1.5" />
+      <circle cx="14.2" cy="14.5" r="1.9" fill="#0f172a" stroke="#67e8f9" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 type CodexArtTheme =
   | "systems"
   | "physics"

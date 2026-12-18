@@ -44,14 +44,11 @@ import {
   Newspaper,
   Orbit,
   PenTool,
-  RefreshCw,
   Route,
   Scale,
   ScrollText,
   Search,
-  Server,
   ServerCog,
-  Settings,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -60,7 +57,6 @@ import {
   Stethoscope,
   Target,
   TrendingUp,
-  Upload,
   Wallet,
   Waypoints,
   Wind,
@@ -76,9 +72,10 @@ import {
   ForgeWingEmblem,
   LoreWingEmblem,
   MissionsWingEmblem,
+  PreferencesWingEmblem,
   PressWingEmblem,
 } from "../components/CogWorksArt";
-import { useServerControl } from "../components/ServerControlModal";
+import { HubPreferencesTab } from "../components/HubPreferencesTab";
 import {
   getActiveTrackId,
   getCompletedStopKeys,
@@ -86,16 +83,13 @@ import {
   isTrackStopExplored,
   setActiveTrackId,
 } from "../learningTracks";
-import { COGWORKS_THEMES, useTheme, type CogWorksThemeId } from "../ThemeContext";
 import {
-  clearDiscoveries,
   getDiscoveries,
   getFactoryDiscoveryCount,
   LORE_FACTORY_CURIOSITY,
   type FamilyDiscovery,
 } from "../loreCuriosity";
 import {
-  clearRecentVisits,
   type HubDomainFilter,
   type HubWingFilter,
   readHubFilter,
@@ -199,8 +193,6 @@ export function SuiteHomePage({
   onLaunchFactory: (factoryId: string, startTour?: boolean, initialTab?: string, initialDemo?: string) => void;
   onOpenAiSettings: () => void;
 }) {
-  const { openServerControl } = useServerControl();
-  const { themeId, theme, setThemeId } = useTheme();
   const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, openAthena, recentVisits } = useNavigation();
   const { openVideoStudio, totalCount } = useVideoStudio();
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
@@ -214,30 +206,22 @@ export function SuiteHomePage({
   const [completedStopKeys, setCompletedStopKeys] = useState<string[]>(() => getCompletedStopKeys());
   const [discoveries, setDiscoveries] = useState<FamilyDiscovery[]>(() => getDiscoveries());
   const [statusMsg, setStatusMsg] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [prefsMenuOpen, setPrefsMenuOpen] = useState(false);
   const [studioMenuOpen, setStudioMenuOpen] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
   const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
   const [demoBannerDismissed, setDemoBannerDismissed] = useState(false);
-  const fileRef = useRef<HTMLInputElement | null>(null);
   const pageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && !target.closest("[data-hub-menu]")) {
-        setPrefsMenuOpen(false);
         setStudioMenuOpen(false);
-        setConfirmReset(false);
         setOpenCardMenuId(null);
       }
     };
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setPrefsMenuOpen(false);
         setStudioMenuOpen(false);
-        setConfirmReset(false);
         setOpenCardMenuId(null);
       }
     };
@@ -402,61 +386,6 @@ export function SuiteHomePage({
   const allForge = factories.filter((f) => getWing(f) === "forge");
   const allPress = factories.filter((f) => getWing(f) === "press");
   const allMissions = factories.filter((f) => getWing(f) === "missions");
-
-  const handleExportSnapshot = async () => {
-    setBusy(true);
-    try {
-      const snap = await cogworksApi.exportSnapshot();
-      const blob = new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `cogworks-snapshot-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatusMsg("Exported study & studio snapshot.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleImportSnapshot = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setBusy(true);
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      await cogworksApi.importSnapshot(parsed);
-      await loadInfo();
-      setStatusMsg("Restored CogWorks snapshot.");
-    } catch (err) {
-      setStatusMsg(`Snapshot restore failed: ${(err as Error).message}`);
-    } finally {
-      setBusy(false);
-      e.target.value = "";
-    }
-  };
-
-  const handleReset = async () => {
-    if (!confirmReset) {
-      setConfirmReset(true);
-      return;
-    }
-    setBusy(true);
-    try {
-      await cogworksApi.resetProgress();
-      clearDiscoveries();
-      clearRecentVisits();
-      setDiscoveries([]);
-      await loadInfo();
-      setStatusMsg("Reset family exploration log & sandbox state.");
-      setPrefsMenuOpen(false);
-      setConfirmReset(false);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const renderCard = (factory: FactoryInfo) => {
     const active = factory.status === "active";
@@ -873,7 +802,7 @@ export function SuiteHomePage({
             <button
               onClick={() => openAthena()}
               data-hub-athena="true"
-              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 text-[11px] font-medium text-indigo-200 transition hover:border-indigo-400/60 hover:bg-indigo-500/20 hover:text-white"
+              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Ask Athena — slide-over Socratic Coach across CogWorks"
             >
               <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
@@ -890,13 +819,13 @@ export function SuiteHomePage({
                   libraryMode: true,
                 })
               }
-              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-cyan-500/25 bg-cyan-500/8 px-2.5 text-[11px] font-medium text-cyan-200 transition hover:border-cyan-400/55 hover:bg-cyan-500/15 hover:text-white"
+              className="hidden md:inline-flex h-[30px] items-center gap-1.5 rounded-lg border border-slate-800/90 bg-slate-900/75 px-2.5 text-[11px] font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
               title="Browse YouTube pins, narrated chapter explainers & generated visual clips across all studios"
             >
               <Film className="h-3.5 w-3.5 text-cyan-400" />
               <span>Video Library</span>
               {totalCount > 0 && (
-                <span className="rounded border border-cyan-500/35 bg-cyan-500/20 px-1 py-0.5 font-mono text-[9.5px] font-bold leading-none text-cyan-100">
+                <span className="rounded border border-slate-700 bg-slate-950 px-1 py-0.5 font-mono text-[9.5px] font-semibold leading-none text-slate-300">
                   {totalCount}
                 </span>
               )}
@@ -922,153 +851,6 @@ export function SuiteHomePage({
                 Ctrl K
               </kbd>
             </button>
-
-            <div className="relative" data-hub-menu>
-              <button
-                type="button"
-                data-hub-preferences="true"
-                onClick={() => {
-                  setPrefsMenuOpen((v) => !v);
-                  setStudioMenuOpen(false);
-                  setConfirmReset(false);
-                }}
-                title={`Preferences · Theme: ${theme.name}`}
-                className={`inline-flex h-[30px] items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition ${
-                  prefsMenuOpen
-                    ? "border-indigo-400 bg-slate-800 text-white"
-                    : "border-slate-800/90 bg-slate-900/75 text-slate-300 hover:border-slate-600 hover:bg-slate-800/80 hover:text-white"
-                }`}
-              >
-                <Settings className="h-3.5 w-3.5 text-indigo-300" />
-                <span>Preferences</span>
-                <span className={`h-2 w-2 rounded-full border border-white/25 ${theme.swatchCls}`} />
-                <ChevronDown className="h-3 w-3 opacity-75" />
-              </button>
-
-              {prefsMenuOpen && (
-                <div className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-20px)] rounded-2xl border border-slate-700 bg-[#0c1220] p-2.5 shadow-2xl z-50 space-y-2.5 text-xs">
-                  {/* Theme Section */}
-                  <div data-theme-switcher="true" data-active-theme={themeId} className="space-y-1.5 px-1">
-                    <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      <span>Dark Theme</span>
-                      <span className="font-normal normal-case text-slate-300">{theme.name}</span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-1">
-                      {(Object.keys(COGWORKS_THEMES) as CogWorksThemeId[]).map((id) => {
-                        const t = COGWORKS_THEMES[id];
-                        const activeTheme = themeId === id;
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => setThemeId(id)}
-                            title={t.name}
-                            className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-left text-[11px] transition ${
-                              activeTheme
-                                ? "border-indigo-400/70 bg-indigo-500/15 font-semibold text-white"
-                                : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:text-white"
-                            }`}
-                          >
-                            <span className={`h-2.5 w-2.5 shrink-0 rounded-full border border-white/20 ${t.swatchCls}`} />
-                            <span className="truncate">{t.name.split(" ")[0]}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="border-t border-slate-800" />
-
-                  {/* System & AI */}
-                  <div className="space-y-0.5">
-                    <div className="px-2 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                      System &amp; AI
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPrefsMenuOpen(false);
-                        onOpenAiSettings();
-                      }}
-                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
-                    >
-                      <Cpu className="h-3.5 w-3.5 text-indigo-400" />
-                      <span>AI Settings</span>
-                    </button>
-                    {!IS_STANDALONE && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPrefsMenuOpen(false);
-                          openServerControl();
-                        }}
-                        className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
-                      >
-                        <Server className="h-3.5 w-3.5 text-emerald-400" />
-                        <span>Server Control</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="border-t border-slate-800" />
-
-                  {/* Data & Backups */}
-                  <div className="space-y-0.5">
-                    <div className="px-2 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                      Data &amp; Backups
-                    </div>
-                    {!IS_STANDALONE && (
-                      <a
-                        href="/api/suite/portable?app_id=suite"
-                        onClick={() => setPrefsMenuOpen(false)}
-                        className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-indigo-200 hover:bg-slate-800"
-                      >
-                        <Download className="h-3.5 w-3.5 text-indigo-400" />
-                        <span>Export Suite HTML</span>
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPrefsMenuOpen(false);
-                        handleExportSnapshot();
-                      }}
-                      disabled={busy}
-                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
-                    >
-                      <Download className="h-3.5 w-3.5 text-cyan-400" />
-                      <span>Save JSON Snapshot</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPrefsMenuOpen(false);
-                        fileRef.current?.click();
-                      }}
-                      disabled={busy}
-                      className="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-slate-200 hover:bg-slate-800"
-                    >
-                      <Upload className="h-3.5 w-3.5 text-emerald-400" />
-                      <span>Restore JSON Snapshot</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleReset}
-                      disabled={busy}
-                      className={`flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left transition ${
-                        confirmReset
-                          ? "bg-rose-500/25 font-bold text-rose-100"
-                          : "text-rose-300 hover:bg-rose-500/15"
-                      }`}
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      <span>{confirmReset ? "Click Again to Confirm Reset" : "Reset Progress"}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-            <input ref={fileRef} type="file" accept=".json" onChange={handleImportSnapshot} className="hidden" />
           </div>
         </div>
 
@@ -1124,6 +906,18 @@ export function SuiteHomePage({
               <span>Missions</span>
               <span className="hidden sm:inline text-[11px] font-normal italic opacity-70">deep dives &amp; exams</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              data-hub-preferences="true"
+              aria-selected={wingFilter === "preferences"}
+              onClick={() => setWingFilter("preferences")}
+              className={folderTabClass(wingFilter === "preferences", "indigo", "lg")}
+            >
+              <PreferencesWingEmblem className="h-[18px] w-[18px] shrink-0" />
+              <span>Preferences</span>
+              <span className="hidden sm:inline text-[11px] font-normal italic opacity-70">themes &amp; hygiene</span>
+            </button>
           </div>
 
           <div className="relative shrink-0 pb-1.5" data-hub-menu>
@@ -1132,7 +926,6 @@ export function SuiteHomePage({
               data-hub-studio-dropdown="true"
               onClick={() => {
                 setStudioMenuOpen((v) => !v);
-                setPrefsMenuOpen(false);
               }}
               className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
                 studioMenuOpen
@@ -1190,13 +983,13 @@ export function SuiteHomePage({
         </div>
 
         {/* Recent Visits Strip */}
-        {recentVisits.length > 0 && (
+        {wingFilter !== "preferences" && recentVisits.length > 0 && (
           <div className="mb-3 flex items-center gap-1.5 overflow-x-auto rounded-xl border border-slate-800/90 bg-slate-900/60 px-3 py-1.5">
             <span className="mr-1 inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <Clock className="h-3.5 w-3.5 text-sky-400" />
               <span>Recent:</span>
             </span>
-            {recentVisits.map((v) => (
+            {recentVisits.slice(0, 4).map((v) => (
               <button
                 key={v.factoryId}
                 onClick={() => onLaunchFactory(v.factoryId, false, v.tab)}
@@ -1211,7 +1004,7 @@ export function SuiteHomePage({
         )}
 
         {/* Dedicated Slim Pinned Guided Track Ribbon */}
-        {activeTrack && (() => {
+        {wingFilter !== "preferences" && activeTrack && (() => {
           const exploredCount = activeTrack.stops.filter((s) =>
             isTrackStopExplored(activeTrack.id, s.factoryId, discoveries, completedStopKeys)
           ).length;
@@ -1535,7 +1328,22 @@ export function SuiteHomePage({
             </section>
           )}
 
-          {filteredFactories.length === 0 && filteredDossiers.length === 0 && (
+          {/* Wing 5: Preferences · Themes, Defaults, History & Cleaning */}
+          {wingFilter === "preferences" && (
+            <HubPreferencesTab
+              factories={factories}
+              discoveries={discoveries}
+              onDiscoveriesCleared={() => setDiscoveries([])}
+              onLaunchFactory={(factoryId, startTour, initialTab) =>
+                onLaunchFactory(factoryId, startTour, initialTab)
+              }
+              onOpenAiSettings={onOpenAiSettings}
+              onRefreshSuite={loadInfo}
+              onStatusMessage={setStatusMsg}
+            />
+          )}
+
+          {wingFilter !== "preferences" && filteredFactories.length === 0 && filteredDossiers.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-800 py-14 text-center text-sm text-slate-500">
               No studios found in this view.
             </div>

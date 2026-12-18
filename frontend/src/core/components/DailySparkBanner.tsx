@@ -533,6 +533,17 @@ export function loadSparkStreak(): SparkStreak {
   return { current: 0, best: 0 };
 }
 
+export function clearSparkStreak(): void {
+  try {
+    window.localStorage.removeItem(STREAK_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("cogworks:spark-streak-change"));
+  }
+}
+
 export function DailySparkModal({
   open,
   onClose,

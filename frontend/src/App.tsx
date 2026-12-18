@@ -228,6 +228,12 @@ export function App() {
   const [sparkStreak, setSparkStreak] = useState(loadSparkStreak);
 
   useEffect(() => {
+    const onStreakChange = () => setSparkStreak(loadSparkStreak());
+    window.addEventListener("cogworks:spark-streak-change", onStreakChange);
+    return () => window.removeEventListener("cogworks:spark-streak-change", onStreakChange);
+  }, []);
+
+  useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();

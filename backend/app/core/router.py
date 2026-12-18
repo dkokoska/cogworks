@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse
@@ -26,6 +26,7 @@ from app.core.ai_engine import (
     synthesize_concept_bridge,
     update_ai_config,
 )
+from app.core.maintenance import clean_history, compact_database, get_history_summary
 from app.core.math_solver import MAX_FORMULA_LEN, analyze_formula
 from app.core.models import CodexNote, DrillAttempt, LabProgress, SavedTutorDiscussion, SrsCard, StudioVideo, TutorMessage
 from app.core.portable_export import (
@@ -307,6 +308,46 @@ def import_suite_snapshot(payload: SnapshotRestoreRequest, db: Session = Depends
         if restored_videos:
             db.commit()
     return {"status": "ok", "restored_factories": restored, "restored_videos": restored_videos}
+
+
+class HistoryCleanRequest(BaseModel):
+    scope: Literal["all", "wing", "factory"] = "all"
+    wing: Optional[str] = None
+    factory_id: Optional[str] = None
+    categories: list[str] = Field(default_factory=list)
+    older_than_days: Optional[int] = Field(default=None, ge=1, le=3650)
+    dry_run: bool = False
+    compact_db: bool = False
+
+
+@router.get("/suite/history/summary")
+def suite_history_summary(
+    limit: int = Query(default=40, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    return get_history_summary(db, limit=limit)
+
+
+@router.post("/suite/history/clean")
+def suite_history_clean(payload: HistoryCleanRequest, db: Session = Depends(get_db)):
+    try:
+        return clean_history(
+            db,
+            scope=payload.scope,
+            wing=payload.wing,
+            factory_id=payload.factory_id,
+            categories=payload.categories,
+            older_than_days=payload.older_than_days,
+            dry_run=payload.dry_run,
+            compact_db=payload.compact_db,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/suite/database/compact")
+def suite_database_compact():
+    return compact_database()
 
 
 @router.post("/suite/progress/reset")

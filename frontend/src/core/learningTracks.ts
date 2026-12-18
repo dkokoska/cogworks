@@ -1539,6 +1539,16 @@ export function toggleStopComplete(trackId: string, factoryId: string): string[]
   return next;
 }
 
+export function clearTrackProgress(): void {
+  try {
+    window.localStorage.removeItem(ACTIVE_TRACK_KEY);
+    window.localStorage.removeItem(TRACK_STOPS_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  notifyTrackChange();
+}
+
 export function isTrackStopExplored(
   trackId: string,
   factoryId: string,

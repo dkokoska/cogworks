@@ -5,7 +5,8 @@ import type { FactoryInfo } from "./types";
 
 export type { AthenaDrawerRequest };
 
-export type HubWingFilter = "lore" | "forge" | "press" | "missions";
+export type DefaultHubWing = "lore" | "forge" | "press" | "missions";
+export type HubWingFilter = DefaultHubWing | "preferences";
 export type HubDomainFilter =
   | "all"
   | "math"
@@ -33,7 +34,10 @@ export interface RecentVisit {
 
 const HUB_FILTER_STORAGE_KEY = "cogworks_hub_filter_v1";
 const RECENT_VISITS_STORAGE_KEY = "cogworks_recent_visits_v1";
-const VALID_WINGS: HubWingFilter[] = ["lore", "forge", "press", "missions"];
+const DEFAULT_WING_STORAGE_KEY = "cogworks_default_wing_v1";
+const MAX_STORED_RECENT_VISITS = 25;
+const VALID_DEFAULT_WINGS: DefaultHubWing[] = ["lore", "forge", "press", "missions"];
+const VALID_WINGS: HubWingFilter[] = ["lore", "forge", "press", "missions", "preferences"];
 const VALID_DOMAINS: HubDomainFilter[] = [
   "all",
   "math",
@@ -51,11 +55,31 @@ const LEGACY_DOMAIN_MAP: Record<string, HubDomainFilter> = {
   "game-dev": "all",
 };
 
+export function getDefaultHubWing(): DefaultHubWing {
+  try {
+    const raw = window.localStorage.getItem(DEFAULT_WING_STORAGE_KEY);
+    if (raw && (VALID_DEFAULT_WINGS as string[]).includes(raw)) {
+      return raw as DefaultHubWing;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return "lore";
+}
+
+export function setDefaultHubWing(wing: DefaultHubWing): void {
+  try {
+    window.localStorage.setItem(DEFAULT_WING_STORAGE_KEY, wing);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function normalizeWing(raw: string | null | undefined): HubWingFilter {
-  if (!raw || raw === "all") return "lore";
+  if (!raw || raw === "all") return getDefaultHubWing();
   if (raw === "wield") return "forge";
   if ((VALID_WINGS as string[]).includes(raw)) return raw as HubWingFilter;
-  return "lore";
+  return getDefaultHubWing();
 }
 
 function normalizeDomain(raw: string | null | undefined): HubDomainFilter {
@@ -69,7 +93,7 @@ export function getRecentVisits(): RecentVisit[] {
     const raw = window.localStorage.getItem(RECENT_VISITS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.slice(0, 4) : [];
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_STORED_RECENT_VISITS) : [];
   } catch {
     return [];
   }
@@ -83,10 +107,20 @@ export function clearRecentVisits(): void {
   }
 }
 
+export function removeRecentVisit(factoryId: string): RecentVisit[] {
+  const updated = getRecentVisits().filter((v) => v.factoryId !== factoryId);
+  try {
+    window.localStorage.setItem(RECENT_VISITS_STORAGE_KEY, JSON.stringify(updated));
+  } catch {
+    // ignore storage errors
+  }
+  return updated;
+}
+
 export function recordRecentVisit(visit: Omit<RecentVisit, "visitedAt">): RecentVisit[] {
   const nextItem: RecentVisit = { ...visit, visitedAt: new Date().toISOString() };
   const current = getRecentVisits().filter((v) => v.factoryId !== visit.factoryId);
-  const updated = [nextItem, ...current].slice(0, 4);
+  const updated = [nextItem, ...current].slice(0, MAX_STORED_RECENT_VISITS);
   try {
     window.localStorage.setItem(RECENT_VISITS_STORAGE_KEY, JSON.stringify(updated));
   } catch {
@@ -205,7 +239,7 @@ export function readHubFilter(): HubFilterState {
   } catch {
     // ignore storage errors
   }
-  return { wing: "lore", domain: "all" };
+  return { wing: getDefaultHubWing(), domain: "all" };
 }
 
 export function writeHubFilter(state: HubFilterState): void {
@@ -242,6 +276,8 @@ const NavigationContext = createContext<{
   sparkStreak: { current: number; best: number };
   recentVisits: RecentVisit[];
   trackVisit: (visit: Omit<RecentVisit, "visitedAt">) => void;
+  clearVisits: () => void;
+  removeVisit: (factoryId: string) => void;
 }>({
   backInfo: null,
   setBackInfo: () => {},
@@ -256,6 +292,8 @@ const NavigationContext = createContext<{
   sparkStreak: { current: 0, best: 0 },
   recentVisits: [],
   trackVisit: () => {},
+  clearVisits: () => {},
+  removeVisit: () => {},
 });
 
 export function useNavigation() {
@@ -303,6 +341,15 @@ export function NavigationProvider({
     });
   }, []);
 
+  const clearVisits = useCallback(() => {
+    clearRecentVisits();
+    setRecentVisits([]);
+  }, []);
+
+  const removeVisit = useCallback((factoryId: string) => {
+    setRecentVisits(removeRecentVisit(factoryId));
+  }, []);
+
   return (
     <NavigationContext.Provider
       value={{
@@ -319,6 +366,8 @@ export function NavigationProvider({
         sparkStreak,
         recentVisits,
         trackVisit,
+        clearVisits,
+        removeVisit,
       }}
     >
       {children}

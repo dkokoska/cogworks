@@ -8781,6 +8781,104 @@ export interface GeoscienceClimateResult {
   summary: string;
 }
 
+export interface HistoryDbStats {
+  db_size_bytes: number;
+  wal_size_bytes: number;
+  total_bytes: number;
+}
+
+export interface HistoryBuckets {
+  srs_reviews: number;
+  srs_reviewed_cards: number;
+  lab_progress: number;
+  drill_attempts: number;
+  exam_attempts: number;
+  exam_breakdown: Record<string, number>;
+  athena_messages: number;
+  saved_discussions: number;
+  codex_notes: number;
+  custom_deep_dives: number;
+  forge_items: number;
+  press_items: number;
+  videos: number;
+}
+
+export interface FactoryActivityRow {
+  factory_id: string;
+  factory_name: string;
+  wing: "lore" | "forge" | "press" | "missions";
+  accent_color: string;
+  srs_reviews: number;
+  labs: number;
+  drills: number;
+  athena_messages: number;
+  saved_discussions: number;
+  codex_notes: number;
+  exam_attempts: number;
+  videos: number;
+  total: number;
+}
+
+export interface HistoryTimelineItem {
+  id: string;
+  kind: "athena" | "srs" | "lab" | "drill" | "note" | "exam";
+  factory_id: string;
+  factory_name: string;
+  title: string;
+  subtitle: string;
+  timestamp: string;
+}
+
+export interface HistorySummaryResponse {
+  db_stats: HistoryDbStats;
+  buckets: HistoryBuckets;
+  by_factory: FactoryActivityRow[];
+  timeline: HistoryTimelineItem[];
+}
+
+export type HistoryCleanCategory =
+  | "athena_messages"
+  | "srs_progress"
+  | "lab_progress"
+  | "drill_attempts"
+  | "exam_attempts"
+  | "saved_discussions"
+  | "codex_notes"
+  | "custom_deep_dives"
+  | "forge_items"
+  | "press_items"
+  | "videos";
+
+export interface HistoryCleanRequest {
+  scope?: "all" | "wing" | "factory";
+  wing?: "lore" | "forge" | "press" | "missions";
+  factory_id?: string;
+  categories: HistoryCleanCategory[];
+  older_than_days?: number;
+  dry_run?: boolean;
+  compact_db?: boolean;
+}
+
+export interface DatabaseCompactResponse {
+  status: string;
+  before_bytes: number;
+  after_bytes: number;
+  reclaimed_bytes: number;
+  wal_checkpoint: number[] | null;
+}
+
+export interface HistoryCleanResponse {
+  dry_run: boolean;
+  scope: string;
+  wing?: string | null;
+  factory_id?: string | null;
+  older_than_days?: number | null;
+  counts: Record<string, number>;
+  total: number;
+  protected_untouched: Record<string, number>;
+  compact: DatabaseCompactResponse | null;
+}
+
 
 
 

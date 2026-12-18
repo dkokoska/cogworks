@@ -235,7 +235,7 @@ export function FactorySwitcher({
               openAthena();
             }}
             data-topbar-athena="true"
-            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-2.5 sm:px-3 text-xs font-semibold text-indigo-200 transition hover:border-indigo-400/70 hover:bg-indigo-500/25 hover:text-white"
+            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
             title="Ask Athena — slide-over Socratic Coach (stays on your current tab)"
             aria-label="Ask Athena"
           >
@@ -248,7 +248,7 @@ export function FactorySwitcher({
               setOpenMenu(null);
               openQuickJump();
             }}
-            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 hover:border-sky-500/50 hover:text-white"
+            className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
             title="Search apps, sandboxes & Codex units (Ctrl+K)"
             aria-label="Search studios and Codex units"
           >
@@ -263,10 +263,10 @@ export function FactorySwitcher({
             <div className="relative">
               <button
                 onClick={() => toggleMenu("study")}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-semibold transition ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-medium transition ${
                   openMenu === "study"
-                    ? "border-amber-400 bg-amber-500/20 text-amber-100"
-                    : "border-amber-500/35 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20"
+                    ? "border-indigo-400 bg-slate-800 text-white"
+                    : "border-slate-700/90 bg-slate-900 text-slate-200 hover:border-slate-500 hover:bg-slate-800 hover:text-white"
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -376,12 +376,12 @@ export function FactorySwitcher({
               })
             }
             title="Open Videos, YouTube Study, Narrated Explainers & Omni Clips for this studio"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 px-2.5 sm:px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-400/60 hover:bg-cyan-500/20"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-700/90 bg-slate-900 px-2.5 sm:px-3 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
           >
             <Film className="h-3.5 w-3.5 text-cyan-400" />
             <span className="hidden sm:inline">Videos</span>
             {factoryVideoCount > 0 && (
-              <span className="rounded-full bg-cyan-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-cyan-100">
+              <span className="rounded-full border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-slate-300">
                 {factoryVideoCount}
               </span>
             )}
@@ -393,7 +393,7 @@ export function FactorySwitcher({
               className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-medium transition ${
                 openMenu === "tools"
                   ? "border-indigo-400 bg-slate-800 text-white"
-                  : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                  : "border-slate-700/90 bg-slate-900 text-slate-200 hover:border-slate-500 hover:bg-slate-800 hover:text-white"
               }`}
             >
               <Wrench className="h-3.5 w-3.5 text-indigo-400" />

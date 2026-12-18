@@ -26,6 +26,7 @@ import type {
   CulinaryMaillardResult,
   CustomDrillQuestion,
   CyberCurriculum,
+  DatabaseCompactResponse,
   DecisionCase,
   DecisionEvResult,
   DeepDiveDossier,
@@ -43,6 +44,9 @@ import type {
   GenChemTitrationResult,
   GenChemVseprResult,
   HashAnalyzeResult,
+  HistoryCleanRequest,
+  HistoryCleanResponse,
+  HistorySummaryResponse,
   InkwellAiCheck,
   InkwellAssignment,
   InkwellCurriculum,
@@ -176,6 +180,76 @@ export const cogworksApi = {
   async importSnapshot(payload: any): Promise<void> {
     if (IS_STANDALONE) { offlineStore.importSnapshot(); return; }
     await apiJson("/api/suite/snapshot", { method: "POST", body: JSON.stringify(payload) });
+  },
+
+  async getHistorySummary(limit = 40): Promise<HistorySummaryResponse> {
+    if (IS_STANDALONE) {
+      return {
+        db_stats: { db_size_bytes: 0, wal_size_bytes: 0, total_bytes: 0 },
+        buckets: {
+          srs_reviews: 0,
+          srs_reviewed_cards: 0,
+          lab_progress: 0,
+          drill_attempts: 0,
+          exam_attempts: 0,
+          exam_breakdown: {},
+          athena_messages: 0,
+          saved_discussions: 0,
+          codex_notes: 0,
+          custom_deep_dives: 0,
+          forge_items: 0,
+          press_items: 0,
+          videos: 0,
+        },
+        by_factory: [],
+        timeline: [],
+      };
+    }
+    return apiJson(`/api/suite/history/summary?limit=${encodeURIComponent(String(limit))}`);
+  },
+
+  async cleanHistory(payload: HistoryCleanRequest): Promise<HistoryCleanResponse> {
+    if (IS_STANDALONE) {
+      if (
+        !payload.dry_run &&
+        (payload.categories.includes("srs_progress") || payload.categories.includes("lab_progress"))
+      ) {
+        offlineStore.resetProgress();
+      }
+      return {
+        dry_run: Boolean(payload.dry_run),
+        scope: payload.scope || "all",
+        wing: payload.wing ?? null,
+        factory_id: payload.factory_id ?? null,
+        older_than_days: payload.older_than_days ?? null,
+        counts: Object.fromEntries(payload.categories.map((c) => [c, 0])),
+        total: 0,
+        protected_untouched: {
+          saved_discussions: 0,
+          codex_notes: 0,
+          custom_deep_dives: 0,
+          videos: 0,
+        },
+        compact: null,
+      };
+    }
+    return apiJson("/api/suite/history/clean", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async compactDatabase(): Promise<DatabaseCompactResponse> {
+    if (IS_STANDALONE) {
+      return {
+        status: "ok",
+        before_bytes: 0,
+        after_bytes: 0,
+        reclaimed_bytes: 0,
+        wal_checkpoint: null,
+      };
+    }
+    return apiJson("/api/suite/database/compact", { method: "POST" });
   },
 
   // ── Organic Chemistry ──
