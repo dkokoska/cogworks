@@ -18,9 +18,9 @@ description: >-
    ```powershell
    Set-Location C:\cogworks\backend; .\.venv\Scripts\python.exe -m pytest -v
    ```
-4. Run frontend unit tests & production build:
+4. Run frontend unit tests, production build & GitHub Pages demo build:
    ```powershell
-   Set-Location C:\cogworks\frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build
+   Set-Location C:\cogworks\frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build:pages
    ```
 5. Check whether the live server on `http://localhost:8050/` has already been restarted to serve the bumped `vX.Y.Z` version from `/api/suite/info`. If it still reports the previous version, **do not overwrite `docs/screenshots/01-hub.png` yet** — remind the user to restart first, then capture `01-hub.png`.
 
@@ -46,6 +46,7 @@ Confirm `0` bad tracked files, `0` secret matches, and no proprietary/Credenza h
    git -C C:\cogworks tag -a vX.Y.Z -m "CogWorks vX.Y.Z: <summary>"
    git -C C:\cogworks push origin main vX.Y.Z
    ```
+   When creating a GitHub Release with `gh release create`, write multiline release notes to a scratch file and pass `--notes-file <path>` (avoiding PowerShell 5.1 quoting issues), running `gh` with `BypassSandbox: true` on Windows.
 3. When asked to refresh GitHub About metadata, craft concise, polished copy (< 350 chars, clear value proposition rather than dry counts) and up to 20 topics, running `gh` with `BypassSandbox: true` on Windows (since `gh` reads `AppData\Roaming\GitHub CLI\config.yml` and calls GitHub API):
    ```powershell
    gh repo edit dkokoska/cogworks --description "<polished description>" --add-topic "<topic>"
