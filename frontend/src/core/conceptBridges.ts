@@ -1406,6 +1406,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "What simple structural fix (beyond lowering aggression Kp) stops hunting oscillations in both delayed shower valves and global supply chains?",
   },
+  {
+    id: "networks-alife",
+    factoryA: "networks",
+    factoryB: "alife",
+    title: "Critical Phase Transitions & Edge-of-Chaos Emergence",
+    tagline: "At Ising Tc=2.269, Percolation pc=0.593, and Kuramoto Kc, local coupling triggers scale-free collective coherence.",
+    sharedPattern:
+      "Both 2D physical lattices and continuous Lenia/Turing media sit at razor-thin critical boundaries balancing frozen order against turbulent scatter, maximizing adaptive range.",
+    sharedFormula: "$T_c = \\frac{2}{\\ln(1+\\sqrt{2})} \\approx 2.269, \\quad p_c \\approx 0.5927$",
+    inA: {
+      heading: "2D Ising Criticality & Percolation Threshold",
+      detail: "Sweep temperature across Tc=2.269 or cross p_c spanning emergence.",
+      tab: "ising-lab",
+    },
+    inB: {
+      heading: "Conway B3/S23 & Gray–Scott Turing Morphogenesis",
+      detail: "Explore Class IV gliders and symmetry-breaking chemical instabilities.",
+      tab: "turing-lab",
+    },
+    thoughtExperiment: "Why do neural cortical networks, magnets, and porous forests all maximize sensitivity right at critical tipping points?",
+  },
+  {
+    id: "networks-systhink",
+    factoryA: "networks",
+    factoryB: "systhink",
+    title: "Scale-Free Hub Leverage & Cascading Collapse",
+    tagline: "Heavy-tailed hub degrees explain why resilient ecosystems and internets still collapse instantaneously when key hubs fail.",
+    sharedPattern:
+      "Preferential attachment packs massive structural load onto top hubs—turning innocent system buffers resilient to random faults yet fragile to targeted choke hits.",
+    sharedFormula: "$P(k) \\sim k^{-3}, \\quad \\langle k^2 \\rangle / \\langle k \\rangle \\to \\infty$",
+    inA: {
+      heading: "Barabási–Albert Targeted Hub Attack Lab",
+      detail: "Watch 5 targeted hub removals shatter scale-free transit cleanly.",
+      tab: "topology-lab",
+    },
+    inB: {
+      heading: "2nd/3rd-Order Ripples & Meadows Leverage Points",
+      detail: "Audit fragile single points of failure across real-world architectures.",
+      tab: "ripples-lab",
+    },
+    thoughtExperiment: "Why can decentralizing critical transit nodes sometimes appear slightly 'slower' in calm weather yet prevent catastrophic collapse?",
+  },
+  {
+    id: "networks-algorithms",
+    factoryA: "networks",
+    factoryB: "algorithms",
+    title: "BFS Path Lengths & Spectral PageRank Eigenvectors",
+    tagline: "Combinatorial graph traversals and linear-algebraic Markov chains join cleanly inside real-world network centrality.",
+    sharedPattern:
+      "Evaluating Small-World L(p) invokes multi-source Breadth-First Search, while Google's PageRank iterates matrix-vector random walks with spectral gap 1 − α.",
+    sharedFormula: "$\\pi = \\alpha \\pi P + \\frac{1 - \\alpha}{N}\\mathbf{1}$",
+    inA: {
+      heading: "Spectral PageRank Authority & Small Worlds",
+      detail: "Sweep damping α and rewiring p across live directed & undirected graphs.",
+      tab: "ising-lab",
+    },
+    inB: {
+      heading: "BFS / Dijkstra Shortest Paths & Graph Traversal",
+      detail: "Visualize breadth-first frontier expansion across weighted nodes.",
+      tab: "graph-lab",
+    },
+    thoughtExperiment: "Why does uniform teleportation (1−α) keep PageRank power iteration converging in ~50 steps even on trillion-edge web graphs?",
+  },
+  {
+    id: "networks-socpub",
+    factoryA: "networks",
+    factoryB: "socpub",
+    title: "Friendship Paradox Vaccination & Epidemic Thresholds",
+    tagline: "Uniform herd immunity ignores hub super-spreaders; targeted acquaintance immunization slashes R_eff drastically.",
+    sharedPattern:
+      "Homogeneous compartmental SIR assumes p_H = 1 − 1/R₀, whereas true scale-free contact topology shifts risk proportional to second degree moment ⟨k²⟩/⟨k⟩.",
+    sharedFormula: "$\\langle k_{\\text{friend}} \\rangle = \\langle k \\rangle + \\frac{\\mathrm{Var}(k)}{\\langle k \\rangle}$",
+    inA: {
+      heading: "Scale-Free Hub Immunization SIR Lab",
+      detail: "Compare 20% random dosing against 20% hub targeting live.",
+      tab: "percolation-lab",
+    },
+    inB: {
+      heading: "Clinical Epidemiology & Transmission Dynamics",
+      detail: "Link outbreak curves directly into vaccine efficacy, NNT & PPV screening.",
+      tab: "epi-lab",
+    },
+    thoughtExperiment: "If health clinics lack a social graph map, why does immunizing one random friend of every random visitor still beat random immunization?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

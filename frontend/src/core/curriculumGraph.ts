@@ -383,6 +383,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["physics-quantum", "ai-math", "systems-gamedev"],
     summary: "PID windup & pendulums, s-plane Root Locus margins, Kalman GPS+IMU fusion & 2-link IK / CARE LQR.",
   },
+  {
+    id: "networks",
+    title: "Network Science, Percolation & Synchronization",
+    shortTag: "Frontier · Networks & Criticality",
+    col: 2,
+    row: 25,
+    accent: "#ec4899",
+    wing: "lore",
+    tracks: ["ai-math", "core-ideas", "systems-gamedev"],
+    summary: "Small-World shortcuts, Barabási–Albert hub attacks, 2D percolation pc=0.593, Kuramoto sync & Ising/PageRank.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -755,4 +766,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "linalg", to: "control", why: "Matrix rank tests, Riccati equations & 2×2 arm Jacobians drive controllability and robotics" },
   { from: "probstats", to: "control", why: "Recursive Gaussian covariance updates balance process drift Q against GPS sensor variance R" },
   { from: "systhink", to: "control", why: "Reinforcing vs balancing feedback loops formalize mathematically into servo control and cybernetics" },
+  { from: "probstats", to: "networks", why: "Heavy-tailed degree distributions & Bernoulli percolation govern phase tipping points" },
+  { from: "algorithms", to: "networks", why: "BFS shortest paths & connected components track giant component emergence & PageRank flow" },
+  { from: "diffeq", to: "networks", why: "Coupled Kuramoto phase ODEs generalize bifurcations into collective synchronization" },
+  { from: "alife", to: "networks", why: "Ising criticality & percolation phase transitions mirror emergent life at the edge of chaos" },
+  { from: "systhink", to: "networks", why: "Hub amplification and targeted attack resilience scale system leverage to topology" },
+  { from: "socpub", to: "networks", why: "Acquaintance hub vaccination shrinks network R_eff far more sharply than random dosing" },
 ];

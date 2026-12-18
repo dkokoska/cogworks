@@ -2059,6 +2059,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#a855f7",
     beats: [{ id: "ctl-d4", badge: "Step 1 · Jacobian Rank Loss", headline: "Drag the target right onto the outer dotted circle to watch manipulability μ collapse red — then flip Q/R sliders to shape LQR snap vs fuel!", bubble: "When θ₂ → 0°, both links point radially, collapsing det J = L₁L₂ sin θ₂.", takeaway: "Workspace geometry dictates actuator leverage; CARE LQR optimizes trajectory energy.", durationMs: 3600, action: { tab: "robotics-lab", roboticsPreset: "singular_stretch" } }],
   },
+  "networks-topology": {
+    id: "networks-topology",
+    factoryId: "networks",
+    tab: "topology-lab",
+    title: "Rewire Small Worlds & Shatter Scale-Free Hubs",
+    accent: "#ec4899",
+    beats: [{ id: "net-d1", badge: "Step 1 · Shortcuts vs Hub Fragility", headline: "Click 'Watts–Strogatz Small World' to slash Avg Path L cleanly without losing clustering — then hit 'Targeted Hub Attack' to watch Barabási–Albert shatter!", bubble: "Sparse long ties accelerate global hops; targeted hub hits sever transit trunks.", takeaway: "Topology separates accidental robustness from strategic attack fragility.", durationMs: 3600, action: { tab: "topology-lab", topologyPreset: "targeted_hub_collapse" } }],
+  },
+  "networks-percolation": {
+    id: "networks-percolation",
+    factoryId: "networks",
+    tab: "percolation-lab",
+    title: "Cross Critical Percolation p_c = 0.593 & Shield Hubs",
+    accent: "#a855f7",
+    beats: [{ id: "net-d2", badge: "Step 1 · Phase Cliff", headline: "Slide site density p from 0.45 → 0.62 to watch disconnected patches snap purple coast-to-coast — then test Hub-Targeted SIR Vaccination!", bubble: "Percolation correlation length diverges at p_c; targeted doses crush ⟨k²⟩ contagion.", takeaway: "Critical thresholds turn tiny local density shifts into global connectivity.", durationMs: 3600, action: { tab: "percolation-lab", percolationPreset: "hub_vaccination_shield" } }],
+  },
+  "networks-kuramoto": {
+    id: "networks-kuramoto",
+    factoryId: "networks",
+    tab: "kuramoto-lab",
+    title: "Synchronize Kuramoto Fireflies Past Kc",
+    accent: "#10b981",
+    beats: [{ id: "net-d3", badge: "Step 1 · Emergent Coherence", headline: "Raise coupling K above Kc ≈ 1.36: watch chaotic amber dots coalesce into synchronized green flashes pulled by the cyan order arrow r!", bubble: "Each oscillator tracks the collective mean field K r sin(ψ − θ_i).", takeaway: "Spontaneous global timing emerges from mutual phase coupling alone.", durationMs: 3600, action: { tab: "kuramoto-lab", kuramotoPreset: "locked_fireflies" } }],
+  },
+  "networks-ising": {
+    id: "networks-ising",
+    factoryId: "networks",
+    tab: "ising-lab",
+    title: "Melt Ising Fractals Across Tc & Rank Web Authority",
+    accent: "#38bdf8",
+    beats: [{ id: "net-d4", badge: "Step 1 · Universality & Authority", headline: "Sweep Temperature T right onto 2.27 to grow scale-free fractal spin domains — then switch to Spectral PageRank and toggle Citation Boost!", bubble: "Criticality maximizes domain correlation length; PageRank routes random-surfer eigenvectors.", takeaway: "Simple local rules govern both magnetic phase melts and billion-page search ranking.", durationMs: 3600, action: { tab: "ising-lab", isingPreset: "ising_critical_tc" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

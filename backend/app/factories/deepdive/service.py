@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks",
 }
 
 
@@ -257,6 +257,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("network science", "small world", "scale-free", "barabasi", "watts-strogatz", "percolation", "kuramoto", "synchronization", "ising model", "pagerank", "phase transition", "hub attack", "graph centrality")):
+        return [
+            {"factory_id": "networks", "tab": "kuramoto-lab", "title": "Network Science, Percolation & Sync", "reason": "Simulate Small-World shortcuts, targeted hub attacks, 2D percolation & Kuramoto fireflies"},
+            {"factory_id": "alife", "tab": "turing-lab", "title": "Artificial Life & Emergence", "reason": "Compare network phase transitions with reaction–diffusion & bioelectric emergence"},
+            {"factory_id": "algorithms", "tab": "graph-lab", "title": "Algorithms & Graph Theory", "reason": "Trace BFS shortest paths, spanning clusters & connected components"},
+            {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Connect hub fragility and contagion cascades to systemic leverage points"},
         ]
     if any(w in low for w in ("pid", "kalman", "lqr", "control theory", "feedback loop", "root locus", "cybernetics", "inverse kinematics", "robotics", "inverted pendulum", "nyquist stability", "state space")):
         return [

@@ -6904,5 +6904,154 @@ export interface ControlRoboticsResult {
   summary: string;
 }
 
+// ── Network Science, Percolation & Synchronization (networks) ──
+
+export interface NetworksLabAction {
+  tab?: "overview" | "codex" | "labs" | "topology-lab" | "percolation-lab" | "kuramoto-lab" | "ising-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  topologyPreset?: string;
+  percolationPreset?: string;
+  kuramotoPreset?: string;
+  isingPreset?: string;
+}
+
+export interface NetworksCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: NetworksLabAction;
+    }[];
+  }[];
+  topology_presets: {
+    id: string;
+    label: string;
+    model: "watts_strogatz" | "barabasi_albert";
+    rewire_p: number;
+    attack_mode: "none" | "random" | "targeted";
+    remove_count: number;
+    note: string;
+  }[];
+  percolation_presets: {
+    id: string;
+    label: string;
+    mode: "percolation" | "epidemic";
+    p_open: number;
+    vaccination_mode: "none" | "random" | "hub_targeted";
+    vac_pct: number;
+    note: string;
+  }[];
+  kuramoto_presets: {
+    id: string;
+    label: string;
+    coupling_k: number;
+    freq_spread: number;
+    note: string;
+  }[];
+  ising_pagerank_presets: {
+    id: string;
+    label: string;
+    mode: "ising" | "pagerank";
+    temperature: number;
+    damping: number;
+    hub_boost: boolean;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface NetworksTopologyResult {
+  model: "watts_strogatz" | "barabasi_albert";
+  n_nodes: number;
+  rewire_p: number;
+  attack_mode: string;
+  remove_count: number;
+  avg_clustering: number;
+  avg_path_length: number;
+  giant_component_pct: number;
+  max_degree: number;
+  degree_hist: number[];
+  summary: string;
+  nodes: { id: number; x: number; y: number; degree: number; removed: boolean; in_giant: boolean }[];
+  edges: [number, number][];
+}
+
+export interface NetworksPercolationResult {
+  mode: "percolation" | "epidemic";
+  p_open: number;
+  critical_pc: number;
+  spanning_cluster: boolean;
+  giant_fraction: number;
+  cluster_count: number;
+  phase: string;
+  vaccination_mode: string;
+  vac_pct: number;
+  r_eff: number;
+  infected_peak_pct: number;
+  final_attack_pct: number;
+  herd_blocked: boolean;
+  summary: string;
+  grid: number[];
+}
+
+export interface NetworksKuramotoResult {
+  coupling_k: number;
+  freq_spread: number;
+  critical_kc: number;
+  order_r: number;
+  mean_psi: number;
+  is_synced: boolean;
+  summary: string;
+  r_history: { t: number; r: number }[];
+  final_phases: number[];
+}
+
+export interface NetworksIsingPageRankResult {
+  mode: "ising" | "pagerank";
+  temperature: number;
+  critical_tc: number;
+  magnetization: number;
+  energy_per_spin: number;
+  phase: string;
+  damping: number;
+  top_node: string;
+  summary: string;
+  ranks: { id: number; label: string; score: number }[];
+}
+
 
 

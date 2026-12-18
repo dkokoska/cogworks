@@ -120,6 +120,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Proportional-Derivative feedback fighting steady gravity sag suffers persistent bias droop ($e_{ss} = \\text{load}/K_p$) until an **Integral** term accumulates steady thrust trim. When thrusters clip at saturation, conditional **anti-windup** halts excess integral growth so overshoot cannot explode.\n\n" +
       "For state estimation, a recursive **Kalman filter** blends dynamic physics prediction ($\\hat{x}^- = F\\hat{x}, P^- = FPF^{\\top} + Q$) with noisy measurements via gain $K = P^- H^{\\top} (H P^- H^{\\top} + R)^{-1}$, strictly outperforming GPS and drifting IMU inertia alone.",
   },
+  {
+    id: "smallworld-kuramoto-networks",
+    label: "Small Worlds & Sync",
+    title: "Scale-Free Hub Fragility, Percolation p_c & Kuramoto Lock",
+    target_factory_id: "networks",
+    lens: "research_paper",
+    source_label: "Complex Networks & Criticality Brief",
+    source_text:
+      "Adding merely ~5% random bridges onto a clustered ring collapses path distance logarithmically into a **Small World** while keeping triadic clustering intact. Meanwhile, **Barabási–Albert** growth generates power-law hubs $P(k) \\sim k^{-3}$ resilient to random crashes yet vulnerable to targeted hub attacks.\n\n" +
+      "Like **2D site percolation** snapping into a spanning highway at $p_c \\approx 0.5927$, coupled **Kuramoto** fireflies lock spontaneously into global coherence $r > 0$ once coupling $K$ crosses $K_c = \\sqrt{8/\\pi}\\,\\sigma_\\omega$.",
+  },
 ];
 
 export interface CodexChapterOption {

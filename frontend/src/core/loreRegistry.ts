@@ -55,6 +55,7 @@ import { ALIFE_CODEX_CHAPTERS } from "../factories/alife/codexData";
 import { ANALYT_CODEX_CHAPTERS } from "../factories/analyt/codexData";
 import { SIGNALS_CODEX_CHAPTERS } from "../factories/signals/codexData";
 import { CONTROL_CODEX_CHAPTERS } from "../factories/control/codexData";
+import { NETWORKS_CODEX_CHAPTERS } from "../factories/networks/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -88,6 +89,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "alife", chapters: [CODEX_INTRO_CHAPTERS.alife, ...ALIFE_CODEX_CHAPTERS] },
   { factoryId: "signals", chapters: [CODEX_INTRO_CHAPTERS.signals, ...SIGNALS_CODEX_CHAPTERS] },
   { factoryId: "control", chapters: [CODEX_INTRO_CHAPTERS.control, ...CONTROL_CODEX_CHAPTERS] },
+  { factoryId: "networks", chapters: [CODEX_INTRO_CHAPTERS.networks, ...NETWORKS_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1133,5 +1135,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Drag arm targets near singularities μ=|L1L2sinθ2| while trading LQR Q vs R effort",
     tab: "robotics-lab",
     keywords: "control robotics inverse kinematics jacobian singularity lqr riccati bryson manipulability",
+  },
+  {
+    factoryId: "networks",
+    title: "Small-World Shortcuts & Targeted Hub Attacks",
+    subtitle: "Sweep Watts–Strogatz rewiring p and compare Random Fault vs Targeted Hub collapse",
+    tab: "topology-lab",
+    keywords: "networks small world barabasi albert scale free hub attack clustering path length",
+  },
+  {
+    factoryId: "networks",
+    title: "2D Percolation Threshold & Hub Immunization Lab",
+    subtitle: "Cross p_c ≈ 0.593 spanning emergence or crush epidemics via 20% hub shields",
+    tab: "percolation-lab",
+    keywords: "networks percolation critical threshold epidemic sir friendship paradox vaccination",
+  },
+  {
+    factoryId: "networks",
+    title: "Kuramoto Firefly Synchronization Swarm",
+    subtitle: "Push phase-diverse oscillators past Kc = √(8/π)σ_ω toward collective phase locking",
+    tab: "kuramoto-lab",
+    keywords: "networks kuramoto synchronization fireflies order parameter critical coupling kc",
+  },
+  {
+    factoryId: "networks",
+    title: "2D Ising Criticality & Spectral PageRank Lab",
+    subtitle: "Melt Ising domains across Tc = 2.269 or run damped PageRank power iteration",
+    tab: "ising-lab",
+    keywords: "networks ising model curie temperature pagerank spectral gap damping",
   },
 ];

@@ -27,6 +27,7 @@ const entries = [
   "alife.test.ts",
   "signals.test.ts",
   "control.test.ts",
+  "networks.test.ts",
 ];
 
 async function main() {

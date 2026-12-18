@@ -2212,4 +2212,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  networks: {
+    id: "networks-ch-0",
+    unitId: "net-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: From Small Worlds to Criticality & Spontaneous Sync",
+    subtitle: "Watts–Strogatz Shortcuts, Targeted Hub Fragility, 2D Site Percolation, Kuramoto Fireflies & Ising / PageRank",
+    accent: "#ec4899",
+    readMinutes: 4,
+    hook: "How can rewiring merely 5% of edges connect billions across 6 steps, why does removing 5% of web hubs shatter transit while 20% random crashes barely scratch it, and how do swamp fireflies synchronize with zero conductor?",
+    keyTakeaway:
+      "**Topology rules emergent physics:** sparse shortcuts create **Small Worlds**, heavy **scale-free hubs** trade fault tolerance for targeted vulnerability, crossing $p_c \\approx 0.593$ or $K_c = \\sqrt{8/\\pi}\\sigma_\\omega$ sparks abrupt global phase transitions, and **PageRank** routes authority along damped eigenvectors.",
+    featuredDemoId: "networks-kuramoto",
+    featuredDemoLabel: "Sync Kuramoto Fireflies",
+    labId: "net-lab-5",
+    labTitle: "Lab 5: Kuramoto Coupled Oscillators & Critical Sync",
+    prerequisites: [
+      { title: "Probability & Monte Carlo", role: "helpful", factoryId: "probstats", why: "Degree distributions, variance moments ⟨k²⟩ & Bernoulli site percolation drive graph tipping points." },
+      { title: "Algorithms & Data Structures", role: "helpful", factoryId: "algorithms", why: "BFS shortest paths and connected-component traversals reveal giant component emergence." },
+      { title: "Artificial Life & Emergence", role: "helpful", factoryId: "alife", why: "Phase transitions, symmetry breaking & local-to-global order echo across cellular automata and Ising lattices." },
+    ],
+    sections: [
+      {
+        id: "networks-0-roadmap",
+        heading: "1. Four Interactive Complex Network Workbenches",
+        body: "- **Topology & Hubs:** Sweep Watts–Strogatz rewiring $p$ and compare Random Fault vs. Targeted Hub Attacks on Barabási–Albert graphs.\n- **Percolation & SIR:** Cross critical density $p_c \\approx 0.593$ on a 2D porous grid or shield hubs against scale-free epidemics.\n- **Kuramoto Sync:** Push phase-diverse firefly swarms across critical coupling $K_c$ to watch collective vector $r$ shoot toward $1$.\n- **Ising & PageRank:** Melt 2D spin fractals across Onsager's $T_c = 2.269$ or tweak teleport damping $\\alpha$ across directed link graphs.",
+        links: [{ label: "Open Topology & Hub Attack Forge", description: "Compare Small Worlds vs Scale-Free Hubs live", kind: "sandbox", action: { tab: "topology-lab" } }],
+      },
+    ],
+  },
 };

@@ -2704,6 +2704,62 @@ export const cogworksApi = {
     return apiJson("/api/factories/control/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Network Science, Percolation & Synchronization (networks) ──
+  async getNetworksCurriculum(): Promise<import("./types").NetworksCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getNetworksCurriculum();
+    return apiJson("/api/factories/networks/curriculum");
+  },
+  async evaluateNetworksTopology(payload: {
+    model?: "watts_strogatz" | "barabasi_albert";
+    n_nodes?: number;
+    rewire_p?: number;
+    attack_mode?: string;
+    remove_count?: number;
+    seed?: number;
+  }): Promise<import("./types").NetworksTopologyResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateNetworksTopologyOffline(payload);
+    return apiJson("/api/factories/networks/labs/topology", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateNetworksPercolation(payload: {
+    mode?: "percolation" | "epidemic";
+    p_open?: number;
+    grid_size?: number;
+    vaccination_mode?: string;
+    vac_pct?: number;
+    seed?: number;
+  }): Promise<import("./types").NetworksPercolationResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateNetworksPercolationOffline(payload);
+    return apiJson("/api/factories/networks/labs/percolation", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateNetworksKuramoto(payload: {
+    coupling_k?: number;
+    freq_spread?: number;
+    n_osc?: number;
+    steps?: number;
+    seed?: number;
+  }): Promise<import("./types").NetworksKuramotoResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateNetworksKuramotoOffline(payload);
+    return apiJson("/api/factories/networks/labs/kuramoto", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateNetworksIsingPageRank(payload: {
+    mode?: "ising" | "pagerank";
+    temperature?: number;
+    ext_field?: number;
+    damping?: number;
+    hub_boost?: boolean;
+    seed?: number;
+  }): Promise<import("./types").NetworksIsingPageRankResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateNetworksIsingPageRankOffline(payload);
+    return apiJson("/api/factories/networks/labs/ising-pagerank", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkNetworksQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkNetworksQuizOffline(payload);
+    return apiJson("/api/factories/networks/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

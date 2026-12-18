@@ -1264,6 +1264,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "robotics-lab": { title: "2-Link IK & CARE LQR Workbench", detail: "Dragged arm targets near singularities and balanced LQR Q vs R effort weights" },
     },
   },
+  networks: {
+    whyItMatters:
+      "Uncover how rewiring 5% of edges builds Six-Degree Small Worlds, why hub attacks shatter scale-free webs, why percolation and Epidemics tip at sharp p_c/⟨k²⟩ bounds, and how Kuramoto fireflies sync together.",
+    powers: ["Small Worlds", "Targeted Hub Attacks", "2D Percolation & SIR", "Kuramoto Sync & Ising"],
+    featuredToy: {
+      label: "Sync Kuramoto Fireflies Past Kc",
+      tab: "kuramoto-lab",
+      demoId: "networks-kuramoto",
+      teaser: "Watch scattered phase clocks lock spontaneously once coupling K clears √(8/π)σ_ω.",
+    },
+    rabbitHoles: [
+      {
+        title: "Shatter Scale-Free Hubs vs Random Crashes",
+        why: "Remove just 5 hubs to watch Barabási–Albert collapse while 5 random hits barely dent it.",
+        tab: "topology-lab",
+        demoId: "networks-topology",
+      },
+      {
+        title: "Cross 2D Percolation Tipping Point pc = 0.593",
+        why: "Flip open density by just a few percent to weld isolated pools into one spanning highway.",
+        tab: "percolation-lab",
+        demoId: "networks-percolation",
+      },
+    ],
+    sandboxLabels: {
+      "topology-lab": { title: "Topology & Hub Attack Forge", detail: "Swept Small-World rewiring p and contrasted random faults vs targeted hub removals" },
+      "percolation-lab": { title: "2D Percolation & Hub Immunization", detail: "Crossed critical pc ≈ 0.593 and tested SIR hub-targeted vs random vaccination" },
+      "kuramoto-lab": { title: "Kuramoto Firefly Swarm Lab", detail: "Drove diverse oscillators past critical coupling Kc to measure order parameter r" },
+      "ising-lab": { title: "2D Ising Spins & PageRank Lab", detail: "Melted spin domains across Tc = 2.269 and inspected Markov PageRank authority" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1888,6 +1919,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "ctl4-state-lqr": { spark: "CARE LQR computes optimal gains for multi-axis rockets automatically from Q/R weights — while guaranteeing ≥ 60° Phase Margin forever!", why: "Quadratic optimality eliminates fragile trial-and-error across coupled axes." },
   "ctl5-kalman": { spark: "Entering a tunnel cuts off GPS fixes, yet a Kalman filter coasts smoothly using IMU inertia while expanding its exact calibrated ±2σ safety shadow!", why: "Weighting prior P⁻ against measurement covariance R fuses noisy sensors strictly better than either alone." },
   "ctl6-robotics": { spark: "Stretch a robot elbow completely straight (θ₂ = 0°) and radial motion stalls physically as det J = L₁L₂ sin θ₂ vanishes to zero!", why: "Damped least squares and annular workspace clamping shield joint motors near singularities." },
+  // Network Science, Percolation & Synchronization
+  "net1-smallworld": { spark: "Rewire merely 5–10% of ring edges into random bridges and Six-Degree path hops plummet globally without breaking cozy local cliques!", why: "Weak ties bridge separated triangles without sacrificing local triadic clustering." },
+  "net2-scalefree": { spark: "An internet backbone survives losing 20% of random routers cleanly — yet knocking out ONLY the top 5% hubs shatters it instantly!", why: "Preferential attachment breeds extreme hub variance resilient to error yet fragile to attack." },
+  "net3-percolation": { spark: "Increasing porous lattice occupancy across p_c ≈ 0.593 doesn't grow connectivity linearly — it snaps disconnected pools into one continent-wide highway!", why: "Universal critical scaling governs wildfires, oil recovery, and sudden systemic failures." },
+  "net4-epidemics": { spark: "On heavy-tailed contact graphs ⟨k²⟩ diverges so much that vaccinating 20% of hubs beats 40% random vaccination hands down!", why: "The Friendship Paradox lets health clinics locate super-spreader hubs by sampling friends of visitors." },
+  "net5-kuramoto": { spark: "No conductor directs flashing river fireflies or Millennium Bridge walkers — crossing critical coupling Kc locks collective rhythm automatically!", why: "Complex mean-field r = |(1/N)Σe^{iθ}| amplifies positive phase alignment feedback." },
+  "net6-ising-pagerank": { spark: "Spin fractals at Tc = 2.269 and Google's PageRank surfer α = 0.85 both compute macro order from repeated local neighbor rules!", why: "Spectral gaps and correlation lengths unify statistical mechanics with web centrality." },
 };
 
 export interface FamilyDiscovery {

@@ -935,6 +935,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "complex-networks-phase-transitions",
+    title: "Complex Networks, Criticality & Phase Transitions",
+    subtitle: "Trace how graph shortcuts, scale-free hub variance, percolation cliffs, Kuramoto oscillator sync, and Ising spin fractals unify social, physical, and neural systems.",
+    accent: "#ec4899",
+    estimatedLabel: "6 stops · Networks & Criticality",
+    stops: [
+      {
+        factoryId: "algorithms",
+        tab: "graph-lab",
+        label: "Graph Traversals, BFS & Shortest Paths",
+        why: "Master BFS hops and connected-component traversals before adding random Small-World bridges.",
+      },
+      {
+        factoryId: "probstats",
+        tab: "bayes-lab",
+        label: "Bernoulli Densities & Heavy-Tail Variance",
+        why: "Understand why diverging variance ⟨k²⟩ breaks average-based intuition.",
+      },
+      {
+        factoryId: "networks",
+        tab: "topology-lab",
+        label: "Small Worlds & Targeted Hub Attack Fragility",
+        why: "Compare Watts–Strogatz shortcuts against Barabási–Albert hubs under random crashes vs targeted hits.",
+      },
+      {
+        factoryId: "networks",
+        tab: "percolation-lab",
+        label: "2D Percolation Tipping Points & Hub Vaccination",
+        why: "Cross pc ≈ 0.593 spanning emergence and apply the Friendship Paradox to herd-shield epidemics.",
+      },
+      {
+        factoryId: "networks",
+        tab: "kuramoto-lab",
+        label: "Kuramoto Swarm Sync & Ising Criticality",
+        why: "Push coupled phase clocks past Kc and sweep Ising spin domains across Tc = 2.269.",
+      },
+      {
+        factoryId: "alife",
+        tab: "turing-lab",
+        label: "Emergence, Turing Patterns & Collective Systems",
+        why: "Connect topological criticality directly into reaction–diffusion morphogenesis and basal cognition.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

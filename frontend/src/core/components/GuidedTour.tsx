@@ -974,6 +974,13 @@ export const CONTROL_TOUR_STEPS: TourStep<import("../types").ControlLabAction>[]
   { title: "4. Drag 2-Link IK Near Singularities & Sweep LQR", body: "Toggle elbow-up vs elbow-down, drive μ = |L1 L2 sin θ2| toward singular extension, and test Q vs R Riccati effort.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "robotics-lab", roboticsPreset: "singular_stretch" } },
 ];
 
+export const NETWORKS_TOUR_STEPS: TourStep<import("../types").NetworksLabAction>[] = [
+  { title: "1. Network Science, Percolation & Synchronization", body: "Explore how local link shortcuts, super-hubs, percolation thresholds & mutual oscillator coupling create sharp collective transitions.", hint: "Start in Topology & Hub Attack Forge.", action: { tab: "overview" } },
+  { title: "2. Rewire Small Worlds & Shatter Scale-Free Hubs", body: "Slide Watts–Strogatz p to watch paths collapse while triangles survive, then compare Random Fault vs Targeted Hub Attack on Barabási–Albert hubs.", hint: "Cross 2D Percolation pc=0.593 next.", action: { tab: "topology-lab", topologyPreset: "targeted_hub_collapse" } },
+  { title: "3. Flip Across Critical Percolation & Herd Shields", body: "Push site density across p_c = 0.593 or switch to SIR Hub Vaccination to crush cascades with 20% targeted doses.", hint: "Sync Kuramoto fireflies next.", action: { tab: "percolation-lab", percolationPreset: "hub_vaccination_shield" } },
+  { title: "4. Synchronize Fireflies & Melt Ising Spin Fractals", body: "Push coupling K past Kc to ignite emergent coherence r → 1, then explore Ising Tc = 2.269 and spectral PageRank flow.", hint: "Review 36 SM-2 flashcards in Proving Grounds.", action: { tab: "kuramoto-lab", kuramotoPreset: "locked_fireflies" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

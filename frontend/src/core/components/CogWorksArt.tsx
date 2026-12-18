@@ -171,6 +171,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   lingart: "harmonics",
   signals: "harmonics",
   control: "physics",
+  networks: "systems",
 };
 
 export function CodexHeroArt({

@@ -210,6 +210,15 @@ from app.factories.networking.router import (
     router as networking_router,
     seed_networking_data,
 )
+from app.factories.networks.playbook import render_networks_playbook_html
+from app.factories.networks.router import (
+    export_networks_snapshot,
+    get_networks_summary_metrics,
+    import_networks_snapshot,
+    reset_networks_progress,
+    router as networks_router,
+    seed_networks_data,
+)
 from app.factories.orgo.playbook import render_orgo_playbook_html
 from app.factories.orgo.router import (
     export_orgo_snapshot,
@@ -1258,5 +1267,36 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_control_playbook_html,
         router=control_router,
         seed_fn=seed_control_data,
+    ),
+    FactorySpec(
+        id="networks",
+        name="Network Science, Percolation & Synchronization",
+        subtitle="Small Worlds, Scale-Free Hub Attacks, 2D Percolation Thresholds, Kuramoto Sync & PageRank",
+        domain="Math · Networks & Phase Transitions",
+        description=(
+            "Rewire ring lattices into Small Worlds, shatter scale-free hubs under targeted attacks vs random faults, "
+            "cross the 2D site percolation tipping point (p_c ≈ 0.593) and herd-shield epidemics, synchronize Kuramoto fireflies "
+            "past critical coupling Kc, and sweep 2D Ising criticality alongside spectral PageRank."
+        ),
+        accent_color="#ec4899",
+        icon="share-2",
+        wing="lore",
+        status="active",
+        tags=["Small Worlds", "Hub Attacks", "Percolation pc", "Kuramoto Sync", "36 SM-2 Cards"],
+        highlights=[
+            "Watts–Strogatz Rewiring & Barabási–Albert Random Fault vs Targeted Hub Attack Graph Visualizer",
+            "2D Site Percolation Spanning Lattice (p_c = 0.5927) paired with Targeted Hub SIR Vaccination",
+            "Live 60fps Kuramoto Coupled Oscillator Firefly Swarm sweeping across Critical Coupling Kc",
+            "2D Ising Metropolis Spin Lattice (T_c = 2.269) & Directed Spectral PageRank Flow Workbench",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_networks_summary_metrics,
+        export_snapshot_fn=export_networks_snapshot,
+        import_snapshot_fn=import_networks_snapshot,
+        reset_progress_fn=reset_networks_progress,
+        render_playbook_fn=render_networks_playbook_html,
+        router=networks_router,
+        seed_fn=seed_networks_data,
     ),
 ]

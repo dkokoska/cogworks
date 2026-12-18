@@ -8,6 +8,13 @@ import {
   solvePolynomialRoots,
   solveTwoLinkIK,
 } from "../factories/control/controlMath";
+import {
+  buildTopologyGraph,
+  computePageRankPower,
+  runSitePercolation,
+  simulateKuramotoOrder,
+  stepIsingLattice,
+} from "../factories/networks/networksMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -3981,6 +3988,172 @@ export const offlineStore = {
   },
   checkControlQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getControlCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getNetworksCurriculum(): import("../core/types").NetworksCurriculum {
+    const emb = (embedded as Record<string, any>).networks?.curriculum;
+    if (emb) return emb as import("../core/types").NetworksCurriculum;
+    return {
+      factory_id: "networks",
+      title: "Network Science, Percolation & Synchronization",
+      subtitle: "",
+      units: [],
+      labs: [],
+      topology_presets: [],
+      percolation_presets: [],
+      kuramoto_presets: [],
+      ising_pagerank_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateNetworksTopologyOffline(payload?: { model?: "watts_strogatz" | "barabasi_albert"; n_nodes?: number; rewire_p?: number; attack_mode?: string; remove_count?: number; seed?: number }): import("../core/types").NetworksTopologyResult {
+    const model = payload?.model === "barabasi_albert" ? "barabasi_albert" : "watts_strogatz";
+    const attackMode = payload?.attack_mode === "targeted" || payload?.attack_mode === "random" ? payload.attack_mode : "none";
+    const g = buildTopologyGraph({
+      model,
+      nNodes: payload?.n_nodes ?? 28,
+      rewireP: payload?.rewire_p ?? 0.12,
+      attackMode,
+      removeCount: payload?.remove_count ?? 0,
+      seed: payload?.seed ?? 7,
+    });
+    return {
+      model,
+      n_nodes: payload?.n_nodes ?? 28,
+      rewire_p: payload?.rewire_p ?? 0.12,
+      attack_mode: attackMode,
+      remove_count: payload?.remove_count ?? 0,
+      avg_clustering: Number(g.avgClustering.toFixed(3)),
+      avg_path_length: Number(g.avgPathLength.toFixed(3)),
+      giant_component_pct: Number(g.giantComponentPct.toFixed(1)),
+      max_degree: g.maxDegree,
+      degree_hist: g.degreeHist,
+      summary: `Offline topology: Giant ${g.giantComponentPct.toFixed(0)}%, C=${g.avgClustering.toFixed(2)}, L=${g.avgPathLength.toFixed(2)}.`,
+      nodes: g.nodes.map((n) => ({
+        id: n.id,
+        x: Number(n.x.toFixed(3)),
+        y: Number(n.y.toFixed(3)),
+        degree: n.degree,
+        removed: n.removed,
+        in_giant: n.inGiant,
+      })),
+      edges: g.edges,
+    };
+  },
+  evaluateNetworksPercolationOffline(payload?: { mode?: "percolation" | "epidemic"; p_open?: number; grid_size?: number; vaccination_mode?: string; vac_pct?: number; seed?: number }): import("../core/types").NetworksPercolationResult {
+    const mode = payload?.mode === "epidemic" ? "epidemic" : "percolation";
+    const vacMode = payload?.vaccination_mode ?? "none";
+    const vacPct = payload?.vac_pct ?? 20;
+    if (mode === "epidemic") {
+      const attack = vacMode === "hub_targeted" ? Math.max(8, 35 - vacPct * 0.9) : vacMode === "random" ? Math.max(20, 68 - vacPct * 0.65) : 72;
+      return {
+        mode: "epidemic",
+        p_open: payload?.p_open ?? 0.6,
+        critical_pc: 0.5927,
+        spanning_cluster: false,
+        giant_fraction: 0,
+        cluster_count: 0,
+        phase: attack < 18 ? "herd_protected" : "epidemic_spread",
+        vaccination_mode: vacMode,
+        vac_pct: vacPct,
+        r_eff: vacMode === "hub_targeted" ? 0.85 : 2.2,
+        infected_peak_pct: Number((attack * 0.45).toFixed(1)),
+        final_attack_pct: Number(attack.toFixed(1)),
+        herd_blocked: attack < 18,
+        summary: `Offline SIR (${vacMode} ${vacPct}%): attack ${attack.toFixed(1)}%.`,
+        grid: [],
+      };
+    }
+    const pOpen = payload?.p_open ?? 0.6;
+    const res = runSitePercolation(pOpen, payload?.grid_size ?? 18, payload?.seed ?? 11);
+    return {
+      mode: "percolation",
+      p_open: pOpen,
+      critical_pc: 0.5927,
+      spanning_cluster: res.spanningCluster,
+      giant_fraction: Number(res.giantFraction.toFixed(3)),
+      cluster_count: res.clusterCount,
+      phase: res.spanningCluster ? "supercritical_spanning" : "subcritical_islands",
+      vaccination_mode: vacMode,
+      vac_pct: vacPct,
+      r_eff: 0,
+      infected_peak_pct: 0,
+      final_attack_pct: 0,
+      herd_blocked: false,
+      summary: res.spanningCluster ? `Spanning cluster active at p=${pOpen.toFixed(2)}.` : `Subcritical patches (${res.clusterCount} clusters).`,
+      grid: res.grid,
+    };
+  },
+  evaluateNetworksKuramotoOffline(payload?: { coupling_k?: number; freq_spread?: number; n_osc?: number; steps?: number; seed?: number }): import("../core/types").NetworksKuramotoResult {
+    const k = payload?.coupling_k ?? 3.2;
+    const spread = payload?.freq_spread ?? 0.85;
+    const sim = simulateKuramotoOrder(k, spread, payload?.n_osc ?? 32, payload?.steps ?? 120, payload?.seed ?? 5);
+    return {
+      coupling_k: k,
+      freq_spread: spread,
+      critical_kc: Number(sim.criticalKc.toFixed(3)),
+      order_r: Number(sim.orderR.toFixed(3)),
+      mean_psi: 0,
+      is_synced: sim.isSynced,
+      summary: sim.isSynced ? `Phase-locked sync (r=${sim.orderR.toFixed(2)}, Kc=${sim.criticalKc.toFixed(2)}).` : `Incoherent drift (r=${sim.orderR.toFixed(2)}).`,
+      r_history: sim.rHistory,
+      final_phases: [],
+    };
+  },
+  evaluateNetworksIsingPageRankOffline(payload?: { mode?: "ising" | "pagerank"; temperature?: number; damping?: number; hub_boost?: boolean }): import("../core/types").NetworksIsingPageRankResult {
+    const mode = payload?.mode === "pagerank" ? "pagerank" : "ising";
+    if (mode === "pagerank") {
+      const pr = computePageRankPower(payload?.damping ?? 0.85, Boolean(payload?.hub_boost));
+      const ranks = pr.labels.map((label, id) => ({ id, label, score: Number(pr.scores[id].toFixed(4)) }));
+      const top = ranks.reduce((a, b) => (b.score > a.score ? b : a), ranks[0]);
+      return {
+        mode: "pagerank",
+        temperature: payload?.temperature ?? 2.27,
+        critical_tc: 2.269,
+        magnetization: 0,
+        energy_per_spin: 0,
+        phase: "spectral_stationary",
+        damping: payload?.damping ?? 0.85,
+        top_node: top.label,
+        summary: `Top PageRank: ${top.label} (${(top.score * 100).toFixed(1)}%).`,
+        ranks,
+      };
+    }
+    const T = payload?.temperature ?? 2.27;
+    const L = 16;
+    const spins = new Int8Array(L * L).fill(T <= 2.4 ? 1 : 0);
+    let seed = 9;
+    const rng = () => {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    if (T > 2.4) for (let i = 0; i < spins.length; i++) spins[i] = rng() < 0.5 ? 1 : -1;
+    let mag = 0;
+    for (let s = 0; s < 30; s++) mag = stepIsingLattice(spins, L, T, rng);
+    return {
+      mode: "ising",
+      temperature: T,
+      critical_tc: 2.269,
+      magnetization: Number(mag.toFixed(3)),
+      energy_per_spin: Number((-1.9 * mag).toFixed(2)),
+      phase: T < 2.15 ? "ordered_ferromagnet" : T > 2.42 ? "disordered_paramagnet" : "critical_fractal",
+      damping: payload?.damping ?? 0.85,
+      top_node: "",
+      summary: `Ising T=${T.toFixed(2)}: |M|=${mag.toFixed(2)}.`,
+      ranks: [],
+    };
+  },
+  checkNetworksQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getNetworksCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);
