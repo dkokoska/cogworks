@@ -53,6 +53,7 @@ import { PCHEM_CODEX_CHAPTERS } from "../factories/pchem/codexData";
 import { INORG_CODEX_CHAPTERS } from "../factories/inorg/codexData";
 import { ALIFE_CODEX_CHAPTERS } from "../factories/alife/codexData";
 import { ANALYT_CODEX_CHAPTERS } from "../factories/analyt/codexData";
+import { SIGNALS_CODEX_CHAPTERS } from "../factories/signals/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -84,6 +85,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "inorg", chapters: [CODEX_INTRO_CHAPTERS.inorg, ...INORG_CODEX_CHAPTERS] },
   { factoryId: "analyt", chapters: [CODEX_INTRO_CHAPTERS.analyt, ...ANALYT_CODEX_CHAPTERS] },
   { factoryId: "alife", chapters: [CODEX_INTRO_CHAPTERS.alife, ...ALIFE_CODEX_CHAPTERS] },
+  { factoryId: "signals", chapters: [CODEX_INTRO_CHAPTERS.signals, ...SIGNALS_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1073,5 +1075,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Contrast Objective fitness traps vs Lehman–Stanley Novelty Search & Hybrid QD",
     tab: "evolution-lab",
     keywords: "alife evolution novelty search map elites fitness landscape deceptive eigen error threshold",
+  },
+  {
+    factoryId: "signals",
+    title: "Fourier Synth & Waterfall Spectrogram",
+    subtitle: "Sculpt 8 harmonics live with muted-by-default WebAudio & Parseval energy verification",
+    tab: "fourier-lab",
+    keywords: "signals dsp fourier harmonic series parseval gibbs ringing fft waterfall spectrogram",
+  },
+  {
+    factoryId: "signals",
+    title: "Nyquist Aliasing & Window Leakage Lab",
+    subtitle: "Fold signals past f_s/2 into phantom aliases & compare Rectangular, Hann & Blackman tapers",
+    tab: "nyquist-lab",
+    keywords: "signals nyquist shannon aliasing wagon wheel anti-alias hann blackman spectral leakage",
+  },
+  {
+    factoryId: "signals",
+    title: "Z-Plane Pole–Zero Biquad Filter Sculptor",
+    subtitle: "Drag conjugate poles and zeros on the unit circle for live Bode & impulse stability",
+    tab: "zplane-lab",
+    keywords: "signals z-plane pole zero biquad iir fir notch resonance bibo stability bode",
+  },
+  {
+    factoryId: "signals",
+    title: "2D FFT k-Space Image Surgery Workbench",
+    subtitle: "Paint notch, lowpass & highpass frequency masks directly onto centered |F(kx, ky)| spectra",
+    tab: "fft2d-lab",
+    keywords: "signals 2d fft k-space notch scanlines image denoising stft gabor wavelet",
   },
 ];

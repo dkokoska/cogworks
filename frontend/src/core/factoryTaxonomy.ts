@@ -100,7 +100,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Physics & Space",
     switcherTitle: "Lore · Physics & Space",
     wing: "lore",
-    ids: ["physics", "em", "relativity", "astro", "quantum", "matfluid"],
+    ids: ["physics", "em", "relativity", "astro", "quantum", "matfluid", "signals"],
   },
   {
     id: "chemistry",
@@ -215,6 +215,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   distsys: { name: "Systems Design & Distributed Architecture", accent: "#a855f7" },
   analyt: { name: "Analytical Chemistry & Structure Elucidation", accent: "#ec4899" },
   alife: { name: "Artificial Life, Morphogenesis & Emergence", accent: "#34d399" },
+  signals: { name: "Signal Processing, DSP & Acoustics", accent: "#22d3ee" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
 };

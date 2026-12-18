@@ -1238,6 +1238,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "What hardware components (ion pumps, K+/Na+ channels, connexins) do planarian epithelial tissues share directly with vertebrate cortical neurons?",
   },
+  {
+    id: "signals-music",
+    factoryA: "signals",
+    factoryB: "music",
+    title: "Fourier Harmonics, Formants & Musical Timbre",
+    tagline: "Every violin note, bell overtone, and human vowel lives simultaneously as pressure ripples in time and harmonic peaks in spectrum.",
+    sharedPattern:
+      "Acoustic instruments and synthesizers sculpt timber by weighting integer multiples $k f_0$ via additive synthesis and resonant vocal/body formants — exact Fourier orthogonality in audible form.",
+    sharedFormula: "$x(t) = \\sum_{k=1}^K a_k \\sin(2\\pi k f_0 t + \\phi_k)$",
+    inA: {
+      heading: "Fourier Synth & Waterfall Spectrogram",
+      detail: "Dial 8 harmonics with live WebAudio and verify Parseval energy conservation.",
+      tab: "fourier-lab",
+    },
+    inB: {
+      heading: "Harmonic Series & Timbre Explorer",
+      detail: "Compare Just Intonation fifths, 12-TET beating & instrument overtone envelopes.",
+      tab: "harmonics-lab",
+    },
+    thoughtExperiment: "Why can two instruments play the exact same 440 Hz pitch at identical loudness yet sound unmistakably different?",
+  },
+  {
+    id: "signals-algorithms",
+    factoryA: "signals",
+    factoryB: "algorithms",
+    title: "Cooley–Tukey Divide & Conquer: O(N²) → O(N log N)",
+    tagline: "How splitting an N-point DFT into even and odd symmetries unlocked real-time audio, radar, MRI, and Wi-Fi.",
+    sharedPattern:
+      "Direct DFT evaluation takes $N^2$ inner products; exploiting periodic roots-of-unity symmetry ($W_N^{k+N/2} = -W_N^k$) collapses recursion into Radix-2 butterfly stages in $O(N \\log N)$ time.",
+    sharedFormula: "$X[k] = E[k] + W_N^k O[k], \\quad X[k+N/2] = E[k] - W_N^k O[k]$",
+    inA: {
+      heading: "Radix-2 FFT Waterfalls & 2D k-Space",
+      detail: "Compute 64×64 centered 2D FFT transforms & stripe removal instantaneously.",
+      tab: "fft2d-lab",
+    },
+    inB: {
+      heading: "Asymptotic Scaling & Divide-and-Conquer",
+      detail: "Compare quadratic O(n^2) loops against O(n log n) recursion trees live.",
+      tab: "playground",
+    },
+    thoughtExperiment: "Why does $N = 1024$ drop from ~1,048,576 complex multiplies to just ~5,120 butterflies under Radix-2 splitting?",
+  },
+  {
+    id: "signals-em",
+    factoryA: "signals",
+    factoryB: "em",
+    title: "Analog RC Anti-Alias Filters vs. Digital Z-Plane Biquads",
+    tagline: "Hardware RLC poles in the continuous s-plane map onto the discrete Z-plane unit circle via $z = e^{sT}$.",
+    sharedPattern:
+      "Before any ADC samples an analog voltage waveform, continuous RC/LC poles must crush frequencies above $f_s/2$ — while downstream discrete biquads refine echoes and notches on $z = r e^{j\\omega}$.",
+    sharedFormula: "$|H(j\\omega)| = \\frac{1}{\\sqrt{1 + (\\omega RC)^2}} \\;\\Longleftrightarrow\\; z = e^{sT_s}$",
+    inA: {
+      heading: "Z-Plane Conjugate Pole–Zero Sculptor",
+      detail: "Drag poles and zeros relative to |z| = 1 to carve a 60 Hz hum notch cleanly.",
+      tab: "zplane-lab",
+    },
+    inB: {
+      heading: "AC RLC Impedance & Phasor Resonance",
+      detail: "Inspect analog Q-factor peaks and capacitive/inductive phase shifts in s-space.",
+      tab: "circuits-lab",
+    },
+    thoughtExperiment: "Why can digital DSP filters NEVER fix aliasing that already happened inside an unprotected analog-to-digital converter?",
+  },
+  {
+    id: "signals-infotheory",
+    factoryA: "signals",
+    factoryB: "infotheory",
+    title: "Nyquist Sampling Rate Meets Shannon Channel Capacity",
+    tagline: "Nyquist bounds how many symbols per second fit cleanly in bandwidth B; Shannon bounds how many bits survive additive noise.",
+    sharedPattern:
+      "Discrete-time reconstruction demands $f_s > 2 B$ samples/s (Nyquist), while thermal/quantization SNR limits reliable communication bits per second via $C = B \\log_2(1 + S/N)$ (Shannon).",
+    sharedFormula: "$C = B \\log_2\\!\\left(1 + \\frac{S}{N}\\right), \\quad f_s > 2 f_{\\max}$",
+    inA: {
+      heading: "Nyquist Aliasing & Window Leakage",
+      detail: "Force a 17 Hz tone past 20 Hz sampling and inspect phantom 3 Hz folding.",
+      tab: "nyquist-lab",
+    },
+    inB: {
+      heading: "Shannon Entropy & Channel Capacity Lab",
+      detail: "Sweep signal-to-noise ratio and compression block lengths near channel limits.",
+      tab: "shannon-lab",
+    },
+    thoughtExperiment: "What happens if an audio DAC adds infinitesimal shaped dither noise before truncating to 16 bits?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

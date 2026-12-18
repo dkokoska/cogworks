@@ -361,6 +361,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life", "core-ideas"],
     summary: "Lenia solitons, Gray–Scott Turing mitosis, Levin bioelectric planaria memory & Novelty Search evolution.",
   },
+  {
+    id: "signals",
+    title: "Signal Processing, DSP & Acoustics",
+    shortTag: "Frontier · Physics & DSP",
+    col: 2,
+    row: 23,
+    accent: "#22d3ee",
+    wing: "lore",
+    tracks: ["physics-quantum", "ai-math", "systems-gamedev"],
+    summary: "Fourier waterfalls, Radix-2 FFT butterflies, Nyquist aliasing, Z-plane biquad poles & 2D k-space masks.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -721,4 +732,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "systhink", to: "alife", why: "Feedback loops & multi-scale archetypes unify emergent self-organization across scales" },
   { from: "alife", to: "neuro", why: "Aneural bioelectric V_mem circuits and gap-junction scaling predate and mirror neural computation" },
   { from: "alife", to: "deepdive", why: "Autopoiesis, bioelectric intelligence & open-endedness anchor Origin of Life and Consciousness dossiers" },
+  { from: "physics", to: "signals", why: "Oscillators, phase & standing acoustics expand into Fourier spectra and acoustic waveguides" },
+  { from: "em", to: "signals", why: "RLC impedance and Maxwell waves connect directly to analog anti-alias filters and RF spectra" },
+  { from: "diffeq", to: "signals", why: "Damped ODE poles in the s-plane map via z = e^{sT} to discrete Z-plane filter stability" },
+  { from: "music", to: "signals", why: "Harmonic series, formants & timbral synthesis share identical Fourier spectral geometry" },
+  { from: "algorithms", to: "signals", why: "Divide-and-conquer recursion accelerates O(N^2) DFT projections into the O(N log N) Radix-2 FFT" },
+  { from: "infotheory", to: "signals", why: "Nyquist–Shannon sampling & Gaussian SNR unify into Shannon channel capacity C = B log2(1 + S/N)" },
 ];

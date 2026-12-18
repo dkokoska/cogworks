@@ -960,6 +960,13 @@ export const ALIFE_TOUR_STEPS: TourStep<import("../types").AlifeLabAction>[] = [
   { title: "4. Escape Traps via Novelty Search", body: "Compare greedy Objective climbers stalling on local peaks against Novelty Search crossing valleys—then test 36 cards in Proving Grounds.", hint: "Explore Companion Michael Levin & SFI talks in Atlas too!", action: { tab: "evolution-lab", evoPreset: "novelty_breakthrough" } },
 ];
 
+export const SIGNALS_TOUR_STEPS: TourStep<import("../types").SignalsLabAction>[] = [
+  { title: "1. Signal Processing, DSP & Acoustics", body: "See every time signal, acoustic wave, digital filter, and 2D image through orthogonal frequency geometry and complex unit-circle dynamics.", hint: "Start in the Fourier Synth & Spectrogram Lab.", action: { tab: "overview" } },
+  { title: "2. Sculpt Harmonics & Inspect Spectral Waterfalls", body: "Stack odd harmonics into a square wave, verify Parseval energy balance, and watch the Gabor STFT waterfall track harmonics in time and frequency.", hint: "Break Nyquist next in Nyquist & Windows.", action: { tab: "fourier-lab", fourierPreset: "square_wave" } },
+  { title: "3. Fold Phantom Aliases & Tame Window Leakage", body: "Sample a 17 Hz tone at 20 Hz to watch it masquerade as 3 Hz, engage the analog anti-alias lowpass, and swap Rectangular for Blackman windows.", hint: "Sculpt Z-Plane poles & zeros next.", action: { tab: "nyquist-lab", nyquistPreset: "wagon_wheel_alias" } },
+  { title: "4. Carve 60 Hz Notches on Z-Plane & Clean 2D k-Space", body: "Place zeros right on the unit circle vs. poles just inside (|p| < 1), then paint away periodic stripe spikes directly inside 2D image k-space.", hint: "Test 36 SM-2 flashcards in Proving Grounds.", action: { tab: "fft2d-lab", fft2dPreset: "rings_scanlines", fft2dMask: "notch_stripes" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

@@ -25,6 +25,7 @@ const entries = [
   "srsHelpers.test.ts",
   "labGuideHelpers.test.ts",
   "alife.test.ts",
+  "signals.test.ts",
 ];
 
 async function main() {

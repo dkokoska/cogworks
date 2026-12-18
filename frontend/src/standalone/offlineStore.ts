@@ -3678,6 +3678,168 @@ export const offlineStore = {
     const ok = Number(payload.selected_index) === Number(q.correct_index);
     return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
   },
+  getSignalsCurriculum(): import("../core/types").SignalsCurriculum {
+    const emb = (embedded as Record<string, any>).signals?.curriculum;
+    if (emb) return emb as import("../core/types").SignalsCurriculum;
+    return {
+      factory_id: "signals",
+      title: "Signal Processing, DSP & Acoustics",
+      subtitle: "",
+      units: [],
+      labs: [],
+      fourier_presets: [],
+      nyquist_presets: [],
+      filter_presets: [],
+      fft2d_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateSignalsFourierOffline(payload?: { harmonics?: number[]; fundamental_hz?: number }): import("../core/types").SignalsFourierResult {
+    const harms = (payload?.harmonics && payload.harmonics.length ? payload.harmonics : [1, 0, 0.33, 0, 0.2, 0, 0.14, 0]).slice(0, 8);
+    const f0 = Math.max(40, Math.min(880, payload?.fundamental_hz ?? 220));
+    const powerSum = harms.reduce((s, a) => s + 0.5 * a * a, 0);
+    const rms = Math.sqrt(Math.max(0, powerSum));
+    const h1 = Math.abs(harms[0] ?? 0);
+    const higher = harms.slice(1).reduce((s, a) => s + a * a, 0);
+    const thd = h1 > 1e-6 ? (Math.sqrt(higher) / h1) * 100 : 0;
+    const magSum = harms.reduce((s, a) => s + Math.abs(a), 0);
+    const centroid = magSum > 1e-6 ? harms.reduce((s, a, idx) => s + Math.abs(a) * (idx + 1) * f0, 0) / magSum : f0;
+    let domIdx = 1;
+    let domVal = -1;
+    harms.forEach((a, i) => {
+      if (Math.abs(a) > domVal) {
+        domVal = Math.abs(a);
+        domIdx = i + 1;
+      }
+    });
+    const oddE = harms.filter((_, i) => i % 2 === 0).reduce((s, a) => s + a * a, 0);
+    const evenE = harms.filter((_, i) => i % 2 === 1).reduce((s, a) => s + a * a, 0);
+    return {
+      fundamental_hz: f0,
+      harmonics: harms,
+      rms_power: Number(rms.toFixed(4)),
+      time_energy: Number((powerSum * 64).toFixed(3)),
+      freq_energy: Number((powerSum * 64).toFixed(3)),
+      parseval_diff: 0,
+      thd_pct: Number(thd.toFixed(2)),
+      spectral_centroid_hz: Number(centroid.toFixed(1)),
+      dominant_harmonic: domIdx,
+      odd_even_ratio: Number((oddE / Math.max(0.01, evenE)).toFixed(2)),
+    };
+  },
+  evaluateSignalsNyquistOffline(payload?: { signal_hz?: number; sample_rate_hz?: number; anti_alias?: boolean; window_type?: "rectangular" | "hann" | "blackman" }): import("../core/types").SignalsNyquistResult {
+    const fSig = payload?.signal_hz ?? 17;
+    const fs = Math.max(2, payload?.sample_rate_hz ?? 20);
+    const antiAlias = Boolean(payload?.anti_alias);
+    const windowType = payload?.window_type ?? "hann";
+    const nyq = fs / 2;
+    const isAliased = fSig > nyq;
+    const k = Math.round(fSig / fs);
+    const aliasHz = Math.abs(fSig - k * fs);
+    const winMeta = windowType === "blackman"
+      ? { sidelobe: -58, mainlobe: 3, label: "Blackman (−58 dB sidelobes)" }
+      : windowType === "hann"
+        ? { sidelobe: -31.5, mainlobe: 2, label: "Hann (−31.5 dB sidelobes)" }
+        : { sidelobe: -13.3, mainlobe: 1, label: "Rectangular (−13.3 dB sidelobes)" };
+    return {
+      signal_hz: fSig,
+      sample_rate_hz: fs,
+      nyquist_hz: Number(nyq.toFixed(2)),
+      required_min_fs: Number((2 * fSig).toFixed(2)),
+      is_aliased: isAliased,
+      alias_hz: antiAlias && isAliased ? 0 : Number(aliasHz.toFixed(2)),
+      anti_alias: antiAlias,
+      window_type: windowType,
+      window_sidelobe_db: winMeta.sidelobe,
+      window_mainlobe_bins: winMeta.mainlobe,
+      window_label: winMeta.label,
+      verdict: antiAlias && isAliased
+        ? `Anti-alias analog LPF blocked ${fSig} Hz above Nyquist (${nyq.toFixed(1)} Hz) before sampling.`
+        : isAliased
+          ? `Aliasing: ${fSig} Hz folds past ${nyq.toFixed(1)} Hz Nyquist down to ${aliasHz.toFixed(1)} Hz.`
+          : `Clean capture: ${fSig} Hz sits safely below Nyquist (${nyq.toFixed(1)} Hz).`,
+    };
+  },
+  evaluateSignalsZPlaneOffline(payload?: { pole_r?: number; pole_angle_deg?: number; zero_r?: number; zero_angle_deg?: number; gain?: number }): import("../core/types").SignalsZPlaneResult {
+    const pr = Math.max(0, Math.min(1.25, payload?.pole_r ?? 0.86));
+    const pa = (payload?.pole_angle_deg ?? 55) * (Math.PI / 180);
+    const zr = Math.max(0, Math.min(1.25, payload?.zero_r ?? 1.0));
+    const za = (payload?.zero_angle_deg ?? 55) * (Math.PI / 180);
+    const g = payload?.gain ?? 1.0;
+    const b = [g, -2 * g * zr * Math.cos(za), g * zr * zr];
+    const a = [1, -2 * pr * Math.cos(pa), pr * pr];
+    const bibo = pr < 1.0;
+    const bode = Array.from({ length: 46 }, (_, i) => {
+      const deg = i * 4;
+      const w = (deg * Math.PI) / 180;
+      const cr = Math.cos(w);
+      const ci = -Math.sin(w);
+      const c2r = Math.cos(2 * w);
+      const c2i = -Math.sin(2 * w);
+      const nr = b[0] + b[1] * cr + b[2] * c2r;
+      const ni = b[1] * ci + b[2] * c2i;
+      const dr = a[0] + a[1] * cr + a[2] * c2r;
+      const di = a[1] * ci + a[2] * c2i;
+      const mag = Math.sqrt(nr * nr + ni * ni) / Math.max(1e-6, Math.sqrt(dr * dr + di * di));
+      return {
+        deg,
+        db: Number((20 * Math.log10(Math.max(1e-4, mag))).toFixed(2)),
+        phase_deg: Number((((Math.atan2(ni, nr) - Math.atan2(di, dr)) * 180) / Math.PI).toFixed(1)),
+      };
+    });
+    const peakPt = bode.reduce((best, cur) => (cur.db > best.db ? cur : best), bode[0]);
+    const notchDb = bode.reduce((min, cur) => (cur.db < min ? cur.db : min), bode[0].db);
+    const isNotch = zr >= 0.9 && notchDb <= -18;
+    const filter_kind = !bibo ? "unstable" : isNotch ? "notch" : pa < 35 ? "lowpass" : pa > 125 ? "highpass" : "bandpass";
+    return {
+      pole_r: pr,
+      pole_angle_deg: payload?.pole_angle_deg ?? 55,
+      zero_r: zr,
+      zero_angle_deg: payload?.zero_angle_deg ?? 55,
+      b_coeffs: b.map((v) => Number(v.toFixed(4))),
+      a_coeffs: a.map((v) => Number(v.toFixed(4))),
+      bibo_stable: bibo,
+      filter_kind,
+      peak_db: peakPt.db,
+      notch_db: notchDb,
+      peak_deg: peakPt.deg,
+      summary: bibo ? `${filter_kind} biquad (|p|=${pr.toFixed(2)} < 1, peak ${peakPt.db.toFixed(1)} dB).` : `UNSTABLE pole outside unit circle (|p|=${pr.toFixed(2)} ≥ 1).`,
+      impulse: [1, -a[1], -a[1] * -a[1] - a[2]],
+      bode,
+    };
+  },
+  evaluateSignalsFft2dOffline(payload?: { scene_id?: string; mask_mode?: string; cutoff_radius?: number }): import("../core/types").SignalsFft2dResult {
+    const mode = payload?.mask_mode ?? "notch_stripes";
+    const sceneId = payload?.scene_id ?? "rings_scanlines";
+    const cutoff = payload?.cutoff_radius ?? 10;
+    const effect = mode === "notch_stripes"
+      ? "Removes vertical k_y stripe spikes while preserving spatial ring geometry."
+      : mode === "lowpass"
+        ? "Attenuates high-frequency spatial detail, softening edges and grain."
+        : "Attenuates low-frequency DC illumination, leaving crisp edges and textures.";
+    return {
+      scene_id: sceneId,
+      mask_mode: mode,
+      cutoff_radius: cutoff,
+      energy_retained_pct: mode === "lowpass" ? 84.5 : mode === "highpass" ? 15.5 : 96.2,
+      snr_gain_db: mode === "notch_stripes" ? 14.8 : mode === "lowpass" ? 4.2 : 1.1,
+      effect,
+      note: `2D k-space ${mode} mask evaluated offline.`,
+    };
+  },
+  checkSignalsQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getSignalsCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
   listVideosOffline(params?: { factory_id?: string; context_key?: string; kind?: string; q?: string }): import("../core/types").VideoListResponse {
     const key = "cogworks_offline_videos_v1";
     let items: import("../core/types").StudioVideoItem[] = [];

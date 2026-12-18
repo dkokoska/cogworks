@@ -845,6 +845,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "waves-transforms-dsp",
+    title: "Waves, Transforms & Digital Signal Processing",
+    subtitle: "Follow oscillations from physical acoustics and O(N log N) divide-and-conquer butterflies into Nyquist sampling, Z-plane biquad filters, and Shannon capacity bounds.",
+    accent: "#22d3ee",
+    estimatedLabel: "6 stops · Signals & Transforms",
+    stops: [
+      {
+        factoryId: "physics",
+        tab: "labs",
+        label: "Harmonic Oscillators, Resonance & Standing Waves",
+        why: "Build physical intuition for phase, restoring forces, damping, and normal modes before entering frequency space.",
+      },
+      {
+        factoryId: "music",
+        tab: "harmonics-lab",
+        label: "Acoustic Overtones, Timbre & Just Ratios",
+        why: "Hear how integer overtone amplitudes sculpt vowel formants and instrument timbres.",
+      },
+      {
+        factoryId: "algorithms",
+        tab: "playground",
+        label: "Divide-and-Conquer Symmetry to O(N log N)",
+        why: "Connect recursive even/odd decomposition to the Cooley–Tukey FFT butterfly graph.",
+      },
+      {
+        factoryId: "signals",
+        tab: "fourier-lab",
+        label: "Fourier Waterfall, Nyquist Aliasing & Windowing",
+        why: "Synthesize harmonics, break f_s >= 2 f_max to watch phantom aliases fold back, and swap Hann vs. Blackman tapers.",
+      },
+      {
+        factoryId: "signals",
+        tab: "zplane-lab",
+        label: "Z-Plane Pole–Zero Sculpting & 2D k-Space Surgery",
+        why: "Push poles toward |z|=1 for resonance, notch hum on the unit circle, and erase 2D scanline stripes in k-space.",
+      },
+      {
+        factoryId: "infotheory",
+        tab: "shannon-lab",
+        label: "Shannon Channel Capacity & Bandwidth SNR Limits",
+        why: "Unite Fourier bandwidth B and noise variance sigma^2 into C = B log2(1 + S/N).",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

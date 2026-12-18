@@ -1202,6 +1202,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "evolution-lab": { title: "Open-Ended Evolution Arena", detail: "Compared Objective traps against Lehman–Stanley Novelty Search & Hybrid QD" },
     },
   },
+  signals: {
+    whyItMatters:
+      "Every audio codec, medical ultrasound, radar array, wireless modem, and denoised telescope image rests on one toolkit: Fourier inner products, Nyquist sampling bounds, Z-plane biquad dynamics, and 2D k-space masks.",
+    powers: ["Fourier Waterfalls", "Nyquist Aliasing", "Z-Plane Poles & Zeros", "2D FFT k-Space"],
+    featuredToy: {
+      label: "Sculpt Harmonics & Rolling Spectrogram",
+      tab: "fourier-lab",
+      demoId: "signals-fourier",
+      teaser: "Stack harmonics live with optional muted WebAudio and verify Parseval energy conservation.",
+    },
+    rabbitHoles: [
+      {
+        title: "Watch a 17 Hz Wheel Spin Backward at 20 Hz",
+        why: "Exceed f_s / 2 to watch phantom alias folding — then tame sidelobe leakage with Hann & Blackman windows.",
+        tab: "nyquist-lab",
+        demoId: "signals-nyquist",
+      },
+      {
+        title: "Erase Periodic Stripes Inside 2D k-Space",
+        why: "Paint directly onto the centered 2D FFT spectrum to wipe sinusoidal scanlines without blurring edges.",
+        tab: "fft2d-lab",
+        demoId: "signals-fft2d",
+      },
+    ],
+    sandboxLabels: {
+      "fourier-lab": { title: "Fourier Synth & Waterfall", detail: "Synthesized custom harmonic spectra and inspected Parseval balance & STFT waterfalls" },
+      "nyquist-lab": { title: "Nyquist Aliasing & Windows", detail: "Induced sub-Nyquist alias folding and compared Rectangular, Hann, and Blackman leakage" },
+      "zplane-lab": { title: "Z-Plane Pole–Zero Sculptor", detail: "Dragged conjugate poles and unit-circle zeros to inspect Bode notches and impulse stability" },
+      "fft2d-lab": { title: "2D FFT k-Space Workbench", detail: "Erased periodic scanlines and high/low spatial bands via interactive 2D frequency masks" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1812,6 +1843,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "al4-bioelectric": { spark: "Block gap junctions for 48 hours and planaria grow TWO heads permanently across future cuts with ZERO DNA mutations!", why: "Bioelectric circuits V_mem store rewritable anatomical attractors above the genome." },
   "al5-evolution": { spark: "Chasing raw fitness scores strands populations on deceptive peaks—while rewarding Novelty walks straight across valleys to 1.00!", why: "True breakthroughs need stepping stones that score worse before breaking higher." },
   "al6-basal-cognition": { spark: "Normal unedited frog skin cells invent cilia-driven swimming AND kinematic replication as Xenobots without any brain!", why: "Cells are agential subunits whose Cognitive Light Cones scale into multicellular form." },
+  // Signal Processing, DSP & Acoustics
+  "sig1-fourier": { spark: "No matter how many thousands of harmonics you sum into a sharp square edge, the ~9% Gibbs ear overshoot refuses to shrink vertically!", why: "Uniform convergence fails at discontinuities while energy conservation holds identically by Parseval's Theorem." },
+  "sig2-dft-fft": { spark: "A direct 4096-point DFT burns ~16.8 million multiplications, whereas Cooley–Tukey Radix-2 splits even/odd symmetries in ~24,576 ops!", why: "Periodicity of e^{-j2πkn/N} powers real-time spectrum analyzers, codecs, and phased arrays." },
+  "sig3-nyquist": { spark: "Sample a 17 Hz spinning wheel at 20 fps and it doesn't vanish—it masquerades unmistakably as a slow 3 Hz phantom wave!", why: "Analog anti-aliasing lowpass filtering must precede ADC sampling because digital DSP cannot un-fold lost identity." },
+  "sig4-lti-conv": { spark: "Convolving an entire concert hall's echo tail in time reduces to simple complex multiplication H(ω)·X(ω) in frequency!", why: "Complex exponentials e^{jωn} are universal eigenfunctions of every linear time-invariant filter." },
+  "sig5-zplane": { spark: "Slip one conjugate pole pair just 2% outside |z| = 1 and a gentle filter erupts into exponential howling oscillation!", why: "Unit-circle zeros punch deep surgical 60 Hz notches while poles strictly inside (|p| < 1) set sharp safe Q-resonance." },
+  "sig6-2d-stft": { spark: "Periodic diagonal CRT scanlines that ruin every pixel in image space collapse cleanly into two bright pinpoint dots in 2D k-space!", why: "Masking tiny dots in frequency erases global stripes while leaving sharp edges untouched." },
 };
 
 export interface FamilyDiscovery {

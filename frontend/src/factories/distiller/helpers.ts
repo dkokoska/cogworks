@@ -98,6 +98,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "In planarian regeneration, resting cellular membrane potentials ($V_{\\text{mem}}$) coupled through connexin **gap junctions** encode anterior head (~`-20 mV`) vs posterior tail (~`-68 mV`) polarity across tissues. Temporarily blocking gap junctions immediately after amputation isolates posterior blastemas, inducing two-headed worms without modifying DNA sequence.\n\n" +
       "Crucially, re-cutting a drug-free two-headed worm weeks later STILL yields two heads across generations of cuts—demonstrating that anatomical form is stored as a rewritable **bioelectric attractor memory** rather than fixed solely inside static genetic blueprints.",
   },
+  {
+    id: "nyquist-zplane-dsp",
+    label: "Nyquist & Z-Plane Filters",
+    title: "Sampling, Anti-Aliasing & Unit-Circle Biquad Design",
+    target_factory_id: "signals",
+    lens: "exam_prep",
+    source_label: "DSP & Acoustics Field Notes",
+    source_text:
+      "By the **Nyquist–Shannon Sampling Theorem**, a continuous signal bandlimited below $f_{\\max}$ is uniquely reconstructible iff sampled faster than $f_s > 2 f_{\\max}$. Any frequency above $f_s / 2$ folds irreversibly back into a phantom alias $f_{\\text{alias}} = |f - k f_s|$ unless suppressed ahead of the ADC by an analog anti-aliasing lowpass filter.\n\n" +
+      "After digitization, causal **biquad IIR filters** shape spectra on the complex **Z-plane**: placing conjugate **zeros** directly on the unit circle ($|z| = 1$) punches deep 60 Hz hum notches, while keeping **poles** strictly inside ($|p| < 1$) guarantees **BIBO stability** ($\\sum |h[n]| < \\infty$) and resonance peak Q.",
+  },
 ];
 
 export interface CodexChapterOption {

@@ -2602,6 +2602,53 @@ export const cogworksApi = {
     return apiJson("/api/factories/alife/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Signal Processing, DSP & Acoustics (signals) ──
+  async getSignalsCurriculum(): Promise<import("./types").SignalsCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getSignalsCurriculum();
+    return apiJson("/api/factories/signals/curriculum");
+  },
+  async evaluateSignalsFourier(payload: {
+    harmonics?: number[];
+    fundamental_hz?: number;
+  }): Promise<import("./types").SignalsFourierResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateSignalsFourierOffline(payload);
+    return apiJson("/api/factories/signals/labs/fourier", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateSignalsNyquist(payload: {
+    signal_hz?: number;
+    sample_rate_hz?: number;
+    anti_alias?: boolean;
+    window_type?: "rectangular" | "hann" | "blackman";
+  }): Promise<import("./types").SignalsNyquistResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateSignalsNyquistOffline(payload);
+    return apiJson("/api/factories/signals/labs/nyquist", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateSignalsZPlane(payload: {
+    pole_r?: number;
+    pole_angle_deg?: number;
+    zero_r?: number;
+    zero_angle_deg?: number;
+    gain?: number;
+  }): Promise<import("./types").SignalsZPlaneResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateSignalsZPlaneOffline(payload);
+    return apiJson("/api/factories/signals/labs/zplane", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateSignalsFft2d(payload: {
+    scene_id?: string;
+    mask_mode?: string;
+    cutoff_radius?: number;
+  }): Promise<import("./types").SignalsFft2dResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateSignalsFft2dOffline(payload);
+    return apiJson("/api/factories/signals/labs/fft2d", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkSignalsQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkSignalsQuizOffline(payload);
+    return apiJson("/api/factories/signals/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

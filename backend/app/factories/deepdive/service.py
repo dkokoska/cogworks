@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals",
 }
 
 
@@ -257,6 +257,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("fourier", "fft", "nyquist", "aliasing", "dsp", "signal processing", "spectrogram", "wavelet", "z-transform", "pole-zero", "bode", "k-space", "mri", "fir filter", "iir filter")):
+        return [
+            {"factory_id": "signals", "tab": "zplane-lab", "title": "Signal Processing, DSP & Acoustics", "reason": "Design Z-plane filters, test Nyquist aliasing, FFT spectra & 2D k-space masks"},
+            {"factory_id": "algorithms", "tab": "bigo-lab", "title": "Algorithms & Patterns", "reason": "Trace Cooley–Tukey divide-and-conquer O(N log N) roots of unity"},
+            {"factory_id": "em", "tab": "circuit-lab", "title": "Electromagnetism & Optics", "reason": "Connect RC/RLC circuit impedance & resonance directly to poles and zeros"},
+            {"factory_id": "music", "tab": "wave-lab", "title": "Music Theory & Acoustics", "reason": "Pair integer harmonic overtones directly with acoustic spectra"},
         ]
     if any(w in low for w in ("music", "chord", "harmonic", "timbre", "acoustic", "rhythm", "audio")):
         return [

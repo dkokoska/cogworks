@@ -1995,6 +1995,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#f59e0b",
     beats: [{ id: "al-d4", badge: "Step 1 · Stepping Stones", headline: "Watch Objective selection stall at 0.62—then switch to Novelty Search (or Hybrid QD) and tap the terrain to sculpt new stepping stones!", bubble: "Rewarding behavioral distance crosses low-scoring valleys that trap greedy optimizers.", takeaway: "Open-ended breakthroughs often punish premature objective pressure.", durationMs: 3600, action: { tab: "evolution-lab", evoPreset: "novelty_breakthrough" } }],
   },
+  "signals-fourier": {
+    id: "signals-fourier",
+    factoryId: "signals",
+    tab: "fourier-lab",
+    title: "Sculpt Harmonics & Rolling Spectrogram",
+    accent: "#22d3ee",
+    beats: [{ id: "sig-d1", badge: "Step 1 · Orthogonal Spectra", headline: "Load the Square Wave (odd 1/k harmonics) to observe ~9% Gibbs ears, then turn Harmonics up/down while watching Parseval E_time == E_freq stay locked!", bubble: "Orthogonal sinusoids conserve 100% of total energy between waveform and FFT bins.", takeaway: "Time shapes and frequency bar charts are two views of one invariant vector.", durationMs: 3600, action: { tab: "fourier-lab", fourierPreset: "square_wave" } }],
+  },
+  "signals-nyquist": {
+    id: "signals-nyquist",
+    factoryId: "signals",
+    tab: "nyquist-lab",
+    title: "Trigger Backward Wagon-Wheel Aliasing",
+    accent: "#38bdf8",
+    beats: [{ id: "sig-d2", badge: "Step 1 · Folding & Leakage", headline: "With 17 Hz sampled at 20 Hz, spot the dashed 3 Hz phantom reconstruction—then switch Anti-Alias ON or test Blackman (-58 dB) vs Rectangular leakage!", bubble: "Frequencies above f_s/2 wrap around Nyquist back into low-frequency impostors.", takeaway: "Anti-alias analog filtering before the ADC is irreversible hardware hygiene.", durationMs: 3600, action: { tab: "nyquist-lab", nyquistPreset: "wagon_wheel_alias" } }],
+  },
+  "signals-zplane": {
+    id: "signals-zplane",
+    factoryId: "signals",
+    tab: "zplane-lab",
+    title: "Carve a 60 Hz Notch on the Complex Z-Plane",
+    accent: "#06b6d4",
+    beats: [{ id: "sig-d3", badge: "Step 1 · Unit-Circle Dynamics", headline: "Drag the cyan ○ zero onto |z|=1 to carve a deep surgical notch, then nudge the pink × pole outward toward |p|=1.05 to watch h[n] blow up!", bubble: "Impulse response stays BIBO stable iff every pole stays strictly inside the unit circle.", takeaway: "Pole radius controls decay/instability; pole-zero proximity sets Q sharpness.", durationMs: 3600, action: { tab: "zplane-lab", filterPreset: "notch_60hz" } }],
+  },
+  "signals-fft2d": {
+    id: "signals-fft2d",
+    factoryId: "signals",
+    tab: "fft2d-lab",
+    title: "Erase Stripes Directly in 2D Image k-Space",
+    accent: "#818cf8",
+    beats: [{ id: "sig-d4", badge: "Step 1 · Spatial Frequency Mask", headline: "Click 'Notch Stripes' on Concentric Rings + Scanlines (or paint black brush strokes right over the bright symmetrical dots in |F(kx, ky)|)!", bubble: "Every bright pixel pair off-center in k-space encodes a global plane-wave stripe across the image.", takeaway: "Masking tiny Fourier dots cleans global periodic artifacts while preserving sharp local edges.", durationMs: 3600, action: { tab: "fft2d-lab", fft2dPreset: "rings_scanlines", fft2dMask: "notch_stripes" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

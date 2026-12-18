@@ -6590,3 +6590,165 @@ export interface AlifeEvolutionResult {
   final_agents: { x: number; y: number; fitness: number }[];
 }
 
+// ── Signal Processing, DSP & Acoustics (signals) ──
+
+export interface SignalsLabAction {
+  tab?:
+    | "overview"
+    | "codex"
+    | "labs"
+    | "fourier-lab"
+    | "nyquist-lab"
+    | "zplane-lab"
+    | "fft2d-lab"
+    | "drills"
+    | "atlas";
+  fourierPreset?: string;
+  nyquistPreset?: string;
+  filterPreset?: string;
+  fft2dPreset?: string;
+  fft2dMask?: string;
+  unitId?: string;
+  labId?: string;
+  codexUnitId?: string;
+}
+
+export interface SignalsCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: SignalsLabAction;
+    }[];
+  }[];
+  fourier_presets: {
+    id: string;
+    label: string;
+    fundamental_hz: number;
+    harmonics: number[];
+    note: string;
+  }[];
+  nyquist_presets: {
+    id: string;
+    label: string;
+    signal_hz: number;
+    sample_rate_hz: number;
+    anti_alias: boolean;
+    window_type: "rectangular" | "hann" | "blackman";
+    note: string;
+  }[];
+  filter_presets: {
+    id: string;
+    label: string;
+    pole_r: number;
+    pole_angle_deg: number;
+    zero_r: number;
+    zero_angle_deg: number;
+    note: string;
+  }[];
+  fft2d_presets: {
+    id: string;
+    label: string;
+    recommended_mode: string;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface SignalsFourierResult {
+  fundamental_hz: number;
+  harmonics: number[];
+  rms_power: number;
+  time_energy: number;
+  freq_energy: number;
+  parseval_diff: number;
+  thd_pct: number;
+  spectral_centroid_hz: number;
+  dominant_harmonic: number;
+  odd_even_ratio: number;
+}
+
+export interface SignalsNyquistResult {
+  signal_hz: number;
+  sample_rate_hz: number;
+  nyquist_hz: number;
+  required_min_fs: number;
+  is_aliased: boolean;
+  alias_hz: number;
+  anti_alias: boolean;
+  window_type: "rectangular" | "hann" | "blackman";
+  window_sidelobe_db: number;
+  window_mainlobe_bins: number;
+  window_label: string;
+  verdict: string;
+}
+
+export interface SignalsZPlaneResult {
+  pole_r: number;
+  pole_angle_deg: number;
+  zero_r: number;
+  zero_angle_deg: number;
+  b_coeffs: number[];
+  a_coeffs: number[];
+  bibo_stable: boolean;
+  filter_kind: string;
+  peak_db: number;
+  notch_db: number;
+  peak_deg: number;
+  summary: string;
+  impulse: number[];
+  bode: { deg: number; db: number; phase_deg: number }[];
+}
+
+export interface SignalsFft2dResult {
+  scene_id: string;
+  mask_mode: string;
+  cutoff_radius: number;
+  energy_retained_pct: number;
+  snr_gain_db: number;
+  effect: string;
+  note: string;
+}
+
+

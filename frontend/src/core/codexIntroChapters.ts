@@ -2152,4 +2152,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  signals: {
+    id: "signals-ch-0",
+    unitId: "sig-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Seeing Every Wave, Echo & Image in Frequency Geometry",
+    subtitle: "Fourier Harmonics, Radix-2 FFTs, Nyquist Aliasing, Window Leakage, Z-Plane Poles & Zeros & 2D k-Space",
+    accent: "#22d3ee",
+    readMinutes: 4,
+    hook: "How can an MP3 discard 90% of its samples cleanly, why does a helicopter blade or wagon wheel appear to spin backward on camera, and how does nudging two complex conjugates ($z = r e^{\\pm j\\omega}$) in or out of the unit circle decide between a 60 Hz hum eraser and howling instability?",
+    keyTakeaway:
+      "Time and frequency are dual coordinate bases connected by unitary rotation ($\\langle x, e^{j\\omega n}\\rangle$): **Parseval's theorem** conserves total energy across domains, **Nyquist–Shannon** governs when discrete samples lose identity into aliases, **LTI convolution** maps into pointwise frequency multiplication ($H(z)$), and **2D k-space** separates periodic streaks from spatial form.",
+    featuredDemoId: "signals-fourier",
+    featuredDemoLabel: "Launch Fourier Synth & Waterfall",
+    labId: "sig-lab-1",
+    labTitle: "Lab 1: Harmonic Series, Gibbs Ringing & Spectral Waterfall",
+    prerequisites: [
+      { title: "Physics, Vectors & Waves", role: "helpful", factoryId: "physics", why: "Oscillators, standing modes, phase and wave superposition ground sinusoidal bases." },
+      { title: "Differential Equations & Chaos", role: "helpful", factoryId: "diffeq", why: "Damped modes, eigenvalues and impulse transients bridge Laplace/s-plane to discrete Z-plane poles." },
+      { title: "Algorithms & Data Structures", role: "helpful", factoryId: "algorithms", why: "Divide-and-conquer symmetry turns O(N^2) DFT matrix multiplies into the O(N log N) Cooley–Tukey FFT." },
+    ],
+    sections: [
+      {
+        id: "signals-0-roadmap",
+        heading: "1. Four Interactive Signal & DSP Workbenches",
+        body: "- **Fourier & Spectrogram:** Sculpt 8 harmonics with live muted-by-default WebAudio playback, oscilloscope waveform, Parseval energy balance & rolling STFT waterfall.\n- **Nyquist & Windows:** Push analog tones past $f_s / 2$ to see backward alias folding, toggle analog anti-alias filtering, and compare Rectangular vs. Hann vs. Blackman spectral leakage.\n- **Z-Plane Filter:** Drag conjugate poles (`×`) and zeros (`○`) on the complex unit circle to watch Bode magnitude/phase, impulse stability $h[n]$, and optional WebAudio audition respond live.\n- **2D FFT k-Space:** Flip spatial scenes into centered $|F(k_x, k_y)|$ frequency space and brush notch/lowpass/highpass masks directly onto the spectrum.",
+        links: [{ label: "Sculpt Harmonics in Fourier Lab", description: "Open harmonic synthesizer & rolling waterfall", kind: "sandbox", action: { tab: "fourier-lab" } }],
+      },
+    ],
+  },
 };

@@ -169,6 +169,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   chemqual: "chemlife",
   music: "harmonics",
   lingart: "harmonics",
+  signals: "harmonics",
 };
 
 export function CodexHeroArt({

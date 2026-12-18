@@ -264,6 +264,15 @@ from app.factories.relativity.router import (
     router as relativity_router,
     seed_relativity_data,
 )
+from app.factories.signals.playbook import render_signals_playbook_html
+from app.factories.signals.router import (
+    export_signals_snapshot,
+    get_signals_summary_metrics,
+    import_signals_snapshot,
+    reset_signals_progress,
+    router as signals_router,
+    seed_signals_data,
+)
 from app.factories.systems.playbook import render_systems_playbook_html
 from app.factories.systems.router import (
     export_systems_snapshot,
@@ -1179,5 +1188,35 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_alife_playbook_html,
         router=alife_router,
         seed_fn=seed_alife_data,
+    ),
+    FactorySpec(
+        id="signals",
+        name="Signal Processing, DSP & Acoustics",
+        subtitle="WebAudio Fourier Spectrograms, Nyquist Aliasing, Z-Plane Filters & 2D FFT Denoising",
+        domain="Physics & Space · Signals & DSP",
+        description=(
+            "Synthesize harmonics with live WebAudio & FFT waterfalls, break Nyquist sampling into backward aliases & test Hann windows, "
+            "drag Z-plane conjugate poles/zeros across Bode & impulse curves, and paint 2D k-space masks to strip scanlines & extract edges."
+        ),
+        accent_color="#22d3ee",
+        icon="radio",
+        wing="lore",
+        status="active",
+        tags=["WebAudio FFT", "Nyquist Aliasing", "Z-Plane Poles", "2D k-Space", "36 SM-2 Cards"],
+        highlights=[
+            "Live WebAudio Fourier Synthesizer + Radix-2 FFT Magnitude Spectrum + rolling Waterfall Spectrogram",
+            "Interactive Nyquist Aliasing phantom-wave visualizer paired with Rectangular/Hann/Blackman window leakage tests",
+            "Draggable Z-Plane Pole–Zero unit circle with live Bode gain/phase, h[n] impulse stems & WebAudio noise audition",
+            "Paintable 2D Image k-Space FFT workstation erasing periodic stripes, denoising clouds & isolating edges live",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_signals_summary_metrics,
+        export_snapshot_fn=export_signals_snapshot,
+        import_snapshot_fn=import_signals_snapshot,
+        reset_progress_fn=reset_signals_progress,
+        render_playbook_fn=render_signals_playbook_html,
+        router=signals_router,
+        seed_fn=seed_signals_data,
     ),
 ]
