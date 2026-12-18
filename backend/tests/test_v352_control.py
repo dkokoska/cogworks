@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_control_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 74
+        assert len(suite["factories"]) == 75
         ctl_spec = next(f for f in suite["factories"] if f["id"] == "control")
         assert ctl_spec["wing"] == "lore"
         assert ctl_spec["icon"] == "compass"

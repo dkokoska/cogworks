@@ -2435,6 +2435,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does writing `!is_member && is_trial_expired` trap people less when refactored with an explicit De Morgan helper?",
   },
+  {
+    id: "geoscience-earthlife",
+    factoryA: "geoscience",
+    factoryB: "earthlife",
+    title: "Ice-Albedo + AMOC Ocean Conveyors -> Planetary Energy Balance & Biospheres",
+    tagline: "Solid Earth weathering, ocean salinity sinks & polar ice sheets co-steer biological niches across deep time.",
+    sharedPattern:
+      "Coupling `5.35 ln(CO2/280)` forcing with bright snow albedo and North Atlantic thermohaline circulation shifts global temperature thresholds governing glacial cycles and biodiversity.",
+    sharedFormula: "$\\Delta F = 5.35\\ln\\!\\left(\\frac{\\text{CO}_2}{280}\\right) - 340(\\alpha - 0.30)$",
+    inA: {
+      heading: "Carbon & AMOC Climate Lab",
+      detail: "Sweep CO2, ice albedo α & glacial meltwater to watch AMOC slow below 6.5 Sv.",
+      tab: "climate-lab",
+    },
+    inB: {
+      heading: "Planetary Climate EBM Lab",
+      detail: "Explore Stefan–Boltzmann planetary radiation balance and biosphere resilience.",
+      tab: "climate-lab",
+    },
+    thoughtExperiment: "Why can fresh glacial meltwater flood North Atlantic waters and cool Europe even while global atmospheric CO2 rises?",
+  },
+  {
+    id: "geoscience-physics",
+    factoryA: "geoscience",
+    factoryB: "physics",
+    title: "Seismic P/S Body Waves -> Elastic Waves & Shear Rigidity",
+    tagline: "A 104° planetary shadow proved Earth holds a molten core purely from classical wave mechanics.",
+    sharedPattern:
+      "Longitudinal compressional P-waves transmit across both solids and fluids at ~8 km/s, whereas transverse shear S-waves require restoring shear rigidity—vanishing instantaneously in liquid outer iron.",
+    sharedFormula: "$\\Delta t = d\\left(\\frac{1}{v_S} - \\frac{1}{v_P}\\right), \\quad E_{\\text{ratio}} = 31.6^{\\Delta M_w}$",
+    inA: {
+      heading: "Seismic & Core Shadow Lab",
+      detail: "Inspect synthetic S−P delays and toggle station angles past the 104° liquid shadow.",
+      tab: "seismic-lab",
+    },
+    inB: {
+      heading: "Waves & Harmonics Workbench",
+      detail: "Contrast longitudinal compression vs transverse propagation cleanly.",
+      tab: "waves-lab",
+    },
+    thoughtExperiment: "Why did geologists only need 3 surface stations plus wave speed asymmetry to triangulate invisible underground faults?",
+  },
+  {
+    id: "geoscience-matfluid",
+    factoryA: "geoscience",
+    factoryB: "matfluid",
+    title: "Atmospheric Coriolis & Lapse Flows -> Continuum Fluid & Aerodynamic Mechanics",
+    tagline: "Planetary weather bands, Chinook pressure compression & warm ocean cyclone engines obey fluid mechanics.",
+    sharedPattern:
+      "Moisture condensation releases latent heat buffering upward cooling (-6.5 °C/km), while dry leeward descent compresses air adiabatically (+9.8 °C/km) alongside rotating Coriolis pressure deflection.",
+    sharedFormula: "$f = 2\\Omega\\sin\\phi, \\quad \\Gamma_{\\text{moist}} = -6.5^\\circ\\text{C/km}, \\quad \\Gamma_{\\text{dry}} = +9.8^\\circ\\text{C/km}$",
+    inA: {
+      heading: "Coriolis & Orographic Storms Lab",
+      detail: "Flip latitude across 0° Equator & drive coastal air over 4 km rain-shadow ranges.",
+      tab: "atmosphere-lab",
+    },
+    inB: {
+      heading: "Fluid & Aerodynamics Lab",
+      detail: "Connect Bernoulli pressure gradients, lift/drag & continuum fluid acceleration.",
+      tab: "aero-lab",
+    },
+    thoughtExperiment: "Why does air descending off a tall snowy mountain peak often reach coastal valleys hotter and drier than where it started?",
+  },
+  {
+    id: "geoscience-astro",
+    factoryA: "geoscience",
+    factoryB: "astro",
+    title: "Mantle Plate Convection -> Rocky Exoplanet Interiors & Habitability",
+    tagline: "Comparing Earth's dynamic plate recycling against Venus & Mars reveals why active cores preserve habitable skies.",
+    sharedPattern:
+      "Sustained radioactive core heat drives liquid outer-core magnetic shields, convective basalt ridges & carbonate-silicate climate regulation spanning Earth and terrestrial planets.",
+    sharedFormula: "$d_{\\text{plate}}(\\text{km}) = v\\,(\\text{cm/yr}) \\cdot t\\,(\\text{Myr}) \\cdot 10$",
+    inA: {
+      heading: "Plate Tectonics & Ridges Lab",
+      detail: "Simulate divergent seafloor spreading vs deep subduction recycling.",
+      tab: "plate-lab",
+    },
+    inB: {
+      heading: "Kepler Orbits & Planetary Lab",
+      detail: "Compare solar flux, orbital eccentricity & rocky planetary atmospheres.",
+      tab: "orbit-lab",
+    },
+    thoughtExperiment: "What happens to a rocky planet's carbonate-silicate thermostat if mantle cooling locks up plate tectonics permanently?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

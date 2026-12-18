@@ -38,6 +38,7 @@ const entries = [
   "design.test.ts",
   "geometry.test.ts",
   "coding.test.ts",
+  "geoscience.test.ts",
 ];
 
 async function main() {

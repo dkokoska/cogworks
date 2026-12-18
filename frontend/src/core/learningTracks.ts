@@ -1435,6 +1435,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "geoscience-earth-plates-weather-climate",
+    title: "Planetary Core -> Plate Tectonics, Storms & Climate Systems",
+    subtitle: "Connect elastic waves and fluid rotation straight into tectonic trenches, 104° liquid core imaging, Coriolis rain shadows & Atlantic AMOC climate tipping.",
+    accent: "#f97316",
+    estimatedLabel: "6 stops · Core to Climate",
+    stops: [
+      {
+        factoryId: "physics",
+        tab: "waves-lab",
+        label: "Body Waves, Resonance & Thermodynamics",
+        why: "Ground compressional P-waves, transverse S-waves, and latent heat before scanning planetary shells.",
+      },
+      {
+        factoryId: "geoscience",
+        tab: "plate-lab",
+        label: "Subduction Trenches & Himalayan Collisions",
+        why: "Compare dense sinking ocean slabs against buoyant mountain uplifts and seafloor spreading.",
+      },
+      {
+        factoryId: "geoscience",
+        tab: "seismic-lab",
+        label: "S−P Lag & 104° Liquid Core Shadow Zones",
+        why: "Locate invisible epicenters and prove Earth holds a liquid outer core blocking shear waves.",
+      },
+      {
+        factoryId: "geoscience",
+        tab: "atmosphere-lab",
+        label: "Coriolis Spin, Cyclones & Orographic Rain Shadows",
+        why: "See why Equator storms stall at f=0 and coastal ranges dry warm leeward Chinook valleys.",
+      },
+      {
+        factoryId: "geoscience",
+        tab: "climate-lab",
+        label: "CO₂ Forcing, Ice-Albedo & AMOC Conveyor",
+        why: "Couple radiative greenhouse warmth, reflective polar ice & North Atlantic meltwater sinking.",
+      },
+      {
+        factoryId: "earthlife",
+        tab: "climate-lab",
+        label: "Planetary Climate & Biosphere Feedbacks",
+        why: "Link geophysical climate switches directly onward into planetary evolution and ecology.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

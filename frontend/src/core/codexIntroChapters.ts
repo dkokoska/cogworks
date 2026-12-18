@@ -2538,4 +2538,32 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  geoscience: {
+    id: "geoscience-ch-0",
+    unitId: "geo_e-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Shifting Crust, Seismic Shadows, Storms & AMOC Climate",
+    subtitle: "How Plate Density, Shear Wave Blockages, Planetary Spin & Albedo Govern Our Living Planet",
+    accent: "#f97316",
+    readMinutes: 4,
+    hook: "How can geologists map Earth's molten core without ever drilling past 12 km, why can boiling equatorial waters NEVER spawn hurricanes, and how can coastal peaks turn wet sea winds into hot dry deserts?",
+    keyTakeaway:
+      "**Earth science** links deep rock mechanics to living skies and seas: **density contrasts** separate subducting trenches from rising mountain belts, **104° S-wave shadows** reveal Earth's liquid outer core, **Coriolis $2\\Omega\\sin\\phi$ + asymmetric lapse rates** steer storms and rain shadows, and **CO₂ + albedo + North Atlantic salinity** regulate planetary climate.",
+    featuredDemoId: "geoscience-plates",
+    featuredDemoLabel: "Launch Plate Tectonics Simulator",
+    labId: "geos-lab-1",
+    labTitle: "Lab 1: Plate Boundaries, Trenches & Himalayan Uplift",
+    prerequisites: [
+      { title: "Classical Physics & Waves", role: "helpful", factoryId: "physics", why: "Compressional vs shear wave motion and heat transfer ground seismic & atmospheric dynamics." },
+    ],
+    sections: [
+      {
+        id: "geoscience-0-roadmap",
+        heading: "1. Four Interactive Earth, Core, Storm & Ocean Labs",
+        body: "- **Plate Tectonics:** Compare deep oceanic subduction trenches against Himalayan collisions & basalt seafloor ridges.\n- **Seismic & Core:** Measure S−P triangulation lags and cross the 104°–180° liquid outer-core shear shadow.\n- **Coriolis & Storms:** Flip latitudes across 0° Equator to −22°S and trace wet −6.5 °C/km vs dry +9.8 °C/km rain shadows.\n- **Carbon & AMOC:** Balance 5.35 ln(CO₂/280) forcing, polar ice-albedo feedbacks & meltwater AMOC shutdown.",
+        links: [{ label: "Launch Plate Tectonics Lab", description: "Simulate subduction, mountain collisions & ocean ridges", kind: "sandbox", action: { tab: "plate-lab" } }],
+      },
+    ],
+  },
 };

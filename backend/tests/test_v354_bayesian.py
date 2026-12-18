@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_bayesian_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 74
+        assert len(suite["factories"]) == 75
         bay_spec = next(f for f in suite["factories"] if f["id"] == "bayesian")
         assert bay_spec["wing"] == "lore"
         assert bay_spec["icon"] == "sparkles"

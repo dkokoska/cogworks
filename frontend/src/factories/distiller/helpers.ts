@@ -241,6 +241,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Imperative programs advance variable state step by step in memory, meaning mutable list assignment `b = a` shares a single heap reference until `.copy()` forks fresh storage, while left-to-right **short-circuit guards** (`user != null && user.is_admin`) skip unsafe dereferences safely.\n\n" +
       "Every nested function pushes a private **LIFO stack frame** downward until a **base case** unwinds answers upward, adding **memoization** collapses $O(2^n)$ recursive Fibonacci repeats into $O(n)$, and picking **hash maps** over nested list scans boosts key lookups to $O(1)$.",
   },
+  {
+    id: "tectonics-seismic-coriolis-amoc-geoscience",
+    label: "Plates, Quakes & AMOC",
+    title: "Subduction Trenches, 104° Core Shadows, Coriolis & AMOC Climate",
+    target_factory_id: "geoscience",
+    lens: "research_paper",
+    source_label: "Earth Science & Weather Systems Brief",
+    source_text:
+      "Buoyancy contrast drives **plate tectonics**: dense oceanic basalt plunges into deep subduction trenches and 600 km Benioff quakes while two light granitic continents uplift mountain plateaus, and disappearing **shear S-waves** beyond $104^\\circ$ prove Earth holds a liquid iron outer core.\n\n" +
+      "In atmospheres and seas, horizontal **Coriolis torque** $f = 2\\Omega\\sin\\phi$ spins tropical cyclones away from $0^\\circ$, mountain barriers dump wet winds ($-6.5^\\circ\\text{C/km}$) into warm arid leeward valleys ($+9.8^\\circ\\text{C/km}$), and glacial meltwater threatens salty North Atlantic **AMOC** sinking.",
+  },
 ];
 
 export interface CodexChapterOption {

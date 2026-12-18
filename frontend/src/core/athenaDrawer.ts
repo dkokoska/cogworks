@@ -117,7 +117,7 @@ export function buildAthenaDrawerContext(params: {
       topic: request?.topic?.trim() || "CogWorks Curiosity Factory",
       contextText:
         request?.contextText?.trim() ||
-        "Learner is browsing the CogWorks Curiosity Factory Hub across Lore (63 disciplines), Forge (Distiller, Graph Workbench, Decision Forge, Feynman), Press (Inkwell, Scoop), and Missions (Deep Dives & Exams).",
+        "Learner is browsing the CogWorks Curiosity Factory Hub across Lore (64 disciplines), Forge (Distiller, Graph Workbench, Decision Forge, Feynman), Press (Inkwell, Scoop), and Missions (Deep Dives & Exams).",
       chips: [
         "Suggest a 15-minute curiosity path for today",
         "Connect two unexpected topics across science & math",

@@ -1605,6 +1605,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "collections-lab": { title: "Arrays, Linked Lists & HashMaps Lab", detail: "Benchmarked contiguous O(1) indexing, front shifts & O(1) hash lookups" },
     },
   },
+  geoscience: {
+    whyItMatters:
+      "Read Planet Earth as one coupled engine from deep iron core to hurricane eyewalls: contrast sinking trenches vs Himalayan uplift, probe the 104° liquid core shadow, bend winds via Coriolis spin & rain shadows, and balance CO₂, albedo & AMOC sinking.",
+    powers: ["Plate Boundaries", "104° Core Shadow", "Coriolis & Rain Shadow", "Carbon & AMOC"],
+    featuredToy: {
+      label: "Contrast Ocean Trench Subduction Against Himalayan Mountain Uplift",
+      tab: "plate-lab",
+      demoId: "geoscience-plates",
+      teaser: "Flip boundary mode from Subduction (-11 km trench & 600+ km deep quakes) straight to Continental Collision (+8.8 km Himalayan rise)!",
+    },
+    rabbitHoles: [
+      {
+        title: "See Shear S-Waves Vanish Completely Beyond 104° Over Liquid Iron",
+        why: "Move a seismic station from 40° past 104° to watch S-waves cut out cleanly while Mw 9.0 hits 1,000,000x Mw 5.0 energy!",
+        tab: "seismic-lab",
+        demoId: "geoscience-seismic",
+      },
+      {
+        title: "Test Why Boiling 30°C Equatorial Oceans Never Spawn Hurricanes",
+        why: "Set latitude to 0° (Coriolis f=0 kills cyclone spin), then cross 4 km peaks watching wet -6.5 °C/km bake warm dry leeward valleys!",
+        tab: "atmosphere-lab",
+        demoId: "geoscience-atmosphere",
+      },
+    ],
+    sandboxLabels: {
+      "plate-lab": { title: "Plate Tectonics & Subduction Simulator", detail: "Contrasted Mariana trench subduction vs Himalayan collision relief & deep quakes" },
+      "seismic-lab": { title: "Seismic P/S Waves & 104° Shadow Lab", detail: "Triangulated S−P lags and proved molten outer core shear wave blockage" },
+      "atmosphere-lab": { title: "Coriolis Spin & Rain Shadow Lab", detail: "Tested 2Ω sin φ sign flips, equatorial doldrums & Foehn valley warming" },
+      "climate-lab": { title: "Carbon, Ice-Albedo & AMOC Conveyor Lab", detail: "Coupled 5.35 ln(CO2/280), polar ice reflectivity & North Atlantic melt caps" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2306,6 +2337,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "code4-recursion-base": { spark: "Flipping a tiny memo cache ON slashes `fib(6)` calls from 25 down to 11—and rescues `fib(40)` from billions down to 40!", why: "Saving solved recursion subtrees prevents exponential O(2^n) duplicate work." },
   "code5-data-collections": { spark: "Inserting at index 0 of a 32-item array slides 32 elements right—while a HashMap finds keys in 1 hop!", why: "Contiguous arrays favor stride reads `base + i*w`, whereas hash buckets give O(1) key lookup." },
   "code6-bugs-testing": { spark: "Testing `[]`, `[x]`, and `0`/`N-1` endpoints catches ~80% of off-by-one crashes before production ever runs!", why: "Boundary cases immediately expose `<` vs `<=` fenceposts and stalled `while` invariants." },
+  // Earth Science, Geology & Weather Systems
+  "geo_e1-earth-layers": { spark: "One tectonic crash carves an 11 km ocean trench while another piles up Mount Everest—rock density decides the winner!", why: "Heavy oceanic basalt sinks smoothly below continents whereas buoyant granite crumples upward." },
+  "geo_e2-seismic-waves": { spark: "Even without drilling past 12 km, geologists proved Earth's outer core is liquid iron simply because S-waves vanish past 104°!", why: "Transverse shear stiffness drops strictly to zero in molten fluid." },
+  "geo_e3-rock-cycle": { spark: "Just 3 cm/yr of fingernail-speed seafloor creep opens 1,200 km of Atlantic ocean over 40 million years!", why: "Multiply plate speed (cm/yr) × age (Myr) × 10 to convert rates straight into basin kilometers." },
+  "geo_e4-coriolis-winds": { spark: "Boiling 30°C seas right on the Equator NEVER spin up hurricanes—because horizontal Coriolis torque f = 2Ω sin(0°) = 0!", why: "Cyclone rotation requires non-zero planetary spin past ~5° North or South." },
+  "geo_e5-weather-storms": { spark: "Wind sweeping across a 4 km coastal range leaves lush rain behind and lands in leeward valleys HOTTER than it started!", why: "Rising wet condensation cools slowly (-6.5 °C/km) while dry descent compresses hotter (+9.8 °C/km)." },
+  "geo_e6-oceans-carbon": { spark: "Warming oceans melting fresh Greenland ice can cap salty North Atlantic sinking and stall AMOC heat transport!", why: "Thermohaline overturning relies on BOTH cold surface air and dense high salinity." },
 };
 
 export interface FamilyDiscovery {

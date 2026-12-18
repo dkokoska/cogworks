@@ -182,6 +182,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   design: "harmonics",
   geometry: "math",
   coding: "silicon",
+  geoscience: "physics",
 };
 
 export function CodexHeroArt({

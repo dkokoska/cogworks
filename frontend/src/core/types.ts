@@ -8620,6 +8620,168 @@ export interface CodingCollectionResult {
   summary: string;
 }
 
+export interface GeoscienceLabAction {
+  tab?:
+    | "overview"
+    | "codex"
+    | "labs"
+    | "plate-lab"
+    | "seismic-lab"
+    | "atmosphere-lab"
+    | "climate-lab"
+    | "drills"
+    | "atlas";
+  platePreset?: string;
+  seismicPreset?: string;
+  atmospherePreset?: string;
+  climatePreset?: string;
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+}
+
+export interface GeoscienceCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: GeoscienceLabAction;
+    }[];
+  }[];
+  plate_presets: {
+    id: string;
+    label: string;
+    boundary_type: "convergent_subduction" | "convergent_collision" | "divergent_ridge" | "transform_fault";
+    speed_cm_yr: number;
+    age_myr: number;
+    note: string;
+  }[];
+  seismic_presets: {
+    id: string;
+    label: string;
+    epicenter_km: number;
+    magnitude_mw: number;
+    core_angle_deg: number;
+    note: string;
+  }[];
+  atmosphere_presets: {
+    id: string;
+    label: string;
+    latitude_deg: number;
+    wind_speed_ms: number;
+    mountain_height_km: number;
+    sea_temp_c: number;
+    note: string;
+  }[];
+  climate_presets: {
+    id: string;
+    label: string;
+    co2_ppm: number;
+    albedo: number;
+    freshwater_melt: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface GeosciencePlateResult {
+  boundary_type: "convergent_subduction" | "convergent_collision" | "divergent_ridge" | "transform_fault";
+  speed_cm_yr: number;
+  age_myr: number;
+  displacement_km: number;
+  trench_or_peak_km: number;
+  quake_depth_km: number;
+  volcanism_level: string;
+  crust_profile: { x: number; y_left: number; y_right: number }[];
+  summary: string;
+}
+
+export interface GeoscienceSeismicResult {
+  epicenter_km: number;
+  magnitude_mw: number;
+  core_angle_deg: number;
+  p_arrival_s: number;
+  s_arrival_s: number;
+  sp_lag_s: number;
+  energy_vs_m5: number;
+  s_wave_blocked: boolean;
+  p_shadow_zone: boolean;
+  seismogram: { t_s: number; amp: number }[];
+  summary: string;
+}
+
+export interface GeoscienceAtmosphereResult {
+  latitude_deg: number;
+  wind_speed_ms: number;
+  mountain_height_km: number;
+  sea_temp_c: number;
+  coriolis_f_1e4: number;
+  deflection_side: "right_nh" | "left_sh" | "none_equator";
+  hadley_band: "trade_winds" | "westerlies" | "polar_easterlies";
+  windward_summit_c: number;
+  leeward_foehn_c: number;
+  rain_shadow_ratio: number;
+  cyclone_viable: boolean;
+  profile: { dist_km: number; elev_km: number; temp_c: number; rain_mm: number }[];
+  summary: string;
+}
+
+export interface GeoscienceClimateResult {
+  co2_ppm: number;
+  albedo: number;
+  freshwater_melt: number;
+  radiative_forcing_wm2: number;
+  delta_t_c: number;
+  surface_temp_c: number;
+  amoc_sv: number;
+  amoc_state: "strong" | "weakened" | "collapsed";
+  climate_regime: "snowball" | "ice_age" | "holocene_temperate" | "hothouse";
+  timeline: { yr: number; temp_c: number; amoc_sv: number }[];
+  summary: string;
+}
+
+
 
 
 

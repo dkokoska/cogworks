@@ -3287,6 +3287,57 @@ export const cogworksApi = {
     return apiJson("/api/factories/coding/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Earth Science, Geology & Weather Systems (geoscience) ──
+  async getGeoscienceCurriculum(): Promise<import("./types").GeoscienceCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getGeoscienceCurriculum();
+    return apiJson("/api/factories/geoscience/curriculum");
+  },
+
+  async evaluateGeosciencePlates(payload?: {
+    boundary_type?: "convergent_subduction" | "convergent_collision" | "divergent_ridge" | "transform_fault";
+    speed_cm_yr?: number;
+    age_myr?: number;
+  }): Promise<import("./types").GeosciencePlateResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeosciencePlatesOffline(payload);
+    return apiJson("/api/factories/geoscience/labs/plates", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateGeoscienceSeismic(payload?: {
+    epicenter_km?: number;
+    magnitude_mw?: number;
+    core_angle_deg?: number;
+  }): Promise<import("./types").GeoscienceSeismicResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeoscienceSeismicOffline(payload);
+    return apiJson("/api/factories/geoscience/labs/seismic", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateGeoscienceAtmosphere(payload?: {
+    latitude_deg?: number;
+    wind_speed_ms?: number;
+    mountain_height_km?: number;
+    sea_temp_c?: number;
+  }): Promise<import("./types").GeoscienceAtmosphereResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeoscienceAtmosphereOffline(payload);
+    return apiJson("/api/factories/geoscience/labs/atmosphere", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateGeoscienceClimate(payload?: {
+    co2_ppm?: number;
+    albedo?: number;
+    freshwater_melt?: number;
+  }): Promise<import("./types").GeoscienceClimateResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeoscienceClimateOffline(payload);
+    return apiJson("/api/factories/geoscience/labs/climate", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkGeoscienceQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkGeoscienceQuizOffline(payload);
+    return apiJson("/api/factories/geoscience/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

@@ -108,6 +108,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "physiology", title: "Human Physiology & Organs", shortTag: "Chem & Bio · Systems", col: 1, row: 11, accent: "#f43f5e", wing: "lore", tracks: ["chem-life"], summary: "PV loops, Poiseuille r⁴, Bohr O₂ shift, Nephron gradients, Insulin & IgG." },
   { id: "diffeq", title: "Differential Equations & Chaos", shortTag: "Math · Dynamics", col: 1, row: 12, accent: "#f97316", wing: "lore", tracks: ["physics-quantum", "ai-math", "chem-life", "core-ideas"], summary: "Phase portraits, Trace-Det plane, SIR herd 1−1/R₀, Feigenbaum & Lorenz chaos." },
   { id: "earthlife", title: "Evolution, Ecology & Earth Systems", shortTag: "Bio · Living Earth", col: 1, row: 13, accent: "#84cc16", wing: "lore", tracks: ["chem-life", "physics-quantum", "core-ideas"], summary: "Wright–Fisher 2Ns drift, Hawk–Dove V/C ESS, Yellowstone cascades & Stefan–Boltzmann EBM." },
+  { id: "geoscience", title: "Earth Science & Weather Systems", shortTag: "Earth · Plates & Climate", col: 1, row: 14, accent: "#f97316", wing: "lore", tracks: ["physics-quantum", "chem-life", "core-ideas"], summary: "Subduction trenches, 104° S-wave shadows, Coriolis rain shadows & AMOC thermohaline sinking." },
 
   // Col 2: Applied & Deep Lore
   {
@@ -935,4 +936,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "coding", to: "systems", why: "Heap aliases, LIFO stack frames & contiguous arrays map directly onto RAM pointers and L1 cache lines" },
   { from: "coding", to: "comporg", why: "High-level loops, branches & function returns compile downward into RISC pipeline instructions" },
   { from: "coding", to: "networking", why: "Socket event loops, buffer retries & hash routing tables build straight on foundational code primitives" },
+  { from: "physics", to: "geoscience", why: "Longitudinal/transverse waves, rotating Coriolis forces & latent thermodynamics run planet Earth" },
+  { from: "genchem", to: "geoscience", why: "Mineral crystallization kinetics, carbonate buffering & ocean salinity drive geology and seas" },
+  { from: "geoscience", to: "earthlife", why: "Planetary carbon cycles, plate drift & ice-albedo swings shape habitats for living evolution" },
+  { from: "geoscience", to: "astro", why: "Seismic interiors, plate volcanism & runaway greenhouse physics generalize across rocky exoplanets" },
+  { from: "geoscience", to: "matfluid", why: "Geostrophic fluid pressure gradients & rock brittle stress/strain anchor geophysics cleanly" },
+  { from: "geoscience", to: "architecture", why: "Regional seismic wave spectra and windward weather loads govern resilient structural design" },
 ];

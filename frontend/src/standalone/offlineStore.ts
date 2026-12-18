@@ -75,6 +75,12 @@ import {
   evaluateCollectionOps,
   evaluateExecutionTrace,
 } from "../factories/coding/codingMath";
+import {
+  evaluateCarbonThermohaline,
+  evaluateCoriolisWeather,
+  evaluatePlateTectonics,
+  evaluateSeismicWaves,
+} from "../factories/geoscience/geoscienceMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -5207,6 +5213,64 @@ export const offlineStore = {
   },
   checkCodingQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getCodingCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getGeoscienceCurriculum(): import("../core/types").GeoscienceCurriculum {
+    const emb = (embedded as Record<string, any>).geoscience?.curriculum;
+    if (emb) return emb as import("../core/types").GeoscienceCurriculum;
+    return {
+      factory_id: "geoscience",
+      title: "Earth Science, Geology & Weather Systems",
+      subtitle: "",
+      units: [],
+      labs: [],
+      plate_presets: [],
+      seismic_presets: [],
+      atmosphere_presets: [],
+      climate_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateGeosciencePlatesOffline(payload?: { boundary_type?: "convergent_subduction" | "convergent_collision" | "divergent_ridge" | "transform_fault"; speed_cm_yr?: number; age_myr?: number }): import("../core/types").GeosciencePlateResult {
+    return evaluatePlateTectonics({
+      boundaryType: payload?.boundary_type,
+      speedCmYr: payload?.speed_cm_yr,
+      ageMyr: payload?.age_myr,
+    });
+  },
+  evaluateGeoscienceSeismicOffline(payload?: { epicenter_km?: number; magnitude_mw?: number; core_angle_deg?: number }): import("../core/types").GeoscienceSeismicResult {
+    return evaluateSeismicWaves({
+      epicenterKm: payload?.epicenter_km,
+      magnitudeMw: payload?.magnitude_mw,
+      coreAngleDeg: payload?.core_angle_deg,
+    });
+  },
+  evaluateGeoscienceAtmosphereOffline(payload?: { latitude_deg?: number; wind_speed_ms?: number; mountain_height_km?: number; sea_temp_c?: number }): import("../core/types").GeoscienceAtmosphereResult {
+    return evaluateCoriolisWeather({
+      latitudeDeg: payload?.latitude_deg,
+      windSpeedMs: payload?.wind_speed_ms,
+      mountainHeightKm: payload?.mountain_height_km,
+      seaTempC: payload?.sea_temp_c,
+    });
+  },
+  evaluateGeoscienceClimateOffline(payload?: { co2_ppm?: number; albedo?: number; freshwater_melt?: number }): import("../core/types").GeoscienceClimateResult {
+    return evaluateCarbonThermohaline({
+      co2Ppm: payload?.co2_ppm,
+      albedo: payload?.albedo,
+      freshwaterMelt: payload?.freshwater_melt,
+    });
+  },
+  checkGeoscienceQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getGeoscienceCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

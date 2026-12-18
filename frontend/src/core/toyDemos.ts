@@ -2411,6 +2411,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#ec4899",
     beats: [{ id: "code-d4", badge: "Step 1 · Memory Slot Tradeoffs", headline: "Contrast 'Array Insert Front Shift' (32 element shifts!) against 1-op 'Contiguous Array Index' and 1-op 'Hash Table Key Lookup' (32x speedup!)", bubble: "Choosing contiguous arrays vs linked pointers vs hash buckets changes loop runtime from quadratic to linear.", takeaway: "Match collection structure to the dominant operation: stride for indices, hashes for keys.", durationMs: 3600, action: { tab: "collections-lab", collectionsPreset: "hash_o1_key" } }],
   },
+  "geoscience-plates": {
+    id: "geoscience-plates",
+    factoryId: "geoscience",
+    tab: "plate-lab",
+    title: "Ocean Subduction Trenches vs. Himalayan Continental Uplift",
+    accent: "#f97316",
+    beats: [{ id: "geos-d1", badge: "Step 1 · Lithosphere Density", headline: "Compare 'Subduction Trench & Arc' (-11 km deep trench, 680 km Benioff quakes) against 'Himalayan Collision' (+8.8 km skyward buckle!)", bubble: "Isostatic density forces dense oceanic basalt deep underground while buoyant continents pile into mountain belts.", takeaway: "Plate boundary physics predicts volcanoes, trenches & quake depth profiles across Earth.", durationMs: 3600, action: { tab: "plate-lab", platePreset: "himalaya_collision" } }],
+  },
+  "geoscience-seismic": {
+    id: "geoscience-seismic",
+    factoryId: "geoscience",
+    tab: "seismic-lab",
+    title: "Seeing Earth's Molten Outer Core via 104° S-Wave Shadows",
+    accent: "#38bdf8",
+    beats: [{ id: "geos-d2", badge: "Step 1 · Wave Shear Test", headline: "Measure 116.7s S−P lag at θ=40°, then jump to 'Outer Core Shadow Zone' (θ=122°) where liquid iron blocks shear S-waves completely!", bubble: "Liquids have zero shear rigidity, erasing S-waves globally beyond 104° from epicenters.", takeaway: "S−P travel lag pins distance while wave shadows map inaccessible deep Earth layers.", durationMs: 3600, action: { tab: "seismic-lab", seismicPreset: "liquid_core_shadow" } }],
+  },
+  "geoscience-atmosphere": {
+    id: "geoscience-atmosphere",
+    factoryId: "geoscience",
+    tab: "atmosphere-lab",
+    title: "Equatorial Zero-Spin & Asymmetric Rain Shadow Heating",
+    accent: "#10b981",
+    beats: [{ id: "geos-d3", badge: "Step 1 · Lapse & Spin", headline: "Verify 0° Equator blocks cyclones even at 30°C, then run 'Mid-Latitude Rain Shadow' watching moist -6.5 °C/km turn into warm dry +9.8 °C/km Chinook winds!", bubble: "Condensation locks latent rain heat inside climbing clouds before dry descent warms leeward valleys arid.", takeaway: "Coriolis 2Ω sin φ + orographic lift explain hurricane belts and coastal rain-shadow deserts.", durationMs: 3600, action: { tab: "atmosphere-lab", atmospherePreset: "cascades_rain_shadow" } }],
+  },
+  "geoscience-climate": {
+    id: "geoscience-climate",
+    factoryId: "geoscience",
+    tab: "climate-lab",
+    title: "Balancing Greenhouse CO₂, Ice Albedo & Freshwater AMOC Pumps",
+    accent: "#ec4899",
+    beats: [{ id: "geos-d4", badge: "Step 1 · Ocean Conveyor", headline: "Contrast Holocene baseline (280 ppm, 17.5 Sv) against 'Glacial Maximum' (high white α cooling) & 'Meltwater AMOC Collapse' (<6.5 Sv)!", bubble: "Diluting North Atlantic salinity with buoyant meltwater shuts down deep abyssal overturning.", takeaway: "Greenhouse forcing, ice reflectivity & salt overturning interact as coupled planetary levers.", durationMs: 3600, action: { tab: "climate-lab", climatePreset: "meltwater_amoc_collapse" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

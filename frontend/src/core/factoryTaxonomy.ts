@@ -100,7 +100,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Physics & Space",
     switcherTitle: "Lore · Physics & Space",
     wing: "lore",
-    ids: ["physics", "em", "relativity", "astro", "quantum", "matfluid", "signals", "control", "architecture"],
+    ids: ["physics", "geoscience", "em", "relativity", "astro", "quantum", "matfluid", "signals", "control", "architecture"],
   },
   {
     id: "chemistry",
@@ -228,6 +228,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   design: { name: "Visual Design, Typography & Color Science", accent: "#f472b6" },
   geometry: { name: "Visual Geometry, Trigonometry & Spatial Intuition", accent: "#38bdf8" },
   coding: { name: "Programming Foundations & How Code Runs", accent: "#10b981" },
+  geoscience: { name: "Earth Science, Geology & Weather Systems", accent: "#f97316" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
   socpub: { name: "Sociology, Behavior & Public Health", accent: "#06b6d4" },

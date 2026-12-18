@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma", "design", "geometry", "coding",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma", "design", "geometry", "coding", "geoscience",
 }
 
 
@@ -194,6 +194,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "cellbio", "tab": "membrane-lab", "title": "Cell Biology & Genetics", "reason": "Ground phospholipid protocell membranes, osmosis & bioenergetics"},
             {"factory_id": "diffeq", "tab": "chaos-lab", "title": "Differential Equations & Chaos", "reason": "Connect coupled PDE dynamics, bifurcations & nonlinear attractors"},
             {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Model multi-scale feedback loops and adaptive emergent equilibria"},
+        ]
+    if any(w in low for w in ("geoscience", "geology", "plate tectonic", "subduction", "seismic", "earthquake", "coriolis", "rain shadow", "thermohaline", "amoc", "albedo", "rock cycle", "hurricane", "cyclone", "mantle")):
+        return [
+            {"factory_id": "geoscience", "tab": "plate-lab", "title": "Earth Science, Geology & Weather Systems", "reason": "Simulate plate subduction trenches, 104° S-wave shadows, Coriolis rain shadows & AMOC climate loops"},
+            {"factory_id": "earthlife", "tab": "climate-lab", "title": "Evolution, Ecology & Earth Systems", "reason": "Connect greenhouse planetary balance directly into ecosystem stability & adaptive evolution"},
+            {"factory_id": "physics", "tab": "waves-lab", "title": "Classical Physics & Waves", "reason": "Ground P-wave compression, shear elasticity & wave refraction physics"},
+            {"factory_id": "astro", "tab": "orbit-lab", "title": "Astronomy & Astrophysics", "reason": "Scale planetary interiors, solar flux & habitable greenhouse physics across worlds"},
         ]
     if any(w in low for w in ("coding", "programming", "call stack", "recursion", "memoiz", "short-circuit", "de morgan", "hash map", "hashmap", "linked list", "reference alias", "off-by-one", "base case")):
         return [

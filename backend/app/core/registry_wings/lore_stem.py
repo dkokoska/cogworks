@@ -183,6 +183,15 @@ from app.factories.coding.router import (
     router as coding_router,
     seed_coding_data,
 )
+from app.factories.geoscience.playbook import render_geoscience_playbook_html
+from app.factories.geoscience.router import (
+    export_geoscience_snapshot,
+    get_geoscience_summary_metrics,
+    import_geoscience_snapshot,
+    reset_geoscience_progress,
+    router as geoscience_router,
+    seed_geoscience_data,
+)
 from app.factories.infotheory.playbook import render_infotheory_playbook_html
 from app.factories.infotheory.router import (
     export_infotheory_snapshot,
@@ -1653,5 +1662,35 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_coding_playbook_html,
         router=coding_router,
         seed_fn=seed_coding_data,
+    ),
+    FactorySpec(
+        id="geoscience",
+        name="Earth Science, Geology & Weather Systems",
+        subtitle="Plate Tectonics & Subduction, P/S Seismic Shadow Tomography, Coriolis Winds & Rain Shadows, and Carbon–AMOC Climate",
+        domain="Physics & Space · Earth & Atmosphere",
+        description=(
+            "Decode our dynamic planet from core to stratosphere: simulate subduction trenches vs Himalayan uplift, probe the liquid outer core via "
+            "104° S-wave shadows, steer Coriolis trade winds & orographic rain shadows, and balance CO₂ forcing, ice-albedo & Atlantic AMOC sinking."
+        ),
+        accent_color="#f97316",
+        icon="globe",
+        wing="lore",
+        status="active",
+        tags=["Plate Tectonics", "Seismic Waves", "Coriolis & Rain Shadows", "AMOC Climate", "Earth Foundation"],
+        highlights=[
+            "Cross-Section Plate Simulator contrasting Subduction Trenches, Himalayan Collisions & Basalt Ridges",
+            "Seismic Wave & Core Shadow Studio proving Liquid Iron Core via 104° S-Wave Blockage",
+            "Coriolis & Orographic Weather Engine pairing 2Ω sin φ Spin with Wet -6.5 vs Dry +9.8 °C/km Rain Shadows",
+            "Planetary Climate & AMOC Box tracking 5.35 ln(CO₂/280) Forcing, Ice-Albedo & Meltwater Collapse",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_geoscience_summary_metrics,
+        export_snapshot_fn=export_geoscience_snapshot,
+        import_snapshot_fn=import_geoscience_snapshot,
+        reset_progress_fn=reset_geoscience_progress,
+        render_playbook_fn=render_geoscience_playbook_html,
+        router=geoscience_router,
+        seed_fn=seed_geoscience_data,
     ),
 ]

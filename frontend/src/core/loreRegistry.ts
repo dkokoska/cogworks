@@ -66,6 +66,7 @@ import { PHARMA_CODEX_CHAPTERS } from "../factories/pharma/codexData";
 import { DESIGN_CODEX_CHAPTERS } from "../factories/design/codexData";
 import { GEOMETRY_CODEX_CHAPTERS } from "../factories/geometry/codexData";
 import { CODING_CODEX_CHAPTERS } from "../factories/coding/codexData";
+import { GEOSCIENCE_CODEX_CHAPTERS } from "../factories/geoscience/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -110,6 +111,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "design", chapters: [CODEX_INTRO_CHAPTERS.design, ...DESIGN_CODEX_CHAPTERS] },
   { factoryId: "geometry", chapters: [CODEX_INTRO_CHAPTERS.geometry, ...GEOMETRY_CODEX_CHAPTERS] },
   { factoryId: "coding", chapters: [CODEX_INTRO_CHAPTERS.coding, ...CODING_CODEX_CHAPTERS] },
+  { factoryId: "geoscience", chapters: [CODEX_INTRO_CHAPTERS.geoscience, ...GEOSCIENCE_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1463,5 +1465,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Compare O(1) contiguous indexing & hash buckets vs O(n) front-insertion shifts",
     tab: "collections-lab",
     keywords: "coding array linked list hashmap hash table lookup memory stride complexity",
+  },
+  {
+    factoryId: "geoscience",
+    title: "Plate Tectonics & Subduction Simulator",
+    subtitle: "Contrast dense oceanic trenches vs buoyant Himalayan collisions & seafloor spreading",
+    tab: "plate-lab",
+    keywords: "geoscience geology plate tectonics subduction trench himalaya collision spreading",
+  },
+  {
+    factoryId: "geoscience",
+    title: "Seismic P/S Waves & Liquid Core Shadow Lab",
+    subtitle: "Triangulate S−P lags and prove Earth's molten outer core via 104° shear blockage",
+    tab: "seismic-lab",
+    keywords: "geoscience seismic earthquake p wave s wave core shadow zone moment magnitude",
+  },
+  {
+    factoryId: "geoscience",
+    title: "Coriolis Winds, Rain Shadows & Cyclones Lab",
+    subtitle: "Flip 2Ω sin φ spin across hemispheres and contrast moist -6.5 vs dry +9.8 °C/km air",
+    tab: "atmosphere-lab",
+    keywords: "geoscience coriolis wind trade westerlies rain shadow foehn hurricane cyclone equator",
+  },
+  {
+    factoryId: "geoscience",
+    title: "Greenhouse Forcing, Ice-Albedo & AMOC Lab",
+    subtitle: "Balance 5.35 ln(CO2/280) warming, surface albedo α & freshwater AMOC slowdown",
+    tab: "climate-lab",
+    keywords: "geoscience climate carbon forcing albedo ice age amoc thermohaline ocean circulation",
   },
 ];

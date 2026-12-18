@@ -1051,6 +1051,13 @@ export const CODING_TOUR_STEPS: TourStep<import("../types").CodingLabAction>[] =
   { title: "4. Pick O(1) Hash Maps Over O(n) Scans", body: "Contrast Array front-insertion shifts (32 shifts) against 1-op contiguous Array indexing & Hash Table O(1) key lookups.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "collections-lab", collectionsPreset: "hash_o1_key" } },
 ];
 
+export const GEOSCIENCE_TOUR_STEPS: TourStep<import("../types").GeoscienceLabAction>[] = [
+  { title: "1. Earth Science, Geology & Weather Systems", body: "Travel from Earth's molten metallic core out through tectonic trenches, Coriolis storm belts, mountain rain shadows & ocean conveyors.", hint: "Start on Explore Map or simulate Plate Boundaries.", action: { tab: "overview" } },
+  { title: "2. Subduct Oceans vs Raise the Himalayas", body: "Compare dense oceanic slab subduction (-11 km trench & 600+ km deep quakes) against buoyant continental collision uplift!", hint: "Inspect Seismic Waves & 104° Core Shadows next.", action: { tab: "plate-lab", platePreset: "mariana_subduction" } },
+  { title: "3. Probe Earth's Liquid Outer Core Beyond 104°", body: "Watch shear S-waves vanish past θ=104° proving liquid metal below the mantle—while Mw 9.0 unleashes ~1,000,000x Mw 5.0 energy!", hint: "Explore Coriolis Spin & Rain Shadows next.", action: { tab: "seismic-lab", seismicPreset: "liquid_core_shadow" } },
+  { title: "4. Zero-Coriolis Equator, Rain Shadows & AMOC Melt", body: "Test why boiling 30°C equatorial waters never spin cyclones, warm leeward Chinook valleys & glacial meltwater AMOC shutdown.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "climate-lab", climatePreset: "meltwater_amoc_collapse" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,
