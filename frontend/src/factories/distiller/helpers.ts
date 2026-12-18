@@ -186,6 +186,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Inside finite prime field $\\mathbb{F}_p$, exact division via $a^{p-2} \\bmod p$ turns elliptic curve chord-and-tangent addition into cyclic trapdoor groups for **ECDH** key agreement. Across quorum custody, **Shamir Secret Sharing** embeds $S = f(0)$ inside a random degree-$(k-1)$ polynomial mod $257$—guaranteeing zero bits leaked at $k-1$ shares.\n\n" +
       "For verifiable privacy, **Zero-Knowledge Proofs** repeat freshly permuted edge challenges so cheaters fail via $(1 - 1/|E|)^R$ soundness with zero secret revealed, while post-quantum **Learning With Errors (LWE / ML-KEM)** guards secrets inside skewed high-dimensional lattices between zero-noise linear breaks and $q/4$ decryption wrap failures.",
   },
+  {
+    id: "truss-braess-tmd-architecture",
+    label: "Trusses, Braess & TMD",
+    title: "Warren Truss Statics, Braess's Paradox, Passive Solar & Seismic TMDs",
+    target_factory_id: "architecture",
+    lens: "research_paper",
+    source_label: "Structural & Urban Systems Brief",
+    source_text:
+      "Inside triangulated **Warren trusses**, bending moments divide cleanly by span depth $H$ into axial chord tension and compression ($F \\propto M/H$), whereas **Hooke's inverted catenary** transmits masonry weight strictly in compression and **Euler buckling** $P_{\\text{cr}} = \\pi^2 E I / (K L)^2$ warns against tall slender columns.\n\n" +
+      "At civic scale, **Braess's Paradox** reveals how opening an express bridge slows selfish commuters unless closed or Pigouvian-tolled, fixed **passive solar overhangs** separate $73^\\circ$ summer glare from $27^\\circ$ winter warmth, and counter-phase **Tuned Mass Dampers** split lethal $25\\times$ seismic tower sway cleanly.",
+  },
 ];
 
 export interface CodexChapterOption {

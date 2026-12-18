@@ -1016,6 +1016,13 @@ export const ZKCRYPTO_TOUR_STEPS: TourStep<import("../types").ZkcryptoLabAction>
   { title: "4. Catch ZKP Cheaters & Break Skewed Lattices", body: "Catch a cheating 3-coloring prover via (8/9)^R soundness, then watch skewed public bases miss Babai CVP while Goldilocks noise protects LWE.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "lwe-lab", lwePreset: "bad_basis_babai_fail" } },
 ];
 
+export const ARCHITECTURE_TOUR_STEPS: TourStep<import("../types").ArchitectureLabAction>[] = [
+  { title: "1. Architecture, Structures & Urban Systems", body: "Solve 2D Warren trusses live, trigger Braess's Paradox in traffic, tune seasonal solar eaves, and tame 25x skyscraper seismic sway.", hint: "Start on Explore Map or launch Truss Statics.", action: { tab: "overview" } },
+  { title: "2. Overload Shallow Trusses vs Deep Spans", body: "Shrink Warren truss height from 3.5 m to 1.5 m to watch chord stress shoot up to 240 kN past yield limits without extra traffic!", hint: "Trigger Braess's Paradox next.", action: { tab: "truss-lab", trussPreset: "shallow_truss_overload" } },
+  { title: "3. Speed Everyone Up by Closing One Road", body: "Open the A→B express link and watch commutes slow from 67.5 to 90.0 min (+22.5 min worse!), then close or toll it.", hint: "Explore Passive Solar overhangs next.", action: { tab: "braess-lab", braessPreset: "braess_shortcut_paradox" } },
+  { title: "4. Passive Solar Comfort & Taipei 101 Seismic TMD", body: "Match 73°/27° solstices passively with a 1 m overhang, then hang Taipei 101's pendulum (μ=5%) to cut 25x earthquake sway by 80%.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "seismic-lab", seismicPreset: "taipei_tmd_tuned" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

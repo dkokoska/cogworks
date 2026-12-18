@@ -2251,6 +2251,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#fbbf24",
     beats: [{ id: "zk-d4", badge: "Step 1 · Quantum-Safe Trapdoors", headline: "Keep noise fixed at σ=1.4 and flip from 'Good Orthogonal Basis' (recovers (5,5)) to 'Bad Public Skewed Basis' (Babai leaps away to (11,14))!", bubble: "Both bases span the exact same lattice grid, yet skewed Hadamard ratio H=0.054 ruins naive rounding.", takeaway: "Post-quantum ML-KEM relies on Goldilocks LWE noise paired with hidden orthogonal structure.", durationMs: 3600, action: { tab: "lwe-lab", lwePreset: "bad_basis_babai_fail" } }],
   },
+  "architecture-truss": {
+    id: "architecture-truss",
+    factoryId: "architecture",
+    tab: "truss-lab",
+    title: "Overloading a Shallow Bridge Truss Without Extra Load",
+    accent: "#fbbf24",
+    beats: [{ id: "arch-d1", badge: "Step 1 · Geometry Beats Raw Mass", headline: "Start with 'Balanced Warren Bridge' (H=3.5 m, safe at 69.1 kN), then switch to 'Shallow Truss Collapse Risk' (H=1.5 m) to watch chord forces spike straight to 240 kN!", bubble: "Axial chord stress varies inversely with lever arm height H = M/F.", takeaway: "Structural depth gives high Factor of Safety vastly more cheaply than thickening steel.", durationMs: 3600, action: { tab: "truss-lab", trussPreset: "shallow_truss_overload" } }],
+  },
+  "architecture-braess": {
+    id: "architecture-braess",
+    factoryId: "architecture",
+    tab: "braess-lab",
+    title: "Braess's Paradox: Closing One Road Speeds Every Driver",
+    accent: "#38bdf8",
+    beats: [{ id: "arch-d2", badge: "Step 1 · Selfish Routing Trap", headline: "Watch 'Braess Shortcut OPEN' trap 100% of commuters in 90.0-minute bottlenecks—then click 'Close / Pedestrians-Only Shortcut' to drop trips immediately to 67.5 min!", bubble: "Removing the zero-cost cross-link forces balanced 50/50 routing across the outer paths.", takeaway: "Selfish Wardrop Nash equilibrium often diverges from citywide optimum without tolls or road diets.", durationMs: 3600, action: { tab: "braess-lab", braessPreset: "closed_road_faster" } }],
+  },
+  "architecture-solar": {
+    id: "architecture-solar",
+    factoryId: "architecture",
+    tab: "solar-lab",
+    title: "Winter Warmth & Summer Shade With One Stationary Roof Eave",
+    accent: "#10b981",
+    beats: [{ id: "arch-d3", badge: "Step 1 · Solstice Geometry", headline: "Compare 'Passivhaus Winter Harvest' (74.5% sun entering at 27°) against 'Passivhaus Summer Shaded' (0.0% sun entering at 73°) holding 24/24h comfort!", bubble: "High summer sun casts long downward shadow beneath a 1.0 m eave while shallow winter rays slip underneath.", takeaway: "Pairing seasonal overhangs with concrete thermal mass flattens daily extremes effortlessly.", durationMs: 3600, action: { tab: "solar-lab", solarPreset: "passive_summer_shaded" } }],
+  },
+  "architecture-seismic": {
+    id: "architecture-seismic",
+    factoryId: "architecture",
+    tab: "seismic-lab",
+    title: "Taming 25x Skyscraper Resonance via Taipei 101 TMD",
+    accent: "#f43f5e",
+    beats: [{ id: "arch-d4", badge: "Step 1 · Den Hartog Splitting", headline: "Witness 'Undamped Tower at Resonance' sway 25.0x at 0.25 Hz—then hang 'Taipei 101 Golden Pendulum' (μ=5%) to cut sway −80.5% down to 4.87x!", bubble: "Counter-phase inertia absorbs primary tower energy into two modest damped side shoulders.", takeaway: "Tuned Mass Dampers and soft Base Isolation let landmarks survive violent earthquakes intact.", durationMs: 3600, action: { tab: "seismic-lab", seismicPreset: "taipei_tmd_tuned" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

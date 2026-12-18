@@ -1450,6 +1450,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "lwe-lab": { title: "LWE Post-Quantum Lattice Lab", detail: "Contrasted Good vs Skewed Babai rounding and swept LWE noise across linear break vs q/4 wrap" },
     },
   },
+  architecture: {
+    whyItMatters:
+      "See how architecture bends physics gracefully: trace Warren truss tension/compression, trigger Braess's Paradox in cities, cool homes passively across solstices & calm 25x skyscraper earthquakes.",
+    powers: ["Warren Truss Statics", "Braess's Paradox", "Passive Solar Eaves", "Taipei 101 Seismic TMD"],
+    featuredToy: {
+      label: "Watch Closing One Highway Speed Every Commuter",
+      tab: "braess-lab",
+      demoId: "architecture-braess",
+      teaser: "Flip the A→B shortcut closed and watch peak Wardrop traffic commutes drop immediately from 90.0 min down to 67.5 min!",
+    },
+    rabbitHoles: [
+      {
+        title: "Overload a Steel Truss Simply by Flattening Depth H",
+        why: "Shrink truss height from 3.5 m to 1.5 m and watch chord stress surge straight to 240 kN past yield limits!",
+        tab: "truss-lab",
+        demoId: "architecture-truss",
+      },
+      {
+        title: "Slash 25x Earthquake Sway with Taipei 101's Pendulum",
+        why: "Hang a 5% modal Tuned Mass Damper to cut resonant 0.25 Hz sway 80.5%—or decouple at 0.10 Hz via Base Isolation!",
+        tab: "seismic-lab",
+        demoId: "architecture-seismic",
+      },
+    ],
+    sandboxLabels: {
+      "truss-lab": { title: "2D Warren Truss Statics Solver", detail: "Solved axial member forces across 11 steel bars under moving truck loads and depth scaling" },
+      "braess-lab": { title: "Braess's Paradox Traffic Arena", detail: "Tested shortcut opening/closure, off-peak demand & Pigouvian toll equilibrium restoration" },
+      "solar-lab": { title: "Passive Solar Overhang Bench", detail: "Simulated 73°/27° solstice shading, night-flush cooling & R-32 concrete thermal flywheels" },
+      "seismic-lab": { title: "Seismic TMD & Base Isolation Lab", detail: "Swept earthquake frequency across bare towers, Taipei 101 TMD & soft base bearings" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2116,6 +2147,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "zk4-commitments-merkle": { spark: "Never hash bare choices like SHA256('Red')—anyone tests all 3 colors in 1 microsecond unless sealed with fresh salt r or a Pedersen Commitment!", why: "Cryptographic commitments require both Hiding (randomness) and Binding (collision hardness)." },
   "zk5-zkp-snarks": { spark: "Opening JUST one random freshly re-colored graph edge reveals 0 global witness bits—yet repeating it 40 times catches liars >99% of the time!", why: "Fresh per-round color permutations ensure Simulator transcripts match real proofs identically." },
   "zk6-lattices-lwe": { spark: "Set LWE noise to 0 and textbook linear algebra breaks it instantly; push past q/4 and decryption corrupts—inside the Goldilocks band, skewed lattices survive quantum computers!", why: "Short orthogonal trapdoors solve Babai rounding cleanly while public skewed bases defeat attackers." },
+  // Architecture, Structures & Urban Systems
+  "arch1-truss-statics": { spark: "Flattening a bridge truss from 3.5 m down to 1.5 m without adding a single car drives steel chord forces to 240 kN overload!", why: "Resisting midspan bending torque forces chord stress upward inversely with depth H." },
+  "arch2-arches-beams": { spark: "Flip a hanging chain completely upside down and every stone block carries roof loads purely along axial compression with zero bending tension!", why: "Hooke's inverted catenary puts all material in pure compression while bracing fights Euler buckling." },
+  "arch3-urban-braess": { spark: "Adding a free cross-town expressway slows EVERY driver from 67.5 to 90 minutes—and pedestrianizing it speeds everyone right back up!", why: "Selfish Nash switching overloads congestion-sensitive arteries unless closed or Pigouvian-tolled." },
+  "arch4-solar-envelope": { spark: "A single stationary 1.0 m wooden overhang welcomes 74.5% low January sun yet blocks 100% blazing July glare with zero motors!", why: "Steep 73° vs shallow 27° solar geometry pairs cleanly with concrete mass for 24h passive comfort." },
+  "arch5-seismic-dampers": { spark: "At 0.25 Hz earthquake resonance, concrete sway multiplies 25x—until hanging a 5% pendulum splits that spike down 80.5%!", why: "Counter-phase Den Hartog damping converts lethal resonant beats into twin low side shoulders." },
+  "arch6-urban-ecology": { spark: "Why do black asphalt corridors stay 5°C hotter at midnight and flood downstream culverts while green shaded avenues stay cool?", why: "High albedo, evapotranspiration & permeable retention attenuate both thermal and storm peaks." },
 };
 
 export interface FamilyDiscovery {

@@ -1205,6 +1205,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "architecture-structures-urban-systems",
+    title: "Structural Physics, Passive Envelopes & Resilient Cities",
+    subtitle: "Connect classical mechanics and materials science through 2D truss load paths, counter-phase skyscraper seismic dampers, solar overhang thermodynamics, and Braess urban traffic equilibrium.",
+    accent: "#fbbf24",
+    estimatedLabel: "6 stops · Structures & Urban Craft",
+    stops: [
+      {
+        factoryId: "physics",
+        tab: "heat-lab",
+        label: "Static Equilibrium, Heat Capacity & Harmonic Waves",
+        why: "Ground vector force balancing, conductive thermal inertia, and structural resonance.",
+      },
+      {
+        factoryId: "architecture",
+        tab: "truss-lab",
+        label: "2D Warren Truss Statics & Depth-Ratio Leverage",
+        why: "Watch flat girders overload past 240 kN while taller trusses slash internal axial stress.",
+      },
+      {
+        factoryId: "architecture",
+        tab: "seismic-lab",
+        label: "Skyscraper Resonance, Taipei TMD & Base Isolation",
+        why: "Split 25x resonant sway into two flat shoulders via counter-phase pendulum damping.",
+      },
+      {
+        factoryId: "architecture",
+        tab: "solar-lab",
+        label: "Solstice Roof Overhangs & Thermal Mass Flywheels",
+        why: "Capture 27° winter sun while shading 73° summer glare passively around 22–24°C.",
+      },
+      {
+        factoryId: "architecture",
+        tab: "braess-lab",
+        label: "Braess's Paradox Traffic & Pigouvian Tolling",
+        why: "Observe selfish routing slow peak commutes by +22.5 min and restore optimal flow.",
+      },
+      {
+        factoryId: "systhink",
+        tab: "leverage-lab",
+        label: "Systemic Leverage Points & Induced-Demand Feedback",
+        why: "Apply urban road diets, sponge-city retention, and structural redundancy across city scales.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

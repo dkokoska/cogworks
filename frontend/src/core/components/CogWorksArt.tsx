@@ -177,6 +177,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   qcomp: "physics",
   rlworld: "neural",
   zkcrypto: "silicon",
+  architecture: "systems",
 };
 
 export function CodexHeroArt({

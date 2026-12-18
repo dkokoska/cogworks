@@ -449,6 +449,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["systems-gamedev", "ai-math", "physics-quantum"],
     summary: "ECDH over F_97, Shamir Threshold Polynomials, 3-Coloring ZKP Soundness & LWE Babai Lattice Crypto.",
   },
+  {
+    id: "architecture",
+    title: "Architecture, Structures & Urban Systems",
+    shortTag: "Craft · Structures & Cities",
+    col: 2,
+    row: 31,
+    accent: "#fbbf24",
+    wing: "lore",
+    tracks: ["physics-quantum", "core-ideas", "systems-gamedev"],
+    summary: "Warren Truss Statics, Braess's Paradox Traffic Equilibrium, Passive Solar Envelopes & Seismic Tuned Mass Dampers.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -857,4 +868,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "algorithms", to: "zkcrypto", why: "NP-completeness reductions like 3-Coloring and O(log N) Merkle proofs underpin SNARKs" },
   { from: "logic", to: "zkcrypto", why: "Soundness, completeness & simulator formal verification define Zero-Knowledge proofs" },
   { from: "distsys", to: "zkcrypto", why: "Threshold Shamir MPC and verifiable rollups let Byzantine quorums agree trustlessly" },
+  { from: "physics", to: "architecture", why: "Newtonian static equilibrium, heat flow & harmonic resonance underpin all building design" },
+  { from: "matfluid", to: "architecture", why: "Steel/concrete beam bending, buckling strength & wind aerodynamics scale into skyscrapers" },
+  { from: "control", to: "architecture", why: "S-plane modal damping and counter-phase oscillators govern Taipei 101 Tuned Mass Dampers" },
+  { from: "networks", to: "architecture", why: "Congestion bottlenecks & graph routing generalize straight into Wardrop Braess traffic" },
+  { from: "economics", to: "architecture", why: "Selfish Nash routing and Pigouvian congestion tolls solve urban highway paradoxes" },
+  { from: "systhink", to: "architecture", why: "Thermal mass flywheels, induced highway demand & Urban Heat Islands reflect systemic feedback" },
 ];

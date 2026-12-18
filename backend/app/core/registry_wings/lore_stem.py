@@ -30,6 +30,15 @@ from app.factories.algorithms.router import (
     router as algorithms_router,
     seed_algorithms_data,
 )
+from app.factories.architecture.playbook import render_architecture_playbook_html
+from app.factories.architecture.router import (
+    export_architecture_snapshot,
+    get_architecture_summary_metrics,
+    import_architecture_snapshot,
+    reset_architecture_progress,
+    router as architecture_router,
+    seed_architecture_data,
+)
 from app.factories.alife.playbook import render_alife_playbook_html
 from app.factories.alife.router import (
     export_alife_snapshot,
@@ -1497,5 +1506,35 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_zkcrypto_playbook_html,
         router=zkcrypto_router,
         seed_fn=seed_zkcrypto_data,
+    ),
+    FactorySpec(
+        id="architecture",
+        name="Architecture, Structures & Urban Systems",
+        subtitle="2D Truss Stress Solver, Braess's Paradox Traffic Equilibrium, Passive Solar Thermal Envelope & Seismic Tuned Mass Dampers",
+        domain="Applied Craft · Structures & Urban Engineering",
+        description=(
+            "Trace Method-of-Joints tension and compression across 11 Warren truss struts, witness Braess's Paradox slow selfish commuters "
+            "unless closed or tolled, calibrate seasonal solar eaves against concrete thermal mass, and split resonant skyscraper sway via Tuned Mass Dampers."
+        ),
+        accent_color="#fbbf24",
+        icon="compass",
+        wing="lore",
+        status="active",
+        tags=["Warren Truss", "Braess Paradox", "Passive Solar", "Seismic TMD", "36 SM-2 Cards"],
+        highlights=[
+            "11-Member 2D Warren Truss Statics Solver with Depth-Ratio FoS Stress Scaling",
+            "Braess's Paradox Traffic Diamond with Wardrop Equilibrium & Pigouvian Tolls",
+            "73° Summer vs 27° Winter Solstice Passive Solar Overhang & Thermal Mass Simulator",
+            "Den Hartog Tuned Mass Damper (Taipei 101) & Elastomeric Base Isolation Spectrum",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_architecture_summary_metrics,
+        export_snapshot_fn=export_architecture_snapshot,
+        import_snapshot_fn=import_architecture_snapshot,
+        reset_progress_fn=reset_architecture_progress,
+        render_playbook_fn=render_architecture_playbook_html,
+        router=architecture_router,
+        seed_fn=seed_architecture_data,
     ),
 ]

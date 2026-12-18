@@ -7811,5 +7811,168 @@ export interface ZkcryptoLweResult {
   summary: string;
 }
 
+// ── Architecture, Structures & Urban Systems (architecture) ──
+
+export interface ArchitectureLabAction {
+  tab?: "overview" | "codex" | "labs" | "truss-lab" | "braess-lab" | "solar-lab" | "seismic-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  trussPreset?: string;
+  braessPreset?: string;
+  solarPreset?: string;
+  seismicPreset?: string;
+}
+
+export interface ArchitectureCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: ArchitectureLabAction;
+    }[];
+  }[];
+  truss_presets: {
+    id: string;
+    label: string;
+    load_kn: number;
+    truss_height_m: number;
+    load_pos: "left" | "center" | "right";
+    capacity_kn: number;
+    note: string;
+  }[];
+  braess_presets: {
+    id: string;
+    label: string;
+    shortcut_open: boolean;
+    shortcut_delay: number;
+    demand_scale: number;
+    note: string;
+  }[];
+  solar_presets: {
+    id: string;
+    label: string;
+    season: "winter" | "summer";
+    overhang_m: number;
+    thermal_mass: number;
+    r_value: number;
+    note: string;
+  }[];
+  seismic_presets: {
+    id: string;
+    label: string;
+    tmd_mass_ratio: number;
+    tmd_tuning: number;
+    tmd_damping: number;
+    quake_freq_hz: number;
+    base_isolated: boolean;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface ArchitectureTrussResult {
+  load_kn: number;
+  truss_height_m: number;
+  load_pos: "left" | "center" | "right";
+  capacity_kn: number;
+  reaction_left_kn: number;
+  reaction_right_kn: number;
+  max_abs_force_kn: number;
+  factor_of_safety: number;
+  overloaded_count: number;
+  nodes: { id: number; x: number; y: number; support: string; load_kn: number }[];
+  members: {
+    id: string;
+    u: number;
+    v: number;
+    group: string;
+    force_kn: number;
+    state: "tension" | "compression" | "zero";
+    utilization_pct: number;
+    overloaded: boolean;
+  }[];
+  summary: string;
+}
+
+export interface ArchitectureBraessResult {
+  shortcut_open: boolean;
+  shortcut_delay: number;
+  demand_scale: number;
+  closed_commute_min: number;
+  eq_commute_min: number;
+  delta_min: number;
+  paradox_active: boolean;
+  price_of_anarchy: number;
+  shortcut_share: number;
+  top_share: number;
+  bottom_share: number;
+  edge_flows: { s_a: number; a_e: number; s_b: number; b_e: number; a_b: number };
+  toll_curve: { toll_min: number; commute_min: number; shortcut_pct: number }[];
+  summary: string;
+}
+
+export interface ArchitectureSolarResult {
+  season: "winter" | "summer";
+  overhang_m: number;
+  thermal_mass: number;
+  r_value: number;
+  solar_alt_deg: number;
+  sunlit_pct: number;
+  comfort_hours: number;
+  min_indoor_c: number;
+  max_indoor_c: number;
+  daily_swing_c: number;
+  hourly: { hour: number; t_out: number; t_in: number; solar_kw: number }[];
+  summary: string;
+}
+
+export interface ArchitectureSeismicResult {
+  tmd_mass_ratio: number;
+  tmd_tuning: number;
+  tmd_damping: number;
+  quake_freq_hz: number;
+  base_isolated: boolean;
+  quake_amp: number;
+  bare_quake_amp: number;
+  sway_reduction_pct: number;
+  peak_amp: number;
+  collapse_risk: boolean;
+  spectrum: { freq_hz: number; amp: number; bare_amp: number }[];
+  summary: string;
+}
+
 
 

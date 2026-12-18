@@ -2392,4 +2392,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  architecture: {
+    id: "architecture-ch-0",
+    unitId: "arch-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Truss Statics, Braess's Paradox, Passive Solar & Seismic Dampers",
+    subtitle: "Method of Joints Triangles, Wardrop Traffic Equilibria, Solstice Overhangs & Den Hartog TMDs",
+    accent: "#fbbf24",
+    readMinutes: 4,
+    hook: "How can thinning a steel truss without adding extra load overload chords past 240 kN, why can closing an express shortcut cut EVERYONE's commute by 22.5 minutes, and how does one 660-ton pendulum calm 25x earthquake skyscraper sway?",
+    keyTakeaway:
+      "**Architectural & urban physics** lets geometry do heavy lifting: deep **Warren trusses** convert bending into tension/compression $F \\propto M/H$, **Braess closures & Pigouvian tolls** tame selfish urban bottlenecks, seasonal **roof overhangs + thermal mass** hold 24h indoor comfort passively, and **Tuned Mass Dampers** split lethal seismic resonance spikes.",
+    featuredDemoId: "architecture-truss",
+    featuredDemoLabel: "Launch 2D Warren Truss Solver",
+    labId: "arch-lab-1",
+    labTitle: "Lab 1: Warren Truss Axial Stress & Depth Ratio",
+    prerequisites: [
+      { title: "Classical Physics", role: "helpful", factoryId: "physics", why: "Newtonian static force/torque equilibrium, oscillations & heat flow power structural design." },
+      { title: "Control Theory & Robotics", role: "helpful", factoryId: "control", why: "S-plane modal damping and counter-phase control explain Taipei 101 Tuned Mass Dampers." },
+      { title: "Network Science & Economics", role: "helpful", factoryId: "networks", why: "Graph flow capacities and Wardrop Nash equilibria explain Braess's Paradox cleanly." },
+    ],
+    sections: [
+      {
+        id: "architecture-0-roadmap",
+        heading: "1. Four Interactive Architecture & Urban Play Labs",
+        body: "- **Truss Statics:** Trace 11-bar tension and compression chords while shrinking truss height $H$ toward overload.\n- **Braess Traffic:** Flip the A→B express link ON/OFF and sweep Pigouvian tolls across the congestion diamond.\n- **Passive Solar:** Compare $73^\\circ$ summer vs $27^\\circ$ winter sun rays against adjustable eaves & thermal mass.\n- **Seismic TMD:** Hang Taipei 101's golden pendulum ($\\mu=5\\%$) or engage soft base isolation bearings.",
+        links: [{ label: "Launch Warren Truss Lab", description: "Inspect 11 tension & compression members live", kind: "sandbox", action: { tab: "truss-lab" } }],
+      },
+    ],
+  },
 };

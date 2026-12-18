@@ -61,6 +61,7 @@ import { TOPOLOGY_CODEX_CHAPTERS } from "../factories/topology/codexData";
 import { QCOMP_CODEX_CHAPTERS } from "../factories/qcomp/codexData";
 import { RLWORLD_CODEX_CHAPTERS } from "../factories/rlworld/codexData";
 import { ZKCRYPTO_CODEX_CHAPTERS } from "../factories/zkcrypto/codexData";
+import { ARCHITECTURE_CODEX_CHAPTERS } from "../factories/architecture/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -100,6 +101,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "qcomp", chapters: [CODEX_INTRO_CHAPTERS.qcomp, ...QCOMP_CODEX_CHAPTERS] },
   { factoryId: "rlworld", chapters: [CODEX_INTRO_CHAPTERS.rlworld, ...RLWORLD_CODEX_CHAPTERS] },
   { factoryId: "zkcrypto", chapters: [CODEX_INTRO_CHAPTERS.zkcrypto, ...ZKCRYPTO_CODEX_CHAPTERS] },
+  { factoryId: "architecture", chapters: [CODEX_INTRO_CHAPTERS.architecture, ...ARCHITECTURE_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1313,5 +1315,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Contrast orthogonal vs skewed lattice bases and sweep Goldilocks noise vs q/4 wrap",
     tab: "lwe-lab",
     keywords: "lwe lattice babai cvp hadamard ratio ml-kem kyber post-quantum",
+  },
+  {
+    factoryId: "architecture",
+    title: "2D Warren Truss Statics & Overload Lab",
+    subtitle: "Trace axial tension vs compression across 11 steel bars and shrink depth H safely",
+    tab: "truss-lab",
+    keywords: "truss bridge tension compression statics euler buckling method of joints",
+  },
+  {
+    factoryId: "architecture",
+    title: "Braess's Paradox Urban Traffic Lab",
+    subtitle: "Toggle the cross-town shortcut link & cure selfish +22.5 min gridlock via tolls",
+    tab: "braess-lab",
+    keywords: "braess paradox wardrop traffic equilibrium congestion toll urban systems",
+  },
+  {
+    factoryId: "architecture",
+    title: "Passive Solar Overhang & Thermal Mass Lab",
+    subtitle: "Balance 73° summer vs 27° winter sun angles across eaves and R-32 concrete slabs",
+    tab: "solar-lab",
+    keywords: "passive solar passivhaus overhang thermal mass r-value solstice daylighting",
+  },
+  {
+    factoryId: "architecture",
+    title: "Seismic Tuned Mass Damper & Base Isolation Lab",
+    subtitle: "Split 25x resonant skyscraper sway via Taipei 101 pendulum or elastomeric bearings",
+    tab: "seismic-lab",
+    keywords: "seismic tuned mass damper taipei 101 resonance base isolation skyscraper",
   },
 ];

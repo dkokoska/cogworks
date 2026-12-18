@@ -45,6 +45,12 @@ import {
   evaluateShamirSharing,
   evaluateZkpProtocol,
 } from "../factories/zkcrypto/zkcryptoMath";
+import {
+  evaluateBraessTraffic,
+  evaluatePassiveSolar,
+  evaluateSeismicDamper,
+  evaluateWarrenTruss,
+} from "../factories/architecture/architectureMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -4821,6 +4827,125 @@ export const offlineStore = {
   },
   checkZkcryptoQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getZkcryptoCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getArchitectureCurriculum(): import("../core/types").ArchitectureCurriculum {
+    const emb = (embedded as Record<string, any>).architecture?.curriculum;
+    if (emb) return emb as import("../core/types").ArchitectureCurriculum;
+    return {
+      factory_id: "architecture",
+      title: "Architecture, Structures & Urban Systems",
+      subtitle: "",
+      units: [],
+      labs: [],
+      truss_presets: [],
+      braess_presets: [],
+      solar_presets: [],
+      seismic_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateArchitectureTrussOffline(payload?: { load_kn?: number; truss_height_m?: number; load_pos?: "left" | "center" | "right"; capacity_kn?: number }): import("../core/types").ArchitectureTrussResult {
+    const res = evaluateWarrenTruss({
+      loadKn: payload?.load_kn,
+      trussHeightM: payload?.truss_height_m,
+      loadPos: payload?.load_pos,
+      capacityKn: payload?.capacity_kn,
+    });
+    return {
+      load_kn: res.loadKn,
+      truss_height_m: res.trussHeightM,
+      load_pos: res.loadPos,
+      capacity_kn: res.capacityKn,
+      reaction_left_kn: res.reactionLeftKn,
+      reaction_right_kn: res.reactionRightKn,
+      max_abs_force_kn: res.maxAbsForceKn,
+      factor_of_safety: res.factorOfSafety,
+      overloaded_count: res.overloadedCount,
+      nodes: res.nodes,
+      members: res.members,
+      summary: `Warren Truss (H=${res.trussHeightM.toFixed(1)} m): max |F|=${res.maxAbsForceKn} kN (FoS=${res.factorOfSafety}).`,
+    };
+  },
+  evaluateArchitectureBraessOffline(payload?: { shortcut_open?: boolean; shortcut_delay?: number; demand_scale?: number }): import("../core/types").ArchitectureBraessResult {
+    const res = evaluateBraessTraffic({
+      shortcutOpen: payload?.shortcut_open,
+      shortcutDelay: payload?.shortcut_delay,
+      demandScale: payload?.demand_scale,
+    });
+    return {
+      shortcut_open: res.shortcutOpen,
+      shortcut_delay: res.shortcutDelay,
+      demand_scale: res.demandScale,
+      closed_commute_min: res.closedCommuteMin,
+      eq_commute_min: res.eqCommuteMin,
+      delta_min: res.deltaMin,
+      paradox_active: res.paradoxActive,
+      price_of_anarchy: res.priceOfAnarchy,
+      shortcut_share: res.shortcutShare,
+      top_share: res.topShare,
+      bottom_share: res.bottomShare,
+      edge_flows: res.edgeFlows,
+      toll_curve: res.tollCurve,
+      summary: `Braess (${res.shortcutOpen ? "OPEN" : "CLOSED"}): ${res.eqCommuteMin} min.`,
+    };
+  },
+  evaluateArchitectureSolarOffline(payload?: { season?: "winter" | "summer"; overhang_m?: number; thermal_mass?: number; r_value?: number }): import("../core/types").ArchitectureSolarResult {
+    const res = evaluatePassiveSolar({
+      season: payload?.season,
+      overhangM: payload?.overhang_m,
+      thermalMass: payload?.thermal_mass,
+      rValue: payload?.r_value,
+    });
+    return {
+      season: res.season,
+      overhang_m: res.overhangM,
+      thermal_mass: res.thermalMass,
+      r_value: res.rValue,
+      solar_alt_deg: res.solarAltDeg,
+      sunlit_pct: res.sunlitPct,
+      comfort_hours: res.comfortHours,
+      min_indoor_c: res.minIndoorC,
+      max_indoor_c: res.maxIndoorC,
+      daily_swing_c: res.dailySwingC,
+      hourly: res.hourly,
+      summary: `Passive Solar (${res.season}): ${res.minIndoorC}–${res.maxIndoorC}°C (${res.comfortHours}/24h comfort).`,
+    };
+  },
+  evaluateArchitectureSeismicOffline(payload?: { tmd_mass_ratio?: number; tmd_tuning?: number; tmd_damping?: number; quake_freq_hz?: number; base_isolated?: boolean }): import("../core/types").ArchitectureSeismicResult {
+    const res = evaluateSeismicDamper({
+      tmdMassRatio: payload?.tmd_mass_ratio,
+      tmdTuning: payload?.tmd_tuning,
+      tmdDamping: payload?.tmd_damping,
+      quakeFreqHz: payload?.quake_freq_hz,
+      baseIsolated: payload?.base_isolated,
+    });
+    return {
+      tmd_mass_ratio: res.tmdMassRatio,
+      tmd_tuning: res.tmdTuning,
+      tmd_damping: res.tmdDamping,
+      quake_freq_hz: res.quakeFreqHz,
+      base_isolated: res.baseIsolated,
+      quake_amp: res.quakeAmp,
+      bare_quake_amp: res.bareQuakeAmp,
+      sway_reduction_pct: res.swayReductionPct,
+      peak_amp: res.peakAmp,
+      collapse_risk: res.collapseRisk,
+      spectrum: res.spectrum,
+      summary: `Seismic response: ${res.quakeAmp}x (−${res.swayReductionPct}%).`,
+    };
+  },
+  checkArchitectureQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getArchitectureCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

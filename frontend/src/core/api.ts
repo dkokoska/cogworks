@@ -3024,6 +3024,60 @@ export const cogworksApi = {
     return apiJson("/api/factories/zkcrypto/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Architecture, Structures & Urban Systems (architecture) ──
+  async getArchitectureCurriculum(): Promise<import("./types").ArchitectureCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getArchitectureCurriculum();
+    return apiJson("/api/factories/architecture/curriculum");
+  },
+
+  async evaluateArchitectureTruss(payload?: {
+    load_kn?: number;
+    truss_height_m?: number;
+    load_pos?: "left" | "center" | "right";
+    capacity_kn?: number;
+  }): Promise<import("./types").ArchitectureTrussResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateArchitectureTrussOffline(payload);
+    return apiJson("/api/factories/architecture/labs/truss", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateArchitectureBraess(payload?: {
+    shortcut_open?: boolean;
+    shortcut_delay?: number;
+    demand_scale?: number;
+  }): Promise<import("./types").ArchitectureBraessResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateArchitectureBraessOffline(payload);
+    return apiJson("/api/factories/architecture/labs/braess", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateArchitectureSolar(payload?: {
+    season?: "winter" | "summer";
+    overhang_m?: number;
+    thermal_mass?: number;
+    r_value?: number;
+  }): Promise<import("./types").ArchitectureSolarResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateArchitectureSolarOffline(payload);
+    return apiJson("/api/factories/architecture/labs/solar", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateArchitectureSeismic(payload?: {
+    tmd_mass_ratio?: number;
+    tmd_tuning?: number;
+    tmd_damping?: number;
+    quake_freq_hz?: number;
+    base_isolated?: boolean;
+  }): Promise<import("./types").ArchitectureSeismicResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateArchitectureSeismicOffline(payload);
+    return apiJson("/api/factories/architecture/labs/seismic", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkArchitectureQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkArchitectureQuizOffline(payload);
+    return apiJson("/api/factories/architecture/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

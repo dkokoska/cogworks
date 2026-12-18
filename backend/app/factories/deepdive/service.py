@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture",
 }
 
 
@@ -264,6 +264,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("truss", "braess", "passive solar", "passivhaus", "tuned mass damper", "base isolation", "skyscraper", "structural engineering", "urban planning", "cantilever", "catenary arch", "seismic damper")):
+        return [
+            {"factory_id": "architecture", "tab": "truss-lab", "title": "Architecture & Structural Systems", "reason": "Simulate Warren truss loads, Braess traffic equilibria, passive solar eaves & seismic TMDs"},
+            {"factory_id": "physics", "tab": "heat-lab", "title": "Classical Physics & Heat Flow", "reason": "Connect structural statics, resonant harmonic waves & conductive thermal inertia"},
+            {"factory_id": "control", "tab": "pid-lab", "title": "Control Theory & Structural Damping", "reason": "Bridge 2-DOF Tuned Mass Damper poles directly to active seismic control"},
+            {"factory_id": "networks", "tab": "kuramoto-lab", "title": "Network Science & Urban Flows", "reason": "Relate Wardrop congestion equilibria cleanly to network capacity bottlenecks"},
         ]
     if any(w in low for w in ("elliptic curve", "ecdh", "shamir", "secret sharing", "zero-knowledge", "zero knowledge", "zk-snark", "zk-stark", "schnorr", "fiat-shamir", "pedersen", "learning with errors", "lwe", "lattice cryptography", "babai", "homomorphic")):
         return [

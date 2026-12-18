@@ -1910,6 +1910,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does holding k−1 Shamir shares leave all 257 intercepts equally plausible even for unlimited adversaries?",
   },
+  {
+    id: "architecture-physics",
+    factoryA: "architecture",
+    factoryB: "physics",
+    title: "Newtonian Equilibrium & Thermal Capacity to Trusses & Passivhaus",
+    tagline: "Zero-net-torque bridge statics and first-law thermal capacitance turn architectural geometry into effortless strength and comfort.",
+    sharedPattern:
+      "Resisting midspan bending torque M splits load across chord lever height H, while thick concrete thermal capacitance C = m c damps diurnal heat swings smoothly without active chillers.",
+    sharedFormula: "$F_{\\text{chord}} \\propto \\frac{M}{H}, \\qquad C\\frac{dT}{dt} = Q_{\\text{solar}} + Q_{\\text{int}} - \\frac{\\Delta T}{R}$",
+    inA: {
+      heading: "2D Warren Truss & Passive Solar Labs",
+      detail: "Sweep truss depth H to cut axial stress and pair winter eaves with R-32 slabs.",
+      tab: "truss-lab",
+    },
+    inB: {
+      heading: "Statics, Torque & Heat Flow Sandbox",
+      detail: "Explore vector force equilibrium, conductive heat flux, and thermal inertia.",
+      tab: "heat-lab",
+    },
+    thoughtExperiment: "Why does halving a steel bridge truss's height double internal chord compression without adding extra truck load?",
+  },
+  {
+    id: "architecture-control",
+    factoryA: "architecture",
+    factoryB: "control",
+    title: "S-Plane Counter-Phase Damping to Taipei 101 Seismic TMDs",
+    tagline: "Attaching a secondary tuned pendulum transfers resonant tower sway into harmless viscous heat across two flat side shoulders.",
+    sharedPattern:
+      "Both feedback active dampers and Taipei 101's passive 660-ton pendulum exploit anti-phase pole splitting to neutralize sharp resonant amplification peaks.",
+    sharedFormula: "$H_{\\mathrm{res}} = \\frac{1}{2\\zeta_1}, \\qquad \\gamma_{\\mathrm{opt}} \\approx \\frac{1}{1 + \\mu}$",
+    inA: {
+      heading: "Seismic Tuned Mass Damper & Base Isolation Lab",
+      detail: "Compare 25x bare resonance against Taipei 101 μ=5% TMD (-80.5% sway) and base isolation.",
+      tab: "seismic-lab",
+    },
+    inB: {
+      heading: "Root Locus & PID Pendulum Control",
+      detail: "Tune feedback poles and damping ratios on dynamic inverted pendulums.",
+      tab: "pid-lab",
+    },
+    thoughtExperiment: "Why does mis-calibrating TMD stiffness 35% off tower resonance with weak damping recreate a lethal 23x peak?",
+  },
+  {
+    id: "architecture-networks",
+    factoryA: "architecture",
+    factoryB: "networks",
+    title: "Graph Bottleneck Contagion to Braess's Paradox in Cities",
+    tagline: "Selfish edge switching pushes congested urban networks far past social efficiency unless constrained or tolled.",
+    sharedPattern:
+      "Just as unmitigated cascades saturate central network hubs, adding a zero-cost cross-link channels 100% of selfish drivers onto shared variable-latency arteries.",
+    sharedFormula: "$\\mathrm{PoA} = \\frac{T_{\\mathrm{Nash}}}{T_{\\mathrm{Opt}}} = \\frac{90.0}{67.5} = \\frac{4}{3}$",
+    inA: {
+      heading: "Braess's Paradox Traffic Equilibrium Lab",
+      detail: "Toggle the A→B shortcut open/closed and watch peak commutes drop by 22.5 minutes.",
+      tab: "braess-lab",
+    },
+    inB: {
+      heading: "Small-World Topology & Centrality",
+      detail: "Explore hub congestion, percolation cuts, and shortcut scaling in complex graphs.",
+      tab: "kuramoto-lab",
+    },
+    thoughtExperiment: "Why does opening that identical expressway genuinely HELP commutes at 0.6x off-peak demand yet HURT everyone at 1.0x peak?",
+  },
+  {
+    id: "architecture-economics",
+    factoryA: "architecture",
+    factoryB: "economics",
+    title: "Pigouvian Externalities to Urban Congestion Pricing",
+    tagline: "Pricing each extra car's downstream delay cures Braess gridlock at the source without tearing down physical bridges.",
+    sharedPattern:
+      "Whenever solo actors impose marginal delay on fellow travelers without paying for it, Nash equilibrium diverges sharply from the welfare-maximizing split.",
+    sharedFormula: "$d_{\\mathrm{toll}} \\ge 45 - 0.5\\,C = 22.5\\text{ min}$",
+    inA: {
+      heading: "Braess Shortcut Toll Sweeper",
+      detail: "Slide congestion tolls from 0 to 24 min to walk commuters straight back down the Price of Anarchy.",
+      tab: "braess-lab",
+    },
+    inB: {
+      heading: "Equilibrium, Incentives & Game Payoffs",
+      detail: "Compare Prisoner's Dilemma incentives with corrective Pigouvian market pricing.",
+      tab: "game-lab",
+    },
+    thoughtExperiment: "Why are London, Stockholm, and Manhattan congestion zones mathematically identical to curing Braess's Paradox?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {
