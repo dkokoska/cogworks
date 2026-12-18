@@ -2187,6 +2187,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#10b981",
     beats: [{ id: "qc-d4", badge: "Step 1 · Measurement Disturbance", headline: "Contrast 'Clean Quantum Fiber' (<2% QBER) against 'Active Eve Wiretap (100%)' where basis guesses trigger an immediate ~25% QBER alarm!", bubble: "When Eve measures in the wrong +/× basis, Alice and Bob spot random errors on matched bits.", takeaway: "Physics forces active eavesdroppers above the 11% Shor–Preskill abort cutoff.", durationMs: 3600, action: { tab: "bb84-lab", bb84Preset: "full_eve_25pct" } }],
   },
+  "rlworld-mdp": {
+    id: "rlworld-mdp",
+    factoryId: "rlworld",
+    tab: "mdp-lab",
+    title: "Bellman Optimality Rerouting Around Icy Lava",
+    accent: "#f97316",
+    beats: [{ id: "rl-d1", badge: "Step 1 · Risk-Aware Dynamic Programming", headline: "Watch 'Deterministic Shortcut' cross in 4 crisp steps, then switch to 'Icy Slip Detour' (35% noise) as Bellman Value Iteration safely climbs inland!", bubble: "Stochastic transitions weight perpendicular slips into −12 lava cells far more heavily than a −0.04 step cost.", takeaway: "Optimal value fields V*(s) automatically hedge risk without explicit safety rules.", durationMs: 3600, action: { tab: "mdp-lab", mdpPreset: "icy_slip_detour" } }],
+  },
+  "rlworld-cliff": {
+    id: "rlworld-cliff",
+    factoryId: "rlworld",
+    tab: "cliff-lab",
+    title: "Off-Policy Q-Learning vs. On-Policy SARSA Cliffs",
+    accent: "#fb923c",
+    beats: [{ id: "rl-d2", badge: "Step 1 · Sutton & Barto Cliff Paradox", headline: "Contrast 'On-Policy SARSA Safety Rim' against 'Off-Policy Q-Learning Cliff Edge' across 500 ε-greedy training episodes!", bubble: "SARSA learns from the ε-random missteps it actually experiences; Q-Learning bootstraps the ideal cliff edge anyway.", takeaway: "On-policy TD beats off-policy optimism whenever exploration mistakes are fatal during training.", durationMs: 3600, action: { tab: "cliff-lab", cliffPreset: "sarsa_safe_rim" } }],
+  },
+  "rlworld-mcts": {
+    id: "rlworld-mcts",
+    factoryId: "rlworld",
+    tab: "mcts-lab",
+    title: "AlphaZero PUCT Search Escaping Greedy Traps",
+    accent: "#38bdf8",
+    beats: [{ id: "rl-d3", badge: "Step 1 · Lookahead Refutation", headline: "Start with a heavy 78% neural prior toward tactical Trap A and give PUCT 400 simulations (c=2.2) to swing decisively onto winning Move B!", bubble: "Once Trap A's deep Q-value drops negative, PUCT shifts rollouts exponentially onto less-visited alternatives.", takeaway: "Fast intuition plus patient lookahead conquers greedy horizon traps.", durationMs: 3600, action: { tab: "mcts-lab", mctsPreset: "puct_escapes_trap" } }],
+  },
+  "rlworld-align": {
+    id: "rlworld-align",
+    factoryId: "rlworld",
+    tab: "align-lab",
+    title: "Goodhart Inverted-U & KL-Regularized RLHF",
+    accent: "#f43f5e",
+    beats: [{ id: "rl-d4", badge: "Step 1 · Alignment Over-Optimization", headline: "Compare 'Unconstrained Proxy Hack' (β=0) collapsing true alignment despite high proxy scores against 'KL-Regularized Sweet Spot' (β=1.4)!", bubble: "Anchoring policy drift with β · D_KL stops optimizer pressure from exploiting blindspots in r_φ.", takeaway: "KL divergence regularization prevents Goodhart's Law from breaking aligned behavior.", durationMs: 3600, action: { tab: "align-lab", alignPreset: "goodhart_boat_hack" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

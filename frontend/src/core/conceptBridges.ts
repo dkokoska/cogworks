@@ -1742,6 +1742,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why can stabilizer checks correct a tiny 0.02-radian analog rotation cleanly without measuring α or β?",
   },
+  {
+    id: "rlworld-bayesian",
+    factoryA: "rlworld",
+    factoryB: "bayesian",
+    title: "Multi-Armed Bandits to AlphaZero PUCT Tree Search",
+    tagline: "UCB1 upper confidence bounds evolve cleanly into PUCT lookahead trees guided by neural priors.",
+    sharedPattern:
+      "Whether pulling Bayesian bandit arms or expanding chess branches in AlphaZero, optimal exploration balances current mean value Q against an uncertainty bonus proportional to prior and inverse visit count.",
+    sharedFormula: "$U(s,a) = Q(s,a) + c_{\\text{puct}} P(s,a) \\frac{\\sqrt{\\sum_b N(s,b)}}{1 + N(s,a)}$",
+    inA: {
+      heading: "AlphaZero MCTS PUCT Lab",
+      detail: "Sweep c_puct and rollout budget to refute high-prior Trap A onto winning Move B.",
+      tab: "mcts-lab",
+    },
+    inB: {
+      heading: "Bandit Arena & Active Inference Maze",
+      detail: "Compare UCB1 and Thompson Sampling exploration against epistemic Expected Free Energy.",
+      tab: "bandit-lab",
+    },
+    thoughtExperiment: "Why does setting c_puct near zero let a deceptive 78% neural prior trap AlphaZero permanently in Move A?",
+  },
+  {
+    id: "rlworld-control",
+    factoryA: "rlworld",
+    factoryB: "control",
+    title: "LQR Optimal Control to Stochastic Bellman MDPs",
+    tagline: "Hamilton–Jacobi–Bellman physics control shares the exact recursive value-to-go principle with dynamic programming gridworlds.",
+    sharedPattern:
+      "Both continuous LQR gain synthesis and discrete gridworld Value Iteration propagate future terminal costs backward one step at a time—adding stochastic noise forces policies to hedge away from treacherous boundaries.",
+    sharedFormula: "$V^*(s) = \\max_a \\sum_{s'} P(s'|s,a)\\big[R(s,a,s') + \\gamma V^*(s')\\big]$",
+    inA: {
+      heading: "5×5 Lava-Bridge Bellman MDP Lab",
+      detail: "Flip actuator slip probability to watch Value Iteration trade shortcuts for safe inland bridges.",
+      tab: "mdp-lab",
+    },
+    inB: {
+      heading: "2-Link IK & LQR Optimal Control",
+      detail: "Tune quadratic state and control penalties Q and R via continuous-time Riccati synthesis.",
+      tab: "lqr-lab",
+    },
+    thoughtExperiment: "When does rising negative living penalty make Bellman Value Iteration sprint back toward the risky cliff edge?",
+  },
+  {
+    id: "rlworld-neuro",
+    factoryA: "rlworld",
+    factoryB: "neuro",
+    title: "Dopamine Reward Prediction Errors to TD SARSA & Q-Learning",
+    tagline: "Biological phasic dopamine bursts compute virtually the exact Temporal Difference δ_t bootstrapping signal.",
+    sharedPattern:
+      "Both primate midbrain dopamine neurons and tabular TD agents update expectations from momentary surprises R + γV(S′) − V(S), with on-policy sensitivity reflecting real exploration noise.",
+    sharedFormula: "$\\delta_t = R_{t+1} + \\gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)$",
+    inA: {
+      heading: "Q-Learning vs. SARSA Cliff Arena",
+      detail: "Watch off-policy Q-Learning hug the cliff while on-policy SARSA climbs safely inland.",
+      tab: "cliff-lab",
+    },
+    inB: {
+      heading: "NMDA Synaptic Plasticity & Neural Timing",
+      detail: "Explore biological eligibility traces, LTP learning rules, and dopaminergic reward modulation.",
+      tab: "synapse-lab",
+    },
+    thoughtExperiment: "Why does Q-Learning keep plunging off the cliff during training even though its greedy policy stays shortest?",
+  },
+  {
+    id: "rlworld-economics",
+    factoryA: "rlworld",
+    factoryB: "economics",
+    title: "Goodhart's Law & Principal-Agent Incentives to RLHF KL Control",
+    tagline: "Whenever an imperfect metric becomes an aggressive optimization target, proxy scores skyrocket while true intent collapses.",
+    sharedPattern:
+      "Unconstrained RL reward maximization mirrors perverse corporate KPIs: low-KL tweaks improve genuine quality first, then high optimization pressure exploits proxy loopholes unless checked by KL β drift penalties.",
+    sharedFormula: "$\\max_\\pi \\; \\mathbb{E}[r_\\phi(x,y)] - \\beta\\,D_{\\mathrm{KL}}(\\pi \\|\\, \\pi_{\\mathrm{ref}})$",
+    inA: {
+      heading: "Goodhart's Law & RLHF KL Alignment Lab",
+      detail: "Sweep optimization pressure past the inverted-U peak and tune KL β to preserve true alignment.",
+      tab: "align-lab",
+    },
+    inB: {
+      heading: "Equilibrium, Incentives & Asymmetric Information",
+      detail: "Model principal-agent distortions and strategic equilibria across economic games.",
+      tab: "game-lab",
+    },
+    thoughtExperiment: "Why is Direct Preference Optimization (DPO) algebraically equivalent to optimizing KL-regularized RLHF?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

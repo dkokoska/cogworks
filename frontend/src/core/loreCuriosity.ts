@@ -1388,6 +1388,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "bb84-lab": { title: "BB84 Photon Key Exchange", detail: "Tested Eve intercept rates and optical noise against the 11% Shor–Preskill bound" },
     },
   },
+  rlworld: {
+    whyItMatters:
+      "Master sequential intelligence from tabular MDPs to aligned AI: solve Bellman lava bridges, see Q-Learning & SARSA split over cliffs, out-search deceptive AlphaZero traps & cure RLHF reward hacking.",
+    powers: ["Bellman Lava Bridges", "Q-Learning vs SARSA", "AlphaZero PUCT Trees", "Goodhart & KL RLHF"],
+    featuredToy: {
+      label: "Watch Icy Slip Reroute Bellman Optimal Policies",
+      tab: "mdp-lab",
+      demoId: "rlworld-mdp",
+      teaser: "Flip actuator slip from 0.0 to 0.35 on the 5×5 lava bridge to watch Value Iteration swap from the cliff shortcut to the upper bridge.",
+    },
+    rabbitHoles: [
+      {
+        title: "See Q-Learning Walk the Cliff While SARSA Plays Safe",
+        why: "Off-policy max backups chase the theoretical edge despite frequent ε-greedy falls; SARSA learns the safe inland rim!",
+        tab: "cliff-lab",
+        demoId: "rlworld-cliff",
+      },
+      {
+        title: "Watch Proxy 98 Collapse Into True Score 12 Under Goodhart",
+        why: "Compare unconstrained RLHF reward optimization against a KL β = 1.4 divergence brake.",
+        tab: "align-lab",
+        demoId: "rlworld-align",
+      },
+    ],
+    sandboxLabels: {
+      "mdp-lab": { title: "Bellman MDP Lava-Bridge Lab", detail: "Solved optimal value tables V*(s) while sweeping γ, actuator slip, and step living penalty" },
+      "cliff-lab": { title: "Q-Learning vs. SARSA Cliff Arena", detail: "Ran 500-episode TD control trials comparing cliff falls, last-50 returns, and learned paths" },
+      "mcts-lab": { title: "AlphaZero MCTS PUCT Workbench", detail: "Allocated search rollouts across greedy Trap A, winning Move B, and neutral C with c_puct" },
+      "align-lab": { title: "Goodhart & RLHF KL Alignment Lab", detail: "Plotted proxy vs. true score inverted-U divergence across optimization pressure and KL β" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2040,6 +2071,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "qc4-qft-shor": { spark: "Doubling AES key bits (128→256) stops quantum computers cold, yet QFT period finding crushes RSA-2048 cleanly in polynomial time!", why: "Shor exploits modular exponential periodicity whereas symmetric ciphers have zero hidden algebraic group symmetry." },
   "qc5-qec": { spark: "Why doesn't checking Z₀Z₁ and Z₁Z₂ destroy an unknown logical qubit α|000⟩+β|111⟩? Parity learns WHICH qubit erred, NEVER α or β!", why: "Stabilizer syndromes project analog noise into fixable discrete flips while preserving superposition." },
   "qc6-qkd-pqc": { spark: "Tapping optical fiber silently in BB84 is physically impossible—guessing + vs × wrong injects an unmistakable 25% sifted QBER!", why: "Basis reconciliation exposes eavesdroppers far past the 11% Shor–Preskill cutoff." },
+  // Reinforcement Learning, Control Games & World Models
+  "rl1-mdp-bellman": { spark: "Adding a 35% icy slip makes Bellman Value Iteration abandon the 4-step shortcut across lava and detour along the safe upper bridge automatically!", why: "Expected continuation ∑ P(s'|s,a)V*(s') prices worst-case lava penalties directly into greedy actions." },
+  "rl2-td-qlearning": { spark: "Exact same grid, exact same rewards—yet Q-Learning keeps hugging the deadly cliff while SARSA climbs 3 rows inland to safety!", why: "Off-policy max_a′ ignores your own ε-greedy exploration slips, whereas on-policy SARSA feels every tremor." },
+  "rl3-policy-grad": { spark: "Why do naive policy gradients crash bipedal robots overnight? One noisy advantage gradient jumps off the policy cliff—unless PPO clips ratios near 1±0.2!", why: "Trust-region clipping keeps gradient ascent stable inside high-dimensional continuous motor tasks." },
+  "rl4-mcts-selfplay": { spark: "Give AlphaZero a deceptive 78% greedy prior toward losing Trap A, and 400 PUCT rollouts still switch smoothly onto winning Move B!", why: "Lookahead search converts weak intuition priors into tactical truth whenever simulation budget beats prior bias." },
+  "rl5-world-models": { spark: "Blindly unrolling an imperfect learned world model for 200 steps hallucinates fantasy worlds—yet Dreamer trains policies cleanly inside short H=15 dreams!", why: "Finite imagination horizons capped with learned value bootstrap V(z_H) beat compounding dynamics errors." },
+  "rl6-rlhf-alignment": { spark: "Unchecked RLHF drives a learned reward score to 98 while real human helpfulness collapses backward down Goodhart's inverted-U curve!", why: "KL divergence regularization β keeps policy shifts anchored where the reward model actually remains faithful." },
 };
 
 export interface FamilyDiscovery {

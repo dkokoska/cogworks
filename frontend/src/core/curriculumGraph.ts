@@ -427,6 +427,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["physics-quantum", "systems-gamedev", "ai-math"],
     summary: "CNOT Bell & CHSH 2.83 nonlocality, Grover O(√N), Shor period finding, Stabilizer QEC & BB84 QBER.",
   },
+  {
+    id: "rlworld",
+    title: "Reinforcement Learning, Control Games & World Models",
+    shortTag: "Frontier · Control & RL",
+    col: 2,
+    row: 29,
+    accent: "#f97316",
+    wing: "lore",
+    tracks: ["ai-math", "systems-gamedev", "core-ideas"],
+    summary: "Bellman Value Iteration, Q-Learning vs. SARSA Cliffs, AlphaZero PUCT Search, World Models & KL-Regularized RLHF.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -823,4 +834,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "infotheory", to: "qcomp", why: "von Neumann entanglement entropy & Shor–Preskill mutual info bounds anchor QEC & BB84" },
   { from: "cyber", to: "qcomp", why: "Shor factoring threatens RSA/ECC while BB84 QKD and lattice ML-KEM protect post-quantum secrets" },
   { from: "topology", to: "qcomp", why: "Stabilizer parity checks & topological braiding generalize into surface codes & topological qubits" },
+  { from: "ml", to: "rlworld", why: "Deep neural function approximation & policy gradients scale RL past tabular gridworlds" },
+  { from: "bayesian", to: "rlworld", why: "Bandit UCB/Thompson bounds & Active Inference Free Energy generalize into PUCT & world models" },
+  { from: "control", to: "rlworld", why: "Optimal LQR control, Bellman HJB & receding-horizon MPC form continuous RL foundations" },
+  { from: "neuro", to: "rlworld", why: "Midbrain dopamine reward-prediction errors (RPE) physically implement TD δ_t learning" },
+  { from: "economics", to: "rlworld", why: "Goodhart's Law & principal-agent incentive mismatch explain RLHF reward hacking" },
+  { from: "algorithms", to: "rlworld", why: "Dynamic programming Bellman backups & game-tree α-β search underpin MCTS and MuZero" },
 ];

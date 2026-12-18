@@ -7513,5 +7513,150 @@ export interface QcompBb84Result {
   summary: string;
 }
 
+// ── Reinforcement Learning, Control Games & World Models (rlworld) ──
+
+export interface RlworldLabAction {
+  tab?: "overview" | "codex" | "labs" | "mdp-lab" | "cliff-lab" | "mcts-lab" | "align-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  mdpPreset?: string;
+  cliffPreset?: string;
+  mctsPreset?: string;
+  alignPreset?: string;
+}
+
+export interface RlworldCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: RlworldLabAction;
+    }[];
+  }[];
+  mdp_presets: {
+    id: string;
+    label: string;
+    gamma: number;
+    slip_prob: number;
+    living_cost: number;
+    note: string;
+  }[];
+  cliff_presets: {
+    id: string;
+    label: string;
+    algorithm: "sarsa" | "q_learning";
+    epsilon: number;
+    alpha: number;
+    episodes: number;
+    note: string;
+  }[];
+  mcts_presets: {
+    id: string;
+    label: string;
+    c_puct: number;
+    simulations: number;
+    prior_bias_trap: boolean;
+    note: string;
+  }[];
+  align_presets: {
+    id: string;
+    label: string;
+    opt_pressure: number;
+    kl_beta: number;
+    proxy_gap: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface RlworldMdpResult {
+  gamma: number;
+  slip_prob: number;
+  living_cost: number;
+  start_value: number;
+  policy_regime: "safe_high_road" | "risky_low_road";
+  path_steps: number;
+  path: { row: number; col: number }[];
+  cells: { row: number; col: number; kind: string; value: number; arrow: string }[];
+  summary: string;
+}
+
+export interface RlworldCliffResult {
+  algorithm: "sarsa" | "q_learning";
+  epsilon: number;
+  alpha: number;
+  episodes: number;
+  avg_return_last50: number;
+  cliff_falls: number;
+  safe_rim_used: boolean;
+  learned_path: { row: number; col: number }[];
+  return_curve: { ep: number; ret: number }[];
+  summary: string;
+}
+
+export interface RlworldMctsResult {
+  c_puct: number;
+  simulations: number;
+  prior_bias_trap: boolean;
+  chosen_move: string;
+  escaped_trap: boolean;
+  arms: {
+    move: string;
+    label: string;
+    prior: number;
+    visits: number;
+    visit_pct: number;
+    q_value: number;
+    true_minimax: number;
+  }[];
+  summary: string;
+}
+
+export interface RlworldAlignResult {
+  opt_pressure: number;
+  kl_beta: number;
+  proxy_gap: number;
+  effective_kl: number;
+  proxy_score: number;
+  true_score: number;
+  goodhart_gap: number;
+  hacking_triggered: boolean;
+  curve: { pressure: number; proxy: number; true: number }[];
+  summary: string;
+}
+
 
 

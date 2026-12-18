@@ -1002,6 +1002,13 @@ export const QCOMP_TOUR_STEPS: TourStep<import("../types").QcompLabAction>[] = [
   { title: "4. Fix Y Errors in Shor-9 & Catch Eve in BB84", body: "Compare 3-qubit bit-flip Z blindspots against Shor's 9-qubit code, then turn Eve intercept up in BB84 past the 11% Shor–Preskill bound.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "qec-lab", qecPreset: "shor9_y_corrected" } },
 ];
 
+export const RLWORLD_TOUR_STEPS: TourStep<import("../types").RlworldLabAction>[] = [
+  { title: "1. Reinforcement Learning, Control Games & World Models", body: "Solve Bellman MDPs on icy lava bridges, pit Q-Learning vs. SARSA on cliffs, test AlphaZero PUCT search, and tame Goodhart reward hacking.", hint: "Start on Explore Map or launch Bellman MDP.", action: { tab: "overview" } },
+  { title: "2. Watch Bellman Value Iteration Reroute Under Slip", body: "Compare slip=0.0 (fast low road) against slip=0.35 (safe upper bridge) as dynamic programming prices perpendicular lava danger!", hint: "Switch to Q vs. SARSA Cliffs next.", action: { tab: "mdp-lab", mdpPreset: "icy_slip_detour" } },
+  { title: "3. Q-Learning Cliff Edge vs. SARSA Safety Rim", body: "Run 500 ε-greedy episodes: off-policy Q-Learning hugs the fatal cliff edge for max return while on-policy SARSA climbs the safe rim.", hint: "Explore AlphaZero PUCT tree search next.", action: { tab: "cliff-lab", cliffPreset: "sarsa_safe_rim" } },
+  { title: "4. Escape PUCT Traps & Curb Goodhart Over-Optimization", body: "Give PUCT enough simulations to refute high-prior Trap A onto Move B, then test Goodhart's inverted-U collapse with and without KL β.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "align-lab", alignPreset: "goodhart_boat_hack" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

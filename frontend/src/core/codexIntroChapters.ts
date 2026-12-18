@@ -2332,4 +2332,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  rlworld: {
+    id: "rlworld-ch-0",
+    unitId: "rl-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Bellman Optimality, Cliff Paradoxes, AlphaZero PUCT & Goodhart RLHF",
+    subtitle: "MDPs & Dynamic Programming, Off-Policy vs. On-Policy TD, Tree Search Refutations & Reward Hacking",
+    accent: "#f97316",
+    readMinutes: 4,
+    hook: "Why does adding a tiny icy actuator slip make Bellman Value Iteration abandon the shortest bridge, why does Q-Learning walk inches from a cliff while SARSA climbs inland, and how does unchecked RLHF turn proxy 100 into true alignment collapse?",
+    keyTakeaway:
+      "**Reinforcement learning** optimizes sequential decisions under uncertainty: **Bellman optimality** plans stochastic value fields $V^*(s)$, **Q-Learning vs. SARSA** splits off-policy optimism from on-policy caution, **AlphaZero PUCT** uses lookahead rollouts to refute greedy prior traps, **World Models** imagine latent rollouts, and **KL-regularized RLHF** guards human intent against Goodhart's Law.",
+    featuredDemoId: "rlworld-mdp",
+    featuredDemoLabel: "Launch 5×5 Lava-Bridge Bellman MDP Lab",
+    labId: "rl-lab-1",
+    labTitle: "Lab 1: Bellman Optimality & Stochastic Slip Detours",
+    prerequisites: [
+      { title: "Machine Learning", role: "helpful", factoryId: "ml", why: "Gradient descent, function approximation & bias–variance intuition transfer directly into deep RL." },
+      { title: "Active Inference & Bayesian", role: "helpful", factoryId: "bayesian", why: "Multi-armed bandits (UCB1/Thompson), causal DAGs & Expected Free Energy mirror RL exploration." },
+      { title: "Control Theory & Robotics", role: "helpful", factoryId: "control", why: "Continuous-time LQR optimal control & MPC receding horizons are RL's classical physics twins." },
+    ],
+    sections: [
+      {
+        id: "rlworld-0-roadmap",
+        heading: "1. Four Interactive RL, Games & Alignment Play Labs",
+        body: "- **Bellman MDP:** Sweep discount $\\gamma$, actuator slip, and living penalties across a 5×5 lava bridge.\n- **Q vs. SARSA Cliff:** Contrast off-policy cliff-edge daring against on-policy $\\varepsilon$-safe rim detours.\n- **AlphaZero PUCT:** Tune exploration constant $c_{\\text{puct}}$ and simulation budget to refute high-prior Trap A onto Move B.\n- **Goodhart & RLHF:** Sweep optimization pressure past the inverted-U peak and rescue alignment with KL regularization $\\beta$.",
+        links: [{ label: "Launch Bellman MDP Lab", description: "Watch dynamic programming value fields reroute live", kind: "sandbox", action: { tab: "mdp-lab" } }],
+      },
+    ],
+  },
 };

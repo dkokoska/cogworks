@@ -25,7 +25,7 @@ from app.main import app  # noqa: E402
 def test_molbio_curriculum_assays_pedigrees_micro_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 67
+        assert len(suite["factories"]) == 68
         mb_spec = next(f for f in suite["factories"] if f["id"] == "molbio")
         assert mb_spec["wing"] == "lore"
         assert mb_spec["icon"] == "dna"

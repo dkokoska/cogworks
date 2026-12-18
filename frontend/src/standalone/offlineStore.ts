@@ -33,6 +33,12 @@ import {
   evaluateGroverSearch,
   evaluateQecSyndrome,
 } from "../factories/qcomp/qcompMath";
+import {
+  evaluateBellmanMdp,
+  evaluateCliffTd,
+  evaluateMctsPuct,
+  evaluateRewardHacking,
+} from "../factories/rlworld/rlworldMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -4581,6 +4587,110 @@ export const offlineStore = {
   },
   checkQcompQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getQcompCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getRlworldCurriculum(): import("../core/types").RlworldCurriculum {
+    const emb = (embedded as Record<string, any>).rlworld?.curriculum;
+    if (emb) return emb as import("../core/types").RlworldCurriculum;
+    return {
+      factory_id: "rlworld",
+      title: "Reinforcement Learning, Control Games & World Models",
+      subtitle: "",
+      units: [],
+      labs: [],
+      mdp_presets: [],
+      cliff_presets: [],
+      mcts_presets: [],
+      align_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateRlworldMdpOffline(payload?: { gamma?: number; slip_prob?: number; living_cost?: number }): import("../core/types").RlworldMdpResult {
+    const res = evaluateBellmanMdp({
+      gamma: payload?.gamma,
+      slipProb: payload?.slip_prob,
+      livingCost: payload?.living_cost,
+    });
+    return {
+      gamma: res.gamma,
+      slip_prob: res.slipProb,
+      living_cost: res.livingCost,
+      start_value: res.startValue,
+      policy_regime: res.policyRegime,
+      path_steps: res.pathSteps,
+      path: res.path,
+      cells: res.cells,
+      summary: `γ=${res.gamma.toFixed(2)}, slip=${res.slipProb.toFixed(2)}: ${res.policyRegime} (${res.pathSteps} steps, V(start)=${res.startValue.toFixed(2)}).`,
+    };
+  },
+  evaluateRlworldCliffOffline(payload?: { algorithm?: "sarsa" | "q_learning"; epsilon?: number; alpha?: number; episodes?: number; seed?: number }): import("../core/types").RlworldCliffResult {
+    const res = evaluateCliffTd({
+      algorithm: payload?.algorithm,
+      epsilon: payload?.epsilon,
+      alpha: payload?.alpha,
+      episodes: payload?.episodes,
+      seed: payload?.seed,
+    });
+    return {
+      algorithm: res.algorithm,
+      epsilon: res.epsilon,
+      alpha: res.alpha,
+      episodes: res.episodes,
+      avg_return_last50: res.avgReturnLast50,
+      cliff_falls: res.cliffFalls,
+      safe_rim_used: res.safeRimUsed,
+      learned_path: res.learnedPath,
+      return_curve: res.returnCurve,
+      summary: `${res.algorithm} (ε=${res.epsilon.toFixed(2)}): ${res.cliffFalls} cliff falls, last-50 return ${res.avgReturnLast50.toFixed(1)}.`,
+    };
+  },
+  evaluateRlworldMctsOffline(payload?: { c_puct?: number; simulations?: number; prior_bias_trap?: boolean; seed?: number }): import("../core/types").RlworldMctsResult {
+    const res = evaluateMctsPuct({
+      cPuct: payload?.c_puct,
+      simulations: payload?.simulations,
+      priorBiasTrap: payload?.prior_bias_trap,
+      seed: payload?.seed,
+    });
+    return {
+      c_puct: res.cPuct,
+      simulations: res.simulations,
+      prior_bias_trap: res.priorBiasTrap,
+      chosen_move: res.chosenMove,
+      escaped_trap: res.escapedTrap,
+      arms: res.arms,
+      summary: `PUCT (c=${res.cPuct.toFixed(2)}, ${res.simulations} sims): chose Move ${res.chosenMove} (${res.escapedTrap ? "escaped Trap A" : "caught in Trap A"}).`,
+    };
+  },
+  evaluateRlworldAlignOffline(payload?: { opt_pressure?: number; kl_beta?: number; proxy_gap?: number }): import("../core/types").RlworldAlignResult {
+    const res = evaluateRewardHacking({
+      optPressure: payload?.opt_pressure,
+      klBeta: payload?.kl_beta,
+      proxyGap: payload?.proxy_gap,
+    });
+    return {
+      opt_pressure: res.optPressure,
+      kl_beta: res.klBeta,
+      proxy_gap: res.proxyGap,
+      effective_kl: res.effectiveKl,
+      proxy_score: res.proxyScore,
+      true_score: res.trueScore,
+      goodhart_gap: res.goodhartGap,
+      hacking_triggered: res.hackingTriggered,
+      curve: res.curve,
+      summary: `KL β=${res.klBeta.toFixed(2)}: proxy ${res.proxyScore.toFixed(1)} vs true ${res.trueScore.toFixed(1)} (gap ${res.goodhartGap.toFixed(1)}).`,
+    };
+  },
+  checkRlworldQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getRlworldCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

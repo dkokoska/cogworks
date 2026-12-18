@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld",
 }
 
 
@@ -250,6 +250,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "cellbio", "tab": "codex", "title": "Cell Biology & Genetics", "reason": "Trace genetic expression, repair & cellular pathways"},
             {"factory_id": "orgo", "tab": "codex", "title": "Organic Chemistry", "reason": "Ground covalent mechanisms & biomolecular geometry"},
             {"factory_id": "probstats", "tab": "bayes-lab", "title": "Probability & Stats", "reason": "Quantify signal-to-noise & experimental confidence"},
+        ]
+    if any(w in low for w in ("reinforcement learning", "bellman", "q-learning", "sarsa", "cliff walking", "ppo", "policy gradient", "actor-critic", "mcts", "alphazero", "world model", "dreamer", "muzero", "rlhf", "reward hacking", "goodhart")):
+        return [
+            {"factory_id": "rlworld", "tab": "cliff-lab", "title": "Reinforcement Learning & World Models", "reason": "Simulate Bellman slip detours, Q vs SARSA Cliff Walking, AlphaZero PUCT & Goodhart RLHF"},
+            {"factory_id": "bayesian", "tab": "bandits-lab", "title": "Active Inference & Bandits", "reason": "Connect exploration regret bounds & Active Inference curiosity directly to RL control"},
+            {"factory_id": "control", "tab": "robotics-lab", "title": "Control Theory & LQR Robotics", "reason": "Bridge optimal Bellman dynamic programming cleanly into continuous CARE LQR feedback"},
+            {"factory_id": "neuro", "tab": "neuron-lab", "title": "Neuroscience & Dopamine RPE", "reason": "Relate temporal-difference errors δ_t to biological midbrain dopamine prediction signals"},
         ]
     if any(w in low for w in ("transformer", "llm", "interpretability", "attention", "neural", "ai", "agent", "diffusion", "model")):
         return [

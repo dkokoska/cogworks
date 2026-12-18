@@ -175,6 +175,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   bayesian: "neural",
   topology: "math",
   qcomp: "physics",
+  rlworld: "neural",
 };
 
 export function CodexHeroArt({

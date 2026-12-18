@@ -59,6 +59,7 @@ import { NETWORKS_CODEX_CHAPTERS } from "../factories/networks/codexData";
 import { BAYESIAN_CODEX_CHAPTERS } from "../factories/bayesian/codexData";
 import { TOPOLOGY_CODEX_CHAPTERS } from "../factories/topology/codexData";
 import { QCOMP_CODEX_CHAPTERS } from "../factories/qcomp/codexData";
+import { RLWORLD_CODEX_CHAPTERS } from "../factories/rlworld/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -96,6 +97,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "bayesian", chapters: [CODEX_INTRO_CHAPTERS.bayesian, ...BAYESIAN_CODEX_CHAPTERS] },
   { factoryId: "topology", chapters: [CODEX_INTRO_CHAPTERS.topology, ...TOPOLOGY_CODEX_CHAPTERS] },
   { factoryId: "qcomp", chapters: [CODEX_INTRO_CHAPTERS.qcomp, ...QCOMP_CODEX_CHAPTERS] },
+  { factoryId: "rlworld", chapters: [CODEX_INTRO_CHAPTERS.rlworld, ...RLWORLD_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1253,5 +1255,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Catch wiretapping Eve at ~25% sifted QBER past the 11% Shor–Preskill bound",
     tab: "bb84-lab",
     keywords: "bb84 qkd quantum cryptography qber wiretap shor preskill pqc",
+  },
+  {
+    factoryId: "rlworld",
+    title: "Bellman MDP Lava-Bridge Solver",
+    subtitle: "Watch Value Iteration swap from shortcuts to inland bridges under stochastic slip",
+    tab: "mdp-lab",
+    keywords: "mdp bellman value iteration discount gamma slip reinforcement learning",
+  },
+  {
+    factoryId: "rlworld",
+    title: "Q-Learning vs. SARSA Cliff Arena",
+    subtitle: "Contrast off-policy cliff-edge daring against on-policy ε-greedy rim safety",
+    tab: "cliff-lab",
+    keywords: "q learning sarsa temporal difference td cliff walking off policy on policy",
+  },
+  {
+    factoryId: "rlworld",
+    title: "AlphaZero MCTS PUCT Refutation Lab",
+    subtitle: "Out-search deceptive greedy Trap A onto winning Move B by scaling c_puct",
+    tab: "mcts-lab",
+    keywords: "mcts puct alphazero tree search uct self play prior trap",
+  },
+  {
+    factoryId: "rlworld",
+    title: "Goodhart's Law & RLHF KL Alignment Lab",
+    subtitle: "Sweep optimization past proxy collapse & restore true reward via KL β",
+    tab: "align-lab",
+    keywords: "rlhf goodhart law reward hacking kl divergence alignment dpo",
   },
 ];

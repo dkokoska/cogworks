@@ -164,6 +164,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Pairing Hadamard superposition with CNOT couplers creates Bell pairs possessing $S(\\rho_A) = 1.0$ ebit of **entanglement entropy**, violating Bell's **CHSH inequality** up to $2\\sqrt{2}$. Grover's algorithm rotates target amplitudes geometrically in $O(\\sqrt{N})$ queries, whereas **Shor's QFT** factors RSA moduli in polynomial $O((\\log N)^3)$ time.\n\n" +
       "To scale beyond the **No-Cloning Theorem**, **Shor's 9-qubit stabilizer code** detects arbitrary $X$, $Z$, and $Y$ parity syndromes without collapsing encoded superpositions, while **BB84 QKD** turns photon collapse into a $25\\%$ QBER wiretap alarm past the $11\\%$ Shor–Preskill bound.",
   },
+  {
+    id: "bellman-goodhart-rlworld",
+    label: "Bellman, MCTS & RLHF",
+    title: "Bellman MDPs, SARSA Cliffs, AlphaZero PUCT & Goodhart RLHF",
+    target_factory_id: "rlworld",
+    lens: "research_paper",
+    source_label: "Reinforcement Learning & Alignment Brief",
+    source_text:
+      "Under stochastic transitions $P(s'|s,a)$, the **Bellman optimality equation** automatically trades a risky 4-step lava shortcut for a safe inland bridge as actuator slip rises. In online **TD control**, off-policy **Q-Learning** updates toward greedy $\\max_{a'}$ and hugs the cliff edge, while on-policy **SARSA** internalizes its own $\\varepsilon$-greedy slips and retreats safely inland.\n\n" +
+      "At scale, **AlphaZero PUCT** pairs neural priors with forward lookahead to refute high-prior tactical traps, **Dreamer World Models** learn inside finite imagined rollouts, and **KL-regularized RLHF** anchors policy drift via $\\beta\\,D_{\\mathrm{KL}}(\\pi \\|\\, \\pi_{\\mathrm{ref}})$ to stop **Goodhart reward hacking**.",
+  },
 ];
 
 export interface CodexChapterOption {

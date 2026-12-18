@@ -2919,6 +2919,59 @@ export const cogworksApi = {
     return apiJson("/api/factories/qcomp/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Reinforcement Learning, Control Games & World Models (rlworld) ──
+  async getRlworldCurriculum(): Promise<import("./types").RlworldCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getRlworldCurriculum();
+    return apiJson("/api/factories/rlworld/curriculum");
+  },
+
+  async evaluateRlworldMdp(payload?: {
+    gamma?: number;
+    slip_prob?: number;
+    living_cost?: number;
+  }): Promise<import("./types").RlworldMdpResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateRlworldMdpOffline(payload);
+    return apiJson("/api/factories/rlworld/labs/mdp", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateRlworldCliff(payload?: {
+    algorithm?: "sarsa" | "q_learning";
+    epsilon?: number;
+    alpha?: number;
+    episodes?: number;
+    seed?: number;
+  }): Promise<import("./types").RlworldCliffResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateRlworldCliffOffline(payload);
+    return apiJson("/api/factories/rlworld/labs/cliff", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateRlworldMcts(payload?: {
+    c_puct?: number;
+    simulations?: number;
+    prior_bias_trap?: boolean;
+    seed?: number;
+  }): Promise<import("./types").RlworldMctsResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateRlworldMctsOffline(payload);
+    return apiJson("/api/factories/rlworld/labs/mcts", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateRlworldAlign(payload?: {
+    opt_pressure?: number;
+    kl_beta?: number;
+    proxy_gap?: number;
+  }): Promise<import("./types").RlworldAlignResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateRlworldAlignOffline(payload);
+    return apiJson("/api/factories/rlworld/labs/align", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkRlworldQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkRlworldQuizOffline(payload);
+    return apiJson("/api/factories/rlworld/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

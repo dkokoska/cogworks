@@ -300,6 +300,15 @@ from app.factories.relativity.router import (
     router as relativity_router,
     seed_relativity_data,
 )
+from app.factories.rlworld.playbook import render_rlworld_playbook_html
+from app.factories.rlworld.router import (
+    export_rlworld_snapshot,
+    get_rlworld_summary_metrics,
+    import_rlworld_snapshot,
+    reset_rlworld_progress,
+    router as rlworld_router,
+    seed_rlworld_data,
+)
 from app.factories.signals.playbook import render_signals_playbook_html
 from app.factories.signals.router import (
     export_signals_snapshot,
@@ -1418,5 +1427,36 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_qcomp_playbook_html,
         router=qcomp_router,
         seed_fn=seed_qcomp_data,
+    ),
+    FactorySpec(
+        id="rlworld",
+        name="Reinforcement Learning, Control Games & World Models",
+        subtitle="Bellman MDPs, Q-Learning vs SARSA Cliffs, AlphaZero PUCT Trees, World Models & Goodhart RLHF",
+        domain="AI Stack · Reinforcement Learning",
+        description=(
+            "Watch Bellman Value Iteration swap from risky shortcuts onto safe detours under actuator slip, pit off-policy "
+            "Q-Learning against on-policy SARSA on Cliff Walking, guide AlphaZero PUCT search past deceptive priors, and "
+            "halt Goodhart reward hacking with KL-regularized RLHF."
+        ),
+        accent_color="#f97316",
+        icon="gamepad-2",
+        wing="lore",
+        status="active",
+        tags=["Bellman MDP", "Q vs SARSA", "MCTS PUCT", "RLHF Alignment", "36 SM-2 Cards"],
+        highlights=[
+            "5×5 Stochastic Lava-Bridge Bellman Value Iteration Heatmap & Greedy Detour Trajectory Tracer",
+            "4×8 Cliff Walking Arena comparing Off-Policy Q-Learning falls vs On-Policy SARSA online return",
+            "AlphaZero PUCT Search Tree Workbench overcoming high-prior tactical blunders via lookahead",
+            "Goodhart's Law Inverted-U Over-Optimization Visualizer with KL β Alignment Regularizer",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_rlworld_summary_metrics,
+        export_snapshot_fn=export_rlworld_snapshot,
+        import_snapshot_fn=import_rlworld_snapshot,
+        reset_progress_fn=reset_rlworld_progress,
+        render_playbook_fn=render_rlworld_playbook_html,
+        router=rlworld_router,
+        seed_fn=seed_rlworld_data,
     ),
 ]

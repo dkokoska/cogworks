@@ -1115,6 +1115,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "rl-games-worldmodels-alignment",
+    title: "Reinforcement Learning, Optimal Control & AI Alignment",
+    subtitle: "Connect Bellman dynamic programming and LQR feedback control through TD cliff paradoxes, AlphaZero PUCT search, Dreamer world models, and KL-regularized RLHF alignment.",
+    accent: "#f97316",
+    estimatedLabel: "6 stops · AI Control & Games",
+    stops: [
+      {
+        factoryId: "control",
+        tab: "lqr-lab",
+        label: "LQR Optimal Control & Receding-Horizon Feedback",
+        why: "See deterministic quadratic value-to-go and gain synthesis before adding discrete stochastic slip.",
+      },
+      {
+        factoryId: "rlworld",
+        tab: "mdp-lab",
+        label: "Bellman Value Iteration & Lava-Bridge Slip Detours",
+        why: "Watch dynamic programming re-route from greedy shortcuts once noisy execution risk rises.",
+      },
+      {
+        factoryId: "rlworld",
+        tab: "cliff-lab",
+        label: "Off-Policy Q-Learning vs. On-Policy SARSA Cliffs",
+        why: "Compare bootstrapping optimism against ε-greedy exploration safety in classic TD control.",
+      },
+      {
+        factoryId: "rlworld",
+        tab: "mcts-lab",
+        label: "AlphaZero MCTS PUCT Search Refutations",
+        why: "Combine neural priors with lookahead rollouts to reject deceptive Trap A in favor of Move B.",
+      },
+      {
+        factoryId: "rlworld",
+        tab: "align-lab",
+        label: "Goodhart Inverted-U & KL-Regularized RLHF",
+        why: "Tame proxy reward hacking using KL divergence brakes β without erasing true alignment.",
+      },
+      {
+        factoryId: "agents",
+        tab: "eval-lab",
+        label: "Agentic Evaluators & Safety Calibration",
+        why: "Carry RLHF reward hygiene into real-world tool-calling LLM harnesses and benchmark graders.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {
