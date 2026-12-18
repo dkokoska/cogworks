@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Hammer, Loader2, Power, RefreshCw, RotateCcw, Server, Terminal, X } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
+import { useGlassSurface } from "../glassSurface";
 import type { ServerLogsResponse, ServerStatusResponse } from "../types";
+import { GlassOpacityControl } from "./GlassOpacityControl";
 
 const ServerControlContext = createContext<{ openServerControl: () => void }>({
   openServerControl: () => {},
@@ -33,6 +35,7 @@ export function ServerControlModal({ open, onClose }: { open: boolean; onClose: 
   const [needsReload, setNeedsReload] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const pollTimerRef = useRef<number | null>(null);
+  const glass = useGlassSurface();
 
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current !== null) {
@@ -132,8 +135,18 @@ export function ServerControlModal({ open, onClose }: { open: boolean; onClose: 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-colors ${
+        glass.isFrosted ? "bg-black/35 backdrop-blur-[2px]" : "bg-black/75 backdrop-blur-sm"
+      }`}
+      onClick={onClose}
+    >
+      <div
+        data-cw-glass={glass.isFrosted ? "on" : "off"}
+        style={glass.glassStyle}
+        onClick={(e) => e.stopPropagation()}
+        className="cw-glass-surface w-full max-w-2xl rounded-2xl border border-white/15 p-5 transition-[background-color,backdrop-filter] duration-200"
+      >
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
@@ -145,6 +158,15 @@ export function ServerControlModal({ open, onClose }: { open: boolean; onClose: 
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <GlassOpacityControl
+              glassOpacity={glass.glassOpacity}
+              lastFrosted={glass.lastFrosted}
+              isFrosted={glass.isFrosted}
+              onUpdateOpacity={glass.updateGlassOpacity}
+              onToggleMode={glass.toggleGlassMode}
+              accent="cyan"
+              ariaLabel="Server Control background opacity"
+            />
             <button
               onClick={loadStatusAndLogs}
               disabled={loading || Boolean(pendingAction)}

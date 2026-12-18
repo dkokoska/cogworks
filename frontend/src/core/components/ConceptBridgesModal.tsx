@@ -7,7 +7,9 @@ import {
   findShortestBridgePath,
 } from "../conceptBridges";
 import { MAP_NODES } from "../curriculumGraph";
+import { useGlassSurface } from "../glassSurface";
 import type { ConceptBridgeSynthesis, FactoryInfo } from "../types";
+import { GlassOpacityControl } from "./GlassOpacityControl";
 import { RichTutorText } from "./RichTutorText";
 
 export function ConceptBridgesModal({
@@ -35,6 +37,7 @@ export function ConceptBridgesModal({
   const [aiBridge, setAiBridge] = useState<ConceptBridgeSynthesis | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState("");
+  const glass = useGlassSurface();
 
   useEffect(() => {
     if (!open) return;
@@ -149,7 +152,9 @@ export function ConceptBridgesModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-colors ${
+        glass.isFrosted ? "bg-slate-950/35 backdrop-blur-[2px]" : "bg-slate-950/85 backdrop-blur-sm"
+      }`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -157,7 +162,9 @@ export function ConceptBridgesModal({
     >
       <div
         data-concept-bridges-modal="true"
-        className="flex h-[min(92vh,820px)] max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-700/90 bg-[#0a101d] shadow-2xl"
+        data-cw-glass={glass.isFrosted ? "on" : "off"}
+        style={glass.glassStyle}
+        className="cw-glass-surface flex h-[min(92vh,820px)] max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-white/15 transition-[background-color,backdrop-filter] duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -174,14 +181,25 @@ export function ConceptBridgesModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close Concept Bridges"
-            className="rounded-xl border border-slate-700 bg-slate-900 p-1.5 text-slate-400 hover:border-slate-500 hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <GlassOpacityControl
+              glassOpacity={glass.glassOpacity}
+              lastFrosted={glass.lastFrosted}
+              isFrosted={glass.isFrosted}
+              onUpdateOpacity={glass.updateGlassOpacity}
+              onToggleMode={glass.toggleGlassMode}
+              accent="cyan"
+              ariaLabel="Concept Bridges background opacity"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close Concept Bridges"
+              className="rounded-xl border border-slate-700 bg-slate-900 p-1.5 text-slate-400 hover:border-slate-500 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Pair Picker Bar */}

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Cpu, RefreshCw, X, AlertTriangle } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
+import { useGlassSurface } from "../glassSurface";
 import type { AiSettings, AiStatusResponse } from "../types";
+import { GlassOpacityControl } from "./GlassOpacityControl";
 
 const GEMINI_MODEL_PRESETS = [
   { id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen (Fast & efficient · Recommended)" },
@@ -21,6 +23,7 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
   const [saving, setSaving] = useState(false);
   const [probing, setProbing] = useState(false);
   const [msg, setMsg] = useState("");
+  const glass = useGlassSurface();
 
   const load = async () => {
     setProbing(true);
@@ -76,16 +79,37 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl">
-        <div className="mb-4 flex items-center justify-between">
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-colors ${
+        glass.isFrosted ? "bg-black/35 backdrop-blur-[2px]" : "bg-black/70 backdrop-blur-sm"
+      }`}
+      onClick={onClose}
+    >
+      <div
+        data-cw-glass={glass.isFrosted ? "on" : "off"}
+        style={glass.glassStyle}
+        onClick={(e) => e.stopPropagation()}
+        className="cw-glass-surface w-full max-w-lg rounded-2xl border border-white/15 p-5 transition-[background-color,backdrop-filter] duration-200"
+      >
+        <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Cpu className="h-5 w-5 text-indigo-400" />
             <h2 className="text-lg font-semibold text-white">AI Engine &amp; Athena Routing</h2>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <GlassOpacityControl
+              glassOpacity={glass.glassOpacity}
+              lastFrosted={glass.lastFrosted}
+              isFrosted={glass.isFrosted}
+              onUpdateOpacity={glass.updateGlassOpacity}
+              onToggleMode={glass.toggleGlassMode}
+              accent="indigo"
+              ariaLabel="AI Settings background opacity"
+            />
+            <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {status && (

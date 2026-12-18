@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, MessageSquare, Quote, Shuffle, Sparkles, X, XCircle } from "lucide-react";
+import { useGlassSurface } from "../glassSurface";
 import { useNavigation } from "../navigation";
+import { GlassOpacityControl } from "./GlassOpacityControl";
 
 interface SparkQuote {
   text: string;
@@ -549,6 +551,7 @@ export function DailySparkModal({
   const [picked, setPicked] = useState<number | null>(null);
   const [streak, setStreak] = useState<SparkStreak>(loadSparkStreak);
   const { openAthena } = useNavigation();
+  const glass = useGlassSurface();
 
   useEffect(() => {
     if (!open) return;
@@ -596,14 +599,18 @@ export function DailySparkModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-colors ${
+        glass.isFrosted ? "bg-slate-950/35 backdrop-blur-[2px]" : "bg-slate-950/80 backdrop-blur-sm"
+      }`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Daily Spark & Quick Cog"
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-700/90 bg-[#0b1120] shadow-2xl"
+        data-cw-glass={glass.isFrosted ? "on" : "off"}
+        style={glass.glassStyle}
+        className="cw-glass-surface w-full max-w-2xl overflow-hidden rounded-3xl border border-white/15 transition-[background-color,backdrop-filter] duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -619,6 +626,15 @@ export function DailySparkModal({
           </div>
 
           <div className="flex items-center gap-2">
+            <GlassOpacityControl
+              glassOpacity={glass.glassOpacity}
+              lastFrosted={glass.lastFrosted}
+              isFrosted={glass.isFrosted}
+              onUpdateOpacity={glass.updateGlassOpacity}
+              onToggleMode={glass.toggleGlassMode}
+              accent="indigo"
+              ariaLabel="Daily Spark background opacity"
+            />
             <button
               onClick={onClose}
               aria-label="Close Daily Spark"

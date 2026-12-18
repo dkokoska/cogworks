@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, ExternalLink, LineChart, Play, Sparkles, X } from "lucide-react";
 import { getFactoryWing } from "../factoryTaxonomy";
+import { useGlassSurface } from "../glassSurface";
 import { selectPendingCodexChapter, useNavigation } from "../navigation";
 import {
   buildShowMeContext,
@@ -12,6 +13,7 @@ import {
 } from "../provingShowMe";
 import { getCardFormulaLabel } from "../srsHelpers";
 import { dispatchAskCoach } from "./ConceptPopover";
+import { GlassOpacityControl } from "./GlassOpacityControl";
 import { SocraticTutorPanel } from "./SocraticTutorPanel";
 
 /**
@@ -26,6 +28,7 @@ export function ProvingShowMeModal({
   onClose: () => void;
 }) {
   const { launchFactory } = useNavigation();
+  const glass = useGlassSurface();
 
   useEffect(() => {
     if (!item) return;
@@ -91,14 +94,18 @@ export function ProvingShowMeModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-5"
+      className={`fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-5 transition-colors ${
+        glass.isFrosted ? "bg-slate-950/35 backdrop-blur-[2px]" : "bg-slate-950/80 backdrop-blur-sm"
+      }`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`Show Me: ${showMeCtx.topic}`}
     >
       <div
-        className="flex max-h-[88vh] w-[94vw] max-w-3xl flex-col overflow-hidden rounded-2xl border border-cyan-500/35 bg-[#0b1222] shadow-2xl"
+        data-cw-glass={glass.isFrosted ? "on" : "off"}
+        style={glass.glassStyle}
+        className="cw-glass-surface flex max-h-[88vh] w-[94vw] max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/15 transition-[background-color,backdrop-filter] duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header bar */}
@@ -110,15 +117,26 @@ export function ProvingShowMeModal({
             </span>
             <h2 className="truncate text-sm font-semibold text-white">{showMeCtx.topic}</h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
-            aria-label="Close Show Me dialog"
-          >
-            <span className="text-[10px] text-slate-400">Esc</span>
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <GlassOpacityControl
+              glassOpacity={glass.glassOpacity}
+              lastFrosted={glass.lastFrosted}
+              isFrosted={glass.isFrosted}
+              onUpdateOpacity={glass.updateGlassOpacity}
+              onToggleMode={glass.toggleGlassMode}
+              accent="cyan"
+              ariaLabel="Show Me background opacity"
+            />
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+              aria-label="Close Show Me dialog"
+            >
+              <span className="text-[10px] text-slate-400">Esc</span>
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Compact answer snapshot + quick links + embedded Socratic Coach */}
