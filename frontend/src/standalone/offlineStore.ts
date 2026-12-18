@@ -63,6 +63,12 @@ import {
   evaluateGestaltHierarchy,
   evaluateTypographyGrid,
 } from "../factories/design/designMath";
+import {
+  evaluateConic,
+  evaluateSpatial3D,
+  evaluateTriangle,
+  evaluateUnitCircle,
+} from "../factories/geometry/geometryMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -5080,6 +5086,63 @@ export const offlineStore = {
   },
   checkDesignQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getDesignCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getGeometryCurriculum(): import("../core/types").GeometryCurriculum {
+    const emb = (embedded as Record<string, any>).geometry?.curriculum;
+    if (emb) return emb as import("../core/types").GeometryCurriculum;
+    return {
+      factory_id: "geometry",
+      title: "Visual Geometry, Trigonometry & Spatial Intuition",
+      subtitle: "",
+      units: [],
+      labs: [],
+      unit_circle_presets: [],
+      triangle_presets: [],
+      conics_presets: [],
+      spatial_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateGeometryUnitCircleOffline(payload?: { angle_deg?: number; radius?: number; freq?: number }): import("../core/types").GeometryUnitCircleResult {
+    return evaluateUnitCircle({
+      angleDeg: payload?.angle_deg,
+      radius: payload?.radius,
+      freq: payload?.freq,
+    });
+  },
+  evaluateGeometryTriangleOffline(payload?: { side_a?: number; side_b?: number; angle_c_deg?: number }): import("../core/types").GeometryTriangleResult {
+    return evaluateTriangle({
+      sideA: payload?.side_a,
+      sideB: payload?.side_b,
+      angleCDeg: payload?.angle_c_deg,
+    });
+  },
+  evaluateGeometryConicsOffline(payload?: { eccentricity?: number; semi_latus?: number }): import("../core/types").GeometryConicResult {
+    return evaluateConic({
+      eccentricity: payload?.eccentricity,
+      semiLatus: payload?.semi_latus,
+    });
+  },
+  evaluateGeometrySpatialOffline(payload?: { shape?: "cube" | "sphere" | "cone" | "pyramid"; scale_k?: number; yaw_deg?: number; pitch_deg?: number }): import("../core/types").GeometrySpatialResult {
+    return evaluateSpatial3D({
+      shape: payload?.shape,
+      scaleK: payload?.scale_k,
+      yawDeg: payload?.yaw_deg,
+      pitchDeg: payload?.pitch_deg,
+    });
+  },
+  checkGeometryQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getGeometryCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

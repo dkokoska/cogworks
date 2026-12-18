@@ -165,6 +165,15 @@ from app.factories.genchem.router import (
     router as genchem_router,
     seed_genchem_data,
 )
+from app.factories.geometry.playbook import render_geometry_playbook_html
+from app.factories.geometry.router import (
+    export_geometry_snapshot,
+    get_geometry_summary_metrics,
+    import_geometry_snapshot,
+    reset_geometry_progress,
+    router as geometry_router,
+    seed_geometry_data,
+)
 from app.factories.infotheory.playbook import render_infotheory_playbook_html
 from app.factories.infotheory.router import (
     export_infotheory_snapshot,
@@ -1575,5 +1584,35 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_pharma_playbook_html,
         router=pharma_router,
         seed_fn=seed_pharma_data,
+    ),
+    FactorySpec(
+        id="geometry",
+        name="Visual Geometry, Trigonometry & Spatial Intuition",
+        subtitle="Unit Circle & Radians, Law of Cosines & Triangle Proofs, Conic Sections & Eccentricity, and 3D Square–Cube Scaling",
+        domain="Foundations · Math Base",
+        description=(
+            "Build spatial intuition before calculus & vectors: prove Euclidean 180° interiors visually, bridge Pythagoras to Law of Cosines, "
+            "unroll Unit Circle rotations smoothly into waves, sweep eccentricity e from circles to hyperbolas, and test Galileo's k²/k³ scaling."
+        ),
+        accent_color="#38bdf8",
+        icon="compass",
+        wing="lore",
+        status="active",
+        tags=["Unit Circle & Waves", "Law of Cosines", "Conics & Orbits", "3D Square–Cube", "Precursor Foundation"],
+        highlights=[
+            "Live Unit Circle + Sinusoid Wave Unroller with Radian Arc Length & ASTC Quadrant Signs",
+            "Interactive Law of Cosines & Triangle Solver proving Pythagoras & Acute/Obtuse Transitions",
+            "Conic Sections Polar Explorer sweeping Eccentricity e from Circles cleanly to Hyperbolic Slingshots",
+            "Rotated 3D Wireframe Projector proving Galileo's k² Surface vs k³ Volume Scaling",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_geometry_summary_metrics,
+        export_snapshot_fn=export_geometry_snapshot,
+        import_snapshot_fn=import_geometry_snapshot,
+        reset_progress_fn=reset_geometry_progress,
+        render_playbook_fn=render_geometry_playbook_html,
+        router=geometry_router,
+        seed_fn=seed_geometry_data,
     ),
 ]

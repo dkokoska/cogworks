@@ -8291,5 +8291,169 @@ export interface DesignOpticsResult {
   summary: string;
 }
 
+export interface GeometryLabAction {
+  tab?:
+    | "overview"
+    | "codex"
+    | "labs"
+    | "unit-circle-lab"
+    | "triangle-lab"
+    | "conics-lab"
+    | "spatial-lab"
+    | "drills"
+    | "atlas";
+  unitCirclePreset?: string;
+  trianglePreset?: string;
+  conicPreset?: string;
+  spatialPreset?: string;
+  codexUnitId?: string;
+  labId?: string;
+  unitId?: string;
+}
+
+export interface GeometryCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: {
+    id: string;
+    code: string;
+    title: string;
+    subtitle: string;
+    duration_min: number;
+    accent: string;
+    description: string;
+    key_concepts: string[];
+  }[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: GeometryLabAction;
+    }[];
+  }[];
+  unit_circle_presets: {
+    id: string;
+    label: string;
+    angle_deg: number;
+    radius: number;
+    freq: number;
+    note: string;
+  }[];
+  triangle_presets: {
+    id: string;
+    label: string;
+    side_a: number;
+    side_b: number;
+    angle_c_deg: number;
+    note: string;
+  }[];
+  conics_presets: {
+    id: string;
+    label: string;
+    eccentricity: number;
+    semi_latus: number;
+    note: string;
+  }[];
+  spatial_presets: {
+    id: string;
+    label: string;
+    shape: "cube" | "sphere" | "cone" | "pyramid";
+    scale_k: number;
+    yaw_deg: number;
+    pitch_deg: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface GeometryUnitCircleResult {
+  angle_deg: number;
+  radius: number;
+  freq: number;
+  radians: number;
+  cos_val: number;
+  sin_val: number;
+  tan_val: number | null;
+  x: number;
+  y: number;
+  quadrant: string;
+  arc_length: number;
+  pythagorean_check: number;
+  wave: { deg: number; sin_val: number; cos_val: number }[];
+  summary: string;
+}
+
+export interface GeometryTriangleResult {
+  side_a: number;
+  side_b: number;
+  angle_c_deg: number;
+  side_c: number;
+  angle_a_deg: number;
+  angle_b_deg: number;
+  area: number;
+  perimeter: number;
+  pythag_delta: number;
+  classification: "right" | "obtuse" | "acute";
+  vertices: { x: number; y: number }[];
+  summary: string;
+}
+
+export interface GeometryConicResult {
+  eccentricity: number;
+  semi_latus: number;
+  conic_type: "circle" | "ellipse" | "parabola" | "hyperbola";
+  bound_orbit: boolean;
+  periapsis: number;
+  apoapsis: number | null;
+  semi_major_a: number | null;
+  semi_minor_b: number | null;
+  points: { x: number; y: number }[];
+  summary: string;
+}
+
+export interface GeometrySpatialResult {
+  shape: "cube" | "sphere" | "cone" | "pyramid";
+  scale_k: number;
+  yaw_deg: number;
+  pitch_deg: number;
+  surface_area: number;
+  volume: number;
+  area_multiplier: number;
+  volume_multiplier: number;
+  sa_to_vol_ratio: number;
+  projected_edges: { x1: number; y1: number; x2: number; y2: number }[];
+  summary: string;
+}
+
+
 
 

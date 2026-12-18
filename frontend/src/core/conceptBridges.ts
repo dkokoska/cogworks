@@ -2267,6 +2267,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why does replacing 'there is a tendency for delays to cause errors' with 'delays trigger errors' sharpen clarity immediately?",
   },
+  {
+    id: "geometry-calculus",
+    factoryA: "geometry",
+    factoryB: "calculus",
+    title: "Tiny Unit-Circle Tangents -> Derivatives of Sine & Cosine",
+    tagline: "Measuring arc length in radians (s = rθ) makes trig slopes clean with zero degree fudge constants.",
+    sharedPattern:
+      "Nudging an orbit point along the Unit Circle creates a tiny 90° velocity triangle whose vertical rise scales cleanly as cos(θ) and horizontal push scales as −sin(θ).",
+    sharedFormula: "$s = r\\theta, \\quad \\frac{d}{d\\theta}\\sin\\theta = \\cos\\theta$",
+    inA: {
+      heading: "Unit Circle & Unrolled Waves",
+      detail: "Verify s = rθ arc lengths, 30° sin=0.500 & 90° quadrature shifts.",
+      tab: "unit-circle-lab",
+    },
+    inB: {
+      heading: "Secant -> Tangent Slope Lab",
+      detail: "Zoom into instantaneous curve tangent slopes as Δx -> 0.",
+      tab: "slope-lab",
+    },
+    thoughtExperiment: "Why would measuring angles in degrees break d(sin θ)/dθ = cos θ by an ugly π/180 factor everywhere?",
+  },
+  {
+    id: "geometry-physics",
+    factoryA: "geometry",
+    factoryB: "physics",
+    title: "Law of Cosines Vectors & Circular Shadows -> Simple Harmonic Waves",
+    tagline: "Triangle vector projection decomposes angled pushes cleanly while uniform rotation generates oscillation.",
+    sharedPattern:
+      "Every frictionless spring mass or small pendulum bobs identically to the vertical shadow cast by a point spinning steadily around the Unit Circle.",
+    sharedFormula: "$c^2 = a^2 + b^2 - 2ab\\cos C, \\quad y(t) = A\\sin(\\omega t)$",
+    inA: {
+      heading: "Triangles & Unit Circle Labs",
+      detail: "Connect 3–4–5 orthogonal vectors & circular wave projection.",
+      tab: "triangle-lab",
+    },
+    inB: {
+      heading: "Waves & Harmonics Workbench",
+      detail: "Watch physical oscillators resonate with matching sinusoidal frequency & phase.",
+      tab: "waves-lab",
+    },
+    thoughtExperiment: "If a Ferris wheel turns at steady speed, why does your shadow on the wall accelerate fastest near the middle and pause at the top?",
+  },
+  {
+    id: "geometry-signals",
+    factoryA: "geometry",
+    factoryB: "signals",
+    title: "Unit Circle Phasors & 2x Harmonics -> Fourier Frequency Spectra",
+    tagline: "Unrolling circular speed ω into wave frequency packs exact integer harmonics across DSP & audio.",
+    sharedPattern:
+      "Doubling angular rotation rate ω packs twice as many wave crests into 360°, laying the geometric backbone for rotating complex phasors and Fourier basis decomposition.",
+    sharedFormula: "$r e^{i\\omega t} = r(\\cos\\omega t + i\\sin\\omega t)$",
+    inA: {
+      heading: "Unrolled 2x Frequency Circle Lab",
+      detail: "Compare r=2.0 crest amplitude against 2x frequency cycle compression.",
+      tab: "unit-circle-lab",
+    },
+    inB: {
+      heading: "Fourier Synth & Spectrogram",
+      detail: "Synthesize pure rotating harmonics and see clean frequency peaks light up.",
+      tab: "fourier-lab",
+    },
+    thoughtExperiment: "How can two identical circles spinning at 1x and 2x speed trace a sharp sawtooth wave when summed?",
+  },
+  {
+    id: "geometry-architecture",
+    factoryA: "geometry",
+    factoryB: "architecture",
+    title: "SSS Triangle Rigidity & Galileo Square–Cube -> Bridges & Mega-Structures",
+    tagline: "Three pinned beams eliminate flex degrees of freedom while k³ weight outpaces k² column cross-sections.",
+    sharedPattern:
+      "Law of Cosines locks any pinned triangle into one rigid shape without extra gussets, while scaling real spans by k multiplies dead load weight 8x at double size vs just 4x cross-sectional steel.",
+    sharedFormula: "$\\text{Area} \\propto k^2, \\quad \\text{Mass} \\propto k^3, \\quad \\frac{\\text{SA}}{V} \\propto \\frac{1}{k}$",
+    inA: {
+      heading: "3D Square–Cube & Projection Lab",
+      detail: "Double a solid's dimensions and watch SA/V cut cleanly in half.",
+      tab: "spatial-lab",
+    },
+    inB: {
+      heading: "2D Warren Truss Statics Lab",
+      detail: "Load rigid pinned bridge triangles and inspect axial tension vs compression.",
+      tab: "truss-lab",
+    },
+    thoughtExperiment: "Why can an ant carry 50x its body weight yet scaling that exact ant body to elephant size breaks its legs instantly?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

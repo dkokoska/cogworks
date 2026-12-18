@@ -2482,4 +2482,32 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  geometry: {
+    id: "geometry-ch-0",
+    unitId: "geo-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Euclidean Proofs, Unit Circle Waves, Conics & 3D Scaling",
+    subtitle: "Triangles That Never Flex, Turning Circles Into Sinusoids, Polar Escape Orbits & Square–Cube Physics",
+    accent: "#38bdf8",
+    readMinutes: 4,
+    hook: "Why can three sticks pinned together never bend sideways while squares flop flat, why does doubling a creature's height multiply its weight 8x while cooling skin only grows 4x, and how do rotating dots draw every sine wave?",
+    keyTakeaway:
+      "**Visual Geometry** bridges shapes, functions, and physics: **Law of Cosines** $c^2 = a^2 + b^2 - 2ab\\cos C$ extends right triangles everywhere, the **Unit Circle** $(\\cos\\theta,\\sin\\theta)$ unrolls circular motion cleanly into waves, **Polar Eccentricity** $r = p/(1+e\\cos\\theta)$ unifies all conics across $e=1$, and **Galileo's Square–Cube Law** explains $k^2$ area vs $k^3$ volume scaling.",
+    featuredDemoId: "geometry-unit-circle",
+    featuredDemoLabel: "Launch Unit Circle & Unrolled Waves Lab",
+    labId: "geo-lab-3",
+    labTitle: "Lab 3: Radians, ASTC Quadrants & Tangent Blow-Up",
+    prerequisites: [
+      { title: "Visual Algebra, Ratios & Logarithms", role: "helpful", factoryId: "algebra", why: "Proportions, square roots & symbolic identities translate straight into triangle scaling and trig rules." },
+    ],
+    sections: [
+      {
+        id: "geometry-0-roadmap",
+        heading: "1. Four Interactive Geometry, Trig, Conic & 3D Wireframe Labs",
+        body: "- **Unit Circle & Waves:** Spin θ around Q1–Q4, verify $\\cos^2\\theta+\\sin^2\\theta=1$, hit $\\tan(90^\\circ)\\to\\infty$ & unroll waves.\n- **Triangles & Cosines:** Sweep hinge ∠C across $90^\\circ$ and watch $\\Delta_{\\text{pythag}}$ flip sign from acute to obtuse.\n- **Conic Orbits:** Sweep eccentricity $e=0\\to 2.2$ smoothly across Circle, Ellipse, Parabola & Hyperbola.\n- **3D Square–Cube:** Scale solids by $k=0.5\\text{..}4$ while rotating 3D wireframes via yaw & pitch.",
+        links: [{ label: "Launch Unit Circle & Waves Lab", description: "Explore (cos θ, sin θ), radians & wave unrolling live", kind: "sandbox", action: { tab: "unit-circle-lab" } }],
+      },
+    ],
+  },
 };

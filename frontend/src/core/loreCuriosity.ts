@@ -1543,6 +1543,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "optics-lab": { title: "Camera Optics & Depth-of-Field Lab", detail: "Computed thin-lens CoC sharp focus limits, entrance pupil bokeh & hyperfocal infinity" },
     },
   },
+  geometry: {
+    whyItMatters:
+      "Turn Euclidean axioms, right triangles, and static formulas into living intuition: watch circles unroll into waves, angles flip past 90°, eccentricity open closed orbits into escape hyperbolas, and 3D scaling obey Galileo's k² vs k³ rule.",
+    powers: ["Unit Circle & Waves", "Law of Cosines", "Conic Eccentricity", "3D Square–Cube Law"],
+    featuredToy: {
+      label: "Unroll Circular Rotation Into Sine Waves & Hit tan(90°)=∞",
+      tab: "unit-circle-lab",
+      demoId: "geometry-unit-circle",
+      teaser: "Watch height sin(θ) copy wheel coordinates onto waves, see Q3 signs flip at 225°, and pack 2x wave cycles into 360°!",
+    },
+    rabbitHoles: [
+      {
+        title: "Watch Law of Cosines Morph Past 90° From Right to Obtuse",
+        why: "Flip ∠C from 90° (3–4–5, Δ=0) to 120° so cos(120°)=-0.5 pushes c² strictly above a² + b²!",
+        tab: "triangle-lab",
+        demoId: "geometry-triangle",
+      },
+      {
+        title: "Double a 3D Solid to Watch 4x Skin Fall Behind 8x Volume",
+        why: "Compare 1x vs 2x Cubes & 3x Spheres while rotating live 3D wireframes onto flat 2D screens!",
+        tab: "spatial-lab",
+        demoId: "geometry-spatial",
+      },
+    ],
+    sandboxLabels: {
+      "unit-circle-lab": { title: "Unit Circle & Unrolled Waves Lab", detail: "Swept θ across ASTC quadrants, tan(90°) infinity & r sin(ωθ) waves" },
+      "triangle-lab": { title: "Triangles & Law of Cosines Lab", detail: "Inspected acute, right (Δ=0) & obtuse triangle area and edge rigidity" },
+      "conics-lab": { title: "Polar Conic Sections & Orbits Lab", detail: "Swept eccentricity e from circle (0) across parabolic escape (1.0) to hyperbolas" },
+      "spatial-lab": { title: "3D Square–Cube & Projection Lab", detail: "Measured k² surface vs k³ volume scaling while rotating 3D solids" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2230,6 +2261,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "des4-optical-grid": { spark: "A mathematically equal-height 'O' looks shorter than 'H', and a bounding-box-centered Play triangle leans visibly left!", why: "Round glyphs need +2% tangent overshoot and right triangles center on their left-heavy area centroid." },
   "des5-gestalt-hierarchy": { spark: "Adding bright alert badges onto 67% of cards makes users hunt TWICE as slow—when everything shouts, nothing pops!", why: "Pre-attentive pop-out works only when focal accents stay sparse (<20%) atop >=2x Gestalt outer gaps." },
   "des6-camera-optics": { spark: "Focusing a 24mm f/11 wide lens at just 2 meters puts EVERY rock from 0.94 m all the way to snow peaks in razor focus!", why: "Focusing past Hyperfocal Distance H aligns rear Circle-of-Confusion rays tangentially with infinity." },
+  // Visual Geometry, Trigonometry & Spatial Intuition
+  "geo1-angles-triangles": { spark: "Three pinned sticks NEVER wobble sideways, while any 4-sided square collapses easily into a diamond!", why: "SSS lengths determine unique interior triangle angles cleanly, eliminating hinge degrees of freedom." },
+  "geo2-pythagoras-cosines": { spark: "Swing a hinge past 90° and opposite side c² jumps ABOVE a² + b² because negative cosine flips −2ab cos(C) positive!", why: "Law of Cosines generalizes Pythagoras cleanly across acute, orthogonal & obtuse triangles." },
+  "geo3-unit-circle": { spark: "Right-triangle SOHCAHTOA breaks past 90°, yet coordinates (cos θ, sin θ) on a radius-1 circle hold cos²+sin²=1 EVERYWHERE!", why: "Reading ray slope tan θ = y/x reveals instantly why tan(90°) blasts to infinity when x = 0." },
+  "geo4-trig-waves": { spark: "Every pure audio tone & AC sinusoid is just a point orbiting a circle viewed edge-on over time!", why: "Radius scales crest height, speed ω packs cycles per 360°, and cosine leads sine by 90°." },
+  "geo5-conics-foci": { spark: "Tweak ONE eccentricity number e across r = p/(1 + e cos θ) to turn a closed planet orbit into a parabolic dish or Voyager escape!", why: "Critical boundary e = 1 marks zero orbital escape energy where r_max flies to infinity." },
+  "geo6-spatial-3d": { spark: "Doubling an animal's height multiplies skin area 4x (2²) yet balloons bone weight 8x (2³)—cutting cooling & strength ratios in half!", why: "Area scales as k² while mass/volume explodes as k³, driving SA/V decay proportional to 1/k." },
 };
 
 export interface FamilyDiscovery {

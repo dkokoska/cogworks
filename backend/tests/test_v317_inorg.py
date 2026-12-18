@@ -25,7 +25,7 @@ from app.main import app  # noqa: E402
 def test_inorg_curriculum_symmetry_cft_organomet_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 72
+        assert len(suite["factories"]) == 73
         in_spec = next(f for f in suite["factories"] if f["id"] == "inorg")
         assert in_spec["wing"] == "lore"
         assert in_spec["icon"] == "atom"

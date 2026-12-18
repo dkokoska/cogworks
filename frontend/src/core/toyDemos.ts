@@ -2347,6 +2347,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#f97316",
     beats: [{ id: "des-d4", badge: "Step 1 · Thin-Lens Ray Cones", headline: "Contrast '85mm f/1.4 Portrait' (razor 4.0 cm sharp slice & >70x bokeh blur) against '24mm f/11 Hyperfocal' (infinite DoF starting at 0.94 m!)", bubble: "Large entrance pupil f/N melts backgrounds quadratically, while focusing beyond Hyperfocal H keeps infinity crisp.", takeaway: "One optical Circle-of-Confusion law explains both creamy bokeh separation and deep landscape sharpness.", durationMs: 3600, action: { tab: "optics-lab", opticsPreset: "landscape_24mm_hyperfocal" } }],
   },
+  "geometry-unit-circle": {
+    id: "geometry-unit-circle",
+    factoryId: "geometry",
+    tab: "unit-circle-lab",
+    title: "Spinning Unit-Circle Radians Into Unrolled Sine & Cosine Waves",
+    accent: "#38bdf8",
+    beats: [{ id: "geo-d1", badge: "Step 1 · Circular Coordinates", headline: "Load 'Special 30°' (sin=0.500), inspect '90° Crest' (tan=∞ when cos=0), then switch to '2x Frequency, 2.0 Radius Orbit Wave' to watch 2 cycles pack into 360°!", bubble: "Every angle around 360° keeps cos²θ + sin²θ = 1 while height projects horizontally onto waves.", takeaway: "Trigonometry unifies circular rotation, ray slope, and sinusoidal waves cleanly.", durationMs: 3600, action: { tab: "unit-circle-lab", unitCirclePreset: "double_freq_wave" } }],
+  },
+  "geometry-triangle": {
+    id: "geometry-triangle",
+    factoryId: "geometry",
+    tab: "triangle-lab",
+    title: "Pivoting Law of Cosines Across the 90° Pythagorean Bridge",
+    accent: "#10b981",
+    beats: [{ id: "geo-d2", badge: "Step 1 · Obtuse Sign Flip", headline: "Hit exact 3–4–5 orthogonality (pythag_delta = 0.0), then click '120° Obtuse Hinge' to watch Δpythag jump +20.0 because cos(120°) = −0.5!", bubble: "Opening hinge C beyond 90° switches -2ab cos(C) positive, stretching opposite edge c strictly above √(a²+b²).", takeaway: "Pythagoras is the orthogonal 90° slice inside Law of Cosines & vector dot products.", durationMs: 3600, action: { tab: "triangle-lab", trianglePreset: "obtuse_wide_120" } }],
+  },
+  "geometry-conics": {
+    id: "geometry-conics",
+    factoryId: "geometry",
+    tab: "conics-lab",
+    title: "Sweeping Polar Eccentricity e Across Escape Boundary e = 1.0",
+    accent: "#f43f5e",
+    beats: [{ id: "geo-d3", badge: "Step 1 · Conic Thresholds", headline: "Compare bound 'Kepler Orbit Ellipse' (e=0.65, r_max=8.57) against 'Parabolic Dish' (e=1.00, r_max=∞) & 'Voyager Hyperbola' (e=1.50)!", bubble: "Crossing denominator 1 + e cos θ -> 0 at e=1 breaks gravity's tether cleanly into open escape paths.", takeaway: "One polar equation unifies planetary ellipses, dish antennas & slingshot trajectories.", durationMs: 3600, action: { tab: "conics-lab", conicPreset: "escape_parabola" } }],
+  },
+  "geometry-spatial": {
+    id: "geometry-spatial",
+    factoryId: "geometry",
+    tab: "spatial-lab",
+    title: "Galileo's Square–Cube Law & Live 3D Wireframe Projection",
+    accent: "#ec4899",
+    beats: [{ id: "geo-d4", badge: "Step 1 · k² vs k³ Divergence", headline: "Contrast '1x Unit Cube' (SA/V=6.0) against '2x Scaled Cube' (4x area vs 8x volume -> SA/V drops straight to 3.0!) while orbiting Yaw & Pitch!", bubble: "Skin & bone cross-sections scale quadratically (k²) while heavy internal mass scales cubically (k³).", takeaway: "Halving SA/V on doubling size explains biological metabolism & skyscraper weight limits.", durationMs: 3600, action: { tab: "spatial-lab", spatialPreset: "double_cube_8x_volume" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

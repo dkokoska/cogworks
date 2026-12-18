@@ -79,7 +79,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Math",
     switcherTitle: "Lore · Mathematics",
     wing: "lore",
-    ids: ["algebra", "calculus", "linalg", "probstats", "diffeq", "infotheory", "networks", "topology"],
+    ids: ["algebra", "geometry", "calculus", "linalg", "probstats", "diffeq", "infotheory", "networks", "topology"],
   },
   {
     id: "cs-cyber",
@@ -226,6 +226,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   architecture: { name: "Architecture, Structures & Urban Systems", accent: "#fbbf24" },
   pharma: { name: "Pharmacology, Dosing & Immunology", accent: "#14b8a6" },
   design: { name: "Visual Design, Typography & Color Science", accent: "#f472b6" },
+  geometry: { name: "Visual Geometry, Trigonometry & Spatial Intuition", accent: "#38bdf8" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
   socpub: { name: "Sociology, Behavior & Public Health", accent: "#06b6d4" },

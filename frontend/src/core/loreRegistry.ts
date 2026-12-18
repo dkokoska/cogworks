@@ -64,6 +64,7 @@ import { ZKCRYPTO_CODEX_CHAPTERS } from "../factories/zkcrypto/codexData";
 import { ARCHITECTURE_CODEX_CHAPTERS } from "../factories/architecture/codexData";
 import { PHARMA_CODEX_CHAPTERS } from "../factories/pharma/codexData";
 import { DESIGN_CODEX_CHAPTERS } from "../factories/design/codexData";
+import { GEOMETRY_CODEX_CHAPTERS } from "../factories/geometry/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -106,6 +107,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "architecture", chapters: [CODEX_INTRO_CHAPTERS.architecture, ...ARCHITECTURE_CODEX_CHAPTERS] },
   { factoryId: "pharma", chapters: [CODEX_INTRO_CHAPTERS.pharma, ...PHARMA_CODEX_CHAPTERS] },
   { factoryId: "design", chapters: [CODEX_INTRO_CHAPTERS.design, ...DESIGN_CODEX_CHAPTERS] },
+  { factoryId: "geometry", chapters: [CODEX_INTRO_CHAPTERS.geometry, ...GEOMETRY_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1403,5 +1405,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Calculate razor 85mm f/1.4 portrait DoF vs 24mm f/11 hyperfocal infinity",
     tab: "optics-lab",
     keywords: "design camera optics depth of field aperture bokeh hyperfocal circle of confusion",
+  },
+  {
+    factoryId: "geometry",
+    title: "Unit Circle, Radians & Unrolled Waves Lab",
+    subtitle: "Spin θ across ASTC quadrants, test tan(90°)=∞ & unroll circular waves",
+    tab: "unit-circle-lab",
+    keywords: "geometry trigonometry unit circle sine cosine tangent radians astc quadrants waves",
+  },
+  {
+    factoryId: "geometry",
+    title: "Triangle Rigidity & Law of Cosines Lab",
+    subtitle: "Sweep hinge ∠C across 90° and connect Pythagoras cleanly to vector metrics",
+    tab: "triangle-lab",
+    keywords: "geometry pythagoras law of cosines acute obtuse right triangle rigidity sss",
+  },
+  {
+    factoryId: "geometry",
+    title: "Polar Conic Sections & Orbits Lab",
+    subtitle: "Sweep eccentricity e across Circle (0), Ellipse (<1), Parabola (1) & Hyperbola (>1)",
+    tab: "conics-lab",
+    keywords: "geometry conics ellipse parabola hyperbola eccentricity focus periapsis apoapsis",
+  },
+  {
+    factoryId: "geometry",
+    title: "Galileo 3D Square–Cube & Projection Lab",
+    subtitle: "Contrast k² area growth vs k³ volume explosion while rotating 3D wireframes",
+    tab: "spatial-lab",
+    keywords: "geometry 3d scaling square cube law surface area volume wireframe yaw pitch",
   },
 ];

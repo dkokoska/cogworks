@@ -3186,6 +3186,56 @@ export const cogworksApi = {
     return apiJson("/api/factories/design/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Visual Geometry, Trigonometry & Spatial Intuition (geometry) ──
+  async getGeometryCurriculum(): Promise<import("./types").GeometryCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getGeometryCurriculum();
+    return apiJson("/api/factories/geometry/curriculum");
+  },
+
+  async evaluateGeometryUnitCircle(payload?: {
+    angle_deg?: number;
+    radius?: number;
+    freq?: number;
+  }): Promise<import("./types").GeometryUnitCircleResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeometryUnitCircleOffline(payload);
+    return apiJson("/api/factories/geometry/labs/unit-circle", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateGeometryTriangle(payload?: {
+    side_a?: number;
+    side_b?: number;
+    angle_c_deg?: number;
+  }): Promise<import("./types").GeometryTriangleResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeometryTriangleOffline(payload);
+    return apiJson("/api/factories/geometry/labs/triangle", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateGeometryConics(payload?: {
+    eccentricity?: number;
+    semi_latus?: number;
+  }): Promise<import("./types").GeometryConicResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeometryConicsOffline(payload);
+    return apiJson("/api/factories/geometry/labs/conics", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateGeometrySpatial(payload?: {
+    shape?: "cube" | "sphere" | "cone" | "pyramid";
+    scale_k?: number;
+    yaw_deg?: number;
+    pitch_deg?: number;
+  }): Promise<import("./types").GeometrySpatialResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateGeometrySpatialOffline(payload);
+    return apiJson("/api/factories/geometry/labs/spatial", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkGeometryQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkGeometryQuizOffline(payload);
+    return apiJson("/api/factories/geometry/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

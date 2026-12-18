@@ -180,6 +180,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   architecture: "systems",
   pharma: "chemlife",
   design: "harmonics",
+  geometry: "math",
 };
 
 export function CodexHeroArt({

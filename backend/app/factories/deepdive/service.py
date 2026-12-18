@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma", "design",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma", "design", "geometry",
 }
 
 
@@ -194,6 +194,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "cellbio", "tab": "membrane-lab", "title": "Cell Biology & Genetics", "reason": "Ground phospholipid protocell membranes, osmosis & bioenergetics"},
             {"factory_id": "diffeq", "tab": "chaos-lab", "title": "Differential Equations & Chaos", "reason": "Connect coupled PDE dynamics, bifurcations & nonlinear attractors"},
             {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Model multi-scale feedback loops and adaptive emergent equilibria"},
+        ]
+    if any(w in low for w in ("geometry", "trigonometr", "unit circle", "radian", "pythagor", "law of cosines", "conic section", "eccentricity", "parabola", "hyperbola", "square-cube", "spatial", "sine wave", "hypotenuse")):
+        return [
+            {"factory_id": "geometry", "tab": "unit-circle-lab", "title": "Visual Geometry & Trigonometry", "reason": "Simulate Unit Circle waves, Law of Cosines triangles, Conic eccentricities & 3D k³/k² scaling"},
+            {"factory_id": "calculus", "tab": "slope-lab", "title": "Visual Calculus & Change", "reason": "Trace instantaneous trig & geometric curve slopes straight into derivatives and area integrals"},
+            {"factory_id": "linalg", "tab": "matrix-lab", "title": "Visual Linear Algebra", "reason": "Apply cos/sin rotations and Law-of-Cosines dot projections onto 2×2 spaces"},
+            {"factory_id": "physics", "tab": "waves-lab", "title": "Classical Physics & Waves", "reason": "Turn circular rotation, projectile angles & wave phases directly into mechanics"},
         ]
     if any(w in low for w in ("oklch", "oklab", "wcag", "perceptual color", "typography", "typographic", "modular scale", "optical alignment", "overshoot", "gestalt", "proximity", "common region", "hyperfocal", "bokeh", "circle of confusion", "depth of field", "aperture", "visual design")):
         return [

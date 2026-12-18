@@ -1345,6 +1345,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "geometry-trig-spatial-foundations",
+    title: "Visual Geometry, Unit Circle Trig & Spatial Intuition",
+    subtitle: "Build rock-solid spatial instincts from Euclidean triangles and Law of Cosines to rotating Unit-Circle phasors, conic orbits, 3D scaling, and multivariable calculus.",
+    accent: "#38bdf8",
+    estimatedLabel: "6 stops · Geometry to Vector Math",
+    stops: [
+      {
+        factoryId: "algebra",
+        tab: "balance-lab",
+        label: "Ratios, Equations & Symbolic Scales",
+        why: "Ground proportions and square roots before moving into geometric similarity and trig.",
+      },
+      {
+        factoryId: "geometry",
+        tab: "triangle-lab",
+        label: "Triangle Rigidity & Law of Cosines",
+        why: "See why triangles never fold and watch -2ab cos(C) pivot around 90° orthogonality.",
+      },
+      {
+        factoryId: "geometry",
+        tab: "unit-circle-lab",
+        label: "Radians, ASTC Signs & Unrolled Sine Waves",
+        why: "Turn wheel rotation directly into harmonic oscillation and tan(90°) slope asymptotes.",
+      },
+      {
+        factoryId: "geometry",
+        tab: "conics-lab",
+        label: "Polar Conic Sections & Escape Velocity",
+        why: "Sweep eccentricity e across circles, Kepler ellipses, parabolic dishes & hyperbolas.",
+      },
+      {
+        factoryId: "linalg",
+        tab: "matrix-lab",
+        label: "2D Rotation Matrices & Dot Products",
+        why: "Generalize Unit-Circle Euler rotations and Law of Cosines straight into linear algebra.",
+      },
+      {
+        factoryId: "calculus",
+        tab: "slope-lab",
+        label: "Instantaneous Derivatives & Tangent Limits",
+        why: "Turn tiny circular tangent triangles cleanly into calculus derivatives d(sin θ)/dθ = cos θ.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

@@ -1037,6 +1037,13 @@ export const DESIGN_TOUR_STEPS: TourStep<import("../types").DesignLabAction>[] =
   { title: "4. 85mm f/1.4 Bokeh vs 24mm f/11 Hyperfocal", body: "Sweep aperture and focus distance to jump smoothly between razor 4 cm portraits and infinite hyperfocal landscapes.", hint: "Practice 36 SM-2 cards in Proving Grounds.", action: { tab: "optics-lab", opticsPreset: "portrait_85mm_bokeh" } },
 ];
 
+export const GEOMETRY_TOUR_STEPS: TourStep<import("../types").GeometryLabAction>[] = [
+  { title: "1. Visual Geometry, Trig & Spatial Intuition", body: "Connect triangle rigidity & Law of Cosines straight into Unit Circle rotation, polar conic orbits & Galileo's 3D Square–Cube law.", hint: "Start on Explore Map or spin the Unit Circle.", action: { tab: "overview" } },
+  { title: "2. Spin Unit Circle & Unroll Sine Waves", body: "Check sin(30°)=0.500, flip signs across Q3 225°, hit vertical tangent ∞ at 90°, and watch 2x frequency pack wave cycles.", hint: "Inspect Triangles & Law of Cosines next.", action: { tab: "unit-circle-lab", unitCirclePreset: "special_30_deg" } },
+  { title: "3. Watch Law of Cosines Pivot Past 90°", body: "Load 3–4–5 right triangles (Δ=0) then widen ∠C to 120° so negative cos(C) makes c² exceed a² + b² cleanly.", hint: "Explore Polar Conics & 3D Wireframes next.", action: { tab: "triangle-lab", trianglePreset: "obtuse_wide_120" } },
+  { title: "4. Escape Orbit Conics & 3D Square–Cube Scaling", body: "Contrast e=0.65 Kepler ellipses vs e=1.50 hyperbolas, then double a cube to watch 4x area fall behind 8x volume!", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "spatial-lab", spatialPreset: "double_cube_8x_volume" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

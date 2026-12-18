@@ -219,6 +219,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "Human M/L cones weight green luminance $Y = 0.2126R_{\\text{lin}} + 0.7152G_{\\text{lin}} + 0.0722B_{\\text{lin}}$ overwhelmingly over blue, causing legacy **HSL** $L=50\\%$ palettes to swing brightness wildly whereas cube-root **OKLCH** holds contrast constant across every hue.\n\n" +
       "Across editorial layouts, pairing a **$1.25\\times$ Major Third** scale with **$45$–$75\\text{ ch}$ line measure**, $+2\\%$ optical overshoot on curved glyphs, outer **Gestalt proximity** gaps $\\ge 2\\times$ inner margins, sparse $<20\\%$ focal highlights, and thin-lens **Hyperfocal Distance** $H = f^2/(N\\cdot\\text{CoC}) + f$ delivers effortless clarity.",
   },
+  {
+    id: "triangles-unit-circle-conics-geometry",
+    label: "Unit Circle, Conics & 3D k³",
+    title: "Law of Cosines, Radians, Conic Orbits & Square–Cube Law",
+    target_factory_id: "geometry",
+    lens: "research_paper",
+    source_label: "Visual Geometry & Trig Brief",
+    source_text:
+      "Extending right triangles to ANY angle $\\theta$, **Law of Cosines** $c^2 = a^2 + b^2 - 2ab\\cos C$ bridges Euclidean geometry directly to vector dot products, while defining $(\\cos\\theta, \\sin\\theta)$ around a radius-1 **Unit Circle** measured in **radians** ($s = r\\theta$) unrolls uniform circular motion into sinusoidal waves.\n\n" +
+      "Under polar rule $r = p/(1+e\\cos\\theta)$, sweeping **eccentricity $e$** crosses $e=1$ from bound planetary ellipses into parabolic focus mirrors and open hyperbolas, while **Galileo's Square–Cube Law** explains why doubling 3D scale $k=2$ raises skin area $k^2=4\\times$ yet inflates volume $k^3=8\\times$.",
+  },
 ];
 
 export interface CodexChapterOption {

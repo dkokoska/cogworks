@@ -30,6 +30,7 @@ export const MAP_NODES: MapNode[] = [
   { id: "algorithms", title: "Algorithms & Structures", shortTag: "Foundations · Patterns", col: 0, row: 7, accent: "#06b6d4", wing: "lore", tracks: ["ai-math", "systems-gamedev"], summary: "Big-O scaling curves, Hash O(1) lookup, Binary search, Graphs & DP memoization." },
   { id: "infotheory", title: "Info Theory & Discrete Math", shortTag: "Math · Bits & ECC", col: 0, row: 8, accent: "#10b981", wing: "lore", tracks: ["ai-math", "systems-gamedev", "physics-quantum", "core-ideas"], summary: "Shannon H(X), Huffman prefix trees, KL & Perplexity, Hamming (7,4) & Birthday √N." },
   { id: "comporg", title: "Digital Logic & Computer Arch", shortTag: "CS · Silicon & RISC", col: 0, row: 9, accent: "#818cf8", wing: "lore", tracks: ["systems-gamedev", "ai-math"], summary: "CMOS P=αCV²f, Universal 4-NAND XOR, 4-bit ALU (V=c3⊕c4), 5-Stage RISC pipeline & Amdahl." },
+  { id: "geometry", title: "Visual Geometry & Trigonometry", shortTag: "Foundations · Space & Trig", col: 0, row: 10, accent: "#38bdf8", wing: "lore", tracks: ["physics-quantum", "ai-math", "systems-gamedev"], summary: "Triangle rigidity, Law of Cosines, Unit Circle (cos, sin) waves, polar conics & 3D k²/k³ scaling." },
 
   // Col 1: Core Sciences & Bio
   {
@@ -921,4 +922,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "design", to: "scoop", why: "OKLCH tokens, 45–75 ch measures & Gestalt grids sharpen multi-column Scoop magazines" },
   { from: "inkwell", to: "scoop", why: "Graded essays flow directly into formatted multi-column Scoop issues" },
   { from: "rhetoric", to: "scoop", why: "Toulmin framing & sharp headline cuts craft compelling magazine decks" },
+  { from: "algebra", to: "geometry", why: "Linear proportions, roots & symbolic ratios anchor Euclidean similarity & trig identities" },
+  { from: "geometry", to: "calculus", why: "Unit-circle tangent triangles & radian arc ratios yield d(sin θ)/dθ = cos θ directly" },
+  { from: "geometry", to: "linalg", why: "2D Law of Cosines and unit-circle Euler rotations scale directly into dot products & 2×2 matrices" },
+  { from: "geometry", to: "physics", why: "Triangle vector components, inclined forces & circular waves underpin classical mechanics" },
+  { from: "geometry", to: "architecture", why: "SSS triangular truss rigidity & Square–Cube k²/k³ scaling govern safe bridges & domes" },
+  { from: "geometry", to: "topology", why: "Euclidean angles & surface curvature pave directly into Gauss–Bonnet & holonomy loops" },
 ];

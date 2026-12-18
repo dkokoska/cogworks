@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_networks_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 72
+        assert len(suite["factories"]) == 73
         net_spec = next(f for f in suite["factories"] if f["id"] == "networks")
         assert net_spec["wing"] == "lore"
         assert net_spec["icon"] == "share-2"
