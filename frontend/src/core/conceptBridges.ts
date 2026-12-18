@@ -2078,6 +2078,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "Why do mRNA vaccines generate robust CD8+ killer T-cells alongside IgG compared to killed protein shots?",
   },
+  {
+    id: "design-em",
+    factoryA: "design",
+    factoryB: "em",
+    title: "Camera Entrance Pupil & Hyperfocal DoF vs. Wave/Thin-Lens Optics",
+    tagline: "Identical 1/f thin-lens refraction and aperture geometry govern lab optics and 85mm f/1.4 bokeh.",
+    sharedPattern:
+      "Background blur scales with physical entrance pupil f/N and focal magnification while setting focus at Hyperfocal Distance H pulls acceptable infinity rays to half distance H/2.",
+    sharedFormula: "$H = \\frac{f^2}{N \\cdot \\text{CoC}} + f, \\quad \\text{CoC} = \\frac{0.030\\text{ mm}}{\\text{crop}}$",
+    inA: {
+      heading: "Camera Optics & DoF Lab",
+      detail: "Compare 4 cm 85mm f/1.4 portraits against 24mm f/11 hyperfocal infinity landscapes.",
+      tab: "optics-lab",
+    },
+    inB: {
+      heading: "Optics Bench: Snell & Lenses",
+      detail: "Trace thin-lens focal rays, magnification inversions & diffraction limits.",
+      tab: "optics-lab",
+    },
+    thoughtExperiment: "Why can focusing a 24mm f/11 lens only 2.0 meters away render mountains at infinity acceptably sharp?",
+  },
+  {
+    id: "design-cogpsych",
+    factoryA: "design",
+    factoryB: "cogpsych",
+    title: "Pre-Attentive Accent Pop-Out vs. Working Memory & Attention",
+    tagline: "Visual hierarchy exploits parallel retinal feature detectors before conscious cognitive chunking starts.",
+    sharedPattern:
+      "Rare visual accents (<20%) pop out automatically in <250 ms via low-level feature contrast, whereas cluttering 65% of items forces slow serial capacity checks.",
+    sharedFormula: "$t_{\\text{scan}} \\approx 180 + 11.5(100 - S_{\\text{hier}})\\text{ ms}$",
+    inA: {
+      heading: "Gestalt & Hierarchy Studio",
+      detail: "Toggle outer proximity gaps, Common Region boxes & 67% over-highlighting traps.",
+      tab: "gestalt-lab",
+    },
+    inB: {
+      heading: "Attention, Memory & Bias Labs",
+      detail: "Explore 4-slot working memory chunking and perceptual attentional bottlenecks.",
+      tab: "memory-lab",
+    },
+    thoughtExperiment: "Why does adding bright 'NEW' alert badges to two-thirds of dashboard cards double user search times?",
+  },
+  {
+    id: "design-lingart",
+    factoryA: "design",
+    factoryB: "lingart",
+    title: "Optical Glyph Overshoot (+2%) vs. Classical Proportion & Perspective",
+    tagline: "Human visual perception weighs ink area rather than rigid geometric bounding boxes.",
+    sharedPattern:
+      "Circular arches, pointed Play arrows & round letters touch lines at low-area tangent points—demanding +2% overshoot and area-centroid centering alongside strict 8px grids.",
+    sharedFormula: "$\\text{Overshoot} \\approx 0.02 \\cdot H_{\\text{cap}}, \\quad \\text{H1/Body} = r^5$",
+    inA: {
+      heading: "Modular Type & 8px Baseline Lab",
+      detail: "Test Major Third 1.25x headings, 45–75 ch measures & baseline snapping.",
+      tab: "type-lab",
+    },
+    inB: {
+      heading: "Proportion, Color & Perspective",
+      detail: "Inspect golden proportions, perceptual color harmony & geometric perspective vanishing.",
+      tab: "perspective-lab",
+    },
+    thoughtExperiment: "Why does an 'O' rendered identically at 100.0 px cap-height look visibly shorter than an 'H' right beside it?",
+  },
+  {
+    id: "design-scoop",
+    factoryA: "design",
+    factoryB: "scoop",
+    title: "Bringhurst Type Measures & OKLCH Contrast -> Scoop Editorial Layouts",
+    tagline: "Turn color uniformity, 45–75 ch readability & Gestalt proximity directly into multi-page print craft.",
+    sharedPattern:
+      "Multi-column magazines keep per-column measures narrow, separate articles cleanly with generous outer column gutters, and pair contrast-checked headlines against crisp body ink.",
+    sharedFormula: "$\\text{Measure} \\in [45, 75]\\text{ ch}, \\quad \\text{Ratio}_{\\text{WCAG}} \\ge 4.5\\text{:1}$",
+    inA: {
+      heading: "Color, Type & Gestalt Labs",
+      detail: "Tune modular ratios, dark/light contrast & cluster spacing before publishing.",
+      tab: "type-lab",
+    },
+    inB: {
+      heading: "Scoop Publishing Studio",
+      detail: "Arrange multi-column proofs, pull quotes & front covers live.",
+      tab: "overview",
+    },
+    thoughtExperiment: "How does splitting a 110ch full-page article into two 52ch columns improve comprehension immediately?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

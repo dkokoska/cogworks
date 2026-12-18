@@ -1,4 +1,4 @@
-"""Verification suite for Sociology, Behavior & Public Health (socpub) and Pre-Med MCAT links."""
+﻿"""Verification suite for Sociology, Behavior & Public Health (socpub) and Pre-Med MCAT links."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from app.main import app  # noqa: E402
 def test_socpub_curriculum_biostats_epi_sociology_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         sp_spec = next(f for f in suite["factories"] if f["id"] == "socpub")
         assert sp_spec["wing"] == "lore"
         assert sp_spec["icon"] == "heart-pulse"

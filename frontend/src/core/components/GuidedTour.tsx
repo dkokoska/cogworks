@@ -1030,6 +1030,13 @@ export const PHARMA_TOUR_STEPS: TourStep<import("../types").PharmaLabAction>[] =
   { title: "4. Vaccine Memory & Escaping Superbug MSW", body: "Extinguish infection silently below symptoms in <2 days, then stop antibiotic resistance via Dual Combo synergy.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "resistance-lab", resistancePreset: "dual_combo_synergy" } },
 ];
 
+export const DESIGN_TOUR_STEPS: TourStep<import("../types").DesignLabAction>[] = [
+  { title: "1. Visual Design, Typography & Color Science", body: "Compare HSL vs perceptual OKLCH lightness, snap modular type onto 8px grids, test Gestalt scan latency & sweep camera DoF optics.", hint: "Start on Explore Map or launch Color & WCAG.", action: { tab: "overview" } },
+  { title: "2. Fix the HSL Luminance Trap via OKLCH", body: "At HSL L=0.50, blue collapses below 2.0:1 FAIL while yellow glares—switch to OKLCH L=0.72 for uniform AAA dark-UI contrast!", hint: "Inspect Modular Type & Measure next.", action: { tab: "color-lab", colorPreset: "oklch_uniform_palette" } },
+  { title: "3. Modular Scales & Sparse Gestalt Pop-Out", body: "Compare 64ch Major Third prose against 110ch wall-of-text, then see why keeping accents <20% slashes eye search time.", hint: "Launch Camera Optics DoF next.", action: { tab: "gestalt-lab", gestaltPreset: "crisp_proximity_clusters" } },
+  { title: "4. 85mm f/1.4 Bokeh vs 24mm f/11 Hyperfocal", body: "Sweep aperture and focus distance to jump smoothly between razor 4 cm portraits and infinite hyperfocal landscapes.", hint: "Practice 36 SM-2 cards in Proving Grounds.", action: { tab: "optics-lab", opticsPreset: "portrait_85mm_bokeh" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

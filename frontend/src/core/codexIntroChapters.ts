@@ -2452,4 +2452,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  design: {
+    id: "design-ch-0",
+    unitId: "des-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: OKLCH Color, Modular Type Grids, Gestalt & Thin-Lens Optics",
+    subtitle: "Fixing the HSL Blue/Yellow Luminance Trap, Bringhurst Measures, Pre-Attentive Pop-Out & Camera DoF",
+    accent: "#f472b6",
+    readMinutes: 4,
+    hook: "Why does pure yellow at HSL 50% glow 12x brighter than blue, why must round 'O's overshoot flat 'H' lines +2%, and how can focusing a 24mm lens at 2.0m keep everything crisp to infinity?",
+    keyTakeaway:
+      "**Visual design** unites human neurobiology and optics: **OKLCH** flattens perceptual brightness and **WCAG AA/AAA** contrast across hues, **modular type scales + 45–75 ch measures** anchor effortless reading, **Gestalt outer margins >= 2x inner gaps + <20% accents** slash scan time under $250\\text{ ms}$, and **entrance pupils $f/N$** govern bokeh vs hyperfocal infinity.",
+    featuredDemoId: "design-color",
+    featuredDemoLabel: "Launch OKLCH vs HSL & WCAG Lab",
+    labId: "des-lab-1",
+    labTitle: "Lab 1: Expose the HSL Luminance Trap vs. OKLCH",
+    prerequisites: [
+      { title: "Electromagnetism & Optics", role: "helpful", factoryId: "em", why: "Snell refraction and lens focus equations drive aperture Depth of Field." },
+      { title: "Cognitive Psychology", role: "helpful", factoryId: "cogpsych", why: "Pre-attentive salience and chunking explain Gestalt grouping laws." },
+      { title: "Linguistics & Visual Art", role: "helpful", factoryId: "lingart", why: "Form proportions, spatial balance & typography reinforce craft fluency." },
+    ],
+    sections: [
+      {
+        id: "design-0-roadmap",
+        heading: "1. Four Interactive Color, Type, Gestalt & Camera Optics Labs",
+        body: "- **Color & WCAG:** Plot 12-hue HSL luminance spikes against flat OKLCH curves and dark/light contrast grades.\n- **Type & Grid:** Tune modular progression ratios, 45–75 ch measures, 8px vertical snaps & +2% glyph overshoot.\n- **Gestalt Pop-Out:** Vary inner/outer whitespace gaps, Common Region containers & sparse focal badge saturation.\n- **Camera Optics:** Compare razor 4 cm 85mm f/1.4 portrait bokeh against 24mm f/11 hyperfocal infinity.",
+        links: [{ label: "Launch Color & WCAG Lab", description: "Compare 12 hues in HSL vs OKLCH live", kind: "sandbox", action: { tab: "color-lab" } }],
+      },
+    ],
+  },
 };

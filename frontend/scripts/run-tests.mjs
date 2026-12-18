@@ -35,6 +35,7 @@ const entries = [
   "zkcrypto.test.ts",
   "architecture.test.ts",
   "pharma.test.ts",
+  "design.test.ts",
 ];
 
 async function main() {

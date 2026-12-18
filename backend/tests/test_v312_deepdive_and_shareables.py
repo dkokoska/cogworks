@@ -1,4 +1,4 @@
-"""Tests for CogWorks v3.1.2: Custom Deep Dive Lore linking, formula builder & 54-studio offline shareables."""
+﻿"""Tests for CogWorks v3.1.2: Custom Deep Dive Lore linking, formula builder & 54-studio offline shareables."""
 
 from __future__ import annotations
 
@@ -82,10 +82,10 @@ def test_custom_deepdive_refresh_links_and_add_formula():
         assert deleted.status_code == 200
 
 
-def test_build_shareables_covers_all_71_factories():
+def test_build_shareables_covers_all_72_factories():
     payload = build_shareables.build_embedded_data()
     expected_ids = {f.id for f in REGISTERED_FACTORIES}
-    assert len(expected_ids) == 71
+    assert len(expected_ids) == 72
     assert {f["id"] for f in payload["factories"]} == expected_ids
     for fid in expected_ids:
         assert fid in payload, f"Missing '{fid}' from embedded shareables payload"

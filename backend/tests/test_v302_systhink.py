@@ -1,4 +1,4 @@
-"""Verification suite for Systems Thinking & Mental Models (systhink)."""
+﻿"""Verification suite for Systems Thinking & Mental Models (systhink)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def test_systhink_curriculum_labs_quiz_playbook_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
         assert suite["suite"]["version"] == "3.5.0"
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         st_spec = next(f for f in suite["factories"] if f["id"] == "systhink")
         assert st_spec["wing"] == "lore"
         assert st_spec["icon"] == "workflow"

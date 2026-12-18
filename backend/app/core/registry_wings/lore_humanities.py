@@ -12,6 +12,15 @@ from app.factories.cogpsych.router import (
     router as cogpsych_router,
     seed_cogpsych_data,
 )
+from app.factories.design.playbook import render_design_playbook_html
+from app.factories.design.router import (
+    export_design_snapshot,
+    get_design_summary_metrics,
+    import_design_snapshot,
+    reset_design_progress,
+    router as design_router,
+    seed_design_data,
+)
 from app.factories.economics.playbook import render_economics_playbook_html
 from app.factories.economics.router import (
     export_economics_snapshot,
@@ -512,5 +521,35 @@ LORE_HUMANITIES_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_socpub_playbook_html,
         router=socpub_router,
         seed_fn=seed_socpub_data,
+    ),
+    FactorySpec(
+        id="design",
+        name="Visual Design, Typography & Color Science",
+        subtitle="OKLCH vs. HSL Perceptual Luminance & WCAG Contrast, Modular Typographic Grids, Gestalt Grouping & Thin-Lens Camera Optics",
+        domain="Society & Arts · Visual Design & Optics",
+        description=(
+            "Connect human visual perception directly to craft & optical engineering: expose the HSL yellow-vs-blue luminance trap cleanly using Oklab/OKLCH, "
+            "tune modular typographic scales and Bringhurst reading measures, test Gestalt whitespace pop-out ratios & compute razor-thin 85mm f/1.4 bokeh vs 24mm hyperfocal DoF."
+        ),
+        accent_color="#f472b6",
+        icon="palette",
+        wing="lore",
+        status="active",
+        tags=["OKLCH & WCAG", "Type Scale & Grid", "Gestalt Pop-Out", "Camera DoF Optics", "Optical Overshoot"],
+        highlights=[
+            "OKLCH vs. HSL Luminance Sweep & Dark/Light WCAG 2.1 AAA Contrast Checker",
+            "Modular Type Scale, 8px Baseline Rhythm & Bringhurst 45–75 ch Measure Lab",
+            "Gestalt Proximity, Common Region & Pre-Attentive Accent Pop-Out Simulator",
+            "Thin-Lens Camera Optics, Entrance Pupil Bokeh & Hyperfocal Distance Calculator",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_design_summary_metrics,
+        export_snapshot_fn=export_design_snapshot,
+        import_snapshot_fn=import_design_snapshot,
+        reset_progress_fn=reset_design_progress,
+        render_playbook_fn=render_design_playbook_html,
+        router=design_router,
+        seed_fn=seed_design_data,
     ),
 ]

@@ -1,4 +1,4 @@
-"""Tests for Analytical Chemistry, Instrumentation & Structure Elucidation (analyt) — Studio #59."""
+﻿"""Tests for Analytical Chemistry, Instrumentation & Structure Elucidation (analyt) — Studio #59."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_analyt_registered_and_curriculum_seeded():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         analyt = next((f for f in suite["factories"] if f["id"] == "analyt"), None)
         assert analyt is not None
         assert analyt["wing"] == "lore"

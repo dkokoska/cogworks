@@ -2315,6 +2315,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#f43f5e",
     beats: [{ id: "ph-d4", badge: "Step 1 · Closing the Selection Window", headline: "Dosing at C=4.5 inside single-drug MSW yields 98% resistant superbugs—flip 'Dual Combo Therapy' ON to collapse MPC from 8.0 down to 3.5 and cure 100%!", bubble: "Hitting two independent targets prevents Competitive Release at safer clinical levels.", takeaway: "Never dose between MIC and MPC or stop courses at Day 3 when symptoms fade.", durationMs: 3600, action: { tab: "resistance-lab", resistancePreset: "dual_combo_synergy" } }],
   },
+  "design-color": {
+    id: "design-color",
+    factoryId: "design",
+    tab: "color-lab",
+    title: "Exposing the HSL Blue-vs-Yellow Trap With OKLCH",
+    accent: "#f472b6",
+    beats: [{ id: "des-d1", badge: "Step 1 · Cone Luminance Truth", headline: "Start on 'HSL Blue-vs-Yellow Trap' (H=240, L=0.50 -> 1.98:1 WCAG FAIL!), then switch to 'OKLCH Uniform Dark UI' (L=0.72 -> >7:1 AAA across all 12 hues!)", bubble: "HSL weights R, G, and B blindly equally, whereas OKLCH maps cone sensitivity into steady brightness.", takeaway: "Specify UI color systems in OKLCH so hue variations hold guaranteed AA/AAA contrast.", durationMs: 3600, action: { tab: "color-lab", colorPreset: "oklch_uniform_palette" } }],
+  },
+  "design-type": {
+    id: "design-type",
+    factoryId: "design",
+    tab: "type-lab",
+    title: "Rescuing Wall-of-Text & Flat Headings via Major Third + Measure",
+    accent: "#fbbf24",
+    beats: [{ id: "des-d2", badge: "Step 1 · Rhythm & Eye Return", headline: "Watch 'Wall-of-Text Fatigue' (110ch wide, 1.15 leading) crash readability below 55—then load 'Editorial Major Third' (1.25x, 64ch, 8px snap) above 95/100!", bubble: "Bringhurst 45–75 ch measures let eyes track next-line starts without losing position.", takeaway: "Pair >=1.25x modular scales with ~60ch line length and generous leading.", durationMs: 3600, action: { tab: "type-lab", typePreset: "editorial_major_third" } }],
+  },
+  "design-gestalt": {
+    id: "design-gestalt",
+    factoryId: "design",
+    tab: "gestalt-lab",
+    title: "Gestalt Proximity & Why Highlighting 67% Destroys Pop-Out",
+    accent: "#a855f7",
+    beats: [{ id: "des-d3", badge: "Step 1 · Pre-Attentive Scarcity", headline: "Load 'Everything Shouts Noise' (8/12 accented -> pop-out crashes <35), then click 'Crisp Proximity & Pop-Out' (4.2x gap, 2/12 accents -> <200ms scan!)", bubble: "Dense accents ruin Von Restorff uniqueness, while 4x outer margins replace extra border lines cleanly.", takeaway: "Keep outer gaps >=2x inner gaps and highlight strictly under 20% of interface controls.", durationMs: 3600, action: { tab: "gestalt-lab", gestaltPreset: "crisp_proximity_clusters" } }],
+  },
+  "design-optics": {
+    id: "design-optics",
+    factoryId: "design",
+    tab: "optics-lab",
+    title: "85mm f/1.4 Creamy Portrait Bokeh vs. 24mm f/11 Hyperfocal Infinity",
+    accent: "#f97316",
+    beats: [{ id: "des-d4", badge: "Step 1 · Thin-Lens Ray Cones", headline: "Contrast '85mm f/1.4 Portrait' (razor 4.0 cm sharp slice & >70x bokeh blur) against '24mm f/11 Hyperfocal' (infinite DoF starting at 0.94 m!)", bubble: "Large entrance pupil f/N melts backgrounds quadratically, while focusing beyond Hyperfocal H keeps infinity crisp.", takeaway: "One optical Circle-of-Confusion law explains both creamy bokeh separation and deep landscape sharpness.", durationMs: 3600, action: { tab: "optics-lab", opticsPreset: "landscape_24mm_hyperfocal" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

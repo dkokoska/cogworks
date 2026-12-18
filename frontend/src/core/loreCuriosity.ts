@@ -1512,6 +1512,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "resistance-lab": { title: "AMR Mutant Selection Window Lab", detail: "Tested Competitive Release superbugs at C=4.5, Day 3 early stop & Dual Combo cure" },
     },
   },
+  design: {
+    whyItMatters:
+      "See visual craft as applied human biology and optics: expose why HSL blue-vs-yellow lies, tune 45–75 ch reading measures & +2% glyph overshoot, slash search time via Gestalt gaps & focus landscapes to infinity.",
+    powers: ["OKLCH & WCAG Contrast", "Modular 8px Type", "Gestalt Pop-Out", "Camera Optics & DoF"],
+    featuredToy: {
+      label: "Expose HSL's Yellow-vs-Blue Luminance Trap via OKLCH",
+      tab: "color-lab",
+      demoId: "design-color",
+      teaser: "Watch pure blue at HSL L=0.50 fail WCAG at 1.98:1 while OKLCH L=0.72 holds >7:1 AAA legibility smoothly across every hue!",
+    },
+    rabbitHoles: [
+      {
+        title: "Slash Scan Times Without Adding Borders Using Gestalt Proximity",
+        why: "Compare 4.2x outer-to-inner whitespace + 2/12 accents against 67% over-highlighted noise badges!",
+        tab: "gestalt-lab",
+        demoId: "design-gestalt",
+      },
+      {
+        title: "Switch Razor 4 cm 85mm f/1.4 Bokeh to Infinite Hyperfocal Landscape",
+        why: "Focus a 24mm f/11 lens at 2.0m (>= Hyperfocal H=1.77m) to stretch crisp focus from 0.94 m to infinity!",
+        tab: "optics-lab",
+        demoId: "design-optics",
+      },
+    ],
+    sandboxLabels: {
+      "color-lab": { title: "OKLCH vs HSL & WCAG Contrast Checker", detail: "Swept 12 hues comparing jagged HSL Y swing against uniform OKLCH AAA legibility" },
+      "type-lab": { title: "Modular Type Scale & 8px Grid Lab", detail: "Tested Major Third vs Minor Second hierarchy, 45–75 ch reading measures & +2% overshoot" },
+      "gestalt-lab": { title: "Gestalt Proximity & Pop-Out Playground", detail: "Measured grouping clarity, Common Region containment & sparse accent scan latency" },
+      "optics-lab": { title: "Camera Optics & Depth-of-Field Lab", detail: "Computed thin-lens CoC sharp focus limits, entrance pupil bokeh & hyperfocal infinity" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -2192,6 +2223,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "ph4-innate-adaptive": { spark: "Your body crafts billions of random B-cell locks BEFORE birth—so primary fevers wait days for the 1-in-100,000 match to clone!", why: "Pathogen exponential doubling races rare lymphocyte mitosis across MHC priming days." },
   "ph5-memory-vaccines": { spark: "Vaccines move Day 10's IgG factory to Hour 0 so net viral growth turns negative before fevers start!", why: "Pre-expanded memory B-cells keep peak pathogen below 5.0 vs 64.0 naive surges." },
   "ph6-amr-evolution": { spark: "Weak doses inside MIC < C < MPC breed superbugs vastly FASTER than zero antibiotic by wiping out wild competitors!", why: "Competitive Release frees resistant mutants—requiring >MPC courses or Dual Combo synergy." },
+  // Visual Design, Typography & Color Science
+  "des1-color-perceptual": { spark: "At identical HSL L=50%, pure yellow glows 12x brighter than blue—yet switching to OKLCH flattens brightness uniformly!", why: "Human M/L cones weight green ~72% vs blue ~7%, whereas Oklab normalizes cone compression." },
+  "des2-contrast-wcag": { spark: "Dark-mode links fail accessibility every day because raw saturated royal blues sink below 2.0:1 against slate!", why: "WCAG relative luminance demands lifting dark UI blues cleanly toward OKLCH L>=0.68." },
+  "des3-type-scale": { spark: "Full-width 110-character paragraphs crush reading speed more than shrinking text 2px!", why: "Bringhurst 45–75 ch line measures align with natural human saccadic left-margin return sweeps." },
+  "des4-optical-grid": { spark: "A mathematically equal-height 'O' looks shorter than 'H', and a bounding-box-centered Play triangle leans visibly left!", why: "Round glyphs need +2% tangent overshoot and right triangles center on their left-heavy area centroid." },
+  "des5-gestalt-hierarchy": { spark: "Adding bright alert badges onto 67% of cards makes users hunt TWICE as slow—when everything shouts, nothing pops!", why: "Pre-attentive pop-out works only when focal accents stay sparse (<20%) atop >=2x Gestalt outer gaps." },
+  "des6-camera-optics": { spark: "Focusing a 24mm f/11 wide lens at just 2 meters puts EVERY rock from 0.94 m all the way to snow peaks in razor focus!", why: "Focusing past Hyperfocal Distance H aligns rear Circle-of-Confusion rays tangentially with infinity." },
 };
 
 export interface FamilyDiscovery {

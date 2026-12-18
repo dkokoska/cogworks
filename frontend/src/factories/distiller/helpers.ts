@@ -208,6 +208,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "In first-order **Pharmacokinetics**, elimination half-life $t_{1/2} = 0.693 V_d / \\text{CL}$ dictates reaching equilibrium within $4$–$5$ half-lives regardless of dose magnitude, while urgent ICU **loading boluses** ($V_d C_{\\text{target}}$) cross the **MEC–MTC therapeutic window** immediately even when declining GFR cuts maintenance rates.\n\n" +
       "At receptor level, **competitive antagonists** shift $\\text{EC}_{50}' = \\text{EC}_{50}(1+[I]/K_i)$ right with surmountable $E_{\\max}$, **memory B-cells** extinguish pathogens before symptomatic thresholds, and staying above **MPC** or using dual **combination therapy** prevents superbug **Competitive Release** inside the Mutant Selection Window.",
   },
+  {
+    id: "oklch-type-gestalt-optics-design",
+    label: "OKLCH, Type & Optics",
+    title: "Perceptual Color, Modular Type Grids, Gestalt Pop-Out & Camera DoF",
+    target_factory_id: "design",
+    lens: "research_paper",
+    source_label: "Visual Design & Optics Brief",
+    source_text:
+      "Human M/L cones weight green luminance $Y = 0.2126R_{\\text{lin}} + 0.7152G_{\\text{lin}} + 0.0722B_{\\text{lin}}$ overwhelmingly over blue, causing legacy **HSL** $L=50\\%$ palettes to swing brightness wildly whereas cube-root **OKLCH** holds contrast constant across every hue.\n\n" +
+      "Across editorial layouts, pairing a **$1.25\\times$ Major Third** scale with **$45$–$75\\text{ ch}$ line measure**, $+2\\%$ optical overshoot on curved glyphs, outer **Gestalt proximity** gaps $\\ge 2\\times$ inner margins, sparse $<20\\%$ focal highlights, and thin-lens **Hyperfocal Distance** $H = f^2/(N\\cdot\\text{CoC}) + f$ delivers effortless clarity.",
+  },
 ];
 
 export interface CodexChapterOption {

@@ -1,4 +1,4 @@
-"""Verification suite for Artificial Life, Morphogenesis & Emergence (alife, Factory #61, v3.5.0)."""
+﻿"""Verification suite for Artificial Life, Morphogenesis & Emergence (alife, Factory #61, v3.5.0)."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def test_alife_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
         assert suite["suite"]["version"] == "3.5.0"
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         alife_spec = next(f for f in suite["factories"] if f["id"] == "alife")
         assert alife_spec["wing"] == "lore"
         assert alife_spec["icon"] == "sprout"

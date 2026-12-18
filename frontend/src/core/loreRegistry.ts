@@ -63,6 +63,7 @@ import { RLWORLD_CODEX_CHAPTERS } from "../factories/rlworld/codexData";
 import { ZKCRYPTO_CODEX_CHAPTERS } from "../factories/zkcrypto/codexData";
 import { ARCHITECTURE_CODEX_CHAPTERS } from "../factories/architecture/codexData";
 import { PHARMA_CODEX_CHAPTERS } from "../factories/pharma/codexData";
+import { DESIGN_CODEX_CHAPTERS } from "../factories/design/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -104,6 +105,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "zkcrypto", chapters: [CODEX_INTRO_CHAPTERS.zkcrypto, ...ZKCRYPTO_CODEX_CHAPTERS] },
   { factoryId: "architecture", chapters: [CODEX_INTRO_CHAPTERS.architecture, ...ARCHITECTURE_CODEX_CHAPTERS] },
   { factoryId: "pharma", chapters: [CODEX_INTRO_CHAPTERS.pharma, ...PHARMA_CODEX_CHAPTERS] },
+  { factoryId: "design", chapters: [CODEX_INTRO_CHAPTERS.design, ...DESIGN_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1373,5 +1375,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Stop antibiotic resistance takeover by crossing MPC or pairing Dual Combo drugs",
     tab: "resistance-lab",
     keywords: "pharma antibiotic resistance amr mic mpc mutant selection window competitive release combo",
+  },
+  {
+    factoryId: "design",
+    title: "OKLCH vs. HSL & WCAG Contrast Checker",
+    subtitle: "Compare 12-hue perceptual brightness flatness & dark/light AA/AAA text contrast",
+    tab: "color-lab",
+    keywords: "design color science oklch hsl luminance wcag contrast gamma accessibility",
+  },
+  {
+    factoryId: "design",
+    title: "Modular Type Scale & 8px Baseline Grid Lab",
+    subtitle: "Tune H1/Body progression, Bringhurst 45–75 ch measure & +2% optical overshoot",
+    tab: "type-lab",
+    keywords: "design typography modular scale measure leading line-height baseline overshoot",
+  },
+  {
+    factoryId: "design",
+    title: "Gestalt Proximity & Accent Pop-Out Studio",
+    subtitle: "Measure outer/inner gap clustering, Common Region boxes & sparse target salience",
+    tab: "gestalt-lab",
+    keywords: "design gestalt proximity similarity common region visual hierarchy pop-out",
+  },
+  {
+    factoryId: "design",
+    title: "Thin-Lens Camera Optics & Bokeh Lab",
+    subtitle: "Calculate razor 85mm f/1.4 portrait DoF vs 24mm f/11 hyperfocal infinity",
+    tab: "optics-lab",
+    keywords: "design camera optics depth of field aperture bokeh hyperfocal circle of confusion",
   },
 ];

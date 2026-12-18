@@ -1,4 +1,4 @@
-"""Verification suite for Reinforcement Learning, Control Games & World Models (rlworld, Factory #68)."""
+﻿"""Verification suite for Reinforcement Learning, Control Games & World Models (rlworld, Factory #68)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_rlworld_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         rl_spec = next(f for f in suite["factories"] if f["id"] == "rlworld")
         assert rl_spec["wing"] == "lore"
         assert rl_spec["icon"] == "gamepad-2"

@@ -1,4 +1,4 @@
-"""Verification suite for Topology, Differential Geometry & Knot Theory (topology, Factory #66)."""
+﻿"""Verification suite for Topology, Differential Geometry & Knot Theory (topology, Factory #66)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_topology_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         top_spec = next(f for f in suite["factories"] if f["id"] == "topology")
         assert top_spec["wing"] == "lore"
         assert top_spec["icon"] == "orbit"

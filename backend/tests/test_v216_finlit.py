@@ -1,4 +1,4 @@
-"""Verification suite for CogWorks v2.16.0 Financial Literacy, Markets & Equity Analysis (finlit)."""
+﻿"""Verification suite for CogWorks v2.16.0 Financial Literacy, Markets & Equity Analysis (finlit)."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def test_finlit_curriculum_screener_technicals_sizing_and_playbook():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
         assert suite["suite"]["version"] == "3.5.0"
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         fl_spec = next(f for f in suite["factories"] if f["id"] == "finlit")
         assert fl_spec["wing"] == "lore"
         assert fl_spec["icon"] == "wallet"

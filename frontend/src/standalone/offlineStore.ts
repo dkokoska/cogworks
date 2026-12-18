@@ -57,6 +57,12 @@ import {
   evaluateReceptorPd,
   evaluateResistanceEvolution,
 } from "../factories/pharma/pharmaMath";
+import {
+  evaluateCameraOptics,
+  evaluateColorContrast,
+  evaluateGestaltHierarchy,
+  evaluateTypographyGrid,
+} from "../factories/design/designMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -5011,6 +5017,69 @@ export const offlineStore = {
   },
   checkPharmaQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getPharmaCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getDesignCurriculum(): import("../core/types").DesignCurriculum {
+    const emb = (embedded as Record<string, any>).design?.curriculum;
+    if (emb) return emb as import("../core/types").DesignCurriculum;
+    return {
+      factory_id: "design",
+      title: "Visual Design, Typography & Color Science",
+      subtitle: "",
+      units: [],
+      labs: [],
+      color_presets: [],
+      type_presets: [],
+      gestalt_presets: [],
+      optics_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateDesignColorOffline(payload?: { hue_deg?: number; lightness?: number; chroma?: number; bg_hex_mode?: "dark" | "light" }): import("../core/types").DesignColorResult {
+    return evaluateColorContrast({
+      hueDeg: payload?.hue_deg,
+      lightness: payload?.lightness,
+      chroma: payload?.chroma,
+      bgHexMode: payload?.bg_hex_mode,
+    });
+  },
+  evaluateDesignTypographyOffline(payload?: { base_px?: number; scale_ratio?: number; line_height?: number; measure_ch?: number; grid_unit_px?: number }): import("../core/types").DesignTypographyResult {
+    return evaluateTypographyGrid({
+      basePx: payload?.base_px,
+      scaleRatio: payload?.scale_ratio,
+      lineHeight: payload?.line_height,
+      measureCh: payload?.measure_ch,
+      gridUnitPx: payload?.grid_unit_px,
+    });
+  },
+  evaluateDesignGestaltOffline(payload?: { inner_gap_px?: number; outer_gap_px?: number; color_contrast?: number; common_region?: boolean; accent_ratio?: number }): import("../core/types").DesignGestaltResult {
+    return evaluateGestaltHierarchy({
+      innerGapPx: payload?.inner_gap_px,
+      outerGapPx: payload?.outer_gap_px,
+      colorContrast: payload?.color_contrast,
+      commonRegion: payload?.common_region,
+      accentRatio: payload?.accent_ratio,
+    });
+  },
+  evaluateDesignOpticsOffline(payload?: { focal_length_mm?: number; aperture_f?: number; subject_dist_m?: number; sensor_crop?: number }): import("../core/types").DesignOpticsResult {
+    return evaluateCameraOptics({
+      focalLengthMm: payload?.focal_length_mm,
+      apertureF: payload?.aperture_f,
+      subjectDistM: payload?.subject_dist_m,
+      sensorCrop: payload?.sensor_crop,
+    });
+  },
+  checkDesignQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getDesignCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

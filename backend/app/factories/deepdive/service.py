@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control", "networks", "bayesian", "topology", "qcomp", "rlworld", "zkcrypto", "architecture", "pharma", "design",
 }
 
 
@@ -194,6 +194,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "cellbio", "tab": "membrane-lab", "title": "Cell Biology & Genetics", "reason": "Ground phospholipid protocell membranes, osmosis & bioenergetics"},
             {"factory_id": "diffeq", "tab": "chaos-lab", "title": "Differential Equations & Chaos", "reason": "Connect coupled PDE dynamics, bifurcations & nonlinear attractors"},
             {"factory_id": "systhink", "tab": "archetype-lab", "title": "Systems Thinking", "reason": "Model multi-scale feedback loops and adaptive emergent equilibria"},
+        ]
+    if any(w in low for w in ("oklch", "oklab", "wcag", "perceptual color", "typography", "typographic", "modular scale", "optical alignment", "overshoot", "gestalt", "proximity", "common region", "hyperfocal", "bokeh", "circle of confusion", "depth of field", "aperture", "visual design")):
+        return [
+            {"factory_id": "design", "tab": "color-lab", "title": "Visual Design, Typography & Color Science", "reason": "Simulate OKLCH vs HSL perceptual contrast, modular type grids, Gestalt hierarchy & camera DoF"},
+            {"factory_id": "em", "tab": "optics-lab", "title": "Electromagnetism & Optics", "reason": "Connect Snell's refraction, thin-lens equations & diffraction directly to camera lenses"},
+            {"factory_id": "cogpsych", "tab": "bias-lab", "title": "Cognitive Psychology", "reason": "Ground pre-attentive pop-out, Gestalt chunking & visual attention heuristics"},
+            {"factory_id": "lingart", "tab": "perspective-lab", "title": "Linguistics & Visual Art", "reason": "Pair typographic proportions, spatial framing & visual balance"},
         ]
     if any(w in low for w in ("pharmacokinetics", "pharmacodynamics", "therapeutic window", "loading dose", "half-life", "ec50", "competitive antagonist", "non-competitive", "partial agonist", "clonal expansion", "adaptive immunity", "antibiotic resistance", "mutant selection window", "immunology", "vaccine")):
         return [

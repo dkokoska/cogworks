@@ -1295,6 +1295,50 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "visual-design-typography-color-optics",
+    title: "Perceptual Color, Typography Grids & Camera Optics",
+    subtitle: "Unite vision science, electromagnetic lens optics, and Swiss editorial craft—from OKLCH WCAG dark-mode contrast and 8px typographic rhythm to Gestalt pop-out and hyperfocal optics.",
+    accent: "#f472b6",
+    estimatedLabel: "6 stops · Color, Type & Optics",
+    stops: [
+      {
+        factoryId: "em",
+        tab: "optics-lab",
+        label: "Thin-Lens Refraction & Wave Optics",
+        why: "Anchor lens focal geometry before exploring f/N apertures and Circle of Confusion blur.",
+      },
+      {
+        factoryId: "design",
+        tab: "color-lab",
+        label: "OKLCH vs HSL & WCAG 2.1 AAA Contrast",
+        why: "Flatten perceptual brightness across hues and verify accessible dark/light ink contrast.",
+      },
+      {
+        factoryId: "design",
+        tab: "type-lab",
+        label: "Modular Scales, 45–75 ch Measure & 8px Snaps",
+        why: "Balance H1/Body contrast, reading rhythm, and +2% typographic overshoot cleanly.",
+      },
+      {
+        factoryId: "design",
+        tab: "gestalt-lab",
+        label: "Gestalt Proximity, Common Region & Pop-Out",
+        why: "Keep outer gaps >= 2x inner padding and accents <20% for sub-250 ms eye scanning.",
+      },
+      {
+        factoryId: "design",
+        tab: "optics-lab",
+        label: "85mm Portrait Bokeh vs 24mm Hyperfocal",
+        why: "Compute sharp foreground-to-infinity hyperfocal plains and entrance pupil bokeh ratios.",
+      },
+      {
+        factoryId: "scoop",
+        label: "Scoop Editorial Publishing Studio",
+        why: "Apply measure columns, typographic hierarchy & page grid balance in real multi-page layouts.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

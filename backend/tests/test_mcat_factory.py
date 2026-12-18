@@ -1,4 +1,4 @@
-"""Verification suite for CogWorks v2.9.0 Forge/Lore/Missions reorg & MCAT Mastery Studio."""
+﻿"""Verification suite for CogWorks v2.9.0 Forge/Lore/Missions reorg & MCAT Mastery Studio."""
 
 from __future__ import annotations
 
@@ -29,12 +29,12 @@ def test_suite_v290_three_wings_and_mcat_curriculum():
         for f in suite["factories"]:
             by_wing.setdefault(f["wing"], []).append(f["id"])
 
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         assert len(by_wing["forge"]) == 4
         assert set(by_wing["forge"]) == {"distiller", "decision", "mathlab", "feynman"}
         assert len(by_wing["press"]) == 2
         assert set(by_wing["press"]) == {"inkwell", "scoop"}
-        assert len(by_wing["lore"]) == 60
+        assert len(by_wing["lore"]) == 61
         assert len(by_wing["missions"]) == 5
         assert set(by_wing["missions"]) == {"deepdive", "cissp", "mcat", "lsat", "chemqual"}
         assert {"gamedesign", "gameeng", "culinary", "rhetoric", "quantfin", "matfluid", "distsys"} <= set(by_wing["lore"])

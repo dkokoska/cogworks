@@ -179,6 +179,7 @@ const CODEX_ART_THEME_MAP: Record<string, CodexArtTheme> = {
   zkcrypto: "silicon",
   architecture: "systems",
   pharma: "chemlife",
+  design: "harmonics",
 };
 
 export function CodexHeroArt({

@@ -1,4 +1,4 @@
-"""Verification suite for Pharmacology, Dosing & Immunology (pharma, Factory #71)."""
+﻿"""Verification suite for Pharmacology, Dosing & Immunology (pharma, Factory #71)."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_pharma_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert len(suite["factories"]) == 71
+        assert len(suite["factories"]) == 72
         ph_spec = next(f for f in suite["factories"] if f["id"] == "pharma")
         assert ph_spec["wing"] == "lore"
         assert ph_spec["icon"] == "heart-pulse"

@@ -471,6 +471,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["chem-life", "core-ideas"],
     summary: "PK Sawtooth Windows, Hill Receptor Antagonists, Adaptive Vaccine Memory & AMR Selection Windows.",
   },
+  {
+    id: "design",
+    title: "Visual Design, Typography & Color Science",
+    shortTag: "Arts · Color, Type & Optics",
+    col: 2,
+    row: 33,
+    accent: "#f472b6",
+    wing: "lore",
+    tracks: ["core-ideas", "physics-quantum"],
+    summary: "OKLCH vs HSL WCAG Contrast, Modular 8px Type Grids, Gestalt Pop-Out & Camera DoF Optics.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -891,4 +902,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "diffeq", to: "pharma", why: "Coupled first-order exponential decay, predator–prey immunity & clonal ODEs drive dynamics" },
   { from: "earthlife", to: "pharma", why: "Fitness costs & selection pressure under sub-MPC drugs model microbial evolution live" },
   { from: "pharma", to: "mcat", why: "PK/PD dosing, Hill curves, clonal memory & antimicrobial mechanisms reinforce MCAT BBLS" },
+  { from: "em", to: "design", why: "Thin-lens focal refraction & wave optics directly govern camera bokeh and depth of field" },
+  { from: "cogpsych", to: "design", why: "Pre-attentive salience, visual chunking & contrast illusions underpin Gestalt grouping" },
+  { from: "lingart", to: "design", why: "Classical visual proportions & spatial perspective connect cleanly to modular editorial grids" },
+  { from: "architecture", to: "design", why: "Proportional grids, structural hierarchy & light-control craft span buildings and typography" },
+  { from: "rhetoric", to: "design", why: "Document clarity & argument emphasis translate directly into scannable typographic hierarchy" },
+  { from: "design", to: "scoop", why: "OKLCH tokens, 45–75 ch measures & Gestalt grids sharpen multi-column Scoop magazines" },
 ];

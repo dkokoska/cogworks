@@ -121,7 +121,7 @@ export const LORE_DOMAIN_GROUPS: TaxonomyGroup<LoreDomainId>[] = [
     label: "Society & Arts",
     switcherTitle: "Lore · Society & Arts",
     wing: "lore",
-    ids: ["socpub", "economics", "finlit", "quantfin", "geopolitics", "lawhist", "music", "lingart", "rhetoric"],
+    ids: ["socpub", "economics", "finlit", "quantfin", "geopolitics", "lawhist", "music", "lingart", "rhetoric", "design"],
   },
 ];
 
@@ -225,6 +225,7 @@ export const FACTORY_META_MAP: Record<string, { name: string; accent: string }> 
   zkcrypto: { name: "Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices", accent: "#e879f9" },
   architecture: { name: "Architecture, Structures & Urban Systems", accent: "#fbbf24" },
   pharma: { name: "Pharmacology, Dosing & Immunology", accent: "#14b8a6" },
+  design: { name: "Visual Design, Typography & Color Science", accent: "#f472b6" },
   inkwell: { name: "Inkwell Writing Studio", accent: "#8b5cf6" },
   scoop: { name: "Scoop Publishing Studio", accent: "#f59e0b" },
 };

@@ -1,4 +1,4 @@
-"""Regression tests for CogWorks backend hygiene, modular registry, Scoop exporters & chemqual AI hook."""
+﻿"""Regression tests for CogWorks backend hygiene, modular registry, Scoop exporters & chemqual AI hook."""
 
 from __future__ import annotations
 
@@ -37,11 +37,11 @@ def test_zero_duplicate_routes_across_all_routers():
 
 
 def test_modular_registry_wing_counts():
-    assert len(REGISTERED_FACTORIES) == 71
-    assert len(ACTIVE_FACTORIES) == 71
-    assert len(FACTORIES_BY_ID) == 71
+    assert len(REGISTERED_FACTORIES) == 72
+    assert len(ACTIVE_FACTORIES) == 72
+    assert len(FACTORIES_BY_ID) == 72
     by_wing = collections.Counter(f.wing for f in REGISTERED_FACTORIES)
-    assert dict(by_wing) == {"lore": 60, "forge": 4, "press": 2, "missions": 5}
+    assert dict(by_wing) == {"lore": 61, "forge": 4, "press": 2, "missions": 5}
 
 
 def test_scoop_modular_exporters_facade_compatibility():

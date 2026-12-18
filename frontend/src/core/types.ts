@@ -8125,5 +8125,171 @@ export interface PharmaResistanceResult {
   summary: string;
 }
 
+// ── Visual Design, Typography & Color Science (design) ──
+
+export interface DesignLabAction {
+  tab?: "overview" | "codex" | "labs" | "color-lab" | "type-lab" | "gestalt-lab" | "optics-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  colorPreset?: string;
+  typePreset?: string;
+  gestaltPreset?: string;
+  opticsPreset?: string;
+}
+
+export interface DesignCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    unit_id: string;
+    title: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway: string;
+      action?: DesignLabAction;
+    }[];
+  }[];
+  color_presets: {
+    id: string;
+    label: string;
+    hue_deg: number;
+    lightness: number;
+    chroma: number;
+    bg_hex_mode: "dark" | "light";
+    note: string;
+  }[];
+  type_presets: {
+    id: string;
+    label: string;
+    base_px: number;
+    scale_ratio: number;
+    line_height: number;
+    measure_ch: number;
+    grid_unit_px: number;
+    note: string;
+  }[];
+  gestalt_presets: {
+    id: string;
+    label: string;
+    inner_gap_px: number;
+    outer_gap_px: number;
+    color_contrast: number;
+    common_region: boolean;
+    accent_ratio: number;
+    note: string;
+  }[];
+  optics_presets: {
+    id: string;
+    label: string;
+    focal_length_mm: number;
+    aperture_f: number;
+    subject_dist_m: number;
+    sensor_crop: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface DesignColorResult {
+  hue_deg: number;
+  lightness: number;
+  chroma: number;
+  bg_hex_mode: "dark" | "light";
+  bg_hex: string;
+  hsl_hex: string;
+  hsl_lum: number;
+  hsl_contrast: number;
+  hsl_wcag: "AAA" | "AA" | "AA-Large" | "FAIL";
+  oklch_hex: string;
+  oklch_lum: number;
+  oklch_contrast: number;
+  oklch_wcag: "AAA" | "AA" | "AA-Large" | "FAIL";
+  gamut_clipped: boolean;
+  hsl_lum_swing: number;
+  oklch_lum_swing: number;
+  sweep: { hue_deg: number; hsl_lum: number; oklch_lum: number; hsl_hex: string; oklch_hex: string }[];
+  summary: string;
+}
+
+export interface DesignTypographyResult {
+  base_px: number;
+  scale_ratio: number;
+  line_height: number;
+  measure_ch: number;
+  grid_unit_px: number;
+  h1_body_ratio: number;
+  ideal_line_height: number;
+  readability_score: number;
+  regime: "optimal_editorial" | "wall_of_text" | "cramped_tight" | "flat_hierarchy";
+  steps: { role: string; size_px: number; raw_line_px: number; snapped_line_px: number; overshoot_px: number }[];
+  summary: string;
+}
+
+export interface DesignGestaltResult {
+  inner_gap_px: number;
+  outer_gap_px: number;
+  proximity_ratio: number;
+  color_contrast: number;
+  common_region: boolean;
+  accent_ratio: number;
+  accent_count: number;
+  dominant_cue: "proximity" | "common_region" | "similarity" | "ambiguous_soup";
+  grouping_clarity: number;
+  popout_score: number;
+  hierarchy_score: number;
+  scan_time_ms: number;
+  verdict: "crisp_hierarchy" | "region_anchored" | "ambiguous_grid" | "cluttered_overhighlight";
+  tiles: { id: number; cluster: number; x: number; y: number; is_accent: boolean }[];
+  summary: string;
+}
+
+export interface DesignOpticsResult {
+  focal_length_mm: number;
+  aperture_f: number;
+  subject_dist_m: number;
+  sensor_crop: number;
+  coc_mm: number;
+  eq_focal_mm: number;
+  fov_deg: number;
+  pupil_mm: number;
+  hyperfocal_m: number;
+  near_m: number;
+  far_m: number | null;
+  dof_m: number | null;
+  infinite_dof: boolean;
+  bg_bokeh_ratio: number;
+  blur_profile: { dist_m: number; blur_mm: number; in_focus: boolean }[];
+  summary: string;
+}
+
 
 

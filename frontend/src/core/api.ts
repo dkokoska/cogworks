@@ -3130,6 +3130,62 @@ export const cogworksApi = {
     return apiJson("/api/factories/pharma/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Visual Design, Typography & Color Science (design) ──
+  async getDesignCurriculum(): Promise<import("./types").DesignCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getDesignCurriculum();
+    return apiJson("/api/factories/design/curriculum");
+  },
+
+  async evaluateDesignColor(payload?: {
+    hue_deg?: number;
+    lightness?: number;
+    chroma?: number;
+    bg_hex_mode?: "dark" | "light";
+  }): Promise<import("./types").DesignColorResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateDesignColorOffline(payload);
+    return apiJson("/api/factories/design/labs/color", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateDesignTypography(payload?: {
+    base_px?: number;
+    scale_ratio?: number;
+    line_height?: number;
+    measure_ch?: number;
+    grid_unit_px?: number;
+  }): Promise<import("./types").DesignTypographyResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateDesignTypographyOffline(payload);
+    return apiJson("/api/factories/design/labs/typography", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateDesignGestalt(payload?: {
+    inner_gap_px?: number;
+    outer_gap_px?: number;
+    color_contrast?: number;
+    common_region?: boolean;
+    accent_ratio?: number;
+  }): Promise<import("./types").DesignGestaltResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateDesignGestaltOffline(payload);
+    return apiJson("/api/factories/design/labs/gestalt", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async evaluateDesignOptics(payload?: {
+    focal_length_mm?: number;
+    aperture_f?: number;
+    subject_dist_m?: number;
+    sensor_crop?: number;
+  }): Promise<import("./types").DesignOpticsResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateDesignOpticsOffline(payload);
+    return apiJson("/api/factories/design/labs/optics", { method: "POST", body: JSON.stringify(payload ?? {}) });
+  },
+
+  async checkDesignQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkDesignQuizOffline(payload);
+    return apiJson("/api/factories/design/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();
