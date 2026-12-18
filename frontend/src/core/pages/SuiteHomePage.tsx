@@ -845,7 +845,7 @@ export function SuiteHomePage({
                 CogWorks Curiosity Studio
               </h1>
               <span className="font-mono text-[10px] font-medium text-slate-500">
-                v{info?.suite.version || "3.4.0"}
+                v{info?.suite.version || "3.4.1"}
               </span>
             </div>
           </button>

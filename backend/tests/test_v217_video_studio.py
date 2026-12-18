@@ -360,7 +360,7 @@ def test_omni_clip_guardrails_and_sync_generation(monkeypatch, tmp_path):
             assert clip["media_url"] == f"/api/videos/{clip['id']}/media"
 
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.4.0"
+        assert suite["suite"]["version"] == "3.4.1"
 
 
 def test_curated_frontier_packs_integrity_and_idempotent_install():
