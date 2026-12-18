@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { cogworksApi } from "./api";
 import type { StudioVideoItem } from "./types";
 
-export type VideoDrawerTab = "shelf" | "add" | "explainer" | "omni";
+export type VideoDrawerTab = "shelf" | "add" | "curated" | "explainer" | "omni";
 
 export interface VideoStudioScope {
   factoryId: string;

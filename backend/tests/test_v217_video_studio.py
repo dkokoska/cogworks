@@ -27,6 +27,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app import database  # noqa: E402
 from app.core.models import AppSetting  # noqa: E402
+from app.core.registry import FACTORIES_BY_ID  # noqa: E402
+from app.core.video_curated_packs import CURATED_VIDEO_PACKS  # noqa: E402
 from app.core.video_engine import parse_youtube_url  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -359,3 +361,66 @@ def test_omni_clip_guardrails_and_sync_generation(monkeypatch, tmp_path):
 
         suite = client.get("/api/suite/info").json()
         assert suite["suite"]["version"] == "3.4.0"
+
+
+def test_curated_frontier_packs_integrity_and_idempotent_install():
+    assert len(CURATED_VIDEO_PACKS) == 5
+    seen_ids: set[str] = set()
+    for pack in CURATED_VIDEO_PACKS:
+        assert len(pack["items"]) >= 5
+        for item in pack["items"]:
+            yt_id = item["youtube_id"]
+            assert yt_id and yt_id not in seen_ids
+            seen_ids.add(yt_id)
+            assert item["factory_id"] in FACTORIES_BY_ID
+            assert item["url"] == f"https://www.youtube.com/watch?v={yt_id}"
+            assert item["format"] in {"explainer", "talk"}
+
+    total_curated = len(seen_ids)
+    assert total_curated >= 25
+
+    with TestClient(app) as client:
+        cur = client.get("/api/videos/curated", params={"factory_id": "cellbio"})
+        assert cur.status_code == 200
+        cdata = cur.json()
+        assert cdata["total_videos"] == total_curated
+        assert cdata["studio_match_count"] >= 1
+
+        # Single-video pin
+        single = client.post(
+            "/api/videos/curated/install",
+            json={"youtube_ids": ["Qp0rCU49lMs"]},
+        )
+        assert single.status_code == 200
+        sdata = single.json()
+        assert sdata["installed_count"] == 1
+        pinned_row = sdata["installed"][0]
+        assert pinned_row["youtube_id"] == "Qp0rCU49lMs"
+        assert pinned_row["factory_id"] == "cellbio"
+
+        # Full-pack install
+        pack_res = client.post(
+            "/api/videos/curated/install",
+            json={"pack_id": "math-dynamics"},
+        )
+        assert pack_res.status_code == 200
+        pdata = pack_res.json()
+        assert pdata["installed_count"] == 6
+
+        # Repeat install must be strictly idempotent
+        repeat = client.post(
+            "/api/videos/curated/install",
+            json={"pack_id": "math-dynamics"},
+        )
+        assert repeat.status_code == 200
+        rdata = repeat.json()
+        assert rdata["installed_count"] == 0
+        assert rdata["skipped_count"] == 6
+
+        # Deleting a pinned curated video marks already_pinned False without auto-re-seeding
+        del_res = client.delete(f"/api/videos/{pinned_row['id']}")
+        assert del_res.status_code == 200
+        after_del = client.get("/api/videos/curated").json()
+        minds_pack = next(p for p in after_del["packs"] if p["id"] == "minds-emergence")
+        levin_item = next(i for i in minds_pack["items"] if i["youtube_id"] == "Qp0rCU49lMs")
+        assert levin_item["already_pinned"] is False

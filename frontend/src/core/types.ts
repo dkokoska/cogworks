@@ -5531,6 +5531,44 @@ export interface VideoListResponse {
   capabilities: VideoCapabilities;
 }
 
+export interface CuratedVideoItem {
+  youtube_id: string;
+  url: string;
+  title: string;
+  channel_name: string;
+  thumbnail_url: string;
+  factory_id: string;
+  factory_name: string;
+  context_key: string;
+  context_title: string;
+  format: "explainer" | "talk";
+  duration_label: string;
+  curator_note: string;
+  pack_id: string;
+  pack_name: string;
+  already_pinned: boolean;
+  matches_studio: boolean;
+}
+
+export interface CuratedVideoPack {
+  id: string;
+  name: string;
+  tagline: string;
+  accent: string;
+  total_count: number;
+  pinned_count: number;
+  remaining_count: number;
+  items: CuratedVideoItem[];
+}
+
+export interface CuratedVideoCatalogResponse {
+  packs: CuratedVideoPack[];
+  total_videos: number;
+  total_pinned: number;
+  remaining_total: number;
+  studio_match_count: number;
+}
+
 export interface ScoopSidebarWidget {
   id: string;
   kind: "facts" | "quote" | "announcement";

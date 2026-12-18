@@ -2760,6 +2760,28 @@ export const cogworksApi = {
     if (IS_STANDALONE) return offlineStore.getVideoOffline(videoId);
     return apiJson(`/api/videos/${videoId}`);
   },
+  async listCuratedVideos(factoryId?: string): Promise<import("./types").CuratedVideoCatalogResponse> {
+    if (IS_STANDALONE) {
+      return { packs: [], total_videos: 0, total_pinned: 0, remaining_total: 0, studio_match_count: 0 };
+    }
+    const qs = factoryId && factoryId !== "global" ? `?factory_id=${encodeURIComponent(factoryId)}` : "";
+    return apiJson(`/api/videos/curated${qs}`);
+  },
+  async installCuratedVideos(payload: {
+    pack_id?: string;
+    youtube_ids?: string[];
+  }): Promise<{
+    installed: import("./types").StudioVideoItem[];
+    installed_count: number;
+    skipped_count: number;
+    counts_by_factory: Record<string, number>;
+    total: number;
+  }> {
+    if (IS_STANDALONE) {
+      return { installed: [], installed_count: 0, skipped_count: 0, counts_by_factory: {}, total: 0 };
+    }
+    return apiJson("/api/videos/curated/install", { method: "POST", body: JSON.stringify(payload) });
+  },
   async addYoutubeVideo(payload: {
     url: string;
     factory_id?: string;

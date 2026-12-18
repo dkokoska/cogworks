@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.ai_engine import AiUnavailableError, get_ai_config
 from app.core.models import CodexNote, SrsCard, StudioVideo
 from app.core.registry import FACTORIES_BY_ID
+from app.core.video_curated_packs import install_curated_videos, list_curated_packs
 from app.core.video_engine import (
     ALLOWED_OMNI_ASPECT_RATIOS,
     ALLOWED_OMNI_RESOLUTIONS,
@@ -102,6 +103,11 @@ class YoutubePinRequest(BaseModel):
     title: str = Field(default="", max_length=240)
     notes: str = Field(default="", max_length=4000)
     start_seconds: Optional[int] = Field(default=None, ge=0)
+
+
+class CuratedInstallRequest(BaseModel):
+    pack_id: Optional[str] = Field(default=None, max_length=80)
+    youtube_ids: Optional[list[str]] = None
 
 
 class VideoUpdateRequest(BaseModel):
@@ -222,6 +228,42 @@ def list_videos(
             "tts_voices": TTS_VOICES,
             "omni_model": OMNI_MODEL,
         },
+    }
+
+
+@router.get("/curated")
+def get_curated_videos(
+    factory_id: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    pinned_ids = set(
+        db.scalars(select(StudioVideo.youtube_id).where(StudioVideo.youtube_id != "")).all()
+    )
+    return list_curated_packs(pinned_ids, factory_id=factory_id)
+
+
+@router.post("/curated/install")
+def install_curated_video_pack(payload: CuratedInstallRequest, db: Session = Depends(get_db)):
+    try:
+        res = install_curated_videos(
+            db,
+            pack_id=payload.pack_id,
+            youtube_ids=payload.youtube_ids,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    all_rows = db.scalars(select(StudioVideo)).all()
+    counts_by_factory: dict[str, int] = {}
+    for r in all_rows:
+        counts_by_factory[r.factory_id] = counts_by_factory.get(r.factory_id, 0) + 1
+
+    return {
+        "installed": [_serialize_video(r) for r in res["inserted_rows"]],
+        "installed_count": res["installed_count"],
+        "skipped_count": res["skipped_count"],
+        "counts_by_factory": counts_by_factory,
+        "total": len(all_rows),
     }
 
 

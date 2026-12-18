@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ChevronUp,
   Clapperboard,
+  Compass,
   Copy,
   Download,
   ExternalLink,
@@ -34,6 +35,8 @@ import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import { FACTORY_META_MAP } from "../factoryTaxonomy";
 import { useNavigation } from "../navigation";
 import type {
+  CuratedVideoCatalogResponse,
+  CuratedVideoItem,
   ExplainerSlide,
   StudioVideoItem,
   VideoCapabilities,
@@ -148,6 +151,12 @@ export function VideoStudioDrawer() {
   const [ytTitle, setYtTitle] = useState("");
   const [ytNotes, setYtNotes] = useState("");
   const [ytAdding, setYtAdding] = useState(false);
+
+  // Curated Frontier Picks
+  const [curatedCatalog, setCuratedCatalog] = useState<CuratedVideoCatalogResponse | null>(null);
+  const [curatedLoading, setCuratedLoading] = useState(false);
+  const [curatedPackFilter, setCuratedPackFilter] = useState<string>("all");
+  const [curatedInstalling, setCuratedInstalling] = useState<string | null>(null);
 
   // Explainer Studio form (Phase 2A)
   const [expTitle, setExpTitle] = useState("");
@@ -312,6 +321,27 @@ export function VideoStudioDrawer() {
   useEffect(() => {
     loadVideos();
   }, [loadVideos]);
+
+  const loadCurated = useCallback(async () => {
+    if (!drawerOpen) return;
+    setCuratedLoading(true);
+    try {
+      const catalog = await cogworksApi.listCuratedVideos(
+        scope.libraryMode ? undefined : scope.factoryId
+      );
+      setCuratedCatalog(catalog);
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setCuratedLoading(false);
+    }
+  }, [drawerOpen, scope.libraryMode, scope.factoryId]);
+
+  useEffect(() => {
+    if (drawerOpen && tab === "curated") {
+      loadCurated();
+    }
+  }, [drawerOpen, tab, loadCurated]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -765,9 +795,64 @@ export function VideoStudioDrawer() {
       setConfirmDeleteId(null);
       setStatusMsg("Removed video and local cached assets.");
       refreshVideoCounts();
+      if (curatedCatalog) loadCurated();
     } catch (err) {
       setErrorMsg((err as Error).message);
     }
+  };
+
+  const handleInstallCurated = async (opts: { packId?: string; item?: CuratedVideoItem }) => {
+    const busyKey = opts.item ? opts.item.youtube_id : opts.packId || "all";
+    setCuratedInstalling(busyKey);
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const res = await cogworksApi.installCuratedVideos(
+        opts.item ? { youtube_ids: [opts.item.youtube_id] } : { pack_id: opts.packId || "all" }
+      );
+      await loadVideos();
+      await loadCurated();
+      refreshVideoCounts();
+      if (opts.item) {
+        const installedRow = res.installed[0];
+        if (installedRow) {
+          setSelectedId(installedRow.id);
+        }
+        setStatusMsg(
+          res.installed_count > 0
+            ? `Pinned "${opts.item.title}" to ${opts.item.factory_name}.`
+            : `"${opts.item.title}" is already in your library.`
+        );
+      } else {
+        setStatusMsg(
+          res.installed_count > 0
+            ? `Pinned ${res.installed_count} frontier talks into your library${res.skipped_count > 0 ? ` (${res.skipped_count} already pinned)` : ""}.`
+            : "All matching Frontier Picks are already pinned."
+        );
+      }
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    } finally {
+      setCuratedInstalling(null);
+    }
+  };
+
+  const handleWatchCurated = (item: CuratedVideoItem) => {
+    const matched = videos.find((v) => v.youtube_id === item.youtube_id);
+    if (matched) {
+      setSelectedId(matched.id);
+      setTab("shelf");
+      return;
+    }
+    setLibraryMode(true);
+    setTab("shelf");
+    cogworksApi
+      .listVideos({ q: item.youtube_id })
+      .then((res) => {
+        const found = res.videos.find((v) => v.youtube_id === item.youtube_id);
+        if (found) setSelectedId(found.id);
+      })
+      .catch(() => {});
   };
 
   const handleCopyYoutubeKit = (meta: Partial<YouTubeUploadMeta>) => {
@@ -809,7 +894,7 @@ export function VideoStudioDrawer() {
               <h2 className="truncate text-sm font-bold text-white">
                 {scope.libraryMode
                   ? "CogWorks Media Library"
-                  : `${scope.factoryName}${scope.contextTitle ? ` · ${scope.contextTitle}` : ""}`}
+                  : `${scope.factoryName}${scope.contextTitle && scope.contextTitle !== scope.factoryName ? ` · ${scope.contextTitle}` : ""}`}
               </h2>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-400">
@@ -856,6 +941,7 @@ export function VideoStudioDrawer() {
           {([
             { id: "shelf", label: `Watch & Shelf (${videos.length})`, icon: <Play className="h-3.5 w-3.5" /> },
             { id: "add", label: "+ Add YouTube", icon: <Youtube className="h-3.5 w-3.5" /> },
+            { id: "curated", label: "Frontier Picks", icon: <Compass className="h-3.5 w-3.5" /> },
             { id: "explainer", label: "Explainer Studio", icon: <Clapperboard className="h-3.5 w-3.5" /> },
             { id: "omni", label: "Visual Clip", icon: <Wand2 className="h-3.5 w-3.5" /> },
           ] as { id: VideoDrawerTab; label: string; icon: React.ReactNode }[]).map((t) => (
@@ -1770,6 +1856,209 @@ export function VideoStudioDrawer() {
                   ))}
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* ── TAB 2B: FRONTIER PICKS (CURATED NON-COMMERCIAL PACKS) ── */}
+          {tab === "curated" && (
+            <div className="space-y-4">
+              {curatedLoading && !curatedCatalog ? (
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-300">
+                  <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+                  <span>Loading curated Frontier Packs...</span>
+                </div>
+              ) : curatedCatalog && curatedCatalog.packs.length > 0 ? (
+                <>
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-white">
+                          <Compass className="h-4 w-4 text-cyan-400" />
+                          <span>Non-Commercial Frontier Library</span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-slate-400">
+                          {curatedCatalog.total_pinned} of {curatedCatalog.total_videos} pinned across 5 envelope-pushing packs.
+                        </p>
+                      </div>
+
+                      {(() => {
+                        const activePack =
+                          curatedPackFilter === "all"
+                            ? null
+                            : curatedCatalog.packs.find((p) => p.id === curatedPackFilter) || null;
+                        const remaining = activePack
+                          ? activePack.remaining_count
+                          : curatedCatalog.remaining_total;
+                        const busyKey = activePack ? activePack.id : "all";
+                        return remaining > 0 ? (
+                          <button
+                            type="button"
+                            disabled={curatedInstalling !== null}
+                            onClick={() =>
+                              handleInstallCurated({ packId: activePack ? activePack.id : "all" })
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/30 disabled:opacity-50"
+                          >
+                            {curatedInstalling === busyKey ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Plus className="h-3.5 w-3.5" />
+                            )}
+                            <span>
+                              {activePack
+                                ? `Pin Pack (${remaining})`
+                                : `Pin All Remaining (${remaining})`}
+                            </span>
+                          </button>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200">
+                            <Check className="h-3.5 w-3.5" />
+                            <span>All Pinned</span>
+                          </span>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setCuratedPackFilter("all")}
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                          curatedPackFilter === "all"
+                            ? "border-cyan-500/55 bg-cyan-500/20 text-cyan-100"
+                            : "border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        All Packs ({curatedCatalog.total_videos})
+                      </button>
+                      {curatedCatalog.packs.map((pack) => (
+                        <button
+                          key={pack.id}
+                          type="button"
+                          onClick={() => setCuratedPackFilter(pack.id)}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                            curatedPackFilter === pack.id
+                              ? "border-cyan-500/55 bg-cyan-500/20 text-cyan-100"
+                              : "border-slate-800 bg-slate-950 text-slate-400 hover:text-white"
+                          }`}
+                        >
+                          {pack.name} ({pack.pinned_count}/{pack.total_count})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {curatedCatalog.packs
+                    .filter((p) => curatedPackFilter === "all" || p.id === curatedPackFilter)
+                    .map((pack) => (
+                      <div key={pack.id} className="space-y-2">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+                          <div>
+                            <h3 className="text-xs font-bold text-slate-100">{pack.name}</h3>
+                            <p className="text-[11px] text-slate-400">{pack.tagline}</p>
+                          </div>
+                          <span className="text-[10px] font-semibold text-slate-400">
+                            {pack.pinned_count}/{pack.total_count} pinned
+                          </span>
+                        </div>
+
+                        <div className="space-y-2">
+                          {pack.items.map((item) => (
+                            <div
+                              key={item.youtube_id}
+                              className={`rounded-2xl border p-3 transition ${
+                                item.matches_studio
+                                  ? "border-cyan-500/45 bg-cyan-950/20"
+                                  : "border-slate-800 bg-slate-900/70"
+                              }`}
+                            >
+                              <div className="flex items-start gap-3">
+                                <div className="h-14 w-24 shrink-0 overflow-hidden rounded-lg border border-slate-800 bg-slate-950 flex items-center justify-center text-slate-600">
+                                  <img
+                                    src={item.thumbnail_url}
+                                    alt=""
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = "none";
+                                    }}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                                    <span className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 font-semibold text-cyan-200">
+                                      {item.factory_name}
+                                    </span>
+                                    {item.matches_studio && (
+                                      <span className="rounded border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 font-semibold text-emerald-200">
+                                        This Studio
+                                      </span>
+                                    )}
+                                    <span className="text-slate-400">
+                                      {item.format === "explainer" ? "Explainer" : "Deep Talk"} ·{" "}
+                                      {item.duration_label}
+                                    </span>
+                                  </div>
+
+                                  <div className="mt-1 line-clamp-2 text-xs font-bold text-white">
+                                    {item.title}
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] font-medium text-indigo-300">
+                                    {item.channel_name} · {item.context_title}
+                                  </div>
+                                  <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
+                                    {item.curator_note}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-2">
+                                <a
+                                  href={item.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
+                                >
+                                  <ExternalLink className="h-3 w-3" />
+                                  <span>Open on YouTube</span>
+                                </a>
+
+                                {item.already_pinned ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleWatchCurated(item)}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/25"
+                                  >
+                                    <Check className="h-3 w-3" />
+                                    <span>Pinned · Watch</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={curatedInstalling !== null}
+                                    onClick={() => handleInstallCurated({ item })}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/45 bg-cyan-500/20 px-2.5 py-1 text-[11px] font-semibold text-cyan-100 hover:bg-cyan-500/30 disabled:opacity-50"
+                                  >
+                                    {curatedInstalling === item.youtube_id ? (
+                                      <Loader2 className="h-3 w-3 animate-spin" />
+                                    ) : (
+                                      <Plus className="h-3 w-3" />
+                                    )}
+                                    <span>Pin to {item.factory_name}</span>
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                </>
+              ) : (
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-400">
+                  Frontier Packs require the local FastAPI backend (`cogworks.db`). Paste any YouTube URL under{" "}
+                  <span className="font-semibold text-slate-200">+ Add YouTube</span> above.
+                </div>
+              )}
             </div>
           )}
 
