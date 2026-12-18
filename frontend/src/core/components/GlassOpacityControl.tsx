@@ -44,7 +44,7 @@ export function GlassOpacityControl({
         min={MIN_GLASS_OPACITY}
         max={MAX_GLASS_OPACITY}
         step={1}
-        value={isFrosted ? glassOpacity : lastFrosted}
+        value={glassOpacity}
         onChange={(e) => onUpdateOpacity(Number(e.target.value))}
         aria-label={ariaLabel}
         className={`h-1 w-14 cursor-pointer sm:w-16 ${sliderAccent}`}

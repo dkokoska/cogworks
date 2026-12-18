@@ -732,22 +732,22 @@ export function HubPreferencesTab({
                 <div className="flex justify-between text-[11px] text-slate-300">
                   <span>Surface opacity</span>
                   <span className="font-mono text-cyan-300">
-                    {glass.isFrosted ? `${glass.glassOpacity}%` : "100% (Solid)"}
+                    {glass.isFrosted ? `${glass.glassOpacity}%` : "100% · Solid"}
                   </span>
                 </div>
                 <input
                   type="range"
                   min={MIN_GLASS_OPACITY}
                   max={MAX_GLASS_OPACITY}
-                  step={5}
-                  value={glass.isFrosted ? glass.glassOpacity : glass.lastFrosted}
+                  step={1}
+                  value={glass.glassOpacity}
                   onChange={(e) => glass.updateGlassOpacity(Number(e.target.value))}
                   className="w-full accent-cyan-400"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500">
-                  <span>Airy ({MIN_GLASS_OPACITY}%)</span>
-                  <span>Balanced (45%)</span>
-                  <span>Dense ({MAX_GLASS_OPACITY}%)</span>
+                  <span>Clear ({MIN_GLASS_OPACITY}%)</span>
+                  <span>Balanced (50%)</span>
+                  <span>Solid ({MAX_GLASS_OPACITY}%)</span>
                 </div>
               </div>
             </div>

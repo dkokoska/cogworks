@@ -3,12 +3,12 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "r
 export const GLASS_OPACITY_KEY = "cogworks_glass_opacity";
 export const GLASS_LAST_FROSTED_KEY = "cogworks_glass_last_frosted";
 export const GLASS_SYNC_EVENT = "cogworks:glass-opacity-change";
-export const MIN_GLASS_OPACITY = 15;
-export const MAX_GLASS_OPACITY = 65;
+export const MIN_GLASS_OPACITY = 0;
+export const MAX_GLASS_OPACITY = 100;
 export const DEFAULT_GLASS_OPACITY = 45;
 
 export function clampFrostedOpacity(val: number): number {
-  return Math.min(MAX_GLASS_OPACITY, Math.max(MIN_GLASS_OPACITY, Math.round(val)));
+  return Math.min(99, Math.max(MIN_GLASS_OPACITY, Math.round(val)));
 }
 
 export function loadGlassOpacity(): number {
@@ -47,9 +47,9 @@ export function computeGlassSurfaceProps(glassOpacity: number): {
   glassCardAlpha: number;
   style: CSSProperties;
 } {
-  const isFrosted = glassOpacity < 100;
-  const clamped = isFrosted ? clampFrostedOpacity(glassOpacity) : 100;
-  const glassCardAlpha = isFrosted ? Math.min(82, clamped + 15) : 100;
+  const clamped = Math.min(MAX_GLASS_OPACITY, Math.max(MIN_GLASS_OPACITY, Math.round(glassOpacity)));
+  const isFrosted = clamped < 100;
+  const glassCardAlpha = isFrosted ? Math.min(95, clamped + 15) : 100;
   const style = {
     "--cw-glass-alpha": `${clamped}%`,
     "--cw-glass-card-alpha": `${glassCardAlpha}%`,

@@ -9,16 +9,25 @@ import {
 } from "../src/core/glassSurface";
 
 describe("glassSurface helpers", () => {
-  it("clamps frosted opacity cleanly into the 15-65% window", () => {
-    assert.equal(MIN_GLASS_OPACITY, 15);
-    assert.equal(MAX_GLASS_OPACITY, 65);
+  it("clamps frosted opacity cleanly into the 0-99% window", () => {
+    assert.equal(MIN_GLASS_OPACITY, 0);
+    assert.equal(MAX_GLASS_OPACITY, 100);
     assert.equal(DEFAULT_GLASS_OPACITY, 45);
-    assert.equal(clampFrostedOpacity(0), 15);
+    assert.equal(clampFrostedOpacity(-5), 0);
     assert.equal(clampFrostedOpacity(44.6), 45);
-    assert.equal(clampFrostedOpacity(92), 65);
+    assert.equal(clampFrostedOpacity(105), 99);
   });
 
-  it("computes frosted CSS custom properties at default and max frosted settings", () => {
+  it("computes frosted CSS custom properties across clear, default, and high frosted settings", () => {
+    const clear = computeGlassSurfaceProps(0);
+    assert.equal(clear.isFrosted, true);
+    assert.equal(clear.glassCardAlpha, 15);
+    assert.deepEqual(clear.style, {
+      "--cw-glass-alpha": "0%",
+      "--cw-glass-card-alpha": "15%",
+      "--cw-glass-blur": "22px",
+    });
+
     const def = computeGlassSurfaceProps(45);
     assert.equal(def.isFrosted, true);
     assert.equal(def.glassCardAlpha, 60);
@@ -28,9 +37,9 @@ describe("glassSurface helpers", () => {
       "--cw-glass-blur": "22px",
     });
 
-    const high = computeGlassSurfaceProps(65);
+    const high = computeGlassSurfaceProps(80);
     assert.equal(high.isFrosted, true);
-    assert.equal(high.glassCardAlpha, 80);
+    assert.equal(high.glassCardAlpha, 95);
     assert.equal((high.style as Record<string, string>)["--cw-glass-blur"], "22px");
   });
 
