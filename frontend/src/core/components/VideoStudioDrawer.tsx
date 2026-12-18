@@ -33,6 +33,7 @@ import {
 import { cogworksApi } from "../api";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import { FACTORY_META_MAP } from "../factoryTaxonomy";
+import { useGlassSurface } from "../glassSurface";
 import { useNavigation } from "../navigation";
 import type {
   CuratedVideoCatalogResponse,
@@ -49,6 +50,7 @@ import {
   reorderExplainerSlides,
 } from "../videoStudioHelpers";
 import { useVideoStudio, type VideoDrawerTab } from "../VideoStudioContext";
+import { GlassOpacityControl } from "./GlassOpacityControl";
 import { RichTutorText } from "./RichTutorText";
 
 type CodexSourceEntry = {
@@ -109,6 +111,7 @@ function parseYoutubePreview(raw: string): { id: string; start: number } | null 
 export function VideoStudioDrawer() {
   const { drawerOpen, scope, setLibraryMode, closeVideoStudio, openPiP, refreshVideoCounts } = useVideoStudio();
   const { openAthena, launchFactory } = useNavigation();
+  const glass = useGlassSurface();
 
   const [tab, setTab] = useState<VideoDrawerTab>("shelf");
   const [videos, setVideos] = useState<StudioVideoItem[]>([]);
@@ -878,12 +881,18 @@ export function VideoStudioDrawer() {
   return (
     <div
       data-video-drawer="true"
-      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-[2px]"
+      className={`fixed inset-0 z-50 transition-colors ${
+        glass.isFrosted ? "bg-black/18" : "bg-black/65 backdrop-blur-[2px]"
+      }`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) closeVideoStudio();
       }}
     >
-      <div className="flex h-full w-full max-w-2xl flex-col border-l border-slate-800 bg-[#090d16] shadow-2xl">
+      <div
+        data-cw-glass={glass.isFrosted ? "on" : "off"}
+        style={glass.glassStyle}
+        className="cw-glass-surface fixed inset-y-3 right-3 flex w-[min(95vw,42rem)] flex-col overflow-hidden rounded-2xl border border-white/15 transition-[background-color,backdrop-filter] duration-200"
+      >
         <audio ref={audioRef} className="hidden" />
 
         {/* Drawer Header */}
@@ -925,6 +934,15 @@ export function VideoStudioDrawer() {
                 </button>
               </div>
             )}
+            <GlassOpacityControl
+              glassOpacity={glass.glassOpacity}
+              lastFrosted={glass.lastFrosted}
+              isFrosted={glass.isFrosted}
+              onUpdateOpacity={glass.updateGlassOpacity}
+              onToggleMode={glass.toggleGlassMode}
+              accent="cyan"
+              ariaLabel="Media Library background opacity"
+            />
             <button
               type="button"
               onClick={closeVideoStudio}

@@ -1,0 +1,47 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  DEFAULT_GLASS_OPACITY,
+  MAX_GLASS_OPACITY,
+  MIN_GLASS_OPACITY,
+  clampFrostedOpacity,
+  computeGlassSurfaceProps,
+} from "../src/core/glassSurface";
+
+describe("glassSurface helpers", () => {
+  it("clamps frosted opacity cleanly into the 15-65% window", () => {
+    assert.equal(MIN_GLASS_OPACITY, 15);
+    assert.equal(MAX_GLASS_OPACITY, 65);
+    assert.equal(DEFAULT_GLASS_OPACITY, 45);
+    assert.equal(clampFrostedOpacity(0), 15);
+    assert.equal(clampFrostedOpacity(44.6), 45);
+    assert.equal(clampFrostedOpacity(92), 65);
+  });
+
+  it("computes frosted CSS custom properties at default and max frosted settings", () => {
+    const def = computeGlassSurfaceProps(45);
+    assert.equal(def.isFrosted, true);
+    assert.equal(def.glassCardAlpha, 60);
+    assert.deepEqual(def.style, {
+      "--cw-glass-alpha": "45%",
+      "--cw-glass-card-alpha": "60%",
+      "--cw-glass-blur": "22px",
+    });
+
+    const high = computeGlassSurfaceProps(65);
+    assert.equal(high.isFrosted, true);
+    assert.equal(high.glassCardAlpha, 80);
+    assert.equal((high.style as Record<string, string>)["--cw-glass-blur"], "22px");
+  });
+
+  it("turns off blur and forces 100% alpha in Solid mode", () => {
+    const solid = computeGlassSurfaceProps(100);
+    assert.equal(solid.isFrosted, false);
+    assert.equal(solid.glassCardAlpha, 100);
+    assert.deepEqual(solid.style, {
+      "--cw-glass-alpha": "100%",
+      "--cw-glass-card-alpha": "100%",
+      "--cw-glass-blur": "0px",
+    });
+  });
+});

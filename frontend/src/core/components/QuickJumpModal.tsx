@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookMarked, Clock, Compass, Layers, Search, Sparkles, Wrench, X } from "lucide-react";
 import { ALL_CODEX_SOURCES, ALL_PLAY_LAB_SHORTCUTS } from "../loreRegistry";
+import { useGlassSurface } from "../glassSurface";
 import { useNavigation } from "../navigation";
 import { TOY_DEMOS } from "../toyDemos";
+import { GlassOpacityControl } from "./GlassOpacityControl";
 import { selectPendingCodexChapter } from "./LoreCodexTab";
 
 type JumpCategory = "all" | "app" | "toy" | "codex";
@@ -50,6 +52,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
   const [category, setCategory] = useState<JumpCategory>("all");
   const [highlightIdx, setHighlightIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const glass = useGlassSurface();
 
   useEffect(() => {
     if (open) {
@@ -273,15 +276,19 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-16 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex items-start justify-center px-4 pt-16 transition-colors ${
+        glass.isFrosted ? "bg-black/35 backdrop-blur-[2px]" : "bg-black/70 backdrop-blur-sm"
+      }`}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-700 bg-[#0c1220] shadow-2xl"
+        data-cw-glass={glass.isFrosted ? "on" : "off"}
+        style={glass.glassStyle}
+        className="cw-glass-surface w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 transition-[background-color,backdrop-filter] duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className="flex items-center gap-3 border-b border-slate-800 px-4 py-3">
+        <div className="flex items-center gap-2.5 border-b border-slate-800 px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-sky-400" />
           <input
             ref={inputRef}
@@ -290,6 +297,15 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to any studio, Play Lab, Codex unit, or type a question for Athena..."
             className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
+          />
+          <GlassOpacityControl
+            glassOpacity={glass.glassOpacity}
+            lastFrosted={glass.lastFrosted}
+            isFrosted={glass.isFrosted}
+            onUpdateOpacity={glass.updateGlassOpacity}
+            onToggleMode={glass.toggleGlassMode}
+            accent="cyan"
+            ariaLabel="Quick Jump background opacity"
           />
           <button
             onClick={onClose}
