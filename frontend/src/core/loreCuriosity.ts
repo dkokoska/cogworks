@@ -1233,6 +1233,37 @@ export const LORE_FACTORY_CURIOSITY: Record<string, LoreFactoryCuriosity> = {
       "fft2d-lab": { title: "2D FFT k-Space Workbench", detail: "Erased periodic scanlines and high/low spatial bands via interactive 2D frequency masks" },
     },
   },
+  control: {
+    whyItMatters:
+      "Every hovering rocket, noise-canceling headphone, self-driving state estimator, and surgical robot arm relies on negative feedback: PID anti-windup, s-plane margins, Kalman fusion, CARE LQR & manipulator Jacobians.",
+    powers: ["PID & Pendulums", "s-Plane Root Locus", "Kalman Sensor Fusion", "2-Link IK & LQR"],
+    featuredToy: {
+      label: "Launch PID Rocket & Pendulum Rig",
+      tab: "pid-lab",
+      demoId: "control-pid",
+      teaser: "Fire live wind gusts, expose P-only gravity droop & anti-windup, or balance upright pendulums.",
+    },
+    rabbitHoles: [
+      {
+        title: "Break Phase Margin With Pure Network Delay",
+        why: "Watch transport lag τ collapse a gentle control loop past −180° even when low-frequency gain looks safe.",
+        tab: "locus-lab",
+        demoId: "control-locus",
+      },
+      {
+        title: "Survive a Highway Tunnel GPS Blackout",
+        why: "See Kalman 2σ covariance balloon during dropout and snap shut the instant GPS returns.",
+        tab: "kalman-lab",
+        demoId: "control-kalman",
+      },
+    ],
+    sandboxLabels: {
+      "pid-lab": { title: "PID Rocket & Pendulum Rig", detail: "Tuned Kp/Ki/Kd with wind gusts, integral anti-windup & upright pendulum stabilization" },
+      "locus-lab": { title: "s-Plane Root Locus Lab", detail: "Tracked poles across Re(s)=0 and computed Gain, Phase & Delay stability margins" },
+      "kalman-lab": { title: "Kalman Sensor Fusion Lab", detail: "Fused noisy GPS with drifting IMU inertia and audited ±2σ tunnel blackout bands" },
+      "robotics-lab": { title: "2-Link IK & CARE LQR Workbench", detail: "Dragged arm targets near singularities and balanced LQR Q vs R effort weights" },
+    },
+  },
 };
 
 export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }> = {
@@ -1850,6 +1881,13 @@ export const UNIT_CURIOSITY_HOOKS: Record<string, { spark: string; why: string }
   "sig4-lti-conv": { spark: "Convolving an entire concert hall's echo tail in time reduces to simple complex multiplication H(ω)·X(ω) in frequency!", why: "Complex exponentials e^{jωn} are universal eigenfunctions of every linear time-invariant filter." },
   "sig5-zplane": { spark: "Slip one conjugate pole pair just 2% outside |z| = 1 and a gentle filter erupts into exponential howling oscillation!", why: "Unit-circle zeros punch deep surgical 60 Hz notches while poles strictly inside (|p| < 1) set sharp safe Q-resonance." },
   "sig6-2d-stft": { spark: "Periodic diagonal CRT scanlines that ruin every pixel in image space collapse cleanly into two bright pinpoint dots in 2D k-space!", why: "Masking tiny dots in frequency erases global stripes while leaving sharp edges untouched." },
+  // Control Theory, Cybernetics & Robotics
+  "ctl1-feedback": { spark: "A proportional rocket controller WITHOUT integral memory hovers perpetually BELOW its target against gravity — and S + T = 1 forbids killing disturbances and sensor noise together!", why: "Negative feedback buys dramatic model-drift robustness in exchange for bandwidth roll-off limits." },
+  "ctl2-pid": { spark: "Clipping thrusters at 100% while an unclamped integrator keeps summing turns gentle steps into catastrophic sky-high overshoot!", why: "Conditional anti-windup clamping and derivative-on-measurement rescue physical actuators." },
+  "ctl3-splane": { spark: "Even zero-gain-error loops erupt into oscillation the moment network latency τ exceeds Delay Margin PM / ω_gc!", why: "Time delays rotate phase unboundedly −ωτ without lowering gain magnitude." },
+  "ctl4-state-lqr": { spark: "CARE LQR computes optimal gains for multi-axis rockets automatically from Q/R weights — while guaranteeing ≥ 60° Phase Margin forever!", why: "Quadratic optimality eliminates fragile trial-and-error across coupled axes." },
+  "ctl5-kalman": { spark: "Entering a tunnel cuts off GPS fixes, yet a Kalman filter coasts smoothly using IMU inertia while expanding its exact calibrated ±2σ safety shadow!", why: "Weighting prior P⁻ against measurement covariance R fuses noisy sensors strictly better than either alone." },
+  "ctl6-robotics": { spark: "Stretch a robot elbow completely straight (θ₂ = 0°) and radial motion stalls physically as det J = L₁L₂ sin θ₂ vanishes to zero!", why: "Damped least squares and annular workspace clamping shield joint motors near singularities." },
 };
 
 export interface FamilyDiscovery {

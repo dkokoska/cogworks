@@ -21,7 +21,7 @@ VALID_LORE_FACTORIES: set[str] = {
     "calculus", "systems", "cellbio", "algorithms", "economics", "rhetoric", "cogpsych", "logic",
     "music", "astro", "geopolitics", "religion", "philosophy", "em", "relativity",
     "physiology", "neuro", "diffeq", "infotheory", "comporg", "earthlife", "lawhist", "lingart",
-    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals",
+    "quantfin", "matfluid", "distsys", "finlit", "systhink", "socpub", "molbio", "pchem", "inorg", "analyt", "alife", "signals", "control",
 }
 
 
@@ -257,6 +257,13 @@ def _infer_lore_links(text: str) -> list[dict[str, str]]:
             {"factory_id": "ml", "tab": "opt-lab", "title": "ML & Deep Learning", "reason": "Link loss landscapes, backprop gradients & representation geometry"},
             {"factory_id": "linalg", "tab": "svd-lab", "title": "Visual Linear Algebra", "reason": "See superposition & feature directions as subspaces"},
             {"factory_id": "agents", "tab": "eval-lab", "title": "Agentic AI & Evals", "reason": "Stress-test robustness, eval calibration & safety"},
+        ]
+    if any(w in low for w in ("pid", "kalman", "lqr", "control theory", "feedback loop", "root locus", "cybernetics", "inverse kinematics", "robotics", "inverted pendulum", "nyquist stability", "state space")):
+        return [
+            {"factory_id": "control", "tab": "pid-lab", "title": "Control Theory, Cybernetics & Robotics", "reason": "Simulate PID pendulums, s-plane Root Locus margins, Kalman fusion & 2-link LQR kinematics"},
+            {"factory_id": "signals", "tab": "zplane-lab", "title": "Signal Processing & Z-Plane DSP", "reason": "Bridge continuous s-plane poles via z = e^{sT} directly into discrete biquad stability"},
+            {"factory_id": "diffeq", "tab": "phase-lab", "title": "Differential Equations & Chaos", "reason": "Inspect eigenvalue stability and nonlinear phase-plane attractors"},
+            {"factory_id": "linalg", "tab": "eigen-lab", "title": "Visual Linear Algebra", "reason": "Connect Riccati matrices, controllability ranks & manipulator Jacobians"},
         ]
     if any(w in low for w in ("fourier", "fft", "nyquist", "aliasing", "dsp", "signal processing", "spectrogram", "wavelet", "z-transform", "pole-zero", "bode", "k-space", "mri", "fir filter", "iir filter")):
         return [

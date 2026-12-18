@@ -109,6 +109,17 @@ export const SAMPLE_SOURCES: DistillerSampleSource[] = [
       "By the **Nyquist–Shannon Sampling Theorem**, a continuous signal bandlimited below $f_{\\max}$ is uniquely reconstructible iff sampled faster than $f_s > 2 f_{\\max}$. Any frequency above $f_s / 2$ folds irreversibly back into a phantom alias $f_{\\text{alias}} = |f - k f_s|$ unless suppressed ahead of the ADC by an analog anti-aliasing lowpass filter.\n\n" +
       "After digitization, causal **biquad IIR filters** shape spectra on the complex **Z-plane**: placing conjugate **zeros** directly on the unit circle ($|z| = 1$) punches deep 60 Hz hum notches, while keeping **poles** strictly inside ($|p| < 1$) guarantees **BIBO stability** ($\\sum |h[n]| < \\infty$) and resonance peak Q.",
   },
+  {
+    id: "pid-kalman-control",
+    label: "PID Windup & Kalman",
+    title: "Anti-Windup, Root Locus Delay & Kalman Belief Fusion",
+    target_factory_id: "control",
+    lens: "exam_prep",
+    source_label: "Control Systems & Robotics Field Notes",
+    source_text:
+      "Proportional-Derivative feedback fighting steady gravity sag suffers persistent bias droop ($e_{ss} = \\text{load}/K_p$) until an **Integral** term accumulates steady thrust trim. When thrusters clip at saturation, conditional **anti-windup** halts excess integral growth so overshoot cannot explode.\n\n" +
+      "For state estimation, a recursive **Kalman filter** blends dynamic physics prediction ($\\hat{x}^- = F\\hat{x}, P^- = FPF^{\\top} + Q$) with noisy measurements via gain $K = P^- H^{\\top} (H P^- H^{\\top} + R)^{-1}$, strictly outperforming GPS and drifting IMU inertia alone.",
+  },
 ];
 
 export interface CodexChapterOption {

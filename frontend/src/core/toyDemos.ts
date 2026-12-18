@@ -2027,6 +2027,38 @@ export const TOY_DEMOS: Record<string, ToyDemoScript> = {
     accent: "#818cf8",
     beats: [{ id: "sig-d4", badge: "Step 1 · Spatial Frequency Mask", headline: "Click 'Notch Stripes' on Concentric Rings + Scanlines (or paint black brush strokes right over the bright symmetrical dots in |F(kx, ky)|)!", bubble: "Every bright pixel pair off-center in k-space encodes a global plane-wave stripe across the image.", takeaway: "Masking tiny Fourier dots cleans global periodic artifacts while preserving sharp local edges.", durationMs: 3600, action: { tab: "fft2d-lab", fft2dPreset: "rings_scanlines", fft2dMask: "notch_stripes" } }],
   },
+  "control-pid": {
+    id: "control-pid",
+    factoryId: "control",
+    tab: "pid-lab",
+    title: "Expose Integral Windup & Upright Pendulums",
+    accent: "#f59e0b",
+    beats: [{ id: "ctl-d1", badge: "Step 1 · Actuators & Wind Gusts", headline: "Compare 'P+D Only' droop against 'Saturation & Integral Windup' (Anti-Windup OFF), then load 'Inverted Pendulum' and fire + Wind Gust Impulse!", bubble: "Proportional springs sag under bias; unclamped integrators wind up during saturation; upright poles demand Kp > g/L.", takeaway: "Closed-loop PID turns falling equilibria stable when properly damped and clamped.", durationMs: 3600, action: { tab: "pid-lab", pidPreset: "pendulum_balance" } }],
+  },
+  "control-locus": {
+    id: "control-locus",
+    factoryId: "control",
+    tab: "locus-lab",
+    title: "Drive Root-Locus Poles Into RHP Instability",
+    accent: "#eab308",
+    beats: [{ id: "ctl-d2", badge: "Step 1 · s-Plane Crossing", headline: "Slide Gain K past 48 on 3-Pole Breakaway — or load 'Transport Delay Phase Collapse' and increase τ to see Phase Margin turn negative!", bubble: "Two asymptotes bend +60° into Re(s) > 0, and pure latency rotates phase linearly −ωτ past −180°.", takeaway: "Gain Margin and Delay Margin bound how fast any physical feedback loop may push.", durationMs: 3600, action: { tab: "locus-lab", locusPreset: "time_delay_instability" } }],
+  },
+  "control-kalman": {
+    id: "control-kalman",
+    factoryId: "control",
+    tab: "kalman-lab",
+    title: "Survive a Highway Tunnel GPS Blackout",
+    accent: "#38bdf8",
+    beats: [{ id: "ctl-d3", badge: "Step 1 · Bayesian Belief Corridor", headline: "Toggle GPS Tunnel Dropout ON (steps 14–27): watch shaded ±2σ uncertainty widen during inertia dead-reckoning and snap tight when GPS locks again!", bubble: "Predict grows P = FPFᵀ + Q when measurements cease; Update shrinks variance instantly via Kalman Gain.", takeaway: "Sensor fusion beats every individual noisy sensor AND quantifies live confidence.", durationMs: 3600, action: { tab: "kalman-lab", kalmanPreset: "gps_tunnel_dropout" } }],
+  },
+  "control-robotics": {
+    id: "control-robotics",
+    factoryId: "control",
+    tab: "robotics-lab",
+    title: "Hit Boundary Singularities & Sweep LQR",
+    accent: "#a855f7",
+    beats: [{ id: "ctl-d4", badge: "Step 1 · Jacobian Rank Loss", headline: "Drag the target right onto the outer dotted circle to watch manipulability μ collapse red — then flip Q/R sliders to shape LQR snap vs fuel!", bubble: "When θ₂ → 0°, both links point radially, collapsing det J = L₁L₂ sin θ₂.", takeaway: "Workspace geometry dictates actuator leverage; CARE LQR optimizes trajectory energy.", durationMs: 3600, action: { tab: "robotics-lab", roboticsPreset: "singular_stretch" } }],
+  },
 };
 
 export function getDemoForTab(factoryId: string, tab: string): ToyDemoScript | undefined {

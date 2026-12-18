@@ -890,6 +890,51 @@ export const GUIDED_TRACKS: GuidedTrack[] = [
       },
     ],
   },
+  {
+    id: "cybernetics-control-robotics",
+    title: "Cybernetics, Feedback Control & Robotics",
+    subtitle: "Follow negative feedback from classical differential equations and Z-plane dynamics into PID stability margins, Kalman belief fusion, CARE LQR & robot kinematics.",
+    accent: "#f59e0b",
+    estimatedLabel: "6 stops · Control & Autonomy",
+    stops: [
+      {
+        factoryId: "diffeq",
+        tab: "phase-lab",
+        label: "Phase Portraits, Damping & Eigenvalue Decay",
+        why: "See how complex eigenvalues s = −σ ± jω govern spiral stability and overshoot rates.",
+      },
+      {
+        factoryId: "signals",
+        tab: "zplane-lab",
+        label: "Z-Plane Unit-Circle Poles & Bode Margins",
+        why: "Connect discrete biquad filter stability |z| < 1 directly to continuous s-plane feedback margins.",
+      },
+      {
+        factoryId: "control",
+        tab: "pid-lab",
+        label: "PID Hover, Windup Clamps & Upright Pendulums",
+        why: "Balance unstable dynamics live, inject wind gusts, and eliminate steady-state droop cleanly.",
+      },
+      {
+        factoryId: "control",
+        tab: "locus-lab",
+        label: "s-Plane Root Locus & Transport Delay Collapse",
+        why: "Drive poles past Re(s) = 0 and measure how latency τ crushes Phase Margin and Delay Margin.",
+      },
+      {
+        factoryId: "control",
+        tab: "kalman-lab",
+        label: "Kalman Sensor Fusion & Tunnel Blackout Corridors",
+        why: "Combine drifting IMU kinematics with noisy GPS and watch ±2σ uncertainty grow during dropouts.",
+      },
+      {
+        factoryId: "control",
+        tab: "robotics-lab",
+        label: "2-Link Robot Inverse Kinematics & CARE LQR",
+        why: "Explore elbow branches, Jacobian singularities, and Q/R Riccati trajectory optimization.",
+      },
+    ],
+  },
 ];
 
 function notifyTrackChange(): void {

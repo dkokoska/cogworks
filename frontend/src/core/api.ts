@@ -2649,6 +2649,61 @@ export const cogworksApi = {
     return apiJson("/api/factories/signals/quiz/check", { method: "POST", body: JSON.stringify(payload) });
   },
 
+  // ── Control Theory, Cybernetics & Robotics (control) ──
+  async getControlCurriculum(): Promise<import("./types").ControlCurriculum> {
+    if (IS_STANDALONE) return offlineStore.getControlCurriculum();
+    return apiJson("/api/factories/control/curriculum");
+  },
+  async evaluateControlPid(payload: {
+    mode?: "hover" | "pendulum";
+    kp?: number;
+    ki?: number;
+    kd?: number;
+    setpoint?: number;
+    disturbance?: number;
+    anti_windup?: boolean;
+  }): Promise<import("./types").ControlPidResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateControlPidOffline(payload);
+    return apiJson("/api/factories/control/labs/pid", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateControlLocus(payload: {
+    plant_id?: string;
+    gain_k?: number;
+    delay_s?: number;
+  }): Promise<import("./types").ControlLocusResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateControlLocusOffline(payload);
+    return apiJson("/api/factories/control/labs/locus", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateControlKalman(payload: {
+    q_noise?: number;
+    r_noise?: number;
+    gps_dropout?: boolean;
+    steps?: number;
+    seed?: number;
+  }): Promise<import("./types").ControlKalmanResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateControlKalmanOffline(payload);
+    return apiJson("/api/factories/control/labs/kalman", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async evaluateControlRobotics(payload: {
+    target_x?: number;
+    target_y?: number;
+    l1?: number;
+    l2?: number;
+    elbow_up?: boolean;
+    q_weight?: number;
+    r_weight?: number;
+  }): Promise<import("./types").ControlRoboticsResult> {
+    if (IS_STANDALONE) return offlineStore.evaluateControlRoboticsOffline(payload);
+    return apiJson("/api/factories/control/labs/robotics", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async checkControlQuiz(payload: {
+    question_id: string;
+    selected_index: number;
+  }): Promise<{ correct: boolean; correct_index: number; explanation: string; score: number }> {
+    if (IS_STANDALONE) return offlineStore.checkControlQuizOffline(payload);
+    return apiJson("/api/factories/control/quiz/check", { method: "POST", body: JSON.stringify(payload) });
+  },
+
   // ── Physical Chemistry: Stat Mech, Quantum MOs & Dynamics (pchem) ──
   async getPchemCurriculum(): Promise<import("./types").PchemCurriculum> {
     if (IS_STANDALONE) return offlineStore.getPchemCurriculum();

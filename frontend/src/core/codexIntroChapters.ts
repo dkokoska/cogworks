@@ -2182,4 +2182,34 @@ export const CODEX_INTRO_CHAPTERS: Record<string, CodexChapter<any>> = {
       },
     ],
   },
+  control: {
+    id: "control-ch-0",
+    unitId: "ctl-intro",
+    chapterNum: 0,
+    code: "Unit 0 · Start Here",
+    title: "Start Here: Closing Loops From Hovering Rockets to Robot Arms",
+    subtitle: "PID Hover & Pendulums, Complex s-Plane Root Locus, Kalman Sensor Fusion & 2-Link IK / CARE LQR",
+    accent: "#f59e0b",
+    readMinutes: 4,
+    hook: "How does a rocket balance upright atop a column of fire against unpredictable wind gusts, how do Apollo spacecraft pinpoint their path through radio dropouts, and why does stretching a robot arm straight destroy its Jacobian rank?",
+    keyTakeaway:
+      "**Feedback control** turns unstable or drifting physical dynamics into reliable equilibrium: **PID** couples present spring $K_p$, steady bias memory $K_i$, and velocity damping $K_d$ (guarded by anti-windup), **$s$-plane poles** decay iff $\\operatorname{Re}(s) < 0$, **LQR** trades error $Q$ vs fuel $R$ optimally, and **Kalman filters** track both mean state and calibrated $\\pm 2\\sigma$ uncertainty.",
+    featuredDemoId: "control-pid",
+    featuredDemoLabel: "Launch PID Rocket & Pendulum Rig",
+    labId: "ctl-lab-1",
+    labTitle: "Lab 1: Closed-Loop Disturbance Rejection & Bias Droop",
+    prerequisites: [
+      { title: "Signal Processing, DSP & Acoustics", role: "helpful", factoryId: "signals", why: "Continuous s-plane transfer poles map cleanly to discrete Z-plane frequency response via z = e^{sT}." },
+      { title: "Differential Equations & Chaos", role: "helpful", factoryId: "diffeq", why: "Damping ratios, phase portraits, and eigenvalues dictate closed-loop transient decay." },
+      { title: "Visual Linear Algebra", role: "helpful", factoryId: "linalg", why: "Controllability ranks, Riccati matrices Q/R, and 2x2 robot Jacobians live in state space." },
+    ],
+    sections: [
+      {
+        id: "control-0-roadmap",
+        heading: "1. Four Interactive Control & Robotics Labs",
+        body: "- **PID & Pendulum:** Fire live wind gusts at rocket hoverers and upright inverted pendulums while diagnosing steady-state droop and saturation windup.\n- **s-Plane Root Locus:** Steer closed-loop poles across $j\\omega$ and inject pure transport delay $\\tau$ to measure exact Gain, Phase & Delay margins.\n- **Kalman Fusion:** Blend jittery GPS with drifting IMU inertia and enter a GPS blackout tunnel to track $\\pm 2\\sigma$ belief uncertainty.\n- **Robotics IK/LQR:** Drag a 2-link manipulator through elbow-up/down branches toward outer singularities while sweeping LQR $Q/R$ weights.",
+        links: [{ label: "Launch PID Rocket & Pendulum Rig", description: "Compare P+D droop vs tuned PID & upright balance", kind: "sandbox", action: { tab: "pid-lab" } }],
+      },
+    ],
+  },
 };

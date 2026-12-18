@@ -54,6 +54,7 @@ import { INORG_CODEX_CHAPTERS } from "../factories/inorg/codexData";
 import { ALIFE_CODEX_CHAPTERS } from "../factories/alife/codexData";
 import { ANALYT_CODEX_CHAPTERS } from "../factories/analyt/codexData";
 import { SIGNALS_CODEX_CHAPTERS } from "../factories/signals/codexData";
+import { CONTROL_CODEX_CHAPTERS } from "../factories/control/codexData";
 import { CHEMQUAL_CODEX_CHAPTERS } from "../factories/chemqual/chemqualCodex";
 
 import { FACTORY_META_MAP } from "./factoryTaxonomy";
@@ -86,6 +87,7 @@ export const ALL_CODEX_SOURCES: { factoryId: string; chapters: CodexChapter<any>
   { factoryId: "analyt", chapters: [CODEX_INTRO_CHAPTERS.analyt, ...ANALYT_CODEX_CHAPTERS] },
   { factoryId: "alife", chapters: [CODEX_INTRO_CHAPTERS.alife, ...ALIFE_CODEX_CHAPTERS] },
   { factoryId: "signals", chapters: [CODEX_INTRO_CHAPTERS.signals, ...SIGNALS_CODEX_CHAPTERS] },
+  { factoryId: "control", chapters: [CODEX_INTRO_CHAPTERS.control, ...CONTROL_CODEX_CHAPTERS] },
   { factoryId: "chemqual", chapters: [CODEX_INTRO_CHAPTERS.chemqual, ...CHEMQUAL_CODEX_CHAPTERS] },
   { factoryId: "linalg", chapters: [CODEX_INTRO_CHAPTERS.linalg, ...LINALG_CODEX_CHAPTERS] },
   { factoryId: "probstats", chapters: [CODEX_INTRO_CHAPTERS.probstats, ...PROBSTATS_CODEX_CHAPTERS] },
@@ -1103,5 +1105,33 @@ export const ALL_PLAY_LAB_SHORTCUTS: {
     subtitle: "Paint notch, lowpass & highpass frequency masks directly onto centered |F(kx, ky)| spectra",
     tab: "fft2d-lab",
     keywords: "signals 2d fft k-space notch scanlines image denoising stft gabor wavelet",
+  },
+  {
+    factoryId: "control",
+    title: "PID Rocket Hover & Inverted Pendulum Rig",
+    subtitle: "Tune Kp/Ki/Kd with wind gusts, integral anti-windup clamps & upright pendulum stabilization",
+    tab: "pid-lab",
+    keywords: "control pid inverted pendulum integral windup overshoot steady state error rocket hover",
+  },
+  {
+    factoryId: "control",
+    title: "s-Plane Root Locus & Transport Delay Analyzer",
+    subtitle: "Track closed-loop poles across jω and measure Gain, Phase & Delay stability margins",
+    tab: "locus-lab",
+    keywords: "control root locus s-plane gain margin phase margin delay margin nyquist stability",
+  },
+  {
+    factoryId: "control",
+    title: "Kalman Sensor Fusion & Tunnel Dropout Simulator",
+    subtitle: "Blend drifting IMU velocity + noisy GPS fixes and inspect ±2σ blackout uncertainty",
+    tab: "kalman-lab",
+    keywords: "control kalman filter sensor fusion covariance gps imu noise bayes predict update",
+  },
+  {
+    factoryId: "control",
+    title: "2-Link Robot Inverse Kinematics & CARE LQR Lab",
+    subtitle: "Drag arm targets near singularities μ=|L1L2sinθ2| while trading LQR Q vs R effort",
+    tab: "robotics-lab",
+    keywords: "control robotics inverse kinematics jacobian singularity lqr riccati bryson manipulability",
   },
 ];

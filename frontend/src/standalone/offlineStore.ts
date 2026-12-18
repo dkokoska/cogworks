@@ -1,5 +1,13 @@
 import embeddedRaw from "./embeddedData.json";
 import { normalizeFormulaToLatex } from "../core/formulaUtils";
+import {
+  getPlantClosedLoopCoeffs,
+  runKalmanSimulation,
+  simulatePidTrajectory,
+  solveDoubleIntegratorLqr,
+  solvePolynomialRoots,
+  solveTwoLinkIK,
+} from "../factories/control/controlMath";
 import type {
   AgentsCurriculum,
   AgentsEvalResult,
@@ -3835,6 +3843,144 @@ export const offlineStore = {
   },
   checkSignalsQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
     const curr = this.getSignalsCurriculum();
+    const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
+    if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
+    const ok = Number(payload.selected_index) === Number(q.correct_index);
+    return { correct: ok, correct_index: q.correct_index, explanation: q.explanation, score: ok ? 1 : 0 };
+  },
+  getControlCurriculum(): import("../core/types").ControlCurriculum {
+    const emb = (embedded as Record<string, any>).control?.curriculum;
+    if (emb) return emb as import("../core/types").ControlCurriculum;
+    return {
+      factory_id: "control",
+      title: "Control Theory, Cybernetics & Robotics",
+      subtitle: "",
+      units: [],
+      labs: [],
+      pid_presets: [],
+      locus_presets: [],
+      kalman_presets: [],
+      robotics_presets: [],
+      quiz_questions: [],
+      rubric_challenges: [],
+      srs_cards: [],
+      landmarks: [],
+      library: [],
+      glossary: [],
+      related_videos: [],
+    };
+  },
+  evaluateControlPidOffline(payload?: { mode?: "hover" | "pendulum"; kp?: number; ki?: number; kd?: number; setpoint?: number; disturbance?: number; anti_windup?: boolean }): import("../core/types").ControlPidResult {
+    const mode = payload?.mode === "pendulum" ? "pendulum" : "hover";
+    const kp = payload?.kp ?? 6.0;
+    const ki = payload?.ki ?? 2.6;
+    const kd = payload?.kd ?? 3.2;
+    const setpoint = payload?.setpoint ?? 1.0;
+    const antiWindup = payload?.anti_windup ?? true;
+    const sim = simulatePidTrajectory({
+      mode,
+      kp,
+      ki,
+      kd,
+      setpoint,
+      antiWindup,
+      disturbance: payload?.disturbance ?? 0,
+    });
+    const peakVal = sim.trace.reduce((m, p) => Math.max(m, Math.abs(p.y)), 0);
+    return {
+      mode,
+      kp,
+      ki,
+      kd,
+      setpoint,
+      anti_windup: antiWindup,
+      overshoot_pct: Number(sim.overshootPct.toFixed(1)),
+      rise_time_s: null,
+      settling_time_s: 3.5,
+      steady_state_error: Number(sim.steadyStateError.toFixed(4)),
+      is_stable: sim.isStable,
+      peak_value: Number(peakVal.toFixed(3)),
+      summary: sim.isStable
+        ? `Offline PID (${mode}): overshoot ${sim.overshootPct.toFixed(1)}%, steady error ${sim.steadyStateError.toFixed(3)}.`
+        : `Unstable ${mode} response — raise damping Kd or proportional stiffness Kp.`,
+      trace: sim.trace.filter((_, i) => i % 2 === 0).map((p) => ({
+        t: p.t,
+        y: Number(p.y.toFixed(4)),
+        u: Number(p.u.toFixed(3)),
+        p_term: Number(p.pTerm.toFixed(3)),
+        i_term: Number(p.iTerm.toFixed(3)),
+        d_term: Number(p.dTerm.toFixed(3)),
+      })),
+    };
+  },
+  evaluateControlLocusOffline(payload?: { plant_id?: string; gain_k?: number; delay_s?: number }): import("../core/types").ControlLocusResult {
+    const plantId = payload?.plant_id ?? "three_pole_breakaway";
+    const gainK = payload?.gain_k ?? 10.0;
+    const delayS = payload?.delay_s ?? 0.0;
+    const roots = solvePolynomialRoots(getPlantClosedLoopCoeffs(plantId, gainK, delayS));
+    const bibo = roots.every((r) => r.re < -1e-4) && delayS < 0.45;
+    return {
+      plant_id: plantId,
+      gain_k: gainK,
+      delay_s: delayS,
+      bibo_stable: bibo,
+      gain_margin_db: bibo ? 12.0 : -4.0,
+      phase_margin_deg: bibo ? Math.max(12, 62 - delayS * 110) : -12,
+      delay_margin_s: bibo ? 0.35 : 0,
+      regime: bibo ? "well_damped" : "unstable_rhp",
+      summary: bibo ? `LHP Stable (Gain K=${gainK.toFixed(1)}, delay ${delayS.toFixed(2)}s).` : `UNSTABLE closed-loop dynamics (RHP crossing or excess delay).`,
+      open_poles: [0, -2, -4],
+      open_zeros: plantId === "lead_compensator" ? [-2.5] : plantId === "non_minimum_phase" ? [2] : [],
+      poles: roots.map((r) => ({ re: Number(r.re.toFixed(4)), im: Number(r.im.toFixed(4)) })),
+    };
+  },
+  evaluateControlKalmanOffline(payload?: { q_noise?: number; r_noise?: number; gps_dropout?: boolean; steps?: number; seed?: number }): import("../core/types").ControlKalmanResult {
+    const q = payload?.q_noise ?? 0.14;
+    const r = payload?.r_noise ?? 1.4;
+    const drop = Boolean(payload?.gps_dropout);
+    const sim = runKalmanSimulation({ qNoise: q, rNoise: r, gpsDropout: drop, steps: payload?.steps ?? 40, seed: payload?.seed ?? 7 });
+    const refBest = Math.min(sim.gpsRmse, sim.imuRmse);
+    return {
+      q_noise: q,
+      r_noise: r,
+      gps_dropout: drop,
+      gps_rmse: Number(sim.gpsRmse.toFixed(3)),
+      imu_rmse: Number(sim.imuRmse.toFixed(3)),
+      kalman_rmse: Number(sim.kalmanRmse.toFixed(3)),
+      improvement_pct: Number((((refBest - sim.kalmanRmse) / Math.max(1e-4, refBest)) * 100).toFixed(1)),
+      final_gain: 0.45,
+      max_sigma: Number(sim.maxSigma.toFixed(3)),
+      summary: drop ? `GPS dropout tunnel: max 2σ widened to ±${(2 * sim.maxSigma).toFixed(2)}m.` : `Kalman RMSE ${sim.kalmanRmse.toFixed(3)}m beats raw sensors.`,
+      series: sim.series.map((s) => ({ t: s.t, truth: Number(s.truth.toFixed(3)), gps: s.gps !== null ? Number(s.gps.toFixed(3)) : null, imu: Number(s.imu.toFixed(3)), est: Number(s.est.toFixed(3)), sigma: Number(s.sigma.toFixed(3)) })),
+    };
+  },
+  evaluateControlRoboticsOffline(payload?: { target_x?: number; target_y?: number; l1?: number; l2?: number; elbow_up?: boolean; q_weight?: number; r_weight?: number }): import("../core/types").ControlRoboticsResult {
+    const tx = payload?.target_x ?? 1.15;
+    const ty = payload?.target_y ?? 0.85;
+    const l1 = payload?.l1 ?? 1.0;
+    const l2 = payload?.l2 ?? 0.85;
+    const elbowUp = payload?.elbow_up ?? true;
+    const qw = payload?.q_weight ?? 12.0;
+    const rw = payload?.r_weight ?? 1.0;
+    const pose = solveTwoLinkIK(tx, ty, l1, l2, elbowUp);
+    const lqr = solveDoubleIntegratorLqr(qw, rw);
+    return {
+      target_x: tx,
+      target_y: ty,
+      reachable: pose.reachable,
+      theta1_deg: Number(((pose.theta1Rad * 180) / Math.PI).toFixed(1)),
+      theta2_deg: Number(((pose.theta2Rad * 180) / Math.PI).toFixed(1)),
+      manipulability: Number(pose.manipulability.toFixed(3)),
+      near_singularity: pose.nearSingularity,
+      lqr_k: [Number(lqr.k1.toFixed(3)), Number(lqr.k2.toFixed(3))],
+      damping_ratio: Number(lqr.dampingRatio.toFixed(3)),
+      natural_freq: Number(lqr.naturalFreq.toFixed(3)),
+      effort_score: Number(lqr.k1.toFixed(2)),
+      summary: pose.nearSingularity ? `Near-singularity extension (μ=${pose.manipulability.toFixed(2)}).` : `Clean IK (μ=${pose.manipulability.toFixed(2)}); LQR ζ=${lqr.dampingRatio.toFixed(2)}.`,
+    };
+  },
+  checkControlQuizOffline(payload: { question_id: string; selected_index: number }): { correct: boolean; correct_index: number; explanation: string; score: number } {
+    const curr = this.getControlCurriculum();
     const q = curr.quiz_questions.find((x) => x.id === payload.question_id);
     if (!q) return { correct: false, correct_index: 0, explanation: "Offline check", score: 0 };
     const ok = Number(payload.selected_index) === Number(q.correct_index);

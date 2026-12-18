@@ -6751,4 +6751,158 @@ export interface SignalsFft2dResult {
   note: string;
 }
 
+// ── Control Theory, Cybernetics & Robotics (control) ──
+
+export interface ControlLabAction {
+  tab?: "overview" | "codex" | "labs" | "pid-lab" | "locus-lab" | "kalman-lab" | "robotics-lab" | "drills" | "atlas";
+  unitId?: string;
+  codexUnitId?: string;
+  labId?: string;
+  pidPreset?: string;
+  locusPreset?: string;
+  kalmanPreset?: string;
+  roboticsPreset?: string;
+}
+
+export interface ControlCurriculum {
+  factory_id: string;
+  title: string;
+  subtitle: string;
+  units: LoreUnit[];
+  labs: {
+    id: string;
+    title: string;
+    unit_id: string;
+    target_tab: string;
+    goal: string;
+    steps: {
+      id: string;
+      title: string;
+      instruction: string;
+      intuition: string;
+      takeaway?: string;
+      action?: ControlLabAction;
+    }[];
+  }[];
+  pid_presets: {
+    id: string;
+    label: string;
+    mode: "hover" | "pendulum";
+    kp: number;
+    ki: number;
+    kd: number;
+    anti_windup: boolean;
+    note: string;
+  }[];
+  locus_presets: {
+    id: string;
+    label: string;
+    plant_id: string;
+    gain_k: number;
+    delay_s: number;
+    note: string;
+  }[];
+  kalman_presets: {
+    id: string;
+    label: string;
+    q_noise: number;
+    r_noise: number;
+    gps_dropout: boolean;
+    note: string;
+  }[];
+  robotics_presets: {
+    id: string;
+    label: string;
+    target_x: number;
+    target_y: number;
+    elbow_up: boolean;
+    q_weight: number;
+    r_weight: number;
+    note: string;
+  }[];
+  quiz_questions: {
+    id: string;
+    unit_id: string;
+    question: string;
+    options: string[];
+    correct_index: number;
+    explanation: string;
+  }[];
+  rubric_challenges: {
+    id: string;
+    unit_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+  }[];
+  srs_cards: SrsCard[];
+  landmarks: { title: string; finding: string; lesson: string }[];
+  library: { title: string; author: string; category: string; why: string }[];
+  glossary: { term: string; definition: string }[];
+  related_videos: { youtube_id: string; title: string; channel: string; focus: string }[];
+}
+
+export interface ControlPidResult {
+  mode: "hover" | "pendulum";
+  kp: number;
+  ki: number;
+  kd: number;
+  setpoint: number;
+  anti_windup: boolean;
+  overshoot_pct: number;
+  rise_time_s: number | null;
+  settling_time_s: number;
+  steady_state_error: number;
+  is_stable: boolean;
+  peak_value: number;
+  summary: string;
+  trace: { t: number; y: number; u: number; p_term: number; i_term: number; d_term: number }[];
+}
+
+export interface ControlLocusResult {
+  plant_id: string;
+  gain_k: number;
+  delay_s: number;
+  bibo_stable: boolean;
+  gain_margin_db: number;
+  phase_margin_deg: number;
+  delay_margin_s: number;
+  regime: string;
+  summary: string;
+  open_poles: number[];
+  open_zeros: number[];
+  poles: { re: number; im: number }[];
+}
+
+export interface ControlKalmanResult {
+  q_noise: number;
+  r_noise: number;
+  gps_dropout: boolean;
+  gps_rmse: number;
+  imu_rmse: number;
+  kalman_rmse: number;
+  improvement_pct: number;
+  final_gain: number;
+  max_sigma: number;
+  summary: string;
+  series: { t: number; truth: number; gps: number | null; imu: number; est: number; sigma: number }[];
+}
+
+export interface ControlRoboticsResult {
+  target_x: number;
+  target_y: number;
+  reachable: boolean;
+  theta1_deg: number;
+  theta2_deg: number;
+  manipulability: number;
+  near_singularity: boolean;
+  lqr_k: [number, number];
+  damping_ratio: number;
+  natural_freq: number;
+  effort_score: number;
+  summary: string;
+}
+
+
 

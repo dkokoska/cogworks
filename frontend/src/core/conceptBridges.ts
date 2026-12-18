@@ -1322,6 +1322,90 @@ export const CURATED_BRIDGES: CuratedBridge[] = [
     },
     thoughtExperiment: "What happens if an audio DAC adds infinitesimal shaped dither noise before truncating to 16 bits?",
   },
+  {
+    id: "control-signals",
+    factoryA: "control",
+    factoryB: "signals",
+    title: "Continuous s-Plane Poles vs Discrete Z-Plane Stability",
+    tagline: "Mapping continuous Left-Half Plane decay σ < 0 directly inside the digital unit circle via z = e^{sT}.",
+    sharedPattern:
+      "Every continuous-time root locus branch crossing jω maps exponentially via z = e^{sT_s} straight onto |z| = 1 — uniting analog controller stability with discrete DSP biquads.",
+    sharedFormula: "$z = e^{s T_s} \\implies \\operatorname{Re}(s) < 0 \\iff |z| < 1$",
+    inA: {
+      heading: "Complex s-Plane Root Locus & Phase Margins",
+      detail: "Sweep Gain K past K=48 and add latency τ to cross jω instability.",
+      tab: "locus-lab",
+    },
+    inB: {
+      heading: "Z-Plane Conjugate Pole–Zero Sculptor",
+      detail: "Drag unit-circle poles inward to guarantee BIBO filter decay h[n].",
+      tab: "zplane-lab",
+    },
+    thoughtExperiment: "Why can extra digital transport latency (sampling period T_s or computation delay) destabilize a controller that was rock-solid in continuous physics?",
+  },
+  {
+    id: "control-diffeq",
+    factoryA: "control",
+    factoryB: "diffeq",
+    title: "Reshaping Unstable Eigenvalues Via Feedback Gains",
+    tagline: "Passive differential equations suffer fixed eigenvalues λ; active feedback rewires A − BK to balance unstable poles.",
+    sharedPattern:
+      "An upright inverted pendulum owns a natural positive eigenvalue +√(g/L); state feedback replaces open-loop drift matrix A cleanly with stabilized A_cl = A − BK.",
+    sharedFormula: "$\\dot{x} = (A - B K)x, \\quad \\operatorname{Re}(\\lambda(A - BK)) < 0$",
+    inA: {
+      heading: "PID Hover & Upright Inverted Pendulum",
+      detail: "Push Kp above gravity stiffness to flip collapse into stable balance.",
+      tab: "pid-lab",
+    },
+    inB: {
+      heading: "Eigenvalues, Trace–Determinant & Phase Portraits",
+      detail: "Visualize saddle points vs stable inward spirals across phase space.",
+      tab: "phase-lab",
+    },
+    thoughtExperiment: "Why does adding pure friction Kd without sufficient spring Kp fail to hold an inverted pendulum upright?",
+  },
+  {
+    id: "control-probstats",
+    factoryA: "control",
+    factoryB: "probstats",
+    title: "Bayesian Precision Weighting Inside the Kalman Filter",
+    tagline: "Multiplying Gaussian prior predictions and noisy measurements produces the exact minimum-variance state belief.",
+    sharedPattern:
+      "Kalman Gain K = σ_pred² / (σ_pred² + σ_meas²) is literally conjugate Gaussian Bayes updating performed recursively every millisecond inside rockets and robots.",
+    sharedFormula: "$K = \\frac{\\sigma_{\\text{pred}}^2}{\\sigma_{\\text{pred}}^2 + \\sigma_{\\text{meas}}^2}, \\quad \\sigma_{\\text{post}}^2 = (1 - K)\\sigma_{\\text{pred}}^2$",
+    inA: {
+      heading: "Kalman GPS + IMU Tunnel Fusion",
+      detail: "Track ±2σ belief corridors expanding during GPS blackouts.",
+      tab: "kalman-lab",
+    },
+    inB: {
+      heading: "Bayes Grids & Gaussian Distributions",
+      detail: "Explore prior-to-posterior variance sharpening from repeated evidence.",
+      tab: "bayes-lab",
+    },
+    thoughtExperiment: "When a car drives into a GPS blackout tunnel, why does its Kalman filter keep predicting without crashing — yet visibly widen its uncertainty shadow?",
+  },
+  {
+    id: "control-systhink",
+    factoryA: "control",
+    factoryB: "systhink",
+    title: "Delays, Hunting Oscillations & Cybernetic Feedback",
+    tagline: "The exact phase-margin transport collapse that breaks control loops explains supply-chain bullwhip oscillations.",
+    sharedPattern:
+      "Aggressive proportional correction paired with measurement delay τ injects −ωτ lag past −180°, turning calm balancing loops into runaway hunting waves across rockets and economies alike.",
+    sharedFormula: "$\\text{Delay Margin} = \\frac{\\text{PM}_{\\text{rad}}}{\\omega_{gc}}$",
+    inA: {
+      heading: "Transport Delay Phase Collapse Lab",
+      detail: "Raise network delay τ until gentle feedback breaks into oscillation.",
+      tab: "locus-lab",
+    },
+    inB: {
+      heading: "Stocks, Delays & Bullwhip Archetypes",
+      detail: "Simulate policy overshoot caused by delayed inventory feedback.",
+      tab: "delay-lab",
+    },
+    thoughtExperiment: "What simple structural fix (beyond lowering aggression Kp) stops hunting oscillations in both delayed shower valves and global supply chains?",
+  },
 ];
 
 export interface NormalizedCuratedMatch {

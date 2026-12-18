@@ -372,6 +372,17 @@ export const MAP_NODES: MapNode[] = [
     tracks: ["physics-quantum", "ai-math", "systems-gamedev"],
     summary: "Fourier waterfalls, Radix-2 FFT butterflies, Nyquist aliasing, Z-plane biquad poles & 2D k-space masks.",
   },
+  {
+    id: "control",
+    title: "Control Theory, Cybernetics & Robotics",
+    shortTag: "Frontier · Control & Robotics",
+    col: 2,
+    row: 24,
+    accent: "#f59e0b",
+    wing: "lore",
+    tracks: ["physics-quantum", "ai-math", "systems-gamedev"],
+    summary: "PID windup & pendulums, s-plane Root Locus margins, Kalman GPS+IMU fusion & 2-link IK / CARE LQR.",
+  },
 
   // Col 3: Forge & Missions Studios
   {
@@ -738,4 +749,10 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "music", to: "signals", why: "Harmonic series, formants & timbral synthesis share identical Fourier spectral geometry" },
   { from: "algorithms", to: "signals", why: "Divide-and-conquer recursion accelerates O(N^2) DFT projections into the O(N log N) Radix-2 FFT" },
   { from: "infotheory", to: "signals", why: "Nyquist–Shannon sampling & Gaussian SNR unify into Shannon channel capacity C = B log2(1 + S/N)" },
+  { from: "signals", to: "control", why: "Discrete Z-plane poles and frequency margins mirror continuous s-plane feedback stability via z = e^{sT}" },
+  { from: "diffeq", to: "control", why: "Phase-plane eigenvalues Re(λ) < 0 directly govern PID & LQR closed-loop exponential decay" },
+  { from: "physics", to: "control", why: "Rigid-body inertia, torque & gravity tension form physical plant dynamics for hoverers and pendulums" },
+  { from: "linalg", to: "control", why: "Matrix rank tests, Riccati equations & 2×2 arm Jacobians drive controllability and robotics" },
+  { from: "probstats", to: "control", why: "Recursive Gaussian covariance updates balance process drift Q against GPS sensor variance R" },
+  { from: "systhink", to: "control", why: "Reinforcing vs balancing feedback loops formalize mathematically into servo control and cybernetics" },
 ];

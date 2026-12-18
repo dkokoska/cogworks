@@ -967,6 +967,13 @@ export const SIGNALS_TOUR_STEPS: TourStep<import("../types").SignalsLabAction>[]
   { title: "4. Carve 60 Hz Notches on Z-Plane & Clean 2D k-Space", body: "Place zeros right on the unit circle vs. poles just inside (|p| < 1), then paint away periodic stripe spikes directly inside 2D image k-space.", hint: "Test 36 SM-2 flashcards in Proving Grounds.", action: { tab: "fft2d-lab", fft2dPreset: "rings_scanlines", fft2dMask: "notch_stripes" } },
 ];
 
+export const CONTROL_TOUR_STEPS: TourStep<import("../types").ControlLabAction>[] = [
+  { title: "1. Control Theory, Cybernetics & Robotics", body: "Unite closed-loop PID stabilization, complex s-plane Root Locus margins, optimal Kalman sensor fusion, LQR state feedback & 2-link robot kinematics.", hint: "Start in the PID Rocket & Pendulum Rig.", action: { tab: "overview" } },
+  { title: "2. Expose Gravity Droop, Windup & Pendulum Balance", body: "Trigger integral windup during thruster saturation or balance an open-loop unstable inverted pendulum against live wind impulses.", hint: "Check s-Plane Root Locus next.", action: { tab: "pid-lab", pidPreset: "pendulum_balance" } },
+  { title: "3. Push s-Plane Poles Past Stability & Transport Lag", body: "Slide Gain K past K=48 on 1/[s(s+2)(s+4)] or raise latency τ until Phase Margin drops negative.", hint: "Fuse GPS + IMU through a tunnel blackout next.", action: { tab: "kalman-lab", kalmanPreset: "gps_tunnel_dropout" } },
+  { title: "4. Drag 2-Link IK Near Singularities & Sweep LQR", body: "Toggle elbow-up vs elbow-down, drive μ = |L1 L2 sin θ2| toward singular extension, and test Q vs R Riccati effort.", hint: "Drill 36 SM-2 cards in Proving Grounds.", action: { tab: "robotics-lab", roboticsPreset: "singular_stretch" } },
+];
+
 export function GuidedTour<TAction = any>({
   stepIndex,
   steps,

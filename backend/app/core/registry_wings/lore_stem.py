@@ -93,6 +93,15 @@ from app.factories.comporg.router import (
     router as comporg_router,
     seed_comporg_data,
 )
+from app.factories.control.playbook import render_control_playbook_html
+from app.factories.control.router import (
+    export_control_snapshot,
+    get_control_summary_metrics,
+    import_control_snapshot,
+    reset_control_progress,
+    router as control_router,
+    seed_control_data,
+)
 from app.factories.cyber.playbook import render_cyber_playbook_html
 from app.factories.cyber.router import (
     export_cyber_snapshot,
@@ -1218,5 +1227,36 @@ LORE_STEM_FACTORIES: list[FactorySpec] = [
         render_playbook_fn=render_signals_playbook_html,
         router=signals_router,
         seed_fn=seed_signals_data,
+    ),
+    FactorySpec(
+        id="control",
+        name="Control Theory, Cybernetics & Robotics",
+        subtitle="PID Hover & Pendulums, s-Plane Root Locus, Kalman Sensor Fusion & 2-Link LQR Robotics",
+        domain="Physics & Space · Control & Robotics",
+        description=(
+            "Tune rocket hover & inverted pendulum PIDs with wind gusts and anti-windup, steer s-plane poles across "
+            "Gain/Phase/Delay stability boundaries, fuse drifting IMU + noisy GPS through Kalman tunnels, and pilot "
+            "a 2-link robot arm through inverse kinematics singularities with optimal CARE LQR feedback."
+        ),
+        accent_color="#f59e0b",
+        icon="compass",
+        wing="lore",
+        status="active",
+        tags=["PID & Pendulum", "Root Locus", "Kalman Fusion", "2-Link IK / LQR", "36 SM-2 Cards"],
+        highlights=[
+            "Live 60fps PID Rocket Hover & Inverted Pendulum Canvas with Wind Gusts & Anti-Windup clamps",
+            "Complex s-Plane Root Locus & Transport Delay analyzer computing Gain, Phase & Delay stability margins",
+            "Kalman Sensor Fusion lab blending drifting IMU & noisy GPS with live 2σ tunnel blackout tracking",
+            "Draggable 2-Link Robot Inverse Kinematics & CARE LQR Workbench exposing Jacobian singularities",
+        ],
+        has_playbook=True,
+        has_portable=True,
+        summary_metrics_fn=get_control_summary_metrics,
+        export_snapshot_fn=export_control_snapshot,
+        import_snapshot_fn=import_control_snapshot,
+        reset_progress_fn=reset_control_progress,
+        render_playbook_fn=render_control_playbook_html,
+        router=control_router,
+        seed_fn=seed_control_data,
     ),
 ]
