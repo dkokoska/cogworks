@@ -8822,11 +8822,31 @@ export interface FactoryActivityRow {
 export interface HistoryTimelineItem {
   id: string;
   kind: "athena" | "srs" | "lab" | "drill" | "note" | "exam";
+  record_type?: "athena_message" | "srs_review" | "lab_progress" | "drill_attempt" | "codex_note" | "saved_discussion" | "exam_attempt";
+  record_id?: string;
+  exportable?: boolean;
   factory_id: string;
   factory_name: string;
   title: string;
   subtitle: string;
   timestamp: string;
+}
+
+export interface HistoryExportRequest {
+  source_type: "codex_note" | "saved_discussion";
+  source_id: number;
+  destination: "scoop" | "inkwell";
+  issue_id?: number;
+}
+
+export interface HistoryExportResponse {
+  ok: boolean;
+  destination: "scoop" | "inkwell";
+  issue_id?: number;
+  story_id?: number;
+  submission_id?: number;
+  title: string;
+  rubric_name?: string;
 }
 
 export interface HistorySummaryResponse {

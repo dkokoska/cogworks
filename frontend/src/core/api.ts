@@ -46,6 +46,8 @@ import type {
   HashAnalyzeResult,
   HistoryCleanRequest,
   HistoryCleanResponse,
+  HistoryExportRequest,
+  HistoryExportResponse,
   HistorySummaryResponse,
   InkwellAiCheck,
   InkwellAssignment,
@@ -250,6 +252,26 @@ export const cogworksApi = {
       };
     }
     return apiJson("/api/suite/database/compact", { method: "POST" });
+  },
+
+  async deleteHistoryItem(recordType: string, recordId: string): Promise<{ status: string; record_type: string; record_id: string }> {
+    if (IS_STANDALONE) {
+      return { status: "ok", record_type: recordType, record_id: recordId };
+    }
+    return apiJson(
+      `/api/suite/history/item/${encodeURIComponent(recordType)}/${encodeURIComponent(recordId)}`,
+      { method: "DELETE" }
+    );
+  },
+
+  async exportHistoryItem(payload: HistoryExportRequest): Promise<HistoryExportResponse> {
+    if (IS_STANDALONE) {
+      throw new Error("Cross-studio export requires the local CogWorks backend.");
+    }
+    return apiJson("/api/suite/history/export", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
 
   // ── Organic Chemistry ──

@@ -14,10 +14,12 @@ export interface GuidedTrack {
   accent: string;
   estimatedLabel: string;
   stops: GuidedTrackStop[];
+  isCustom?: boolean;
 }
 
 export const ACTIVE_TRACK_KEY = "cogworks_active_track_v1";
 export const TRACK_STOPS_KEY = "cogworks_track_stops_v1";
+export const CUSTOM_TRACKS_KEY = "cogworks_custom_tracks_v1";
 
 export const GUIDED_TRACKS: GuidedTrack[] = [
   {
@@ -1488,11 +1490,55 @@ function notifyTrackChange(): void {
   }
 }
 
+export function getCustomTracks(): GuidedTrack[] {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_TRACKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((t): t is GuidedTrack => Boolean(t && typeof t.id === "string" && typeof t.title === "string" && Array.isArray(t.stops)))
+      .map((t) => ({ ...t, isCustom: true }));
+  } catch {
+    return [];
+  }
+}
+
+export function getAllTracks(): GuidedTrack[] {
+  return [...getCustomTracks(), ...GUIDED_TRACKS];
+}
+
+export function saveCustomTrack(track: GuidedTrack): GuidedTrack[] {
+  const existing = getCustomTracks().filter((t) => t.id !== track.id);
+  const next: GuidedTrack[] = [{ ...track, isCustom: true }, ...existing];
+  try {
+    window.localStorage.setItem(CUSTOM_TRACKS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+  notifyTrackChange();
+  return next;
+}
+
+export function deleteCustomTrack(trackId: string): GuidedTrack[] {
+  const next = getCustomTracks().filter((t) => t.id !== trackId);
+  try {
+    window.localStorage.setItem(CUSTOM_TRACKS_KEY, JSON.stringify(next));
+    if (window.localStorage.getItem(ACTIVE_TRACK_KEY) === trackId) {
+      window.localStorage.removeItem(ACTIVE_TRACK_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  notifyTrackChange();
+  return next;
+}
+
 export function getActiveTrackId(): string | null {
   try {
     const val = window.localStorage.getItem(ACTIVE_TRACK_KEY);
     if (!val) return null;
-    return GUIDED_TRACKS.some((t) => t.id === val) ? val : null;
+    return getAllTracks().some((t) => t.id === val) ? val : null;
   } catch {
     return null;
   }

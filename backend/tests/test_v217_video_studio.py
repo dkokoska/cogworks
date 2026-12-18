@@ -360,12 +360,13 @@ def test_omni_clip_guardrails_and_sync_generation(monkeypatch, tmp_path):
             assert clip["media_url"] == f"/api/videos/{clip['id']}/media"
 
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.5.0"
+        assert suite["suite"]["version"] == "3.5.1"
 
 
 def test_curated_frontier_packs_integrity_and_idempotent_install():
-    assert len(CURATED_VIDEO_PACKS) == 5
+    assert len(CURATED_VIDEO_PACKS) == 7
     seen_ids: set[str] = set()
+    seen_factories: set[str] = set()
     for pack in CURATED_VIDEO_PACKS:
         assert len(pack["items"]) >= 5
         for item in pack["items"]:
@@ -373,11 +374,19 @@ def test_curated_frontier_packs_integrity_and_idempotent_install():
             assert yt_id and yt_id not in seen_ids
             seen_ids.add(yt_id)
             assert item["factory_id"] in FACTORIES_BY_ID
+            seen_factories.add(item["factory_id"])
             assert item["url"] == f"https://www.youtube.com/watch?v={yt_id}"
             assert item["format"] in {"explainer", "talk"}
 
     total_curated = len(seen_ids)
-    assert total_curated >= 25
+    assert total_curated == 45
+    expected_new_15 = {
+        "alife", "signals", "control", "networks", "bayesian",
+        "topology", "qcomp", "rlworld", "zkcrypto",
+        "architecture", "pharma", "design",
+        "geometry", "coding", "geoscience",
+    }
+    assert expected_new_15 <= seen_factories
 
     with TestClient(app) as client:
         cur = client.get("/api/videos/curated", params={"factory_id": "cellbio"})

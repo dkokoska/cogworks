@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -244,6 +245,9 @@ def get_history_summary(db: Session, limit: int = 40) -> dict[str, Any]:
                 {
                     "id": f"athena-{m.id}",
                     "kind": "athena",
+                    "record_type": "athena_message",
+                    "record_id": str(m.id),
+                    "exportable": False,
                     "factory_id": m.factory_id,
                     "factory_name": _factory_label(m.factory_id),
                     "title": snippet or "Athena question",
@@ -264,6 +268,9 @@ def get_history_summary(db: Session, limit: int = 40) -> dict[str, Any]:
                 {
                     "id": f"srs-{r.id}",
                     "kind": "srs",
+                    "record_type": "srs_review",
+                    "record_id": str(r.id),
+                    "exportable": False,
                     "factory_id": r.factory_id,
                     "factory_name": _factory_label(r.factory_id),
                     "title": f"Reviewed card ({rating_labels.get(r.rating, str(r.rating))})",
@@ -286,6 +293,9 @@ def get_history_summary(db: Session, limit: int = 40) -> dict[str, Any]:
                 {
                     "id": f"lab-{lp.step_id}",
                     "kind": "lab",
+                    "record_type": "lab_progress",
+                    "record_id": str(lp.step_id),
+                    "exportable": False,
                     "factory_id": lp.factory_id,
                     "factory_name": _factory_label(lp.factory_id),
                     "title": f"Completed lab step: {lp.step_id}",
@@ -305,6 +315,9 @@ def get_history_summary(db: Session, limit: int = 40) -> dict[str, Any]:
                 {
                     "id": f"drill-{d.id}",
                     "kind": "drill",
+                    "record_type": "drill_attempt",
+                    "record_id": str(d.id),
+                    "exportable": False,
                     "factory_id": d.factory_id,
                     "factory_name": _factory_label(d.factory_id),
                     "title": d.topic or d.drill_type.title(),
@@ -324,6 +337,9 @@ def get_history_summary(db: Session, limit: int = 40) -> dict[str, Any]:
                 {
                     "id": f"note-{n.id}",
                     "kind": "note",
+                    "record_type": "codex_note",
+                    "record_id": str(n.id),
+                    "exportable": True,
                     "factory_id": n.factory_id,
                     "factory_name": _factory_label(n.factory_id),
                     "title": n.heading,
@@ -345,6 +361,9 @@ def get_history_summary(db: Session, limit: int = 40) -> dict[str, Any]:
                 {
                     "id": f"saved-{sd.id}",
                     "kind": "note",
+                    "record_type": "saved_discussion",
+                    "record_id": str(sd.id),
+                    "exportable": True,
                     "factory_id": sd.factory_id,
                     "factory_name": _factory_label(sd.factory_id),
                     "title": sd.title,
@@ -364,6 +383,9 @@ def get_history_summary(db: Session, limit: int = 40) -> dict[str, Any]:
                     {
                         "id": f"exam-{fid}-{ex.id}",
                         "kind": "exam",
+                        "record_type": "exam_attempt",
+                        "record_id": f"{fid}:{ex.id}",
+                        "exportable": False,
                         "factory_id": fid,
                         "factory_name": _factory_label(fid),
                         "title": f"{label} {str(mode_label).replace('_', ' ').title()}",
@@ -740,4 +762,196 @@ def clean_history(
         "total": sum(counts.values()),
         "protected_untouched": protected_untouched,
         "compact": compact_result,
+    }
+
+
+_RECORD_TYPE_INT_MODELS: dict[str, Any] = {
+    "athena_message": TutorMessage,
+    "srs_review": SrsReview,
+    "drill_attempt": DrillAttempt,
+    "codex_note": CodexNote,
+    "saved_discussion": SavedTutorDiscussion,
+}
+_EXAM_MODELS_BY_ID: dict[str, Any] = {fid: model for fid, _label, model in _EXAM_SPECS}
+
+
+def delete_history_item(db: Session, record_type: str, record_id: str) -> dict[str, Any]:
+    """Delete a single history row cleanly by record_type + record_id."""
+    rt = (record_type or "").strip()
+    rid = (record_id or "").strip()
+    if rt in _RECORD_TYPE_INT_MODELS:
+        try:
+            pk = int(rid)
+        except ValueError as exc:
+            raise ValueError(f"Invalid integer id '{rid}' for '{rt}'.") from exc
+        row = db.get(_RECORD_TYPE_INT_MODELS[rt], pk)
+        if row is None:
+            raise LookupError(f"{rt} #{pk} not found.")
+        db.delete(row)
+        db.commit()
+        return {"status": "ok", "record_type": rt, "record_id": rid}
+
+    if rt == "lab_progress":
+        row = db.get(LabProgress, rid)
+        if row is None:
+            raise LookupError(f"lab_progress '{rid}' not found.")
+        db.delete(row)
+        db.commit()
+        return {"status": "ok", "record_type": rt, "record_id": rid}
+
+    if rt == "exam_attempt":
+        if ":" not in rid:
+            raise ValueError("exam_attempt id must be formatted as '<factory_id>:<attempt_id>'.")
+        fid, raw_id = rid.split(":", 1)
+        model = _EXAM_MODELS_BY_ID.get(fid)
+        if model is None:
+            raise ValueError(f"Unknown exam factory '{fid}'.")
+        try:
+            pk = int(raw_id)
+        except ValueError as exc:
+            raise ValueError(f"Invalid exam attempt id '{raw_id}'.") from exc
+        row = db.get(model, pk)
+        if row is None:
+            raise LookupError(f"exam_attempt '{rid}' not found.")
+        db.delete(row)
+        db.commit()
+        return {"status": "ok", "record_type": rt, "record_id": rid}
+
+    raise ValueError(f"Unsupported record_type '{rt}'.")
+
+
+def export_study_item(
+    db: Session,
+    *,
+    source_type: str,
+    source_id: int,
+    destination: str,
+    issue_id: Optional[int] = None,
+) -> dict[str, Any]:
+    """Export a CodexNote or SavedTutorDiscussion into Scoop Publishing Studio or Inkwell Writing Studio."""
+    if source_type not in {"codex_note", "saved_discussion"}:
+        raise ValueError(f"Unsupported source_type '{source_type}'.")
+    if destination not in {"scoop", "inkwell"}:
+        raise ValueError(f"Unsupported destination '{destination}'.")
+
+    if source_type == "codex_note":
+        note = db.get(CodexNote, source_id)
+        if note is None:
+            raise LookupError(f"codex_note #{source_id} not found.")
+        title = (note.heading or "Living Codex Note").strip()[:240]
+        subtitle = f"{_factory_label(note.factory_id)} · Living Codex ({note.source_type.replace('_', ' ')})"
+        parts = [note.body.strip()]
+        if note.callout_body.strip():
+            ctitle = note.callout_title.strip() or "Key Takeaway"
+            parts.append(f"**{ctitle}**\n\n{note.callout_body.strip()}")
+        body = "\n\n".join(p for p in parts if p).strip() or title
+        kicker = "CODEX STUDY GUIDE"
+        origin_byline = f"CogWorks Codex · {_factory_label(note.factory_id)}"
+        model_used = note.model_used or ""
+        prompt_text = f"Expand and polish this Living Codex note on '{title}' from {_factory_label(note.factory_id)}."
+    else:
+        sd = db.get(SavedTutorDiscussion, source_id)
+        if sd is None:
+            raise LookupError(f"saved_discussion #{source_id} not found.")
+        title = (sd.title or "Athena Discussion").strip()[:240]
+        subtitle = f"{_factory_label(sd.factory_id)} · {sd.topic or 'Athena Coach Session'}"
+        try:
+            msgs = json.loads(sd.messages_json or "[]")
+            if not isinstance(msgs, list):
+                msgs = []
+        except (ValueError, TypeError):
+            msgs = []
+        blocks: list[str] = []
+        if sd.summary_preview.strip():
+            blocks.append(sd.summary_preview.strip())
+        for m in msgs:
+            if not isinstance(m, dict):
+                continue
+            role = "Learner" if str(m.get("role")) == "user" else "Athena"
+            content = str(m.get("content") or "").strip()
+            if content:
+                blocks.append(f"**{role}:** {content}")
+        body = "\n\n".join(blocks).strip() or title
+        kicker = "ATHENA DIALOGUE"
+        origin_byline = f"Athena Coach · {_factory_label(sd.factory_id)}"
+        model_used = ""
+        prompt_text = f"Synthesize this saved Athena discussion on '{sd.topic or title}' into a clear study essay."
+
+    if destination == "scoop":
+        from app.factories.scoop.constants import _count_words, extract_starter_pull_quote
+        from app.factories.scoop.models import ScoopIssue, ScoopStory
+        from app.factories.scoop.service import seed_scoop_starter_issue
+
+        seed_scoop_starter_issue(db, force=False)
+        issue = (
+            db.get(ScoopIssue, issue_id)
+            if issue_id is not None and issue_id > 0
+            else db.scalar(select(ScoopIssue).order_by(ScoopIssue.updated_at.desc(), ScoopIssue.id.desc()))
+        )
+        if issue is None:
+            raise LookupError("Target Scoop issue not found.")
+        max_pos = db.scalar(select(func.max(ScoopStory.position)).where(ScoopStory.issue_id == issue.id))
+        next_pos = (int(max_pos) + 1) if max_pos is not None else 0
+        story = ScoopStory(
+            issue_id=issue.id,
+            source_kind="external",
+            slot="feature",
+            position=next_pos,
+            kicker=kicker,
+            headline=title,
+            subhead=subtitle[:280],
+            byline=origin_byline[:160],
+            pull_quote=(extract_starter_pull_quote(body) or subtitle)[:320],
+            body=body,
+            editorial_status="draft",
+            word_count=_count_words(body),
+        )
+        db.add(story)
+        issue.updated_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(story)
+        return {
+            "ok": True,
+            "destination": "scoop",
+            "issue_id": issue.id,
+            "story_id": story.id,
+            "title": story.headline,
+        }
+
+    from app.factories.inkwell.models import InkwellRubric, InkwellSubmission
+    from app.factories.inkwell.router import seed_inkwell_data
+
+    seed_inkwell_data(db)
+    rubrics = db.scalars(select(InkwellRubric)).all()
+    rubric = next(
+        (r for r in rubrics if "expository" in r.id.lower() or "expository" in r.rubric_type.lower()),
+        rubrics[0] if rubrics else None,
+    )
+    rubric_id = rubric.id if rubric else "expository"
+    rubric_name = rubric.name if rubric else "Expository Clarity Rubric"
+    grade_level = rubric.grade_level if rubric else "College / University"
+    words = len(body.split())
+
+    sub = InkwellSubmission(
+        title=title,
+        student_name=origin_byline[:160],
+        assignment_name="Study Trail Export",
+        grade_level=grade_level,
+        rubric_id=rubric_id,
+        rubric_name=rubric_name,
+        prompt_text=prompt_text[:2000],
+        essay_text=body,
+        word_count=words,
+        summary=subtitle[:500],
+        model_used=model_used[:120],
+    )
+    db.add(sub)
+    db.commit()
+    db.refresh(sub)
+    return {
+        "ok": True,
+        "destination": "inkwell",
+        "submission_id": sub.id,
+        "title": sub.title,
+        "rubric_name": rubric_name,
     }

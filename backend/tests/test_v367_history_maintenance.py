@@ -175,6 +175,42 @@ def test_history_summary_dry_run_scoped_clean_and_compact():
         setting = db.get(AppSetting, "test_setting_keep")
         assert setting is not None and setting.value == "preserve-me"
 
+    # Per-item delete removes only that single message; second attempt returns 404
+    with SessionLocal() as db:
+        kept_msg = db.scalar(select(TutorMessage))
+        assert kept_msg is not None
+        kept_msg_id = kept_msg.id
+        note_id = db.scalar(select(CodexNote.id))
+        saved_id = db.scalar(select(SavedTutorDiscussion.id))
+        assert note_id is not None and saved_id is not None
+
+    r_del_one = client.delete(f"/api/suite/history/item/athena_message/{kept_msg_id}")
+    assert r_del_one.status_code == 200
+    assert r_del_one.json()["status"] == "ok"
+    r_del_again = client.delete(f"/api/suite/history/item/athena_message/{kept_msg_id}")
+    assert r_del_again.status_code == 404
+
+    # Cross-studio export: CodexNote -> Scoop story, SavedTutorDiscussion -> Inkwell submission
+    r_exp_scoop = client.post(
+        "/api/suite/history/export",
+        json={"source_type": "codex_note", "source_id": note_id, "destination": "scoop"},
+    )
+    assert r_exp_scoop.status_code == 200
+    exp_scoop = r_exp_scoop.json()
+    assert exp_scoop["ok"] is True
+    assert exp_scoop["destination"] == "scoop"
+    assert exp_scoop["story_id"] > 0
+
+    r_exp_ink = client.post(
+        "/api/suite/history/export",
+        json={"source_type": "saved_discussion", "source_id": saved_id, "destination": "inkwell"},
+    )
+    assert r_exp_ink.status_code == 200
+    exp_ink = r_exp_ink.json()
+    assert exp_ink["ok"] is True
+    assert exp_ink["destination"] == "inkwell"
+    assert exp_ink["submission_id"] > 0
+
     # Compact SQLite returns ok & non-negative byte counts
     r_compact = client.post("/api/suite/database/compact")
     assert r_compact.status_code == 200

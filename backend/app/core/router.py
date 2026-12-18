@@ -26,7 +26,13 @@ from app.core.ai_engine import (
     synthesize_concept_bridge,
     update_ai_config,
 )
-from app.core.maintenance import clean_history, compact_database, get_history_summary
+from app.core.maintenance import (
+    clean_history,
+    compact_database,
+    delete_history_item,
+    export_study_item,
+    get_history_summary,
+)
 from app.core.math_solver import MAX_FORMULA_LEN, analyze_formula
 from app.core.models import CodexNote, DrillAttempt, LabProgress, SavedTutorDiscussion, SrsCard, StudioVideo, TutorMessage
 from app.core.portable_export import (
@@ -348,6 +354,39 @@ def suite_history_clean(payload: HistoryCleanRequest, db: Session = Depends(get_
 @router.post("/suite/database/compact")
 def suite_database_compact():
     return compact_database()
+
+
+class HistoryExportRequest(BaseModel):
+    source_type: Literal["codex_note", "saved_discussion"]
+    source_id: int
+    destination: Literal["scoop", "inkwell"]
+    issue_id: Optional[int] = None
+
+
+@router.delete("/suite/history/item/{record_type}/{record_id:path}")
+def suite_history_delete_item(record_type: str, record_id: str, db: Session = Depends(get_db)):
+    try:
+        return delete_history_item(db, record_type, record_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/suite/history/export")
+def suite_history_export(payload: HistoryExportRequest, db: Session = Depends(get_db)):
+    try:
+        return export_study_item(
+            db,
+            source_type=payload.source_type,
+            source_id=payload.source_id,
+            destination=payload.destination,
+            issue_id=payload.issue_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.post("/suite/progress/reset")

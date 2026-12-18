@@ -78,8 +78,8 @@ import {
 import { HubPreferencesTab } from "../components/HubPreferencesTab";
 import {
   getActiveTrackId,
+  getAllTracks,
   getCompletedStopKeys,
-  GUIDED_TRACKS,
   isTrackStopExplored,
   setActiveTrackId,
 } from "../learningTracks";
@@ -282,8 +282,8 @@ export function SuiteHomePage({
   }, []);
 
   const activeTrack = useMemo(
-    () => (activeTrackId ? GUIDED_TRACKS.find((t) => t.id === activeTrackId) || null : null),
-    [activeTrackId]
+    () => (activeTrackId ? getAllTracks().find((t) => t.id === activeTrackId) || null : null),
+    [activeTrackId, completedStopKeys, discoveries]
   );
 
   const factories: FactoryInfo[] = info?.factories || [];
@@ -735,7 +735,7 @@ export function SuiteHomePage({
             <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
               <span>
-                <strong className="text-white">Live Browser Demo:</strong> All 60 studios run locally in your browser (progress saved to <code className="rounded bg-slate-900/80 px-1 py-0.5 text-[11px] text-cyan-200">localStorage</code>). Self-host{" "}
+                <strong className="text-white">Live Browser Demo:</strong> All 75 studios run locally in your browser (progress saved to <code className="rounded bg-slate-900/80 px-1 py-0.5 text-[11px] text-cyan-200">localStorage</code>). Self-host{" "}
                 <a
                   href="https://github.com/dkokoska/cogworks"
                   target="_blank"
@@ -774,7 +774,7 @@ export function SuiteHomePage({
                 CogWorks Curiosity Factory
               </h1>
               <span className="font-mono text-[10px] font-medium text-slate-500">
-                v{info?.suite.version || "3.5.0"}
+                v{info?.suite.version || "3.5.1"}
               </span>
             </div>
           </button>

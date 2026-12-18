@@ -1,29 +1,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   Check,
   Compass,
+  Flame,
   GitFork,
   Layers,
   MapPin,
   PanelRightClose,
   PanelRightOpen,
   Pin,
+  Plus,
   Route,
   Search,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
+import { cogworksApi } from "../api";
 import { MAP_EDGES, MAP_NODES, type MapEdge, type MapNode, type MapTrack } from "../curriculumGraph";
 import {
+  deleteCustomTrack,
   getActiveTrackId,
+  getAllTracks,
   getCompletedStopKeys,
-  GUIDED_TRACKS,
   isTrackStopExplored,
+  saveCustomTrack,
   setActiveTrackId,
   toggleStopComplete,
+  type GuidedTrack,
+  type GuidedTrackStop,
 } from "../learningTracks";
 import { getDiscoveries } from "../loreCuriosity";
+import type { FactoryActivityRow } from "../types";
 
 export { MAP_EDGES, MAP_NODES, type MapEdge, type MapNode };
 
@@ -53,6 +64,8 @@ const NODE_W = 255;
 const TOP_Y = 8;
 const MAX_NODE_ROW = Math.max(...MAP_NODES.map((n) => n.row), 11);
 
+const CUSTOM_TRACK_ACCENTS = ["#22d3ee", "#a78bfa", "#34d399", "#fbbf24", "#fb7185", "#60a5fa"];
+
 export function CurriculumMapModal({
   open,
   onClose,
@@ -67,13 +80,22 @@ export function CurriculumMapModal({
   const [overlayTrackId, setOverlayTrackId] = useState<string>("");
   const [compactFiltered, setCompactFiltered] = useState<boolean>(true);
   const [denseMode, setDenseMode] = useState<boolean>(true);
+  const [heatOverlay, setHeatOverlay] = useState<boolean>(true);
+  const [activityByFactory, setActivityByFactory] = useState<Record<string, FactoryActivityRow>>({});
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(true);
   const [trackQuery, setTrackQuery] = useState<string>("");
-  const [selectedTrackId, setSelectedTrackId] = useState<string>(() => getActiveTrackId() || GUIDED_TRACKS[0].id);
+  const [allTracks, setAllTracks] = useState<GuidedTrack[]>(() => getAllTracks());
+  const [selectedTrackId, setSelectedTrackId] = useState<string>(() => getActiveTrackId() || getAllTracks()[0].id);
   const [pinnedTrackId, setPinnedTrackId] = useState<string | null>(() => getActiveTrackId());
   const [completedStopKeys, setCompletedStopKeys] = useState<string[]>(() => getCompletedStopKeys());
   const [selectedId, setSelectedId] = useState<string>("physics");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [builderOpen, setBuilderOpen] = useState<boolean>(false);
+  const [builderTitle, setBuilderTitle] = useState<string>("");
+  const [builderSubtitle, setBuilderSubtitle] = useState<string>("");
+  const [builderAccent, setBuilderAccent] = useState<string>(CUSTOM_TRACK_ACCENTS[0]);
+  const [builderPickerQuery, setBuilderPickerQuery] = useState<string>("");
+  const [builderStops, setBuilderStops] = useState<GuidedTrackStop[]>([]);
 
   const graphScrollRef = useRef<HTMLDivElement | null>(null);
   const pendingScrollIdRef = useRef<string | null>(null);
@@ -83,8 +105,17 @@ export function CurriculumMapModal({
 
   useEffect(() => {
     if (!open) return;
+    setAllTracks(getAllTracks());
     setPinnedTrackId(getActiveTrackId());
     setCompletedStopKeys(getCompletedStopKeys());
+    cogworksApi
+      .getHistorySummary(20)
+      .then((res) => {
+        const next: Record<string, FactoryActivityRow> = {};
+        for (const row of res.by_factory || []) next[row.factory_id] = row;
+        setActivityByFactory(next);
+      })
+      .catch(() => {});
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -94,6 +125,18 @@ export function CurriculumMapModal({
 
   const discoveries = useMemo(() => (open ? getDiscoveries() : []), [open]);
 
+  const nodeHeatMap = useMemo(() => {
+    const exploredSet = new Set(discoveries.map((d) => d.factoryId));
+    const map = new Map<string, { tier: 0 | 1 | 2 | 3; total: number }>();
+    for (const n of MAP_NODES) {
+      const total = activityByFactory[n.id]?.total || 0;
+      const tier: 0 | 1 | 2 | 3 =
+        total >= 10 ? 3 : total >= 1 ? 2 : exploredSet.has(n.id) ? 1 : 0;
+      map.set(n.id, { tier, total });
+    }
+    return map;
+  }, [discoveries, activityByFactory]);
+
   const nodeMap = useMemo(() => {
     const m = new Map<string, MapNode>();
     for (const n of MAP_NODES) m.set(n.id, n);
@@ -101,8 +144,8 @@ export function CurriculumMapModal({
   }, []);
 
   const activeOverlayTrack = useMemo(
-    () => GUIDED_TRACKS.find((t) => t.id === overlayTrackId) || null,
-    [overlayTrackId]
+    () => allTracks.find((t) => t.id === overlayTrackId) || null,
+    [allTracks, overlayTrackId]
   );
 
   const overlayStepMap = useMemo(() => {
@@ -287,7 +330,7 @@ export function CurriculumMapModal({
   const handleOverlayChange = (nextOverlayId: string) => {
     setOverlayTrackId(nextOverlayId);
     if (nextOverlayId) {
-      const gt = GUIDED_TRACKS.find((t) => t.id === nextOverlayId);
+      const gt = allTracks.find((t) => t.id === nextOverlayId);
       if (gt?.stops[0]) {
         setSelectedId(gt.stops[0].factoryId);
         pendingScrollIdRef.current = gt.stops[0].factoryId;
@@ -297,19 +340,26 @@ export function CurriculumMapModal({
 
   const filteredGuidedTracks = useMemo(() => {
     const q = trackQuery.trim().toLowerCase();
-    if (!q) return GUIDED_TRACKS;
-    return GUIDED_TRACKS.filter(
+    if (!q) return allTracks;
+    return allTracks.filter(
       (gt) =>
         gt.title.toLowerCase().includes(q) ||
         gt.subtitle.toLowerCase().includes(q) ||
         gt.estimatedLabel.toLowerCase().includes(q)
     );
-  }, [trackQuery]);
+  }, [allTracks, trackQuery]);
 
   const selectedGuidedTrack = useMemo(
-    () => GUIDED_TRACKS.find((t) => t.id === selectedTrackId) || GUIDED_TRACKS[0],
-    [selectedTrackId]
+    () => allTracks.find((t) => t.id === selectedTrackId) || allTracks[0],
+    [allTracks, selectedTrackId]
   );
+
+  const builderCandidates = useMemo(() => {
+    const q = builderPickerQuery.trim().toLowerCase();
+    return MAP_NODES.filter((n) => n.wing !== "upcoming").filter((n) =>
+      q ? n.title.toLowerCase().includes(q) || n.shortTag.toLowerCase().includes(q) || n.id.includes(q) : true
+    );
+  }, [builderPickerQuery]);
 
   const handleTogglePin = (trackId: string) => {
     const next = pinnedTrackId === trackId ? null : trackId;
@@ -319,13 +369,75 @@ export function CurriculumMapModal({
 
   const handleViewTrackOnGraph = (trackId: string) => {
     setOverlayTrackId(trackId);
-    const gt = GUIDED_TRACKS.find((t) => t.id === trackId);
+    const gt = allTracks.find((t) => t.id === trackId);
     if (gt?.stops[0]) {
       setSelectedId(gt.stops[0].factoryId);
       pendingScrollIdRef.current = gt.stops[0].factoryId;
     }
     setInspectorOpen(true);
     setMode("graph");
+  };
+
+  const handleOpenBuilder = () => {
+    setBuilderTitle("");
+    setBuilderSubtitle("");
+    setBuilderAccent(CUSTOM_TRACK_ACCENTS[0]);
+    setBuilderPickerQuery("");
+    setBuilderStops([]);
+    setBuilderOpen(true);
+  };
+
+  const handleAddBuilderStop = (node: MapNode) => {
+    if (builderStops.some((s) => s.factoryId === node.id)) return;
+    setBuilderStops((prev) => [
+      ...prev,
+      {
+        factoryId: node.id,
+        label: node.title,
+        why: node.summary.slice(0, 120),
+      },
+    ]);
+  };
+
+  const handleMoveBuilderStop = (idx: number, delta: -1 | 1) => {
+    const target = idx + delta;
+    if (target < 0 || target >= builderStops.length) return;
+    setBuilderStops((prev) => {
+      const copy = [...prev];
+      const [item] = copy.splice(idx, 1);
+      copy.splice(target, 0, item);
+      return copy;
+    });
+  };
+
+  const handleSaveCustomTrack = () => {
+    const title = builderTitle.trim();
+    if (!title || builderStops.length === 0) return;
+    const id = `custom-${Date.now()}`;
+    const newTrack: GuidedTrack = {
+      id,
+      title,
+      subtitle: builderSubtitle.trim() || `Custom ${builderStops.length}-stop learning path.`,
+      accent: builderAccent,
+      estimatedLabel: `${builderStops.length} stops · Custom`,
+      stops: builderStops,
+      isCustom: true,
+    };
+    saveCustomTrack(newTrack);
+    setActiveTrackId(id);
+    setAllTracks(getAllTracks());
+    setPinnedTrackId(id);
+    setSelectedTrackId(id);
+    setBuilderOpen(false);
+  };
+
+  const handleDeleteCustomTrack = (trackId: string) => {
+    deleteCustomTrack(trackId);
+    const refreshed = getAllTracks();
+    setAllTracks(refreshed);
+    setPinnedTrackId(getActiveTrackId());
+    if (overlayTrackId === trackId) setOverlayTrackId("");
+    if (selectedTrackId === trackId && refreshed[0]) setSelectedTrackId(refreshed[0].id);
   };
 
   if (!open) return null;
@@ -382,7 +494,7 @@ export function CurriculumMapModal({
                 }`}
               >
                 <Route className="h-3 w-3" />
-                Guided Tracks ({GUIDED_TRACKS.length})
+                Guided Tracks ({allTracks.length})
               </button>
             </div>
 
@@ -429,9 +541,9 @@ export function CurriculumMapModal({
                     <option value="" className="bg-slate-950 text-slate-300">
                       None
                     </option>
-                    {GUIDED_TRACKS.map((gt) => (
+                    {allTracks.map((gt) => (
                       <option key={gt.id} value={gt.id} className="bg-slate-950 text-white">
-                        {gt.title}
+                        {gt.isCustom ? `★ ${gt.title}` : gt.title}
                       </option>
                     ))}
                   </select>
@@ -468,6 +580,21 @@ export function CurriculumMapModal({
                     <span>{compactFiltered ? "Compact Filter" : "Full Map"}</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  data-map-heat-toggle={heatOverlay ? "on" : "off"}
+                  onClick={() => setHeatOverlay((v) => !v)}
+                  title="Highlight studios by exploration & SQLite study activity"
+                  className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    heatOverlay
+                      ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-200"
+                      : "border-slate-800 bg-slate-900 text-slate-300 hover:text-white"
+                  }`}
+                >
+                  <Flame className="h-3.5 w-3.5" />
+                  <span>Heat Overlay</span>
+                </button>
 
                 <button
                   type="button"
@@ -662,6 +789,31 @@ export function CurriculumMapModal({
                         ? 0.25
                         : 1;
 
+                      const heat = nodeHeatMap.get(n.id) || { tier: 0 as const, total: 0 };
+                      const heatStroke =
+                        heatOverlay && !isUpcoming
+                          ? heat.tier === 3
+                            ? "#fbbf24"
+                            : heat.tier === 2
+                            ? "#22d3ee"
+                            : heat.tier === 1
+                            ? "#34d399"
+                            : undefined
+                          : undefined;
+                      const heatFill =
+                        heatOverlay && !isUpcoming && !isSelected && !isHovered
+                          ? heat.tier === 3
+                            ? "#1a170c"
+                            : heat.tier === 2
+                            ? "#0c1c26"
+                            : heat.tier === 1
+                            ? "#0b1a17"
+                            : "#0b1120"
+                          : isSelected
+                          ? "#162036"
+                          : isHovered
+                          ? "#111b30"
+                          : "#0b1120";
                       const dotCy = denseMode ? 14 : 17;
                       const titleY = denseMode ? 17.5 : 20.5;
                       const tagY = denseMode ? 31.5 : 36;
@@ -690,7 +842,7 @@ export function CurriculumMapModal({
                             width={NODE_W}
                             height={nodeH}
                             rx={11}
-                            fill={isSelected ? "#162036" : isHovered ? "#111b30" : "#0b1120"}
+                            fill={heatFill}
                             stroke={
                               isSelected
                                 ? "#f8fafc"
@@ -698,13 +850,13 @@ export function CurriculumMapModal({
                                 ? activeOverlayTrack.accent
                                 : isHovered || isNeighbor
                                 ? n.accent
-                                : "#1e293b"
+                                : heatStroke || "#1e293b"
                             }
-                            strokeWidth={isSelected ? 2 : overlayStep ? 2 : isHovered ? 1.8 : isNeighbor ? 1.5 : 1}
+                            strokeWidth={isSelected ? 2 : overlayStep ? 2 : isHovered ? 1.8 : isNeighbor ? 1.5 : heatStroke ? 1.4 : 1}
                             strokeDasharray={isUpcoming ? "4 3" : undefined}
                           />
                           <circle cx={15} cy={dotCy} r={denseMode ? 4 : 4.5} fill={n.accent} />
-                          <g clipPath={overlayStep ? "url(#map-node-clip-badge)" : "url(#map-node-clip-std)"}>
+                          <g clipPath={overlayStep || (heatOverlay && heat.total > 0) ? "url(#map-node-clip-badge)" : "url(#map-node-clip-std)"}>
                             <text
                               x={26}
                               y={titleY}
@@ -723,6 +875,32 @@ export function CurriculumMapModal({
                               {n.shortTag}
                             </text>
                           </g>
+
+                          {heatOverlay && !overlayStep && heat.total > 0 && (
+                            <g transform={`translate(${NODE_W - 28}, ${badgeY + 2})`}>
+                              <rect
+                                x={0}
+                                y={0}
+                                width={22}
+                                height={14}
+                                rx={7}
+                                fill={heat.tier === 3 ? "#f59e0b" : "#06b6d4"}
+                                fillOpacity={0.22}
+                                stroke={heat.tier === 3 ? "#fbbf24" : "#22d3ee"}
+                                strokeWidth={0.8}
+                              />
+                              <text
+                                x={11}
+                                y={10.2}
+                                textAnchor="middle"
+                                fill={heat.tier === 3 ? "#fde68a" : "#cffafe"}
+                                fontSize={8.5}
+                                fontWeight={700}
+                              >
+                                {heat.total > 99 ? "99+" : heat.total}
+                              </text>
+                            </g>
+                          )}
 
                           {overlayStep && activeOverlayTrack && (
                             <g transform={`translate(${NODE_W - 23}, ${badgeY})`}>
@@ -777,6 +955,29 @@ export function CurriculumMapModal({
                     </div>
 
                     <p className="text-xs leading-relaxed text-slate-300">{focusNode.summary}</p>
+
+                    {activityByFactory[focusNode.id] && (
+                      <div className="grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-950/75 p-2 text-center text-[10px]">
+                        <div>
+                          <div className="font-mono font-bold text-cyan-300">{activityByFactory[focusNode.id].srs_reviews}</div>
+                          <div className="text-slate-500">SRS</div>
+                        </div>
+                        <div>
+                          <div className="font-mono font-bold text-emerald-300">{activityByFactory[focusNode.id].labs}</div>
+                          <div className="text-slate-500">Labs</div>
+                        </div>
+                        <div>
+                          <div className="font-mono font-bold text-indigo-300">{activityByFactory[focusNode.id].athena_messages}</div>
+                          <div className="text-slate-500">Athena</div>
+                        </div>
+                        <div>
+                          <div className="font-mono font-bold text-amber-300">
+                            {activityByFactory[focusNode.id].codex_notes + activityByFactory[focusNode.id].saved_discussions}
+                          </div>
+                          <div className="text-slate-500">Notes</div>
+                        </div>
+                      </div>
+                    )}
 
                     {focusNode.wing === "upcoming" ? (
                       <div className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-400">
@@ -912,16 +1113,16 @@ export function CurriculumMapModal({
             <div className="flex w-[290px] lg:w-[340px] shrink-0 flex-col border-r border-slate-800 min-h-0">
               <div className="shrink-0 space-y-2 border-b border-slate-800/80 px-3 py-2.5">
                 <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  <span>Curated Tracks ({GUIDED_TRACKS.length})</span>
-                  {trackQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setTrackQuery("")}
-                      className="text-[10px] font-semibold text-indigo-300 hover:text-white"
-                    >
-                      Clear
-                    </button>
-                  )}
+                  <span>Tracks ({allTracks.length})</span>
+                  <button
+                    type="button"
+                    data-custom-track-new="true"
+                    onClick={handleOpenBuilder}
+                    className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold normal-case text-indigo-200 hover:bg-indigo-500/25"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Custom Track
+                  </button>
                 </div>
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
@@ -955,7 +1156,10 @@ export function CurriculumMapModal({
                         key={gt.id}
                         type="button"
                         data-guided-track-item={gt.id}
-                        onClick={() => setSelectedTrackId(gt.id)}
+                        onClick={() => {
+                          setBuilderOpen(false);
+                          setSelectedTrackId(gt.id);
+                        }}
                         className={`w-full rounded-xl border px-3 py-2 text-left transition ${
                           isSelected
                             ? "bg-slate-900 shadow-md"
@@ -972,6 +1176,11 @@ export function CurriculumMapModal({
                             <span className="truncate text-xs font-bold text-white">{gt.title}</span>
                           </div>
                           <div className="flex shrink-0 items-center gap-1.5">
+                            {gt.isCustom && (
+                              <span className="rounded-full border border-indigo-400/45 bg-indigo-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-indigo-200">
+                                Custom
+                              </span>
+                            )}
                             {isPinned && (
                               <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-400/50 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-200">
                                 <Pin className="h-2.5 w-2.5" />
@@ -999,8 +1208,181 @@ export function CurriculumMapModal({
               </div>
             </div>
 
-            {/* Right Selected Track Timeline */}
+            {/* Right Selected Track Timeline or Custom Track Builder */}
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+              {builderOpen ? (
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-base font-bold text-white">Build Custom Learning Track</h3>
+                      <p className="text-xs text-slate-400">
+                        Assemble your own multi-studio syllabus and pin it directly to the Hub ribbon.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setBuilderOpen(false)}
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300 hover:text-white"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="space-y-1 text-xs">
+                      <span className="font-semibold text-slate-300">Track Title</span>
+                      <input
+                        type="text"
+                        value={builderTitle}
+                        onChange={(e) => setBuilderTitle(e.target.value)}
+                        placeholder="e.g. Weekend Complexity Sprint"
+                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-indigo-400 focus:outline-none"
+                      />
+                    </label>
+                    <label className="space-y-1 text-xs">
+                      <span className="font-semibold text-slate-300">Short Subtitle</span>
+                      <input
+                        type="text"
+                        value={builderSubtitle}
+                        onChange={(e) => setBuilderSubtitle(e.target.value)}
+                        placeholder="What ties these studios together?"
+                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-indigo-400 focus:outline-none"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="font-semibold text-slate-300">Accent:</span>
+                    {CUSTOM_TRACK_ACCENTS.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => setBuilderAccent(hex)}
+                        className={`h-5 w-5 rounded-full border-2 transition ${
+                          builderAccent === hex ? "border-white scale-110" : "border-transparent opacity-70"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                        aria-label={`Select accent ${hex}`}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    {/* Studio picker */}
+                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Add Studios ({builderCandidates.length})
+                      </div>
+                      <input
+                        type="text"
+                        value={builderPickerQuery}
+                        onChange={(e) => setBuilderPickerQuery(e.target.value)}
+                        placeholder="Search studios to add..."
+                        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+                      />
+                      <div className="max-h-60 space-y-1 overflow-y-auto pr-1">
+                        {builderCandidates.map((n) => {
+                          const added = builderStops.some((s) => s.factoryId === n.id);
+                          return (
+                            <button
+                              key={n.id}
+                              type="button"
+                              disabled={added}
+                              onClick={() => handleAddBuilderStop(n)}
+                              className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${
+                                added
+                                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200 opacity-70"
+                                  : "border-slate-800 bg-slate-950/70 text-slate-200 hover:border-slate-600"
+                              }`}
+                            >
+                              <span className="truncate font-semibold">{n.title}</span>
+                              <span className="shrink-0 text-[10px]">{added ? "Added" : "+ Add"}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Ordered stops */}
+                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Selected Sequence ({builderStops.length})
+                      </div>
+                      {builderStops.length === 0 ? (
+                        <p className="py-8 text-center text-xs text-slate-500">
+                          Click studios on the left to build your sequence.
+                        </p>
+                      ) : (
+                        <div className="max-h-60 space-y-1.5 overflow-y-auto pr-1">
+                          {builderStops.map((stop, idx) => (
+                            <div
+                              key={`${stop.factoryId}-${idx}`}
+                              className="space-y-1 rounded-lg border border-slate-800 bg-slate-950/75 p-2 text-xs"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate font-semibold text-white">
+                                  {idx + 1}. {stop.label}
+                                </span>
+                                <div className="flex shrink-0 items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMoveBuilderStop(idx, -1)}
+                                    disabled={idx === 0}
+                                    className="rounded p-0.5 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                                  >
+                                    <ArrowUp className="h-3 w-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMoveBuilderStop(idx, 1)}
+                                    disabled={idx === builderStops.length - 1}
+                                    className="rounded p-0.5 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
+                                  >
+                                    <ArrowDown className="h-3 w-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setBuilderStops((prev) => prev.filter((_, i) => i !== idx))
+                                    }
+                                    className="rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-rose-300"
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              </div>
+                              <input
+                                type="text"
+                                value={stop.why}
+                                onChange={(e) =>
+                                  setBuilderStops((prev) =>
+                                    prev.map((s, i) => (i === idx ? { ...s, why: e.target.value } : s))
+                                  )
+                                }
+                                placeholder="Why this stop?"
+                                className="w-full rounded border border-slate-800 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 focus:border-indigo-400 focus:outline-none"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={!builderTitle.trim() || builderStops.length === 0}
+                      onClick={handleSaveCustomTrack}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-400/60 bg-indigo-500/25 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500/35 disabled:opacity-40"
+                    >
+                      <Pin className="h-3.5 w-3.5" />
+                      Save &amp; Pin Track
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              <>
               <div className="shrink-0 border-b border-slate-800 bg-slate-900/60 px-5 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -1043,6 +1425,18 @@ export function CurriculumMapModal({
                       <GitFork className="h-3.5 w-3.5" />
                       View on Graph
                     </button>
+
+                    {selectedGuidedTrack.isCustom && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCustomTrack(selectedGuidedTrack.id)}
+                        title="Delete custom track"
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-500/12 px-2.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-500/25"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                    )}
                   </div>
                 </div>
                 <p className="mt-1 text-xs leading-snug text-slate-300">{selectedGuidedTrack.subtitle}</p>
@@ -1113,6 +1507,8 @@ export function CurriculumMapModal({
                   );
                 })}
               </div>
+              </>
+              )}
             </div>
           </div>
         )}

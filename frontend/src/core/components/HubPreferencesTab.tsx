@@ -14,6 +14,8 @@ import {
   Loader2,
   Palette,
   RefreshCw,
+  Search,
+  Send,
   Server,
   ShieldCheck,
   SlidersHorizontal,
@@ -214,6 +216,10 @@ export function HubPreferencesTab({
   const [aiStatus, setAiStatus] = useState<AiStatusResponse | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [timelineFilter, setTimelineFilter] = useState<TimelineFilter>("all");
+  const [timelineQuery, setTimelineQuery] = useState("");
+  const [timelineRange, setTimelineRange] = useState<"all" | "1d" | "7d" | "30d">("all");
+  const [exportBanner, setExportBanner] = useState<{ destination: "scoop" | "inkwell"; title: string } | null>(null);
+  const [itemBusyId, setItemBusyId] = useState<string | null>(null);
 
   // Cleaning controls
   const [cleanScope, setCleanScope] = useState<"all" | "wing" | "factory">("all");
@@ -357,6 +363,9 @@ export function HubPreferencesTab({
     const items: {
       id: string;
       kind: TimelineFilter;
+      recordType?: string;
+      recordId?: string;
+      exportable?: boolean;
       factoryId: string;
       factoryName: string;
       title: string;
@@ -382,6 +391,9 @@ export function HubPreferencesTab({
       items.push({
         id: t.id,
         kind: t.kind,
+        recordType: t.record_type,
+        recordId: t.record_id,
+        exportable: t.exportable,
         factoryId: t.factory_id,
         factoryName: t.factory_name,
         title: t.title,
@@ -390,11 +402,73 @@ export function HubPreferencesTab({
       });
     }
 
-    const filtered =
-      timelineFilter === "all" ? items : items.filter((item) => item.kind === timelineFilter);
+    const q = timelineQuery.trim().toLowerCase();
+    const nowMs = Date.now();
+    const cutoffMs =
+      timelineRange === "1d"
+        ? nowMs - 86_400_000
+        : timelineRange === "7d"
+        ? nowMs - 7 * 86_400_000
+        : timelineRange === "30d"
+        ? nowMs - 30 * 86_400_000
+        : 0;
+
+    const filtered = items.filter((item) => {
+      if (timelineFilter !== "all" && item.kind !== timelineFilter) return false;
+      if (cutoffMs > 0) {
+        const ts = Date.parse(item.timestamp);
+        if (!Number.isFinite(ts) || ts < cutoffMs) return false;
+      }
+      if (q) {
+        const hay = `${item.title} ${item.subtitle} ${item.factoryName} ${item.kind}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
     filtered.sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
     return filtered.slice(0, 80);
-  }, [recentVisits, summary, timelineFilter]);
+  }, [recentVisits, summary, timelineFilter, timelineQuery, timelineRange]);
+
+  const handleDeleteTimelineItem = async (itemId: string, recordType: string, recordId: string) => {
+    setItemBusyId(itemId);
+    try {
+      await cogworksApi.deleteHistoryItem(recordType, recordId);
+      await Promise.all([loadSummary(), onRefreshSuite()]);
+      onStatusMessage("Removed item from history.");
+    } catch (err) {
+      onStatusMessage(`Could not delete item: ${(err as Error).message}`);
+    } finally {
+      setItemBusyId(null);
+    }
+  };
+
+  const handleExportTimelineItem = async (
+    itemId: string,
+    recordType: string,
+    recordId: string,
+    destination: "scoop" | "inkwell"
+  ) => {
+    if (recordType !== "codex_note" && recordType !== "saved_discussion") return;
+    const numericId = Number(recordId);
+    if (!Number.isFinite(numericId) || numericId <= 0) return;
+    setItemBusyId(itemId);
+    try {
+      const res = await cogworksApi.exportHistoryItem({
+        source_type: recordType,
+        source_id: numericId,
+        destination,
+      });
+      setExportBanner({ destination, title: res.title });
+      await loadSummary();
+      onStatusMessage(
+        `Sent "${res.title}" to ${destination === "scoop" ? "Scoop Publishing Studio" : "Inkwell Writing Studio"}.`
+      );
+    } catch (err) {
+      onStatusMessage(`Export failed: ${(err as Error).message}`);
+    } finally {
+      setItemBusyId(null);
+    }
+  };
 
   const toggleBrowserCat = (key: BrowserCleanKey) => {
     setSelectedBrowserCats((prev) =>
@@ -1120,12 +1194,61 @@ export function HubPreferencesTab({
               </div>
             </div>
 
+            {exportBanner && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-100">
+                <span className="truncate">
+                  Sent <strong>{exportBanner.title}</strong> to{" "}
+                  {exportBanner.destination === "scoop" ? "Scoop Publishing Studio" : "Inkwell Writing Studio"}.
+                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onLaunchFactory(exportBanner.destination)}
+                    className="rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-emerald-500/30"
+                  >
+                    Open {exportBanner.destination === "scoop" ? "Scoop" : "Inkwell"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExportBanner(null)}
+                    className="rounded p-0.5 text-emerald-200/80 hover:text-white"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[200px] flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
+                <input
+                  type="text"
+                  value={timelineQuery}
+                  onChange={(e) => setTimelineQuery(e.target.value)}
+                  placeholder="Search timeline by topic, note, or studio..."
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+                />
+              </div>
+              <select
+                value={timelineRange}
+                onChange={(e) => setTimelineRange(e.target.value as "all" | "1d" | "7d" | "30d")}
+                aria-label="Filter activity date range"
+                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200"
+              >
+                <option value="all">All dates</option>
+                <option value="1d">Last 24 hours</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+              </select>
+            </div>
+
             {mergedTimeline.length > 0 ? (
               <div className="max-h-96 space-y-1.5 overflow-y-auto pr-1">
                 {mergedTimeline.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-950/55 px-3 py-2 text-xs hover:border-slate-700"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/55 px-3 py-2 text-xs hover:border-slate-700"
                   >
                     <button
                       type="button"
@@ -1142,7 +1265,35 @@ export function HubPreferencesTab({
                         </div>
                       </div>
                     </button>
-                    <div className="flex shrink-0 items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {!IS_STANDALONE && item.exportable && item.recordType && item.recordId && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={itemBusyId === item.id}
+                            onClick={() =>
+                              handleExportTimelineItem(item.id, item.recordType!, item.recordId!, "scoop")
+                            }
+                            title="Send as draft feature story to Scoop Publishing Studio"
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200 hover:border-rose-400/50 hover:bg-rose-500/10 disabled:opacity-50"
+                          >
+                            <Send className="h-2.5 w-2.5" />
+                            <span>Scoop</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={itemBusyId === item.id}
+                            onClick={() =>
+                              handleExportTimelineItem(item.id, item.recordType!, item.recordId!, "inkwell")
+                            }
+                            title="Send as draft essay to Inkwell Writing Studio"
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200 hover:border-amber-400/50 hover:bg-amber-500/10 disabled:opacity-50"
+                          >
+                            <Send className="h-2.5 w-2.5" />
+                            <span>Inkwell</span>
+                          </button>
+                        </>
+                      )}
                       <span className="font-mono text-[10px] text-slate-500">
                         {formatRelativeTime(item.timestamp)}
                       </span>
@@ -1156,14 +1307,29 @@ export function HubPreferencesTab({
                           <X className="h-3.5 w-3.5" />
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => onLaunchFactory(item.factoryId, false, item.tab)}
-                          title="Open studio"
-                          className="rounded p-0.5 text-slate-500 hover:bg-slate-800 hover:text-white"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </button>
+                        <>
+                          {!IS_STANDALONE && item.recordType && item.recordId && (
+                            <button
+                              type="button"
+                              disabled={itemBusyId === item.id}
+                              onClick={() =>
+                                handleDeleteTimelineItem(item.id, item.recordType!, item.recordId!)
+                              }
+                              title="Delete this single entry"
+                              className="rounded p-0.5 text-slate-500 hover:bg-slate-800 hover:text-rose-300 disabled:opacity-40"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => onLaunchFactory(item.factoryId, false, item.tab)}
+                            title="Open studio"
+                            className="rounded p-0.5 text-slate-500 hover:bg-slate-800 hover:text-white"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
