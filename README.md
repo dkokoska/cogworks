@@ -127,7 +127,7 @@ Every Lore factory opens directly on **Explore Map** with an embedded **Unit 0**
 ### Prerequisites
 - **Python 3.11+**
 - **Node.js 20+** and **npm**
-- **ffmpeg** *(optional — required only for rendering Video Studio narrated explainer MP4s)*
+- **ffmpeg** *(optional — bundled automatically via `imageio-ffmpeg` in `backend/.venv` for Video Studio MP4 rendering)*
 
 ### Windows (PowerShell)
 ```powershell
@@ -187,6 +187,17 @@ uvicorn app.main:app --host 0.0.0.0 --port 8001
 ```
 
 Then open **http://127.0.0.1:8001/** on Linux (or **http://127.0.0.1:8050/** with the Windows scripts). `cogworks.db` initializes automatically on first launch with all 75 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
+
+### Linux / Ubuntu Deployment & Migration Notes
+- **Systemd & Port `8001`:** `./deploy/install-cogworks.sh` installs Uvicorn on `0.0.0.0:8001` with `Restart=always`. Both `./start.sh` and `frontend/vite.config.ts` default to `8001` on Linux (`8050` on Windows, overridable via `PORT` / `COGWORKS_PORT`). In-app **Server Control** automatically detects systemd (`INVOCATION_ID`), streams live `journalctl -u cogworks.service` logs, and supports **Restart Server** and **Rebuild UI & Restart** via clean `SIGTERM` handoff (stopping remains CLI-only via `sudo systemctl stop cogworks.service`).
+- **Migrating `cogworks.db` & `backend/media/` from Windows:**
+  - Stop CogWorks cleanly before copying so SQLite checkpoints its WAL back into `backend/cogworks.db`.
+  - Normalize NTFS/SMB directory permissions on Linux: `chmod 755 backend/media backend/media/*` (copies from Windows often arrive as `0707`).
+  - Update `ollama_url` in **Preferences → AI Engine & Athena Routing** if moving from a remote Windows host — an existing `app_settings.ollama_url` row takes precedence over the systemd `OLLAMA_URL` environment variable (fresh databases seed `OLLAMA_URL` automatically).
+- **Fonts, FFmpeg & Shareables on Ubuntu:**
+  - Video Studio uses bundled `imageio-ffmpeg` out of the box and falls back across `DejaVu`, `Liberation`, `Noto`, and `FreeSans` TrueType fonts. Installing `fonts-dejavu-core` (`sudo apt install -y fonts-dejavu-core`) is recommended on minimal Ubuntu servers for broader math and Greek glyph coverage on rendered explainer slides.
+  - Use `./build-shareables.sh` on Linux/macOS (parity with `build-shareables.ps1` on Windows).
+  - Run `git config core.hooksPath .githooks` to enable the executable `.githooks/pre-push` secret and local-data guard.
 
 ---
 
