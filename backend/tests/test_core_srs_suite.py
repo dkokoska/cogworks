@@ -206,10 +206,11 @@ def test_codex_notes_deep_dive_distill_and_delete():
     assert '"test-123"' in seeded
 
 
-def test_server_control_status_logs_and_validation(monkeypatch):
+def test_server_control_status_logs_and_validation(monkeypatch, tmp_path):
     from app.core import server_control
 
     spawned: list[tuple[str, int]] = []
+    monkeypatch.setattr(server_control, "RUN_DIR", tmp_path / ".run")
     monkeypatch.setattr(server_control, "_spawn_manage_action", lambda action, port: spawned.append((action, port)))
 
     with TestClient(app) as client:
