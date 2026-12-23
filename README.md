@@ -66,7 +66,7 @@ Every Lore factory opens directly on **Explore Map** with an embedded **Unit 0**
 - **Unified Video Studio, Frontier Picks & Wide PiP Desk:** Opt-in **5-Pack Curated Frontier Catalog** (`30` verified non-commercial talks across Michael Levin, Curt Jaimungal, 3Blue1Brown, Artem Kirsanov, Santa Fe Institute, Andrej Karpathy, Nick Lane & more), pin YouTube study videos with timestamped bookmarks, SM-2 card minting & real Codex unit routing, render **Narrated Chapter Explainers** (Gemini TTS + ffmpeg 1080p MP4 with storyboard slide reorder/delete), generate **Omni Visual Clips**, browse with unified search/kind/studio filters + Feynman bridge, and pop out videos into a theater-sized Picture-in-Picture player (`Compact`/`Wide` up to `960px`, bottom-left docking alongside the open Athena drawer).
 - **Cross-Cutting Study Tools:** Code-split `Ctrl+K` **Quick Jump**, redesigned **Learning Path Map** (prerequisite DAG across all 75 workspaces with right inspector rail, sticky columns, auto-compact filtering & multi-stop **Guided Tracks** including **Planetary Core -> Plate Tectonics, Storms & Climate Systems**, **Programming Foundations -> Algorithms & Systems Memory**, **Visual Geometry, Unit Circle Trig & Spatial Intuition**, **Perceptual Color, Typography Grids & Camera Optics**, **Molecular Medicine, PK/PD Dosing, Immunity & AMR**, **Structural Physics, Passive Envelopes & Resilient Cities**, **Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices**, **Reinforcement Learning, Optimal Control & AI Alignment**, **Quantum Circuits, Algorithms & Post-Quantum Crypto**, **Curved Spaces, Topological Invariants & Knot Theory**, **Bayesian Minds, Causal Surgery & Active Inference**, **Complex Networks & Phase Transitions**, **Cybernetics, Control & Robotics**, **Waves, Transforms & DSP**, **Frontier Living Systems & Emergence**, **Pre-Med & Clinical Science** and **Chemistry PhD & Research** + slim Hub pinned track ribbon), **Concept Bridges Studio**, **Daily Spark** streaks, **Save/Restore Socratic Tutor Discussions**, and clickable math links into **Formula Lab**.
 - **Bidirectional Mission ↔ Lore Hooks:** MCAT, CISSP, LSAT, and Chemistry PhD Quals drills deep-link directly to exact Lore Play Labs & Codex chapters; Lore chapters show clickable Mission badges (`⚡ MCAT`, `⚡ CISSP`, `⚡ LSAT`); and MCAT's Recall tab pools linked Lore SM-2 cards in one shared SQLite schedule.
-- **Portable Offline Exports (`build-shareables.ps1`) & GitHub Pages Demo:** Standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files), printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import, and a code-split **GitHub Pages Live Demo** built via `npm run build:pages` & [deploy-pages.yml](.github/workflows/deploy-pages.yml).
+- **Portable Offline Exports (`build-shareables.sh` / `build-shareables.ps1`) & GitHub Pages Demo:** Standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files), printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import, and a code-split **GitHub Pages Live Demo** built via `npm run build:pages` & [deploy-pages.yml](.github/workflows/deploy-pages.yml).
 
 ---
 
@@ -157,8 +157,17 @@ git clone https://github.com/dkokoska/cogworks.git
 cd cogworks
 
 git config core.hooksPath .githooks
-chmod +x start.sh
 ./start.sh
+```
+
+Or install as a persistent Linux **systemd** service (port `8001`):
+```bash
+./deploy/install-cogworks.sh
+```
+
+Generate standalone offline HTML bundles & printable playbooks into `exports/` with:
+```bash
+./build-shareables.sh
 ```
 
 Or run setup manually:
@@ -174,10 +183,10 @@ npm ci
 npm run build
 
 cd ../backend
-uvicorn app.main:app --host 0.0.0.0 --port 8050
+uvicorn app.main:app --host 0.0.0.0 --port 8001
 ```
 
-Then open **http://127.0.0.1:8050/** in your browser. `cogworks.db` initializes automatically on first launch with all 60 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
+Then open **http://127.0.0.1:8001/** on Linux (or **http://127.0.0.1:8050/** with the Windows scripts). `cogworks.db` initializes automatically on first launch with all 75 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
 
 ---
 
@@ -201,33 +210,35 @@ cogworks/
 │   │   ├── main.py              # FastAPI entrypoint, lifespan SQLite init & WAL checkpoint, SPA serving
 │   │   ├── database.py          # SQLite WAL engine, migrations & checkpoint helper
 │   │   ├── core/                # Modular registry_wings/, SM-2 SRS, SymPy math solver, Ollama/Gemini router, Video Studio & server control
-│   │   └── factories/           # 60 isolated Forge, Press, Lore & Missions factory packages
+│   │   └── factories/           # 75 isolated Forge, Press, Lore & Missions factory packages
 │   ├── scripts/                 # build_shareables.py (Playbooks + standalone seed generator)
-│   ├── tests/                   # 136 pytest unit & FastAPI integration tests
+│   ├── tests/                   # 158 pytest unit & FastAPI integration tests
 │   └── requirements.txt
 ├── frontend/
 │   ├── public/                  # Multi-size favicon.ico, PNGs & apple-touch-icon
 │   ├── scripts/                 # Zero-dependency Node + esbuild test runner
 │   ├── src/
 │   │   ├── core/                # ThemeContext, Hub, Learning Path Map, Video Studio, Mission Links, Quick Jump, Codex & Atlas
-│   │   ├── factories/           # 60 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
+│   │   ├── factories/           # 75 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
 │   │   └── standalone/          # Offline portable single-file engine
-│   ├── tests/                   # 90 frontend unit tests (Athena, Frosted Glass, Show Me, Decision EV, Video Studio, Scoop & Concept Glossary)
+│   ├── tests/                   # 151 frontend unit tests (Athena, Frosted Glass, Show Me, Decision EV, Video Studio, Scoop & Concept Glossary)
 │   └── package.json
+├── deploy/                      # Linux systemd unit & install-cogworks.sh (port 8001)
 ├── docs/screenshots/            # README UI screenshots
 ├── .github/workflows/           # GitHub Actions CI (pytest + npm test + build) & GitHub Pages demo deploy
 ├── .githooks/pre-push           # Secret & local-data guard
+├── build-shareables.sh / .ps1   # Offline HTML bundle & playbook exporters
 ├── manage.ps1 / start.ps1       # Windows launcher, tray script & rebuild helper
-└── start.sh                     # macOS/Linux launcher
+└── start.sh                     # macOS/Linux launcher (default port 8001)
 ```
 
 Run the backend test suite, frontend unit tests, and production build locally:
 ```bash
-# Backend tests (136 tests)
+# Backend tests (158 tests)
 cd backend
 pytest -v
 
-# Frontend unit tests (90 tests), production build & optional GitHub Pages demo build
+# Frontend unit tests (151 tests), production build & optional GitHub Pages demo build
 cd ../frontend
 npm test
 npm run build

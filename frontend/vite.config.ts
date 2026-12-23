@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 const offlineStubPath = fileURLToPath(new URL("./src/standalone/offlineStoreStub.ts", import.meta.url));
+const apiPort = process.env.COGWORKS_PORT || process.env.PORT || (process.platform === "win32" ? "8050" : "8001");
 
 export default defineConfig({
   plugins: [react()],
@@ -19,7 +20,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8050",
+        target: `http://127.0.0.1:${apiPort}`,
         changeOrigin: true,
       },
     },

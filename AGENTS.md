@@ -17,7 +17,7 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
   - `press` — *write & publish*: Writing, grading & typesetting studios (`inkwell`, `scoop`).
   - `lore` — *learn & master*: University disciplines organized into the 8 academic fields (`Foundations`, `Math`, `Physics`, `Chemistry`, `Life & Mind`, `Computing & AI`, `Society & Arts`, `Philosophy & Religion`).
   - `missions` — *deep dives & exams*: High-stakes exam & frontier deep-dive studios (CISSP, MCAT, LSAT, Chemistry PhD Quals, Frontier Deep Dives) cross-linked to relevant `lore` studios; default Missions to **Frontier Deep Dives** with a separate **Exams & Certs** tab (never an "All Missions" tab).
-- **Workspace isolation:** Keep `c:\stockpicker` untouched when working in `C:\cogworks`.
+- **Workspace isolation:** Keep unrelated sibling workspaces untouched when working in `/home/david/cogworks`.
 
 ## Display, Calm Entry & Tablet UX Standards
 - **Target displays:** Samsung 57" dual-4K ultrawide (typically a 1/3–1/2 right-side browser pane) and Galaxy Tab S12+ tablet.
@@ -50,7 +50,7 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
   - Never display dead/ignored controls (e.g., bounds inputs that don't auto-replot or aren't applied to the active plot mode).
   - For `<input type="number">`, ensure `min` is aligned with `step` (or use `step="any"` / `step="1"`) so browser HTML5 validation never blocks valid preset values.
 - **No clipped popouts, hover jitter, or header bloat:** Keep global utilities consolidated under the Hub **Preferences** menu, keep modals scrollable (`max-h-[85vh] overflow-y-auto`), and never trigger layout reflow on hover.
-- **Live reload & version verification:** After backend route/registry changes or `npm run build`, remind the user to restart CogWorks (`manage.ps1` / `http://localhost:8050/`) before live testing or capturing Hub version screenshots.
+- **Live reload & version verification:** After backend route/registry changes or `npm run build`, remind the user to restart CogWorks (`sudo systemctl restart cogworks.service` / `http://127.0.0.1:8001/` on Linux, or `manage.ps1` / `http://localhost:8050/` on Windows) before live testing or capturing Hub version screenshots.
 
 ## Backend Test & API Invariants
 - **Suite metadata route:** The backend suite info endpoint is `/api/suite/info` (not `/api/suite`).
@@ -60,4 +60,4 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
   - Declare all React hooks (`useState`, `useEffect`, `useMemo`, `useCallback`, `useGlassSurface`) strictly before any conditional early `return` (`if (!open) return null;`) — `tsc` does not catch hook-order violations that crash at runtime.
   - Register every new `frontend/tests/*.test.ts(x)` file in the explicit `entries` array inside `frontend/scripts/run-tests.mjs` and confirm the suite count increases under `npm test`.
   - Verify `npm run build:pages` passes cleanly alongside `npm run build` before any release push (GitHub Pages auto-deploys on push to `main`).
-- **Isolated test databases:** Every new `backend/tests/test_*.py` file must set `os.environ["COGWORKS_DB_PATH"]` to a file under `tempfile.gettempdir()` and insert `BACKEND_DIR` into `sys.path` *before* importing `app.main`, so tests never touch `C:\cogworks\backend\cogworks.db` and run cleanly on Linux CI.
+- **Isolated test databases:** Every new `backend/tests/test_*.py` file must set `os.environ["COGWORKS_DB_PATH"]` to a file under `tempfile.gettempdir()` and insert `BACKEND_DIR` into `sys.path` *before* importing `app.main`, so tests never touch `backend/cogworks.db` and run cleanly on Linux CI.

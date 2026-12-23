@@ -44,9 +44,9 @@ Follow this checklist whenever creating a new studio (`<id>`) so backend, fronte
    ```
 2. Update suite-count/version assertions in `backend/tests/test_core_srs_suite.py`, `backend/tests/test_v320_backend_hygiene.py`, and version-parity tests (verify via `GET /api/suite/info`). If adding frontend unit tests (`frontend/tests/*.test.ts`), explicitly register the file in `entries` inside `frontend/scripts/run-tests.mjs`.
 3. Rebuild shareables and run backend & frontend verification:
-   ```powershell
-   Set-Location C:\cogworks\backend; .\.venv\Scripts\python.exe scripts\build_shareables.py
-   Set-Location C:\cogworks\backend; .\.venv\Scripts\python.exe -m pytest -v
-   Set-Location C:\cogworks\frontend; npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build
+   ```bash
+   (cd /home/david/cogworks/backend && .venv/bin/python scripts/build_shareables.py)
+   (cd /home/david/cogworks/backend && .venv/bin/python -m pytest -v)
+   (cd /home/david/cogworks/frontend && npm test && npm run build)
    ```
-4. Confirm `C:\cogworks\backend\cogworks.db` is untouched in `git status`, remind the user to restart CogWorks (`http://localhost:8050/`), and verify the new studio on desktop (`1440x900`) and tablet (`820x1180`) via `browser` subagent (`Model: "flash"`) with zero console errors before committing locally on `main`.
+4. Confirm `backend/cogworks.db` is untouched in `git status`, remind the user to restart CogWorks (`sudo systemctl restart cogworks.service` / `http://127.0.0.1:8001/`), and verify the new studio on desktop (`1440x900`) and tablet (`820x1180`) via `browser` subagent (`Model: "flash"`) with zero console errors before committing locally on `main`.

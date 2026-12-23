@@ -398,3 +398,56 @@ def test_saved_tutor_discussions_crud_and_restore():
         client.delete(f"/api/ai/tutor/saved/{orgo_id}")
 
 
+def test_ensure_default_settings_respects_ollama_url_env(monkeypatch):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+
+    from app.core.ai_engine import ensure_default_settings
+    from app.core.models import AppSetting
+
+    monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:3000/proxy/cogworks/")
+    mem_engine = create_engine("sqlite:///:memory:")
+    AppSetting.__table__.create(bind=mem_engine)
+    Session = sessionmaker(bind=mem_engine)
+    with Session() as db:
+        ensure_default_settings(db)
+        row = db.get(AppSetting, "ollama_url")
+        assert row is not None
+        assert row.value == "http://127.0.0.1:3000/proxy/cogworks"
+    mem_engine.dispose()
+
+
+def test_video_engine_load_font_uses_truetype_fallback():
+    from PIL import ImageFont
+
+    from app.core.video_engine import _load_font
+
+    for bold, mono in ((False, False), (True, False), (False, True), (True, True)):
+        font = _load_font(24, bold=bold, mono=mono)
+        assert isinstance(font, ImageFont.FreeTypeFont)
+
+
+def test_server_control_port_env_and_systemd_mode(monkeypatch):
+    from app.core import server_control
+
+    monkeypatch.setenv("PORT", "8001")
+    assert server_control.default_server_port() == 8001
+
+    monkeypatch.setenv("PORT", "not-a-port")
+    assert server_control.default_server_port() == 8050
+
+    monkeypatch.setenv("PORT", "8001")
+    monkeypatch.setenv("INVOCATION_ID", "abc123systemd")
+    if server_control.os.name != "nt":
+        st = server_control.get_server_status()
+        assert st["port"] == 8001
+        assert st["manager_mode"] == "systemd"
+        assert st["supports_restart"] is True
+        assert st["supports_stop"] is False
+        try:
+            server_control._spawn_manage_action("stop", 8001)
+            assert False, "Expected RuntimeError when attempting stop under systemd"
+        except RuntimeError as exc:
+            assert "systemd" in str(exc)
+
+

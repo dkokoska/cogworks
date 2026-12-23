@@ -35,7 +35,10 @@ def ensure_default_settings(db: Session) -> None:
     added = False
     for key, default_val in DEFAULT_AI_SETTINGS.items():
         if key not in existing:
-            db.add(AppSetting(key=key, value=default_val))
+            seed_val = default_val
+            if key == "ollama_url":
+                seed_val = (os.environ.get("OLLAMA_URL") or default_val).strip().rstrip("/")
+            db.add(AppSetting(key=key, value=seed_val))
             added = True
     if added:
         db.commit()

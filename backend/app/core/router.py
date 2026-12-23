@@ -41,7 +41,12 @@ from app.core.portable_export import (
     resolve_portable_html_path,
 )
 from app.core.registry import ACTIVE_FACTORIES, FACTORIES_BY_ID, REGISTERED_FACTORIES, SUITE_META
-from app.core.server_control import get_server_status, read_server_logs, trigger_server_action
+from app.core.server_control import (
+    default_server_port,
+    get_server_status,
+    read_server_logs,
+    trigger_server_action,
+)
 from app.core.srs import apply_sm2_review, get_due_summary, preview_next_intervals
 from app.database import get_db
 
@@ -423,7 +428,7 @@ def download_portable_html(
     if not path.is_file():
         raise HTTPException(
             status_code=404,
-            detail=f"Portable bundle '{filename}' not built yet. Run build-shareables.ps1 first.",
+            detail=f"Portable bundle '{filename}' not built yet. Run build-shareables.sh (or build-shareables.ps1 on Windows) first.",
         )
     raw_html = path.read_text(encoding="utf-8")
     live_seed = build_live_portable_seed(db, app_id)
@@ -1124,7 +1129,7 @@ class ServerActionRequest(BaseModel):
 
 @router.get("/server/status")
 def server_status_endpoint(request: Request):
-    port = request.url.port or 8050
+    port = request.url.port or default_server_port()
     return get_server_status(port=int(port))
 
 
@@ -1135,7 +1140,7 @@ def server_logs_endpoint(lines: int = Query(default=80, ge=10, le=300)):
 
 @router.post("/server/action")
 def server_action_endpoint(payload: ServerActionRequest, request: Request):
-    port = request.url.port or 8050
+    port = request.url.port or default_server_port()
     try:
         return trigger_server_action(payload.action, port=int(port))
     except (ValueError, RuntimeError) as exc:

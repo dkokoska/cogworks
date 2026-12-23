@@ -1290,6 +1290,8 @@ export interface ServerStatusResponse {
   platform: string;
   manage_script_available: boolean;
   supports_restart: boolean;
+  supports_stop?: boolean;
+  manager_mode?: string;
   last_control_action: {
     action: string;
     port: number;

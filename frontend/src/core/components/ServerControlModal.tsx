@@ -51,6 +51,9 @@ export function ServerControlModal({ open, onClose }: { open: boolean; onClose: 
       const [st, lg] = await Promise.all([cogworksApi.getServerStatus(), cogworksApi.getServerLogs(80)]);
       setStatus(st);
       setLogs(lg);
+      if (lg.stderr.length === 0 && lg.stdout.length > 0) {
+        setLogTab("stdout");
+      }
       setErrorMsg("");
     } catch (err) {
       setErrorMsg((err as Error).message);
@@ -95,7 +98,11 @@ export function ServerControlModal({ open, onClose }: { open: boolean; onClose: 
             await cogworksApi.getHealth();
             setPhaseMsg("Server still reachable; stop requested.");
           } catch {
-            setPhaseMsg("CogWorks server stopped cleanly. Use manage.ps1 -Action start to bring it back up.");
+            setPhaseMsg(
+              status?.manager_mode === "systemd"
+                ? "CogWorks service stopped. Run: sudo systemctl start cogworks.service to bring it back up."
+                : "CogWorks server stopped cleanly. Use manage.ps1 -Action start to bring it back up.",
+            );
           } finally {
             setPendingAction(null);
           }
@@ -271,7 +278,12 @@ export function ServerControlModal({ open, onClose }: { open: boolean; onClose: 
 
           <button
             onClick={() => handleAction("stop")}
-            disabled={Boolean(pendingAction) || !status?.supports_restart}
+            disabled={Boolean(pendingAction) || !status?.supports_restart || status?.supports_stop === false}
+            title={
+              status?.manager_mode === "systemd"
+                ? "Managed by systemd — run: sudo systemctl stop cogworks.service"
+                : undefined
+            }
             className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition disabled:opacity-50 ${
               confirmStop
                 ? "border-rose-400 bg-rose-500/30 text-white"
@@ -292,7 +304,7 @@ export function ServerControlModal({ open, onClose }: { open: boolean; onClose: 
             <span className="inline-flex items-center gap-2">
               {showLogs ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
               <Terminal className="h-3.5 w-3.5 text-slate-400" />
-              Server Logs (.run/server.log &amp; server.err.log)
+              {logs?.stdout_path ? `Server Logs (${logs.stdout_path})` : "Server Logs (.run/server.log & server.err.log)"}
             </span>
             {status?.last_control_action && (
               <span className="text-[11px] font-normal text-slate-400">
