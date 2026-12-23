@@ -20,6 +20,7 @@ frontend/dist/
 frontend/.test-dist/
 frontend/tsconfig.tsbuildinfo
 exports/
+backups/
 .DS_Store
 Thumbs.db
 backend/media/

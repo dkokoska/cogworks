@@ -189,7 +189,9 @@ uvicorn app.main:app --host 0.0.0.0 --port 8001
 Then open **http://127.0.0.1:8001/** on Linux (or **http://127.0.0.1:8050/** with the Windows scripts). `cogworks.db` initializes automatically on first launch with all 75 workspaces seeded and checkpoints its SQLite WAL cleanly on startup/shutdown.
 
 ### Linux / Ubuntu Deployment & Migration Notes
-- **Systemd & Port `8001`:** `./deploy/install-cogworks.sh` installs Uvicorn on `0.0.0.0:8001` with `Restart=always`. Both `./start.sh` and `frontend/vite.config.ts` default to `8001` on Linux (`8050` on Windows, overridable via `PORT` / `COGWORKS_PORT`). In-app **Server Control** automatically detects systemd (`INVOCATION_ID`), streams live `journalctl -u cogworks.service` logs, and supports **Restart Server** and **Rebuild UI & Restart** via clean `SIGTERM` handoff (stopping remains CLI-only via `sudo systemctl stop cogworks.service`).
+- **Systemd & Port `8001`:** `./deploy/install-cogworks.sh` installs Uvicorn on `0.0.0.0:8001` with `Restart=always`, proxy-header forwarding, startup healthcheck, and a daily backup timer. Both `./start.sh` and `frontend/vite.config.ts` default to `8001` on Linux (`8050` on Windows, overridable via `PORT` / `COGWORKS_PORT`). In-app **Server Control** automatically detects systemd (`INVOCATION_ID`), streams live `journalctl -u cogworks.service` logs, and supports **Restart Server** and **Rebuild UI & Restart** via clean `SIGTERM` handoff (stopping remains CLI-only via `sudo systemctl stop cogworks.service`).
+- **Automated Online Backups:** `./deploy/backup-cogworks.sh` (scheduled daily at `03:15` via `cogworks-backup.timer`) creates a WAL-safe compressed SQLite snapshot verified with `PRAGMA integrity_check` (`chmod 600`, 14 kept by default) plus an `rsync` media mirror in `~/backups/cogworks`.
+- **Private HTTPS & Tablet/Phone PWA (Tailscale Serve):** Run `./deploy/setup-tailscale-serve.sh` to install Tailscale (if needed) and proxy `http://127.0.0.1:8001` over private `https://<node>.ts.net` so Service Workers and "Install App" work cleanly on mobile/tablet devices.
 - **Migrating `cogworks.db` & `backend/media/` from Windows:**
   - Stop CogWorks cleanly before copying so SQLite checkpoints its WAL back into `backend/cogworks.db`.
   - Normalize NTFS/SMB directory permissions on Linux: `chmod 755 backend/media backend/media/*` (copies from Windows often arrive as `0707`).
@@ -223,7 +225,7 @@ cogworks/
 │   │   ├── core/                # Modular registry_wings/, SM-2 SRS, SymPy math solver, Ollama/Gemini router, Video Studio & server control
 │   │   └── factories/           # 75 isolated Forge, Press, Lore & Missions factory packages
 │   ├── scripts/                 # build_shareables.py (Playbooks + standalone seed generator)
-│   ├── tests/                   # 158 pytest unit & FastAPI integration tests
+│   ├── tests/                   # 159 pytest unit & FastAPI integration tests
 │   └── requirements.txt
 ├── frontend/
 │   ├── public/                  # Multi-size favicon.ico, PNGs & apple-touch-icon
@@ -234,7 +236,7 @@ cogworks/
 │   │   └── standalone/          # Offline portable single-file engine
 │   ├── tests/                   # 151 frontend unit tests (Athena, Frosted Glass, Show Me, Decision EV, Video Studio, Scoop & Concept Glossary)
 │   └── package.json
-├── deploy/                      # Linux systemd unit & install-cogworks.sh (port 8001)
+├── deploy/                      # Linux systemd units, daily backup timer, Tailscale Serve & installer (port 8001)
 ├── docs/screenshots/            # README UI screenshots
 ├── .github/workflows/           # GitHub Actions CI (pytest + npm test + build) & GitHub Pages demo deploy
 ├── .githooks/pre-push           # Secret & local-data guard
@@ -245,7 +247,7 @@ cogworks/
 
 Run the backend test suite, frontend unit tests, and production build locally:
 ```bash
-# Backend tests (158 tests)
+# Backend tests (159 tests)
 cd backend
 pytest -v
 

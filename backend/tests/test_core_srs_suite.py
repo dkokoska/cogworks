@@ -452,3 +452,20 @@ def test_server_control_port_env_and_systemd_mode(monkeypatch):
             assert "systemd" in str(exc)
 
 
+def test_cors_allows_https_and_tailscale_origins_only():
+    with TestClient(app) as client:
+        for ok_origin in ("https://atlas.tail1234.ts.net", "http://100.64.1.2:8001"):
+            resp = client.options(
+                "/api/health",
+                headers={"Origin": ok_origin, "Access-Control-Request-Method": "GET"},
+            )
+            assert resp.headers.get("access-control-allow-origin") == ok_origin
+
+        for bad_origin in ("https://evil.example.com", "https://evil.ts.net.attacker.com"):
+            resp = client.options(
+                "/api/health",
+                headers={"Origin": bad_origin, "Access-Control-Request-Method": "GET"},
+            )
+            assert resp.headers.get("access-control-allow-origin") is None
+
+
