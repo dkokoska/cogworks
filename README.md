@@ -191,7 +191,7 @@ Then open **http://127.0.0.1:8001/** on Linux (or **http://127.0.0.1:8050/** wit
 ### Linux / Ubuntu Deployment & Migration Notes
 - **Systemd & Port `8001`:** `./deploy/install-cogworks.sh` installs Uvicorn on `0.0.0.0:8001` with `Restart=always`, proxy-header forwarding, startup healthcheck, and a daily backup timer. Both `./start.sh` and `frontend/vite.config.ts` default to `8001` on Linux (`8050` on Windows, overridable via `PORT` / `COGWORKS_PORT`). In-app **Server Control** automatically detects systemd (`INVOCATION_ID`), streams live `journalctl -u cogworks.service` logs, and supports **Restart Server** and **Rebuild UI & Restart** via clean `SIGTERM` handoff (stopping remains CLI-only via `sudo systemctl stop cogworks.service`).
 - **Automated Online Backups:** `./deploy/backup-cogworks.sh` (scheduled daily at `03:15` via `cogworks-backup.timer`) creates a WAL-safe compressed SQLite snapshot verified with `PRAGMA integrity_check` (`chmod 600`, 14 kept by default) plus an `rsync` media mirror in `~/backups/cogworks`.
-- **Private HTTPS & Tablet/Phone PWA (Tailscale Serve):** Run `./deploy/setup-tailscale-serve.sh` to install Tailscale (if needed) and proxy `http://127.0.0.1:8001` over private `https://<node>.ts.net:8443` (`TS_HTTPS_PORT=8443` by default, keeping port `443` free for a primary service like Atlas while preserving root `/` paths for the SPA, `/api/*`, and PWA Service Worker).
+- **Reverse-Proxy & HTTPS PWA Support:** `cogworks.service` enables `--proxy-headers` (`127.0.0.1,::1`) and `backend/app/main.py` allows `https://`, private-LAN, and `*.ts.net` origins so an external proxy (such as Atlas/Tailscale Serve or Caddy) can front `http://127.0.0.1:8001` cleanly for tablet/phone PWA installability. Tailscale Serve configuration is managed externally (not by CogWorks).
 - **Migrating `cogworks.db` & `backend/media/` from Windows:**
   - Stop CogWorks cleanly before copying so SQLite checkpoints its WAL back into `backend/cogworks.db`.
   - Normalize NTFS/SMB directory permissions on Linux: `chmod 755 backend/media backend/media/*` (copies from Windows often arrive as `0707`).
@@ -236,7 +236,7 @@ cogworks/
 │   │   └── standalone/          # Offline portable single-file engine
 │   ├── tests/                   # 151 frontend unit tests (Athena, Frosted Glass, Show Me, Decision EV, Video Studio, Scoop & Concept Glossary)
 │   └── package.json
-├── deploy/                      # Linux systemd units, daily backup timer, Tailscale Serve & installer (port 8001)
+├── deploy/                      # Linux systemd units, daily backup timer & installer (port 8001)
 ├── docs/screenshots/            # README UI screenshots
 ├── .github/workflows/           # GitHub Actions CI (pytest + npm test + build) & GitHub Pages demo deploy
 ├── .githooks/pre-push           # Secret & local-data guard
