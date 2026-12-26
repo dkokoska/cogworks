@@ -26,7 +26,7 @@ from app.main import app  # noqa: E402
 def test_alife_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.5.2"
+        assert suite["suite"]["version"] == "3.6.0"
         assert len(suite["factories"]) == 75
         alife_spec = next(f for f in suite["factories"] if f["id"] == "alife")
         assert alife_spec["wing"] == "lore"

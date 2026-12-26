@@ -774,7 +774,7 @@ export function SuiteHomePage({
                 CogWorks Curiosity Factory
               </h1>
               <span className="font-mono text-[10px] font-medium text-slate-500">
-                v{info?.suite.version || "3.5.2"}
+                v{info?.suite.version || "3.6.0"}
               </span>
             </div>
           </button>
