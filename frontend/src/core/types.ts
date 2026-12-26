@@ -137,6 +137,18 @@ export interface TutorChatMessage {
   created_at?: string | null;
 }
 
+export interface AudioBriefingTurn {
+  speaker: "Host" | "Athena";
+  text: string;
+}
+
+export interface AudioBriefingResponse {
+  factory_id: string;
+  title: string;
+  turns: AudioBriefingTurn[];
+  model_used: string;
+}
+
 export interface SavedTutorDiscussion {
   id: number;
   factory_id: string;

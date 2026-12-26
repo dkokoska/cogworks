@@ -11,12 +11,17 @@ import {
   FolderOpen,
   Loader2,
   MessageSquare,
+  Mic,
+  MicOff,
   Pencil,
+  PenTool,
   PlusCircle,
   Search,
   Send,
   Sparkles,
+  Square,
   Trash2,
+  Volume2,
   X,
 } from "lucide-react";
 import { cogworksApi } from "../api";
@@ -27,6 +32,7 @@ import {
 } from "../athenaDrawer";
 import { useNavigation } from "../navigation";
 import type { SavedTutorDiscussion, TutorChatMessage, TutorCitation } from "../types";
+import { useChalkboard } from "./ChalkboardModal";
 import { RichTutorText } from "./RichTutorText";
 
 const TUTOR_PROMPTS: Record<
@@ -493,8 +499,79 @@ export function SocraticTutorPanel({
   const [addedReplyIdxs, setAddedReplyIdxs] = useState<Record<number, boolean>>({});
   const [growingUnit, setGrowingUnit] = useState(false);
   const [useLibrarySearch, setUseLibrarySearch] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const recognitionRef = useRef<any>(null);
   const { launchFactory } = useNavigation();
+  const { openChalkboard } = useChalkboard();
   const endRef = useRef<HTMLDivElement | null>(null);
+
+  const hasSpeechRecognition =
+    typeof window !== "undefined" &&
+    Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop?.();
+      } catch {
+        // ignore
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const toggleVoiceInput = () => {
+    if (!hasSpeechRecognition) return;
+    if (listening) {
+      try {
+        recognitionRef.current?.stop?.();
+      } catch {
+        // ignore
+      }
+      setListening(false);
+      return;
+    }
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const rec = new SR();
+    rec.lang = "en-US";
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.onresult = (event: any) => {
+      const transcript = Array.from(event.results || [])
+        .map((r: any) => r[0]?.transcript || "")
+        .join(" ")
+        .trim();
+      if (transcript) setInput(transcript);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    recognitionRef.current = rec;
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
+  };
+
+  const toggleSpeakReply = (idx: number, content: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (speakingIdx === idx) {
+      window.speechSynthesis.cancel();
+      setSpeakingIdx(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const clean = (content || "").replace(/[*_`#>\[\]]/g, " ").replace(/\s+/g, " ").trim();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.onend = () => setSpeakingIdx((cur) => (cur === idx ? null : cur));
+    utter.onerror = () => setSpeakingIdx((cur) => (cur === idx ? null : cur));
+    setSpeakingIdx(idx);
+    window.speechSynthesis.speak(utter);
+  };
 
   const promptCfg = TUTOR_PROMPTS[factoryId] || DEFAULT_TUTOR_PROMPT;
   const activeChips = customChips && customChips.length > 0 ? customChips : promptCfg.chips;
@@ -884,6 +961,14 @@ export function SocraticTutorPanel({
             Saved ({factorySavedCount})
           </button>
           <button
+            onClick={() => openChalkboard({ factoryId, topic, contextKey })}
+            title="Open S-Pen Vector Chalkboard & critique sketch with Athena"
+            className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-2 py-1 text-xs text-cyan-200 hover:bg-cyan-500/20 hover:text-white"
+          >
+            <PenTool className="h-3.5 w-3.5" />
+            Sketch
+          </button>
+          <button
             onClick={handleExportActive}
             disabled={messages.length === 0}
             title="Export active discussion as Markdown"
@@ -1196,6 +1281,18 @@ export function SocraticTutorPanel({
                         </button>
                       )}
                       <button
+                        type="button"
+                        onClick={() => toggleSpeakReply(idx, m.content)}
+                        title={speakingIdx === idx ? "Stop reading" : "Read reply aloud"}
+                        className="inline-flex items-center gap-1 rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium normal-case text-slate-400 hover:border-slate-700 hover:text-white"
+                      >
+                        {speakingIdx === idx ? (
+                          <Square className="h-3 w-3 text-rose-300" />
+                        ) : (
+                          <Volume2 className="h-3 w-3" />
+                        )}
+                      </button>
+                      <button
                         onClick={() => handleCopy(m.content, idx)}
                         title="Copy reply"
                         className="inline-flex items-center gap-1 rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] font-medium normal-case text-slate-400 hover:border-slate-700 hover:text-white"
@@ -1260,6 +1357,20 @@ export function SocraticTutorPanel({
           <Search className="h-3.5 w-3.5" />
           <span>Library</span>
         </button>
+        {hasSpeechRecognition && (
+          <button
+            type="button"
+            onClick={toggleVoiceInput}
+            title={listening ? "Stop voice input" : "Push-to-talk voice input"}
+            className={`inline-flex items-center justify-center rounded-xl border px-2.5 py-2 text-xs transition ${
+              listening
+                ? "border-rose-500/60 bg-rose-500/25 text-rose-100 animate-pulse"
+                : "border-slate-700 bg-slate-950 text-slate-400 hover:text-white"
+            }`}
+          >
+            {listening ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+          </button>
+        )}
         <input
           type="text"
           value={input}

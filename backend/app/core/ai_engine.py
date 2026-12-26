@@ -1244,3 +1244,114 @@ def synthesize_concept_bridge(
     }
 
 
+def critique_sketch_reply(
+    db: Session,
+    factory_name: str,
+    topic: str,
+    user_prompt: str,
+    mime_type: str,
+    image_bytes: bytes,
+    reveal_answer: bool = False,
+) -> tuple[str, str]:
+    """Critique a learner's hand-drawn diagram/derivation via multimodal Gemma 4 / Gemini."""
+    style = (
+        "Identify what is accurate, point out any specific error or missing label clearly, and show the corrected step."
+        if reveal_answer
+        else "Coach Socratically: praise what is drawn correctly first, point to one subtle flaw or missing arrow/label in the diagram, and ask ONE targeted check-question."
+    )
+    system_prompt = (
+        f"You are Athena, CogWorks' {factory_name} Socratic visual coach. "
+        f"The learner drew a sketch/diagram on their tablet chalkboard for topic: {topic}. "
+        f"{style} Keep the reply concise, concrete, and formatted cleanly."
+    )
+    prompt = (user_prompt or "Inspect my sketch and coach me on the key idea.").strip()
+    try:
+        return generate_multimodal_text(
+            db,
+            system_prompt,
+            prompt,
+            mime_type=mime_type,
+            content_bytes=image_bytes,
+            temperature=0.35,
+        )
+    except AiUnavailableError:
+        offline_msg = (
+            f"**Athena · Visual Self-Check ({topic} — Offline Mode)**\n\n"
+            f"No vision model is reachable right now, so run this 3-point check on your sketch:\n"
+            f"1. **Axes, units & conservation:** Are all labels, directions, signs, or formal charges explicitly marked?\n"
+            f"2. **Causal flow / arrows:** Do arrows move cleanly from source (force, electron pair, premise, input) to sink?\n"
+            f"3. **Boundary case:** Test one extreme limit on your drawing — does the shape or equilibrium still make physical sense?\n\n"
+            f"*(Connect Ollama Gemma 4 vision or add a Gemini key in AI Settings for live sketch critique.)*"
+        )
+        return offline_msg, "offline-heuristic"
+
+
+def _build_offline_audio_briefing(title: str, source_text: str) -> list[dict[str, str]]:
+    sentences = [
+        s.strip()
+        for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", source_text or "").strip())
+        if len(s.strip()) >= 20
+    ]
+    s1 = sentences[0] if len(sentences) > 0 else f"{title} anchors an important mental model you can test interactively."
+    s2 = sentences[1] if len(sentences) > 1 else "Notice how the core variables constrain one another before plugging in numbers."
+    s3 = sentences[2] if len(sentences) > 2 else "Push one parameter toward an extreme limit to see where the rule breaks or simplifies."
+    return [
+        {"speaker": "Host", "text": f"Today we are unpacking {title}. Why should a curious learner care about this idea?"},
+        {"speaker": "Athena", "text": f"Start from the core intuition: {s1}"},
+        {"speaker": "Host", "text": "Okay, that gives me the picture. What is the key mechanism or pattern underneath?"},
+        {"speaker": "Athena", "text": f"{s2} Once you spot that structure, the formulas stop feeling arbitrary."},
+        {"speaker": "Host", "text": "Where do people usually slip up when applying this on a real problem?"},
+        {"speaker": "Athena", "text": f"Watch the edge cases! {s3} Try toggling the matching Play Lab or testing a quick recall card next."},
+    ]
+
+
+def generate_audio_briefing_script(
+    db: Session,
+    factory_name: str,
+    title: str,
+    source_text: str,
+    focus: str = "",
+) -> dict[str, Any]:
+    """Generate a crisp 2-voice (Host & Athena) spoken dialogue script for a unit or note."""
+    clean_title = (title or "Study Briefing").strip()[:180]
+    clean_source = re.sub(r"\s+", " ", source_text or "").strip()[:5500]
+    focus_line = f"\nFocus angle: {focus.strip()}" if (focus or "").strip() else ""
+
+    system_prompt = (
+        "You write crisp, engaging 2-voice educational audio briefings (like a short podcast segment) "
+        "between 'Host' (curious, sharp learner asking natural questions) and 'Athena' (warm, clear Socratic expert). "
+        "Use natural spoken sentences with zero markdown asterisks or raw LaTeX backslashes. "
+        'Respond strictly with valid JSON: {"turns": [{"speaker": "Host"|"Athena", "text": "..."}]} (6 to 8 turns total).'
+    )
+    user_prompt = (
+        f"Studio: {factory_name}\nTitle: {clean_title}{focus_line}\n\n"
+        f"Source notes:\n{clean_source}"
+    )
+
+    try:
+        raw, model_used = generate_text(db, system_prompt, user_prompt, temperature=0.45)
+        parsed = _extract_json_block(raw)
+        raw_turns = parsed.get("turns") if isinstance(parsed, dict) else None
+        if isinstance(raw_turns, list) and len(raw_turns) >= 2:
+            cleaned: list[dict[str, str]] = []
+            for t in raw_turns[:10]:
+                if not isinstance(t, dict):
+                    continue
+                speaker = "Athena" if str(t.get("speaker") or "").strip().lower().startswith("athena") else "Host"
+                text = str(t.get("text") or "").strip()
+                if text:
+                    cleaned.append({"speaker": speaker, "text": text})
+            if len(cleaned) >= 2:
+                return {"title": clean_title, "turns": cleaned, "model_used": model_used}
+    except AiUnavailableError:
+        pass
+    except Exception:
+        pass
+
+    return {
+        "title": clean_title,
+        "turns": _build_offline_audio_briefing(clean_title, clean_source),
+        "model_used": "offline-heuristic",
+    }
+
+

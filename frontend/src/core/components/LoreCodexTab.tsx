@@ -9,6 +9,7 @@ import {
   Film,
   FlaskConical,
   GraduationCap,
+  Headphones,
   Layers,
   Lightbulb,
   Loader2,
@@ -20,11 +21,14 @@ import {
   Search,
   Sparkles,
   Square,
+  Terminal,
   Trash2,
   Upload,
   Volume2,
 } from "lucide-react";
 import { cogworksApi } from "../api";
+import { useAudioBriefing } from "./AudioBriefingModal";
+import { usePythonSandbox } from "./PythonSandboxModal";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import { CodexInlineRecall } from "./CodexInlineRecall";
 import { buildCodexRemixPrompts } from "../loreAthenaHelpers";
@@ -152,6 +156,8 @@ export function LoreCodexTab<TAction = Record<string, any>>({
 }) {
   const { launchFactory, openAthena } = useNavigation();
   const { openVideoStudio } = useVideoStudio();
+  const { openAudioBriefing } = useAudioBriefing();
+  const { openPythonSandbox } = usePythonSandbox();
 
   const allChapters = useMemo(() => {
     const intro = CODEX_INTRO_CHAPTERS[factoryId];
@@ -830,6 +836,44 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                 </span>
               )}
               {!showChapterActionsBar && heroUtilities}
+              <button
+                type="button"
+                onClick={() =>
+                  openAudioBriefing({
+                    factoryId,
+                    title: `${factoryName} · Unit ${activeChapter.chapterNum}: ${activeChapter.title}`,
+                    sourceText: [
+                      activeChapter.subtitle,
+                      activeChapter.hook,
+                      ...activeChapter.sections.map((s) => `${s.heading}. ${s.body}`),
+                      activeChapter.keyTakeaway,
+                    ]
+                      .filter(Boolean)
+                      .join("\n\n"),
+                  })
+                }
+                title="Generate & play a 2-voice (Host & Athena) audio briefing for this unit"
+                className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 transition hover:border-emerald-400/55 hover:bg-emerald-500/20 hover:text-white"
+              >
+                <Headphones className="h-3 w-3" />
+                <span>Briefing</span>
+              </button>
+              {["coding", "algorithms", "ml", "probstats", "bayesian", "mathlab"].includes(factoryId) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openPythonSandbox({
+                      factoryId,
+                      title: `${factoryName} · ${activeChapter.title}`,
+                    })
+                  }
+                  title="Open client-side Python (Pyodide WASM) sandbox"
+                  className="inline-flex items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-200 transition hover:border-sky-400/55 hover:bg-sky-500/20 hover:text-white"
+                >
+                  <Terminal className="h-3 w-3" />
+                  <span>Python</span>
+                </button>
+              )}
               <button
                 type="button"
                 data-codex-unit-athena="true"

@@ -6,6 +6,7 @@ import type {
   AgentsRagResult,
   AiSettings,
   AiStatusResponse,
+  AudioBriefingResponse,
   BiochemCurriculum,
   BiochemKineticsResult,
   BiochemMoleculeResult,
@@ -1653,6 +1654,52 @@ export const cogworksApi = {
     const finalRes = { reply: fullReply, model_used: modelUsed, citations };
     callbacks.onDone?.(finalRes);
     return finalRes;
+  },
+  async critiqueSketch(payload: {
+    factory_id: string;
+    context_key?: string;
+    topic: string;
+    prompt: string;
+    image_data_url: string;
+    reveal_answer?: boolean;
+  }): Promise<{ reply: string; model_used: string }> {
+    if (IS_STANDALONE) {
+      return {
+        reply: `**Athena · Visual Self-Check (${payload.topic} — Offline Mode)**\n\nCheck labels/units, arrow direction from cause to effect, and one extreme boundary case on your sketch.`,
+        model_used: "offline-heuristic",
+      };
+    }
+    return apiJson<{ reply: string; model_used: string }>("/api/ai/tutor/sketch", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+  async generateAudioBriefing(payload: {
+    factory_id: string;
+    title: string;
+    source_text: string;
+    focus?: string;
+  }): Promise<AudioBriefingResponse> {
+    if (IS_STANDALONE) {
+      const lead = (payload.source_text || "").replace(/\s+/g, " ").trim().slice(0, 180);
+      return {
+        factory_id: payload.factory_id,
+        title: payload.title,
+        model_used: "offline-heuristic",
+        turns: [
+          { speaker: "Host", text: `Today we are unpacking ${payload.title}. What is the core intuition?` },
+          { speaker: "Athena", text: lead || `${payload.title} connects simple local rules to big-picture patterns.` },
+          { speaker: "Host", text: "What common trap should I watch for?" },
+          { speaker: "Athena", text: "Test an extreme boundary case first — most misunderstandings show up at the edges." },
+          { speaker: "Host", text: "What should I try next?" },
+          { speaker: "Athena", text: "Open the matching Play Lab or do a 2-card recall check right inside the unit." },
+        ],
+      };
+    }
+    return apiJson<AudioBriefingResponse>("/api/ai/audio-briefing", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   },
   async listSavedTutorDiscussions(factoryId?: string, q?: string): Promise<SavedTutorDiscussion[]> {
     if (IS_STANDALONE) return offlineStore.listSavedTutorDiscussionsOffline(factoryId, q);

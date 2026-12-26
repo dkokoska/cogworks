@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
@@ -14,8 +16,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.ai_engine import (
+    critique_sketch_reply,
     distill_codex_material,
     explain_concept_briefly,
+    generate_audio_briefing_script,
     generate_codex_deep_dive,
     generate_custom_drill,
     get_ai_config,
@@ -109,6 +113,22 @@ class TutorAskRequest(BaseModel):
 class SrsSettingsUpdateRequest(BaseModel):
     scheduler: Optional[str] = None
     desired_retention: Optional[float] = Field(default=None, ge=0.80, le=0.97)
+
+
+class SketchCritiqueRequest(BaseModel):
+    factory_id: str = "orgo"
+    context_key: str = "chalkboard"
+    topic: str = "Diagram Critique"
+    prompt: str = "Inspect my sketch and coach me Socratically."
+    image_data_url: str
+    reveal_answer: bool = False
+
+
+class AudioBriefingRequest(BaseModel):
+    factory_id: str = "orgo"
+    title: str = Field(min_length=1, max_length=200)
+    source_text: str = Field(min_length=1, max_length=12000)
+    focus: str = ""
 
 
 class TutorMessageSnapshot(BaseModel):
@@ -959,6 +979,75 @@ def stream_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+_DATA_URL_IMAGE_RE = re.compile(r"^data:(image/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$")
+
+
+@router.post("/ai/tutor/sketch")
+def critique_chalkboard_sketch(payload: SketchCritiqueRequest, db: Session = Depends(get_db)):
+    m = _DATA_URL_IMAGE_RE.match((payload.image_data_url or "").strip())
+    if not m:
+        raise HTTPException(status_code=400, detail="Invalid image_data_url. Expected base64 PNG/JPEG/WEBP data URL.")
+    mime_type = m.group(1)
+    try:
+        image_bytes = base64.b64decode(m.group(2), validate=False)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Could not decode sketch image bytes.") from exc
+    if not image_bytes or len(image_bytes) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Sketch image is empty or exceeds 8 MB limit.")
+
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+
+    reply, model_used = critique_sketch_reply(
+        db=db,
+        factory_name=factory_name,
+        topic=payload.topic,
+        user_prompt=payload.prompt,
+        mime_type=mime_type,
+        image_bytes=image_bytes,
+        reveal_answer=payload.reveal_answer,
+    )
+    db.add(
+        TutorMessage(
+            factory_id=payload.factory_id,
+            context_key=payload.context_key,
+            role="user",
+            content=f"[Sketch] {payload.prompt.strip()}",
+            model_used="",
+        )
+    )
+    db.add(
+        TutorMessage(
+            factory_id=payload.factory_id,
+            context_key=payload.context_key,
+            role="assistant",
+            content=reply,
+            model_used=model_used,
+        )
+    )
+    db.commit()
+    return {"reply": reply, "model_used": model_used}
+
+
+@router.post("/ai/audio-briefing")
+def create_audio_briefing(payload: AudioBriefingRequest, db: Session = Depends(get_db)):
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = spec.name if spec else payload.factory_id
+    res = generate_audio_briefing_script(
+        db=db,
+        factory_name=factory_name,
+        title=payload.title,
+        source_text=payload.source_text,
+        focus=payload.focus,
+    )
+    return {
+        "factory_id": payload.factory_id,
+        "title": res["title"],
+        "turns": res["turns"],
+        "model_used": res["model_used"],
+    }
 
 
 def _serialize_saved_discussion(row: SavedTutorDiscussion) -> dict[str, Any]:

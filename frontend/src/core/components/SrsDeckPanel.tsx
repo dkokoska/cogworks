@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Download, Eye, Layers, Plus, RotateCcw, Shuffle, Sparkles, Upload } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Eye, Layers, PenTool, Plus, RotateCcw, Shuffle, Sparkles, Upload } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
+import { useChalkboard } from "./ChalkboardModal";
 import { ConceptText } from "./ConceptPopover";
 import { recordDiscovery } from "../loreCuriosity";
 import { FACTORY_META_MAP } from "../factoryTaxonomy";
@@ -99,6 +100,7 @@ export function SrsDeckPanel({
   const [showMeItem, setShowMeItem] = useState<ProvingShowMeItem | null>(null);
   const [ankiNotice, setAnkiNotice] = useState<string | null>(null);
   const importFileRef = useRef<HTMLInputElement | null>(null);
+  const { openChalkboard } = useChalkboard();
   const [newCard, setNewCard] = useState({
     unit_id: units[0]?.id || "u1-structure",
     topic: "",
@@ -458,7 +460,7 @@ export function SrsDeckPanel({
             </div>
 
             {!flipped && (
-              <div className="mt-3">
+              <div className="mt-3 space-y-2">
                 <textarea
                   rows={2}
                   aria-label="Your scratchpad answer (optional)"
@@ -473,6 +475,23 @@ export function SrsDeckPanel({
                   placeholder="Jot your answer here (optional) — or just recall mentally, then press Ctrl+Enter or Reveal Answer..."
                   className="w-full rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-emerald-500/50 focus:outline-none"
                 />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openChalkboard({
+                        factoryId: currentCard.factory_id || factoryId,
+                        topic: currentCard.topic || "Flashcard Sketch",
+                        contextKey: `srs-${currentCard.id}`,
+                        prompt: `I sketched my recall attempt for: "${currentCard.front}". Check my reasoning Socratically.`,
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-500/20"
+                  >
+                    <PenTool className="h-3 w-3" />
+                    Sketch Answer
+                  </button>
+                </div>
               </div>
             )}
           </div>

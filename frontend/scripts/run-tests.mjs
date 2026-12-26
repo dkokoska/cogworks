@@ -23,6 +23,7 @@ const entries = [
   "playLabContext.test.ts",
   "conceptGlossary.test.ts",
   "srsHelpers.test.ts",
+  "multimodalHelpers.test.ts",
   "labGuideHelpers.test.ts",
   "alife.test.ts",
   "signals.test.ts",

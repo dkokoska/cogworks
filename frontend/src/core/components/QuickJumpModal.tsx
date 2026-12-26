@@ -6,8 +6,11 @@ import { useGlassSurface } from "../glassSurface";
 import { useNavigation } from "../navigation";
 import { TOY_DEMOS } from "../toyDemos";
 import type { LibrarySearchHit } from "../types";
+import { useAudioBriefing } from "./AudioBriefingModal";
+import { useChalkboard } from "./ChalkboardModal";
 import { GlassOpacityControl } from "./GlassOpacityControl";
 import { selectPendingCodexChapter } from "./LoreCodexTab";
+import { usePythonSandbox } from "./PythonSandboxModal";
 
 type JumpCategory = "all" | "app" | "toy" | "codex";
 
@@ -50,6 +53,9 @@ const STUDIO_SHORTCUTS: { factoryId: string; title: string; subtitle: string; ta
 
 export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { factories, activeFactoryId, launchFactory, openAthena, recentVisits } = useNavigation();
+  const { openChalkboard } = useChalkboard();
+  const { openPythonSandbox } = usePythonSandbox();
+  const { openAudioBriefing } = useAudioBriefing();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<JumpCategory>("all");
   const [highlightIdx, setHighlightIdx] = useState(0);
@@ -101,7 +107,55 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
   }, [factories]);
 
   const allItems = useMemo<JumpItem[]>(() => {
-    const list: JumpItem[] = [];
+    const list: JumpItem[] = [
+      {
+        id: "tool-chalkboard",
+        kind: "toy",
+        title: "S-Pen Vector Chalkboard",
+        subtitle: "Draw diagrams, mechanisms & derivations · Critique Sketch with Athena",
+        factoryId: activeFactoryId || "hub",
+        factoryName: "Tool",
+        accent: "#22d3ee",
+        keywords: "chalkboard sketch draw stylus spen whiteboard diagram critique",
+        onSelect: () => {
+          onClose();
+          openChalkboard({ factoryId: activeFactoryId || "orgo", topic: "Quick Sketch" });
+        },
+      },
+      {
+        id: "tool-python-wasm",
+        kind: "toy",
+        title: "Python WASM Sandbox (Pyodide)",
+        subtitle: "Run Python code safely right inside your browser with Athena coaching",
+        factoryId: activeFactoryId || "coding",
+        factoryName: "Tool",
+        accent: "#38bdf8",
+        keywords: "python pyodide wasm sandbox code repl notebook",
+        onSelect: () => {
+          onClose();
+          openPythonSandbox({ factoryId: activeFactoryId || "coding", title: "Python Scratchpad" });
+        },
+      },
+      {
+        id: "tool-audio-briefing",
+        kind: "toy",
+        title: "2-Voice Audio Briefing",
+        subtitle: "Generate a spoken Host & Athena dialogue summary for your active topic",
+        factoryId: activeFactoryId || "hub",
+        factoryName: "Tool",
+        accent: "#34d399",
+        keywords: "audio briefing podcast voice tts listen dialogue summary",
+        onSelect: () => {
+          const f = activeFactoryId ? factoryMap.get(activeFactoryId) : undefined;
+          onClose();
+          openAudioBriefing({
+            factoryId: activeFactoryId || "orgo",
+            title: f?.name || "CogWorks Curiosity Factory",
+            sourceText: f?.description || f?.subtitle || "Explore interactive mental models across math, science, writing, and craft.",
+          });
+        },
+      },
+    ];
 
     for (const f of factories.filter((x) => x.status === "active")) {
       list.push({
@@ -200,7 +254,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
     }
 
     return list;
-  }, [factories, factoryMap, launchFactory, onClose]);
+  }, [activeFactoryId, factories, factoryMap, launchFactory, onClose, openAudioBriefing, openChalkboard, openPythonSandbox]);
 
   const results = useMemo<JumpItem[]>(() => {
     const rawQ = query.trim();

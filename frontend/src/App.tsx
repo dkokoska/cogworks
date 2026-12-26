@@ -3,7 +3,10 @@ import { cogworksApi } from "./core/api";
 import { type AthenaDrawerRequest } from "./core/athenaDrawer";
 import { AiSettingsModal } from "./core/components/AiSettingsModal";
 import { AthenaDrawer } from "./core/components/AthenaDrawer";
+import { AudioBriefingProvider } from "./core/components/AudioBriefingModal";
+import { ChalkboardProvider } from "./core/components/ChalkboardModal";
 import { ConceptBridgesModal } from "./core/components/ConceptBridgesModal";
+import { PythonSandboxProvider } from "./core/components/PythonSandboxModal";
 import { SelectionExplainLayer } from "./core/components/ConceptPopover";
 import { CurriculumMapModal } from "./core/components/CurriculumMapModal";
 import { DailySparkModal, loadSparkStreak } from "./core/components/DailySparkBanner";
@@ -314,6 +317,9 @@ export function App() {
       >
         <LearningModeProvider>
           <VideoStudioProvider>
+          <ChalkboardProvider>
+          <AudioBriefingProvider>
+          <PythonSandboxProvider>
           <div className="min-h-screen pb-16 md:pb-0">
           {ActiveFactoryApp && fid ? (
             <Suspense
@@ -395,6 +401,9 @@ export function App() {
               onToggleMap={() => setMapOpen((prev) => !prev)}
             />
           )}
+          </PythonSandboxProvider>
+          </AudioBriefingProvider>
+          </ChalkboardProvider>
           </VideoStudioProvider>
         </LearningModeProvider>
       </NavigationProvider>
