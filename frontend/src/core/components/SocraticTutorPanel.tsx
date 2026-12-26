@@ -25,7 +25,8 @@ import {
   buildAthenaTranscriptForCodex,
   type CodexNoteTarget,
 } from "../athenaDrawer";
-import type { SavedTutorDiscussion, TutorChatMessage } from "../types";
+import { useNavigation } from "../navigation";
+import type { SavedTutorDiscussion, TutorChatMessage, TutorCitation } from "../types";
 import { RichTutorText } from "./RichTutorText";
 
 const TUTOR_PROMPTS: Record<
@@ -491,6 +492,8 @@ export function SocraticTutorPanel({
   const [addingReplyIdx, setAddingReplyIdx] = useState<number | null>(null);
   const [addedReplyIdxs, setAddedReplyIdxs] = useState<Record<number, boolean>>({});
   const [growingUnit, setGrowingUnit] = useState(false);
+  const [useLibrarySearch, setUseLibrarySearch] = useState(false);
+  const { launchFactory } = useNavigation();
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const promptCfg = TUTOR_PROMPTS[factoryId] || DEFAULT_TUTOR_PROMPT;
@@ -540,23 +543,84 @@ export function SocraticTutorPanel({
     const clean = text.trim();
     if (!clean || busy) return;
     setInput("");
-    setMessages((prev) => [...prev, { role: "user", content: clean }]);
+    const placeholderIdx = messages.length + 1;
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: clean },
+      { role: "assistant", content: "", model_used: "" },
+    ]);
     setBusy(true);
     try {
-      const res = await cogworksApi.askTutor({
-        factory_id: factoryId,
-        context_key: contextKey,
-        topic,
-        context_text: contextText,
-        message: clean,
-        reveal_answer: revealAnswer,
-      });
-      setMessages((prev) => [...prev, { role: "assistant", content: res.reply, model_used: res.model_used }]);
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: `Error contacting tutor: ${(err as Error).message}` },
-      ]);
+      await cogworksApi.askTutorStream(
+        {
+          factory_id: factoryId,
+          context_key: contextKey,
+          topic,
+          context_text: contextText,
+          message: clean,
+          reveal_answer: revealAnswer,
+          use_library_search: useLibrarySearch,
+        },
+        {
+          onMeta: (meta) => {
+            setMessages((prev) =>
+              prev.map((m, i) =>
+                i === placeholderIdx
+                  ? { ...m, model_used: meta.model_used, citations: meta.citations }
+                  : m
+              )
+            );
+          },
+          onDelta: (delta) => {
+            setMessages((prev) =>
+              prev.map((m, i) =>
+                i === placeholderIdx ? { ...m, content: (m.content || "") + delta } : m
+              )
+            );
+          },
+          onDone: (done) => {
+            setMessages((prev) =>
+              prev.map((m, i) =>
+                i === placeholderIdx
+                  ? {
+                      ...m,
+                      content: done.reply,
+                      model_used: done.model_used,
+                      citations: done.citations,
+                    }
+                  : m
+              )
+            );
+          },
+        }
+      );
+    } catch {
+      try {
+        const res = await cogworksApi.askTutor({
+          factory_id: factoryId,
+          context_key: contextKey,
+          topic,
+          context_text: contextText,
+          message: clean,
+          reveal_answer: revealAnswer,
+          use_library_search: useLibrarySearch,
+        });
+        setMessages((prev) =>
+          prev.map((m, i) =>
+            i === placeholderIdx
+              ? { ...m, content: res.reply, model_used: res.model_used, citations: res.citations }
+              : m
+          )
+        );
+      } catch (err) {
+        setMessages((prev) =>
+          prev.map((m, i) =>
+            i === placeholderIdx
+              ? { ...m, content: `Error contacting tutor: ${(err as Error).message}` }
+              : m
+          )
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -1153,7 +1217,25 @@ export function SocraticTutorPanel({
                 </div>
               </div>
               {m.role === "assistant" ? (
-                <RichTutorText content={m.content} conceptFactoryId={factoryId} />
+                <>
+                  <RichTutorText content={m.content || (busy && idx === messages.length - 1 ? "…" : "")} conceptFactoryId={factoryId} />
+                  {Array.isArray(m.citations) && m.citations.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5 border-t border-slate-800/80 pt-2">
+                      {m.citations.map((cite: TutorCitation, cIdx: number) => (
+                        <button
+                          key={`${cite.doc_id}-${cIdx}`}
+                          type="button"
+                          onClick={() => launchFactory(cite.factory_id, false, cite.tab)}
+                          title={cite.snippet}
+                          className="inline-flex items-center gap-1 rounded-md border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-200 hover:bg-cyan-500/20"
+                        >
+                          <span className="font-mono text-cyan-300">[{cIdx + 1}]</span>
+                          <span className="max-w-[160px] truncate">{cite.factory_name} · {cite.title}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
               ) : (
                 <div className="whitespace-pre-wrap">{m.content}</div>
               )}
@@ -1164,7 +1246,20 @@ export function SocraticTutorPanel({
         <div ref={endRef} />
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-800 pt-3">
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
+        <button
+          type="button"
+          onClick={() => setUseLibrarySearch((v) => !v)}
+          title="Search your Codex, Notes, Deep Dives, and Briefs and attach citations for Athena"
+          className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-[11px] font-semibold transition ${
+            useLibrarySearch
+              ? "border-cyan-500/50 bg-cyan-500/20 text-cyan-100"
+              : "border-slate-700 bg-slate-950 text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <Search className="h-3.5 w-3.5" />
+          <span>Library</span>
+        </button>
         <input
           type="text"
           value={input}

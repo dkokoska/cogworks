@@ -1,21 +1,51 @@
-import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Eye, Layers, Plus, RotateCcw, Shuffle, Sparkles } from "lucide-react";
-import { cogworksApi } from "../api";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Download, Eye, Layers, Plus, RotateCcw, Shuffle, Sparkles, Upload } from "lucide-react";
+import { cogworksApi, IS_STANDALONE } from "../api";
 import { ConceptText } from "./ConceptPopover";
 import { recordDiscovery } from "../loreCuriosity";
 import { FACTORY_META_MAP } from "../factoryTaxonomy";
 import type { ProvingShowMeItem } from "../provingShowMe";
-import { getCardFormulaLabel, splitInlineCode } from "../srsHelpers";
+import { getCardFormulaLabel, hasClozeSyntax, parseClozeSegments, splitInlineCode } from "../srsHelpers";
 import type { SrsCard, SrsSummary } from "../types";
 import { ProvingShowMeModal } from "./ProvingShowMeModal";
 
 function FormattedCardText({
   text,
   conceptFactoryId,
+  clozeRevealed = true,
 }: {
   text: string;
   conceptFactoryId?: string;
+  clozeRevealed?: boolean;
 }) {
+  if (hasClozeSyntax(text)) {
+    const clozeSegs = parseClozeSegments(text);
+    return (
+      <>
+        {clozeSegs.map((seg, idx) =>
+          seg.type === "cloze" ? (
+            clozeRevealed ? (
+              <span
+                key={idx}
+                className="mx-0.5 rounded bg-emerald-500/25 px-1.5 py-0.5 font-semibold text-emerald-200"
+              >
+                {seg.value}
+              </span>
+            ) : (
+              <span
+                key={idx}
+                className="mx-0.5 rounded border border-cyan-500/40 bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[0.9em] text-cyan-200"
+              >
+                [{seg.hint || "..."}]
+              </span>
+            )
+          ) : (
+            <span key={idx}>{seg.value}</span>
+          )
+        )}
+      </>
+    );
+  }
   const segments = splitInlineCode(text);
   if (segments.length === 0) return null;
   return (
@@ -67,6 +97,8 @@ export function SrsDeckPanel({
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showMeItem, setShowMeItem] = useState<ProvingShowMeItem | null>(null);
+  const [ankiNotice, setAnkiNotice] = useState<string | null>(null);
+  const importFileRef = useRef<HTMLInputElement | null>(null);
   const [newCard, setNewCard] = useState({
     unit_id: units[0]?.id || "u1-structure",
     topic: "",
@@ -277,8 +309,57 @@ export function SrsDeckPanel({
             <Plus className="h-3.5 w-3.5" />
             Add Card
           </button>
+
+          {!IS_STANDALONE && (
+            <>
+              <a
+                href={cogworksApi.getAnkiExportUrl(factoryId, selectedUnitId, "apkg")}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                title="Export deck as Anki .apkg"
+              >
+                <Download className="h-3.5 w-3.5 text-cyan-300" />
+                .apkg
+              </a>
+              <button
+                type="button"
+                onClick={() => importFileRef.current?.click()}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+                title="Import Anki .apkg, .tsv, or .csv flashcards"
+              >
+                <Upload className="h-3.5 w-3.5 text-emerald-300" />
+                Import
+              </button>
+              <input
+                ref={importFileRef}
+                type="file"
+                accept=".apkg,.tsv,.csv,.txt"
+                className="hidden"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  try {
+                    const targetUnit = selectedUnitId && selectedUnitId !== "ALL" ? selectedUnitId : units[0]?.id || "imported";
+                    const res = await cogworksApi.importAnkiDeck(f, factoryId, targetUnit);
+                    setAnkiNotice(`Imported ${res.imported} card(s) (${res.skipped} duplicate(s) skipped).`);
+                    window.setTimeout(() => setAnkiNotice(null), 4000);
+                    loadCards();
+                  } catch (err) {
+                    setAnkiNotice(`Import error: ${(err as Error).message}`);
+                    window.setTimeout(() => setAnkiNotice(null), 4500);
+                  }
+                }}
+              />
+            </>
+          )}
         </div>
       </div>
+
+      {ankiNotice && (
+        <div className="mb-3 rounded-xl border border-cyan-500/35 bg-cyan-950/30 px-3 py-2 text-xs text-cyan-200">
+          {ankiNotice}
+        </div>
+      )}
 
       {showAddModal && (
         <div className="mb-4 space-y-2.5 rounded-xl border border-indigo-500/30 bg-slate-950/80 p-3.5">
@@ -373,7 +454,7 @@ export function SrsDeckPanel({
 
           <div className="min-h-[88px] py-1">
             <div className="text-base font-medium leading-relaxed text-white">
-              <FormattedCardText text={currentCard.front} />
+              <FormattedCardText text={currentCard.front} clozeRevealed={flipped} />
             </div>
 
             {!flipped && (

@@ -42,6 +42,7 @@ import type {
   HistoryCleanCategory,
   HistoryCleanResponse,
   HistorySummaryResponse,
+  SrsSettings,
 } from "../types";
 import { clearSparkStreak } from "./DailySparkBanner";
 import { useServerControl } from "./ServerControlModal";
@@ -214,6 +215,7 @@ export function HubPreferencesTab({
   const [defaultWing, setDefaultWing] = useState<DefaultHubWing>(() => getDefaultHubWing());
   const [summary, setSummary] = useState<HistorySummaryResponse | null>(null);
   const [aiStatus, setAiStatus] = useState<AiStatusResponse | null>(null);
+  const [srsSettings, setSrsSettings] = useState<SrsSettings>({ scheduler: "fsrs", desired_retention: 0.9 });
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [timelineFilter, setTimelineFilter] = useState<TimelineFilter>("all");
   const [timelineQuery, setTimelineQuery] = useState("");
@@ -257,6 +259,10 @@ export function HubPreferencesTab({
     cogworksApi
       .getAiStatus()
       .then(setAiStatus)
+      .catch(() => {});
+    cogworksApi
+      .getSrsSettings()
+      .then(setSrsSettings)
       .catch(() => {});
   }, []);
 
@@ -958,6 +964,71 @@ export function HubPreferencesTab({
                   ))}
                 </div>
               </div>
+
+              {!IS_STANDALONE && (
+                <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-200">Memory Scheduler</span>
+                    <span className="font-mono text-cyan-300">
+                      {srsSettings.scheduler === "fsrs" ? "FSRS-5" : "SM-2"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {([
+                      ["fsrs", "FSRS-5"],
+                      ["sm2", "SM-2"],
+                    ] as const).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const next = await cogworksApi.updateSrsSettings({ scheduler: id });
+                            setSrsSettings(next);
+                          } catch {
+                            // ignore
+                          }
+                        }}
+                        className={`rounded-lg border py-1 font-semibold ${
+                          srsSettings.scheduler === id
+                            ? "border-cyan-500/45 bg-cyan-500/20 text-cyan-200"
+                            : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {srsSettings.scheduler === "fsrs" && (
+                    <label className="block space-y-1 pt-1">
+                      <div className="flex items-center justify-between text-[11px] text-slate-400">
+                        <span>Target Retention</span>
+                        <span className="font-mono text-cyan-200">
+                          {Math.round(srsSettings.desired_retention * 100)}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={80}
+                        max={97}
+                        step={1}
+                        value={Math.round(srsSettings.desired_retention * 100)}
+                        onChange={async (e) => {
+                          const ret = Number(e.target.value) / 100;
+                          setSrsSettings((prev) => ({ ...prev, desired_retention: ret }));
+                          try {
+                            const next = await cogworksApi.updateSrsSettings({ desired_retention: ret });
+                            setSrsSettings(next);
+                          } catch {
+                            // ignore
+                          }
+                        }}
+                        className="w-full accent-cyan-400"
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

@@ -52,6 +52,8 @@ export interface SrsCard {
   hint: string;
   formula_or_smiles: string;
   ease_factor: number;
+  fsrs_stability?: number;
+  fsrs_difficulty?: number;
   interval_days: number;
   repetitions: number;
   lapses: number;
@@ -84,11 +86,54 @@ export interface AiStatusResponse {
   gemini_model: string;
 }
 
+export interface SrsSettings {
+  scheduler: "fsrs" | "sm2";
+  desired_retention: number;
+}
+
+export interface LibrarySearchHit {
+  doc_id: string;
+  kind: string;
+  factory_id: string;
+  factory_name: string;
+  ref_id: string;
+  title: string;
+  snippet: string;
+  score: number;
+  tab: string;
+}
+
+export interface LibrarySearchResponse {
+  query: string;
+  mode_used: string;
+  total: number;
+  results: LibrarySearchHit[];
+}
+
+export type TutorCitation = LibrarySearchHit;
+
+export interface MistakeReplayResponse {
+  total: number;
+  drill_mistakes: {
+    id: number;
+    factory_id: string;
+    factory_name: string;
+    drill_type: string;
+    topic: string;
+    prompt: string;
+    user_answer: string;
+    score: number;
+    created_at: string | null;
+  }[];
+  lapsed_cards: SrsCard[];
+}
+
 export interface TutorChatMessage {
   id?: number;
   role: "user" | "assistant";
   content: string;
   model_used?: string;
+  citations?: TutorCitation[];
   created_at?: string | null;
 }
 

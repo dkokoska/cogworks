@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getCardFormulaLabel, splitInlineCode } from "../src/core/srsHelpers.ts";
+import {
+  getCardFormulaLabel,
+  hasClozeSyntax,
+  parseClozeSegments,
+  splitInlineCode,
+} from "../src/core/srsHelpers.ts";
 
 describe("getCardFormulaLabel", () => {
   it("labels valid chemistry SMILES strings as SMILES", () => {
@@ -53,5 +58,22 @@ describe("splitInlineCode", () => {
     assert.deepEqual(splitInlineCode("Unmatched `backtick stays text"), [
       { type: "text", value: "Unmatched `backtick stays text" },
     ]);
+  });
+});
+
+describe("cloze deletion helpers", () => {
+  it("detects and parses {{c1::answer}} and {{c1::answer::hint}}", () => {
+    assert.equal(hasClozeSyntax("Plain card"), false);
+    assert.equal(hasClozeSyntax("SN2 causes {{c1::Walden inversion}}."), true);
+    assert.deepEqual(
+      parseClozeSegments("The {{c1::mitochondria::powerhouse}} generates {{c2::ATP}}."),
+      [
+        { type: "text", value: "The " },
+        { type: "cloze", index: "1", value: "mitochondria", hint: "powerhouse" },
+        { type: "text", value: " generates " },
+        { type: "cloze", index: "2", value: "ATP", hint: undefined },
+        { type: "text", value: "." },
+      ]
+    );
   });
 });

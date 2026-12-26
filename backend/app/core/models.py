@@ -42,6 +42,8 @@ class SrsCard(Base):
     formula_or_smiles: Mapped[str] = mapped_column(String(256), default="", nullable=False)
 
     ease_factor: Mapped[float] = mapped_column(Float, default=2.5, nullable=False)
+    fsrs_stability: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    fsrs_difficulty: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
     interval_days: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     repetitions: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     lapses: Mapped[int] = mapped_column(Integer, default=0, nullable=False)

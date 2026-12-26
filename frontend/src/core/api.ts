@@ -62,7 +62,11 @@ import type {
   LlmEmbeddingResult,
   LlmSamplingResult,
   LlmVramResult,
+  LibrarySearchResponse,
   MathAnalyzeResponse,
+  MistakeReplayResponse,
+  SrsSettings,
+  TutorCitation,
   MathLabPlotResult,
   MathLabPreset,
   ThinkingPipelineDossier,
@@ -1473,6 +1477,64 @@ export const cogworksApi = {
     if (IS_STANDALONE) return offlineStore.reviewSrsCard(cardId, rating);
     return apiJson(`/api/srs/cards/${encodeURIComponent(cardId)}/review`, { method: "POST", body: JSON.stringify({ rating }) });
   },
+  async getSrsSettings(): Promise<SrsSettings> {
+    if (IS_STANDALONE) return { scheduler: "sm2", desired_retention: 0.9 };
+    return apiJson("/api/settings/srs");
+  },
+  async updateSrsSettings(payload: Partial<SrsSettings>): Promise<SrsSettings> {
+    if (IS_STANDALONE) {
+      return {
+        scheduler: payload.scheduler || "sm2",
+        desired_retention: payload.desired_retention ?? 0.9,
+      };
+    }
+    return apiJson("/api/settings/srs", { method: "PUT", body: JSON.stringify(payload) });
+  },
+  getAnkiExportUrl(factoryId?: string, unitId?: string, format: "apkg" | "tsv" = "apkg"): string {
+    const params = new URLSearchParams({ format });
+    if (factoryId) params.set("factory_id", factoryId);
+    if (unitId && unitId !== "ALL") params.set("unit_id", unitId);
+    return `/api/srs/export/anki?${params.toString()}`;
+  },
+  async importAnkiDeck(file: File, factoryId: string, unitId = "imported"): Promise<{ imported: number; skipped: number; cards: SrsCard[] }> {
+    if (IS_STANDALONE) {
+      throw new Error("Anki deck import requires the local CogWorks backend.");
+    }
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("factory_id", factoryId);
+    fd.append("unit_id", unitId);
+    const resp = await fetch("/api/srs/import/anki", { method: "POST", body: fd });
+    if (!resp.ok) {
+      const txt = await resp.text();
+      throw new Error(txt || `Import failed (HTTP ${resp.status})`);
+    }
+    return resp.json();
+  },
+  async searchLibrary(
+    q: string,
+    opts?: { kind?: string; factory_id?: string; mode?: string; limit?: number }
+  ): Promise<LibrarySearchResponse> {
+    if (IS_STANDALONE) {
+      return { query: q, mode_used: "offline", total: 0, results: [] };
+    }
+    const params = new URLSearchParams({ q });
+    if (opts?.kind) params.set("kind", opts.kind);
+    if (opts?.factory_id) params.set("factory_id", opts.factory_id);
+    if (opts?.mode) params.set("mode", opts.mode);
+    if (opts?.limit) params.set("limit", String(opts.limit));
+    return apiJson(`/api/search?${params.toString()}`);
+  },
+  async reindexLibrary(): Promise<{ total: number; by_kind: Record<string, number> }> {
+    if (IS_STANDALONE) return { total: 0, by_kind: {} };
+    return apiJson("/api/search/reindex", { method: "POST" });
+  },
+  async getMistakeReplay(factoryId?: string, limit = 30): Promise<MistakeReplayResponse> {
+    if (IS_STANDALONE) return { total: 0, drill_mistakes: [], lapsed_cards: [] };
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (factoryId) params.set("factory_id", factoryId);
+    return apiJson(`/api/drills/mistakes?${params.toString()}`);
+  },
   async getFactoryLabs(factoryId: string): Promise<LoreGuidedLab<Record<string, any>>[]> {
     if (IS_STANDALONE) return offlineStore.getFactoryLabs(factoryId);
     const curr = await apiJson<{ labs?: LoreGuidedLab<Record<string, any>>[] }>(
@@ -1509,9 +1571,88 @@ export const cogworksApi = {
     if (IS_STANDALONE) { offlineStore.clearTutorHistory(contextKey); return; }
     await apiJson(`/api/ai/tutor/history?factory_id=${encodeURIComponent(factoryId)}&context_key=${encodeURIComponent(contextKey)}`, { method: "DELETE" });
   },
-  async askTutor(payload: { factory_id: string; context_key: string; topic: string; context_text: string; message: string; reveal_answer?: boolean }) {
-    if (IS_STANDALONE) return offlineStore.getTutorReplyOffline(payload.context_key, payload.topic, payload.context_text, payload.message, Boolean(payload.reveal_answer));
-    return apiJson<{ reply: string; model_used: string }>("/api/ai/tutor", { method: "POST", body: JSON.stringify(payload) });
+  async askTutor(payload: { factory_id: string; context_key: string; topic: string; context_text: string; message: string; reveal_answer?: boolean; use_library_search?: boolean }) {
+    if (IS_STANDALONE) {
+      const r = offlineStore.getTutorReplyOffline(payload.context_key, payload.topic, payload.context_text, payload.message, Boolean(payload.reveal_answer));
+      return { ...r, citations: [] as TutorCitation[] };
+    }
+    return apiJson<{ reply: string; model_used: string; citations?: TutorCitation[] }>("/api/ai/tutor", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async askTutorStream(
+    payload: {
+      factory_id: string;
+      context_key: string;
+      topic: string;
+      context_text: string;
+      message: string;
+      reveal_answer?: boolean;
+      use_library_search?: boolean;
+    },
+    callbacks: {
+      onMeta?: (meta: { model_used: string; citations: TutorCitation[] }) => void;
+      onDelta?: (text: string) => void;
+      onDone?: (done: { reply: string; model_used: string; citations: TutorCitation[] }) => void;
+    }
+  ): Promise<{ reply: string; model_used: string; citations: TutorCitation[] }> {
+    if (IS_STANDALONE) {
+      const r = offlineStore.getTutorReplyOffline(
+        payload.context_key,
+        payload.topic,
+        payload.context_text,
+        payload.message,
+        Boolean(payload.reveal_answer)
+      );
+      const done = { reply: r.reply, model_used: r.model_used, citations: [] as TutorCitation[] };
+      callbacks.onMeta?.({ model_used: done.model_used, citations: [] });
+      callbacks.onDelta?.(done.reply);
+      callbacks.onDone?.(done);
+      return done;
+    }
+    const resp = await fetch("/api/ai/tutor/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok || !resp.body) {
+      throw new Error(`Stream request failed (HTTP ${resp.status})`);
+    }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let modelUsed = "";
+    let citations: TutorCitation[] = [];
+    let fullReply = "";
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split("\n\n");
+      buffer = blocks.pop() || "";
+      for (const block of blocks) {
+        const line = block.split("\n").find((l) => l.startsWith("data:"));
+        if (!line) continue;
+        try {
+          const evt = JSON.parse(line.slice(5).trim());
+          if (evt.type === "meta") {
+            modelUsed = evt.model_used || "";
+            citations = Array.isArray(evt.citations) ? evt.citations : [];
+            callbacks.onMeta?.({ model_used: modelUsed, citations });
+          } else if (evt.type === "delta" && evt.text) {
+            fullReply += evt.text;
+            callbacks.onDelta?.(evt.text);
+          } else if (evt.type === "done") {
+            modelUsed = evt.model_used || modelUsed;
+            citations = Array.isArray(evt.citations) ? evt.citations : citations;
+            fullReply = evt.reply || fullReply;
+          }
+        } catch {
+          // ignore malformed keepalive chunk
+        }
+      }
+    }
+    const finalRes = { reply: fullReply, model_used: modelUsed, citations };
+    callbacks.onDone?.(finalRes);
+    return finalRes;
   },
   async listSavedTutorDiscussions(factoryId?: string, q?: string): Promise<SavedTutorDiscussion[]> {
     if (IS_STANDALONE) return offlineStore.listSavedTutorDiscussionsOffline(factoryId, q);

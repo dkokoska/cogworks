@@ -7,8 +7,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -23,6 +23,7 @@ from app.core.ai_engine import (
     narrate_formula_steps,
     probe_ai_status,
     socratic_tutor_reply,
+    stream_socratic_tutor_reply,
     synthesize_concept_bridge,
     update_ai_config,
 )
@@ -41,13 +42,23 @@ from app.core.portable_export import (
     resolve_portable_html_path,
 )
 from app.core.registry import ACTIVE_FACTORIES, FACTORIES_BY_ID, REGISTERED_FACTORIES, SUITE_META
+from app.core.search_index import rebuild_search_index, search_library
 from app.core.server_control import (
     default_server_port,
     get_server_status,
     read_server_logs,
     trigger_server_action,
 )
-from app.core.srs import apply_sm2_review, get_due_summary, preview_next_intervals
+from app.core.srs import (
+    apply_srs_review,
+    export_anki_apkg,
+    export_anki_tsv,
+    get_due_summary,
+    get_srs_settings,
+    import_anki_payload,
+    preview_next_intervals,
+    update_srs_settings,
+)
 from app.database import get_db
 
 router = APIRouter(prefix="/api", tags=["core"])
@@ -92,6 +103,12 @@ class TutorAskRequest(BaseModel):
     context_text: str = ""
     message: str
     reveal_answer: bool = False
+    use_library_search: bool = False
+
+
+class SrsSettingsUpdateRequest(BaseModel):
+    scheduler: Optional[str] = None
+    desired_retention: Optional[float] = Field(default=None, ge=0.80, le=0.97)
 
 
 class TutorMessageSnapshot(BaseModel):
@@ -442,7 +459,12 @@ def download_portable_html(
     )
 
 
-def _serialize_card(card: SrsCard, now: Optional[datetime] = None) -> dict[str, Any]:
+def _serialize_card(
+    card: SrsCard,
+    now: Optional[datetime] = None,
+    scheduler: str = "sm2",
+    desired_retention: float = 0.90,
+) -> dict[str, Any]:
     now_utc = now or datetime.now(timezone.utc)
     due_at = card.due_at
     if due_at and due_at.tzinfo is None:
@@ -460,6 +482,8 @@ def _serialize_card(card: SrsCard, now: Optional[datetime] = None) -> dict[str, 
         "hint": card.hint,
         "formula_or_smiles": card.formula_or_smiles,
         "ease_factor": card.ease_factor,
+        "fsrs_stability": float(getattr(card, "fsrs_stability", 0.0) or 0.0),
+        "fsrs_difficulty": float(getattr(card, "fsrs_difficulty", 0.0) or 0.0),
         "interval_days": card.interval_days,
         "repetitions": card.repetitions,
         "lapses": card.lapses,
@@ -467,7 +491,12 @@ def _serialize_card(card: SrsCard, now: Optional[datetime] = None) -> dict[str, 
         "is_due": is_due,
         "due_at": due_at.isoformat() if due_at else None,
         "last_reviewed_at": card.last_reviewed_at.isoformat() if card.last_reviewed_at else None,
-        "next_intervals": preview_next_intervals(card, now_utc),
+        "next_intervals": preview_next_intervals(
+            card,
+            now_utc,
+            scheduler=scheduler,
+            desired_retention=desired_retention,
+        ),
     }
 
 
@@ -488,12 +517,22 @@ def list_srs_cards(
     if unit_id:
         stmt = stmt.where(SrsCard.unit_id == unit_id)
     now_utc = datetime.now(timezone.utc)
-    cards = [_serialize_card(c, now_utc) for c in db.scalars(stmt).all()]
+    srs_cfg = get_srs_settings(db)
+    cards = [
+        _serialize_card(
+            c,
+            now_utc,
+            scheduler=srs_cfg["scheduler"],
+            desired_retention=srs_cfg["desired_retention"],
+        )
+        for c in db.scalars(stmt).all()
+    ]
     if due_only:
         cards = [c for c in cards if c["is_due"]]
     return {
         "cards": cards,
         "summary": get_due_summary(db, factory_id=None if id_list else factory_id, factory_ids=id_list, now=now_utc),
+        "settings": srs_cfg,
     }
 
 
@@ -506,7 +545,7 @@ def create_srs_card(payload: SrsCardCreateRequest, db: Session = Depends(get_db)
         unit_id=payload.unit_id,
         topic=payload.topic,
         difficulty=payload.difficulty,
-        card_type=payload.card_type,
+        card_type="cloze" if "{{c" in payload.front else payload.card_type,
         front=payload.front.strip(),
         back=payload.back.strip(),
         hint=payload.hint.strip(),
@@ -515,7 +554,12 @@ def create_srs_card(payload: SrsCardCreateRequest, db: Session = Depends(get_db)
     db.add(card)
     db.commit()
     db.refresh(card)
-    return _serialize_card(card)
+    srs_cfg = get_srs_settings(db)
+    return _serialize_card(
+        card,
+        scheduler=srs_cfg["scheduler"],
+        desired_retention=srs_cfg["desired_retention"],
+    )
 
 
 @router.post("/srs/cards/{card_id}/review")
@@ -523,10 +567,157 @@ def review_srs_card(card_id: str, payload: SrsReviewRequest, db: Session = Depen
     card = db.get(SrsCard, card_id)
     if not card:
         raise HTTPException(status_code=404, detail=f"Card '{card_id}' not found")
-    updated = apply_sm2_review(db, card, payload.rating)
+    updated = apply_srs_review(db, card, payload.rating)
+    srs_cfg = get_srs_settings(db)
     return {
-        "card": _serialize_card(updated),
+        "card": _serialize_card(
+            updated,
+            scheduler=srs_cfg["scheduler"],
+            desired_retention=srs_cfg["desired_retention"],
+        ),
         "summary": get_due_summary(db, factory_id=updated.factory_id),
+    }
+
+
+@router.get("/srs/export/anki")
+def export_srs_anki(
+    factory_id: Optional[str] = Query(default=None),
+    unit_id: Optional[str] = Query(default=None),
+    format: Literal["apkg", "tsv"] = Query(default="apkg"),
+    db: Session = Depends(get_db),
+):
+    stmt = select(SrsCard).order_by(SrsCard.factory_id.asc(), SrsCard.unit_id.asc(), SrsCard.id.asc())
+    if factory_id:
+        stmt = stmt.where(SrsCard.factory_id == factory_id)
+    if unit_id and unit_id != "ALL":
+        stmt = stmt.where(SrsCard.unit_id == unit_id)
+    cards = db.scalars(stmt).all()
+    deck_label = f"CogWorks::{factory_id}" if factory_id else "CogWorks"
+    slug = (factory_id or "all").replace("/", "_")
+    if format == "tsv":
+        tsv = export_anki_tsv(cards)
+        return Response(
+            content=tsv.encode("utf-8"),
+            media_type="text/tab-separated-values; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="cogworks-{slug}.tsv"'},
+        )
+    apkg_bytes = export_anki_apkg(cards, deck_name=deck_label)
+    return Response(
+        content=apkg_bytes,
+        media_type="application/apkg",
+        headers={"Content-Disposition": f'attachment; filename="cogworks-{slug}.apkg"'},
+    )
+
+
+@router.post("/srs/import/anki")
+async def import_srs_anki(
+    file: UploadFile = File(...),
+    factory_id: str = Form(default="orgo"),
+    unit_id: str = Form(default="imported"),
+    db: Session = Depends(get_db),
+):
+    raw = await file.read()
+    if len(raw) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Anki import file exceeds 20 MB limit.")
+    try:
+        res = import_anki_payload(db, factory_id, unit_id, file.filename or "deck.tsv", raw)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    srs_cfg = get_srs_settings(db)
+    return {
+        "imported": res["imported"],
+        "skipped": res["skipped"],
+        "cards": [
+            _serialize_card(
+                c,
+                scheduler=srs_cfg["scheduler"],
+                desired_retention=srs_cfg["desired_retention"],
+            )
+            for c in res["cards"]
+        ],
+    }
+
+
+@router.get("/settings/srs")
+def read_srs_settings(db: Session = Depends(get_db)):
+    return get_srs_settings(db)
+
+
+@router.put("/settings/srs")
+def write_srs_settings(payload: SrsSettingsUpdateRequest, db: Session = Depends(get_db)):
+    try:
+        return update_srs_settings(
+            db,
+            scheduler=payload.scheduler,
+            desired_retention=payload.desired_retention,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/search")
+def library_search_endpoint(
+    q: str = Query(default="", min_length=0, max_length=300),
+    kind: Optional[str] = Query(default=None),
+    factory_id: Optional[str] = Query(default=None),
+    mode: str = Query(default="hybrid"),
+    limit: int = Query(default=15, ge=1, le=50),
+    db: Session = Depends(get_db),
+):
+    return search_library(db, q, kind=kind, factory_id=factory_id, mode=mode, limit=limit)
+
+
+@router.post("/search/reindex")
+def library_reindex_endpoint(db: Session = Depends(get_db)):
+    return rebuild_search_index(db)
+
+
+@router.get("/drills/mistakes")
+def read_mistake_replay(
+    factory_id: Optional[str] = Query(default=None),
+    limit: int = Query(default=30, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    d_stmt = select(DrillAttempt).where(DrillAttempt.score < 0.8).order_by(DrillAttempt.created_at.desc()).limit(limit)
+    c_stmt = (
+        select(SrsCard)
+        .where((SrsCard.lapses > 0) | (SrsCard.state == "learning"))
+        .order_by(SrsCard.lapses.desc(), SrsCard.due_at.asc())
+        .limit(limit)
+    )
+    if factory_id:
+        d_stmt = d_stmt.where(DrillAttempt.factory_id == factory_id)
+        c_stmt = c_stmt.where(SrsCard.factory_id == factory_id)
+
+    srs_cfg = get_srs_settings(db)
+    drills = []
+    for row in db.scalars(d_stmt).all():
+        spec = FACTORIES_BY_ID.get(row.factory_id)
+        drills.append(
+            {
+                "id": row.id,
+                "factory_id": row.factory_id,
+                "factory_name": spec.name if spec else row.factory_id,
+                "drill_type": row.drill_type,
+                "topic": row.topic,
+                "prompt": row.prompt,
+                "user_answer": row.user_answer,
+                "score": float(row.score),
+                "created_at": row.created_at.isoformat() if row.created_at else None,
+            }
+        )
+    cards = [
+        _serialize_card(
+            c,
+            scheduler=srs_cfg["scheduler"],
+            desired_retention=srs_cfg["desired_retention"],
+        )
+        for c in db.scalars(c_stmt).all()
+    ]
+    return {
+        "total": len(drills) + len(cards),
+        "drill_mistakes": drills,
+        "lapsed_cards": cards,
     }
 
 
@@ -647,6 +838,14 @@ def ask_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
     ).all()
     history = [{"role": m.role, "content": m.content} for m in reversed(prior_rows)]
 
+    citations: list[dict[str, Any]] = []
+    if payload.use_library_search:
+        try:
+            search_res = search_library(db, payload.message, mode="hybrid", limit=4)
+            citations = search_res.get("results", [])
+        except Exception:
+            citations = []
+
     reply, model_used = socratic_tutor_reply(
         db=db,
         factory_name=factory_name,
@@ -655,6 +854,7 @@ def ask_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
         user_message=payload.message,
         history=history,
         reveal_answer=payload.reveal_answer,
+        citations=citations or None,
     )
 
     user_row = TutorMessage(
@@ -677,7 +877,88 @@ def ask_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
     return {
         "reply": reply,
         "model_used": model_used,
+        "citations": citations,
     }
+
+
+@router.post("/ai/tutor/stream")
+def stream_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db)):
+    from app import database
+
+    spec = FACTORIES_BY_ID.get(payload.factory_id)
+    factory_name = (
+        spec.name
+        if spec
+        else ("Curiosity Factory" if payload.factory_id in ("hub", "general", "global") else payload.factory_id)
+    )
+    prior_rows = db.scalars(
+        select(TutorMessage)
+        .where(TutorMessage.factory_id == payload.factory_id)
+        .where(TutorMessage.context_key == payload.context_key)
+        .order_by(TutorMessage.id.desc())
+        .limit(8)
+    ).all()
+    history = [{"role": m.role, "content": m.content} for m in reversed(prior_rows)]
+
+    citations: list[dict[str, Any]] = []
+    if payload.use_library_search:
+        try:
+            search_res = search_library(db, payload.message, mode="hybrid", limit=4)
+            citations = search_res.get("results", [])
+        except Exception:
+            citations = []
+
+    model_used, chunk_iter = stream_socratic_tutor_reply(
+        db=db,
+        factory_name=factory_name,
+        topic=payload.topic,
+        context_text=payload.context_text,
+        user_message=payload.message,
+        history=history,
+        reveal_answer=payload.reveal_answer,
+        citations=citations or None,
+    )
+
+    def _event_gen():
+        yield f"data: {json.dumps({'type': 'meta', 'model_used': model_used, 'citations': citations})}\n\n"
+        collected: list[str] = []
+        try:
+            for chunk in chunk_iter:
+                if chunk:
+                    collected.append(chunk)
+                    yield f"data: {json.dumps({'type': 'delta', 'text': chunk})}\n\n"
+        except Exception as exc:
+            err_msg = f"\n\n*(Stream interrupted: {exc})*"
+            collected.append(err_msg)
+            yield f"data: {json.dumps({'type': 'delta', 'text': err_msg})}\n\n"
+        full_reply = "".join(collected).strip() or "No response generated."
+        with database.SessionLocal() as persist_db:
+            persist_db.add(
+                TutorMessage(
+                    factory_id=payload.factory_id,
+                    context_key=payload.context_key,
+                    role="user",
+                    content=payload.message,
+                    model_used="",
+                )
+            )
+            persist_db.add(
+                TutorMessage(
+                    factory_id=payload.factory_id,
+                    context_key=payload.context_key,
+                    role="assistant",
+                    content=full_reply,
+                    model_used=model_used,
+                )
+            )
+            persist_db.commit()
+        yield f"data: {json.dumps({'type': 'done', 'reply': full_reply, 'model_used': model_used, 'citations': citations})}\n\n"
+
+    return StreamingResponse(
+        _event_gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 def _serialize_saved_discussion(row: SavedTutorDiscussion) -> dict[str, Any]:

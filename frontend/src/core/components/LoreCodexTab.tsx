@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { cogworksApi } from "../api";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
+import { CodexInlineRecall } from "./CodexInlineRecall";
 import { buildCodexRemixPrompts } from "../loreAthenaHelpers";
 import { getDiscoveries, recordDiscovery } from "../loreCuriosity";
 import { getChapterMissionTags } from "../missionLinks";
@@ -1408,6 +1409,15 @@ export function LoreCodexTab<TAction = Record<string, any>>({
             </div>
           </div>
         </div>
+
+        {/* Orbit-style Inline Memory Check (synced with Proving Grounds) */}
+        {activeChapter.chapterNum > 0 && (
+          <CodexInlineRecall
+            factoryId={factoryId}
+            unitId={activeChapter.id}
+            accentColor={activeChapter.accent}
+          />
+        )}
 
         {/* Prev / Next Chapter Footer */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

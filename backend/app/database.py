@@ -178,3 +178,10 @@ def init_db() -> None:
                 conn.exec_driver_sql("ALTER TABLE mathlab_worksheets ADD COLUMN extra_formulas_json TEXT NOT NULL DEFAULT '[]'")
             if "params_json" not in mathlab_cols:
                 conn.exec_driver_sql("ALTER TABLE mathlab_worksheets ADD COLUMN params_json TEXT NOT NULL DEFAULT '{}'")
+
+        srs_cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(srs_cards)").fetchall()}
+        if srs_cols:
+            if "fsrs_stability" not in srs_cols:
+                conn.exec_driver_sql("ALTER TABLE srs_cards ADD COLUMN fsrs_stability REAL NOT NULL DEFAULT 0.0")
+            if "fsrs_difficulty" not in srs_cols:
+                conn.exec_driver_sql("ALTER TABLE srs_cards ADD COLUMN fsrs_difficulty REAL NOT NULL DEFAULT 0.0")

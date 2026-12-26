@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookMarked, Clock, Compass, Layers, Search, Sparkles, Wrench, X } from "lucide-react";
+import { cogworksApi, IS_STANDALONE } from "../api";
 import { ALL_CODEX_SOURCES, ALL_PLAY_LAB_SHORTCUTS } from "../loreRegistry";
 import { useGlassSurface } from "../glassSurface";
 import { useNavigation } from "../navigation";
 import { TOY_DEMOS } from "../toyDemos";
+import type { LibrarySearchHit } from "../types";
 import { GlassOpacityControl } from "./GlassOpacityControl";
 import { selectPendingCodexChapter } from "./LoreCodexTab";
 
@@ -11,7 +13,7 @@ type JumpCategory = "all" | "app" | "toy" | "codex";
 
 interface JumpItem {
   id: string;
-  kind: "recent" | "app" | "toy" | "codex" | "athena";
+  kind: "recent" | "app" | "toy" | "codex" | "library" | "athena";
   title: string;
   subtitle: string;
   factoryId: string;
@@ -51,8 +53,36 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<JumpCategory>("all");
   const [highlightIdx, setHighlightIdx] = useState(0);
+  const [libraryHits, setLibraryHits] = useState<LibrarySearchHit[]>([]);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const glass = useGlassSurface();
+
+  useEffect(() => {
+    if (!open || IS_STANDALONE) {
+      setLibraryHits([]);
+      return;
+    }
+    const clean = query.trim();
+    if (clean.length < 2) {
+      setLibraryHits([]);
+      return;
+    }
+    let cancelled = false;
+    const t = window.setTimeout(() => {
+      cogworksApi
+        .searchLibrary(clean, { limit: 6 })
+        .then((res) => {
+          if (!cancelled) setLibraryHits(res.results || []);
+        })
+        .catch(() => {
+          if (!cancelled) setLibraryHits([]);
+        });
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+  }, [open, query]);
 
   useEffect(() => {
     if (open) {
@@ -203,6 +233,26 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
       .slice(0, rawQ.length >= 2 ? 23 : 24);
 
     if (rawQ.length >= 2) {
+      const libItems: JumpItem[] =
+        category === "all" || category === "codex"
+          ? libraryHits.map((hit) => ({
+              id: `lib-${hit.doc_id}`,
+              kind: "library",
+              title: hit.title,
+              subtitle: `${hit.factory_name} (${hit.kind}) · ${hit.snippet}`,
+              factoryId: hit.factory_id,
+              factoryName: hit.factory_name,
+              accent: "#22d3ee",
+              keywords: `${hit.title} ${hit.snippet}`.toLowerCase(),
+              onSelect: () => {
+                if (hit.kind === "codex" || hit.kind === "note") {
+                  selectPendingCodexChapter(hit.factory_id, hit.ref_id);
+                }
+                launchFactory(hit.factory_id, false, hit.tab);
+                onClose();
+              },
+            }))
+          : [];
       const activeStudio = activeFactoryId ? factoryMap.get(activeFactoryId) : undefined;
       const athenaItem: JumpItem = {
         id: `athena-query-${q}`,
@@ -225,11 +275,11 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
           });
         },
       };
-      return [...matched, athenaItem];
+      return [...matched, ...libItems, athenaItem];
     }
 
     return matched;
-  }, [activeFactoryId, allItems, category, factoryMap, launchFactory, onClose, openAthena, query, recentVisits]);
+  }, [activeFactoryId, allItems, category, factoryMap, launchFactory, libraryHits, onClose, openAthena, query, recentVisits]);
 
   useEffect(() => {
     setHighlightIdx(0);
@@ -262,6 +312,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
     if (kind === "recent") return <Clock className="h-3.5 w-3.5 text-amber-300" />;
     if (kind === "app") return <Compass className="h-3.5 w-3.5 text-emerald-300" />;
     if (kind === "toy") return <Sparkles className="h-3.5 w-3.5 text-sky-300" />;
+    if (kind === "library") return <Search className="h-3.5 w-3.5 text-cyan-300" />;
     if (kind === "athena") return <Sparkles className="h-3.5 w-3.5 text-indigo-300" />;
     return <BookMarked className="h-3.5 w-3.5 text-purple-300" />;
   };
@@ -270,6 +321,7 @@ export function QuickJumpModal({ open, onClose }: { open: boolean; onClose: () =
     if (kind === "recent") return "Recent";
     if (kind === "app") return "App";
     if (kind === "toy") return "Sandbox";
+    if (kind === "library") return "Library";
     if (kind === "athena") return "Athena";
     return "Codex";
   };

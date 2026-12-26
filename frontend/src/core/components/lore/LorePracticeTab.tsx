@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, ClipboardCheck, HelpCircle, Layers, Sparkles, Wand2, XCircle } from "lucide-react";
-import { cogworksApi } from "../../api";
-import { clearPendingPracticeUnit, getPendingPracticeUnit } from "../../navigation";
+import { CheckCircle2, ClipboardCheck, HelpCircle, Layers, RotateCcw, Sparkles, Wand2, XCircle } from "lucide-react";
+import { cogworksApi, IS_STANDALONE } from "../../api";
+import { useNavigation, clearPendingPracticeUnit, getPendingPracticeUnit } from "../../navigation";
 import type { ProvingShowMeItem } from "../../provingShowMe";
-import type { CustomDrillQuestion, RubricGradeResult } from "../../types";
+import type { CustomDrillQuestion, MistakeReplayResponse, RubricGradeResult } from "../../types";
 import { ProvingShowMeModal } from "../ProvingShowMeModal";
 import { SrsDeckPanel } from "../SrsDeckPanel";
 
@@ -30,7 +30,7 @@ export interface LoreRubricChallenge {
   model_answer: string;
 }
 
-type PracticeMode = "flashcards" | "quiz" | "rubric";
+type PracticeMode = "flashcards" | "quiz" | "rubric" | "mistakes";
 
 export function LorePracticeTab({
   factoryId,
@@ -68,6 +68,16 @@ export function LorePracticeTab({
   const [userEssay, setUserEssay] = useState("");
   const [gradeResult, setGradeResult] = useState<RubricGradeResult | null>(null);
   const [showMeItem, setShowMeItem] = useState<ProvingShowMeItem | null>(null);
+  const [mistakes, setMistakes] = useState<MistakeReplayResponse>({ total: 0, drill_mistakes: [], lapsed_cards: [] });
+  const { openAthena } = useNavigation();
+
+  useEffect(() => {
+    if (IS_STANDALONE) return;
+    cogworksApi
+      .getMistakeReplay(factoryId, 20)
+      .then(setMistakes)
+      .catch(() => setMistakes({ total: 0, drill_mistakes: [], lapsed_cards: [] }));
+  }, [factoryId, mode]);
 
   useEffect(() => {
     const pending = getPendingPracticeUnit(factoryId);
@@ -122,6 +132,16 @@ export function LorePracticeTab({
           },
         ]
       : []),
+    ...(!IS_STANDALONE && mistakes.total > 0
+      ? [
+          {
+            id: "mistakes" as PracticeMode,
+            label: "Mistake Replay",
+            detail: `${mistakes.total} missed / lapsed items`,
+            icon: <RotateCcw className="h-4 w-4" />,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -162,7 +182,15 @@ export function LorePracticeTab({
           </label>
         </div>
 
-        <div className={`grid grid-cols-1 gap-2.5 ${hasRubric ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        <div
+          className={`grid grid-cols-1 gap-2.5 ${
+            modeCards.length >= 4
+              ? "sm:grid-cols-2 lg:grid-cols-4"
+              : modeCards.length === 3
+              ? "sm:grid-cols-3"
+              : "sm:grid-cols-2"
+          }`}
+        >
           {modeCards.map((item) => {
             const active = mode === item.id;
             return (
@@ -485,6 +513,128 @@ export function LorePracticeTab({
                   <strong>Reference:</strong> {gradeResult.model_answer}
                 </div>
               )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {mode === "mistakes" && (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                Mistake Replay Queue
+              </div>
+              <p className="text-xs text-slate-400">
+                Targeted practice for previously missed drills and lapsed flashcards.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMode("flashcards")}
+              className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+            >
+              Open Flashcard Deck
+            </button>
+          </div>
+
+          {mistakes.lapsed_cards.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Lapsed / Learning Cards ({mistakes.lapsed_cards.length})
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {mistakes.lapsed_cards.map((c) => (
+                  <div key={c.id} className="rounded-xl border border-rose-500/30 bg-slate-950/75 p-3 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-white">{c.topic || c.unit_id}</span>
+                      <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-mono text-rose-200">
+                        {c.lapses} lapse{c.lapses === 1 ? "" : "s"}
+                      </span>
+                    </div>
+                    <div className="line-clamp-2 text-slate-300">{c.front}</div>
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowMeItem({
+                            id: c.id,
+                            source: "flashcard",
+                            factoryId,
+                            unitId: c.unit_id,
+                            topic: c.topic,
+                            question: c.front,
+                            answer: c.back,
+                            hint: c.hint,
+                            formulaOrSmiles: c.formula_or_smiles,
+                          })
+                        }
+                        className="rounded-lg border border-cyan-500/35 bg-cyan-500/15 px-2 py-1 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-500/25"
+                      >
+                        Show Me
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openAthena({
+                            factoryId,
+                            topic: c.topic,
+                            prompt: `I lapsed on this card: "${c.front}". Coach me on the intuition behind the answer without just giving a slogan.`,
+                            revealAnswer: false,
+                          })
+                        }
+                        className="rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2 py-1 text-[10px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      >
+                        Ask Athena
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {mistakes.drill_mistakes.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Missed Written / Quiz Drills ({mistakes.drill_mistakes.length})
+              </div>
+              <div className="space-y-2">
+                {mistakes.drill_mistakes.map((d) => (
+                  <div key={d.id} className="rounded-xl border border-amber-500/30 bg-slate-950/75 p-3 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-white">{d.topic || d.drill_type}</span>
+                      <span className="font-mono text-[10px] text-amber-200">
+                        score {Math.round(d.score * 100)}%
+                      </span>
+                    </div>
+                    <div className="line-clamp-2 text-slate-300">{d.prompt}</div>
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setMode("quiz")}
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[10px] font-semibold text-slate-200 hover:bg-slate-800"
+                      >
+                        Jump to Quiz
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openAthena({
+                            factoryId,
+                            topic: d.topic || "Drill Review",
+                            prompt: `I struggled on: "${d.prompt}" (my answer: "${d.user_answer}"). Walk me through the missing mental model.`,
+                            revealAnswer: true,
+                          })
+                        }
+                        className="rounded-lg border border-indigo-500/35 bg-indigo-500/15 px-2 py-1 text-[10px] font-semibold text-indigo-200 hover:bg-indigo-500/25"
+                      >
+                        Ask Athena
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

@@ -7,7 +7,7 @@ import io
 import json
 import os
 import re
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 import requests
 from sqlalchemy import select
@@ -505,6 +505,210 @@ def generate_multimodal_multi_text(
     raise AiUnavailableError(" | ".join(errors) or "No multimodal provider available for multi-page upload.")
 
 
+def _stream_ollama_chat(
+    ollama_url: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    history: Optional[list[dict[str, str]]] = None,
+    temperature: float = 0.35,
+    timeout: int = 60,
+) -> Iterator[str]:
+    messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
+    for item in history or []:
+        role = item.get("role", "user")
+        content = item.get("content", "")
+        if role in {"user", "assistant"} and content:
+            messages.append({"role": role, "content": content})
+    messages.append({"role": "user", "content": user_prompt})
+
+    resp = requests.post(
+        f"{ollama_url}/api/chat",
+        json={
+            "model": model,
+            "messages": messages,
+            "stream": True,
+            "options": {"temperature": temperature},
+        },
+        stream=True,
+        timeout=timeout,
+    )
+    if resp.status_code != 200:
+        detail = resp.text[:200]
+        resp.close()
+        raise AiUnavailableError(f"Ollama returned HTTP {resp.status_code}: {detail}")
+
+    def _gen() -> Iterator[str]:
+        try:
+            for line in resp.iter_lines(decode_unicode=True):
+                if not line:
+                    continue
+                try:
+                    chunk = json.loads(line)
+                except Exception:
+                    continue
+                delta = str(chunk.get("message", {}).get("content") or "")
+                if delta:
+                    yield delta
+                if chunk.get("done"):
+                    break
+        finally:
+            resp.close()
+
+    return _gen()
+
+
+def _stream_gemini_generate(
+    api_key: str,
+    model: str,
+    system_prompt: str,
+    user_prompt: str,
+    history: Optional[list[dict[str, str]]] = None,
+    temperature: float = 0.35,
+    timeout: int = 60,
+) -> Iterator[str]:
+    if not api_key:
+        raise AiUnavailableError("Gemini API key is not configured.")
+    contents: list[dict[str, Any]] = []
+    for item in history or []:
+        role = "model" if item.get("role") == "assistant" else "user"
+        text = item.get("content", "")
+        if text:
+            contents.append({"role": role, "parts": [{"text": text}]})
+    contents.append({"role": "user", "parts": [{"text": user_prompt}]})
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse"
+    resp = requests.post(
+        url,
+        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+        json={
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "generationConfig": {"temperature": temperature},
+        },
+        stream=True,
+        timeout=timeout,
+    )
+    if resp.status_code != 200:
+        detail = resp.text[:200]
+        resp.close()
+        raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {detail}")
+
+    def _gen() -> Iterator[str]:
+        try:
+            for line in resp.iter_lines(decode_unicode=True):
+                if not line or not line.startswith("data:"):
+                    continue
+                payload = line[5:].strip()
+                if not payload or payload == "[DONE]":
+                    break
+                try:
+                    body = json.loads(payload)
+                except Exception:
+                    continue
+                candidates = body.get("candidates") or []
+                if not candidates:
+                    continue
+                parts = candidates[0].get("content", {}).get("parts") or []
+                text = _extract_gemini_parts_text(parts)
+                if text:
+                    yield text
+        finally:
+            resp.close()
+
+    return _gen()
+
+
+def stream_text(
+    db: Session,
+    system_prompt: str,
+    user_prompt: str,
+    history: Optional[list[dict[str, str]]] = None,
+    temperature: float = 0.35,
+) -> tuple[str, Iterator[str]]:
+    """Open a streaming generation across local Ollama and optional Gemini."""
+    cfg = get_ai_config(db, include_secret=True)
+    mode = cfg["provider_mode"]
+    errors: list[str] = []
+
+    if mode in {"ollama", "hybrid"}:
+        try:
+            it = _stream_ollama_chat(
+                cfg["ollama_url"],
+                cfg["ollama_model"],
+                system_prompt,
+                user_prompt,
+                history=history,
+                temperature=temperature,
+            )
+            return f"ollama/{cfg['ollama_model']}", it
+        except Exception as exc:
+            errors.append(f"Ollama: {exc}")
+            if mode == "ollama":
+                raise AiUnavailableError("; ".join(errors)) from exc
+
+    if mode in {"gemini", "hybrid"}:
+        try:
+            it = _stream_gemini_generate(
+                cfg.get("gemini_api_key", ""),
+                cfg["gemini_model"],
+                system_prompt,
+                user_prompt,
+                history=history,
+                temperature=temperature,
+            )
+            return f"gemini/{cfg['gemini_model']}", it
+        except Exception as exc:
+            errors.append(f"Gemini: {exc}")
+
+    raise AiUnavailableError(" | ".join(errors) or "No AI provider available.")
+
+
+def build_socratic_system_prompt(
+    factory_name: str,
+    topic: str,
+    context_text: str,
+    reveal_answer: bool = False,
+    citations: Optional[list[dict[str, Any]]] = None,
+) -> str:
+    """Build Athena's system prompt with optional library citation context."""
+    style_rule = (
+        "Provide a clear, complete mechanistic explanation with explicit electron/physical reasoning."
+        if reveal_answer
+        else "Coach Socratically: validate any correct intuition first, give one sharp physical/chemical clue, and end with ONE targeted check-question so the learner figures out the next step instead of reading a spoiler."
+    )
+    cite_block = ""
+    if citations:
+        lines = []
+        for idx, c in enumerate(citations[:5], start=1):
+            lines.append(f"[{idx}] {c.get('factory_name') or c.get('factory_id')} · {c.get('title')}: {c.get('snippet') or ''}")
+        cite_block = (
+            "\n\nLearner Library Excerpts (cite inline as [1], [2], etc. when relevant):\n"
+            + "\n".join(lines)
+        )
+    return (
+        f"You are Athena, CogWorks' {factory_name} Socratic Coach. Focus topic: {topic}. "
+        f"Context: {context_text}. {style_rule} Keep answers tight, concrete, and structured.{cite_block}"
+    )
+
+
+def _offline_tutor_fallback(topic: str, context_text: str, reveal_answer: bool) -> str:
+    if reveal_answer:
+        return (
+            f"**Athena · Offline Guide ({topic})**\n\n"
+            f"Local Ollama (`gemma4:e4b`) and Gemini are not reachable right now, so here is the core principle:\n"
+            f"{context_text or 'Trace electron density from electron-rich (HOMO / nucleophile / base) toward electron-poor (LUMO / electrophile / acidic H), checking sterics, stability of intermediates, and solvent.'}"
+        )
+    return (
+        f"**Athena · Socratic Hint ({topic} — Offline Mode)**\n\n"
+        f"Local AI isn't running yet, so let's reason step-by-step using first principles:\n"
+        f"1. Identify the highest-energy electron pair (nucleophile or base) and the lowest-energy sink (electrophile or acidic proton).\n"
+        f"2. Ask yourself: *Which species best stabilizes charge in the conjugate base or transition state (Atom, Resonance, Induction, Orbital)?*\n\n"
+        f"Context cue: {context_text or topic}\n\n"
+        f"*(Start Ollama with `gemma4:e4b` or add a Gemini key in AI Settings for live conversational tutoring.)*"
+    )
+
+
 def socratic_tutor_reply(
     db: Session,
     factory_name: str,
@@ -513,36 +717,33 @@ def socratic_tutor_reply(
     user_message: str,
     history: Optional[list[dict[str, str]]] = None,
     reveal_answer: bool = False,
+    citations: Optional[list[dict[str, Any]]] = None,
 ) -> tuple[str, str]:
     """Generate a Socratic coaching response (with deterministic fallback if offline)."""
-    style_rule = (
-        "Provide a clear, complete mechanistic explanation with explicit electron/physical reasoning."
-        if reveal_answer
-        else "Coach Socratically: validate any correct intuition first, give one sharp physical/chemical clue, and end with ONE targeted check-question so the learner figures out the next step instead of reading a spoiler."
-    )
-    system_prompt = (
-        f"You are Athena, CogWorks' {factory_name} Socratic Coach. Focus topic: {topic}. "
-        f"Context: {context_text}. {style_rule} Keep answers tight, concrete, and structured."
-    )
+    system_prompt = build_socratic_system_prompt(factory_name, topic, context_text, reveal_answer, citations=citations)
     try:
         return generate_text(db, system_prompt, user_message, history=history, temperature=0.35)
     except AiUnavailableError:
-        if reveal_answer:
-            reply = (
-                f"**Athena · Offline Guide ({topic})**\n\n"
-                f"Local Ollama (`gemma4:e4b`) and Gemini are not reachable right now, so here is the core principle:\n"
-                f"{context_text or 'Trace electron density from electron-rich (HOMO / nucleophile / base) toward electron-poor (LUMO / electrophile / acidic H), checking sterics, stability of intermediates, and solvent.'}"
-            )
-        else:
-            reply = (
-                f"**Athena · Socratic Hint ({topic} — Offline Mode)**\n\n"
-                f"Local AI isn't running yet, so let's reason step-by-step using first principles:\n"
-                f"1. Identify the highest-energy electron pair (nucleophile or base) and the lowest-energy sink (electrophile or acidic proton).\n"
-                f"2. Ask yourself: *Which species best stabilizes charge in the conjugate base or transition state (Atom, Resonance, Induction, Orbital)?*\n\n"
-                f"Context cue: {context_text or topic}\n\n"
-                f"*(Start Ollama with `gemma4:e4b` or add a Gemini key in AI Settings for live conversational tutoring.)*"
-            )
-        return reply, "offline-heuristic"
+        return _offline_tutor_fallback(topic, context_text, reveal_answer), "offline-heuristic"
+
+
+def stream_socratic_tutor_reply(
+    db: Session,
+    factory_name: str,
+    topic: str,
+    context_text: str,
+    user_message: str,
+    history: Optional[list[dict[str, str]]] = None,
+    reveal_answer: bool = False,
+    citations: Optional[list[dict[str, Any]]] = None,
+) -> tuple[str, Iterator[str]]:
+    """Stream Athena's coaching response token-by-token (falling back offline cleanly)."""
+    system_prompt = build_socratic_system_prompt(factory_name, topic, context_text, reveal_answer, citations=citations)
+    try:
+        return stream_text(db, system_prompt, user_message, history=history, temperature=0.35)
+    except AiUnavailableError:
+        fallback = _offline_tutor_fallback(topic, context_text, reveal_answer)
+        return "offline-heuristic", iter([fallback])
 
 
 def _extract_json_block(raw: str) -> Optional[dict[str, Any]]:

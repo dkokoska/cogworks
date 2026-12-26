@@ -48,3 +48,45 @@ export function splitInlineCode(text: string): InlineCodeSegment[] {
   }
   return segments;
 }
+
+export interface ClozeSegment {
+  type: "text" | "cloze";
+  value: string;
+  hint?: string;
+  index?: string;
+}
+
+const CLOZE_PATTERN = /\{\{c(\d+)::([^:}]+)(?:::([^}]+))?\}\}/g;
+
+/** Returns true if text contains Anki-style cloze deletions ({{c1::answer}}). */
+export function hasClozeSyntax(text: string): boolean {
+  if (!text) return false;
+  return /\{\{c\d+::[^:}]+(?:::[^}]+)?\}\}/.test(text);
+}
+
+/** Parse Anki-style cloze deletions ({{c1::answer::hint}}) into structured segments. */
+export function parseClozeSegments(text: string): ClozeSegment[] {
+  if (!text) return [];
+  const segments: ClozeSegment[] = [];
+  const re = new RegExp(CLOZE_PATTERN.source, "g");
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = re.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      segments.push({ type: "text", value: text.slice(lastIndex, match.index) });
+    }
+    segments.push({
+      type: "cloze",
+      index: match[1],
+      value: match[2],
+      hint: match[3],
+    });
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ type: "text", value: text.slice(lastIndex) });
+  }
+  return segments;
+}
