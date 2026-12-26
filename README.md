@@ -6,7 +6,14 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](backend/requirements.txt)
 [![React 18 + Vite](https://img.shields.io/badge/React-18-61DAFB.svg)](frontend/package.json)
 
-**CogWorks (`v3.6.0`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Seventy-five active workspaces — organized in **CogWorks Curiosity Factory** across a **Lore-first Hub** of **64 Lore** university disciplines & applied craft studios (*explore & master core ideas*), **4 Forge** focused thinking & math workbenches (`distiller`, `mathlab`, `decision`, `feynman` in a clean 2×2 Hub), **2 Press** studios (*write, grade & publish* — **Inkwell Writing Studio** + **Scoop Publishing Studio**), and **5 Missions** (*deep-dive frontiers & exams* — **Target Deep Dive Zone**, **MCAT**, **CISSP**, **LSAT**, and **Chemistry PhD Quals** in a Deep Dives-first Hub with a balanced 4-up Exams & Certs row) — run keyless out of the box with zero cloud accounts, zero telemetry, dedicated **Pre-Med** (`socpub`, `molbio`, `pharma`, MCAT Mental Math / Bioethics MMI / Passage Generator & labeled Pre-Med Inkwell rubrics), **Chemistry PhD** (`pchem`, `inorg`, `analyt`, Orgo PhysOrg, `chemqual` & labeled Chem PhD Inkwell rubrics), and **Frontier Science & Applied Systems** (`alife` Artificial Life & Emergence, `signals` Signal Processing, DSP & Acoustics, `control` Control Theory, Cybernetics & Robotics, `networks` Network Science, Percolation & Synchronization, `bayesian` Active Inference, Bayesian MCMC & Causal Discovery, `topology` Topology, Differential Geometry & Knot Theory, `qcomp` Quantum Computing, Circuits & Error Correction, `rlworld` Reinforcement Learning, Control Games & World Models, `zkcrypto` Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices, `architecture` Architecture, Structures & Urban Systems, `pharma` Pharmacology, Dosing & Immunology, and `design` Visual Design, Typography & Color Science) + **Core Foundations** (`geometry`, `coding`, `geoscience`) learning avenues, **Athena Socratic Coach** everywhere (global slide-over drawer, highlight-to-Athena, Concept Bridges, Play Labs & Codex in-place help, `Add to Unit` / `Grow Unit` directly into Living Codex units, `Ctrl+K` `Ask Athena` command row, and Daily Spark `Ask Athena`), **Proving Grounds `Show Me`** visual walkthrough modal + lab/codex/Athena answer links, streamlined 3-column A→Z clickable Hub cards with **Unit 0** hooks + **Jump-to-Studio** dropdown, **AI University Learning Map** with live **Mastery Heat Overlay** & **Custom Track Builder**, **Explore Map + embedded Unit 0** Lore entry with clean cyan-slate folder tabs, overhauled **Inkwell Writing Studio** & **Scoop Publishing Studio**, overhauled **Forge & Missions** workbenches, **Unified Video Studio** with **7 curated Frontier YouTube packs (45 videos covering all 15 new studios)** + **Athena + PiP side-by-side desk**, precision **Mental-Model Concept Popovers** (`<ConceptText>`), **75-studio offline shareable parity**, **Mobile PWA** (`MobileBottomNav`, manifest, pass-through SW & Z Fold cover-screen polish), unified topbar pills, a dedicated 5th **`Preferences`** Hub tab (15 dark themes, `0–100%` glass drawer opacity, global study defaults, searchable **User History** with per-item delete & **Export → Scoop/Inkwell**, and dry-run selective **Cleaning & SQLite compaction**), and optional **Local Ollama (`gemma4:e4b`)** or **Gemini** coaching.
+**CogWorks (`v3.6.0`)** is a local-first interactive knowledge, writing, publishing, and mission studio suite built on **FastAPI**, **SQLite**, and **React + TypeScript + Tailwind CSS**. Seventy-five active workspaces span **64 Lore** university disciplines & applied craft studios (*learn & master*), **4 Forge** thinking & math workbenches (`distiller`, `mathlab`, `decision`, `feynman`), **2 Press** studios (*write, grade & publish* — **Inkwell** + **Scoop**), and **5 Missions** (**Target Deep Dive Zone**, **MCAT**, **CISSP**, **LSAT**, and **Chemistry PhD Quals**). Every studio runs **keyless out of the box** with zero cloud accounts and zero telemetry, with optional **Local Ollama** or **Gemini** coaching.
+
+**What's New in `v3.6.0`:**
+- **Learning & AI Core:** Toggleable **FSRS-5 DSR scheduler** (vs SM-2) with target retention slider, **cloze deletion** cards, **Anki `.apkg`/`.tsv`** import/export, inline Codex recall checks, **Mistake Replay Queue**, **SSE token streaming**, and **SQLite FTS5 + embedding RRF hybrid search** with clickable `[1]` citations in **Athena**.
+- **Multimodal & Sandbox:** **S-Pen Vector Chalkboard** (pressure-aware `PointerEvent`, palm rejection, and optional Athena sketch critique), **Push-to-Talk voice sparring** & reply read-aloud, **2-Voice Audio Briefings**, and a lazy-loaded **Pyodide Python WASM Sandbox** inside STEM Codex headers.
+- **Offline PWA, Publishing & Graph:** Upgraded **Offline Travel Mode** (`cogworks-shell-v2`) with queued SRS review sync, **Lab Snap → Scoop/Codex** + shareable lab URLs, **Scoop Typst (`.typ` / PDF)** export, clickable `[[wikilinks]]`, **Obsidian Markdown Vault ZIP** export, and **Personal Activity Pulse** in the Learning Map.
+
+> **Dedicated Tracks & Platform:** Pre-Med (`socpub`, `molbio`, `pharma`, MCAT Mental Math/MMI/Passage Generator & labeled Pre-Med Inkwell rubrics), Chemistry PhD (`pchem`, `inorg`, `analyt`, Orgo PhysOrg, `chemqual` & Chem PhD rubrics), 12 Frontier Science & Applied Systems studios (`alife`, `signals`, `control`, `networks`, `bayesian`, `topology`, `qcomp`, `rlworld`, `zkcrypto`, `architecture`, `pharma`, `design`), Core Foundations (`geometry`, `coding`, `geoscience`), **Athena Socratic Coach** everywhere (with `Add to Unit` / `Grow Unit` Living Codex saving), **Unified Video Studio** (**7 curated packs · 45 talks** + Wide PiP side-by-side desk), **Proving Grounds `Show Me`** walkthroughs, **15 dark themes** with theme-aware frosted glass, **75-studio offline shareable parity**, and **Mobile PWA** polish.
 
 > **Try the Live Browser Demo:** Launch all 75 interactive studios directly in your browser at **[dkokoska.github.io/cogworks](https://dkokoska.github.io/cogworks/)** with zero setup (progress saved to `localStorage`; self-host locally below for SQLite persistence, Ollama/Gemini AI, Video Studio & full SymPy/RDKit engines).
 
@@ -17,7 +24,7 @@
 | Studio | Focus | Works Out of the Box (Keyless) | AI & Multimodal Enhancements |
 |---|---|---|---|
 | **Inkwell Writing Studio** (`inkwell`) | Write & Grade | 18 built-in rubrics (K–12 / college plus clearly labeled **Pre-Med & Medical School** and **Chem PhD & Graduate Research** suites), **Teacher Review Queue**, inline **Batch** editing & **Annotated Essay** view, unified toolbar, stylometric **AI Usage Odds**, local `.docx`/`.txt`/`.md` parsing, above-the-fold submissions archive with collapsible **Charts & Patterns** Insights drawer, clickable Rhetoric Atlas/Glossary concept popovers, Canvas CSV/feedback exports & 1-click **Send to Scoop** | Multimodal PDF/photo OCR essay extraction, AI rubric grading, Dual-Judge calibration & targeted remediation plans |
-| **Scoop Publishing Studio** (`scoop`) | Typeset & Publish | Unified 2-tier sticky Proof header & `Page Proof` / `Flatplan` switcher, **True Magazine Cover Mode** (Proof, Sheet, Flatplan cover dropCard & Print/Booklet) + **Pull Quote extractor**, draggable split-pane resizer, 3-tab Editorial Desk (**Stories**, **Add Content**, **Masthead**), expanded **Lineup**, **Sections & Facing-Spread Flatplan** (drag-and-drop across Spread Ladder, Page Proof, Lineup & Section pills + bulk `.docx`/`.md`/`.txt` chapter split), deterministic **Auto-Layout** with undo, per-story **1 / 2 / 3 Text Columns**, 1-click Inkwell essay pull + classroom header cleanup, **Insert Picture** & **Section Dividers**, Edition Media Tray, Pre-Flight readiness check, discrete US Letter Sheet Proof + ink-saver toggle, **2-up Booklet / Zine** duplex print, **Book Print HTML** (auto-TOC, pull-quote callouts & recto/verso `@page :left`/`:right` gutters), zero-dependency **EPUB 3** export, Email-Safe HTML & Markdown exports | Bottom-docked **AI Managing Editor** (Headline Polish / Copy-Edit with Undo), **AI Write from Headline**, **Draft Editor's Letter**, Gemini Nano Banana editorial artwork & masthead crests, and 1-click **Video Briefing** export |
+| **Scoop Publishing Studio** (`scoop`) | Typeset & Publish | Unified 2-tier sticky Proof header & `Page Proof` / `Flatplan` switcher, **True Magazine Cover Mode** (Proof, Sheet, Flatplan cover dropCard & Print/Booklet) + **Pull Quote extractor**, draggable split-pane resizer, 3-tab Editorial Desk (**Stories**, **Add Content**, **Masthead**), expanded **Lineup**, **Sections & Facing-Spread Flatplan** (drag-and-drop across Spread Ladder, Page Proof, Lineup & Section pills + bulk `.docx`/`.md`/`.txt` chapter split), deterministic **Auto-Layout** with undo, per-story **1 / 2 / 3 Text Columns**, 1-click Inkwell essay pull + **Lab Snap → Scoop** intake + classroom header cleanup, **Insert Picture** & **Section Dividers**, Edition Media Tray, Pre-Flight readiness check, discrete US Letter Sheet Proof + ink-saver toggle, **2-up Booklet / Zine** duplex print, **Book Print HTML** (auto-TOC, pull-quote callouts & recto/verso `@page :left`/`:right` gutters), **Typst (`.typ` / PDF)** export, zero-dependency **EPUB 3** export, Email-Safe HTML & Markdown exports | Bottom-docked **AI Managing Editor** (Headline Polish / Copy-Edit with Undo), **AI Write from Headline**, **Draft Editor's Letter**, Gemini Nano Banana editorial artwork & masthead crests, and 1-click **Video Briefing** export |
 
 ---
 
@@ -46,7 +53,7 @@
 
 ## Lore · University Disciplines & Applied Craft (`64 Factories`)
 
-Every Lore factory opens directly on **Explore Map** with an embedded **Unit 0** cover card (`Before You Begin` + `Start Unit`), clean **Unit 1–6+** cards without time clutter, and prominent cyan-slate folder tabs across **Codex** (starting on Unit 1 with hover/tap **Mental-Model & Algorithm Concept Popovers**, per-section **Ask Athena**, direct **`Add to Unit` / `Grow Unit`** saving from Athena, **TTS Read-Aloud**, personal notes & reverse **High-Yield Mission** badges), unified **Play Strip + Lab Brief** with in-place **Athena** help over **Interactive Play Labs**, **Proving Grounds** (*Flashcards / Quick Quiz / Written Challenge* with **`Show Me`** visual walkthrough modals & Lab/Codex/Athena links), **Guided Labs**, and **Atlas & Athena**.
+Every Lore factory opens directly on **Explore Map** with an embedded **Unit 0** cover card (`Before You Begin` + `Start Unit`), clean **Unit 1–6+** cards without time clutter, and prominent cyan-slate folder tabs across **Codex** (starting on Unit 1 with hover/tap **Mental-Model & Algorithm Concept Popovers**, quiet Unit Hero **`Ask Athena`** + highlight-to-Athena, direct **`Add to Unit` / `Grow Unit`** saving from Athena, inline **recall checks**, **2-Voice Audio Briefings**, lazy **Pyodide Python WASM Sandbox** on STEM studios, **TTS Read-Aloud**, personal notes & reverse **High-Yield Mission** badges), unified **Play Strip + Lab Brief** with **Lab Snap**, shareable URLs & in-place **Athena** help over **Interactive Play Labs**, **Proving Grounds** (*Flashcards with **FSRS-5 / SM-2**, **cloze deletion**, & **Anki `.apkg`/`.tsv`** import/export, Quick Quiz, **Mistake Replay Queue**, & Written Challenge* with **`Show Me`** visual walkthrough modals & Lab/Codex/Athena links), **Guided Labs**, and **Atlas & Athena**.
 
 | Domain Wing | Active Factories | Interactive Play Labs & Capabilities |
 |---|---|---|
@@ -63,62 +70,73 @@ Every Lore factory opens directly on **Explore Map** with an embedded **Unit 0**
 - **Compact Hub & Preferences:** Streamlined **CogWorks Curiosity Factory** header with **Preferences** (15 dark themes including Catppuccin Mocha, Rosé Pine, Dracula Violet, Solarized Abyss, Copper Study & Everforest Moss, plus **AI Settings**, **Server Control**, and **Data & Backups**), distraction-free **Daily Spark** pill, alphabetical **Jump-to-Studio** dropdown, single-line `RECENT:` launcher, prominent **Lore-first** wing folder tabs (`Lore` *learn & master*, `Forge` *build & apply*, `Press` *write & publish*, `Missions` *deep dives & exams*), and calm 3-column A→Z clickable studio cards with **Unit 0** curiosity hooks.
 - **Theme-Aware Frosted Glass UI:** Shared `15–65%` opacity slider & 1-click **Solid** toggle (`blur(22px) saturate(145%)`) synced across **Athena**, **Video Studio**, **`Ctrl+K` Quick Jump**, **Daily Spark**, **Concept Bridges**, **Proving Grounds `Show Me`**, **AI Settings**, and **Server Control**, adapting cleanly across all 15 dark themes.
 - **Athena Socratic Coach & Living Codex Growth:** Global **Athena** slide-over drawer (`Hints` / `Direct` modes), highlight-to-Athena text selection layer, Concept Bridges, `Ctrl+K` **`Ask Athena`** command row, Daily Spark **`Ask Athena`**, Play Lab / Codex section coaching, and 1-click **`Add to Unit`** / **`Grow Unit (Distill Chat)`** saving directly into Living Codex units.
-- **Unified Video Studio, Frontier Picks & Wide PiP Desk:** Opt-in **5-Pack Curated Frontier Catalog** (`30` verified non-commercial talks across Michael Levin, Curt Jaimungal, 3Blue1Brown, Artem Kirsanov, Santa Fe Institute, Andrej Karpathy, Nick Lane & more), pin YouTube study videos with timestamped bookmarks, SM-2 card minting & real Codex unit routing, render **Narrated Chapter Explainers** (Gemini TTS + ffmpeg 1080p MP4 with storyboard slide reorder/delete), generate **Omni Visual Clips**, browse with unified search/kind/studio filters + Feynman bridge, and pop out videos into a theater-sized Picture-in-Picture player (`Compact`/`Wide` up to `960px`, bottom-left docking alongside the open Athena drawer).
+- **Unified Video Studio, Frontier Picks & Wide PiP Desk:** Opt-in **7-Pack Curated Frontier Catalog** (`45` verified non-commercial talks across Michael Levin, Curt Jaimungal, 3Blue1Brown, Artem Kirsanov, Santa Fe Institute, Andrej Karpathy, Nick Lane & more), pin YouTube study videos with timestamped bookmarks, SM-2 card minting & real Codex unit routing, render **Narrated Chapter Explainers** (Gemini TTS + ffmpeg 1080p MP4 with storyboard slide reorder/delete), generate **Omni Visual Clips**, browse with unified search/kind/studio filters + Feynman bridge, and pop out videos into a theater-sized Picture-in-Picture player (`Compact`/`Wide` up to `960px`, bottom-left docking alongside the open Athena drawer).
 - **Cross-Cutting Study Tools:** Code-split `Ctrl+K` **Quick Jump**, redesigned **Learning Path Map** (prerequisite DAG across all 75 workspaces with right inspector rail, sticky columns, auto-compact filtering & multi-stop **Guided Tracks** including **Planetary Core -> Plate Tectonics, Storms & Climate Systems**, **Programming Foundations -> Algorithms & Systems Memory**, **Visual Geometry, Unit Circle Trig & Spatial Intuition**, **Perceptual Color, Typography Grids & Camera Optics**, **Molecular Medicine, PK/PD Dosing, Immunity & AMR**, **Structural Physics, Passive Envelopes & Resilient Cities**, **Modern Cryptography, Zero-Knowledge & Post-Quantum Lattices**, **Reinforcement Learning, Optimal Control & AI Alignment**, **Quantum Circuits, Algorithms & Post-Quantum Crypto**, **Curved Spaces, Topological Invariants & Knot Theory**, **Bayesian Minds, Causal Surgery & Active Inference**, **Complex Networks & Phase Transitions**, **Cybernetics, Control & Robotics**, **Waves, Transforms & DSP**, **Frontier Living Systems & Emergence**, **Pre-Med & Clinical Science** and **Chemistry PhD & Research** + slim Hub pinned track ribbon), **Concept Bridges Studio**, **Daily Spark** streaks, **Save/Restore Socratic Tutor Discussions**, and clickable math links into **Formula Lab**.
 - **Bidirectional Mission ↔ Lore Hooks:** MCAT, CISSP, LSAT, and Chemistry PhD Quals drills deep-link directly to exact Lore Play Labs & Codex chapters; Lore chapters show clickable Mission badges (`⚡ MCAT`, `⚡ CISSP`, `⚡ LSAT`); and MCAT's Recall tab pools linked Lore SM-2 cards in one shared SQLite schedule.
 - **Portable Offline Exports (`build-shareables.sh` / `build-shareables.ps1`) & GitHub Pages Demo:** Standalone single-file HTML bundles (`exports/cogworks-suite-portable.html` + single-factory `*-portable.html` files), printable **Playbooks** (`exports/*-playbook.html`) with live progress snapshot export/import, and a code-split **GitHub Pages Live Demo** built via `npm run build:pages` & [deploy-pages.yml](.github/workflows/deploy-pages.yml).
-- **v3.6.0 Intelligence, Multimodal & Offline Upgrades:** **FSRS-5 DSR scheduler** (toggleable vs SM-2 with target retention slider), **cloze deletion** cards, **Anki `.apkg`/`.tsv`** import/export, and inline Codex recall checks; **SSE token streaming** & **SQLite FTS5 + embedding RRF hybrid search** with clickable `[1]` citations in Athena; **Mistake Replay Queue**; **S-Pen Vector Chalkboard** with palm rejection & multimodal sketch critique; **Push-to-Talk voice sparring**, reply read-aloud & **2-Voice Audio Briefings**; lazy-loaded **Pyodide Python WASM sandbox** in STEM Codex headers; **Offline PWA Travel Mode** with queued SRS review sync; **Lab Snap → Scoop/Codex** + shareable lab URLs; **Scoop Typst (`.typ`/PDF)** export; clickable `[[wikilinks]]`, **Obsidian Markdown Vault ZIP** export, and **Personal Activity Pulse** in the Learning Map.
 
 ---
 
 ## Screenshots Showcase
 
-### 1. CogWorks Curiosity Factory Hub (`v3.5.1`) — 75 Workspaces Across Lore, Forge, Press & Missions
-![CogWorks Curiosity Factory Hub showing compact top area, Preferences menu, Lore-first wing tabs, and 75 workspaces across Lore, Forge, Press, and Missions](docs/screenshots/01-hub.png)
+### 1. CogWorks Curiosity Factory Hub (`v3.6.0`) — 75 Workspaces Across Lore, Forge, Press & Missions
+![CogWorks Curiosity Factory Hub v3.6.0 showing compact top area, Preferences tab, Lore-first wing tabs, and 75 workspaces across Lore, Forge, Press, and Missions](docs/screenshots/01-hub.png)
 
-### 2. Scoop Publishing Studio (`Press`) — Split-Pane Newsroom, Auto-Layout, Flatplan & Print Craft
+### 2. S-Pen Vector Chalkboard (`v3.6.0`) — Pressure-Aware Sketching & Athena Critique
+![S-Pen Vector Chalkboard modal with palm rejection, grid overlay, pressure-sensitive parabola sketch, and Critique Sketch with Athena button](docs/screenshots/24-chalkboard-spen.png)
+
+### 3. Athena Socratic Coach (`v3.6.0`) — Hybrid Search Library Toggle, Voice & Sketch
+![Athena slide-over drawer over Algorithms & Data Structures Codex with Library hybrid search toggle active, microphone voice input, and Sketch trigger](docs/screenshots/25-athena-hybrid-search.png)
+
+### 4. Python WASM Sandbox (`v3.6.0`) — Client-Side Pyodide Over STEM Codex
+![Python Sandbox WebAssembly modal running client-side Pyodide over a STEM Codex unit with curated examples and Ask Athena](docs/screenshots/26-python-sandbox-codex.png)
+
+### 5. Preferences (`v3.6.0`) — FSRS-5 Scheduler, Obsidian Vault Export & Offline Queue
+![Preferences tab showing 15 dark themes, frosted glass opacity slider, FSRS-5 vs SM-2 memory scheduler with retention slider, Obsidian Vault ZIP export, and Sync Offline Queue](docs/screenshots/27-preferences-fsrs-vault.png)
+
+### 6. Scoop Publishing Studio (`Press`) — Split-Pane Newsroom, Auto-Layout, Flatplan & Print Craft
 ![Scoop Publishing Studio showing unified 2-tier sticky Proof header, expanded Lineup, Story Editor, and Live Page Proof of The Meridian Review](docs/screenshots/20-press-scoop.png)
 
-### 3. Unified Video Studio — YouTube Study, Narrated Explainers & Visual Clips
+### 7. Unified Video Studio — YouTube Study, Narrated Explainers & Visual Clips
 ![Unified Video Studio drawer showing Narrated Explainer player, interactive slides, Render MP4, Thumbnail PNG, and YouTube Upload Prep Kit](docs/screenshots/21-video-studio.png)
 
-### 4. Systems Thinking & Mental Models (`Lore`) — Explore Map Entry & Unit 0 Cover Card
+### 8. Systems Thinking & Mental Models (`Lore`) — Explore Map Entry & Unit 0 Cover Card
 ![Systems Thinking studio opening on Explore Map with embedded Unit 0 cover card, cyan-slate folder tabs, and clean Unit 1–6 cards](docs/screenshots/22-systhink-codex.png)
 
-### 5. Learning Path Map — Right Inspector Rail, Sticky Columns & Guided Tracks
+### 9. Learning Path Map — Right Inspector Rail, Sticky Columns & Guided Tracks
 ![Learning Path Map showing prerequisite graph across Forge, Press, Lore, and Missions with sticky column headers and right inspector rail](docs/screenshots/23-learning-map.png)
 
-### 6. Missions Wing — Frontier Deep Dives Default + Exams & Certs Tab
+### 10. Missions Wing — Frontier Deep Dives Default + Exams & Certs Tab
 ![Missions Wing defaulting to Frontier Deep Dives with Flagship and Custom filters, + Custom Deep Dive, and the Exams & Certs tab](docs/screenshots/11-missions-hub.png)
 
-### 7. Financial Literacy & Equity Analysis — Multi-Factor Screener & Value-Trap Radar
+### 11. Financial Literacy & Equity Analysis — Multi-Factor Screener & Value-Trap Radar
 ![Financial Literacy Equity Screener scoring Value, Quality ROIC/FCF, Balance Sheet, and Momentum](docs/screenshots/16-finlit-screener.png)
 
-### 8. Quantitative Finance Studio — 3-Statement DCF Valuation Waterfall
+### 12. Quantitative Finance Studio — 3-Statement DCF Valuation Waterfall
 ![Quantitative Finance Studio showing 5-year UFCF waterfall, Enterprise Value, and WACC rate shocks](docs/screenshots/17-quantfin-dcf.png)
 
-### 9. Target Deep Dive Zone — Lawson Fusion Ignition & Plasma Confinement
+### 13. Target Deep Dive Zone — Lawson Fusion Ignition & Plasma Confinement
 ![Target Deep Dive Zone interactive Lawson Triple Product and REBCO B^4 confinement lab](docs/screenshots/18-deepdive-fusion.png)
 
-### 10. LSAT Mastery Studio — Contrapositive Chain & Negation-Test Arena
+### 14. LSAT Mastery Studio — Contrapositive Chain & Negation-Test Arena
 ![LSAT Mastery Studio showing interactive Contrapositive Chains and Necessary Assumption Negation Test](docs/screenshots/19-lsat-studio.png)
 
-### 11. MCAT Mastery Studio — Peptide Charge / pI Titration Curve & 20 Amino Acids
+### 15. MCAT Mastery Studio — Peptide Charge / pI Titration Curve & 20 Amino Acids
 ![MCAT Mastery Studio showing interactive Peptide Titration Curve, Henderson-Hasselbalch buffer, and 20 Amino Acids Cheat Grid](docs/screenshots/12-mcat-studio.png)
 
-### 12. Relativity, Spacetime & Particle Physics — Minkowski Light Cones & Twin Paradox
+### 16. Relativity, Spacetime & Particle Physics — Minkowski Light Cones & Twin Paradox
 ![Relativity Studio showing interactive Minkowski spacetime diagram, simultaneity x-prime slice, and Twin Paradox turnaround](docs/screenshots/13-relativity-minkowski.png)
 
-### 13. Global Philosophy — Reflective Equilibrium & Intuition Clash Matrix
+### 17. Global Philosophy — Reflective Equilibrium & Intuition Clash Matrix
 ![Global Philosophy Studio showing Trolley, Transplant, and Moral Framework Reflective Equilibrium Engine](docs/screenshots/14-philosophy-intuitions.png)
 
-### 14. Comparative Religion & World Traditions — 16-Worldview Matrix & Ethical Dilemmas
+### 18. Comparative Religion & World Traditions — 16-Worldview Matrix & Ethical Dilemmas
 ![Comparative Religion Studio showing 16 worldviews, axial comparison axes, and dilemma analysis](docs/screenshots/15-religion-matrix.png)
 
-### 15. Organic Chemistry — Curved-Arrow Mechanisms & Energy Profiles
+### 19. Organic Chemistry — Curved-Arrow Mechanisms & Energy Profiles
 ![Organic Chemistry Reaction Lab showing SN2 Walden Inversion curved-arrow electron flow and energy barrier](docs/screenshots/05-orgo-workbench.png)
 
-### 16. Formula & Graph Workbench — Calm 1D Starter, Live Sliders & Multi-Curve SymPy Solver
+### 20. Formula & Graph Workbench — Calm 1D Starter, Live Sliders & Multi-Curve SymPy Solver
 ![Formula and Graph Workbench showing calm 1D starter, compact tablet keypad, live parameter sliders, multi-curve comparison, and tabbed SymPy derivation](docs/screenshots/09-mathlab-workbench.png)
 
 ---
@@ -223,7 +241,7 @@ cogworks/
 │   ├── app/
 │   │   ├── main.py              # FastAPI entrypoint, lifespan SQLite init & WAL checkpoint, SPA serving
 │   │   ├── database.py          # SQLite WAL engine, migrations & checkpoint helper
-│   │   ├── core/                # Modular registry_wings/, SM-2 SRS, SymPy math solver, Ollama/Gemini router, Video Studio & server control
+│   │   ├── core/                # Modular registry_wings/, FSRS-5 & SM-2 SRS, FTS5 hybrid search, Anki & Obsidian Vault exports, SymPy math solver, Ollama/Gemini router, Video Studio & server control
 │   │   └── factories/           # 75 isolated Forge, Press, Lore & Missions factory packages
 │   ├── scripts/                 # build_shareables.py (Playbooks + standalone seed generator)
 │   ├── tests/                   # 168 pytest unit & FastAPI integration tests
@@ -235,7 +253,7 @@ cogworks/
 │   │   ├── core/                # ThemeContext, Hub, Learning Path Map, Video Studio, Mission Links, Quick Jump, Codex & Atlas
 │   │   ├── factories/           # 75 lazy-loaded React + Canvas + SVG + WebAudio + Tailwind workspaces
 │   │   └── standalone/          # Offline portable single-file engine
-│   ├── tests/                   # 159 frontend unit tests (Athena, Frosted Glass, Show Me, Decision EV, Video Studio, Scoop & Concept Glossary)
+│   ├── tests/                   # 159 frontend unit tests (FSRS/Cloze, Multimodal/Chalkboard/Pyodide, Offline Travel/Wikilinks, Athena, Frosted Glass, Show Me, Video Studio, Scoop & Concept Glossary)
 │   └── package.json
 ├── deploy/                      # Linux systemd units, daily backup timer & installer (port 8001)
 ├── docs/screenshots/            # README UI screenshots
