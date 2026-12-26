@@ -27,6 +27,7 @@ import {
 import { cogworksApi, IS_STANDALONE } from "../api";
 import { useGlassSurface, MAX_GLASS_OPACITY, MIN_GLASS_OPACITY } from "../glassSurface";
 import { useLearningMode, type ShowMePace, type SimSpeed } from "../LearningModeContext";
+import { flushOfflineReviewQueue, getPinnedOfflineStudios, getQueuedOfflineReviews } from "../offlineTravel";
 import { clearTrackProgress, getActiveTrackId, getCompletedStopKeys } from "../learningTracks";
 import { clearDiscoveries, type FamilyDiscovery } from "../loreCuriosity";
 import {
@@ -1087,6 +1088,34 @@ export function HubPreferencesTab({
                 <Cpu className="h-3.5 w-3.5 text-indigo-300" />
                 <span>Open AI Settings</span>
               </button>
+              {!IS_STANDALONE && (
+                <a
+                  href={cogworksApi.getVaultExportUrl()}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/12 px-3 py-2 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/22"
+                >
+                  <Download className="h-3.5 w-3.5 text-cyan-300" />
+                  <span>Export Obsidian Vault (.zip)</span>
+                </a>
+              )}
+              {!IS_STANDALONE && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await flushOfflineReviewQueue((cardId, rating) =>
+                      cogworksApi.reviewSrsCard(cardId, rating)
+                    );
+                    onStatusMessage(
+                      `Offline Travel Sync: ${res.flushed} synced, ${res.remaining} pending (${getPinnedOfflineStudios().length} pinned).`
+                    );
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 hover:text-white"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-amber-300" />
+                  <span>
+                    Sync Offline Queue ({getQueuedOfflineReviews().length})
+                  </span>
+                </button>
+              )}
               {!IS_STANDALONE && (
                 <button
                   type="button"

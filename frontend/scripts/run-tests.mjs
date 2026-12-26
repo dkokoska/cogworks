@@ -24,6 +24,7 @@ const entries = [
   "conceptGlossary.test.ts",
   "srsHelpers.test.ts",
   "multimodalHelpers.test.ts",
+  "wave3Helpers.test.ts",
   "labGuideHelpers.test.ts",
   "alife.test.ts",
   "signals.test.ts",

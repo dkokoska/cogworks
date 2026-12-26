@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
-import { cogworksApi } from "./core/api";
+import { cogworksApi, IS_STANDALONE } from "./core/api";
+import { flushOfflineReviewQueue } from "./core/offlineTravel";
 import { type AthenaDrawerRequest } from "./core/athenaDrawer";
 import { AiSettingsModal } from "./core/components/AiSettingsModal";
 import { AthenaDrawer } from "./core/components/AthenaDrawer";
@@ -228,6 +229,16 @@ export function App() {
   const [bridgesSeedFactoryId, setBridgesSeedFactoryId] = useState<string | undefined>(undefined);
   const [athenaOpen, setAthenaOpen] = useState(false);
   const [athenaRequest, setAthenaRequest] = useState<AthenaDrawerRequest | null>(null);
+
+  useEffect(() => {
+    if (IS_STANDALONE || typeof window === "undefined") return;
+    const syncQueue = () => {
+      flushOfflineReviewQueue((cardId, rating) => cogworksApi.reviewSrsCard(cardId, rating)).catch(() => {});
+    };
+    syncQueue();
+    window.addEventListener("online", syncQueue);
+    return () => window.removeEventListener("online", syncQueue);
+  }, []);
   const [sparkStreak, setSparkStreak] = useState(loadSparkStreak);
 
   useEffect(() => {

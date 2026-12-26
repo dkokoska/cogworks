@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { isLikelyMathFormula } from "../formulaUtils";
+import { useNavigation } from "../navigation";
+import { parseWikiLinks, resolveWikiTargetFactoryId } from "../wave3Helpers";
 import { ConceptText } from "./ConceptPopover";
 import { FormulaSpan } from "./FormulaPopover";
 
@@ -442,12 +444,52 @@ export function RichTutorText({
   onAskCoach?: (topic: string, prompt: string) => void;
   disableFormulaPopovers?: boolean;
 }) {
+  const { factories, launchFactory } = useNavigation();
   const seenIds = new Set<string>();
-  const decorator: TextDecorator | undefined = conceptFactoryId
-    ? (plain, kp) => (
+  const decorator: TextDecorator | undefined = (plain, kp) => {
+    const segs = parseWikiLinks(plain);
+    const hasWiki = segs.some((s) => s.type === "wikilink");
+    if (!hasWiki) {
+      return conceptFactoryId ? (
         <ConceptText key={kp} text={plain} factoryId={conceptFactoryId} seenIds={seenIds} onAskCoach={onAskCoach} />
-      )
-    : undefined;
+      ) : (
+        <span key={kp}>{plain}</span>
+      );
+    }
+    return (
+      <span key={kp}>
+        {segs.map((seg, si) => {
+          if (seg.type === "wikilink" && seg.target) {
+            const fid = resolveWikiTargetFactoryId(seg.target, factories);
+            return (
+              <button
+                key={`${kp}-wl-${si}`}
+                type="button"
+                onClick={() => {
+                  if (fid) launchFactory(fid);
+                  else onAskCoach?.(seg.label || seg.target!, `Explain ${seg.target}`);
+                }}
+                className="mx-0.5 inline-flex items-center rounded border border-cyan-500/35 bg-cyan-500/12 px-1.5 py-0 text-[0.92em] font-medium text-cyan-200 hover:bg-cyan-500/25 hover:text-white"
+              >
+                {seg.label}
+              </button>
+            );
+          }
+          return conceptFactoryId ? (
+            <ConceptText
+              key={`${kp}-tx-${si}`}
+              text={seg.value}
+              factoryId={conceptFactoryId}
+              seenIds={seenIds}
+              onAskCoach={onAskCoach}
+            />
+          ) : (
+            <span key={`${kp}-tx-${si}`}>{seg.value}</span>
+          );
+        })}
+      </span>
+    );
+  };
   const decorateInline = (txt: string, kp: string) =>
     renderInline(txt, kp, decorator, { factoryId: conceptFactoryId, onAskCoach, disableFormulaPopovers });
   const lines = content.replace(/\r\n/g, "\n").split("\n");

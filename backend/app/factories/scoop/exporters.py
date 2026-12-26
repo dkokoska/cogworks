@@ -1048,3 +1048,79 @@ def render_issue_html(
 </html>"""
 
 
+def _escape_typst(text: str) -> str:
+    """Escape Typst markup characters cleanly so arbitrary prose compiles without syntax errors."""
+    out = (text or "").replace("\\", "\\\\")
+    for ch in ("#", "$", "@", "<", ">", "*", "_", "`", "[", "]"):
+        out = out.replace(ch, f"\\{ch}")
+    return out
+
+
+def render_issue_typst(issue: Any) -> str:
+    """Render a ScoopIssue into crisp Typst vector-typesetting source."""
+    lines = [
+        '#set page(paper: "us-letter", margin: (x: 0.75in, y: 0.8in), numbering: "1")',
+        '#set text(font: ("Liberation Serif", "DejaVu Serif", "Georgia"), size: 10.5pt)',
+        "#set par(justify: true, leading: 0.65em)",
+        "",
+        f"#align(center)[#text(size: 22pt, weight: \"bold\")[{_escape_typst(issue.masthead)}]]",
+    ]
+    if getattr(issue, "tagline", ""):
+        lines.append(f"#align(center)[#text(size: 10pt, style: \"italic\")[{_escape_typst(issue.tagline)}]]")
+    meta = " · ".join(p for p in (getattr(issue, "issue_label", ""), getattr(issue, "publish_date", "")) if p)
+    if meta:
+        lines.append(f"#align(center)[#text(size: 9pt)[{_escape_typst(meta)}]]")
+    lines.extend(["#line(length: 100%, stroke: 0.8pt)", ""])
+
+    if getattr(issue, "editors_letter", ""):
+        lines.extend(["== Editor's Letter", _escape_typst(issue.editors_letter), ""])
+
+    stories = sorted(
+        list(getattr(issue, "stories", []) or []),
+        key=lambda s: (getattr(s, "position", 0), getattr(s, "id", 0)),
+    )
+    for st in stories:
+        if getattr(st, "page_break_before", False):
+            lines.append("#pagebreak()")
+        kicker = getattr(st, "kicker", "")
+        if kicker:
+            lines.append(f"#text(size: 8pt, weight: \"bold\")[{_escape_typst(kicker.upper())}]")
+        lines.append(f"== {_escape_typst(st.headline)}")
+        if getattr(st, "subhead", ""):
+            lines.append(f"#text(style: \"italic\")[{_escape_typst(st.subhead)}]")
+        byline = getattr(st, "byline", "")
+        if byline:
+            lines.append(f"#text(size: 8.5pt)[By {_escape_typst(byline)}]")
+        lines.append("")
+        if getattr(st, "pull_quote", ""):
+            lines.append(f'#block(inset: (left: 12pt, y: 6pt), stroke: (left: 2pt + luma(120)))[#text(style: "italic")[“{_escape_typst(st.pull_quote)}”]]')
+            lines.append("")
+        for para in (getattr(st, "body", "") or "").split("\n\n"):
+            p = para.strip()
+            if p:
+                lines.append(_escape_typst(p))
+                lines.append("")
+
+    return "\n".join(lines).strip() + "\n"
+
+
+def compile_typst_pdf(typst_src: str) -> Optional[bytes]:
+    """Compile Typst source to vector PDF when the `typst` CLI is installed."""
+    import shutil
+    import subprocess
+    import tempfile
+    from pathlib import Path
+
+    exe = shutil.which("typst")
+    if not exe:
+        return None
+    with tempfile.TemporaryDirectory() as td:
+        src_path = Path(td) / "issue.typ"
+        pdf_path = Path(td) / "issue.pdf"
+        src_path.write_text(typst_src, encoding="utf-8")
+        res = subprocess.run([exe, "compile", str(src_path), str(pdf_path)], capture_output=True, timeout=20)
+        if res.returncode == 0 and pdf_path.is_file():
+            return pdf_path.read_bytes()
+    return None
+
+

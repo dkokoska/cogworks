@@ -50,10 +50,12 @@ from app.factories.scoop.documents import (
 from app.factories.scoop.exporters import (
     build_issue_epub_bytes,
     build_issue_video_source_text,
+    compile_typst_pdf,
     render_issue_booklet_html,
     render_issue_email_html,
     render_issue_html,
     render_issue_markdown,
+    render_issue_typst,
 )
 from app.factories.scoop.media import (
     detach_story_image_to_photo_box,
@@ -1435,6 +1437,36 @@ def export_issue_markdown(issue_id: int, db: Session = Depends(get_db)):
         "filename": f"{slug}.md",
         "markdown": render_issue_markdown(row),
     }
+
+
+@router.get("/issues/{issue_id}/export/typst")
+def export_issue_typst(
+    issue_id: int,
+    format: str = Query(default="typ", pattern="^(typ|pdf)$"),
+    db: Session = Depends(get_db),
+):
+    row = db.get(ScoopIssue, issue_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="Scoop issue not found.")
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", row.masthead).strip("_") or f"scoop_issue_{row.id}"
+    typst_src = render_issue_typst(row)
+    if format == "pdf":
+        pdf_bytes = compile_typst_pdf(typst_src)
+        if pdf_bytes is None:
+            raise HTTPException(
+                status_code=400,
+                detail="typst CLI is not installed on this server. Download format=typ or install typst.",
+            )
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{slug}.pdf"'},
+        )
+    return Response(
+        content=typst_src.encode("utf-8"),
+        media_type="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{slug}.typ"'},
+    )
 
 
 @router.get("/issues/{issue_id}/export/email-html")

@@ -81,6 +81,7 @@ export function CurriculumMapModal({
   const [compactFiltered, setCompactFiltered] = useState<boolean>(true);
   const [denseMode, setDenseMode] = useState<boolean>(true);
   const [heatOverlay, setHeatOverlay] = useState<boolean>(true);
+  const [myActivityOnly, setMyActivityOnly] = useState<boolean>(false);
   const [activityByFactory, setActivityByFactory] = useState<Record<string, FactoryActivityRow>>({});
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(true);
   const [trackQuery, setTrackQuery] = useState<string>("");
@@ -114,6 +115,24 @@ export function CurriculumMapModal({
         const next: Record<string, FactoryActivityRow> = {};
         for (const row of res.by_factory || []) next[row.factory_id] = row;
         setActivityByFactory(next);
+      })
+      .catch(() => {});
+    cogworksApi
+      .getActivityPulse()
+      .then((pulse) => {
+        if (!pulse?.by_factory) return;
+        setActivityByFactory((prev) => {
+          const merged: Record<string, FactoryActivityRow> = { ...prev };
+          for (const [fid, stats] of Object.entries(pulse.by_factory)) {
+            if (!merged[fid] && stats.total > 0) {
+              merged[fid] = {
+                factory_id: fid,
+                total: stats.total,
+              } as FactoryActivityRow;
+            }
+          }
+          return merged;
+        });
       })
       .catch(() => {});
     const onKey = (e: KeyboardEvent) => {
@@ -158,7 +177,7 @@ export function CurriculumMapModal({
     return m;
   }, [activeOverlayTrack]);
 
-  const hasActiveFilter = track !== "all" || Boolean(activeOverlayTrack);
+  const hasActiveFilter = track !== "all" || Boolean(activeOverlayTrack) || myActivityOnly;
   const isCompacted = compactFiltered && hasActiveFilter;
 
   const { visibleNodes, layoutPosMap, columnCounts, svgHeight } = useMemo(() => {
@@ -177,6 +196,10 @@ export function CurriculumMapModal({
         }
       } else {
         filtered = track === "all" ? MAP_NODES : MAP_NODES.filter((n) => n.tracks.includes(track));
+      }
+      if (myActivityOnly) {
+        const activeFiltered = filtered.filter((n) => (activityByFactory[n.id]?.total || 0) > 0);
+        if (activeFiltered.length > 0) filtered = activeFiltered;
       }
 
       const byCol: MapNode[][] = [[], [], [], []];
@@ -202,7 +225,7 @@ export function CurriculumMapModal({
     }
     const h = TOP_Y + (MAX_NODE_ROW + 1) * rowStep + 14;
     return { visibleNodes: MAP_NODES, layoutPosMap: posMap, columnCounts: counts, svgHeight: h };
-  }, [activeOverlayTrack, isCompacted, rowStep, track]);
+  }, [activeOverlayTrack, activityByFactory, isCompacted, myActivityOnly, rowStep, track]);
 
   const visibleNodeIdSet = useMemo(() => new Set(visibleNodes.map((n) => n.id)), [visibleNodes]);
 
@@ -580,6 +603,19 @@ export function CurriculumMapModal({
                     <span>{compactFiltered ? "Compact Filter" : "Full Map"}</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setMyActivityOnly((v) => !v)}
+                  title="Filter graph to studios with your notes, chats, drills, or reviews"
+                  className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-[11px] font-semibold transition ${
+                    myActivityOnly
+                      ? "border-cyan-500/50 bg-cyan-500/20 text-cyan-100"
+                      : "border-slate-800 bg-slate-900 text-slate-300 hover:text-white"
+                  }`}
+                >
+                  <span>My Activity</span>
+                </button>
 
                 <button
                   type="button"

@@ -32,10 +32,12 @@ from app.core.ai_engine import (
     update_ai_config,
 )
 from app.core.maintenance import (
+    build_obsidian_vault_zip,
     clean_history,
     compact_database,
     delete_history_item,
     export_study_item,
+    get_activity_pulse,
     get_history_summary,
 )
 from app.core.math_solver import MAX_FORMULA_LEN, analyze_formula
@@ -129,6 +131,17 @@ class AudioBriefingRequest(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     source_text: str = Field(min_length=1, max_length=12000)
     focus: str = ""
+
+
+class LabSnapRequest(BaseModel):
+    target: Literal["scoop", "codex"]
+    factory_id: str
+    title: str = Field(min_length=1, max_length=200)
+    caption: str = ""
+    image_data_url: str = ""
+    lab_url: str = ""
+    chapter_id: str = ""
+    issue_id: Optional[int] = None
 
 
 class TutorMessageSnapshot(BaseModel):
@@ -1047,6 +1060,88 @@ def create_audio_briefing(payload: AudioBriefingRequest, db: Session = Depends(g
         "title": res["title"],
         "turns": res["turns"],
         "model_used": res["model_used"],
+    }
+
+
+@router.get("/maintenance/export/vault")
+def export_obsidian_vault_endpoint(db: Session = Depends(get_db)):
+    zip_bytes = build_obsidian_vault_zip(db)
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="cogworks-obsidian-vault.zip"'},
+    )
+
+
+@router.get("/maintenance/activity-pulse")
+def read_activity_pulse_endpoint(db: Session = Depends(get_db)):
+    return get_activity_pulse(db)
+
+
+@router.post("/labs/snap")
+def snap_lab_to_target(payload: LabSnapRequest, db: Session = Depends(get_db)):
+    if payload.target == "codex":
+        body_parts = [payload.caption.strip() or f"Captured lab snapshot from [[{payload.factory_id}]]."]
+        if payload.lab_url.strip():
+            body_parts.append(f"[Reopen Lab Snapshot]({payload.lab_url.strip()})")
+        note = CodexNote(
+            factory_id=payload.factory_id,
+            chapter_id=(payload.chapter_id or "u1").strip(),
+            source_type="manual",
+            lens="lab_snapshot",
+            heading=payload.title.strip(),
+            body="\n\n".join(body_parts),
+            callout_kind="takeaway",
+            callout_title="Lab Snapshot",
+            callout_body=f"Linked studio: [[{payload.factory_id}]]",
+            model_used="lab-snap",
+        )
+        db.add(note)
+        db.commit()
+        db.refresh(note)
+        return {"ok": True, "target": "codex", "note_id": note.id, "chapter_id": note.chapter_id}
+
+    # target == "scoop"
+    m = _DATA_URL_IMAGE_RE.match((payload.image_data_url or "").strip())
+    if not m:
+        raise HTTPException(status_code=400, detail="Scoop lab snap requires a base64 PNG/JPEG/WEBP image_data_url.")
+    try:
+        image_bytes = base64.b64decode(m.group(2), validate=False)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Could not decode lab snapshot image.") from exc
+    if not image_bytes or len(image_bytes) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Lab snapshot image is empty or exceeds 8 MB.")
+
+    from pathlib import Path as _Path
+    from app.factories.scoop.media import save_media_asset_bytes
+    from app.factories.scoop.models import ScoopIssue, ScoopMediaAsset
+    from app.factories.scoop.router import seed_scoop_starter_issue
+
+    issue = db.get(ScoopIssue, payload.issue_id) if payload.issue_id else None
+    if not issue:
+        seed_scoop_starter_issue(db, force=False)
+        issue = db.scalars(select(ScoopIssue).order_by(ScoopIssue.updated_at.desc(), ScoopIssue.id.desc())).first()
+    if not issue:
+        raise HTTPException(status_code=404, detail="No Scoop issue available.")
+
+    rel_path = save_media_asset_bytes(issue.id, image_bytes)
+    asset = ScoopMediaAsset(
+        issue_id=issue.id,
+        rel_path=rel_path,
+        label=(payload.caption or payload.title).strip()[:200],
+        credit=f"CogWorks Lab · {payload.factory_id}",
+        source_kind="lab",
+    )
+    db.add(asset)
+    db.commit()
+    db.refresh(asset)
+    filename = _Path(rel_path).name
+    return {
+        "ok": True,
+        "target": "scoop",
+        "issue_id": issue.id,
+        "asset_id": asset.id,
+        "asset_url": f"/api/factories/scoop/media/{filename}",
     }
 
 

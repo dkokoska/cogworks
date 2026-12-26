@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { BookMarked, BookOpen, ChevronDown, ChevronUp, EyeOff, Play, Sparkles } from "lucide-react";
+import { BookMarked, BookOpen, Camera, ChevronDown, ChevronUp, EyeOff, Link2, Play, Sparkles } from "lucide-react";
+import { cogworksApi, IS_STANDALONE } from "../api";
 import { getFactoryConcepts } from "../conceptGlossary";
 import { buildPlayLabBriefAthenaRequest } from "../loreAthenaHelpers";
 import { LORE_FACTORY_CURIOSITY } from "../loreCuriosity";
@@ -11,6 +12,7 @@ import {
   type PairedChapterSummary,
 } from "../playLabContext";
 import { getDemoForTab } from "../toyDemos";
+import { encodeLabStateUrl } from "../wave3Helpers";
 import { ConceptText } from "./ConceptPopover";
 
 let cachedCodexSourcesPromise: Promise<
@@ -75,6 +77,7 @@ export function PlayLabBrief({
   const { openAthena } = useNavigation();
   const [pairedChapter, setPairedChapter] = useState<PairedChapterSummary | undefined>(undefined);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [snapNotice, setSnapNotice] = useState<string | null>(null);
 
   const curiosity = LORE_FACTORY_CURIOSITY[factoryId];
   const demo = useMemo(() => getDemoForTab(factoryId, activeTab), [factoryId, activeTab]);
@@ -216,6 +219,76 @@ export function PlayLabBrief({
             >
               <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
               <span>Guided Lab</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={async () => {
+              const hash = encodeLabStateUrl(factoryId, activeTab);
+              const full = `${window.location.origin}${window.location.pathname}${hash}`;
+              try {
+                await navigator.clipboard.writeText(full);
+                setSnapNotice("URL copied");
+                window.setTimeout(() => setSnapNotice(null), 1800);
+              } catch {
+                setSnapNotice(hash);
+                window.setTimeout(() => setSnapNotice(null), 2500);
+              }
+            }}
+            title="Copy shareable lab state URL"
+            className="touch-manipulation inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/80 px-2.5 text-xs font-semibold text-slate-300 hover:border-slate-500 hover:text-white transition"
+          >
+            <Link2 className="h-3.5 w-3.5 text-sky-300" />
+            <span>{snapNotice || "URL"}</span>
+          </button>
+
+          {!IS_STANDALONE && (
+            <button
+              type="button"
+              onClick={async () => {
+                const hash = encodeLabStateUrl(factoryId, activeTab);
+                const canvasEl = document.querySelector("canvas") as HTMLCanvasElement | null;
+                let dataUrl = "";
+                if (canvasEl) {
+                  try {
+                    dataUrl = canvasEl.toDataURL("image/png");
+                  } catch {
+                    dataUrl = "";
+                  }
+                }
+                try {
+                  if (dataUrl) {
+                    await cogworksApi.snapLab({
+                      target: "scoop",
+                      factory_id: factoryId,
+                      title: brief.title,
+                      caption: `${brief.title} snapshot`,
+                      image_data_url: dataUrl,
+                      lab_url: hash,
+                    });
+                    setSnapNotice("Snapped → Scoop");
+                  } else {
+                    await cogworksApi.snapLab({
+                      target: "codex",
+                      factory_id: factoryId,
+                      title: brief.title,
+                      caption: brief.whatItModels || brief.tryFirst,
+                      lab_url: hash,
+                      chapter_id: pairedChapter?.id || "u1",
+                    });
+                    setSnapNotice("Snapped → Codex");
+                  }
+                } catch {
+                  setSnapNotice("Snap failed");
+                }
+                window.setTimeout(() => setSnapNotice(null), 2400);
+              }}
+              title="Snapshot this lab into Scoop Media Tray (canvas) or paired Codex unit"
+              className="touch-manipulation inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-700/90 bg-slate-950/80 px-2.5 text-xs font-semibold text-slate-300 hover:border-emerald-500/50 hover:text-white transition"
+            >
+              <Camera className="h-3.5 w-3.5 text-emerald-300" />
+              <span>Snap</span>
             </button>
           )}
 

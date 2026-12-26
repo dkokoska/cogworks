@@ -955,3 +955,150 @@ def export_study_item(
         "title": sub.title,
         "rubric_name": rubric_name,
     }
+
+
+def _safe_md_name(raw: str, fallback: str = "note") -> str:
+    import re as _re
+
+    cleaned = _re.sub(r"[^a-zA-Z0-9 _-]+", "", (raw or "").strip()).strip()
+    cleaned = _re.sub(r"\s+", "-", cleaned)[:64]
+    return cleaned or fallback
+
+
+def get_activity_pulse(db: Session) -> dict[str, Any]:
+    """Return per-studio counts of notes, saved Athena chats, SRS reviews, and drills."""
+    by_factory: dict[str, dict[str, int]] = {}
+
+    def _bump(fid: str, key: str, count: int) -> None:
+        if not fid or count <= 0:
+            return
+        bucket = by_factory.setdefault(
+            fid, {"notes": 0, "discussions": 0, "reviews": 0, "drills": 0, "total": 0}
+        )
+        bucket[key] += count
+        bucket["total"] += count
+
+    for fid, cnt in _count_by_factory(db, CodexNote).items():
+        _bump(fid, "notes", cnt)
+    for fid, cnt in _count_by_factory(db, SavedTutorDiscussion).items():
+        _bump(fid, "discussions", cnt)
+    for fid, cnt in _count_by_factory(db, SrsReview).items():
+        _bump(fid, "reviews", cnt)
+    for fid, cnt in _count_by_factory(db, DrillAttempt).items():
+        _bump(fid, "drills", cnt)
+
+    active = sorted(by_factory.keys(), key=lambda f: by_factory[f]["total"], reverse=True)
+    return {"active_factory_ids": active, "by_factory": by_factory}
+
+
+def build_obsidian_vault_zip(db: Session) -> bytes:
+    """Export learner notes, Athena chats, Deep Dives, Briefs, Decisions & Scoop stories as an Obsidian Markdown vault ZIP."""
+    import io as _io
+    import zipfile as _zipfile
+    from app.factories.scoop.models import ScoopStory as _ScoopStory
+
+    buf = _io.BytesIO()
+    counts: dict[str, int] = {}
+
+    def _write_md(zf: _zipfile.ZipFile, arc_path: str, frontmatter: dict[str, Any], body: str) -> None:
+        fm_lines = ["---"]
+        for k, v in frontmatter.items():
+            safe_v = str(v or "").replace('"', "'").replace("\n", " ")
+            fm_lines.append(f'{k}: "{safe_v}"')
+        fm_lines.append("---\n")
+        zf.writestr(arc_path, "\n".join(fm_lines) + (body or "").strip() + "\n")
+
+    with _zipfile.ZipFile(buf, mode="w", compression=_zipfile.ZIP_DEFLATED) as zf:
+        index_links: list[str] = []
+
+        for n in db.scalars(select(CodexNote).order_by(CodexNote.id.asc())).all():
+            name = f"{n.id}-{_safe_md_name(n.heading, 'note')}.md"
+            path = f"Codex Notes/{n.factory_id}/{name}"
+            callout = f"\n\n> **{n.callout_title or 'Takeaway'}:** {n.callout_body}" if n.callout_body else ""
+            _write_md(
+                zf,
+                path,
+                {"type": "codex-note", "studio": n.factory_id, "chapter": n.chapter_id, "source": n.source_type},
+                f"# {n.heading}\n\nStudio: [[{n.factory_id}]]\n\n{n.body}{callout}",
+            )
+            counts["codex_notes"] = counts.get("codex_notes", 0) + 1
+            index_links.append(f"- [[{path[:-3]}|{n.heading}]] ({n.factory_id})")
+
+        for d in db.scalars(select(SavedTutorDiscussion).order_by(SavedTutorDiscussion.id.asc())).all():
+            name = f"{d.id}-{_safe_md_name(d.title, 'chat')}.md"
+            path = f"Saved Athena/{d.factory_id}/{name}"
+            try:
+                msgs = json.loads(d.messages_json or "[]")
+            except Exception:
+                msgs = []
+            lines = [f"# {d.title}", "", f"Studio: [[{d.factory_id}]]", ""]
+            for m in msgs if isinstance(msgs, list) else []:
+                role = "Athena" if m.get("role") == "assistant" else "Learner"
+                lines.append(f"### {role}\n\n{m.get('content', '')}\n")
+            _write_md(
+                zf,
+                path,
+                {"type": "athena-discussion", "studio": d.factory_id, "topic": d.topic},
+                "\n".join(lines),
+            )
+            counts["saved_athena"] = counts.get("saved_athena", 0) + 1
+            index_links.append(f"- [[{path[:-3]}|{d.title}]] ({d.factory_id})")
+
+        for dd in db.scalars(select(DeepDiveDossier).order_by(DeepDiveDossier.id.asc())).all():
+            slug = _safe_md_name(dd.slug or dd.title, f"dossier-{dd.id}")
+            path = f"Deep Dives/{slug}.md"
+            _write_md(
+                zf,
+                path,
+                {"type": "deep-dive", "slug": dd.slug, "builtin": dd.is_builtin},
+                f"# {dd.title}\n\n*{dd.subtitle}*\n\n{dd.tagline}\n\nStudio: [[deepdive]]",
+            )
+            counts["deep_dives"] = counts.get("deep_dives", 0) + 1
+
+        for br in db.scalars(select(DistillerBrief).order_by(DistillerBrief.id.asc())).all():
+            name = f"{br.id}-{_safe_md_name(br.title, 'brief')}.md"
+            path = f"Distiller Briefs/{name}"
+            _write_md(
+                zf,
+                path,
+                {"type": "distiller-brief", "target_studio": br.target_factory_id},
+                f"# {br.title}\n\nTarget: [[{br.target_factory_id}]]\n\n{br.summary}\n\n---\n\n{br.source_excerpt}",
+            )
+            counts["distiller_briefs"] = counts.get("distiller_briefs", 0) + 1
+
+        for dc in db.scalars(select(DecisionCase).order_by(DecisionCase.id.asc())).all():
+            name = f"{dc.id}-{_safe_md_name(dc.title, 'case')}.md"
+            path = f"Decision Cases/{name}"
+            _write_md(
+                zf,
+                path,
+                {"type": "decision-case", "status": dc.decision_status},
+                f"# {dc.title}\n\n{dc.context_text or ''}\n\n**Proposed Action:** {dc.proposed_action or ''}\n\nStudio: [[decision]]",
+            )
+            counts["decision_cases"] = counts.get("decision_cases", 0) + 1
+
+        for st in db.scalars(select(_ScoopStory).order_by(_ScoopStory.id.asc())).all():
+            name = f"{st.id}-{_safe_md_name(st.headline, 'story')}.md"
+            path = f"Scoop Stories/{name}"
+            _write_md(
+                zf,
+                path,
+                {"type": "scoop-story", "issue_id": st.issue_id, "byline": st.byline},
+                f"# {st.headline}\n\n*{st.subhead}*\n\n{st.body}",
+            )
+            counts["scoop_stories"] = counts.get("scoop_stories", 0) + 1
+
+        summary_lines = [
+            "# CogWorks Obsidian Vault",
+            "",
+            "Exported locally from CogWorks. Links use Obsidian `[[wikilinks]]`.",
+            "",
+            "## Summary",
+            *[f"- **{k.replace('_', ' ').title()}:** {v}" for k, v in counts.items()],
+            "",
+            "## Recent Notes & Discussions",
+            *(index_links[:100] or ["- *(No custom notes or saved discussions yet.)*"]),
+        ]
+        _write_md(zf, "Index.md", {"type": "index", "exported_from": "CogWorks"}, "\n".join(summary_lines))
+
+    return buf.getvalue()

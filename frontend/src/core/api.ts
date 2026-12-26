@@ -1,4 +1,5 @@
 import { offlineStore } from "../standalone/offlineStore";
+import { enqueueOfflineSrsReview } from "./offlineTravel";
 import type { LoreGuidedLab } from "./components/lore/LoreGuidedLabsTab";
 import type {
   AgentsCurriculum,
@@ -1476,7 +1477,39 @@ export const cogworksApi = {
   },
   async reviewSrsCard(cardId: string, rating: 1 | 2 | 3 | 4): Promise<{ card: SrsCard; summary: SrsSummary }> {
     if (IS_STANDALONE) return offlineStore.reviewSrsCard(cardId, rating);
-    return apiJson(`/api/srs/cards/${encodeURIComponent(cardId)}/review`, { method: "POST", body: JSON.stringify({ rating }) });
+    try {
+      return await apiJson(`/api/srs/cards/${encodeURIComponent(cardId)}/review`, { method: "POST", body: JSON.stringify({ rating }) });
+    } catch (err) {
+      if ((typeof navigator !== "undefined" && !navigator.onLine) || err instanceof TypeError) {
+        enqueueOfflineSrsReview(cardId, rating);
+      }
+      throw err;
+    }
+  },
+  getVaultExportUrl(): string {
+    return "/api/maintenance/export/vault";
+  },
+  async getActivityPulse(): Promise<{ active_factory_ids: string[]; by_factory: Record<string, { notes: number; discussions: number; reviews: number; drills: number; total: number }> }> {
+    if (IS_STANDALONE) return { active_factory_ids: [], by_factory: {} };
+    return apiJson("/api/maintenance/activity-pulse");
+  },
+  async snapLab(payload: {
+    target: "scoop" | "codex";
+    factory_id: string;
+    title: string;
+    caption?: string;
+    image_data_url?: string;
+    lab_url?: string;
+    chapter_id?: string;
+    issue_id?: number;
+  }): Promise<{ ok: boolean; target: string; note_id?: number; issue_id?: number; asset_url?: string }> {
+    if (IS_STANDALONE) {
+      throw new Error("Lab snapshots require the local CogWorks backend.");
+    }
+    return apiJson("/api/labs/snap", { method: "POST", body: JSON.stringify(payload) });
+  },
+  getScoopTypstExportUrl(issueId: number, format: "typ" | "pdf" = "typ"): string {
+    return `/api/factories/scoop/issues/${issueId}/export/typst?format=${format}`;
   },
   async getSrsSettings(): Promise<SrsSettings> {
     if (IS_STANDALONE) return { scheduler: "sm2", desired_retention: 0.9 };
