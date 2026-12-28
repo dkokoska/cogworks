@@ -1348,6 +1348,32 @@ export function SuiteHomePage({
               No studios found in this view.
             </div>
           )}
+
+          <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-5 pb-2 text-xs text-slate-500">
+            <span>
+              CogWorks.live · Powered by open-source CogWorks (v{info?.suite.version || "3.6.0"}) · Local-first, zero cloud accounts.
+            </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <a href="https://cogworks.live" className="transition-colors hover:text-slate-200">
+                CogWorks
+              </a>
+              <a href="https://mollab.org" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-slate-200">
+                MolLab
+              </a>
+              <a href="https://intelbriefs.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-slate-200">
+                IntelBriefs
+              </a>
+              <a href="https://alphasportal.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-slate-200">
+                AlphasPortal
+              </a>
+              <a href="https://thedude.page" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-slate-200">
+                The Dude Page
+              </a>
+              <a href="https://github.com/dkokoska/cogworks" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-slate-200">
+                GitHub
+              </a>
+            </div>
+          </footer>
         </div>
       </div>
     </div>

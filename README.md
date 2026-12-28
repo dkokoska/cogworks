@@ -1,6 +1,6 @@
 # CogWorks
 
-[![Live Demo](https://img.shields.io/badge/Demo-Live_on_GitHub_Pages-4f46e5.svg)](https://dkokoska.github.io/cogworks/)
+[![Live App](https://img.shields.io/badge/Live-cogworks.live-06b6d4.svg)](https://cogworks.live/)
 [![CI](https://github.com/dkokoska/cogworks/actions/workflows/ci.yml/badge.svg)](https://github.com/dkokoska/cogworks/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](backend/requirements.txt)
@@ -15,7 +15,7 @@
 
 > **Dedicated Tracks & Platform:** Pre-Med (`socpub`, `molbio`, `pharma`, MCAT Mental Math/MMI/Passage Generator & labeled Pre-Med Inkwell rubrics), Chemistry PhD (`pchem`, `inorg`, `analyt`, Orgo PhysOrg, `chemqual` & Chem PhD rubrics), 12 Frontier Science & Applied Systems studios (`alife`, `signals`, `control`, `networks`, `bayesian`, `topology`, `qcomp`, `rlworld`, `zkcrypto`, `architecture`, `pharma`, `design`), Core Foundations (`geometry`, `coding`, `geoscience`), **Athena Socratic Coach** everywhere (with `Add to Unit` / `Grow Unit` Living Codex saving), **Unified Video Studio** (**7 curated packs · 45 talks** + Wide PiP side-by-side desk), **Proving Grounds `Show Me`** walkthroughs, **15 dark themes** with theme-aware frosted glass, **75-studio offline shareable parity**, and **Mobile PWA** polish.
 
-> **Try the Live Browser Demo:** Launch all 75 interactive studios directly in your browser at **[dkokoska.github.io/cogworks](https://dkokoska.github.io/cogworks/)** with zero setup (progress saved to `localStorage`; self-host locally below for SQLite persistence, Ollama/Gemini AI, Video Studio & full SymPy/RDKit engines).
+> **Try It Live:** Launch all 75 interactive studios directly in your browser at **[cogworks.live](https://cogworks.live/)** (with FSRS-5 spaced repetition, client-side full-text search, Obsidian Vault ZIP export, and optional browser-local BYOK Gemini for Athena) — or use the GitHub Pages mirror at **[dkokoska.github.io/cogworks](https://dkokoska.github.io/cogworks/)**. Progress saves locally in `localStorage`; self-host locally below for SQLite persistence, Local Ollama, Video Studio MP4/ffmpeg, Typst PDF & Inkwell OCR.
 
 ---
 
