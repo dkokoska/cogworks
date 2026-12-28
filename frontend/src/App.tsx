@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { cogworksApi, IS_STANDALONE } from "./core/api";
 import { flushOfflineReviewQueue } from "./core/offlineTravel";
 import { type AthenaDrawerRequest } from "./core/athenaDrawer";
+import { AboutSelfHostModal } from "./core/components/AboutSelfHostModal";
 import { AiSettingsModal } from "./core/components/AiSettingsModal";
 import { AthenaDrawer } from "./core/components/AthenaDrawer";
 import { AudioBriefingProvider } from "./core/components/AudioBriefingModal";
@@ -222,6 +223,7 @@ export function App() {
   });
   const [factories, setFactories] = useState<FactoryInfo[]>(Object.values(FALLBACK_FACTORIES));
   const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [aboutModalOpen, setAboutModalOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [sparkOpen, setSparkOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
@@ -352,6 +354,8 @@ export function App() {
           setAthenaRequest(req ?? null);
           setAthenaOpen(true);
         }}
+        onOpenAiSettings={() => setAiModalOpen(true)}
+        onOpenAboutSelfHost={() => setAboutModalOpen(true)}
         sparkStreak={sparkStreak}
       >
         <LearningModeProvider>
@@ -384,6 +388,11 @@ export function App() {
           )}
           </div>
           <AiSettingsModal open={aiModalOpen} onClose={() => setAiModalOpen(false)} />
+          <AboutSelfHostModal
+            open={aboutModalOpen}
+            onClose={() => setAboutModalOpen(false)}
+            onOpenAiSettings={() => setAiModalOpen(true)}
+          />
           {quickJumpOpen && (
             <Suspense fallback={null}>
               <QuickJumpModal open={quickJumpOpen} onClose={() => setQuickJumpOpen(false)} />

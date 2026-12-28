@@ -3,6 +3,7 @@ import { CheckCircle2, Cpu, RefreshCw, X, AlertTriangle } from "lucide-react";
 import { cogworksApi, IS_STANDALONE } from "../api";
 import { useGlassSurface } from "../glassSurface";
 import type { AiSettings, AiStatusResponse } from "../types";
+import { getByokGeminiKey } from "../../standalone/standaloneCapabilities";
 import { GlassOpacityControl } from "./GlassOpacityControl";
 
 const GEMINI_MODEL_PRESETS = [
@@ -22,6 +23,8 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
   const [customGeminiMode, setCustomGeminiMode] = useState(false);
   const [saving, setSaving] = useState(false);
   const [probing, setProbing] = useState(false);
+  const [testingKey, setTestingKey] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [msg, setMsg] = useState("");
   const glass = useGlassSurface();
 
@@ -43,11 +46,26 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
   useEffect(() => {
     if (open) {
       setMsg("");
+      setTestResult(null);
       load();
     }
   }, [open]);
 
   if (!open || !settings) return null;
+
+  const handleTestKey = async () => {
+    const keyToTest = geminiKeyInput === "__UNCHANGED__" ? getByokGeminiKey() : geminiKeyInput.trim();
+    setTestingKey(true);
+    setTestResult(null);
+    try {
+      const res = await cogworksApi.testByokGeminiKey(keyToTest, settings.gemini_model);
+      setTestResult(res);
+    } catch (err) {
+      setTestResult({ ok: false, message: (err as Error).message });
+    } finally {
+      setTestingKey(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -126,10 +144,29 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
         </div>
 
         {IS_STANDALONE && (
-          <div className="mb-4 rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-3 text-xs leading-relaxed text-cyan-100">
-            <p className="font-semibold text-cyan-200">Browser-Only BYOK Mode</p>
-            <p className="mt-1 text-slate-300">
-              Paste your own Google Gemini API key to enable live Athena streaming, S-Pen sketch critique, and 2-Voice Audio Briefings right in your browser. Your key stays strictly in <span className="font-mono text-cyan-200">localStorage</span> and calls Google directly — never sent to a CogWorks server.
+          <div className="mb-4 rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-3 text-xs leading-relaxed text-cyan-100 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-cyan-200">Browser-Only Key · Never Sent to CogWorks</p>
+              <a
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] font-semibold text-cyan-300 underline decoration-cyan-500/40 hover:text-cyan-100"
+              >
+                Get Free Key ↗
+              </a>
+            </div>
+            <p className="text-slate-300">
+              This key is stored <strong className="text-white">only in this browser&apos;s</strong>{" "}
+              <span className="font-mono text-cyan-200">localStorage</span> — it is not synced to other devices, never sent to any CogWorks server, and disappears if you clear site data or click <em>Clear Saved Key</em>. Want 100% zero-cloud AI?{" "}
+              <a
+                href="https://github.com/dkokoska/cogworks"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-300 underline decoration-emerald-500/40 hover:text-emerald-200"
+              >
+                Self-host with Local Ollama on GitHub
+              </a>.
             </p>
           </div>
         )}
@@ -225,15 +262,33 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
                 onChange={(e) => setGeminiKeyInput(e.target.value || "__UNCHANGED__")}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
               />
-              {settings.has_gemini_key && (
-                <button
-                  type="button"
-                  onClick={handleClearKey}
-                  disabled={saving}
-                  className="mt-1.5 text-[11px] font-medium text-rose-300/90 hover:text-rose-200 disabled:opacity-50"
-                >
-                  Clear Saved Key
-                </button>
+              <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                {IS_STANDALONE && (
+                  <button
+                    type="button"
+                    onClick={handleTestKey}
+                    disabled={testingKey || saving}
+                    className="inline-flex items-center gap-1 rounded-md border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-medium text-cyan-200 hover:bg-cyan-500/25 disabled:opacity-50"
+                  >
+                    <RefreshCw className={`h-3 w-3 ${testingKey ? "animate-spin" : ""}`} />
+                    <span>{testingKey ? "Testing..." : "Test Key"}</span>
+                  </button>
+                )}
+                {settings.has_gemini_key && (
+                  <button
+                    type="button"
+                    onClick={handleClearKey}
+                    disabled={saving}
+                    className="text-[11px] font-medium text-rose-300/90 hover:text-rose-200 disabled:opacity-50"
+                  >
+                    Clear Saved Key
+                  </button>
+                )}
+              </div>
+              {testResult && (
+                <p className={`mt-1.5 text-[11px] ${testResult.ok ? "text-emerald-300" : "text-rose-300"}`}>
+                  {testResult.ok ? "✓ " : ""}{testResult.message}
+                </p>
               )}
             </div>
             <div>

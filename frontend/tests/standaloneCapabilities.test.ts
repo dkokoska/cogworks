@@ -7,6 +7,9 @@ import {
   computeNextIntervalsClientWithMode,
   maskGeminiKey,
   parseAudioBriefingJson,
+  parseCodexDeepDiveJson,
+  parseConceptBridgeJson,
+  parseRubricGradeJson,
   searchEmbeddedLibrary,
 } from "../src/standalone/standaloneCapabilities";
 
@@ -203,5 +206,35 @@ describe("standaloneCapabilities", () => {
     assert.equal(turns.length, 2);
     assert.equal(turns[0].speaker, "Host");
     assert.equal(turns[1].speaker, "Athena");
+  });
+
+  it("parses structured JSON for Deep Dives, Concept Bridges, and Rubric Grading with safe fallbacks", () => {
+    const deep = parseCodexDeepDiveJson(
+      '```json\n{"heading":"SN2 Backside Attack","body":"Inversion happens in one concerted step.","callout_kind":"rule","callout_title":"Stereochemistry","callout_body":"R flips to S when priorities match."}\n```',
+      "Fallback Heading"
+    );
+    assert.equal(deep.heading, "SN2 Backside Attack");
+    assert.equal(deep.callout_title, "Stereochemistry");
+
+    const deepFallback = parseCodexDeepDiveJson("Plain prose fallback", "Fallback Heading");
+    assert.equal(deepFallback.heading, "Fallback Heading");
+    assert.equal(deepFallback.body, "Plain prose fallback");
+
+    const bridge = parseConceptBridgeJson(
+      '{"headline":"Entropy ↔ Compression","shared_pattern":"Both count minimum bits.","shared_formula":"H = -sum p log p","in_a":"Thermodynamics","in_b":"Huffman coding","mini_challenge":"Double alphabet size."}',
+      "pchem",
+      "infotheory"
+    );
+    assert.equal(bridge.headline, "Entropy ↔ Compression");
+    assert.equal(bridge.shared_formula, "H = -sum p log p");
+
+    const grade = parseRubricGradeJson(
+      '{"score":88,"verdict":"Strong Mastery","criteria_scores":[{"criterion":"Mentions inversion","met":true}],"strengths":["Clear mechanism"],"gaps":[],"next_step":"Add solvent effect.","model_answer":"Ref"}',
+      ["Mentions inversion"],
+      "Ref"
+    );
+    assert.equal(grade.score, 88);
+    assert.equal(grade.verdict, "Strong Mastery");
+    assert.equal(grade.criteria_scores[0].met, true);
   });
 });

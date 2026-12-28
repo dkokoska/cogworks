@@ -24,7 +24,8 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { cogworksApi } from "../api";
+import { cogworksApi, IS_STANDALONE } from "../api";
+import { ByokUnlockCard, useHasByokKey } from "./ByokUnlockCard";
 import {
   buildAthenaNoteHeading,
   buildAthenaTranscriptForCodex,
@@ -504,6 +505,8 @@ export function SocraticTutorPanel({
   const recognitionRef = useRef<any>(null);
   const { launchFactory } = useNavigation();
   const { openChalkboard } = useChalkboard();
+  const hasByokKey = useHasByokKey();
+  const byokLocked = IS_STANDALONE && !hasByokKey;
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const hasSpeechRecognition =
@@ -618,7 +621,7 @@ export function SocraticTutorPanel({
 
   const sendMessage = async (text: string, revealAnswer = false) => {
     const clean = text.trim();
-    if (!clean || busy) return;
+    if (!clean || busy || byokLocked) return;
     setInput("");
     const placeholderIdx = messages.length + 1;
     setMessages((prev) => [
@@ -1228,8 +1231,9 @@ export function SocraticTutorPanel({
         {activeChips.map((chip) => (
           <button
             key={chip}
+            disabled={byokLocked}
             onClick={() => sendMessage(chip, defaultRevealAnswer)}
-            className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] text-indigo-200 hover:bg-indigo-500/20"
+            className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] text-indigo-200 hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-45"
           >
             {chip}
           </button>
@@ -1237,11 +1241,12 @@ export function SocraticTutorPanel({
       </div>
 
       <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
-        {messages.length === 0 ? (
+        {byokLocked && <ByokUnlockCard featureLabel="Athena Socratic Coach" />}
+        {messages.length === 0 && !byokLocked ? (
           <div className="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 p-5 text-center text-xs text-slate-400">
             {activeEmptyText}
           </div>
-        ) : (
+        ) : messages.length === 0 ? null : (
           messages.map((m, idx) => (
             <div
               key={idx}
@@ -1374,6 +1379,7 @@ export function SocraticTutorPanel({
         <input
           type="text"
           value={input}
+          disabled={byokLocked}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -1381,12 +1387,12 @@ export function SocraticTutorPanel({
               sendMessage(input, defaultRevealAnswer);
             }
           }}
-          placeholder={activePlaceholder}
-          className="min-w-[200px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+          placeholder={byokLocked ? "Add a free Gemini key (or self-host) to chat with Athena..." : activePlaceholder}
+          className="min-w-[200px] flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         />
         <button
           onClick={() => sendMessage(input, defaultRevealAnswer)}
-          disabled={busy || !input.trim()}
+          disabled={busy || !input.trim() || byokLocked}
           className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:opacity-50"
         >
           <Send className="h-3.5 w-3.5" />

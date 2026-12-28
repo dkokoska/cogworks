@@ -9,9 +9,13 @@ import {
   getByokGeminiKey,
   maskGeminiKey,
   parseAudioBriefingJson,
+  parseCodexDeepDiveJson,
+  parseConceptBridgeJson,
+  parseRubricGradeJson,
   searchEmbeddedLibrary,
   setByokGeminiKey,
   streamGeminiBrowser,
+  testByokGeminiKey,
 } from "./standaloneCapabilities";
 import { normalizeFormulaToLatex } from "../core/formulaUtils";
 import {
@@ -3312,6 +3316,201 @@ export const offlineStore = {
     state.codex_notes = [...notes, note];
     saveState(state);
     return note;
+  },
+  async generateCodexDeepDiveLiveOrOffline(payload: {
+    factory_id: string;
+    chapter_id: string;
+    chapter_title: string;
+    chapter_context: string;
+    lens: string;
+    custom_prompt?: string;
+  }): Promise<CodexNoteItem> {
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      throw new Error("Add a free Gemini API key in AI Settings (this browser only) — or self-host with Ollama — to generate AI deep dives.");
+    }
+    const state = loadState();
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const lensLabel = (payload.lens || "worked_example").replace(/_/g, " ");
+    const raw = await callGeminiBrowser({
+      apiKey,
+      model,
+      responseMimeType: "application/json",
+      systemInstruction:
+        'You write crisp, intuitive university-level textbook expansion sections for CogWorks. Return JSON: {"heading":"...","body":"Markdown prose with clear steps","callout_kind":"rule","callout_title":"...","callout_body":"..."}.',
+      parts: [
+        {
+          text: `Studio: ${payload.factory_id}\nUnit: ${payload.chapter_title}\nLens: ${lensLabel}\nCustom focus: ${payload.custom_prompt || "Make the core intuition vivid and concrete"}\nUnit context:\n${(payload.chapter_context || "").slice(0, 3500)}`,
+        },
+      ],
+    });
+    const parsed = parseCodexDeepDiveJson(raw, `${payload.chapter_title} — ${lensLabel}`);
+    const note: CodexNoteItem = {
+      id: Date.now(),
+      factory_id: payload.factory_id,
+      chapter_id: payload.chapter_id,
+      source_type: "deep_dive",
+      lens: payload.lens || "worked_example",
+      heading: parsed.heading,
+      body: parsed.body,
+      callout_kind: parsed.callout_kind,
+      callout_title: parsed.callout_title,
+      callout_body: parsed.callout_body,
+      model_used: `byok:${model}`,
+      created_at: new Date().toISOString(),
+    };
+    state.codex_notes = [...(state.codex_notes || []), note];
+    saveState(state);
+    return note;
+  },
+  async distillCodexMaterialLiveOrOffline(payload: {
+    factory_id: string;
+    chapter_id: string;
+    chapter_title: string;
+    source_text: string;
+    custom_heading?: string;
+    save_raw?: boolean;
+  }): Promise<CodexNoteItem> {
+    if (payload.save_raw) {
+      return this.addCodexNoteOffline({
+        factory_id: payload.factory_id,
+        chapter_id: payload.chapter_id,
+        chapter_title: payload.chapter_title,
+        source_type: "manual",
+        lens: "raw",
+        custom_heading: payload.custom_heading,
+        source_text: payload.source_text,
+      });
+    }
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      throw new Error("Add a free Gemini API key in AI Settings (this browser only) to distill with AI — or click Save Raw Notes to save locally keyless.");
+    }
+    const state = loadState();
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const raw = await callGeminiBrowser({
+      apiKey,
+      model,
+      responseMimeType: "application/json",
+      systemInstruction:
+        'You distill pasted study material or chat transcripts into a clean, structured Living Codex section. Return JSON: {"heading":"...","body":"Clear markdown summary with bullets and bold takeaways","callout_kind":"rule","callout_title":"Core Takeaway","callout_body":"..."}.',
+      parts: [
+        {
+          text: `Studio: ${payload.factory_id}\nUnit: ${payload.chapter_title}\nPreferred heading: ${payload.custom_heading || "(auto)"}\nSource text:\n${(payload.source_text || "").slice(0, 6000)}`,
+        },
+      ],
+    });
+    const parsed = parseCodexDeepDiveJson(
+      raw,
+      payload.custom_heading?.trim() || `Distilled Notes: ${payload.chapter_title}`
+    );
+    const note: CodexNoteItem = {
+      id: Date.now(),
+      factory_id: payload.factory_id,
+      chapter_id: payload.chapter_id,
+      source_type: "material",
+      lens: "distilled",
+      heading: parsed.heading,
+      body: parsed.body,
+      callout_kind: parsed.callout_kind,
+      callout_title: parsed.callout_title,
+      callout_body: parsed.callout_body,
+      model_used: `byok:${model}`,
+      created_at: new Date().toISOString(),
+    };
+    state.codex_notes = [...(state.codex_notes || []), note];
+    saveState(state);
+    return note;
+  },
+  async synthesizeConceptBridgeLiveOrOffline(payload: {
+    factory_a: string;
+    factory_b: string;
+    graph_path?: string[];
+  }): Promise<ConceptBridgeSynthesis> {
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      return this.synthesizeConceptBridgeOffline(payload);
+    }
+    const state = loadState();
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const raw = await callGeminiBrowser({
+      apiKey,
+      model,
+      responseMimeType: "application/json",
+      systemInstruction:
+        'Synthesize the deepest structural isomorphism between two disciplines. Return JSON: {"headline":"...","shared_pattern":"...","shared_formula":"...","in_a":"...","in_b":"...","mini_challenge":"..."}.',
+      parts: [
+        {
+          text: `Domain A: ${payload.factory_a}\nDomain B: ${payload.factory_b}\nCurriculum bridge path: ${(payload.graph_path || []).join(" -> ")}`,
+        },
+      ],
+    });
+    return {
+      ...parseConceptBridgeJson(raw, payload.factory_a, payload.factory_b),
+      model_used: `byok:${model}`,
+    };
+  },
+  async explainConceptLiveOrOffline(payload: {
+    factory_id: string;
+    term: string;
+    context_text?: string;
+  }): Promise<{ term: string; explanation: string; model_used: string }> {
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      return this.explainConceptOffline(payload.factory_id, payload.term, payload.context_text);
+    }
+    const state = loadState();
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const explanation = await callGeminiBrowser({
+      apiKey,
+      model,
+      systemInstruction:
+        "Explain this concept in 2–4 crystal-clear sentences using intuition first, zero fluff, and one vivid analogy.",
+      parts: [
+        {
+          text: `Studio: ${payload.factory_id}\nTerm: ${payload.term}\nContext: ${(payload.context_text || "").slice(0, 1200)}`,
+        },
+      ],
+    });
+    return {
+      term: payload.term,
+      explanation: explanation || this.explainConceptOffline(payload.factory_id, payload.term, payload.context_text).explanation,
+      model_used: `byok:${model}`,
+    };
+  },
+  async gradeRubricLiveOrOffline(payload: {
+    factory_id: string;
+    topic: string;
+    prompt: string;
+    rubric_criteria: string[];
+    model_answer: string;
+    user_answer: string;
+  }): Promise<RubricGradeResult> {
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      return this.gradeRubricOffline(payload.rubric_criteria, payload.model_answer, payload.user_answer);
+    }
+    const state = loadState();
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const raw = await callGeminiBrowser({
+      apiKey,
+      model,
+      responseMimeType: "application/json",
+      systemInstruction:
+        'You are a kind, rigorous mastery coach grading a learner answer against rubric criteria. Return JSON: {"score":0-100,"verdict":"...","criteria_scores":[{"criterion":"...","met":true}],"strengths":["..."],"gaps":["..."],"next_step":"...","model_answer":"..."}.',
+      parts: [
+        {
+          text: `Studio: ${payload.factory_id}\nTopic: ${payload.topic}\nPrompt: ${payload.prompt}\nRubric: ${JSON.stringify(payload.rubric_criteria)}\nReference answer: ${payload.model_answer}\nLearner answer: ${payload.user_answer}`,
+        },
+      ],
+    });
+    return {
+      ...parseRubricGradeJson(raw, payload.rubric_criteria, payload.model_answer),
+      model_used: `byok:${model}`,
+    };
+  },
+  testByokGeminiKey(apiKey: string, model: string): Promise<{ ok: boolean; message: string }> {
+    return testByokGeminiKey(apiKey, model);
   },
   deleteCodexNoteOffline(noteId: number): void {
     const state = loadState();

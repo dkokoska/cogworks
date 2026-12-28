@@ -1,12 +1,15 @@
 import type {
   AudioBriefingTurn,
   CodexNoteItem,
+  ConceptBridgeSynthesis,
   DeepDiveDossier,
   LibrarySearchHit,
   LibrarySearchResponse,
+  RubricGradeResult,
   SavedTutorDiscussion,
   SrsCard,
   SrsSettings,
+  SrsSummary,
   TutorChatMessage,
 } from "../core/types";
 
@@ -360,6 +363,7 @@ export function searchEmbeddedLibrary(
 // ── Browser-Side BYOK Gemini Helpers ──
 
 const BYOK_GEMINI_KEY_STORAGE = "cogworks_byok_gemini_key_v1";
+export const BYOK_KEY_CHANGE_EVENT = "cogworks:byok-key-change";
 
 export function getByokGeminiKey(): string {
   try {
@@ -370,14 +374,43 @@ export function getByokGeminiKey(): string {
   }
 }
 
+export function hasByokGeminiKey(): boolean {
+  return Boolean(getByokGeminiKey());
+}
+
 export function setByokGeminiKey(rawKey: string): void {
   try {
     if (typeof window === "undefined" || !window.localStorage) return;
     const cleaned = (rawKey || "").trim();
     if (!cleaned) window.localStorage.removeItem(BYOK_GEMINI_KEY_STORAGE);
     else window.localStorage.setItem(BYOK_GEMINI_KEY_STORAGE, cleaned);
+    window.dispatchEvent(new Event(BYOK_KEY_CHANGE_EVENT));
   } catch {
     // ignore storage errors
+  }
+}
+
+export async function testByokGeminiKey(
+  apiKey: string,
+  model: string
+): Promise<{ ok: boolean; message: string }> {
+  const key = (apiKey || "").trim();
+  if (!key) {
+    return { ok: false, message: "Paste a Gemini API key first." };
+  }
+  const targetModel = (model || "gemini-4-hydrogen").trim();
+  try {
+    const reply = await callGeminiBrowser({
+      apiKey: key,
+      model: targetModel,
+      parts: [{ text: 'Reply with "OK".' }],
+    });
+    return {
+      ok: true,
+      message: reply ? `Connected to ${targetModel}` : `Connected to ${targetModel}`,
+    };
+  } catch (err) {
+    return { ok: false, message: (err as Error).message || "Key test failed." };
   }
 }
 
@@ -525,6 +558,110 @@ export function parseAudioBriefingJson(raw: string, title: string): AudioBriefin
     { speaker: "Host", text: `Today we are unpacking ${title}. What is the core intuition?` },
     { speaker: "Athena", text: raw.trim() || `${title} connects simple local rules to big-picture patterns.` },
   ];
+}
+
+function stripJsonFence(raw: string): string {
+  return (raw || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/i, "").trim();
+}
+
+export function parseCodexDeepDiveJson(
+  raw: string,
+  fallbackHeading: string
+): { heading: string; body: string; callout_kind: string; callout_title: string; callout_body: string } {
+  try {
+    const parsed = JSON.parse(stripJsonFence(raw));
+    if (parsed && typeof parsed === "object") {
+      const body = String(parsed.body || "").trim();
+      if (body) {
+        return {
+          heading: String(parsed.heading || fallbackHeading).trim() || fallbackHeading,
+          body,
+          callout_kind: String(parsed.callout_kind || "rule").trim() || "rule",
+          callout_title: String(parsed.callout_title || "Key Takeaway").trim(),
+          callout_body: String(parsed.callout_body || "").trim(),
+        };
+      }
+    }
+  } catch {
+    // fall back to plain text body
+  }
+  return {
+    heading: fallbackHeading,
+    body: (raw || "").trim() || "No content returned from Gemini.",
+    callout_kind: "rule",
+    callout_title: "Key Takeaway",
+    callout_body: "",
+  };
+}
+
+export function parseConceptBridgeJson(
+  raw: string,
+  factoryA: string,
+  factoryB: string
+): Omit<ConceptBridgeSynthesis, "model_used"> {
+  try {
+    const parsed = JSON.parse(stripJsonFence(raw));
+    if (parsed && typeof parsed === "object" && (parsed.shared_pattern || parsed.headline)) {
+      return {
+        headline: String(parsed.headline || `${factoryA} ↔ ${factoryB}`).trim(),
+        shared_pattern: String(parsed.shared_pattern || "").trim(),
+        shared_formula: String(parsed.shared_formula || "").trim(),
+        in_a: String(parsed.in_a || "").trim(),
+        in_b: String(parsed.in_b || "").trim(),
+        mini_challenge: String(parsed.mini_challenge || "").trim(),
+      };
+    }
+  } catch {
+    // fall through
+  }
+  return {
+    headline: `Cross-Domain Bridge: ${factoryA} & ${factoryB}`,
+    shared_pattern: (raw || "").trim() || "Shared underlying structural invariant.",
+    shared_formula: "",
+    in_a: `Inspect how constraints shape outcomes inside ${factoryA}.`,
+    in_b: `Compare those same dynamics inside ${factoryB}.`,
+    mini_challenge: `What changes in ${factoryB} if you double the key bottleneck in ${factoryA}?`,
+  };
+}
+
+export function parseRubricGradeJson(
+  raw: string,
+  rubricCriteria: string[],
+  modelAnswer: string
+): Omit<RubricGradeResult, "model_used"> {
+  try {
+    const parsed = JSON.parse(stripJsonFence(raw));
+    if (parsed && typeof parsed === "object" && typeof parsed.score === "number") {
+      const score = Math.max(0, Math.min(100, Math.round(parsed.score)));
+      const criteriaScores: Array<{ criterion: string; met: boolean }> =
+        Array.isArray(parsed.criteria_scores) && parsed.criteria_scores.length > 0
+          ? parsed.criteria_scores.map((c: any) => ({
+              criterion: String(c?.criterion || "").trim(),
+              met: Boolean(c?.met),
+            }))
+          : rubricCriteria.map((criterion) => ({ criterion, met: score >= 70 }));
+      return {
+        score,
+        verdict: String(parsed.verdict || (score >= 80 ? "Strong Mastery" : score >= 50 ? "Developing" : "Needs Deeper Mechanism")),
+        criteria_scores: criteriaScores,
+        strengths: Array.isArray(parsed.strengths) ? parsed.strengths.map(String) : criteriaScores.filter((c) => c.met).map((c) => c.criterion),
+        gaps: Array.isArray(parsed.gaps) ? parsed.gaps.map(String) : criteriaScores.filter((c) => !c.met).map((c) => c.criterion),
+        next_step: String(parsed.next_step || "Refine the weak point and compare against the model answer."),
+        model_answer: String(parsed.model_answer || modelAnswer),
+      };
+    }
+  } catch {
+    // fall through
+  }
+  return {
+    score: 70,
+    verdict: "AI Feedback Ready",
+    criteria_scores: rubricCriteria.map((criterion) => ({ criterion, met: true })),
+    strengths: [],
+    gaps: [],
+    next_step: (raw || "").trim() || "Compare your explanation against the reference answer.",
+    model_answer: modelAnswer,
+  };
 }
 
 // ── Zero-Dependency PKZIP (Store / Method 0 + CRC-32) & Obsidian Vault Builder ──

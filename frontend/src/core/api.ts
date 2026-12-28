@@ -1753,7 +1753,7 @@ export const cogworksApi = {
     await apiJson(`/api/ai/tutor/saved/${discussionId}`, { method: "DELETE" });
   },
   async gradeAnswer(payload: { factory_id: string; topic: string; prompt: string; rubric_criteria: string[]; model_answer: string; user_answer: string }): Promise<RubricGradeResult> {
-    if (IS_STANDALONE) return offlineStore.gradeRubricOffline(payload.rubric_criteria, payload.model_answer, payload.user_answer);
+    if (IS_STANDALONE) return offlineStore.gradeRubricLiveOrOffline(payload);
     return apiJson("/api/ai/grade-answer", { method: "POST", body: JSON.stringify(payload) });
   },
   async generateDrill(payload: { factory_id: string; unit_title: string; topic: string; difficulty?: string }): Promise<CustomDrillQuestion> {
@@ -1761,8 +1761,12 @@ export const cogworksApi = {
     return apiJson("/api/ai/generate-drill", { method: "POST", body: JSON.stringify(payload) });
   },
   async explainConcept(payload: { factory_id: string; term: string; context_text?: string }): Promise<{ term: string; explanation: string; model_used: string }> {
-    if (IS_STANDALONE) return offlineStore.explainConceptOffline(payload.factory_id, payload.term, payload.context_text);
+    if (IS_STANDALONE) return offlineStore.explainConceptLiveOrOffline(payload);
     return apiJson("/api/ai/explain", { method: "POST", body: JSON.stringify(payload) });
+  },
+  async testByokGeminiKey(apiKey: string, model: string): Promise<{ ok: boolean; message: string }> {
+    if (IS_STANDALONE) return offlineStore.testByokGeminiKey(apiKey, model);
+    return { ok: true, message: "Backend server mode uses SQLite-configured AI routing." };
   },
   async analyzeFormula(payload: {
     formula: string;
@@ -2294,7 +2298,7 @@ export const cogworksApi = {
     lens: string;
     custom_prompt?: string;
   }): Promise<CodexNoteItem> {
-    if (IS_STANDALONE) return offlineStore.addCodexNoteOffline({ ...payload, source_type: "deep_dive" });
+    if (IS_STANDALONE) return offlineStore.generateCodexDeepDiveLiveOrOffline(payload);
     return apiJson("/api/codex/notes/generate", { method: "POST", body: JSON.stringify(payload) });
   },
   async distillCodexMaterial(payload: {
@@ -2306,15 +2310,7 @@ export const cogworksApi = {
     save_raw?: boolean;
   }): Promise<CodexNoteItem> {
     if (IS_STANDALONE) {
-      return offlineStore.addCodexNoteOffline({
-        factory_id: payload.factory_id,
-        chapter_id: payload.chapter_id,
-        chapter_title: payload.chapter_title,
-        source_type: payload.save_raw ? "manual" : "material",
-        lens: payload.save_raw ? "raw" : "distilled",
-        custom_heading: payload.custom_heading,
-        source_text: payload.source_text,
-      });
+      return offlineStore.distillCodexMaterialLiveOrOffline(payload);
     }
     return apiJson("/api/codex/notes/distill", { method: "POST", body: JSON.stringify(payload) });
   },
@@ -2331,7 +2327,7 @@ export const cogworksApi = {
     factory_b: string;
     graph_path?: string[];
   }): Promise<ConceptBridgeSynthesis> {
-    if (IS_STANDALONE) return offlineStore.synthesizeConceptBridgeOffline(payload);
+    if (IS_STANDALONE) return offlineStore.synthesizeConceptBridgeLiveOrOffline(payload);
     return apiJson("/api/ai/concept-bridge", { method: "POST", body: JSON.stringify(payload) });
   },
 

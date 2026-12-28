@@ -273,6 +273,8 @@ const NavigationContext = createContext<{
   openCurriculumMap: () => void;
   openConceptBridges: (initialFactoryId?: string) => void;
   openAthena: (req?: AthenaDrawerRequest) => void;
+  openAiSettings: () => void;
+  openAboutSelfHost: () => void;
   sparkStreak: { current: number; best: number };
   recentVisits: RecentVisit[];
   trackVisit: (visit: Omit<RecentVisit, "visitedAt">) => void;
@@ -289,6 +291,8 @@ const NavigationContext = createContext<{
   openCurriculumMap: () => {},
   openConceptBridges: () => {},
   openAthena: () => {},
+  openAiSettings: () => {},
+  openAboutSelfHost: () => {},
   sparkStreak: { current: 0, best: 0 },
   recentVisits: [],
   trackVisit: () => {},
@@ -309,6 +313,8 @@ export function NavigationProvider({
   onOpenCurriculumMap = () => {},
   onOpenConceptBridges = () => {},
   onOpenAthena = () => {},
+  onOpenAiSettings = () => {},
+  onOpenAboutSelfHost = () => {},
   sparkStreak = { current: 0, best: 0 },
   children,
 }: {
@@ -320,6 +326,8 @@ export function NavigationProvider({
   onOpenCurriculumMap?: () => void;
   onOpenConceptBridges?: (initialFactoryId?: string) => void;
   onOpenAthena?: (req?: AthenaDrawerRequest) => void;
+  onOpenAiSettings?: () => void;
+  onOpenAboutSelfHost?: () => void;
   sparkStreak?: { current: number; best: number };
   children: React.ReactNode;
 }) {
@@ -363,6 +371,8 @@ export function NavigationProvider({
         openCurriculumMap: onOpenCurriculumMap,
         openConceptBridges: onOpenConceptBridges,
         openAthena: onOpenAthena,
+        openAiSettings: onOpenAiSettings,
+        openAboutSelfHost: onOpenAboutSelfHost,
         sparkStreak,
         recentVisits,
         trackVisit,

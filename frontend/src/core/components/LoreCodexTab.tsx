@@ -26,7 +26,8 @@ import {
   Upload,
   Volume2,
 } from "lucide-react";
-import { cogworksApi } from "../api";
+import { cogworksApi, IS_STANDALONE } from "../api";
+import { ByokUnlockCard, useHasByokKey } from "./ByokUnlockCard";
 import { useAudioBriefing } from "./AudioBriefingModal";
 import { usePythonSandbox } from "./PythonSandboxModal";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
@@ -154,10 +155,12 @@ export function LoreCodexTab<TAction = Record<string, any>>({
   onStartDemo: (demoId: string) => void;
   onAskTutor?: (topic: string, prompt: string, contextText: string) => void;
 }) {
-  const { launchFactory, openAthena } = useNavigation();
+  const { launchFactory, openAthena, openAiSettings } = useNavigation();
   const { openVideoStudio } = useVideoStudio();
   const { openAudioBriefing } = useAudioBriefing();
   const { openPythonSandbox } = usePythonSandbox();
+  const hasByokKey = useHasByokKey();
+  const byokLocked = IS_STANDALONE && !hasByokKey;
 
   const allChapters = useMemo(() => {
     const intro = CODEX_INTRO_CHAPTERS[factoryId];
@@ -1278,16 +1281,20 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                       placeholder="Optional custom focus (e.g. compare Unreal Engine 5 vs Unity, show numeric math trace)..."
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
                     />
-                    <div className="flex justify-end">
-                      <button
-                        onClick={handleGenerateDeepDive}
-                        disabled={growBusy}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
-                      >
-                        {growBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                        {growBusy ? "Synthesizing..." : "Generate & Save to Unit"}
-                      </button>
-                    </div>
+                    {byokLocked ? (
+                      <ByokUnlockCard featureLabel="AI Deep-Dive Expander" compact />
+                    ) : (
+                      <div className="flex justify-end">
+                        <button
+                          onClick={handleGenerateDeepDive}
+                          disabled={growBusy}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
+                        >
+                          {growBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                          {growBusy ? "Synthesizing..." : "Generate & Save to Unit"}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-2.5 text-xs">
@@ -1316,24 +1323,42 @@ export function LoreCodexTab<TAction = Record<string, any>>({
                       placeholder="Paste an article excerpt, textbook notes, or YouTube transcript here..."
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
                     />
-                    <div className="flex flex-wrap justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleSaveMaterial(true)}
-                        disabled={growBusy}
-                        className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50"
-                      >
-                        Save Raw Notes
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSaveMaterial(false)}
-                        disabled={growBusy}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
-                      >
-                        {growBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                        {growBusy ? "Distilling..." : "Distill With AI & Save"}
-                      </button>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {byokLocked && (
+                        <span className="text-[11px] text-slate-400">
+                          Raw notes always save locally keyless. AI distillation uses your browser-only Gemini key.
+                        </span>
+                      )}
+                      <div className="ml-auto flex flex-wrap justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveMaterial(true)}
+                          disabled={growBusy}
+                          className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                        >
+                          Save Raw Notes
+                        </button>
+                        {byokLocked ? (
+                          <button
+                            type="button"
+                            onClick={openAiSettings}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/45 bg-cyan-500/18 px-3.5 py-2 text-xs font-semibold text-cyan-100 hover:bg-cyan-500/28"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+                            <span>Unlock AI Distill (Free Key)</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleSaveMaterial(false)}
+                            disabled={growBusy}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                          >
+                            {growBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                            {growBusy ? "Distilling..." : "Distill With AI & Save"}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}

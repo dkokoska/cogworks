@@ -64,7 +64,8 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { cogworksApi, IS_PAGES_DEMO, IS_STANDALONE } from "../api";
+import { cogworksApi, IS_STANDALONE } from "../api";
+import { useHasByokKey } from "../components/ByokUnlockCard";
 import { folderTabClass, subTabClass } from "../components/StudioTabs";
 import { CODEX_INTRO_CHAPTERS } from "../codexIntroChapters";
 import {
@@ -193,7 +194,8 @@ export function SuiteHomePage({
   onLaunchFactory: (factoryId: string, startTour?: boolean, initialTab?: string, initialDemo?: string) => void;
   onOpenAiSettings: () => void;
 }) {
-  const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, openAthena, recentVisits } = useNavigation();
+  const { openQuickJump, openDailySpark, openCurriculumMap, openConceptBridges, openAthena, openAboutSelfHost, recentVisits } = useNavigation();
+  const hasByokKey = useHasByokKey();
   const { openVideoStudio, totalCount } = useVideoStudio();
   const [info, setInfo] = useState<SuiteInfoResponse | null>(null);
   const [wingFilter, setWingFilter] = useState<WingFilter>(() => readHubFilter().wing);
@@ -208,7 +210,13 @@ export function SuiteHomePage({
   const [statusMsg, setStatusMsg] = useState("");
   const [studioMenuOpen, setStudioMenuOpen] = useState(false);
   const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
-  const [demoBannerDismissed, setDemoBannerDismissed] = useState(false);
+  const [demoBannerDismissed, setDemoBannerDismissed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("cogworks_browser_banner_dismissed_v1") === "1";
+    } catch {
+      return false;
+    }
+  });
   const pageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -730,31 +738,49 @@ export function SuiteHomePage({
   return (
     <div ref={pageRef} className="min-h-screen bg-[#090d16] text-slate-100">
       <div className="mx-auto max-w-[1680px] px-3 py-3 sm:px-6 sm:py-4">
-        {IS_PAGES_DEMO && !demoBannerDismissed && (
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs text-slate-200">
+        {IS_STANDALONE && !demoBannerDismissed && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-500/25 bg-cyan-500/10 px-3.5 py-2 text-xs text-slate-200">
             <div className="flex flex-wrap items-center gap-2">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-indigo-300" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
               <span>
-                <strong className="text-white">Live Browser Demo:</strong> All 75 studios run locally in your browser (progress saved to <code className="rounded bg-slate-900/80 px-1 py-0.5 text-[11px] text-cyan-200">localStorage</code>). Self-host{" "}
-                <a
-                  href="https://github.com/dkokoska/cogworks"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-cyan-300 underline decoration-cyan-500/40 underline-offset-2 hover:text-cyan-200"
-                >
-                  dkokoska/cogworks
-                </a>{" "}
-                for SQLite persistence, Ollama/Gemini AI, Video Studio &amp; full SymPy/RDKit.
+                <strong className="text-white">Browser Edition</strong> · Local-first · Zero accounts · Keyless out of the box — 75 studios run in your browser. Add a free Gemini key (<span className="text-cyan-200">this browser only</span>) for live AI, or self-host with Ollama on GitHub for 100% zero-cloud AI.
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setDemoBannerDismissed(true)}
-              aria-label="Dismiss demo banner"
-              className="rounded-lg p-1 text-slate-400 hover:bg-slate-800/80 hover:text-white"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenAiSettings}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                  hasByokKey
+                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+                    : "border-cyan-500/45 bg-cyan-500/18 text-cyan-100 hover:bg-cyan-500/28"
+                }`}
+              >
+                {hasByokKey ? "Gemini Key Active" : "Add Free Gemini Key"}
+              </button>
+              <button
+                type="button"
+                onClick={openAboutSelfHost}
+                className="rounded-lg border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-slate-500 hover:text-white"
+              >
+                About &amp; Self-Host
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setDemoBannerDismissed(true);
+                  try {
+                    window.localStorage.setItem("cogworks_browser_banner_dismissed_v1", "1");
+                  } catch {
+                    // ignore
+                  }
+                }}
+                aria-label="Dismiss Browser Edition banner"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800/80 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         )}
 
@@ -776,6 +802,19 @@ export function SuiteHomePage({
               <span className="font-mono text-[10px] font-medium text-slate-500">
                 v{info?.suite.version || "3.6.0"}
               </span>
+              {IS_STANDALONE && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openAboutSelfHost();
+                  }}
+                  title="About Browser Edition vs. Self-Hosted Edition"
+                  className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-cyan-200 transition hover:bg-cyan-500/20"
+                >
+                  Browser Edition
+                </button>
+              )}
             </div>
           </button>
 
@@ -1351,7 +1390,7 @@ export function SuiteHomePage({
 
           <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-5 pb-2 text-xs text-slate-500">
             <span>
-              CogWorks.live · Powered by open-source CogWorks (v{info?.suite.version || "3.6.0"}) · Local-first, zero cloud accounts.
+              CogWorks.live · Powered by open-source CogWorks (v{info?.suite.version || "3.6.0"}) · Local-first · Zero accounts · Keyless out of the box.
             </span>
             <div className="flex flex-wrap items-center gap-4">
               <a href="https://cogworks.live" className="transition-colors hover:text-slate-200">
