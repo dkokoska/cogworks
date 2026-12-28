@@ -1,5 +1,5 @@
 /* Offline-capable app-shell service worker for CogWorks PWA travel mode */
-const CACHE_NAME = "cogworks-shell-v2";
+const CACHE_NAME = "cogworks-shell-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/_vercel/")) return;
 
   // SPA navigation: network-first with cached index.html fallback when offline
   if (req.mode === "navigate") {

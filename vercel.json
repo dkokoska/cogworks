@@ -6,7 +6,7 @@
   "outputDirectory": "frontend/dist-vercel",
   "rewrites": [
     {
-      "source": "/((?!assets/|sw\\.js|manifest\\.webmanifest|favicon\\.ico|apple-touch-icon\\.png|og-preview\\.png|.*\\..*).*)",
+      "source": "/((?!_vercel/|assets/|sw\\.js|manifest\\.webmanifest|favicon\\.ico|apple-touch-icon\\.png|og-preview\\.png|.*\\..*).*)",
       "destination": "/index.html"
     }
   ],
