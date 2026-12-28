@@ -50,15 +50,11 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
   if (!open || !settings) return null;
 
   const handleSave = async () => {
-    if (IS_STANDALONE) {
-      onClose();
-      return;
-    }
     setSaving(true);
     setMsg("");
     try {
       const updated = await cogworksApi.updateAiSettings({
-        provider_mode: settings.provider_mode,
+        provider_mode: IS_STANDALONE ? "gemini" : settings.provider_mode,
         ollama_url: settings.ollama_url,
         ollama_model: settings.ollama_model,
         gemini_model: settings.gemini_model,
@@ -70,7 +66,24 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
       const st = await cogworksApi.getAiStatus();
       setStatus(st);
       setGeminiKeyInput("__UNCHANGED__");
-      setMsg("Saved AI routing configuration.");
+      setMsg(IS_STANDALONE ? "Saved browser-local Gemini settings." : "Saved AI routing configuration.");
+    } catch (err) {
+      setMsg((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleClearKey = async () => {
+    setSaving(true);
+    setMsg("");
+    try {
+      const updated = await cogworksApi.updateAiSettings({ gemini_api_key: "" });
+      setSettings(updated);
+      const st = await cogworksApi.getAiStatus();
+      setStatus(st);
+      setGeminiKeyInput("__UNCHANGED__");
+      setMsg("Cleared saved Gemini API key.");
     } catch (err) {
       setMsg((err as Error).message);
     } finally {
@@ -112,7 +125,16 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
           </div>
         </div>
 
-        {status && (
+        {IS_STANDALONE && (
+          <div className="mb-4 rounded-xl border border-cyan-500/35 bg-cyan-500/10 p-3 text-xs leading-relaxed text-cyan-100">
+            <p className="font-semibold text-cyan-200">Browser-Only BYOK Mode</p>
+            <p className="mt-1 text-slate-300">
+              Paste your own Google Gemini API key to enable live Athena streaming, S-Pen sketch critique, and 2-Voice Audio Briefings right in your browser. Your key stays strictly in <span className="font-mono text-cyan-200">localStorage</span> and calls Google directly — never sent to a CogWorks server.
+            </p>
+          </div>
+        )}
+
+        {status && !IS_STANDALONE && (
           <div className="mb-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-xs">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -146,46 +168,50 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
         )}
 
         <div className="space-y-3 text-sm">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-400">Routing Mode</label>
-            <select
-              value={settings.provider_mode}
-              onChange={(e) => setSettings({ ...settings, provider_mode: e.target.value as AiSettings["provider_mode"] })}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-            >
-              <option value="hybrid">Hybrid (Local Ollama first → Gemini fallback)</option>
-              <option value="ollama">Local Only (Ollama only)</option>
-              <option value="gemini">Cloud Only (Gemini API)</option>
-            </select>
-          </div>
+          {!IS_STANDALONE && (
+            <>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-400">Routing Mode</label>
+                <select
+                  value={settings.provider_mode}
+                  onChange={(e) => setSettings({ ...settings, provider_mode: e.target.value as AiSettings["provider_mode"] })}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                >
+                  <option value="hybrid">Hybrid (Local Ollama first → Gemini fallback)</option>
+                  <option value="ollama">Local Only (Ollama only)</option>
+                  <option value="gemini">Cloud Only (Gemini API)</option>
+                </select>
+              </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">Ollama Endpoint</label>
-              <input
-                type="text"
-                value={settings.ollama_url}
-                onChange={(e) => setSettings({ ...settings, ollama_url: e.target.value })}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-400">Ollama Model</label>
-              <input
-                type="text"
-                list="cogworks-ollama-models"
-                value={settings.ollama_model}
-                onChange={(e) => setSettings({ ...settings, ollama_model: e.target.value })}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              />
-              <datalist id="cogworks-ollama-models">
-                <option value="gemma4:e4b" />
-                {(status?.ollama_models || []).map((m) => (
-                  <option key={m} value={m} />
-                ))}
-              </datalist>
-            </div>
-          </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-400">Ollama Endpoint</label>
+                  <input
+                    type="text"
+                    value={settings.ollama_url}
+                    onChange={(e) => setSettings({ ...settings, ollama_url: e.target.value })}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-400">Ollama Model</label>
+                  <input
+                    type="text"
+                    list="cogworks-ollama-models"
+                    value={settings.ollama_model}
+                    onChange={(e) => setSettings({ ...settings, ollama_model: e.target.value })}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                  <datalist id="cogworks-ollama-models">
+                    <option value="gemma4:e4b" />
+                    {(status?.ollama_models || []).map((m) => (
+                      <option key={m} value={m} />
+                    ))}
+                  </datalist>
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
@@ -199,6 +225,16 @@ export function AiSettingsModal({ open, onClose }: { open: boolean; onClose: () 
                 onChange={(e) => setGeminiKeyInput(e.target.value || "__UNCHANGED__")}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
               />
+              {settings.has_gemini_key && (
+                <button
+                  type="button"
+                  onClick={handleClearKey}
+                  disabled={saving}
+                  className="mt-1.5 text-[11px] font-medium text-rose-300/90 hover:text-rose-200 disabled:opacity-50"
+                >
+                  Clear Saved Key
+                </button>
+              )}
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-400">Gemini Model</label>

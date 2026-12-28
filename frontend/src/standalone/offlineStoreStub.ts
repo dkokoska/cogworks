@@ -4,9 +4,12 @@
  * Standalone portable builds use vite.standalone.config.ts without this alias.
  */
 export const offlineStore: any = new Proxy(
-  {},
   {
-    get(_target, prop) {
+    ensureReady: () => Promise.resolve(),
+  },
+  {
+    get(target, prop) {
+      if (prop in target) return (target as any)[prop];
       return () => {
         throw new Error(`offlineStore.${String(prop)} is only available in standalone portable HTML builds.`);
       };

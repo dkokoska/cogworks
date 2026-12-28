@@ -8,6 +8,26 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="CogWorks" />
+    <meta
+      name="description"
+      content="CogWorks Curiosity Factory: 75 local-first interactive studios for learning, thinking, writing, and publishing—with FSRS-5 spaced repetition, S-Pen Chalkboard, Pyodide Python WASM, and optional BYOK Gemini coaching."
+    />
+    <link rel="canonical" href="https://cogworks.live/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://cogworks.live/" />
+    <meta property="og:title" content="CogWorks Curiosity Factory" />
+    <meta
+      property="og:description"
+      content="75 interactive studios across Lore, Forge, Press & Missions—keyless, local-first, and ready to explore in your browser."
+    />
+    <meta property="og:image" content="https://cogworks.live/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CogWorks Curiosity Factory" />
+    <meta
+      name="twitter:description"
+      content="75 interactive studios across Lore, Forge, Press & Missions—keyless, local-first, and ready to explore in your browser."
+    />
+    <meta name="twitter:image" content="https://cogworks.live/og-preview.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="64x64" href="./src/assets/favicon-64.png" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -17,7 +37,7 @@
       (function () {
         try {
           var t = localStorage.getItem("cogworks_theme_v1");
-          var valid = ["midnight", "oled", "amber", "emerald", "crimson", "tokyo", "nordic", "gruvbox", "monochrome"];
+          var valid = ["midnight", "oled", "amber", "emerald", "crimson", "tokyo", "nordic", "gruvbox", "monochrome", "catppuccin", "rosepine", "dracula", "solarized", "copper", "everforest"];
           if (t && valid.indexOf(t) !== -1) {
             document.documentElement.dataset.theme = t;
           }

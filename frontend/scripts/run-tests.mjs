@@ -25,6 +25,7 @@ const entries = [
   "srsHelpers.test.ts",
   "multimodalHelpers.test.ts",
   "wave3Helpers.test.ts",
+  "standaloneCapabilities.test.ts",
   "labGuideHelpers.test.ts",
   "alife.test.ts",
   "signals.test.ts",

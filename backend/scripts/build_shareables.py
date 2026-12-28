@@ -203,6 +203,47 @@ def main() -> None:
         f"{len(payload['srs_cards'])} SRS cards, {len(payload['orgo']['molecules_by_smiles'])} RDKit molecules)"
     )
 
+    glossaries_out: dict[str, list[dict[str, str]]] = {}
+    for fid, f_data in payload.items():
+        if not isinstance(f_data, dict) or not isinstance(f_data.get("curriculum"), dict):
+            continue
+        curr = f_data["curriculum"]
+        atlas = curr.get("atlas") if isinstance(curr.get("atlas"), dict) else {}
+        glossary = curr.get("glossary") or atlas.get("glossary") or []
+        cards = f_data.get("srs_cards") if isinstance(f_data.get("srs_cards"), list) else []
+        entries: list[dict[str, str]] = []
+        for item in glossary:
+            if not isinstance(item, dict):
+                continue
+            term = str(item.get("term") or "").strip()
+            explanation = str(item.get("intuition") or item.get("definition") or item.get("explanation") or "").strip()
+            if not term or len(term) < 3 or not explanation:
+                continue
+            t_low = term.lower()
+            card_hit = next(
+                (
+                    c for c in cards
+                    if isinstance(c, dict)
+                    and (t_low in str(c.get("topic") or "").lower() or str(c.get("topic") or "").lower() in t_low)
+                    and str(c.get("formula_or_smiles") or "").strip()
+                ),
+                None,
+            )
+            entry_obj: dict[str, str] = {
+                "term": term,
+                "category": str(item.get("category") or item.get("domain") or fid),
+                "explanation": explanation,
+            }
+            if card_hit:
+                entry_obj["rule"] = str(card_hit.get("formula_or_smiles") or "")
+            entries.append(entry_obj)
+        if entries:
+            glossaries_out[fid] = entries
+
+    glossaries_path = ROOT_DIR / "frontend" / "src" / "core" / "embeddedGlossaries.json"
+    glossaries_path.write_text(json.dumps(glossaries_out, separators=(",", ":")), encoding="utf-8")
+    print(f"Wrote {glossaries_path} ({glossaries_path.stat().st_size // 1024} KB, {len(glossaries_out)} studios)")
+
     exports_dir = ROOT_DIR / "exports"
     exports_dir.mkdir(parents=True, exist_ok=True)
     playbooks = {

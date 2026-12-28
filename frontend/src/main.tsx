@@ -10,7 +10,7 @@ createRoot(document.getElementById("root")!).render(
 );
 
 if (
-  import.meta.env.VITE_STANDALONE !== "true" &&
+  (import.meta.env.VITE_STANDALONE !== "true" || import.meta.env.VITE_WEB_APP === "true") &&
   import.meta.env.VITE_PAGES_DEMO !== "true" &&
   "serviceWorker" in navigator &&
   window.isSecureContext

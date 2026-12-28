@@ -1,4 +1,18 @@
-import embeddedRaw from "./embeddedData.json";
+import {
+  buildObsidianVaultFiles,
+  buildZipUint8Array,
+  callGeminiBrowser,
+  computeElapsedDaysClient,
+  computeFsrsNextClient,
+  computeNextIntervalsClientWithMode,
+  DEFAULT_SRS_SETTINGS,
+  getByokGeminiKey,
+  maskGeminiKey,
+  parseAudioBriefingJson,
+  searchEmbeddedLibrary,
+  setByokGeminiKey,
+  streamGeminiBrowser,
+} from "./standaloneCapabilities";
 import { normalizeFormulaToLatex } from "../core/formulaUtils";
 import {
   getPlantClosedLoopCoeffs,
@@ -171,10 +185,15 @@ import type {
   SavedTutorDiscussion,
   SneSimulationResult,
   SrsCard,
+  SrsSettings,
   SrsSummary,
   SuiteInfoResponse,
   TlsEvaluateResult,
   TutorChatMessage,
+  TutorCitation,
+  AudioBriefingResponse,
+  LibrarySearchResponse,
+  MistakeReplayResponse,
 } from "../core/types";
 
 const STORAGE_KEY = "cogworks_standalone_state_v2";
@@ -197,10 +216,11 @@ interface OfflineState {
   mathlab_worksheets?: MathLabWorksheet[];
   feynman_sessions?: FeynmanSession[];
   ai_settings: AiSettings;
+  srs_settings?: SrsSettings;
   streak_dates: string[];
 }
 
-const embedded = embeddedRaw as {
+interface EmbeddedBundle {
   suite: { id: string; name: string; tagline: string; version: string };
   factories: Omit<FactoryInfo, "metrics">[];
   srs_cards?: any[];
@@ -229,16 +249,31 @@ const embedded = embeddedRaw as {
   decision?: { starter_case?: any };
   mathlab?: { presets?: MathLabPreset[]; default_2d_plot?: MathLabPlotResult; default_1d_plot?: MathLabPlotResult };
   feynman?: { personas?: FeynmanPersona[]; concept_prompts?: FeynmanConceptPrompt[]; starter_session?: any };
-};
+}
 
-function computeNextIntervalsClient(card: Pick<SrsCard, "ease_factor" | "interval_days" | "repetitions">): Record<string, string> {
-  const ef = Math.max(1.3, card.ease_factor || 2.5);
-  const prev = Math.max(0, card.interval_days || 0);
-  const reps = Math.max(0, card.repetitions || 0);
-  const hard = reps === 0 ? 1 : reps === 1 ? 3 : Math.max(prev + 1, Math.round(prev * 1.2));
-  const good = reps === 0 ? 1 : reps === 1 ? 6 : Math.max(prev + 1, Math.round(prev * ef));
-  const easy = reps === 0 ? 4 : reps === 1 ? 10 : Math.max(prev + 2, Math.round(prev * Math.min(3.2, ef + 0.15) * 1.3));
-  return { "1": "10m", "2": `${hard}d`, "3": `${good}d`, "4": `${easy}d` };
+let embedded: EmbeddedBundle = {} as EmbeddedBundle;
+let seedLoadPromise: Promise<void> | null = null;
+
+export function ensureStandaloneSeedReady(): Promise<void> {
+  if (!seedLoadPromise) {
+    seedLoadPromise = import("./embeddedData.json").then((mod) => {
+      embedded = ((mod as any).default ?? mod) as EmbeddedBundle;
+    });
+  }
+  return seedLoadPromise;
+}
+
+function getEffectiveSrsSettings(state: OfflineState): SrsSettings {
+  return state.srs_settings && (state.srs_settings.scheduler === "fsrs" || state.srs_settings.scheduler === "sm2")
+    ? state.srs_settings
+    : { ...DEFAULT_SRS_SETTINGS };
+}
+
+function computeNextIntervalsClient(
+  card: Pick<SrsCard, "ease_factor" | "interval_days" | "repetitions" | "lapses" | "last_reviewed_at" | "fsrs_stability" | "fsrs_difficulty">,
+  settings: SrsSettings = DEFAULT_SRS_SETTINGS
+): Record<string, string> {
+  return computeNextIntervalsClientWithMode(card, settings);
 }
 
 function hydrateDefaultCards(): SrsCard[] {
@@ -292,14 +327,15 @@ function loadState(): OfflineState {
     inkwell_submissions: [],
     cissp_attempts: [],
     ai_settings: {
-      provider_mode: "ollama",
+      provider_mode: "hybrid",
       ollama_url: "http://127.0.0.1:11434",
       ollama_model: "gemma4:e4b",
       gemini_model: "gemini-4-hydrogen",
-      has_gemini_key: false,
-      gemini_key_hint: "",
+      has_gemini_key: Boolean(getByokGeminiKey()),
+      gemini_key_hint: maskGeminiKey(getByokGeminiKey()),
       learning_mode_default: true,
     },
+    srs_settings: { ...DEFAULT_SRS_SETTINGS },
     streak_dates: [],
   };
   saveState(initial);
@@ -379,6 +415,209 @@ function gateMat(g: string): [Cpx, Cpx, Cpx, Cpx] {
 }
 
 export const offlineStore = {
+  ensureReady(): Promise<void> {
+    return ensureStandaloneSeedReady();
+  },
+  getSrsSettings(): SrsSettings {
+    return { ...getEffectiveSrsSettings(loadState()) };
+  },
+  updateSrsSettings(payload: Partial<SrsSettings>): SrsSettings {
+    const state = loadState();
+    const prev = getEffectiveSrsSettings(state);
+    const next: SrsSettings = {
+      scheduler: payload.scheduler === "sm2" ? "sm2" : payload.scheduler === "fsrs" ? "fsrs" : prev.scheduler,
+      desired_retention: Math.max(0.8, Math.min(0.97, Number(payload.desired_retention ?? prev.desired_retention))),
+    };
+    state.srs_settings = next;
+    saveState(state);
+    return { ...next };
+  },
+  searchLibraryOffline(
+    q: string,
+    opts?: { kind?: string; factory_id?: string; limit?: number }
+  ): LibrarySearchResponse {
+    return searchEmbeddedLibrary(embedded as Record<string, any>, loadState(), q, opts);
+  },
+  getMistakeReplayOffline(factoryId?: string, limit = 30): MistakeReplayResponse {
+    const state = loadState();
+    const factories = Array.isArray(embedded.factories) ? embedded.factories : [];
+    const nameMap = new Map(factories.map((f) => [f.id, f.name]));
+    const drillMistakes = state.drills
+      .filter((d) => d.score < 100 && (!factoryId || d.factory_id === factoryId))
+      .slice(0, limit)
+      .map((d) => ({
+        id: d.id,
+        factory_id: d.factory_id,
+        factory_name: nameMap.get(d.factory_id) || d.factory_id,
+        drill_type: d.drill_type,
+        topic: d.topic,
+        prompt: d.prompt,
+        user_answer: d.user_answer,
+        score: d.score,
+        created_at: d.created_at,
+      }));
+    const lapsedCards = state.cards
+      .filter((c) => c.lapses > 0 && (!factoryId || c.factory_id === factoryId))
+      .slice(0, limit);
+    return { total: drillMistakes.length + lapsedCards.length, drill_mistakes: drillMistakes, lapsed_cards: lapsedCards };
+  },
+  getActivityPulseOffline(): { active_factory_ids: string[]; by_factory: Record<string, { notes: number; discussions: number; reviews: number; drills: number; total: number }> } {
+    const state = loadState();
+    const byFactory: Record<string, { notes: number; discussions: number; reviews: number; drills: number; total: number }> = {};
+    const ensure = (fid: string) => (byFactory[fid] = byFactory[fid] || { notes: 0, discussions: 0, reviews: 0, drills: 0, total: 0 });
+    for (const n of state.codex_notes || []) { ensure(n.factory_id).notes += 1; }
+    for (const d of state.saved_tutor_discussions || []) { ensure(d.factory_id).discussions += 1; }
+    for (const c of state.cards || []) { if (c.last_reviewed_at) ensure(c.factory_id).reviews += 1; }
+    for (const dr of state.drills || []) { ensure(dr.factory_id).drills += 1; }
+    const active: string[] = [];
+    for (const [fid, rec] of Object.entries(byFactory)) {
+      rec.total = rec.notes + rec.discussions + rec.reviews + rec.drills;
+      if (rec.total > 0) active.push(fid);
+    }
+    return { active_factory_ids: active, by_factory: byFactory };
+  },
+  downloadObsidianVaultZip(): void {
+    const files = buildObsidianVaultFiles(loadState(), embedded as Record<string, any>);
+    const zipBytes = buildZipUint8Array(files);
+    const blob = new Blob([zipBytes as BlobPart], { type: "application/zip" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cogworks-obsidian-vault.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+  async askTutorLiveOrOffline(
+    payload: {
+      factory_id: string;
+      context_key: string;
+      topic: string;
+      context_text: string;
+      message: string;
+      reveal_answer?: boolean;
+      use_library_search?: boolean;
+    },
+    callbacks?: {
+      onMeta?: (meta: { model_used: string; citations: TutorCitation[] }) => void;
+      onDelta?: (text: string) => void;
+      onDone?: (done: { reply: string; model_used: string; citations: TutorCitation[] }) => void;
+    }
+  ): Promise<{ reply: string; model_used: string; citations: TutorCitation[] }> {
+    const state = loadState();
+    const citations: TutorCitation[] = payload.use_library_search
+      ? searchEmbeddedLibrary(embedded as Record<string, any>, state, payload.message, { limit: 4 }).results
+      : [];
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      const r = this.getTutorReplyOffline(payload.context_key, payload.topic, payload.context_text, payload.message, Boolean(payload.reveal_answer));
+      const done = { reply: r.reply, model_used: r.model_used, citations };
+      callbacks?.onMeta?.({ model_used: done.model_used, citations });
+      callbacks?.onDelta?.(done.reply);
+      callbacks?.onDone?.(done);
+      return done;
+    }
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const list = (state.tutor_history[payload.context_key] = state.tutor_history[payload.context_key] || []);
+    const historySnapshot = [...list];
+    const citeBlock = citations.length
+      ? `\n\nRelevant CogWorks library passages:\n${citations.map((c, i) => `[${i + 1}] ${c.title} (${c.factory_name}): ${c.snippet}`).join("\n")}\nCite relevant passages inline like [1].`
+      : "";
+    const systemInstruction = payload.reveal_answer
+      ? `You are Athena, the CogWorks Socratic Coach. Give a clear, accurate, direct walkthrough for "${payload.topic}" in studio "${payload.factory_id}". Context: ${payload.context_text}${citeBlock}`
+      : `You are Athena, the CogWorks Socratic Coach. Guide the learner with curiosity, intuition, and concise Socratic questions (do not dump the full final answer immediately) for "${payload.topic}" in studio "${payload.factory_id}". Context: ${payload.context_text}${citeBlock}`;
+    callbacks?.onMeta?.({ model_used: `byok:${model}`, citations });
+    const reply = await streamGeminiBrowser({
+      apiKey,
+      model,
+      systemInstruction,
+      history: historySnapshot,
+      userMessage: payload.message,
+      onDelta: callbacks?.onDelta,
+    });
+    const finalReply = reply || "No response text returned from Gemini.";
+    list.push({ role: "user", content: payload.message });
+    list.push({ role: "assistant", content: finalReply, model_used: `byok:${model}`, citations });
+    saveState(state);
+    const done = { reply: finalReply, model_used: `byok:${model}`, citations };
+    callbacks?.onDone?.(done);
+    return done;
+  },
+  async critiqueSketchLiveOrOffline(payload: {
+    factory_id: string;
+    context_key?: string;
+    topic: string;
+    prompt: string;
+    image_data_url: string;
+    reveal_answer?: boolean;
+  }): Promise<{ reply: string; model_used: string }> {
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      return {
+        reply: `**Athena · Visual Self-Check (${payload.topic} — Browser Mode)**\n\nAdd a Gemini API key in **AI Settings** for live multimodal sketch critique.\n\nQuick self-check: verify labels/units, arrow direction from cause to effect, and one extreme boundary case on your sketch.`,
+        model_used: "offline-heuristic",
+      };
+    }
+    const state = loadState();
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const base64 = (payload.image_data_url || "").replace(/^data:image\/[a-zA-Z+]+;base64,/, "");
+    const reply = await callGeminiBrowser({
+      apiKey,
+      model,
+      systemInstruction: payload.reveal_answer
+        ? `You are Athena inspecting a learner's chalkboard sketch for "${payload.topic}" (${payload.factory_id}). Give clear, specific visual feedback and corrections.`
+        : `You are Athena inspecting a learner's chalkboard sketch for "${payload.topic}" (${payload.factory_id}). Highlight what looks right and ask 1–2 targeted Socratic questions about any error or missing label.`,
+      parts: [
+        { text: payload.prompt || "Review my sketch and check for accuracy, signs, and missing labels." },
+        { inline_data: { mime_type: "image/png", data: base64 } },
+      ],
+    });
+    return { reply: reply || "Could not read a critique from Gemini.", model_used: `byok:${model}` };
+  },
+  async generateAudioBriefingLiveOrOffline(payload: {
+    factory_id: string;
+    title: string;
+    source_text: string;
+    focus?: string;
+  }): Promise<AudioBriefingResponse> {
+    const apiKey = getByokGeminiKey();
+    if (!apiKey) {
+      const lead = (payload.source_text || "").replace(/\s+/g, " ").trim().slice(0, 180);
+      return {
+        factory_id: payload.factory_id,
+        title: payload.title,
+        model_used: "offline-heuristic",
+        turns: [
+          { speaker: "Host", text: `Today we are unpacking ${payload.title}. What is the core intuition?` },
+          { speaker: "Athena", text: lead || `${payload.title} connects simple local rules to big-picture patterns.` },
+          { speaker: "Host", text: "What common trap should I watch for?" },
+          { speaker: "Athena", text: "Test an extreme boundary case first — most misunderstandings show up at the edges." },
+          { speaker: "Host", text: "What should I try next?" },
+          { speaker: "Athena", text: "Open the matching Play Lab or do a 2-card recall check right inside the unit." },
+        ],
+      };
+    }
+    const state = loadState();
+    const model = state.ai_settings.gemini_model || "gemini-4-hydrogen";
+    const raw = await callGeminiBrowser({
+      apiKey,
+      model,
+      responseMimeType: "application/json",
+      systemInstruction: "Generate a crisp 6-turn educational podcast dialogue between speakers \"Host\" and \"Athena\". Return JSON: {\"turns\":[{\"speaker\":\"Host\",\"text\":\"...\"},{\"speaker\":\"Athena\",\"text\":\"...\"}]}.",
+      parts: [
+        {
+          text: `Topic: ${payload.title} (${payload.factory_id})\nFocus: ${payload.focus || "core intuition, common misconception, and next experiment"}\nSource:\n${(payload.source_text || "").slice(0, 3500)}`,
+        },
+      ],
+    });
+    return {
+      factory_id: payload.factory_id,
+      title: payload.title,
+      model_used: `byok:${model}`,
+      turns: parseAudioBriefingJson(raw, payload.title),
+    };
+  },
   getSuiteInfo(): SuiteInfoResponse {
     const state = loadState();
     const loreSummary = computeSummary(state);
@@ -1858,29 +2097,52 @@ export const offlineStore = {
   },
   listSrsCards(factoryId = "orgo", unitId?: string, dueOnly = false, factoryIds?: string[]): { cards: SrsCard[]; summary: SrsSummary } {
     const state = loadState();
+    const settings = getEffectiveSrsSettings(state);
     const nowMs = Date.now();
     const allowSet = factoryIds && factoryIds.length > 0 ? new Set(factoryIds) : null;
     let cards = state.cards
       .filter((c) => (allowSet ? allowSet.has(c.factory_id) : !factoryId || c.factory_id === factoryId))
-      .map((c) => ({ ...c, is_due: !c.due_at || new Date(c.due_at).getTime() <= nowMs, next_intervals: computeNextIntervalsClient(c) }));
+      .map((c) => ({ ...c, is_due: !c.due_at || new Date(c.due_at).getTime() <= nowMs, next_intervals: computeNextIntervalsClient(c, settings) }));
     if (unitId) cards = cards.filter((c) => c.unit_id === unitId);
     if (dueOnly) cards = cards.filter((c) => c.is_due);
     return { cards, summary: computeSummary(state, allowSet ? undefined : factoryId) };
   },
   reviewSrsCard(cardId: string, rating: 1 | 2 | 3 | 4): { card: SrsCard; summary: SrsSummary } {
     const state = loadState();
+    const settings = getEffectiveSrsSettings(state);
     const idx = state.cards.findIndex((c) => c.id === cardId);
     if (idx < 0) throw new Error("Card not found");
     const c = { ...state.cards[idx] };
     const now = new Date();
-    if (rating === 1) { c.repetitions = 0; c.interval_days = 0; c.ease_factor = Math.max(1.3, Number((c.ease_factor - 0.2).toFixed(2))); c.lapses += 1; c.state = "learning"; c.due_at = new Date(now.getTime() + 600000).toISOString(); }
-    else {
+    const nowMs = now.getTime();
+    if (settings.scheduler === "fsrs") {
+      const step = computeFsrsNextClient({
+        stability: c.fsrs_stability,
+        difficulty: c.fsrs_difficulty,
+        elapsed_days: computeElapsedDaysClient(c.last_reviewed_at, nowMs),
+        repetitions: c.repetitions,
+        lapses: c.lapses,
+        rating,
+        desired_retention: settings.desired_retention,
+        nowMs,
+      });
+      c.fsrs_stability = step.fsrs_stability;
+      c.fsrs_difficulty = step.fsrs_difficulty;
+      c.ease_factor = step.ease_factor;
+      c.interval_days = step.interval_days;
+      c.repetitions = step.repetitions;
+      c.lapses = step.lapses;
+      c.state = step.state;
+      c.due_at = step.due_at;
+    } else if (rating === 1) {
+      c.repetitions = 0; c.interval_days = 0; c.ease_factor = Math.max(1.3, Number((c.ease_factor - 0.2).toFixed(2))); c.lapses += 1; c.state = "learning"; c.due_at = new Date(nowMs + 600000).toISOString();
+    } else {
       const days = rating === 2 ? (c.repetitions === 0 ? 1 : c.repetitions === 1 ? 3 : Math.round(c.interval_days * 1.2)) : rating === 3 ? (c.repetitions === 0 ? 1 : c.repetitions === 1 ? 6 : Math.round(c.interval_days * c.ease_factor)) : (c.repetitions === 0 ? 4 : c.repetitions === 1 ? 10 : Math.round(c.interval_days * c.ease_factor * 1.3));
       c.repetitions += 1; c.interval_days = Math.max(1, days);
       c.state = c.interval_days >= 14 ? "mastered" : "review";
-      c.due_at = new Date(now.getTime() + c.interval_days * 86400000).toISOString();
+      c.due_at = new Date(nowMs + c.interval_days * 86400000).toISOString();
     }
-    c.last_reviewed_at = now.toISOString(); c.is_due = false; c.next_intervals = computeNextIntervalsClient(c);
+    c.last_reviewed_at = now.toISOString(); c.is_due = false; c.next_intervals = computeNextIntervalsClient(c, settings);
     state.cards[idx] = c; state.streak_dates.push(now.toISOString().slice(0, 10)); saveState(state);
     return { card: c, summary: computeSummary(state, c.factory_id) };
   },
@@ -3075,10 +3337,46 @@ export const offlineStore = {
   exportSnapshot() { const s = loadState(); return { suite: embedded.suite, exported_at: new Date().toISOString(), factories: { orgo: { srs_cards: s.cards, lab_progress: s.lab_steps } } }; },
   importSnapshot() {},
   resetProgress() { window.localStorage.removeItem(STORAGE_KEY); loadState(); },
-  getAiSettings(): AiSettings { return loadState().ai_settings; },
+  getAiSettings(): AiSettings {
+    const s = loadState().ai_settings;
+    const key = getByokGeminiKey();
+    return { ...s, has_gemini_key: Boolean(key), gemini_key_hint: maskGeminiKey(key) };
+  },
+  updateAiSettings(payload: Partial<AiSettings> & { gemini_api_key?: string }): AiSettings {
+    const state = loadState();
+    const prev = state.ai_settings;
+    if (payload.gemini_api_key !== undefined && payload.gemini_api_key !== "__UNCHANGED__") {
+      setByokGeminiKey(payload.gemini_api_key);
+    }
+    const key = getByokGeminiKey();
+    const next: AiSettings = {
+      ...prev,
+      provider_mode: payload.provider_mode || prev.provider_mode,
+      ollama_url: payload.ollama_url ?? prev.ollama_url,
+      ollama_model: payload.ollama_model ?? prev.ollama_model,
+      gemini_model: (payload.gemini_model || prev.gemini_model).trim() || "gemini-4-hydrogen",
+      learning_mode_default: payload.learning_mode_default ?? prev.learning_mode_default,
+      has_gemini_key: Boolean(key),
+      gemini_key_hint: maskGeminiKey(key),
+    };
+    state.ai_settings = next;
+    saveState(state);
+    return { ...next };
+  },
   getAiStatus(): AiStatusResponse {
     const s = loadState().ai_settings;
-    return { provider_mode: s.provider_mode, ollama_reachable: false, ollama_url: s.ollama_url, ollama_model: s.ollama_model, ollama_model_installed: false, ollama_models: [], ollama_error: "Offline portable HTML mode", gemini_configured: false, gemini_model: s.gemini_model };
+    const hasKey = Boolean(getByokGeminiKey());
+    return {
+      provider_mode: s.provider_mode,
+      ollama_reachable: false,
+      ollama_url: s.ollama_url,
+      ollama_model: s.ollama_model,
+      ollama_model_installed: false,
+      ollama_models: [],
+      ollama_error: "Browser standalone mode — add a Gemini key for live AI or self-host for local Ollama",
+      gemini_configured: hasKey,
+      gemini_model: s.gemini_model,
+    };
   },
   getPhilosophyCurriculum(): PhilosophyCurriculum {
     const emb = (embedded as Record<string, any>).philosophy?.curriculum;

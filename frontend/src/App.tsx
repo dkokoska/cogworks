@@ -229,6 +229,23 @@ export function App() {
   const [bridgesSeedFactoryId, setBridgesSeedFactoryId] = useState<string | undefined>(undefined);
   const [athenaOpen, setAthenaOpen] = useState(false);
   const [athenaRequest, setAthenaRequest] = useState<AthenaDrawerRequest | null>(null);
+  const [seedReady, setSeedReady] = useState(!IS_STANDALONE);
+
+  useEffect(() => {
+    if (!IS_STANDALONE) return;
+    let cancelled = false;
+    cogworksApi
+      .ensureReady()
+      .then(() => {
+        if (!cancelled) setSeedReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setSeedReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (IS_STANDALONE || typeof window === "undefined") return;
@@ -259,13 +276,14 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!seedReady) return;
     cogworksApi
       .getSuiteInfo()
       .then((info) => {
         if (info?.factories?.length) setFactories(info.factories);
       })
       .catch(() => {});
-  }, []);
+  }, [seedReady]);
 
   useEffect(() => {
     if (SINGLE_APP) return;
@@ -305,6 +323,16 @@ export function App() {
   const fid = navState.factoryId;
   const activeFactory = (fid && factories.find((f) => f.id === fid)) || (fid && FALLBACK_FACTORIES[fid]) || FALLBACK_FACTORIES.orgo;
   const ActiveFactoryApp = fid ? LAZY_FACTORY_APPS[fid] : undefined;
+
+  if (IS_STANDALONE && !seedReady) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#090d16] px-6 text-center text-slate-200">
+        <div className="h-9 w-9 animate-spin rounded-full border-2 border-cyan-500/25 border-t-cyan-400" />
+        <p className="text-sm font-semibold tracking-tight text-white">CogWorks Curiosity Factory</p>
+        <p className="text-xs text-slate-400">Loading 75 interactive studios…</p>
+      </div>
+    );
+  }
 
   return (
     <ThemeProvider>

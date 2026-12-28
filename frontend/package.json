@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "build:portable": "vite build --config vite.standalone.config.ts",
     "build:pages": "vite build --config vite.pages.config.ts",
+    "build:vercel": "vite build --config vite.vercel.config.ts",
     "preview": "vite preview",
     "test": "node scripts/run-tests.mjs"
   },

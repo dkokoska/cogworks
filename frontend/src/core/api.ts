@@ -169,8 +169,14 @@ async function apiJson<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const cogworksApi = {
+  async ensureReady(): Promise<void> {
+    if (IS_STANDALONE) await offlineStore.ensureReady();
+  },
   async getSuiteInfo(): Promise<SuiteInfoResponse> {
-    if (IS_STANDALONE) return offlineStore.getSuiteInfo();
+    if (IS_STANDALONE) {
+      await offlineStore.ensureReady();
+      return offlineStore.getSuiteInfo();
+    }
     return apiJson("/api/suite/info");
   },
 
@@ -1489,8 +1495,15 @@ export const cogworksApi = {
   getVaultExportUrl(): string {
     return "/api/maintenance/export/vault";
   },
+  downloadObsidianVault(): void {
+    if (IS_STANDALONE) {
+      offlineStore.downloadObsidianVaultZip();
+      return;
+    }
+    window.location.href = "/api/maintenance/export/vault";
+  },
   async getActivityPulse(): Promise<{ active_factory_ids: string[]; by_factory: Record<string, { notes: number; discussions: number; reviews: number; drills: number; total: number }> }> {
-    if (IS_STANDALONE) return { active_factory_ids: [], by_factory: {} };
+    if (IS_STANDALONE) return offlineStore.getActivityPulseOffline();
     return apiJson("/api/maintenance/activity-pulse");
   },
   async snapLab(payload: {
@@ -1512,16 +1525,11 @@ export const cogworksApi = {
     return `/api/factories/scoop/issues/${issueId}/export/typst?format=${format}`;
   },
   async getSrsSettings(): Promise<SrsSettings> {
-    if (IS_STANDALONE) return { scheduler: "sm2", desired_retention: 0.9 };
+    if (IS_STANDALONE) return offlineStore.getSrsSettings();
     return apiJson("/api/settings/srs");
   },
   async updateSrsSettings(payload: Partial<SrsSettings>): Promise<SrsSettings> {
-    if (IS_STANDALONE) {
-      return {
-        scheduler: payload.scheduler || "sm2",
-        desired_retention: payload.desired_retention ?? 0.9,
-      };
-    }
+    if (IS_STANDALONE) return offlineStore.updateSrsSettings(payload);
     return apiJson("/api/settings/srs", { method: "PUT", body: JSON.stringify(payload) });
   },
   getAnkiExportUrl(factoryId?: string, unitId?: string, format: "apkg" | "tsv" = "apkg"): string {
@@ -1550,7 +1558,7 @@ export const cogworksApi = {
     opts?: { kind?: string; factory_id?: string; mode?: string; limit?: number }
   ): Promise<LibrarySearchResponse> {
     if (IS_STANDALONE) {
-      return { query: q, mode_used: "offline", total: 0, results: [] };
+      return offlineStore.searchLibraryOffline(q, opts);
     }
     const params = new URLSearchParams({ q });
     if (opts?.kind) params.set("kind", opts.kind);
@@ -1564,7 +1572,7 @@ export const cogworksApi = {
     return apiJson("/api/search/reindex", { method: "POST" });
   },
   async getMistakeReplay(factoryId?: string, limit = 30): Promise<MistakeReplayResponse> {
-    if (IS_STANDALONE) return { total: 0, drill_mistakes: [], lapsed_cards: [] };
+    if (IS_STANDALONE) return offlineStore.getMistakeReplayOffline(factoryId, limit);
     const params = new URLSearchParams({ limit: String(limit) });
     if (factoryId) params.set("factory_id", factoryId);
     return apiJson(`/api/drills/mistakes?${params.toString()}`);
@@ -1589,7 +1597,7 @@ export const cogworksApi = {
     return apiJson("/api/settings/ai");
   },
   async updateAiSettings(payload: Partial<AiSettings> & { gemini_api_key?: string }): Promise<AiSettings> {
-    if (IS_STANDALONE) return offlineStore.getAiSettings();
+    if (IS_STANDALONE) return offlineStore.updateAiSettings(payload);
     return apiJson("/api/settings/ai", { method: "PUT", body: JSON.stringify(payload) });
   },
   async getAiStatus(): Promise<AiStatusResponse> {
@@ -1607,8 +1615,7 @@ export const cogworksApi = {
   },
   async askTutor(payload: { factory_id: string; context_key: string; topic: string; context_text: string; message: string; reveal_answer?: boolean; use_library_search?: boolean }) {
     if (IS_STANDALONE) {
-      const r = offlineStore.getTutorReplyOffline(payload.context_key, payload.topic, payload.context_text, payload.message, Boolean(payload.reveal_answer));
-      return { ...r, citations: [] as TutorCitation[] };
+      return offlineStore.askTutorLiveOrOffline(payload);
     }
     return apiJson<{ reply: string; model_used: string; citations?: TutorCitation[] }>("/api/ai/tutor", { method: "POST", body: JSON.stringify(payload) });
   },
@@ -1629,18 +1636,7 @@ export const cogworksApi = {
     }
   ): Promise<{ reply: string; model_used: string; citations: TutorCitation[] }> {
     if (IS_STANDALONE) {
-      const r = offlineStore.getTutorReplyOffline(
-        payload.context_key,
-        payload.topic,
-        payload.context_text,
-        payload.message,
-        Boolean(payload.reveal_answer)
-      );
-      const done = { reply: r.reply, model_used: r.model_used, citations: [] as TutorCitation[] };
-      callbacks.onMeta?.({ model_used: done.model_used, citations: [] });
-      callbacks.onDelta?.(done.reply);
-      callbacks.onDone?.(done);
-      return done;
+      return offlineStore.askTutorLiveOrOffline(payload, callbacks);
     }
     const resp = await fetch("/api/ai/tutor/stream", {
       method: "POST",
@@ -1697,10 +1693,7 @@ export const cogworksApi = {
     reveal_answer?: boolean;
   }): Promise<{ reply: string; model_used: string }> {
     if (IS_STANDALONE) {
-      return {
-        reply: `**Athena · Visual Self-Check (${payload.topic} — Offline Mode)**\n\nCheck labels/units, arrow direction from cause to effect, and one extreme boundary case on your sketch.`,
-        model_used: "offline-heuristic",
-      };
+      return offlineStore.critiqueSketchLiveOrOffline(payload);
     }
     return apiJson<{ reply: string; model_used: string }>("/api/ai/tutor/sketch", {
       method: "POST",
@@ -1714,20 +1707,7 @@ export const cogworksApi = {
     focus?: string;
   }): Promise<AudioBriefingResponse> {
     if (IS_STANDALONE) {
-      const lead = (payload.source_text || "").replace(/\s+/g, " ").trim().slice(0, 180);
-      return {
-        factory_id: payload.factory_id,
-        title: payload.title,
-        model_used: "offline-heuristic",
-        turns: [
-          { speaker: "Host", text: `Today we are unpacking ${payload.title}. What is the core intuition?` },
-          { speaker: "Athena", text: lead || `${payload.title} connects simple local rules to big-picture patterns.` },
-          { speaker: "Host", text: "What common trap should I watch for?" },
-          { speaker: "Athena", text: "Test an extreme boundary case first — most misunderstandings show up at the edges." },
-          { speaker: "Host", text: "What should I try next?" },
-          { speaker: "Athena", text: "Open the matching Play Lab or do a 2-card recall check right inside the unit." },
-        ],
-      };
+      return offlineStore.generateAudioBriefingLiveOrOffline(payload);
     }
     return apiJson<AudioBriefingResponse>("/api/ai/audio-briefing", {
       method: "POST",

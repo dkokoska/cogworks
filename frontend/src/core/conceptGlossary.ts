@@ -1,4 +1,4 @@
-import embeddedRaw from "../standalone/embeddedData.json";
+import embeddedGlossaries from "./embeddedGlossaries.json";
 import { CURATED_DEEP_CONCEPTS } from "./conceptCatalog";
 import studioGlossarySeed from "./studioGlossarySeed.json";
 
@@ -914,23 +914,16 @@ function buildRegistry(): {
     );
   }
 
-  // 2. Index 38 studio glossaries from embeddedData.json
-  const raw = embeddedRaw as Record<string, any>;
-  for (const [fid, fData] of Object.entries(raw)) {
-    if (!fData || typeof fData !== "object" || !fData.curriculum) continue;
-    const glossary: any[] = fData.curriculum.glossary || fData.curriculum.atlas?.glossary || [];
-    const cards: any[] = fData.srs_cards || [];
-
-    for (const item of glossary) {
+  // 2. Index studio glossaries from compact embeddedGlossaries.json (keeps embeddedData.json lazy)
+  const rawGlossaries = embeddedGlossaries as Record<
+    string,
+    { term: string; category: string; explanation: string; rule?: string }[]
+  >;
+  for (const [fid, glossary] of Object.entries(rawGlossaries)) {
+    for (const item of glossary || []) {
       const term = String(item.term || "").trim();
-      const explanation = String(item.intuition || item.definition || item.explanation || "").trim();
+      const explanation = String(item.explanation || "").trim();
       if (!term || term.length < 3 || !explanation) continue;
-
-      const cardHit = cards.find(
-        (c) =>
-          String(c.topic || "").toLowerCase().includes(term.toLowerCase()) ||
-          term.toLowerCase().includes(String(c.topic || "").toLowerCase())
-      );
 
       const aliases: string[] = [];
       const parenTrim = term.replace(/\s*\([^)]*\)\s*/g, "").trim();
@@ -942,9 +935,9 @@ function buildRegistry(): {
         {
           id: `${fid}:${normalizeMatchKey(term)}`,
           term,
-          category: String(item.category || item.domain || fid),
+          category: String(item.category || fid),
           explanation,
-          rule: cleanFormulaFromCard(cardHit?.formula_or_smiles),
+          rule: item.rule ? cleanFormulaFromCard(item.rule) : undefined,
           factoryId: fid,
           aliases,
         },

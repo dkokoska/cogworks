@@ -256,7 +256,6 @@ export function HubPreferencesTab({
   }, [loadSummary]);
 
   useEffect(() => {
-    if (IS_STANDALONE) return;
     cogworksApi
       .getAiStatus()
       .then(setAiStatus)
@@ -966,70 +965,68 @@ export function HubPreferencesTab({
                 </div>
               </div>
 
-              {!IS_STANDALONE && (
-                <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-200">Memory Scheduler</span>
-                    <span className="font-mono text-cyan-300">
-                      {srsSettings.scheduler === "fsrs" ? "FSRS-5" : "SM-2"}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1">
-                    {([
-                      ["fsrs", "FSRS-5"],
-                      ["sm2", "SM-2"],
-                    ] as const).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            const next = await cogworksApi.updateSrsSettings({ scheduler: id });
-                            setSrsSettings(next);
-                          } catch {
-                            // ignore
-                          }
-                        }}
-                        className={`rounded-lg border py-1 font-semibold ${
-                          srsSettings.scheduler === id
-                            ? "border-cyan-500/45 bg-cyan-500/20 text-cyan-200"
-                            : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  {srsSettings.scheduler === "fsrs" && (
-                    <label className="block space-y-1 pt-1">
-                      <div className="flex items-center justify-between text-[11px] text-slate-400">
-                        <span>Target Retention</span>
-                        <span className="font-mono text-cyan-200">
-                          {Math.round(srsSettings.desired_retention * 100)}%
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min={80}
-                        max={97}
-                        step={1}
-                        value={Math.round(srsSettings.desired_retention * 100)}
-                        onChange={async (e) => {
-                          const ret = Number(e.target.value) / 100;
-                          setSrsSettings((prev) => ({ ...prev, desired_retention: ret }));
-                          try {
-                            const next = await cogworksApi.updateSrsSettings({ desired_retention: ret });
-                            setSrsSettings(next);
-                          } catch {
-                            // ignore
-                          }
-                        }}
-                        className="w-full accent-cyan-400"
-                      />
-                    </label>
-                  )}
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5 text-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-200">Memory Scheduler</span>
+                  <span className="font-mono text-cyan-300">
+                    {srsSettings.scheduler === "fsrs" ? "FSRS-5" : "SM-2"}
+                  </span>
                 </div>
-              )}
+                <div className="grid grid-cols-2 gap-1">
+                  {([
+                    ["fsrs", "FSRS-5"],
+                    ["sm2", "SM-2"],
+                  ] as const).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          const next = await cogworksApi.updateSrsSettings({ scheduler: id });
+                          setSrsSettings(next);
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                      className={`rounded-lg border py-1 font-semibold ${
+                        srsSettings.scheduler === id
+                          ? "border-cyan-500/45 bg-cyan-500/20 text-cyan-200"
+                          : "border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {srsSettings.scheduler === "fsrs" && (
+                  <label className="block space-y-1 pt-1">
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span>Target Retention</span>
+                      <span className="font-mono text-cyan-200">
+                        {Math.round(srsSettings.desired_retention * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={80}
+                      max={97}
+                      step={1}
+                      value={Math.round(srsSettings.desired_retention * 100)}
+                      onChange={async (e) => {
+                        const ret = Number(e.target.value) / 100;
+                        setSrsSettings((prev) => ({ ...prev, desired_retention: ret }));
+                        try {
+                          const next = await cogworksApi.updateSrsSettings({ desired_retention: ret });
+                          setSrsSettings(next);
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                      className="w-full accent-cyan-400"
+                    />
+                  </label>
+                )}
+              </div>
             </div>
           </div>
 
@@ -1040,9 +1037,36 @@ export function HubPreferencesTab({
               <h3 className="text-sm font-bold text-white">AI &amp; Server</h3>
             </div>
             {IS_STANDALONE ? (
-              <p className="text-xs text-slate-400">
-                Running in portable browser mode. Self-host locally for SQLite, Ollama &amp; Server Control.
-              </p>
+              <div className="space-y-2 text-xs">
+                <div className="rounded-xl border border-slate-800 bg-slate-950/65 p-2.5 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">Runtime</span>
+                    <span className="font-mono font-semibold text-white">Browser (Local-First)</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-slate-400">Gemini BYOK</span>
+                    <span
+                      className={`font-semibold ${
+                        aiStatus?.gemini_configured ? "text-cyan-300" : "text-slate-400"
+                      }`}
+                    >
+                      {aiStatus?.gemini_configured ? `Configured · ${aiStatus.gemini_model}` : "Keyless (optional)"}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-400">
+                  Progress saves locally in your browser.{" "}
+                  <a
+                    href="https://github.com/dkokoska/cogworks"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-cyan-300 underline decoration-cyan-500/40 hover:text-cyan-200"
+                  >
+                    Self-Host Edition
+                  </a>{" "}
+                  adds SQLite, Local Ollama, Video Studio MP4 &amp; OCR.
+                </p>
+              </div>
             ) : (
               <div className="space-y-2 text-xs">
                 <div className="rounded-xl border border-slate-800 bg-slate-950/65 p-2.5 space-y-1">
@@ -1088,7 +1112,16 @@ export function HubPreferencesTab({
                 <Cpu className="h-3.5 w-3.5 text-indigo-300" />
                 <span>Open AI Settings</span>
               </button>
-              {!IS_STANDALONE && (
+              {IS_STANDALONE ? (
+                <button
+                  type="button"
+                  onClick={() => cogworksApi.downloadObsidianVault()}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/12 px-3 py-2 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/22"
+                >
+                  <Download className="h-3.5 w-3.5 text-cyan-300" />
+                  <span>Export Obsidian Vault (.zip)</span>
+                </button>
+              ) : (
                 <a
                   href={cogworksApi.getVaultExportUrl()}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/12 px-3 py-2 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-500/22"
