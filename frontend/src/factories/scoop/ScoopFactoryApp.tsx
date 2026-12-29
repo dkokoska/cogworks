@@ -45,28 +45,12 @@ import { computeFlatplan } from "./flatplan";
 import { computeScoopPreflight, type PreflightFixAction } from "./preflight";
 import { applyMarkdownFormat, type RichFormatKind } from "./utils/richText";
 
-type ScoopTab = "newsroom" | "inkwell" | "coach";
-const VALID_TABS: ScoopTab[] = ["newsroom", "inkwell", "coach"];
-const TAB_LABELS: Record<ScoopTab, string> = {
-  newsroom: "Newsroom & Layout",
-  inkwell: "Inkwell Essay Pool",
-  coach: "Editorial Coach",
-};
-
-function consumeScoopFocusTarget(): { issueId?: number; storyId?: number | null } | null {
-  try {
-    const raw = window.sessionStorage.getItem(SCOOP_FOCUS_STORAGE_KEY);
-    if (!raw) return null;
-    window.sessionStorage.removeItem(SCOOP_FOCUS_STORAGE_KEY);
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed.issueId === "number") {
-      return parsed;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return null;
-}
+import {
+  TAB_LABELS,
+  VALID_TABS,
+  consumeScoopFocusTarget,
+  type ScoopTab,
+} from "./scoopHelpers";
 
 export function ScoopFactoryApp({
   factory,
