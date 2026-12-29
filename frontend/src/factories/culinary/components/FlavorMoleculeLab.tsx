@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { FlaskConical, Sparkles, Wind } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import type { CulinaryFlavorPreset, CulinaryFlavorResult } from "../../../core/types";
+import { SafeSvg } from "../../../core/components/SafeSvg";
 
 export function FlavorMoleculeLab({
   presets,
@@ -91,9 +92,9 @@ export function FlavorMoleculeLab({
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 rounded-xl border border-slate-800 bg-slate-950 p-4">
-              <div
+              <SafeSvg
                 className="sm:col-span-6 flex items-center justify-center rounded-xl bg-[#0b1120] p-2 [&>svg]:max-w-full [&>svg]:h-auto"
-                dangerouslySetInnerHTML={{ __html: flavor.svg }}
+                svg={flavor.svg}
               />
               <div className="sm:col-span-6 space-y-2.5 text-xs">
                 <div className="rounded-lg border border-slate-800 bg-slate-900 p-2.5">

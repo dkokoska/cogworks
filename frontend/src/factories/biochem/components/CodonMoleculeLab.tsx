@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Dna, FlaskConical, ShieldAlert, ShieldCheck } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import type { BiochemLabAction, BiochemMoleculeResult, BiochemPresetMolecule, BiochemTranslateResult } from "../../../core/types";
+import { SafeSvg } from "../../../core/components/SafeSvg";
 
 export function CodonMoleculeLab({
   presets,
@@ -194,9 +195,9 @@ export function CodonMoleculeLab({
         ) : molRes ? (
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 rounded-xl border border-slate-800 bg-slate-950 p-3">
-              <div
+              <SafeSvg
                 className="sm:col-span-6 flex items-center justify-center rounded-lg bg-[#0b1120] p-2 [&>svg]:max-w-full [&>svg]:h-auto"
-                dangerouslySetInnerHTML={{ __html: molRes.svg }}
+                svg={molRes.svg}
               />
               <div className="sm:col-span-6 space-y-2 text-xs">
                 <div>

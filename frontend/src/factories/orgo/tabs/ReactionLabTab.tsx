@@ -4,6 +4,7 @@ import { cogworksApi } from "../../../core/api";
 import { IntuitionCallout } from "../../../core/LearningModeContext";
 import type { MoleculeAnalysis, OrgoCurriculum, SneSimulationResult } from "../../../core/types";
 import { MechanismDiagram } from "../components/MechanismDiagram";
+import { SafeSvg } from "../../../core/components/SafeSvg";
 
 export function ReactionLabTab({
   curriculum,
@@ -400,9 +401,9 @@ export function ReactionLabTab({
             {molAnalysis && (
               <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-950/90 p-4">
                 <div className="flex justify-center rounded-xl border border-slate-800/80 bg-[#0b101b] p-2">
-                  <div
+                  <SafeSvg
                     className="[&_svg]:max-h-[210px] [&_svg]:w-auto"
-                    dangerouslySetInnerHTML={{ __html: molAnalysis.svg }}
+                    svg={molAnalysis.svg}
                   />
                 </div>
 

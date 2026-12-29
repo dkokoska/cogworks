@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, FlaskConical, Search, Sparkles, XCircle } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import type { AnalytSpecResult } from "../../../core/types";
+import { SafeSvg } from "../../../core/components/SafeSvg";
 
 export function SpecElucidationLab({
   initialMode = "unknown",
@@ -276,9 +277,9 @@ export function SpecElucidationLab({
                     <span className="font-mono text-[11px] text-slate-400">{result.revealed_smiles}</span>
                   </div>
                   {result.structure_svg ? (
-                    <div
+                    <SafeSvg
                       className="flex justify-center overflow-hidden rounded-lg bg-[#090d16]"
-                      dangerouslySetInnerHTML={{ __html: result.structure_svg }}
+                      svg={result.structure_svg}
                     />
                   ) : (
                     <div className="rounded-lg border border-slate-800 bg-slate-950 p-3 text-center font-mono text-xs text-slate-300">

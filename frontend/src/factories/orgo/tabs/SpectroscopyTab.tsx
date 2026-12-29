@@ -4,6 +4,7 @@ import { cogworksApi } from "../../../core/api";
 import { IntuitionCallout } from "../../../core/LearningModeContext";
 import type { MoleculeAnalysis, OrgoCurriculum } from "../../../core/types";
 import { SpectraViewer } from "../components/SpectraViewer";
+import { SafeSvg } from "../../../core/components/SafeSvg";
 
 export function SpectroscopyTab({
   curriculum,
@@ -140,9 +141,9 @@ export function SpectroscopyTab({
                     }`}
                   >
                     {analysis?.svg && (
-                      <div
+                      <SafeSvg
                         className="mb-1.5 flex justify-center rounded-lg bg-[#090d16] p-1 [&_svg]:max-h-[95px] [&_svg]:w-auto"
-                        dangerouslySetInnerHTML={{ __html: analysis.svg }}
+                        svg={analysis.svg}
                       />
                     )}
                     <div className="text-xs font-bold text-white">{cand.name}</div>

@@ -3,6 +3,7 @@ import { Atom, Sparkles, Waves } from "lucide-react";
 import { cogworksApi } from "../../../core/api";
 import { IntuitionCallout } from "../../../core/LearningModeContext";
 import type { PchemQuantumMoResult } from "../../../core/types";
+import { SafeSvg } from "../../../core/components/SafeSvg";
 
 const HUCKEL_PRESETS = [
   { id: "ethene", label: "Ethene (2π)" },
@@ -114,9 +115,9 @@ export function QuantumMoLab({
                         </span>
                       )}
                     </div>
-                    <div
+                    <SafeSvg
                       className="max-w-full overflow-hidden"
-                      dangerouslySetInnerHTML={{ __html: result.svg_2d }}
+                      svg={result.svg_2d}
                     />
                   </div>
                 )}
