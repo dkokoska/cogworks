@@ -1044,6 +1044,9 @@ export function ScoopStoryEditorPanel({
                           src={asset.url}
                           alt={asset.label || "Tray photo"}
                           className="h-full w-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
                         />
                         {asset.in_use && (
                           <span className="absolute bottom-0.5 right-0.5 rounded bg-emerald-600/90 px-1 text-[8px] font-bold text-white">

@@ -448,6 +448,8 @@ def clean_history(
     )
 
     counts: dict[str, int] = {}
+    scoop_media_to_cleanup: list[str] = []
+    videos_to_cleanup: list[StudioVideo] = []
 
     def _has_factory(fid: str) -> bool:
         return target_ids is None or fid in target_ids
@@ -671,7 +673,11 @@ def clean_history(
                 for model, extra in (
                     (InkwellSubmission, None),
                     (InkwellAssignment, None),
-                    (InkwellRubric, InkwellRubric.is_builtin.is_(False)),
+                    (
+                        InkwellRubric,
+                        InkwellRubric.is_builtin.is_(False)
+                        & ~InkwellRubric.id.in_(select(InkwellAssignment.rubric_id)),
+                    ),
                 ):
                     stmt = select(func.count()).select_from(model)
                     if extra is not None:
@@ -685,6 +691,7 @@ def clean_history(
                             d_stmt = d_stmt.where(extra)
                         d_stmt = _apply_scope_and_cutoff(d_stmt, time_col=model.created_at, cutoff=cutoff)
                         db.execute(d_stmt)
+                        db.flush()
             if _has_factory("scoop"):
                 stmt = _apply_scope_and_cutoff(
                     select(func.count()).select_from(ScoopIssue).where(ScoopIssue.is_builtin.is_(False)),
@@ -703,6 +710,16 @@ def clean_history(
                         )
                     ).all()
                     for row in rows:
+                        if getattr(row, "logo_rel_path", ""):
+                            scoop_media_to_cleanup.append(row.logo_rel_path)
+                        if getattr(row, "cover_image_rel_path", ""):
+                            scoop_media_to_cleanup.append(row.cover_image_rel_path)
+                        for st in getattr(row, "stories", []) or []:
+                            if getattr(st, "image_rel_path", ""):
+                                scoop_media_to_cleanup.append(st.image_rel_path)
+                        for ma in getattr(row, "media_assets", []) or []:
+                            if getattr(ma, "rel_path", ""):
+                                scoop_media_to_cleanup.append(ma.rel_path)
                         db.delete(row)
             counts[cat] = total_press
 
@@ -717,6 +734,17 @@ def clean_history(
             cnt = int(db.scalar(stmt) or 0)
             counts[cat] = cnt
             if not dry_run and cnt:
+                videos_to_cleanup.extend(
+                    db.scalars(
+                        _apply_scope_and_cutoff(
+                            select(StudioVideo),
+                            factory_col=StudioVideo.factory_id,
+                            target_ids=target_ids,
+                            time_col=StudioVideo.created_at,
+                            cutoff=cutoff,
+                        )
+                    ).all()
+                )
                 d_stmt = _apply_scope_and_cutoff(
                     delete(StudioVideo),
                     factory_col=StudioVideo.factory_id,
@@ -751,6 +779,22 @@ def clean_history(
         }
 
     db.commit()
+    if scoop_media_to_cleanup:
+        from app.factories.scoop.media import safe_delete_scoop_image_file
+
+        for rel in dict.fromkeys(scoop_media_to_cleanup):
+            try:
+                safe_delete_scoop_image_file(db, rel)
+            except Exception:
+                pass
+    if videos_to_cleanup:
+        from app.core.video_engine import delete_video_files
+
+        for vid in videos_to_cleanup:
+            try:
+                delete_video_files(vid)
+            except Exception:
+                pass
     compact_result = compact_database() if compact_db else None
     return {
         "dry_run": False,
@@ -1012,8 +1056,9 @@ def build_obsidian_vault_zip(db: Session) -> bytes:
         index_links: list[str] = []
 
         for n in db.scalars(select(CodexNote).order_by(CodexNote.id.asc())).all():
+            safe_fid = _safe_md_name(n.factory_id, "general")
             name = f"{n.id}-{_safe_md_name(n.heading, 'note')}.md"
-            path = f"Codex Notes/{n.factory_id}/{name}"
+            path = f"Codex Notes/{safe_fid}/{name}"
             callout = f"\n\n> **{n.callout_title or 'Takeaway'}:** {n.callout_body}" if n.callout_body else ""
             _write_md(
                 zf,
@@ -1025,8 +1070,9 @@ def build_obsidian_vault_zip(db: Session) -> bytes:
             index_links.append(f"- [[{path[:-3]}|{n.heading}]] ({n.factory_id})")
 
         for d in db.scalars(select(SavedTutorDiscussion).order_by(SavedTutorDiscussion.id.asc())).all():
+            safe_fid = _safe_md_name(d.factory_id, "general")
             name = f"{d.id}-{_safe_md_name(d.title, 'chat')}.md"
-            path = f"Saved Athena/{d.factory_id}/{name}"
+            path = f"Saved Athena/{safe_fid}/{name}"
             try:
                 msgs = json.loads(d.messages_json or "[]")
             except Exception:

@@ -304,7 +304,7 @@ export function searchEmbeddedLibrary(
       if (Array.isArray(curr.labs)) {
         for (const lab of curr.labs) {
           const body = `${lab.summary || ""} ${lab.subtitle || ""} ${lab.goal || ""} ${lab.description || ""}`;
-          pushHit(`lab:${key}:${lab.id || lab.title}`, "lab", key, String(lab.id || ""), String(lab.title || `${fName(key)} Lab`), body, "lab");
+          pushHit(`lab:${key}:${lab.id || lab.title}`, "lab", key, String(lab.id || ""), String(lab.title || `${fName(key)} Lab`), body, "labs");
         }
       }
       if (Array.isArray(curr.glossary)) {
@@ -318,7 +318,7 @@ export function searchEmbeddedLibrary(
     if (key === "deepdive" && Array.isArray((val as any).builtin_dossiers)) {
       for (const d of (val as any).builtin_dossiers) {
         const body = `${d.subtitle || ""} ${d.tagline || ""} ${JSON.stringify(d.depth_ladder || "")}`;
-        pushHit(`deepdive:${d.id || d.title}`, "deepdive", "deepdive", String(d.id || ""), String(d.title || "Deep Dive"), body, "overview");
+        pushHit(`deepdive:${d.id || d.title}`, "deepdive", "deepdive", String(d.id || ""), String(d.title || "Deep Dive"), body, "brief");
       }
     }
   }
@@ -337,7 +337,7 @@ export function searchEmbeddedLibrary(
   }
   for (const d of userState.saved_tutor_discussions || []) {
     const body = `${d.topic || ""} ${d.summary_preview || ""} ${(d.messages || []).map((m) => m.content).join(" ")}`;
-    pushHit(`discussion:${d.id}`, "discussion", d.factory_id, String(d.id), String(d.title || d.topic || "Athena Chat"), body, "overview");
+    pushHit(`discussion:${d.id}`, "discussion", d.factory_id, String(d.id), String(d.title || d.topic || "Athena Chat"), body, "atlas");
   }
   for (const c of userState.cards || []) {
     pushHit(
@@ -347,7 +347,7 @@ export function searchEmbeddedLibrary(
       c.id,
       String(c.topic || c.front).slice(0, 90),
       `${c.front || ""} ${c.back || ""} ${c.hint || ""}`,
-      "practice"
+      "drills"
     );
   }
 
@@ -446,7 +446,7 @@ export async function callGeminiBrowser(params: {
   parts: Array<Record<string, any>>;
   responseMimeType?: string;
 }): Promise<string> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent?key=${encodeURIComponent(params.apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:generateContent`;
   const body: Record<string, any> = {
     contents: [{ role: "user", parts: params.parts }],
   };
@@ -458,7 +458,10 @@ export async function callGeminiBrowser(params: {
   }
   const resp = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": params.apiKey,
+    },
     body: JSON.stringify(body),
   });
   if (!resp.ok) {
@@ -478,7 +481,7 @@ export async function streamGeminiBrowser(params: {
   userMessage: string;
   onDelta?: (delta: string) => void;
 }): Promise<string> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(params.apiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(params.model)}:streamGenerateContent?alt=sse`;
   const contents: Array<Record<string, any>> = [];
   for (const m of (params.history || []).slice(-10)) {
     contents.push({
@@ -495,7 +498,10 @@ export async function streamGeminiBrowser(params: {
 
   const resp = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": params.apiKey,
+    },
     body: JSON.stringify(body),
   });
   if (!resp.ok || !resp.body) {

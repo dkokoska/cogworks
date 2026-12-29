@@ -549,14 +549,28 @@ def import_anki_payload(
     extracted: list[tuple[str, str, str]] = []
 
     if ext == ".apkg" or raw_bytes[:2] == b"PK":
+        MAX_ANKI_DB_BYTES = 50 * 1024 * 1024
         with zipfile.ZipFile(io.BytesIO(raw_bytes), mode="r") as zf:
             names = set(zf.namelist())
             db_name = "collection.anki21" if "collection.anki21" in names else ("collection.anki2" if "collection.anki2" in names else "")
             if not db_name:
                 raise ValueError("Invalid .apkg archive: missing collection.anki2 database.")
+            info = zf.getinfo(db_name)
+            if info.file_size > MAX_ANKI_DB_BYTES:
+                raise ValueError("Anki archive database exceeds maximum safe size (50 MB).")
             with tempfile.NamedTemporaryFile(suffix=".anki2", delete=False) as tf:
                 tmp_path = Path(tf.name)
-                tf.write(zf.read(db_name))
+                total_read = 0
+                with zf.open(db_name, "r") as zstream:
+                    while True:
+                        chunk = zstream.read(64 * 1024)
+                        if not chunk:
+                            break
+                        total_read += len(chunk)
+                        if total_read > MAX_ANKI_DB_BYTES:
+                            tmp_path.unlink(missing_ok=True)
+                            raise ValueError("Anki archive database exceeds maximum safe size (50 MB).")
+                        tf.write(chunk)
             try:
                 conn = sqlite3.connect(str(tmp_path))
                 try:

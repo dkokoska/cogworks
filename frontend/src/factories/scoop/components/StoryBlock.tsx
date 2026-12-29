@@ -297,6 +297,9 @@ export function StoryBlock({
           className={`${imgHeightCls} w-full rounded ${
             imgFit === "contain" ? "object-contain" : "object-cover"
           } ${imgPosCls}`}
+          onError={(e) => {
+            e.currentTarget.style.display = "none";
+          }}
         />
         {(story.image_caption || story.image_credit) && (
           <figcaption className="mt-1 font-sans text-[10px]" style={{ color: palette.muted }}>

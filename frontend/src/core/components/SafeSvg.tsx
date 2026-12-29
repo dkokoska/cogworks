@@ -1,6 +1,30 @@
 import React, { useMemo } from "react";
 
-const BLOCKED_TAGS = new Set(["script", "foreignobject", "iframe", "object", "embed", "style"]);
+const BLOCKED_TAGS = new Set([
+  "script",
+  "foreignobject",
+  "iframe",
+  "object",
+  "embed",
+  "style",
+  "animate",
+  "set",
+  "animatemotion",
+  "animatetransform",
+  "use",
+  "handler",
+  "listener",
+]);
+
+function isSafeSvgHref(raw: string): boolean {
+  const normalized = (raw || "").replace(/[\u0000-\u0020\u007f]+/g, "").toLowerCase();
+  return (
+    normalized === "" ||
+    normalized.startsWith("#") ||
+    normalized.startsWith("http://") ||
+    normalized.startsWith("https://")
+  );
+}
 
 function sanitizeSvgMarkup(raw: string): string {
   const input = (raw || "").trim();
@@ -29,12 +53,11 @@ function sanitizeSvgMarkup(raw: string): string {
       }
       for (const attr of Array.from(el.attributes)) {
         const name = attr.name.toLowerCase();
-        const val = (attr.value || "").trim().toLowerCase();
         if (name.startsWith("on")) {
           el.removeAttribute(attr.name);
         } else if (
           (name === "href" || name === "xlink:href" || name === "src") &&
-          (val.startsWith("javascript:") || val.startsWith("vbscript:") || val.startsWith("data:text/html"))
+          !isSafeSvgHref(attr.value || "")
         ) {
           el.removeAttribute(attr.name);
         }

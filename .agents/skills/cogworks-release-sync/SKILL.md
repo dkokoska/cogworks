@@ -18,9 +18,9 @@ description: >-
    ```bash
    (cd /home/david/cogworks/backend && .venv/bin/python -m pytest -v)
    ```
-4. Run frontend unit tests, production build & GitHub Pages demo build:
+4. Run frontend unit tests, production build, Vercel web build & GitHub Pages demo build:
    ```bash
-   (cd /home/david/cogworks/frontend && npm test && npm run build && npm run build:pages)
+   (cd /home/david/cogworks/frontend && npm test && npm run build && npm run build:vercel && npm run build:pages)
    ```
 5. Check whether the live server on `http://127.0.0.1:8001/` has already been restarted (`sudo systemctl restart cogworks.service`) to serve the bumped `vX.Y.Z` version from `/api/suite/info`. If it still reports the previous version, **do not overwrite `docs/screenshots/01-hub.png` yet** — remind the user to restart first, then capture `01-hub.png`.
 

@@ -71,11 +71,11 @@ def _default_tab_for_kind(kind: str) -> str:
         "codex": "codex",
         "note": "codex",
         "srs": "drills",
-        "discussion": "tutor",
-        "deepdive": "dossier",
+        "discussion": "atlas",
+        "deepdive": "brief",
         "distiller": "library",
         "scoop": "newsroom",
-        "inkwell": "archive",
+        "inkwell": "history",
     }.get(kind, "overview")
 
 
@@ -239,28 +239,47 @@ def _rerank_with_embeddings(
     if q_vec is None or not candidates:
         return candidates
 
-    sem_scores: list[tuple[int, float]] = []
+    # Phase 1: short DB read to check cached embeddings (no HTTP calls under lock).
+    hashes: list[str] = []
+    texts: list[str] = []
+    cached_vecs: list[Optional[np.ndarray]] = []
     with database.engine.begin() as conn:
         _ensure_tables(conn)
-        for idx, item in enumerate(candidates):
+        for item in candidates:
             text = f"{item['title']}\n{item['body']}"[:1500]
             h = hashlib.sha256(text.encode("utf-8", errors="ignore")).hexdigest()
+            texts.append(text)
+            hashes.append(h)
             cached_row = conn.exec_driver_sql(
                 "SELECT model, content_hash, vector_blob FROM search_embeddings WHERE doc_id = ?;",
                 (item["doc_id"],),
             ).fetchone()
-            vec: Optional[np.ndarray] = None
             if cached_row and cached_row[0] == embed_model and cached_row[1] == h:
-                vec = np.frombuffer(cached_row[2], dtype=np.float32)
+                cached_vecs.append(np.frombuffer(cached_row[2], dtype=np.float32))
             else:
-                vec = _fetch_embedding(ollama_url, embed_model, text)
-                if vec is not None:
-                    conn.exec_driver_sql(
-                        "INSERT OR REPLACE INTO search_embeddings(doc_id, model, content_hash, vector_blob) VALUES (?, ?, ?, ?);",
-                        (item["doc_id"], embed_model, h, vec.tobytes()),
-                    )
-            if vec is not None and vec.shape == q_vec.shape:
-                sem_scores.append((idx, float(np.dot(q_vec, vec))))
+                cached_vecs.append(None)
+
+    # Phase 2: fetch missing embeddings from Ollama outside any SQLite transaction.
+    new_rows: list[tuple[str, str, str, bytes]] = []
+    sem_scores: list[tuple[int, float]] = []
+    for idx, item in enumerate(candidates):
+        vec = cached_vecs[idx]
+        if vec is None:
+            vec = _fetch_embedding(ollama_url, embed_model, texts[idx])
+            if vec is not None:
+                new_rows.append((item["doc_id"], embed_model, hashes[idx], vec.tobytes()))
+        if vec is not None and vec.shape == q_vec.shape:
+            sem_scores.append((idx, float(np.dot(q_vec, vec))))
+
+    # Phase 3: short batch write for any newly fetched embeddings.
+    if new_rows:
+        with database.engine.begin() as conn:
+            _ensure_tables(conn)
+            for doc_id, model_name, content_hash, blob in new_rows:
+                conn.exec_driver_sql(
+                    "INSERT OR REPLACE INTO search_embeddings(doc_id, model, content_hash, vector_blob) VALUES (?, ?, ?, ?);",
+                    (doc_id, model_name, content_hash, blob),
+                )
 
     if not sem_scores:
         return candidates

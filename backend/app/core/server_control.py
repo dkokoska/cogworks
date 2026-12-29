@@ -88,10 +88,10 @@ def _read_last_control_action() -> Optional[dict[str, Any]]:
 def _write_last_control_action(payload: dict[str, Any]) -> None:
     try:
         RUN_DIR.mkdir(parents=True, exist_ok=True)
-        (RUN_DIR / "last_control_action.json").write_text(
-            json.dumps(payload, indent=2),
-            encoding="utf-8",
-        )
+        meta_file = RUN_DIR / "last_control_action.json"
+        tmp_file = RUN_DIR / f"last_control_action.{os.getpid()}.{int(time.time() * 1000)}.tmp"
+        tmp_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        os.replace(tmp_file, meta_file)
     except Exception:
         pass
 

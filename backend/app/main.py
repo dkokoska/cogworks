@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import ipaddress
+import os
 from pathlib import Path
+import re
+from urllib.parse import urlparse
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import database
@@ -16,6 +20,61 @@ from app.core.registry import ACTIVE_FACTORIES, SUITE_META
 from app.core.router import router as core_router
 from app.core.server_control import get_health_payload
 from app.core.video_router import router as video_router
+
+_MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+_LOOPBACK_PEERS = {"127.0.0.1", "::1"}
+_TAILSCALE_CGNAT = ipaddress.ip_network("100.64.0.0/10")
+_LOCAL_CORS_ORIGIN_RE = re.compile(
+    r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+)(:\d+)?$",
+    re.IGNORECASE,
+)
+
+
+def _env_allowed_origins() -> set[str]:
+    raw = os.environ.get("COGWORKS_ALLOWED_ORIGINS", "")
+    return {item.strip().rstrip("/").lower() for item in raw.split(",") if item.strip()}
+
+
+def _is_trusted_origin(origin: str, request: Request) -> bool:
+    clean_origin = origin.strip().rstrip("/")
+    if not clean_origin:
+        return True
+    parsed = urlparse(clean_origin)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    host = parsed.hostname.strip().lower().rstrip(".")
+    if host in ("localhost", "127.0.0.1", "::1"):
+        return True
+    if clean_origin.lower() in _env_allowed_origins():
+        return True
+    tailnet = os.environ.get("COGWORKS_TAILNET_DOMAIN", "").strip().lower()
+    if tailnet:
+        suffix = tailnet if tailnet.startswith(".") else f".{tailnet}"
+        if host.endswith(suffix) or host == suffix.lstrip("."):
+            return True
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.version == 6 and ip.ipv4_mapped is not None:
+            ip = ip.ipv4_mapped
+        if ip.is_loopback or ip.is_private:
+            return True
+        if ip.version == 4 and ip in _TAILSCALE_CGNAT:
+            return True
+    except ValueError:
+        pass
+    host_hdr = (request.headers.get("host") or "").strip()
+    if host_hdr:
+        req_host = (urlparse(f"http://{host_hdr}").hostname or "").lower().rstrip(".")
+        if req_host and host == req_host:
+            return True
+    peer = request.client.host if request.client else ""
+    if peer in _LOOPBACK_PEERS:
+        fwd_host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip()
+        if fwd_host:
+            req_fwd_host = (urlparse(f"http://{fwd_host}").hostname or "").lower().rstrip(".")
+            if req_fwd_host and host == req_fwd_host:
+                return True
+    return False
 
 
 @asynccontextmanager
@@ -40,13 +99,33 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def _enforce_origin_and_csrf(request: Request, call_next):
+    if request.method in _MUTATING_METHODS and (request.url.path or "").startswith("/api/"):
+        fetch_site = (request.headers.get("sec-fetch-site") or "").strip().lower()
+        if fetch_site == "cross-site":
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Cross-site request blocked by CogWorks CSRF policy."},
+            )
+        origin = (request.headers.get("origin") or "").strip()
+        if origin and not _is_trusted_origin(origin, request):
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Cross-origin request blocked by CogWorks origin policy."},
+            )
+    return await call_next(request)
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5150",
         "http://127.0.0.1:5150",
+        *sorted(_env_allowed_origins()),
     ],
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+|[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.ts\.net)(:\d+)?$",
+    allow_origin_regex=_LOCAL_CORS_ORIGIN_RE.pattern,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

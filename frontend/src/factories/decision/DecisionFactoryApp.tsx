@@ -343,11 +343,12 @@ export function DecisionFactoryApp({
   const handlePrintMemo = () => {
     if (!activeCase) return;
     const html = buildPrintableDecisionMemoHtml(activeCase);
-    const popup = window.open("", "_blank", "noopener,noreferrer");
+    const popup = window.open("", "_blank");
     if (!popup) {
       setBannerMsg("Pop-up blocked — allow pop-ups to open Printable Decision Memo.");
       return;
     }
+    popup.opener = null;
     popup.document.open();
     popup.document.write(html);
     popup.document.close();

@@ -421,6 +421,14 @@ def delete_rubric(rubric_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Rubric not found")
     if rub.is_builtin:
         raise HTTPException(status_code=400, detail="Built-in rubrics cannot be deleted")
+    ref_count = len(
+        db.scalars(select(InkwellAssignment.id).where(InkwellAssignment.rubric_id == rubric_id)).all()
+    )
+    if ref_count > 0:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot delete rubric: referenced by {ref_count} assignment(s). Delete or reassign those assignments first.",
+        )
     db.delete(rub)
     db.commit()
     return {"status": "deleted"}

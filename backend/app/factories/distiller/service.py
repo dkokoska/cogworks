@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 from sqlalchemy import func, select
@@ -170,14 +170,22 @@ def _extract_formulas_regex(text: str) -> list[dict[str, str]]:
     return found[:6]
 
 
+_TAILSCALE_CGNAT = ipaddress.ip_network("100.64.0.0/10")
+_REDIRECT_STATUSES = {301, 302, 303, 307, 308}
+_MAX_REDIRECTS = 5
+
+
 def _assert_safe_public_url(raw_url: str) -> urlparse:
     cleaned = (raw_url or "").strip()
     parsed = urlparse(cleaned)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
         raise ValueError("Please enter a valid http:// or https:// URL.")
 
-    hostname = parsed.hostname.strip().lower()
-    if hostname in {"localhost", "127.0.0.1", "0.0.0.0", "::1"} or hostname.endswith(".local"):
+    hostname = parsed.hostname.strip().lower().rstrip(".")
+    if (
+        hostname in {"localhost", "127.0.0.1", "0.0.0.0", "::1", "metadata.google.internal"}
+        or hostname.endswith((".local", ".internal", ".localhost"))
+    ):
         raise ValueError("Localhost and private network URLs are blocked for safety.")
 
     try:
@@ -194,14 +202,17 @@ def _assert_safe_public_url(raw_url: str) -> urlparse:
 
     for info in infos:
         addr_raw = info[4][0]
-        # Strip IPv6 zone id if present
         addr_clean = addr_raw.split("%")[0]
         try:
             ip_obj = ipaddress.ip_address(addr_clean)
         except ValueError:
             continue
+        if ip_obj.version == 6 and ip_obj.ipv4_mapped is not None:
+            ip_obj = ip_obj.ipv4_mapped
         if (
-            ip_obj.is_private
+            not ip_obj.is_global
+            or (ip_obj.version == 4 and ip_obj in _TAILSCALE_CGNAT)
+            or ip_obj.is_private
             or ip_obj.is_loopback
             or ip_obj.is_link_local
             or ip_obj.is_multicast
@@ -269,12 +280,34 @@ def extract_text_from_url(url: str) -> dict[str, Any]:
     parsed = _assert_safe_public_url(url)
     clean_url = parsed.geturl()
 
+    resp = None
     try:
-        resp = requests.get(clean_url, timeout=15, stream=True, headers=_URL_FETCH_HEADERS)
+        for hop in range(_MAX_REDIRECTS + 1):
+            resp = requests.get(
+                clean_url,
+                timeout=15,
+                stream=True,
+                allow_redirects=False,
+                headers=_URL_FETCH_HEADERS,
+            )
+            if resp.status_code in _REDIRECT_STATUSES:
+                loc = (resp.headers.get("Location") or "").strip()
+                resp.close()
+                if not loc:
+                    raise ValueError("Redirect response missing Location header.")
+                if hop == _MAX_REDIRECTS:
+                    raise ValueError(f"Too many redirects (>{_MAX_REDIRECTS}).")
+                next_url = urljoin(clean_url, loc)
+                parsed = _assert_safe_public_url(next_url)
+                clean_url = parsed.geturl()
+                continue
+            break
     except requests.RequestException as exc:
         raise ValueError(f"Could not fetch URL: {exc}") from exc
 
+    assert resp is not None
     if resp.status_code >= 400:
+        resp.close()
         raise ValueError(f"Remote page returned HTTP {resp.status_code}.")
 
     content_type = (resp.headers.get("Content-Type") or "text/html").lower()

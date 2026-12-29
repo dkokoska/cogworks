@@ -396,6 +396,7 @@ export const part03Api = {
     proposed_action?: string;
     domain?: string;
   }): Promise<ThinkingPipelineDossier> {
+    if (IS_STANDALONE) throw new Error("Thinking Pipelines require the live CogWorks backend.");
     return apiJson("/api/factories/decision/pipelines", { method: "POST", body: JSON.stringify(payload) });
   },
   async updateThinkingPipeline(
@@ -416,12 +417,14 @@ export const part03Api = {
       >
     >
   ): Promise<ThinkingPipelineDossier> {
+    if (IS_STANDALONE) throw new Error("Thinking Pipelines require the live CogWorks backend.");
     return apiJson(`/api/factories/decision/pipelines/${dossierId}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     });
   },
   async synthesizeThinkingPipeline(dossierId: number, lens = "all"): Promise<ThinkingPipelineDossier> {
+    if (IS_STANDALONE) throw new Error("Thinking Pipelines require the live CogWorks backend.");
     return apiJson(`/api/factories/decision/pipelines/${dossierId}/synthesize`, {
       method: "POST",
       body: JSON.stringify({ lens }),
@@ -431,6 +434,7 @@ export const part03Api = {
     dossierId: number,
     issueId?: number
   ): Promise<{ ok: boolean; issue_id: number; story_id: number; headline: string; masthead: string }> {
+    if (IS_STANDALONE) throw new Error("Thinking Pipelines require the live CogWorks backend.");
     return apiJson(`/api/factories/decision/pipelines/${dossierId}/send-scoop`, {
       method: "POST",
       body: JSON.stringify({ issue_id: issueId ?? null }),
@@ -439,11 +443,13 @@ export const part03Api = {
   async sendPipelineToInkwell(
     dossierId: number
   ): Promise<{ ok: boolean; submission_id: number; title: string; rubric_name: string }> {
+    if (IS_STANDALONE) throw new Error("Thinking Pipelines require the live CogWorks backend.");
     return apiJson(`/api/factories/decision/pipelines/${dossierId}/send-inkwell`, {
       method: "POST",
     });
   },
   async deleteThinkingPipeline(dossierId: number): Promise<void> {
+    if (IS_STANDALONE) throw new Error("Thinking Pipelines require the live CogWorks backend.");
     await apiJson(`/api/factories/decision/pipelines/${dossierId}`, { method: "DELETE" });
   },
 

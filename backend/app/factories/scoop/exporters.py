@@ -1010,8 +1010,8 @@ def render_issue_html(
     (function() {{
       var paperSizes = {{ letter: "letter", a4: "A4", letter_landscape: "letter landscape" }};
       var marginSizes = {{ narrow: "0.4in", standard: "0.6in", wide: "0.85in" }};
-      var mastheadStr = {json.dumps(issue.masthead.replace('"', "'"))};
-      var labelStr = {json.dumps(issue.issue_label.replace('"', "'"))};
+      var mastheadStr = {json.dumps(issue.masthead.replace('"', "'")).replace("</", "<\\/").replace(chr(0x2028), "\\u2028").replace(chr(0x2029), "\\u2029")};
+      var labelStr = {json.dumps(issue.issue_label.replace('"', "'")).replace("</", "<\\/").replace(chr(0x2028), "\\u2028").replace(chr(0x2029), "\\u2029")};
       var hasCoverPage = {json.dumps(bool(cover_enabled))};
       var paperSel = document.getElementById("scoop-paper-sel");
       var inkSel = document.getElementById("scoop-ink-sel");

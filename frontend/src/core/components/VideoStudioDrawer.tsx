@@ -1114,17 +1114,19 @@ export function VideoStudioDrawer() {
                           <ArrowRight className="h-3 w-3" />
                         </button>
                       )}
-                      {selectedVideo.kind === "youtube" && selectedVideo.source_url && (
-                        <a
-                          href={selectedVideo.source_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          <span>YouTube</span>
-                        </a>
-                      )}
+                      {selectedVideo.kind === "youtube" &&
+                        selectedVideo.source_url &&
+                        /^https?:\/\//i.test(selectedVideo.source_url.trim()) && (
+                          <a
+                            href={selectedVideo.source_url.trim()}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            <span>YouTube</span>
+                          </a>
+                        )}
                     </div>
                   </div>
 
@@ -1678,7 +1680,14 @@ export function VideoStudioDrawer() {
                         >
                           <div className="h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
                             {v.thumbnail_url ? (
-                              <img src={v.thumbnail_url} alt="" className="h-full w-full object-cover" />
+                              <img
+                                src={v.thumbnail_url}
+                                alt=""
+                                className="h-full w-full object-cover"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                              />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center text-slate-600">
                                 <Film className="h-4 w-4" />

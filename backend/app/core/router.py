@@ -341,6 +341,10 @@ def import_suite_snapshot(payload: SnapshotRestoreRequest, db: Session = Depends
             )
             if not key[4] or key in existing_keys:
                 continue
+            raw_src = str(item.get("source_url") or "").strip()
+            raw_thumb = str(item.get("thumbnail_url") or "").strip()
+            safe_src = raw_src if raw_src.lower().startswith(("http://", "https://")) else ""
+            safe_thumb = raw_thumb if raw_thumb.lower().startswith(("http://", "https://")) else ""
             db.add(
                 StudioVideo(
                     factory_id=key[0][:64],
@@ -349,10 +353,10 @@ def import_suite_snapshot(payload: SnapshotRestoreRequest, db: Session = Depends
                     kind=key[2][:24],
                     title=key[4][:240],
                     description=str(item.get("description") or ""),
-                    source_url=str(item.get("source_url") or ""),
+                    source_url=safe_src,
                     youtube_id=key[3][:32],
                     channel_name=str(item.get("channel_name") or "")[:160],
-                    thumbnail_url=str(item.get("thumbnail_url") or ""),
+                    thumbnail_url=safe_thumb,
                     start_seconds=int(item.get("start_seconds") or 0),
                     duration_seconds=int(item.get("duration_seconds") or 0),
                     status=str(item.get("status") or "ready")[:24],
@@ -649,9 +653,9 @@ async def import_srs_anki(
     unit_id: str = Form(default="imported"),
     db: Session = Depends(get_db),
 ):
-    raw = await file.read()
+    raw = await file.read(20 * 1024 * 1024 + 1)
     if len(raw) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Anki import file exceeds 20 MB limit.")
+        raise HTTPException(status_code=413, detail="Anki import file exceeds 20 MB limit.")
     try:
         res = import_anki_payload(db, factory_id, unit_id, file.filename or "deck.tsv", raw)
     except Exception as exc:
@@ -803,7 +807,10 @@ def read_ai_settings(db: Session = Depends(get_db)):
 
 @router.put("/settings/ai")
 def write_ai_settings(payload: AiSettingsUpdateRequest, db: Session = Depends(get_db)):
-    return update_ai_config(db, payload.model_dump())
+    try:
+        return update_ai_config(db, payload.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/settings/ai/status")
@@ -989,7 +996,7 @@ def stream_socratic_tutor(payload: TutorAskRequest, db: Session = Depends(get_db
 
     return StreamingResponse(
         _event_gen(),
-        media_type="text/event-stream",
+        media_type="text/event-stream; charset=utf-8",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
@@ -1192,8 +1199,19 @@ def list_saved_tutor_discussions(
     return {"discussions": [_serialize_saved_discussion(r) for r in rows]}
 
 
+_SAFE_FACTORY_ID_RE = re.compile(r"^[a-z0-9_-]{1,64}$")
+
+
+def _validate_note_factory_id(factory_id: str) -> str:
+    clean = (factory_id or "").strip().lower()
+    if not _SAFE_FACTORY_ID_RE.fullmatch(clean):
+        raise HTTPException(status_code=400, detail="Invalid factory_id.")
+    return clean
+
+
 @router.post("/ai/tutor/saved")
 def save_tutor_discussion(payload: SaveTutorDiscussionRequest, db: Session = Depends(get_db)):
+    _validate_note_factory_id(payload.factory_id)
     raw_messages: list[dict[str, Any]] = []
     if payload.messages:
         for m in payload.messages:
@@ -1472,6 +1490,7 @@ def list_codex_notes(
 
 @router.post("/codex/notes/generate")
 def create_codex_deep_dive(payload: CodexDeepDiveRequest, db: Session = Depends(get_db)):
+    _validate_note_factory_id(payload.factory_id)
     spec = FACTORIES_BY_ID.get(payload.factory_id)
     factory_name = (
         spec.name
@@ -1506,6 +1525,7 @@ def create_codex_deep_dive(payload: CodexDeepDiveRequest, db: Session = Depends(
 
 @router.post("/codex/notes/distill")
 def create_codex_material_note(payload: CodexDistillRequest, db: Session = Depends(get_db)):
+    _validate_note_factory_id(payload.factory_id)
     cleaned = payload.source_text.strip()
     if not cleaned:
         raise HTTPException(status_code=400, detail="Source material cannot be empty")

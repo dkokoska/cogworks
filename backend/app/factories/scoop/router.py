@@ -373,7 +373,7 @@ async def upload_issue_logo(
     row = db.get(ScoopIssue, issue_id)
     if not row:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
-    raw = await file.read()
+    raw = await file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
     if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
         raise HTTPException(status_code=400, detail="Logo image must be non-empty and under 15 MB.")
     old_logo = row.logo_rel_path
@@ -432,7 +432,7 @@ async def upload_issue_cover_image(
     row = db.get(ScoopIssue, issue_id)
     if not row:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
-    raw = await file.read()
+    raw = await file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
     if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
         raise HTTPException(status_code=400, detail="Cover image must be non-empty and under 15 MB.")
     old_cover = getattr(row, "cover_image_rel_path", "") or ""
@@ -474,7 +474,7 @@ async def upload_issue_media_tray(
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
     added = 0
     for f in files[:20]:
-        raw = await f.read()
+        raw = await f.read(MAX_UPLOAD_IMAGE_BYTES + 1)
         if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
             continue
         try:
@@ -682,7 +682,7 @@ async def import_bulk_documents(
 
     for f in files[:60]:
         fname = f.filename or "Document.txt"
-        raw = await f.read()
+        raw = await f.read(MAX_DOC_UPLOAD_BYTES + 1)
         if not raw or len(raw) > MAX_DOC_UPLOAD_BYTES:
             skipped_files.append(fname)
             continue
@@ -821,7 +821,7 @@ async def insert_photo_box(
     issue = db.get(ScoopIssue, issue_id)
     if not issue:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
-    raw = await file.read()
+    raw = await file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
     if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
         raise HTTPException(status_code=400, detail="Image must be non-empty and under 15 MB.")
     next_pos = max((s.position for s in (issue.stories or [])), default=-1) + 1
@@ -935,7 +935,7 @@ async def upload_external_text_story(
     issue = db.get(ScoopIssue, issue_id)
     if not issue:
         raise HTTPException(status_code=404, detail="Scoop issue not found.")
-    raw = await file.read()
+    raw = await file.read(MAX_DOC_UPLOAD_BYTES + 1)
     if not raw or len(raw) > MAX_DOC_UPLOAD_BYTES:
         raise HTTPException(status_code=400, detail="Uploaded file must be non-empty and under 15 MB.")
 
@@ -1139,7 +1139,7 @@ async def upload_story_image(
     row = db.get(ScoopStory, story_id)
     if not row:
         raise HTTPException(status_code=404, detail="Story not found.")
-    raw = await file.read()
+    raw = await file.read(MAX_UPLOAD_IMAGE_BYTES + 1)
     if not raw or len(raw) > MAX_UPLOAD_IMAGE_BYTES:
         raise HTTPException(status_code=400, detail="Image must be non-empty and under 15 MB.")
     old_rel = row.image_rel_path

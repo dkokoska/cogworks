@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import base64
 import io
+import ipaddress
 import json
 import os
 import re
 from typing import Any, Iterator, Optional
+from urllib.parse import urlparse
 
 import requests
 from sqlalchemy import select
@@ -23,6 +25,55 @@ DEFAULT_AI_SETTINGS = {
     "gemini_model": "gemini-4-hydrogen",
     "learning_mode_default": "true",
 }
+
+
+_TAILSCALE_CGNAT = ipaddress.ip_network("100.64.0.0/10")
+_GEMINI_MODEL_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
+
+
+def validate_ollama_url(url: str) -> str:
+    cleaned = (url or "").strip().rstrip("/")
+    if not cleaned:
+        raise ValueError("Ollama URL cannot be empty.")
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in ("http", "https"):
+        raise ValueError("Ollama URL must use http:// or https://.")
+    if parsed.username or parsed.password:
+        raise ValueError("Credentials in Ollama URL are not allowed.")
+    host = (parsed.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        raise ValueError("Ollama URL must include a valid hostname or IP.")
+    if host in ("localhost", "localhost.localdomain") or host.endswith((".localhost", ".local")):
+        return cleaned
+    try:
+        ip_obj = ipaddress.ip_address(host)
+    except ValueError as exc:
+        raise ValueError(
+            "Ollama URL must target localhost, a private LAN IP, Tailscale (100.64.0.0/10), or a .local host."
+        ) from exc
+    if ip_obj.version == 6 and ip_obj.ipv4_mapped is not None:
+        ip_obj = ip_obj.ipv4_mapped
+    if ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_unspecified:
+        raise ValueError("Link-local, multicast, or unspecified IPs are not allowed for Ollama URL.")
+    if ip_obj.is_loopback or ip_obj.is_private:
+        return cleaned
+    if ip_obj.version == 4 and ip_obj in _TAILSCALE_CGNAT:
+        return cleaned
+    raise ValueError("Public IP addresses are not allowed for Ollama URL.")
+
+
+def validate_gemini_model(model: str) -> str:
+    cleaned = (model or "").strip()
+    if not _GEMINI_MODEL_RE.fullmatch(cleaned):
+        raise ValueError("Invalid Gemini model identifier.")
+    return cleaned
+
+
+def _redact_secret(text: str, secret: str) -> str:
+    out = str(text or "")
+    if secret:
+        out = out.replace(secret, "[REDACTED]")
+    return out
 
 
 class AiUnavailableError(RuntimeError):
@@ -88,7 +139,11 @@ def update_ai_config(db: Session, updates: dict[str, Any]) -> dict[str, Any]:
     for key in allowed:
         if key in updates and updates[key] is not None:
             val = str(updates[key]).strip()
-            if key == "learning_mode_default":
+            if key == "ollama_url":
+                val = validate_ollama_url(val)
+            elif key == "gemini_model":
+                val = validate_gemini_model(val)
+            elif key == "learning_mode_default":
                 val = "true" if str(updates[key]).lower() in {"true", "1", "yes"} else "false"
             row = db.get(AppSetting, key)
             if row:
@@ -202,19 +257,23 @@ def _call_gemini_generate(
             contents.append({"role": role, "parts": [{"text": text}]})
     contents.append({"role": "user", "parts": [{"text": user_prompt}]})
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    resp = requests.post(
-        url,
-        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-        json={
-            "systemInstruction": {"parts": [{"text": system_prompt}]},
-            "contents": contents,
-            "generationConfig": {"temperature": temperature},
-        },
-        timeout=timeout,
-    )
+    safe_model = validate_gemini_model(model)
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{safe_model}:generateContent"
+    try:
+        resp = requests.post(
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": contents,
+                "generationConfig": {"temperature": temperature},
+            },
+            timeout=timeout,
+        )
+    except Exception as exc:
+        raise AiUnavailableError(_redact_secret(f"Gemini request failed: {exc}", api_key)) from exc
     if resp.status_code != 200:
-        raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}")
+        raise AiUnavailableError(_redact_secret(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}", api_key))
     body = resp.json()
     candidates = body.get("candidates") or []
     if not candidates:
@@ -223,7 +282,7 @@ def _call_gemini_generate(
     text = _extract_gemini_parts_text(parts)
     if not text:
         raise AiUnavailableError("Gemini returned empty text.")
-    return text, f"gemini/{model}"
+    return text, f"gemini/{safe_model}"
 
 
 def generate_text(
@@ -342,11 +401,13 @@ def generate_multimodal_text(
     errors: list[str] = []
 
     if mode in {"gemini", "hybrid"} and cfg.get("gemini_api_key"):
+        gem_key = cfg["gemini_api_key"]
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{cfg['gemini_model']}:generateContent"
+            safe_model = validate_gemini_model(cfg["gemini_model"])
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{safe_model}:generateContent"
             resp = requests.post(
                 url,
-                headers={"x-goog-api-key": cfg["gemini_api_key"], "Content-Type": "application/json"},
+                headers={"x-goog-api-key": gem_key, "Content-Type": "application/json"},
                 json={
                     "systemInstruction": {"parts": [{"text": system_prompt}]},
                     "contents": [
@@ -363,15 +424,15 @@ def generate_multimodal_text(
                 timeout=timeout,
             )
             if resp.status_code != 200:
-                raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}")
+                raise AiUnavailableError(_redact_secret(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}", gem_key))
             body = resp.json()
             parts = ((body.get("candidates") or [{}])[0].get("content", {}) or {}).get("parts") or []
             text = _extract_gemini_parts_text(parts)
             if not text:
                 raise AiUnavailableError("Gemini returned empty multimodal text.")
-            return text, f"gemini/{cfg['gemini_model']}"
+            return text, f"gemini/{safe_model}"
         except Exception as exc:
-            errors.append(f"Gemini: {exc}")
+            errors.append(_redact_secret(f"Gemini: {exc}", gem_key))
 
     if mode in {"ollama", "hybrid"} and mime_type.startswith("image/"):
         try:
@@ -421,8 +482,10 @@ def generate_multimodal_multi_text(
     errors: list[str] = []
 
     if mode in {"gemini", "hybrid"} and cfg.get("gemini_api_key"):
+        gem_key = cfg["gemini_api_key"]
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{cfg['gemini_model']}:generateContent"
+            safe_model = validate_gemini_model(cfg["gemini_model"])
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{safe_model}:generateContent"
             parts: list[dict[str, Any]] = [{"text": user_prompt}]
             for idx, (label, mime_type, content_bytes) in enumerate(prepared_attachments, start=1):
                 b64 = base64.b64encode(content_bytes).decode("ascii")
@@ -431,7 +494,7 @@ def generate_multimodal_multi_text(
 
             resp = requests.post(
                 url,
-                headers={"x-goog-api-key": cfg["gemini_api_key"], "Content-Type": "application/json"},
+                headers={"x-goog-api-key": gem_key, "Content-Type": "application/json"},
                 json={
                     "systemInstruction": {"parts": [{"text": system_prompt}]},
                     "contents": [{"role": "user", "parts": parts}],
@@ -440,15 +503,15 @@ def generate_multimodal_multi_text(
                 timeout=timeout,
             )
             if resp.status_code != 200:
-                raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}")
+                raise AiUnavailableError(_redact_secret(f"Gemini returned HTTP {resp.status_code}: {resp.text[:200]}", gem_key))
             body = resp.json()
             cand_parts = ((body.get("candidates") or [{}])[0].get("content", {}) or {}).get("parts") or []
             text = _extract_gemini_parts_text(cand_parts)
             if not text:
                 raise AiUnavailableError("Gemini returned empty multimodal text.")
-            return text, f"gemini/{cfg['gemini_model']}"
+            return text, f"gemini/{safe_model}"
         except Exception as exc:
-            errors.append(f"Gemini: {exc}")
+            errors.append(_redact_secret(f"Gemini: {exc}", gem_key))
 
     if mode in {"ollama", "hybrid"} and all(mime.startswith("image/") for _, mime, _ in prepared_attachments):
         try:
@@ -540,6 +603,7 @@ def _stream_ollama_chat(
 
     def _gen() -> Iterator[str]:
         try:
+            resp.encoding = "utf-8"
             for line in resp.iter_lines(decode_unicode=True):
                 if not line:
                     continue
@@ -577,25 +641,30 @@ def _stream_gemini_generate(
             contents.append({"role": role, "parts": [{"text": text}]})
     contents.append({"role": "user", "parts": [{"text": user_prompt}]})
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse"
-    resp = requests.post(
-        url,
-        headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-        json={
-            "systemInstruction": {"parts": [{"text": system_prompt}]},
-            "contents": contents,
-            "generationConfig": {"temperature": temperature},
-        },
-        stream=True,
-        timeout=timeout,
-    )
+    safe_model = validate_gemini_model(model)
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{safe_model}:streamGenerateContent?alt=sse"
+    try:
+        resp = requests.post(
+            url,
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": contents,
+                "generationConfig": {"temperature": temperature},
+            },
+            stream=True,
+            timeout=timeout,
+        )
+    except Exception as exc:
+        raise AiUnavailableError(_redact_secret(f"Gemini stream failed: {exc}", api_key)) from exc
     if resp.status_code != 200:
-        detail = resp.text[:200]
+        detail = _redact_secret(resp.text[:200], api_key)
         resp.close()
         raise AiUnavailableError(f"Gemini returned HTTP {resp.status_code}: {detail}")
 
     def _gen() -> Iterator[str]:
         try:
+            resp.encoding = "utf-8"
             for line in resp.iter_lines(decode_unicode=True):
                 if not line or not line.startswith("data:"):
                     continue

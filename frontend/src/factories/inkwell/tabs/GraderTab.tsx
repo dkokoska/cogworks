@@ -911,7 +911,14 @@ export function GraderTab({
                       <div key={p.id} className="flex flex-col overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
                         <div className="relative h-14 w-full bg-slate-950 flex items-center justify-center">
                           {p.previewUrl ? (
-                            <img src={p.previewUrl} alt={p.file.name} className="h-full w-full object-cover" />
+                            <img
+                              src={p.previewUrl}
+                              alt={p.file.name}
+                              className="h-full w-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                              }}
+                            />
                           ) : (
                             <FileText className="h-5 w-5 text-slate-400" />
                           )}

@@ -164,11 +164,12 @@ export function DistillerBriefPanel({
 
   const handlePrintSheet = () => {
     const html = buildPrintableBriefHtml(brief, studioName);
-    const popup = window.open("", "_blank", "noopener,noreferrer");
+    const popup = window.open("", "_blank");
     if (!popup) {
       onBanner("Pop-up blocked — allow pop-ups to open the Printable Study Sheet.");
       return;
     }
+    popup.opener = null;
     popup.document.open();
     popup.document.write(html);
     popup.document.close();

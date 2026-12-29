@@ -18,6 +18,7 @@ description: CogWorks workspace rules — local-first invariants, four-wing taxo
   - `lore` — *learn & master*: University disciplines organized into the 8 academic fields (`Foundations`, `Math`, `Physics`, `Chemistry`, `Life & Mind`, `Computing & AI`, `Society & Arts`, `Philosophy & Religion`).
   - `missions` — *deep dives & exams*: High-stakes exam & frontier deep-dive studios (CISSP, MCAT, LSAT, Chemistry PhD Quals, Frontier Deep Dives) cross-linked to relevant `lore` studios; default Missions to **Frontier Deep Dives** with a separate **Exams & Certs** tab (never an "All Missions" tab).
 - **Workspace isolation:** Keep unrelated sibling workspaces untouched when working in `/home/david/cogworks`.
+- **Vercel web edition (`cogworks.live`) isolation:** Gate Vercel-only SDKs (e.g., `@vercel/analytics/react`) strictly behind `import.meta.env.VITE_WEB_APP === "true"` (defined only in `vite.vercel.config.ts`) so local self-hosted (`npm run build`), GitHub Pages (`build:pages`), and Portable (`build:portable`) builds tree-shake them completely out. Keep `_vercel/` excluded from `vercel.json` SPA catch-all rewrites and bypassed in `frontend/public/sw.js` (bumping `CACHE_NAME` whenever `sw.js` changes), and keep `frontend/package-lock.json` updated alongside `package.json` (`vercel.json` runs `npm ci`).
 
 ## Display, Calm Entry & Tablet UX Standards
 - **Target displays:** Samsung 57" dual-4K ultrawide (typically a 1/3–1/2 right-side browser pane) and Galaxy Tab S12+ tablet.

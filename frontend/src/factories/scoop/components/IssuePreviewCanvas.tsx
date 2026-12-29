@@ -195,6 +195,9 @@ export function IssuePreviewCanvas({
             alt={`${issue.masthead} emblem`}
             data-scoop-masthead-logo="true"
             className="max-h-14 max-w-[160px] object-contain"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
           />
         </div>
       )}
@@ -262,6 +265,9 @@ export function IssuePreviewCanvas({
               src={issue.logo_url}
               alt={`${issue.masthead} emblem`}
               className="max-h-12 max-w-[140px] object-contain"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
             />
           </div>
         )}
@@ -284,6 +290,9 @@ export function IssuePreviewCanvas({
             src={coverImageUrl}
             alt={`${issue.masthead} cover artwork`}
             className="w-full h-72 sm:h-80 object-cover block"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
           />
         </div>
       ) : (

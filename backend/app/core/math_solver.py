@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 from typing import Any
 
@@ -11,6 +12,7 @@ from sympy.parsing.sympy_parser import (
     implicit_multiplication_application,
     parse_expr,
     standard_transformations,
+    stringify_expr,
 )
 
 MAX_FORMULA_LEN = 240
@@ -382,7 +384,106 @@ def _format_expr(expr: sp.Expr) -> str:
     return text
 
 
+_SAFE_GLOBAL_DICT: dict[str, Any] = {
+    "__builtins__": {},
+    "Symbol": sp.Symbol,
+    "Integer": sp.Integer,
+    "Float": sp.Float,
+    "Rational": sp.Rational,
+    "Function": sp.Function,
+    "Mul": sp.Mul,
+    "Add": sp.Add,
+    "Pow": sp.Pow,
+}
+
+_SAFE_EXPR_CHARS_RE = re.compile(r"^[0-9A-Za-z_+\-*/^().,\s]+$")
+_FORBIDDEN_IDENTIFIERS = frozenset({
+    "import",
+    "eval",
+    "exec",
+    "compile",
+    "open",
+    "getattr",
+    "setattr",
+    "delattr",
+    "globals",
+    "locals",
+    "vars",
+    "builtins",
+    "chr",
+    "ord",
+    "type",
+    "object",
+    "breakpoint",
+    "input",
+    "help",
+    "dir",
+    "print",
+})
+_ALLOWED_AST_NODES = (
+    ast.Expression,
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.Add,
+    ast.Sub,
+    ast.Mult,
+    ast.Div,
+    ast.Pow,
+    ast.UAdd,
+    ast.USub,
+    ast.Name,
+    ast.Load,
+    ast.Call,
+    ast.Constant,
+)
+_STRING_ARG_FUNCS = frozenset({"Symbol", "Integer", "Float", "Function"})
+
+
+def _validate_sympy_ast(code: str, allowed_call_names: set[str]) -> None:
+    try:
+        tree = ast.parse(code, mode="eval")
+    except SyntaxError as exc:
+        raise ValueError("Unsupported mathematical syntax") from exc
+
+    str_arg_nodes: set[int] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, _ALLOWED_AST_NODES):
+            raise ValueError(f"Disallowed syntax node: {type(node).__name__}")
+        if isinstance(node, ast.Call):
+            if not isinstance(node.func, ast.Name) or node.func.id not in allowed_call_names:
+                raise ValueError("Disallowed function call in expression")
+            if node.keywords:
+                raise ValueError("Keyword arguments are not allowed in expressions")
+            if node.func.id in _STRING_ARG_FUNCS:
+                for arg in node.args:
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                        str_arg_nodes.add(id(arg))
+        elif isinstance(node, ast.Name):
+            if node.id.startswith("__") or node.id.lower() in _FORBIDDEN_IDENTIFIERS:
+                raise ValueError("Disallowed identifier in expression")
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, bool):
+                raise ValueError("Boolean constants are not allowed in expressions")
+            if isinstance(node.value, str):
+                if id(node) not in str_arg_nodes:
+                    raise ValueError("String literals are not allowed in expressions")
+            elif not isinstance(node.value, (int, float)):
+                raise ValueError("Unsupported constant in expression")
+
+
 def _safe_parse(expr_text: str) -> sp.Expr:
+    cleaned = (expr_text or "").strip()
+    if not cleaned or len(cleaned) > 500:
+        raise ValueError("Expression is empty or exceeds maximum length")
+    if "__" in cleaned or not _SAFE_EXPR_CHARS_RE.fullmatch(cleaned):
+        raise ValueError("Unsupported characters in expression")
+    # Reject any '.' that is not part of a numeric decimal literal (blocks attribute access).
+    stripped_nums = re.sub(r"\d+\.\d*|\.\d+", "0", cleaned)
+    if "." in stripped_nums:
+        raise ValueError("Attribute access is not allowed in expressions")
+
     local_dict: dict[str, Any] = {
         "sin": sp.sin,
         "cos": sp.cos,
@@ -407,13 +508,25 @@ def _safe_parse(expr_text: str) -> sp.Expr:
         "e": sp.E,
     }
     reserved = set(local_dict) | {"and", "or", "not", "in", "is", "lambda", "for", "if", "else"}
-    for tok in set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", expr_text)):
+    for tok in set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", cleaned)):
+        if tok.lower() in _FORBIDDEN_IDENTIFIERS:
+            raise ValueError("Disallowed identifier in expression")
         if tok == "lambda":
             local_dict[tok] = sp.Symbol("lambda")
         elif tok not in reserved:
             local_dict[tok] = sp.Symbol(tok)
 
-    parsed = parse_expr(expr_text, local_dict=local_dict, transformations=_SAFE_TRANSFORMATIONS, evaluate=True)
+    transformed_code = stringify_expr(cleaned, local_dict, _SAFE_GLOBAL_DICT, _SAFE_TRANSFORMATIONS)
+    allowed_calls = set(local_dict) | set(_SAFE_GLOBAL_DICT) - {"__builtins__"}
+    _validate_sympy_ast(transformed_code, allowed_calls)
+
+    parsed = parse_expr(
+        cleaned,
+        local_dict=local_dict,
+        global_dict=_SAFE_GLOBAL_DICT,
+        transformations=_SAFE_TRANSFORMATIONS,
+        evaluate=True,
+    )
     if not isinstance(parsed, sp.Expr):
         raise ValueError("Expression did not parse to a SymPy Expr")
     if parsed.has(sp.Symbol("__import__")) or len(parsed.atoms()) > MAX_ATOMS or sp.count_ops(parsed) > MAX_OPS:

@@ -194,6 +194,9 @@ export function ScoopMastheadTab({
                     src={activeIssue.logo_url}
                     alt="Publication logo"
                     className="h-10 w-10 rounded border border-slate-700 bg-white/95 object-contain p-0.5"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
                   />
                 )}
                 <button
@@ -317,6 +320,9 @@ export function ScoopMastheadTab({
                       src={activeIssue.cover_image_url}
                       alt="Cover art preview"
                       className="h-12 w-20 rounded border border-slate-700 object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
                     />
                   )}
                   <button

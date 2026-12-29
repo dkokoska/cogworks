@@ -157,9 +157,9 @@ async def extract_decision_upload(
     total = 0
     raw_files: list[tuple[str, bytes]] = []
     for f in files:
-        data = await f.read()
+        data = await f.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
-            raise HTTPException(status_code=400, detail=f"File '{f.filename}' exceeds 15 MB limit.")
+            raise HTTPException(status_code=413, detail=f"File '{f.filename}' exceeds 15 MB limit.")
         total += len(data)
         if total > MAX_MULTI_TOTAL_BYTES:
             raise HTTPException(status_code=400, detail="Total upload exceeds 60 MB limit.")

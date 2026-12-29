@@ -72,6 +72,9 @@ export function ScoopMediaTray({
                   src={asset.url}
                   alt={asset.label || "Edition media"}
                   className="h-20 w-full rounded object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
                 {asset.in_use && (
                   <span className="absolute top-1 left-1 rounded bg-emerald-600/90 px-1.5 py-0.5 text-[9px] font-bold text-white">

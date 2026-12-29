@@ -223,6 +223,7 @@ def transfer_story_image(
     src_pos = src_pos if src_pos in ALLOWED_IMAGE_POSITIONS else "center"
     src_img_h = max(0, min(560, int(getattr(src, "image_height", 0) or 0)))
 
+    cleanup_rel = ""
     if mode == "swap":
         tgt_rel = target.image_rel_path or ""
         tgt_layout = target.image_layout if target.image_layout in ALLOWED_IMAGE_LAYOUTS else "banner"
@@ -260,7 +261,7 @@ def transfer_story_image(
         target.image_position = src_pos
         target.image_height = src_img_h
         if old_target_rel and old_target_rel != src.image_rel_path:
-            safe_delete_scoop_image_file(db, old_target_rel)
+            cleanup_rel = old_target_rel
     else:  # move
         old_target_rel = target.image_rel_path
         target.image_rel_path = src.image_rel_path
@@ -278,7 +279,7 @@ def transfer_story_image(
         src.image_position = "center"
         src.image_height = 0
         if old_target_rel and old_target_rel != target.image_rel_path:
-            safe_delete_scoop_image_file(db, old_target_rel)
+            cleanup_rel = old_target_rel
 
     now = datetime.now(timezone.utc)
     src.updated_at = now
@@ -286,6 +287,8 @@ def transfer_story_image(
     if src.issue:
         src.issue.updated_at = now
     db.commit()
+    if cleanup_rel:
+        safe_delete_scoop_image_file(db, cleanup_rel)
     db.refresh(src)
     db.refresh(target)
     return src, target

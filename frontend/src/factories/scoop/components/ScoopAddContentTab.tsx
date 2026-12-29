@@ -778,6 +778,9 @@ export function ScoopAddContentTab({
                           src={st.image_url}
                           alt={st.headline}
                           className="h-11 w-14 shrink-0 rounded object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
                         />
                         <div className="min-w-0 flex-1">
                           <div className="truncate font-semibold text-white">{st.headline}</div>
