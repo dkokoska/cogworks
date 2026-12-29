@@ -72,7 +72,9 @@ def test_zero_broken_cross_factory_tab_links():
             issues.extend(_check_tab_pairs(p, pat, factory_tabs))
 
     # Check conceptBridges.ts inA/inB pairs
-    cb_txt = (FE_DIR / "core/conceptBridges.ts").read_text(encoding="utf-8")
+    cb_txt = (FE_DIR / "core/conceptBridges.ts").read_text(encoding="utf-8") + "\n" + (
+        FE_DIR / "core/conceptBridgesData.ts"
+    ).read_text(encoding="utf-8")
     for block in cb_txt.split('id: "')[1:]:
         bid = block.split('"')[0]
         fa = re.search(r'factoryA:\s*"([^"]+)"', block)
@@ -121,7 +123,9 @@ def test_complete_graph_taxonomy_bridges_and_track_coverage():
     assert reg_ids <= meta_ids, f"Missing from FACTORY_META_MAP: {sorted(reg_ids - meta_ids)}"
 
     # 3. Every Lore factory has >= 1 Curated Bridge and >= 1 Guided Track stop
-    cb_txt = (FE_DIR / "core/conceptBridges.ts").read_text(encoding="utf-8")
+    cb_txt = (FE_DIR / "core/conceptBridges.ts").read_text(encoding="utf-8") + "\n" + (
+        FE_DIR / "core/conceptBridgesData.ts"
+    ).read_text(encoding="utf-8")
     bridged = set(re.findall(r'factory(?:A|B):\s*"([^"]+)"', cb_txt))
     assert lore_ids <= bridged, f"Lore missing curated bridges: {sorted(lore_ids - bridged)}"
 
