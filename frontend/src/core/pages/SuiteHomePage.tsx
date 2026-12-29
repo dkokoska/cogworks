@@ -800,7 +800,7 @@ export function SuiteHomePage({
                 CogWorks Curiosity Factory
               </h1>
               <span className="font-mono text-[10px] font-medium text-slate-500">
-                v{info?.suite.version || "3.6.0"}
+                v{info?.suite.version || "3.6.1"}
               </span>
               {IS_STANDALONE && (
                 <button
@@ -1390,7 +1390,7 @@ export function SuiteHomePage({
 
           <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-5 pb-2 text-xs text-slate-500">
             <span>
-              CogWorks.live · Powered by open-source CogWorks (v{info?.suite.version || "3.6.0"}) · Local-first · Zero accounts · Keyless out of the box.
+              CogWorks.live · Powered by open-source CogWorks (v{info?.suite.version || "3.6.1"}) · Local-first · Zero accounts · Keyless out of the box.
             </span>
             <div className="flex flex-wrap items-center gap-4">
               <a href="https://cogworks.live" className="transition-colors hover:text-slate-200">
