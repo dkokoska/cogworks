@@ -16,6 +16,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi.testclient import TestClient  # noqa: E402
+from app.core.registry import SUITE_META  # noqa: E402
 
 from app.main import app  # noqa: E402
 
@@ -23,7 +24,7 @@ from app.main import app  # noqa: E402
 def test_finlit_curriculum_screener_technicals_sizing_and_playbook():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.6.1"
+        assert suite["suite"]["version"] == SUITE_META["version"]
         assert len(suite["factories"]) == 75
         fl_spec = next(f for f in suite["factories"] if f["id"] == "finlit")
         assert fl_spec["wing"] == "lore"

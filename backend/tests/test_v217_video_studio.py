@@ -27,7 +27,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app import database  # noqa: E402
 from app.core.models import AppSetting  # noqa: E402
-from app.core.registry import FACTORIES_BY_ID  # noqa: E402
+from app.core.registry import FACTORIES_BY_ID, SUITE_META  # noqa: E402
 from app.core.video_curated_packs import CURATED_VIDEO_PACKS  # noqa: E402
 from app.core.video_engine import parse_youtube_url  # noqa: E402
 from app.main import app  # noqa: E402
@@ -360,7 +360,7 @@ def test_omni_clip_guardrails_and_sync_generation(monkeypatch, tmp_path):
             assert clip["media_url"] == f"/api/videos/{clip['id']}/media"
 
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.6.1"
+        assert suite["suite"]["version"] == SUITE_META["version"]
 
 
 def test_curated_frontier_packs_integrity_and_idempotent_install():

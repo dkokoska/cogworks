@@ -19,6 +19,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi.testclient import TestClient  # noqa: E402
+from app.core.registry import SUITE_META  # noqa: E402
 
 from app.main import app  # noqa: E402
 
@@ -26,7 +27,7 @@ from app.main import app  # noqa: E402
 def test_thinking_pipeline_lifecycle_and_publish():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.6.1"
+        assert suite["suite"]["version"] == SUITE_META["version"]
 
         listed = client.get("/api/factories/decision/pipelines")
         assert listed.status_code == 200

@@ -16,6 +16,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi.testclient import TestClient  # noqa: E402
+from app.core.registry import SUITE_META  # noqa: E402
 
 from app import database  # noqa: E402
 from app.factories.alife.router import export_alife_snapshot, import_alife_snapshot  # noqa: E402
@@ -26,7 +27,7 @@ from app.main import app  # noqa: E402
 def test_alife_curriculum_labs_quiz_deepdive_and_snapshot():
     with TestClient(app) as client:
         suite = client.get("/api/suite/info").json()
-        assert suite["suite"]["version"] == "3.6.1"
+        assert suite["suite"]["version"] == SUITE_META["version"]
         assert len(suite["factories"]) == 75
         alife_spec = next(f for f in suite["factories"] if f["id"] == "alife")
         assert alife_spec["wing"] == "lore"
