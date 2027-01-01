@@ -473,3 +473,45 @@ def test_cors_allows_https_and_tailscale_origins_only():
             assert resp.headers.get("access-control-allow-origin") is None
 
 
+def test_file_sqlite_uses_nullpool_and_summary_cache_invalidates_on_commit():
+    from sqlalchemy.pool import NullPool
+    from app import database
+
+    if ":memory:" not in database.SQLALCHEMY_DATABASE_URL:
+        assert isinstance(database.engine.pool, NullPool)
+
+    with TestClient(app) as client:
+        gen_before = database.get_db_write_generation()
+        d1 = client.get("/api/study/due")
+        assert d1.status_code == 200
+        before_total = d1.json()["total_cards"]
+        assert client.get("/api/suite/info").status_code == 200
+
+        # Creating a card commits a Session -> after_commit bumps generation -> cache invalidates immediately
+        c_resp = client.post(
+            "/api/srs/cards",
+            json={
+                "factory_id": "gamedesign",
+                "unit_id": "gd-ch1-feel",
+                "topic": "Cache Check",
+                "front": "Cache invalidation check prompt?",
+                "back": "Immediate bump via after_commit.",
+            },
+        )
+        assert c_resp.status_code == 200, c_resp.text
+        assert database.get_db_write_generation() > gen_before
+
+        d2 = client.get("/api/study/due")
+        assert d2.status_code == 200
+        assert d2.json()["total_cards"] == before_total + 1
+
+        card_id = c_resp.json()["id"]
+        from app.core.models import SrsCard
+
+        with database.SessionLocal() as db:
+            row = db.get(SrsCard, card_id)
+            if row is not None:
+                db.delete(row)
+                db.commit()
+
+

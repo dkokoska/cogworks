@@ -10,6 +10,7 @@ from typing import Generator
 from sqlalchemy import create_engine, event
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,11 +27,34 @@ DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 SQLALCHEMY_DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 _INIT_DB_LOCK = threading.Lock()
+_DB_GEN_LOCK = threading.Lock()
+_DB_WRITE_GENERATION = 0
 
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL,
-    connect_args={"check_same_thread": False},
-)
+
+def get_db_write_generation() -> int:
+    """Return the monotonic write generation incremented on every committed Session."""
+    with _DB_GEN_LOCK:
+        return _DB_WRITE_GENERATION
+
+
+def bump_db_write_generation() -> int:
+    """Increment the DB write generation so short-TTL summary caches invalidate immediately."""
+    global _DB_WRITE_GENERATION
+    with _DB_GEN_LOCK:
+        _DB_WRITE_GENERATION += 1
+        return _DB_WRITE_GENERATION
+
+
+_engine_kwargs: dict[str, object] = {"connect_args": {"check_same_thread": False}}
+if ":memory:" not in SQLALCHEMY_DATABASE_URL:
+    _engine_kwargs["poolclass"] = NullPool
+
+engine = create_engine(SQLALCHEMY_DATABASE_URL, **_engine_kwargs)
+
+
+@event.listens_for(Session, "after_commit")
+def _on_session_after_commit(_session: Session) -> None:
+    bump_db_write_generation()
 
 
 @event.listens_for(engine, "connect")
@@ -38,7 +62,7 @@ def _set_sqlite_pragmas(dbapi_conn, _connection_record) -> None:
     cursor = dbapi_conn.cursor()
     cursor.execute("PRAGMA journal_mode=WAL;")
     cursor.execute("PRAGMA synchronous=NORMAL;")
-    cursor.execute("PRAGMA busy_timeout=5000;")
+    cursor.execute("PRAGMA busy_timeout=15000;")
     cursor.execute("PRAGMA foreign_keys=ON;")
     cursor.close()
 

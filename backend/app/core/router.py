@@ -5,6 +5,8 @@ from __future__ import annotations
 import base64
 import json
 import re
+import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
@@ -65,6 +67,7 @@ from app.core.srs import (
     preview_next_intervals,
     update_srs_settings,
 )
+from app import database
 from app.database import get_db
 
 router = APIRouter(prefix="/api", tags=["core"])
@@ -220,53 +223,94 @@ class SnapshotRestoreRequest(BaseModel):
     videos: Optional[list[dict[str, Any]]] = None
 
 
+_SUMMARY_CACHE_TTL_SEC = 15.0
+_SUMMARY_CACHE_LOCK = threading.Lock()
+_SUMMARY_CACHE: dict[tuple[str, int, int], tuple[float, dict[str, Any]]] = {}
+_SUMMARY_KEY_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _get_cached_summary(endpoint_key: str, db: Session, builder) -> dict[str, Any]:
+    """Return a short-TTL summary payload keyed by write generation and bind identity (single-flight)."""
+    gen = database.get_db_write_generation()
+    cache_key = (endpoint_key, gen, id(db.get_bind()))
+    now = time.monotonic()
+    with _SUMMARY_CACHE_LOCK:
+        hit = _SUMMARY_CACHE.get(cache_key)
+        if hit is not None and (now - hit[0]) < _SUMMARY_CACHE_TTL_SEC:
+            return hit[1]
+        key_lock = _SUMMARY_KEY_LOCKS.setdefault(endpoint_key, threading.Lock())
+    with key_lock:
+        # Re-check after acquiring per-endpoint lock so concurrent cold hits coalesce into one build
+        gen = database.get_db_write_generation()
+        cache_key = (endpoint_key, gen, id(db.get_bind()))
+        now = time.monotonic()
+        with _SUMMARY_CACHE_LOCK:
+            hit = _SUMMARY_CACHE.get(cache_key)
+            if hit is not None and (now - hit[0]) < _SUMMARY_CACHE_TTL_SEC:
+                return hit[1]
+        payload = builder()
+        with _SUMMARY_CACHE_LOCK:
+            if len(_SUMMARY_CACHE) > 16:
+                stale = [k for k, (ts, _) in _SUMMARY_CACHE.items() if (now - ts) >= _SUMMARY_CACHE_TTL_SEC or k[1] != gen]
+                for k in stale:
+                    _SUMMARY_CACHE.pop(k, None)
+            _SUMMARY_CACHE[cache_key] = (time.monotonic(), payload)
+        return payload
+
+
 @router.get("/suite/info")
 def get_suite_info(db: Session = Depends(get_db)):
-    factories_payload = []
-    for spec in REGISTERED_FACTORIES:
-        metrics = spec.summary_metrics_fn(db) if spec.summary_metrics_fn else {}
-        factories_payload.append(
-            {
-                "id": spec.id,
-                "name": spec.name,
-                "subtitle": spec.subtitle,
-                "domain": spec.domain,
-                "description": spec.description,
-                "accent_color": spec.accent_color,
-                "icon": spec.icon,
-                "wing": spec.wing,
-                "status": spec.status,
-                "tags": spec.tags,
-                "highlights": spec.highlights,
-                "has_playbook": spec.has_playbook,
-                "has_portable": spec.has_portable,
-                "metrics": metrics,
-            }
-        )
-    summary = get_due_summary(db)
-    return {
-        "suite": SUITE_META,
-        "summary": summary,
-        "factories": factories_payload,
-    }
+    def _build() -> dict[str, Any]:
+        factories_payload = []
+        for spec in REGISTERED_FACTORIES:
+            metrics = spec.summary_metrics_fn(db) if spec.summary_metrics_fn else {}
+            factories_payload.append(
+                {
+                    "id": spec.id,
+                    "name": spec.name,
+                    "subtitle": spec.subtitle,
+                    "domain": spec.domain,
+                    "description": spec.description,
+                    "accent_color": spec.accent_color,
+                    "icon": spec.icon,
+                    "wing": spec.wing,
+                    "status": spec.status,
+                    "tags": spec.tags,
+                    "highlights": spec.highlights,
+                    "has_playbook": spec.has_playbook,
+                    "has_portable": spec.has_portable,
+                    "metrics": metrics,
+                }
+            )
+        summary = get_due_summary(db)
+        return {
+            "suite": SUITE_META,
+            "summary": summary,
+            "factories": factories_payload,
+        }
+
+    return _get_cached_summary("suite_info", db, _build)
 
 
 @router.get("/study/due")
 def get_cross_app_study_due(db: Session = Depends(get_db)):
     """Lightweight due summary endpoint designed for suite/widget integration."""
-    global_summary = get_due_summary(db)
-    by_factory = {}
-    for spec in ACTIVE_FACTORIES:
-        by_factory[spec.id] = get_due_summary(db, factory_id=spec.id)
-    return {
-        "suite": SUITE_META["name"],
-        "due_total": global_summary["due_now"],
-        "total_cards": global_summary["total_cards"],
-        "mastered_total": global_summary["mastered_count"],
-        "mastery_pct": global_summary["mastery_pct"],
-        "streak_days": global_summary["streak_days"],
-        "by_factory": by_factory,
-    }
+    def _build() -> dict[str, Any]:
+        global_summary = get_due_summary(db)
+        by_factory = {}
+        for spec in ACTIVE_FACTORIES:
+            by_factory[spec.id] = get_due_summary(db, factory_id=spec.id)
+        return {
+            "suite": SUITE_META["name"],
+            "due_total": global_summary["due_now"],
+            "total_cards": global_summary["total_cards"],
+            "mastered_total": global_summary["mastered_count"],
+            "mastery_pct": global_summary["mastery_pct"],
+            "streak_days": global_summary["streak_days"],
+            "by_factory": by_factory,
+        }
+
+    return _get_cached_summary("study_due", db, _build)
 
 
 @router.get("/suite/snapshot")
